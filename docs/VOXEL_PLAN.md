@@ -109,8 +109,8 @@ and side-quest props, day and night with lamp light, and weather. Bosses stay ca
 | 3 Animations | Z-100 | Every rig pose and motion listed above, per weapon kind, with the same timing as the 2D frames. **Built 2026-11-29 (prototype); waiting for the owner's look.** | M |
 | 4 Weapons and basic attacks | Z-101 | All 30 weapons swap with Tab (done in Phase 1); 3D projectiles, muzzle flashes, upright swing arcs, Rapid fire glow, pierce and push effects. **Built 2026-11-29 (prototype); waiting for the owner's look.** | M |
 | 5 Quick attacks | Z-102 | Charge rings and tier colours in 3D; every kit's charged moves and the shared tiers. **Review stop: each hero's quick attacks on Stage 1.** **Built 2026-11-29 (prototype); waiting for the review stop.** | L |
-| 6 Abilities and forms | Z-103 | All 20 abilities and their Use (Wolf, Fire Truck and Aegis done in Phase 1); aim shapes drawn right for the tilted camera | L |
-| 7 Ultimates and combat feel | Z-104 | In-world ultimate effects, combo link, hit stop and shake, hit sparks, element reactions, passive auras, healing links | M |
+| 6 Abilities and forms | Z-103 | All 20 abilities and their Use (Wolf, Fire Truck and Aegis done in Phase 1); aim shapes drawn right for the tilted camera. **Built 2026-11-30 (prototype).** | L |
+| 7 Ultimates and combat feel | Z-104 | In-world ultimate effects, combo link, hit stop and shake, hit sparks, element reactions, passive auras, healing links. **Built 2026-11-30 (prototype).** | M |
 | 8 Around the hero | Z-105 | Floating bars and tags, status markers, aim and danger marks, pickup and revive rings, block loot, downed bodies, respawn | M |
 | 9 Other players, AI teammates, phones | Z-107 | Online players and AI teammates in voxel (drawing only); speed on phones with automatic step back to Pixel 3D; a lighter landscape on phones | M |
 | 10 Release | Z-108 | Voxel becomes a saved graphics setting (the preview button goes); screenshot sheets for 20 heroes × 10 stages; tests and docs | S |
@@ -212,3 +212,17 @@ per-hero extras, and hold their current weapon. Agent review of the lineup only;
 - **Release.** A burst of blocks in the tier's colour (white-gold without a tier).
 - **Drawn once.** The 2D charge drawing is skipped for voxel heroes; beams use the 3D ray. Reduced motion keeps the ring and core but drops the sparks.
 - **Checked** by the agent on the Detective and the Sage (`docs/playtests/2026-11-29-voxel-charge-*.png`).
+
+**Phase 6, abilities and forms (2026-11-30, Z-103).**
+- **The problem.** 2D ability markers and effects show height by moving up the screen. On the voxel ground that turns into a sideways shift, so markers landed beside their targets.
+- **Ability markers.** `vxAbility` keeps flat rings on the ground and builds every part with height from blocks at its real height: the target reticle over the target and the dotted aim line from the hand, the heal cross over the ally, line aims at chest height, the orb gathering at the hand while casting, and ability shots at chest height (lobbed orbs arc).
+- **Height effects.** `vxSigFx` covers the meteor, the anvil drop, the arrow shower, Judgement, the flame pillar, the pounce and lasso arcs, the ray beam and the hose.
+- **Abilities.** Time Field gets a wall of time blocks, Void Field a vortex, and Titan rising motes. Tied enemies get rope loops round the body, and Falcon Dive lifts the hero.
+
+**Phase 7, ultimates and combat feel (2026-11-30, Z-104).** `vxCombat` adds:
+- the ultimate's pillar of light, embers and three shockwaves;
+- hit sparks and nova rings in blocks;
+- passive aura motes;
+- tank shield links at chest height.
+
+Hit stop and shake already move the voxel camera; the combo link stays in the HUD.

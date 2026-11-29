@@ -555,7 +555,7 @@ Hero parties and villain parties hear the same stage themes, with a different in
 | Action | What happens |
 |---|---|
 | **Fullscreen button, or L** | The game fills the screen. The stats side panel is hidden, and those details stay in the HUD and the menu. |
-| **While playing in fullscreen** | The system cursor is hidden, and the game draws its own crosshair where you aim. |
+| **While playing with a mouse** (fullscreen or not, since 2026-11-30) | The system cursor is hidden, and the game draws the hero's own crosshair where you aim: one for aiming and attacking, one while holding a charge (it closes in and takes the tier colour), one for an armed or active ability, and one for each form. Its outline and glow change per stage and at night; it tightens and turns red over an enemy and kicks on each attack. The art is the owner's (`ASSETS/others/crosshair`). |
 | **Menus, pause and overlays** | The cursor comes back, so that buttons can be clicked. |
 | **Esc in fullscreen** | Leaves fullscreen and brings the cursor back. |
 | **Esc when not in fullscreen** | Same as today: pause when alone, and the room menu online. |

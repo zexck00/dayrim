@@ -231,7 +231,7 @@ const vxBusy=p=>p.atkT>0||p.chg>0||!!p.beam||p.guard||p.castT>0||p.swing>0||p.lu
 function vxHeroOf(p){const face=p.dashT>0?Math.atan2(p.dashY,p.dashX):p.moving&&p.moveA!==undefined&&!vxBusy(p)?p.moveA:p.face;
   const wolf=wolfForm(p),det=p.char==='Detective',sp=SPECS[p.char]||{},kind=wolf?'form':det?'det':'rig',wc=p.weapon===sp.w?sp.wc:undefined,ride=riding(p)||!!p.rideWith,tank=p.tankPool>0&&p.abil&&(p.abil.fx==='aegis'||p.abil.fx==='anvil');
   return{kind,key:wolf?'wolf':kind==='rig'?'hero:'+p.char:kind,name:p.char,spec:sp,art:wolf?vxWolfArt(p):{head:vxHeadArt(p.char)},weapon:wolf?undefined:p.weapon,wc,wart:wolf?undefined:vxWeaponArt(p.weapon,wc,sp.s),
-    size:wolf?1:1.55*(typeof abilSize==='function'?abilSize(p):1),z:ride?18:0,seated:ride,dome:tank?{r:TANK.r,col:p.abil.fx==='aegis'?0xffe178:0xff963c}:null,x:p.x,y:p.y,face,moving:!!p.moving,sprint:!!p.sprint,atk:p.atkT>0||p.chg>0||!!p.beam,guard:!!p.guard,hit:p.hitT>0?p.hitT:0,dash:p.dashT>0?1-p.dashT/.26:-1,dead:p.deadT>0,
+    size:wolf?1:1.55*(typeof abilSize==='function'?abilSize(p):1),z:(ride?18:0)+(p.dive?Math.sin((1-clamp(p.dive.t/.38,0,1))*Math.PI)*36:0),seated:ride,dome:tank?{r:TANK.r,col:p.abil.fx==='aegis'?0xffe178:0xff963c}:null,x:p.x,y:p.y,face,moving:!!p.moving,sprint:!!p.sprint,atk:p.atkT>0||p.chg>0||!!p.beam,guard:!!p.guard,hit:p.hitT>0?p.hitT:0,dash:p.dashT>0?1-p.dashT/.26:-1,dead:p.deadT>0,
     blink:p.inv>0&&p.dashT<=0&&Math.floor(G.t*22)%2===0,sink:typeof inWater==='function'&&inWater(p),
     ...(reduced?{}:vxUpOf(p)),...vxAnimOf(p),mk:vxMotionKind(p.weapon),walk:p.walk||0,chg:p.chg>0?Math.min(1,p.chg):0,stealth:typeof abilStealth==='function'&&abilStealth(p)}}
 /* Minions and rivals are painted with their bars and markers onto a small picture that stands up as one card */
@@ -454,6 +454,81 @@ function vxAuraRing(p,k,t){const tm=G.t,col=rgbHex(spellCol(p.char,'orb')),lite=
     // red: a crown of short flames standing on the outer ring
     if(t>=3&&!reduced)for(let i=0;i<8;i++){const q=i*TAU/8-tm*1.6,u=vxFr(tm*2+i/8);vxB(p.x+Math.cos(q)*R,p.y+Math.sin(q)*R,1+u*10,3*(1-u)+.8,u<.5?0xffe080:tc,1)}}
   if(!reduced){const m=4+Math.round(k*6)+(t||0)*3;for(let i=0;i<m;i++){const u=vxFr(tm*(.8+k)+i/m),q=i*2.39996+tm*.6,rr=R1*(.4+.6*vxFr(i*.618));vxB(p.x+Math.cos(q)*rr,p.y+Math.sin(q)*rr,u*(40+k*30),1.6*(1-u)+.6,i%2?col:lite,1)}}}
+/* ---- Phase 6: abilities and forms ----
+   In 2D, ability markers and effects show height by moving up the screen (a target cross 30 up, the heal cross 82 up,
+   shots at hand height, lobbed orbs arcing, a meteor falling from 320 up). On the voxel ground that turns into a sideways
+   shift, so here the flat parts (rings, zones) stay on the ground layer and every part with height is built from
+   blocks at its real height. Drawing only. */
+const VXC=c=>typeof c==='string'&&c[0]==='#'?parseInt(c.slice(1,7),16)||0xffdc96:rgbHex(c||'255,220,150');
+function vxRingFlat(x,y,r,col,o,dash){ctx.save();ctx.lineWidth=2;ctx.setLineDash(dash?[6,6]:[]);ctx.lineDashOffset=reduced?0:-G.t*19;ctx.strokeStyle='rgba('+col+','+o+')';ctx.fillStyle='rgba('+col+','+(o*.14)+')';ctx.beginPath();ctx.ellipse(x,y,r,r*.55,0,0,TAU);ctx.fill();ctx.stroke();ctx.restore()}
+/* a dotted line of blocks between two points in the air */
+function vxDots(x0,y0,z0,x1,y1,z1,step,size,col,arc){const d=Math.hypot(x1-x0,y1-y0,z1-z0),n=Math.max(1,Math.floor(d/step)),off=reduced?0:vxFr(G.t*1.5);
+  for(let i=0;i<n;i++){const u=(i+off)/n;vxB(x0+(x1-x0)*u,y0+(y1-y0)*u,z0+(z1-z0)*u+(arc?Math.sin(u*Math.PI)*arc:0)-size/2,size,col,1)}}
+/* a reticle floating over a target: a turning ring of blocks with four ticks */
+function vxReticle(x,y,z,col,R){const sp=reduced?0:G.t*2.4;for(let i=0;i<16;i++){const a=i*TAU/16+sp;vxB(x+Math.cos(a)*R,y+Math.sin(a)*R,z,3,col,1)}for(let i=0;i<4;i++){const a=i*TAU/4-sp;vxB(x+Math.cos(a)*(R+6),y+Math.sin(a)*(R+6),z,3,0xffffff,1)}}
+function vxAbility(q,ab){const a=q.abil,c=q.abilCast,col=ab.col,cx=VXC(col),mine=q===G.p,face=q.face||0,hx=q.x+Math.cos(face)*18,hy=q.y+Math.sin(face)*18;
+  if(a){
+    if(a.aim==='foe'){vxReticle(a.x,a.y,40,cx,18);vxDots(hx,hy,24,a.x,a.y,34,10,1.6,cx)}
+    else if(a.aim==='grab')vxRingFlat(a.x,a.y,20,col,.8);
+    else if(a.aim==='ally'){const z=70+(reduced?0:Math.sin(G.t*3)*3);vxB(a.x,a.y,z,4,cx,1);for(const k of [-1,1]){vxB(a.x,a.y,z+k*5,4,cx,1);vxB(a.x+k*3.5,a.y-k*3.5,z,4,cx,1);vxB(a.x-k*3.5,a.y+k*3.5,z,4,cx,1)}vxB(a.x,a.y,z+10,4,cx,1);vxRingFlat(a.x,a.y,24,col,.7)}
+    else if(a.aim==='spot'){const pt=mine?clampRange(q,abilAim(q),ab.range):a;vxRingFlat(pt.x,pt.y,ab.r,col,.85,true);vxRingFlat(q.x,q.y,ab.range,col,.16)}
+    else if(a.aim==='line'){let ang=a.a;if(mine){const m=abilAim(q);ang=Math.atan2(m.y-q.y,m.x-q.x)}const k=abilCharge(a,ab);vxDots(q.x,q.y,24,q.x+Math.cos(ang)*ab.len,q.y+Math.sin(ang)*ab.len,24,9,1.6+k*2.4,cx)}
+    else{const k=abilCharge(a,ab),pulse=.5+.5*Math.sin(G.t*5);
+      if(ab.fx==='brace')vxRingFlat(q.x,q.y,ab.r,col,.55+.3*pulse);else if(ab.fx==='roar')vxRingFlat(q.x,q.y,ab.r*(.4+.6*pulse),col,.4);else if(ab.fx==='push')vxRingFlat(q.x,q.y,ab.r+ab.grow*k,col,.5+.4*k,k<1);
+      else if(ab.fx==='decoy'){W3.heroes.push(Object.assign(vxHeroOf(q),{key:'decoy:'+q.char,x:a.x,y:a.y,face:Math.PI/4,anim:'idle',ghost:.45,blink:false,dome:null,sink:false}));vxRingFlat(a.x,a.y,ab.r,col,.35,true)}
+      else if(ab.fx==='blitz'&&q.moving){const h=vxHeroOf(q);for(let i=1;i<4;i++)W3.heroes.push(Object.assign({},h,{key:'blitz'+i+':'+h.key,x:q.x-Math.cos(q.moveA||0)*i*14,y:q.y-Math.sin(q.moveA||0)*i*14,ghost:.25/i,blink:false,dome:null}))}
+      else if(ab.fx==='titan'){vxRingFlat(q.x,q.y,40,col,.4+.3*pulse);if(!reduced)for(let i=0;i<10;i++){const u=vxFr(G.t*.9+i/10),an=i*2.4;vxB(q.x+Math.cos(an)*30,q.y+Math.sin(an)*30,u*60,3*(1-u)+.6,cx,1)}}
+      else if(ab.fx==='timefield'){vxTimeWall(q.x,q.y,ab.r*.35*(.6+.4*pulse),cx)}
+      else if(ab.fx==='vanish'||ab.fx==='shade'){if(!reduced)for(let i=0;i<8;i++){const u=vxFr(G.t*.7+i/8),an=i*2.4+G.t;vxB(q.x+Math.cos(an)*16,q.y+Math.sin(an)*16,u*50,3*(1-u)+.5,cx,0)}}}}
+  if(c&&c.fly&&ab.shot){const x=c.px,y=c.py,an=c.a||0,dx=Math.cos(an),dy=Math.sin(an),kind=ab.shot.kind,z=SHOT_Y;
+    if(kind==='bullet'){vxB(x,y,z-1.5,3,0xfff8e0,1);vxLine(x-dx*4,y-dy*4,z,dx,dy,6,4,2.6,1,cx,1)}
+    else if(kind==='bolt'){vxB(x,y,z-3,6,cx,1);for(let i=0;i<3;i++){const t=(reduced?i:G.t*20+i)*2.1;vxB(x+Math.cos(t)*9,y+Math.sin(t)*9,z-1,2,0xffffff,1)}}
+    else if(kind==='spear'){vxLine(x,y,z,dx,dy,7,3.5,3,2,cx,1);vxB(x,y,z-1,2,0xffffff,1);vxLine(x-dx*24,y-dy*24,z,dx,dy,4,5,2,1,cx,1)}
+    else if(kind==='hook'){vxDots(q.x,q.y,SHOT_Y,x,y,z,7,1.6,0xc8a070);vxB(x,y,z-2,4,0xe8ecf4,1)}
+    else{const h=Math.sin(c.lt*Math.PI)*130;vxRingFlat(c.x,c.y,ab.r,col,.6,true);ctx.fillStyle='rgba(10,14,20,.3)';ctx.beginPath();ctx.ellipse(c.px,c.py,8,3,0,0,TAU);ctx.fill();vxB(x,y,z+h-3.5,7,cx,1);vxB(x,y,z+h-1.5,3,0xffffff,1)}}
+  else if(c){const k=1-clamp(c.t/c.m,0,1);
+    if(ab.shot){vxB(hx,hy,24-(4+k*7)/2,4+k*7,cx,1);const r=14*(1-k)+5;for(let i=0;i<8;i++){const an=i*TAU/8+G.t*4;vxB(hx+Math.cos(an)*r,hy+Math.sin(an)*r,24,1.6,cx,1)}
+      if(c.aim==='foe'||c.aim==='line'){const tx=c.aim==='foe'?c.x:q.x+Math.cos(c.a)*ab.len,ty=c.aim==='foe'?c.y:q.y+Math.sin(c.a)*ab.len;vxDots(hx,hy,24,tx,ty,24,12,1.2,cx)}}
+    else if(c.aim==='foe'||c.aim==='ally'){vxDots(hx,hy,24,c.x,c.y,30,9,1+k*2,cx);vxReticle(c.x,c.y,30,cx,30*(1-k)+6)}
+    else vxRingFlat(q.x,q.y,(ab.r||60)*(1-k)+20,col,.3+.6*k)}}
+/* Time Field: a slow wall of clock-blue blocks turning round the field, with ticks like a clock face */
+function vxTimeWall(x,y,R,col){const sp=reduced?0:G.t*.6,n=Math.max(16,Math.round(R/6));for(let i=0;i<n;i++){const an=i*TAU/n+sp;for(let j=0;j<3;j++)vxB(x+Math.cos(an)*R,y+Math.sin(an)*R,j*7+(i%2)*3,2.4,j===2&&i%4===0?0xffffff:col,1)}}
+/* effects with height from the kits and abilities; true when the voxel version replaces the 2D one */
+function vxSigFx(f,q,al){const k=f.k;
+  if(k==='meteor'){const u=q,sh=f.r*(.3+.7*u);ctx.fillStyle='rgba(20,6,0,'+(.25+.35*u).toFixed(2)+')';ctx.beginPath();ctx.ellipse(f.x,f.y,sh,sh*.55,0,0,TAU);ctx.fill();vxRingFlat(f.x,f.y,f.r,'255,120,40',.4+.5*u);
+    const mx=f.x-110*(1-u),mz=320*(1-u)+6;vxB(mx,f.y,mz-7,14,0x3a1a10,0);vxB(mx+2,f.y,mz-4,8,0xff8a2a,1);for(let i=1;i<7;i++)vxB(mx-i*7*.36,f.y,mz+i*7,7*(1-i/8),i<3?0xffd060:0xff7020,1);return true}
+  if(k==='anvilfall'){const drop=Math.min(1,q*2.4),z=260*(1-drop);ctx.fillStyle='rgba(20,8,0,'+(.3+.4*drop).toFixed(2)+')';ctx.beginPath();ctx.ellipse(f.x,f.y,f.r*drop,f.r*.55*drop,0,0,TAU);ctx.fill();
+    if(drop<1||q<.6){vxB(f.x,f.y,z+16,30,0x3a3a44,0);vxB(f.x,f.y,z+8,16,0x3a3a44,0);vxB(f.x,f.y,z,24,0x2a2a32,0);vxB(f.x,f.y,z+45,4,0xff9a3a,1)}return true}
+  if(k==='shower'){vxRingFlat(f.x,f.y,f.r,'190,240,140',.6*al);if(!reduced)for(let i=0;i<22;i++){const u=(i*.37+q*2.2)%1,ax=f.x+Math.cos(i*2.4)*f.r*((i*.61)%1),ay=f.y+Math.sin(i*2.4)*f.r*.6*((i*.61)%1),z=120*(1-u);vxLine(ax,ay,z+12,0,0,1,1,1.6,1.6,0x8a6a40,0);vxB(ax,ay,z+4,1.6,0x8a6a40,0);vxB(ax,ay,z,2.2,0xe8e0c0,1);vxB(ax,ay,z+14,2.6,0xe8e8e0,1)}return true}
+  if(k==='judgement'){const R=f.r*Math.min(1,q*2.5);vxRingFlat(f.x,f.y,R,'255,230,140',al);for(let i=0;i<8;i++){const an=i/8*TAU,x=f.x+Math.cos(an)*R*.85,y=f.y+Math.sin(an)*R*.85,h=60*al;for(let z=0;z<h;z+=6)vxB(x,y,z,4*(1-z/(h+1))+1,z<h*.5?0xffe178:0xfff6c8,1)}return true}
+  if(k==='flamepillar'){const H=180*Math.min(1,q*3),w=f.r*.55*(1-q*.4);vxRingFlat(f.x,f.y,f.r*(.6+q*.5),'255,140,40',al);for(let z=0;z<H;z+=8){const t=z/H;vxB(f.x+Math.sin(G.t*9+z)*w*.15,f.y,z,w*(1-t*.6),t<.3?0xc83a1a:t<.7?0xff8a30:0xffe080,1)}return true}
+  if(k==='pounce'){vxDots(f.x0,f.y0,20,f.x1,f.y1,20,10,2.6,0xffd26e,30);return true}
+  if(k==='rope'){const u=Math.min(1,q*2),x1=f.x0+(f.x1-f.x0)*u,y1=f.y0+(f.y1-f.y0)*u;vxDots(f.x0,f.y0,26,x1,y1,26,6,1.8,0xc8aa6e,60*u);return true}
+  if(k==='raybeam'){const L=f.len*Math.min(1,q*4),w=6*al+2,dx=Math.cos(f.a),dy=Math.sin(f.a);for(let d=0;d<L;d+=5){vxB(f.x+dx*d,f.y+dy*d,24-w/2,w,(d/5)%2?0x78ffe6:0xebfffa,1)}return true}
+  if(k==='hose'){for(let i=0;i<14;i++){const u=((i*.37)%1)*q*1.4,sp=(i%5-2)*.12,d=30+u*150;vxB(f.x+Math.cos(f.a+sp)*d,f.y+Math.sin(f.a+sp)*d,24*(1-u*.8),4,0x96d7ff,1)}return true}
+  if(k==='voidfield'){const R=f.r*Math.min(1,q*f.m*3);if(!reduced)for(let i=0;i<18;i++){const u=vxFr(G.t*.5+i/18),an=i*2.4+G.t*(1.5+u*2),rr=R*(1-u)*.9;vxB(f.x+Math.cos(an)*rr,f.y+Math.sin(an)*rr,u*50,3*(1-u)+.8,i%3?0x6a3ad8:0xc080ff,1)}return false}
+  if(k==='timefield'){const R=f.r*Math.min(1,q*2.5);vxTimeWall(f.x,f.y,R,0x70ddff);return false}
+  return false}
+/* rope tying an enemy: three loops around its body at their real heights */
+function vxTied(e){const h=e.ah||60,R=(e.r||14)+4;for(let i=0;i<3;i++){const z=h*(.25+i*.18);for(let j=0;j<12;j++){const an=j*TAU/12+i;vxB(e.x+Math.cos(an)*R,e.y+Math.sin(an)*R,z,1.8,0xc8aa6e,0)}}}
+/* ---- Phase 7: ultimates and combat feel ----
+   Ultimate: while it plays, a pillar of light in the ultimate's colour stands on the hero with embers spiralling up;
+   each of its three hits (ULT_HITS) sends a shockwave of blocks out to the ultimate's reach. Hit sparks are short
+   starbursts of blocks at chest height (bigger on a critical hit), nova bursts are expanding rings of blocks, passive
+   auras show as a few motes of the aura's colour circling each hero, and a tank's shield links run at chest height
+   to every ally it covers. Hit stop and screen shake come from the game and move the voxel camera too. */
+function vxCombat(inView){const tm=G.t;
+  for(const q of G.players){if(q.deadT>0||q.respawnT>0||!inView(q))continue;
+    if(q.ult){const u=q.ult,col=VXC(u.col||'255,220,120'),k=clamp(u.t/ULT_LEN,0,1),fade=k<.85?1:(1-k)/.15;
+      for(let z=0;z<160*fade;z+=8)vxB(q.x+Math.sin(tm*12+z)*1.5,q.y,z,(9-z/40)*fade+1,z%16?col:0xffffff,1);
+      if(!reduced)for(let i=0;i<14;i++){const v=vxFr(tm*1.4+i/14),an=i*2.4+tm*6;vxB(q.x+Math.cos(an)*(14+v*20),q.y+Math.sin(an)*(14+v*20),v*120,3*(1-v)+.6,i%2?col:0xffffff,1)}
+      for(const h of ULT_HITS){const w=(u.t-h)/.45;if(w<0||w>=1)continue;const R=40+w*Math.min(ULT_RADIUS,520),n=48;for(let i=0;i<n;i++){const an=i*TAU/n;vxB(q.x+Math.cos(an)*R,q.y+Math.sin(an)*R,0,5*(1-w)+1.2,i%3?col:0xffffff,1)}}}
+    const au=typeof auraOf==='function'&&auraOf(q);if(au&&au.col&&!reduced){const ac=VXC(au.col);for(let i=0;i<4;i++){const an=i*TAU/4+tm*1.2,z=12+Math.sin(tm*2+i)*5;vxB(q.x+Math.cos(an)*20,q.y+Math.sin(an)*20,z,1.8,ac,1)}}
+    if(q.tankPool>0&&q.abil&&(q.abil.fx==='aegis'||q.abil.fx==='anvil')){const col=q.abil.fx==='aegis'?0xffe178:0xff963c;
+      for(const o of G.players)if(o!==q&&!(o.deadT>0)&&dist(o,q)<TANK.r){vxDots(q.x,q.y,30,o.x,o.y,30,9,1.6,col);for(let j=0;j<10;j++){const an=j*TAU/10+tm*2;vxB(o.x+Math.cos(an)*16,o.y+Math.sin(an)*16,8+Math.sin(an*2+tm*4)*6,1.8,col,1)}}}}
+  for(const f of G.fx){if(f.t<=0)continue;
+    if(f.k==='spark'){const w=1-f.t/f.m,n=f.crit?8:5,R=4+w*(f.crit?22:14),gx=f.x,gy=f.y+24,col=VXC(f.c);for(let i=0;i<n;i++){const an=i*TAU/n+(f.a||0);vxB(gx+Math.cos(an)*R,gy+Math.sin(an)*R,24+Math.sin(an*3)*R*.4,(f.crit?3:2.2)*(1-w)+.5,i%2?col:0xffffff,1)}}
+    else if(f.k==='nova'){const w=1-f.t/f.m,R=10+w*70,col=VXC(f.c||'200,160,255');for(let i=0;i<24;i++){const an=i*TAU/24;vxB(f.x+Math.cos(an)*R,f.y+Math.sin(an)*R,2+w*6,3*(1-w)+.8,col,1)}}}}
 /* The Rusted Ghoul's rust field: orange sparks circling the edge of the field */
 function vxRustField(e){const R=(e.r||30)+32,n=reduced?6:12;for(let i=0;i<n;i++){const a=i*TAU/n+G.t*.8,z=3+((i*7)%3)*5+Math.sin(G.t*5+i)*2;vxB(e.x+Math.cos(a)*R,e.y+Math.sin(a)*R*.95,z,2.6,i%2?0xffa060:0xd2823c,i%2)}}
 /* Minions (weak and strong) stand as block bodies built from their rig record; strong ones are larger, as in 2D */

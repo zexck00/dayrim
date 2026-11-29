@@ -152,8 +152,8 @@ function drawChargeTier(p){const t=p.chgTier||0;if(!t||!(p.chg>=1))return;const 
   ctx.strokeStyle='rgba('+col+','+(.55+.35*pul)+')';ctx.lineWidth=2+t;ctx.beginPath();ctx.ellipse(p.x,p.y+2,R,R*.4,0,0,TAU);ctx.stroke();
   if(t>=2&&!reduced)for(let i=0;i<t*3;i++){const q=(G.t*1.2+i/(t*3))%1;ctx.fillStyle='rgba('+col+','+(1-q).toFixed(2)+')';ctx.fillRect(p.x+Math.sin(i*2.4+G.t*3)*R,p.y-q*70,2,3)}ctx.restore()}
 /* Chronomancer: the time-stop fan, the Time Field, the rewind after-images, frozen foes and the time buff on players */
-function drawTimeFx(){ctx.save();
-  for(const f of G.fx){const q=1-f.t/f.m,al=clamp(1-q,0,1);
+function drawTimeFx(){ctx.save();const VXS=vxOn();
+  for(const f of G.fx){const q=1-f.t/f.m,al=clamp(1-q,0,1);if(VXS&&vxSigFx(f,q,al))continue;
     if(f.k==='timefan'){const col=TIER_COL[f.tier||1];ctx.fillStyle='rgba('+col+','+(.35*al).toFixed(2)+')';ctx.beginPath();ctx.moveTo(f.x,f.y-20);ctx.arc(f.x,f.y-20,f.r*(.6+.4*q),f.a-f.arc,f.a+f.arc);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(220,250,255,'+al.toFixed(2)+')';ctx.lineWidth=2;for(let i=0;i<=6;i++){const a=f.a-f.arc+i*f.arc/3;ctx.beginPath();ctx.moveTo(f.x+Math.cos(a)*f.r*.8,f.y-20+Math.sin(a)*f.r*.8);ctx.lineTo(f.x+Math.cos(a)*f.r,f.y-20+Math.sin(a)*f.r);ctx.stroke()}}
     else if(f.k==='timefield'){const R=f.r*Math.min(1,q*2.5);ctx.strokeStyle='rgba(112,221,255,'+al.toFixed(2)+')';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(f.x,f.y,R,R*.62,0,0,TAU);ctx.stroke();ctx.fillStyle='rgba(112,221,255,'+(.15*al).toFixed(2)+')';ctx.fill();
       ctx.lineWidth=2;for(let i=0;i<12;i++){const a=i/12*TAU;ctx.beginPath();ctx.moveTo(f.x+Math.cos(a)*R*.88,f.y+Math.sin(a)*R*.55);ctx.lineTo(f.x+Math.cos(a)*R,f.y+Math.sin(a)*R*.62);ctx.stroke()}
@@ -270,8 +270,8 @@ function drawWolf(p){const a=p.moving&&p.moveA!==undefined?p.moveA:p.face,dv=dir
   R(FUR,-9,-75,5,9);R(FUR,0,-76,5,9);R(FURD,-8,-73,3,6);
   R(NAVYD,-11,-73,22,4);R(NAVY,-10,-78,20,6);R('#111',4,-70,12,2);R('#d8b040',-2,-77,4,3);
   ctx.restore()}
-function drawSigFx(){ctx.save();
-  for(const f of G.fx){const q=1-f.t/f.m,al=clamp(1-q,0,1);
+function drawSigFx(){ctx.save();const VXS=vxOn();
+  for(const f of G.fx){const q=1-f.t/f.m,al=clamp(1-q,0,1);if(VXS&&vxSigFx(f,q,al))continue;
     if(f.k==='voidarea'){const R=f.r*Math.min(1,.4+q*2),col=f.tier>=3?'255,90,140':f.tier===2?'200,120,255':'150,110,255';const g=ctx.createRadialGradient(f.x,f.y,2,f.x,f.y,R);g.addColorStop(0,'rgba(6,0,14,'+(.85*al).toFixed(2)+')');g.addColorStop(.75,'rgba(40,10,70,'+(.6*al).toFixed(2)+')');g.addColorStop(1,'rgba('+col+',0)');
       ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(f.x,f.y,R,R*.6,0,0,TAU);ctx.fill();ctx.strokeStyle='rgba('+col+','+al.toFixed(2)+')';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(f.x,f.y,R,R*.6,0,0,TAU);ctx.stroke();
       for(let i=0;i<10;i++){const a=i/10*TAU+q*4,rr=R*(1-q*.7);ctx.fillStyle='rgba(230,210,255,'+al.toFixed(2)+')';ctx.fillRect(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr*.6,2,2)}}
@@ -317,13 +317,13 @@ function drawSigFx(){ctx.save();
   for(const p of G.players){if(!(p.tankPool>0)||p.deadT>0||!p.abil||!(p.abil.fx==='aegis'||p.abil.fx==='anvil'))continue;const holy=p.abil.fx==='aegis',col=holy?'255,225,120':'255,150,60',R=TANK.r,pul=reduced?0:Math.sin(G.t*4)*.5+.5;
     const g=ctx.createRadialGradient(p.x,p.y-30,10,p.x,p.y-30,R);g.addColorStop(0,'rgba('+col+',0)');g.addColorStop(.85,'rgba('+col+','+(.1+.06*pul).toFixed(2)+')');g.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(p.x,p.y-10,R,R*.75,0,0,TAU);ctx.fill();
     ctx.strokeStyle='rgba('+col+','+(.45+.3*pul).toFixed(2)+')';ctx.lineWidth=2;ctx.setLineDash(holy?[]:[10,6]);ctx.beginPath();ctx.ellipse(p.x,p.y,R,R*.6,0,0,TAU);ctx.stroke();ctx.setLineDash([]);
-    for(const q of G.players)if(q!==p&&!(q.deadT>0)&&dist(q,p)<R){ctx.strokeStyle='rgba('+col+',.5)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p.x,p.y-30);ctx.lineTo(q.x,q.y-30);ctx.stroke();ctx.strokeStyle='rgba('+col+',.7)';ctx.beginPath();ctx.ellipse(q.x,q.y-24,18,26,0,0,TAU);ctx.stroke()}
+    for(const q of G.players)if(!vxOn()&&q!==p&&!(q.deadT>0)&&dist(q,p)<R){ctx.strokeStyle='rgba('+col+',.5)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p.x,p.y-30);ctx.lineTo(q.x,q.y-30);ctx.stroke();ctx.strokeStyle='rgba('+col+',.7)';ctx.beginPath();ctx.ellipse(q.x,q.y-24,18,26,0,0,TAU);ctx.stroke()}
     if(!holy&&!reduced)for(let i=0;i<8;i++){const u=(G.t*.8+i/8)%1,a=i*.78+G.t;ctx.fillStyle='rgba(255,'+(120+i*12)+',40,'+(1-u).toFixed(2)+')';ctx.fillRect(p.x+Math.cos(a)*(40+u*100),p.y+Math.sin(a)*(24+u*60)-u*20,3,3)}
     const bw=60,by=p.y-112-tagLift(p),k=clamp(p.tankPool/(p.tankMax||1),0,1),bar=()=>{ctx.fillStyle='rgba(12,7,3,.9)';ctx.fillRect(p.x-bw/2-1,by-1,bw+2,8);ctx.fillStyle='rgba('+col+',.95)';ctx.fillRect(p.x-bw/2,by,bw*k,6)};
     // voxel view: the soak bar floats over the hero on an upright card instead of lying on the ground behind them
     if(vxOn()){const key=TANK_BAR.get(p)||{};TANK_BAR.set(p,key);key.x=p.x;key.y=p.y;vxActor(key,bar,120,200,180)}else bar()}
   for(const e of G.enemies){if(e.dead)continue;
-    if(e.tiedT>0){const h=e.ah||60;ctx.strokeStyle='rgba(200,170,110,.95)';ctx.lineWidth=2.5;for(let i=0;i<3;i++){const y=e.y-h*(.25+i*.18);ctx.beginPath();ctx.ellipse(e.x,y,(e.r||14)+4,4,0,0,TAU);ctx.stroke()}ctx.font='700 11px "Alegreya",serif';ctx.textAlign='center';ctx.fillStyle='#e8d4a8';ctx.fillText('Tied '+Math.ceil(e.tiedT)+'s',e.x,e.y-h-18)}
+    if(e.tiedT>0&&vxOn())vxTied(e);if(e.tiedT>0&&!vxOn()){const h=e.ah||60;ctx.strokeStyle='rgba(200,170,110,.95)';ctx.lineWidth=2.5;for(let i=0;i<3;i++){const y=e.y-h*(.25+i*.18);ctx.beginPath();ctx.ellipse(e.x,y,(e.r||14)+4,4,0,0,TAU);ctx.stroke()}ctx.font='700 11px "Alegreya",serif';ctx.textAlign='center';ctx.fillStyle='#e8d4a8';ctx.fillText('Tied '+Math.ceil(e.tiedT)+'s',e.x,e.y-h-18)}
     if(e.slowT>0&&!(e.tiedT>0)&&!reduced){ctx.strokeStyle='rgba(120,230,255,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(e.x,e.y+2,(e.r||14)+6,6,0,0,TAU);ctx.stroke()}
     if(e.voidT>0){const h=e.ah||60;ctx.fillStyle='rgba(30,6,60,.35)';ctx.strokeStyle='rgba(190,130,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(e.x,e.y-h*.45,(e.r||14)+12,h*.6,0,0,TAU);ctx.fill();ctx.stroke();
       ctx.font='700 11px "Alegreya",serif';ctx.textAlign='center';ctx.fillStyle='#d8b8ff';ctx.fillText(Math.ceil(e.voidT)+'s',e.x,e.y-h-18)}
@@ -516,7 +516,7 @@ function drawRival0(e){
 }
 /* Ability aim and cast, drawn by aim type: a crosshair on a target, a ring on a spot, a line, or a
    ring around you. While it casts: a tracer, a thrown orb, a beam or a closing ring. */
-function drawAbility(q){const ab=abilityOf(q);if(!ab)return;const a=q.abil,c=q.abilCast,spin=reduced?0:G.t*2.4,col=ab.col,rgba=o=>'rgba('+col+','+o+')',mine=q===G.p;
+function drawAbility(q){const ab=abilityOf(q);if(!ab)return;if(vxOn()&&isHero(q.char)){vxAbility(q,ab);return}const a=q.abil,c=q.abilCast,spin=reduced?0:G.t*2.4,col=ab.col,rgba=o=>'rgba('+col+','+o+')',mine=q===G.p;
   ctx.save();ctx.lineWidth=2;
   const ring=(x,y,r,o,dash)=>{ctx.setLineDash(dash?[6,6]:[]);ctx.lineDashOffset=-spin*8;ctx.strokeStyle=rgba(o);ctx.fillStyle=rgba(o*.14);ctx.beginPath();ctx.ellipse(x,y,r,r*.55,0,0,TAU);ctx.fill();ctx.stroke()};
   const cross=(x,y)=>{const R=22+Math.sin(G.t*6)*2;ctx.setLineDash([]);ctx.strokeStyle=rgba(.9);ctx.beginPath();ctx.arc(x,y,R,0,TAU);ctx.stroke();for(let i=0;i<4;i++){const t=spin+i*TAU/4;ctx.beginPath();ctx.moveTo(x+Math.cos(t)*(R-8),y+Math.sin(t)*(R-8));ctx.lineTo(x+Math.cos(t)*(R+8),y+Math.sin(t)*(R+8));ctx.stroke()}};
@@ -811,6 +811,7 @@ function render(){
   (G.props||[]).forEach(o=>{if(!inView(o))return;const q=o.k?o:Object.assign({},o,{k:o.kind,d:o.done?1:0});if(VX&&(((q.k==='sq_giver'||q.k==='sq_lost')&&vxQuestPerson(q))||vxProp(q,o)))return;drawProp2(q)});
   (G.hazards||[]).forEach(h=>{if(inView(h)){drawHazard(h);if(VX)vxHazard(h)}});
   if(VX)for(const e of G.enemies)if(e.rustField&&!e.dead&&inView(e))vxRustField(e);
+  if(VX)vxCombat(inView);
   G.fx.forEach(f=>{if(f.k==='bossdie')drawBossDeath(f);else if(f.k==='kitdie'){const nm=Object.keys(KIT_OF).find(n=>KIT_OF[n]===f.key),q=1-clamp(f.t/f.m,0,1);if(nm)blit(ctx,nm,f.x,f.y,2,'hit',0,!!f.mir,(f.mir?-1:1)*Math.min(1.5,(f.m-f.t)*3),clamp(f.t/1.2,0,1))}});
   G.fx.forEach(f=>{if(f.k==='finalfx')drawFinalFx(f)});
   G.fx.forEach(f=>{if(f.k!=='ring')return;const q=reduced?.5:1-f.t/f.m;ctx.strokeStyle=f.c;ctx.globalAlpha=clamp(f.t/f.m,0,1);ctx.lineWidth=4;const R=f.r+(f.to-f.r)*q;ctx.beginPath();if(f.shape==='diamond'){ctx.moveTo(f.x,f.y-R);ctx.lineTo(f.x+R,f.y);ctx.lineTo(f.x,f.y+R);ctx.lineTo(f.x-R,f.y);ctx.closePath()}else ctx.arc(f.x,f.y,R,0,TAU);ctx.stroke();ctx.globalAlpha=1});
@@ -833,8 +834,61 @@ function render(){
   {const bu=G.fx.find(f=>f.k==='bossult');if(bu)drawBossUlt(bu)}
   if(aimHidden()&&mouse.sx!==undefined)drawCrosshair();
 }
-/* In fullscreen play the system cursor is hidden, so the game draws where you aim */
-function drawCrosshair(){const r=canvas.getBoundingClientRect(),x=mouse.sx-r.left,y=mouse.sy-r.top;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';const arms=c=>{ctx.strokeStyle=c;ctx.beginPath();for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){ctx.moveTo(x+a*5,y+b*5);ctx.lineTo(x+a*13,y+b*13)}ctx.stroke()};ctx.lineWidth=4;arms('rgba(20,13,7,.85)');ctx.lineWidth=2;arms('#f0c23c');ctx.fillStyle='#f0c23c';ctx.fillRect(x-1,y-1,2,2)}
+/* ---- Crosshairs (owner art, packed by tools/crosshairs.py into CROSSHAIR_URL) ----
+   While playing with a mouse the system cursor is hidden and the game draws a crosshair of the hero's own: every hero
+   has one for aiming and attacking, one for holding a charge and one for an armed or active ability, and forms (Wolf
+   Form, Fire Truck, bat) have their own. The three art variants each do one job:
+     solid (row 1)        aiming and attacking: crisp, tinted in the hero's colour, with an outline for contrast
+     translucent (row 2)  holding a charge: soft so the target shows through; it closes in as the charge fills and
+                          takes the tier colour (blue, green, red)
+     mask (row 0)         abilities and forms: tinted in the ability colour and glowing
+   Each stage sets the outline and glow so the crosshair reads on its ground (dark outline on light stages, a light
+   outline and glow on dark stages and at night). It tightens and turns red over an enemy, and kicks on each attack. */
+const XH_IDS=[...Array(55)].map((_,i)=>i+1).concat([81,85,90,103]),XH_CELL=32,XH_SIZE=64;
+// per hero: c colour (chosen to suit the character), n aim and attack, h holding a charge, a ability (ids from ASSETS/others/crosshair)
+const XHAIR={Detective:{c:'240,194,60',n:31,h:4,a:49},Vigilante:{c:'230,80,64',n:55,h:25,a:23},Guardian:{c:'255,220,110',n:46,h:47,a:29},Ranger:{c:'130,214,96',n:40,h:41,a:33},Inventor:{c:'90,220,255',n:39,h:22,a:15},
+  Firefighter:{c:'255,124,52',n:34,h:36,a:44},'Hero Shadow':{c:'176,124,255',n:50,h:51,a:52},Prodigy:{c:'255,150,200',n:37,h:38,a:48},Sage:{c:'211,168,255',n:21,h:14,a:5},Patriot:{c:'120,176,255',n:17,h:18,a:16},
+  Phantom:{c:'110,240,170',n:27,h:82,a:28},Pyromancer:{c:'255,112,40',n:9,h:10,a:30},Chronomancer:{c:'112,221,255',n:12,h:13,a:26},Beastmaster:{c:'224,164,92',n:53,h:54,a:49},Voidwalker:{c:'160,100,255',n:24,h:28,a:85},
+  Exorcist:{c:'255,229,159',n:45,h:44,a:42},'Gravity Mage':{c:'190,120,255',n:19,h:20,a:2},Druid:{c:'120,220,110',n:32,h:35,a:43},Cyborg:{c:'255,72,72',n:6,h:7,a:30},Illusionist:{c:'240,84,150',n:3,h:11,a:81}};
+// anyone else (villains and the rest) by how their weapon attacks
+const XH_KIND={shoot:{n:31,h:4,a:5},spell:{n:21,h:22,a:14},melee:{n:34,h:36,a:9},heal:{n:44,h:45,a:42},shield:{n:46,h:47,a:29},unarmed:{n:37,h:38,a:9}};
+const XH_FORM={wolf:{id:49,col:'255,200,90'},truck:{id:46,col:'255,110,70'},bat:{id:53,col:'200,120,255'}};
+// stages: outline colour, and whether it glows (dark grounds)
+const XH_STAGE={1:['20,12,6',0],2:['20,12,6',0],3:['14,10,24',0],4:['246,238,220',1],5:['20,12,6',0],6:['20,12,6',0],7:['30,16,8',0],8:['246,238,220',1],9:['246,238,220',1],10:['246,238,220',1]};
+const XH={img:null,ok:false,cache:new Map(),kick:0,lastAtk:0};
+if(typeof CROSSHAIR_URL==='string'){XH.img=new Image();XH.img.onload=()=>{XH.ok=true};XH.img.src=CROSSHAIR_URL}
+/* one tinted crosshair: row (0 mask, 1 solid, 2 translucent), shape id, colour 'r,g,b'; cached per combination */
+function xhSprite(row,id,col){if(typeof col==='string'&&col[0]==='#'){const v=parseInt(col.slice(1,7),16);col=((v>>16)&255)+','+((v>>8)&255)+','+(v&255)}const key=row+'|'+id+'|'+col;let c=XH.cache.get(key);if(c)return c;const k=XH_IDS.indexOf(id);if(k<0||!XH.ok)return null;
+  c=document.createElement('canvas');c.width=c.height=XH_CELL;const g=c.getContext('2d');g.drawImage(XH.img,k*XH_CELL,row*XH_CELL,XH_CELL,XH_CELL,0,0,XH_CELL,XH_CELL);
+  const im=g.getImageData(0,0,XH_CELL,XH_CELL),d=im.data,[r,gg,b]=col.split(',').map(Number);
+  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const v=row===0?1:Math.min(1.25,d[i]/255*1.55+.25);d[i]=Math.min(255,r*v+(row===0?40:0));d[i+1]=Math.min(255,gg*v+(row===0?40:0));d[i+2]=Math.min(255,b*v+(row===0?40:0))}
+  g.putImageData(im,0,0);if(XH.cache.size>400)XH.cache.clear();XH.cache.set(key,c);return c}
+/* which crosshair this moment calls for */
+function xhPick(p){const set=XHAIR[p.char]||XH_KIND[(WEAPONS[p.weapon]||{}).m]||XH_KIND.melee,hero=set.c||spellCol(p.char,'orb')||'240,194,60';
+  if(typeof wolfForm==='function'&&wolfForm(p))return{row:0,id:XH_FORM.wolf.id,col:XH_FORM.wolf.col,glow:1};
+  if(typeof riding==='function'&&riding(p))return{row:0,id:XH_FORM.truck.id,col:XH_FORM.truck.col,glow:1};
+  if(typeof batForm==='function'&&batForm(p))return{row:0,id:XH_FORM.bat.id,col:XH_FORM.bat.col,glow:1};
+  const ab=typeof abilityOf==='function'&&abilityOf(p);
+  if(p.abil||p.abilCast)return{row:0,id:set.a,col:(ab&&ab.col)||hero,glow:1};
+  if(p.chg>0){const t=p.chgTier||0;return{row:2,id:set.h,col:t?TIER_COL[t]:hero,charge:p.chg,ready:p.chg>=CHARGE.min}}
+  return{row:1,id:set.n,col:hero}}
+function drawCrosshair(){const r=canvas.getBoundingClientRect(),x=mouse.sx-r.left,y=mouse.sy-r.top;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  const p=G.p;if(!p||p.deadT>0||p.respawnT>0||!XH.ok){// fallback: the old drawn cross
+    const arms=c=>{ctx.strokeStyle=c;ctx.beginPath();for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){ctx.moveTo(x+a*5,y+b*5);ctx.lineTo(x+a*13,y+b*13)}ctx.stroke()};ctx.lineWidth=4;arms('rgba(20,13,7,.85)');ctx.lineWidth=2;arms('#f0c23c');return}
+  const pk=xhPick(p),st=XH_STAGE[G.stage]||XH_STAGE[1],night=nightness(G.hour)>.55,lightInk=st[1]||night,ink=lightInk?'246,238,220':st[0];
+  // over an enemy it tightens and the outline turns red
+  const foe=G.enemies.some(e=>!e.dead&&Math.hypot(e.x-mouse.x,(e.y-(e.ah?e.ah*.4:20))-mouse.y)<(e.r||14)+16);
+  // each new attack kicks it out a little
+  if((p.atkT||0)>XH.lastAtk+.01)XH.kick=1;XH.lastAtk=p.atkT||0;XH.kick=Math.max(0,XH.kick-.12);
+  let sc=XH_SIZE*(foe?.88:1)*(1+.22*XH.kick),rot=0,alpha=1;
+  if(pk.charge!==undefined){sc*=1.35-.45*Math.min(1,pk.charge);rot=reduced?0:G.t*(pk.ready?2.5:1.2);if(pk.ready&&!reduced)sc*=1+.06*Math.sin(G.t*14)}
+  if(pk.row===0&&!reduced)sc*=1+.05*Math.sin(G.t*6);
+  const spr=xhSprite(pk.row,pk.id,pk.col);if(!spr)return;ctx.save();ctx.translate(Math.round(x),Math.round(y));if(rot)ctx.rotate(rot);ctx.imageSmoothingEnabled=false;const h=sc/2;
+  // outline for contrast: the shape drawn in the stage's ink, one step out in each direction (red over an enemy)
+  const out=xhSprite(0,pk.id,foe?'230,60,50':ink);if(out&&pk.row!==2){ctx.globalAlpha=pk.row===0?.55:.9;for(const [dx,dy] of [[-2,0],[2,0],[0,-2],[0,2]])ctx.drawImage(out,-h+dx,-h+dy,sc,sc)}
+  // glow on dark stages, at night, and for abilities and forms
+  if(pk.glow||lightInk){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35+(reduced?0:.15*Math.sin(G.t*5));const gl=xhSprite(0,pk.id,pk.col);ctx.drawImage(gl,-h*1.25,-h*1.25,sc*1.25,sc*1.25);ctx.globalCompositeOperation='source-over'}
+  ctx.globalAlpha=alpha;ctx.drawImage(spr,-h,-h,sc,sc);ctx.restore()}
 /* Fullscreen ultimate: world dims and nearly stops, a character banner slashes across, then flash and shockwaves */
 function drawUlt(u){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=true;

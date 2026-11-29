@@ -316,7 +316,8 @@ $('sound').onclick=ev=>{audioOn();toggleSound();ev.currentTarget.blur()};
 /* Fullscreen. Browsers keep Esc for themselves, so the game reacts to the change, not the key. */
 const SCREEN=$('screen'),canFullscreen=!!(SCREEN.requestFullscreen||SCREEN.webkitRequestFullscreen);
 function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||null}
-function aimHidden(){return !!fsEl()&&G.mode==='play'&&!touchMode}
+/* While playing with a mouse the system cursor is hidden and the game draws the hero's crosshair (render.js) */
+function aimHidden(){return G.mode==='play'&&!touchMode}
 function toggleFullscreen(){if(!canFullscreen)return;try{const going=!fsEl(),r=fsEl()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(SCREEN.requestFullscreen||SCREEN.webkitRequestFullscreen).call(SCREEN);if(r&&r.catch)r.catch(()=>{});
   // phones play sideways only: ask the browser to hold landscape while fullscreen (ignored where unsupported)
   if(going&&touchMode&&r&&r.then)r.then(()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{})}catch(e){}})}catch(e){}}
