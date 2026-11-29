@@ -807,10 +807,17 @@ ok(T.hasFinisher(T.ABILITIES.Cyborg)&&T.hasFinisher(T.ABILITIES.Prodigy)&&!T.has
 {const r=mk(),p=s.createRoom(r,'Hero Shadow',null,'Gone');T.enter(r);G().enemies=[];G().p=p;const e=T.spawnMob(0,{x:p.x+60,y:p.y},false);e.aware=true;p.actions.push({n:'ability'});for(let i=0;i<10;i++){s.step(r,1/30);r.ev.length=0}ok(!e.aware&&p.inv>0,'enemies lose track of an invisible player, who cannot be hurt')}
 {const r=mk(),p=s.createRoom(r,'Blood Reaper',null,'Roar');T.enter(r);G().enemies=[];G().p=p;const e=T.spawnMob(0,{x:p.x+150,y:p.y},false);p.actions.push({n:'ability'});s.step(r,1/30);r.ev.length=0;ok(e.tauntT>0&&e.tauntId===(p.id||0),'a roar taunts nearby enemies')}
 // Sprint: faster with Shift held, costs mana, and stops while attacking.
-{const go=(sp,l)=>{const r=mk(),p=s.createRoom(r,'Detective',null,'Run');T.enter(r);G().enemies=[];p.mana=p.s.maxMana;const W=G().w;p.x=G().safe.x;p.y=G().safe.y;const x0=p.x,m0=p.mana;p.input.x=1;p.input.y=0;p.input.sp=sp;p.input.l=l;p.input.ax=p.x+500;p.input.ay=p.y;for(let i=0;i<15;i++){s.step(r,1/30);r.ev.length=0}return{d:p.x-x0,mana:p.mana-m0,sprint:p.sprint}};
+{const go=(sp,l,frames=15,setup)=>{const r=mk(),p=s.createRoom(r,'Detective',null,'Run');T.enter(r);G().enemies=[];p.mana=p.s.maxMana;p.stam=T.STAMINA.max;if(setup)setup(p);p.x=G().safe.x;p.y=G().safe.y;const m0=p.mana,s0=p.stam;p.input.x=1;p.input.y=0;p.input.sp=sp;p.input.l=l;p.input.ax=p.x+500;p.input.ay=p.y;let last=0,x1=p.x;for(let i=0;i<frames;i++){x1=p.x;s.step(r,1/30);r.ev.length=0;last=p.x-x1}return{p,step:last,mana:p.mana-m0,stam:p.stam-s0,sprint:p.sprint,tier:T.runTier(p)}};
  const walk=go(false,false),run=go(true,false),hit=go(true,true);
- ok(run.sprint&&Math.abs(run.d/walk.d-T.SPRINT.mul)<.08,'sprinting moves '+T.SPRINT.mul+' times as far: '+(run.d/walk.d).toFixed(2));
- ok(run.mana<walk.mana,'sprinting costs mana');ok(!hit.sprint,'attacking stops a sprint')}
+ ok(run.sprint&&run.tier===1&&Math.abs(run.step/walk.step-T.STAMINA.mul[1])<.08,'a short run is the normal run, '+T.STAMINA.mul[1]+' times walking: '+(run.step/walk.step).toFixed(2));
+ const med=go(true,false,15,p=>{p.sprintT=1.4}),fast=go(true,false,15,p=>{p.sprintT=2.8});
+ ok(med.tier===2&&Math.abs(med.step/walk.step-T.STAMINA.mul[2])<.1&&fast.tier===3&&Math.abs(fast.step/walk.step-T.STAMINA.mul[3])<.1,'holding Shift longer moves up to a medium run and then a fast run ('+(med.step/walk.step).toFixed(2)+', '+(fast.step/walk.step).toFixed(2)+')');
+ ok(run.stam<0&&fast.stam<med.stam&&Math.abs(run.mana)<1e-9,'running uses stamina (faster runs use more), not mana');ok(!hit.sprint,'attacking stops a sprint');
+ const empty=go(true,false,15,p=>{p.stam=0});ok(!empty.sprint,'with no stamina left you walk');
+ {const r=mk(),p=s.createRoom(r,'Detective',null,'Dodge');T.enter(r);G().enemies=[];p.stam=0;p.cd.dash=0;p.actions.push({n:'dash'});s.step(r,1/30);ok(p.dashT>0&&p.stam===0,'a dodge works even with no stamina');p.stam=50;p.cd.dash=0;p.actions.push({n:'dash'});s.step(r,1/30);ok(Math.abs(p.stam-(50-T.STAMINA.dodge))<.5,'a dodge takes '+T.STAMINA.dodge+' stamina')}
+ {const lo={lvl:1},hi={lvl:20};ok(T.stamRegen(hi)>T.stamRegen(lo),'stamina comes back faster at higher levels ('+T.stamRegen(lo).toFixed(1)+' vs '+T.stamRegen(hi).toFixed(1)+' a second)')}
+ {const r=mk(),p=s.createRoom(r,'Detective',null,'Tonic');T.enter(r);G().enemies=[];p.stam=10;p.stamina=1;p.actions.push({n:'tonic'});s.step(r,1/30);ok(p.stam>=T.STAMINA.max-1&&p.stamina===0,'the Stamina Tonic refills stamina');
+  ok(T.SHOP.some(x=>x.id==='stamina'),'the haven shop sells the Stamina Tonic');p.nearSafe=true;p.x=G().safe.x;p.y=G().safe.y;p.gold=999;p.actions.push({n:'shop',v:'stamina'});s.step(r,1/30);ok(p.stamina===1,'buying a tonic adds one')}}
 // Skills train to 100, and enemies carry a level from the stage.
 ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains to rank 100');
 {const r=mk(),p=s.createRoom(r,'Detective',null,'Rank');T.enter(r);p.sp=3;p.skills.power=15;p.actions.push({n:'skill',v:'power'});s.step(r,1/30);r.ev.length=0;ok(p.skills.power===16,'a skill trains past the old cap of 15');
@@ -1057,6 +1064,10 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
   g.side=[{id:d.id,kind,st:0,have:0,need:d.n||1,t:0}];g.props=g.props.filter(o=>o.kind!=='sq_giver');const gold=p.gold,xp=p.xp+p.lvl*1e6;
   p.actions.push({n:'quest',v:d.id});st();const q=g.side[0];ok(q.st===1,kind+': accepting starts the quest');finish[kind](g,q);
   ok(q.st===2&&p.gold>gold&&(p.xp+p.lvl*1e6)>xp,kind+': finishing pays gold and experience')}
+ {const d=all.find(q=>q.kind==='rescue'),n=+Object.keys(SQ).find(k=>SQ[k].includes(d));const g=go(n);g.side=[{id:d.id,kind:'rescue',st:0,have:0,need:1,t:0}];g.props=g.props.filter(o=>o.kind!=='sq_giver');
+  p.actions.push({n:'quest',v:d.id});st();const o=g.props.find(o=>o.q===d.id&&o.kind==='sq_lost');p.x=o.x+900;p.y=o.y;const x0=o.x,y0=o.y;let far=0,moved=0,px=o.x,py=o.y;
+  for(let i=0;i<30*14;i++){st();far=Math.max(far,Math.hypot(o.x-x0,o.y-y0));moved+=Math.hypot(o.x-px,o.y-py);px=o.x;py=o.y}
+  ok(!o.by&&moved>20&&far<=T.LOST_WANDER.r*2+1,'the lost wander near where they were lost while nobody has found them ('+Math.round(moved)+' walked, never more than '+Math.round(far)+' from home)')}
  {const g=go(2);const q=g.side[0],before=JSON.stringify(g.side);p.actions.push({n:'quest',v:'nope'});p.actions.push({n:'quest',v:{x:1}});p.actions.push({n:'quest',v:'x'.repeat(5000)});st();ok(JSON.stringify(g.side)===before,'the quest action ignores unknown or malformed ids')}
  {const g=go(3);g.side.forEach(q=>{q.st=1});g.killsStage=1e6;st(3);g.gate.open=false;T.openGate();ok(g.gate.open,'unfinished side quests never keep the gate shut')}
 }

@@ -550,9 +550,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .screen.mland.touch-playing .touch-ability[hidden]{display:none}
 .screen.mland.touch-playing .touch-ability button{position:static;width:56px;height:56px}
 /* items: a small row along the bottom, a little left of centre to clear the attack cluster */
-.screen.mland.touch-playing .touch-primary [data-a="potion"],.screen.mland.touch-playing .touch-primary [data-a="fast"],.screen.mland.touch-playing .touch-primary [data-a="magic"],.screen.mland.touch-playing .touch-primary [data-a="heal"],.screen.mland.touch-playing .touch-primary [data-a="team"],.screen.mland.touch-playing .touch-primary [data-a="revive"]{bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
-.screen.mland.touch-playing .touch-primary [data-a="potion"]{left:calc(44% - 136px)}.screen.mland.touch-playing .touch-primary [data-a="fast"]{left:calc(44% - 90px)}.screen.mland.touch-playing .touch-primary [data-a="magic"]{left:calc(44% - 44px)}
+.screen.mland.touch-playing .touch-primary [data-a="potion"],.screen.mland.touch-playing .touch-primary [data-a="fast"],.screen.mland.touch-playing .touch-primary [data-a="magic"],.screen.mland.touch-playing .touch-primary [data-a="tonic"],.screen.mland.touch-playing .touch-primary [data-a="heal"],.screen.mland.touch-playing .touch-primary [data-a="team"],.screen.mland.touch-playing .touch-primary [data-a="revive"]{bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+.screen.mland.touch-playing .touch-primary [data-a="potion"]{left:calc(44% - 182px)}.screen.mland.touch-playing .touch-primary [data-a="fast"]{left:calc(44% - 136px)}.screen.mland.touch-playing .touch-primary [data-a="magic"]{left:calc(44% - 90px)}.screen.mland.touch-playing .touch-primary [data-a="tonic"]{left:calc(44% - 44px)}
 .screen.mland.touch-playing .touch-primary [data-a="heal"]{left:calc(44% + 2px)}.screen.mland.touch-playing .touch-primary [data-a="team"]{left:calc(44% + 48px)}.screen.mland.touch-playing .touch-primary [data-a="revive"]{left:calc(44% + 94px)}
+/* fullscreen on the title, modes and character screens: a small plaque in the top right, above the splash */
+.fsany{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:40;font:700 13px "Cinzel",serif;color:#f0e2c4;background:#2a1d10;border:2px solid #a8823c;box-shadow:0 3px 0 #120a04;padding:6px 12px;cursor:pointer}
+.fsany:hover,.fsany:focus-visible{border-color:#f0c23c;outline:none}
+@media(max-width:620px){.fsany{font-size:10px;padding:3px 7px;top:calc(env(safe-area-inset-top,0px) + 4px);right:calc(env(safe-area-inset-right,0px) + 4px)}}
 /* menu buttons: small and round in the top right */
 .screen.mland.touch-playing .touch-tools{left:auto;right:calc(env(safe-area-inset-right,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto;flex-direction:column;align-items:end;gap:6px}
 .screen.mland.touch-playing .touch-tools>button{position:static;width:36px;height:36px}
@@ -600,6 +604,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
           <button type="button" data-a="team"><span class="touch-icon" aria-hidden="true">✦</span><span class="touch-label">Team</span></button>
           <button type="button" data-a="revive" aria-label="Hold to revive"><span class="touch-icon" aria-hidden="true">✚</span><span class="touch-label">Revive</span></button>
           <button type="button" data-a="magic"><span class="touch-icon" aria-hidden="true">✦</span><span class="touch-label">2× damage</span></button>
+          <button type="button" data-a="tonic"><span class="touch-icon" aria-hidden="true">≈</span><span class="touch-label">Stamina</span></button>
           <button type="button" data-a="potion"><span class="touch-icon" aria-hidden="true">⚗</span><span class="touch-label">Potion</span></button>
           <button type="button" data-a="ult"><span class="touch-icon" aria-hidden="true">✹</span><span class="touch-label">Ult</span></button>
           <button type="button" data-a="dash"><span class="touch-icon" aria-hidden="true">➤</span><span class="touch-label">Dodge</span></button>
@@ -636,6 +641,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
         </aside>
         <section class="md-panel" id="mdpanel" hidden></section>
       </div>
+      <button class="fsany" id="fsany" type="button" hidden>Fullscreen</button>
       <div class="splash" id="splash">
         <img class="sp-poster" id="spposter" alt="">
         <canvas class="sp-fx" id="spfx" aria-hidden="true"></canvas>

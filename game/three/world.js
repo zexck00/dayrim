@@ -13,8 +13,8 @@ import {createVfx} from './vfx.js';
 import {createCombat} from './combat.js';
 import {themeFor,STAGE_THEMES} from './stages.js';
 import {DAYRIM64,hexToRgb,nearest} from './palette.js';
-import {buildVoxel,createHeroes,isoMatrix,isoDepth,BILL_V,ISO_R} from './voxel.js';
-export {isoProject,isoUnproject,isoScale,isoSpan,isoInView,isoDepth,ISO_TURN,ISO_ELEV} from './voxel.js';
+import {buildVoxel,createHeroes,createDynBlocks,VX_FADE,isoMatrix,isoDepth,BILL_V,ISO_R} from './voxel.js';
+export {isoProject,isoUnproject,isoScale,isoSpan,isoInView,isoDepth,ISO_TURN,ISO_ELEV,HOUSE} from './voxel.js';
 import {Group} from '../vendor/three.module.js';
 export {DAYRIM64,buildLut,nearest,lutLookup} from './palette.js';
 export {STAGE_THEMES,themeFor,THEME_KEYS} from './stages.js';
@@ -45,10 +45,10 @@ export function createWorld(canvas){
   const underGeo=new PlaneGeometry(1,1);{const ix=underGeo.index.array;for(let i=0;i<ix.length;i+=3){const t=ix[i+1];ix[i+1]=ix[i+2];ix[i+2]=t}}
   const underMat=new MeshBasicMaterial({map:underTex,transparent:true,depthWrite:false,blending:CustomBlending,blendEquation:AddEquation,
     blendSrc:SrcAlphaFactor,blendDst:OneMinusSrcAlphaFactor,blendSrcAlpha:ZeroFactor,blendDstAlpha:OneFactor});
-  const under=new Mesh(underGeo,underMat);under.frustumCulled=false;under.renderOrder=1;scene.add(under);
+  const underSize=[0,0],under=new Mesh(underGeo,underMat);under.frustumCulled=false;under.renderOrder=1;scene.add(under);
   let terrain=null,veg=null,water=null,theme=STAGE_THEMES[0],lastSt=null,vox=null,voxOn=false;
   // voxel preview: block stage built on demand, block heroes
-  const heroRoot=new Group();scene.add(heroRoot);const heroes=createHeroes(heroRoot);
+  const heroRoot=new Group();scene.add(heroRoot);const heroes=createHeroes(heroRoot),dyn=createDynBlocks(heroRoot);
   const showVox=()=>{if(voxOn&&!vox&&lastSt){vox=buildVoxel(lastSt,theme);scene.add(vox)}if(vox)vox.visible=voxOn;if(terrain)terrain.visible=!voxOn;if(veg)veg.visible=!voxOn;heroRoot.visible=voxOn};const M=new Matrix4(),clear=new Color(),wind={value:0},tc=new Color(),tc2=new Color();
   const mixHex=(a,b,k)=>'#'+tc.set(a).lerp(tc2.set(b),k).getHexString();
   return{
@@ -75,7 +75,10 @@ export function createWorld(canvas){
       const sw=Math.round(f.W*f.dpr),sh=Math.round(f.H*f.dpr);
       if(canvas.width!==sw||canvas.height!==sh)renderer.setSize(sw,sh,false);
       const iso=!!(f.iso&&voxOn&&vox);post.size(iso?f.rw:f.iw,iso?f.rh:f.ih);
-      if(underCanvas.width!==f.iw||underCanvas.height!==f.ih){underCanvas.width=f.iw;underCanvas.height=f.ih;underTex.dispose()}
+      // the game may resize the ground layer itself (the voxel view does, in w3Begin), so the texture is rebuilt whenever
+      // its size differs from the one last uploaded; otherwise the old picture (the haven, rings) stays stuck to the camera
+      if(underCanvas.width!==f.iw||underCanvas.height!==f.ih){underCanvas.width=f.iw;underCanvas.height=f.ih}
+      if(underCanvas.width!==underSize[0]||underCanvas.height!==underSize[1]){underSize[0]=underCanvas.width;underSize[1]=underCanvas.height;underTex.dispose()}
       M.set(...(iso?isoMatrix(f.cx,f.cy,f.W,f.H,f.s,DEPTH_R):obliqueMatrix(f.cx,f.cy,f.vw,f.vh)));cam.projectionMatrix.copy(M);cam.projectionMatrixInverse.copy(M).invert();
       // combat glows and weather move first; their flashes join the point lights below
       const dt=lastT===null?0:Math.min(.1,Math.max(0,(f.time||0)-lastT));lastT=f.time||0;
@@ -85,7 +88,7 @@ export function createWorld(canvas){
       light.update({cx:f.cx,cy:f.cy,vw:f.vw,vh:f.vh,sun:{dir:f.sun.dir,col:mixHex(f.sun.col,theme.sun,.35),i:f.sun.i},amb:{sky:mixHex(f.amb.sky,theme.sky,.25),ground:mixHex(f.amb.ground,theme.gnd,.5),i:f.amb.i},lights:f.lights.concat(glows,fight)});
       wind.value=f.time||0;if(water)water.userData.update(f.time||0,f.dayLight===undefined?1:f.dayLight);
       under.position.set(f.cx,f.cy,2);under.scale.set(f.vw,f.vh,1);under.updateMatrix();underTex.needsUpdate=true;
-      if(iso)heroes.update(f.heroes||[],f.time||0);
+      if(iso){heroes.update(f.heroes||[],f.time||0);dyn.update(f.blocks||[]);VX_FADE.on.value=f.fade===false?0:1;if(f.hero)VX_FADE.hero.value.set(f.hero.x,f.hero.y);else VX_FADE.hero.value.set(-1e6,-1e6)}
       cards.begin(f.cy,DEPTH_R,f.cardLight,iso?{cx:f.cx,cy:f.cy,R:ISO_R,V:BILL_V,depth:isoDepth}:null);for(const c of f.cards)cards.add(c.canvas,c.q,c.footY,c.dynamic,c.sink);cards.end();
       const u=post.uniforms;u.tint.value.set(f.tint[0],f.tint[1],f.tint[2],f.tint[3]);
       // ink edge: a jump of about 14 world rows in depth
@@ -95,6 +98,6 @@ export function createWorld(canvas){
       post.render();
     },
     stats:()=>vfx.counts(),
-    dispose(){for(const o of [terrain,veg,water,vox])if(o)o.userData.dispose();heroes.dispose();vfx.dispose();combat.dispose();post.dispose();light.dispose();cards.dispose();underGeo.dispose();underMat.dispose();underTex.dispose();renderer.dispose()}
+    dispose(){for(const o of [terrain,veg,water,vox])if(o)o.userData.dispose();heroes.dispose();dyn.dispose();vfx.dispose();combat.dispose();post.dispose();light.dispose();cards.dispose();underGeo.dispose();underMat.dispose();underTex.dispose();renderer.dispose()}
   };
 }

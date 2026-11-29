@@ -4,6 +4,42 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ## [Unreleased]
 
+### 30 November 2026
+
+- New: stamina. A stamina bar sits under your mana bar. Hold Shift to run: first a normal run, then a medium run after a second or so, then a fast run, each using more stamina. Running no longer costs mana. Dodging is always allowed but uses some stamina. Stamina comes back after a short rest, faster at higher levels.
+- New: the Stamina Tonic in the haven shop refills your stamina (key 4, or the Stamina button on phones). You start with one.
+- Everyone walks a little faster.
+- Fullscreen buttons on the title, modes and character screens, and in the menu.
+- The voxel view stays on until you turn it off with its button: menus, pausing, the title screen, a new run or a new stage no longer turn it off, and it comes back on when you reload the page.
+
+### 29 November 2026
+
+- Voxel view: heroes face the way they walk and turn smoothly, instead of walking backwards while facing where you aim; they turn to your aim to attack, charge, cast, guard or fire a beam.
+- Voxel view: charging an attack raises an aura at your feet in your hero's own colours: an inner ring that turns and ripples, the blue, green or red tier ring turning the other way, flames at red and rising sparks. Every attack sends a short ripple out from your feet.
+- Voxel view: minions and villagers now walk, run, wind up, strike and stagger with the same moves as the heroes.
+- Voxel view: town squares are cobbled stone in each stage's own colours, bridges have planks, rails and posts, and dirt paths are speckled earth. Before, squares were covered in wooden planks and paths looked like plank floors.
+- The stage song is gentler: "For the King" now plays softly for the first 10 seconds of every new stage and then fades back to the usual stage sound, instead of looping loudly on stages 2, 4, 6, 8 and 10.
+- After a boss falls, the victory music plays for 8 seconds and then fades slowly away.
+- Lost sheep, hounds and villagers in side quests now wander and graze near where they were lost until you find them.
+- Voxel view: the haven house is bigger, with taller walls and door. The door swings in as you arrive and out as you leave, and the roof clears as soon as you step inside. Inside are four stations under floating icons: the shop (potion), weapon upgrades (sword), training (dumbbell) and saving (diskette). Step on a station's glowing tile to open it; the diskette asks "Save progress?" with Yes and No. There is a bed to rest in, a hearth, shelves and barrels.
+- Voxel view: the lost sheep is a proper block sheep that walks with stepping legs in any direction, nods, wags its tail and grazes when it stands still.
+- Fixed: opening a menu (or the haven's shop with R) no longer switches the voxel view off.
+- Voxel view: charging an attack shows in blocks. A ring of blocks lies around your feet in the tier's colour (blue, then green after 3 seconds, then red after 6), with sparks rising at green and red. Gunners see dotted lines showing where the charged shot will go, and everyone else gathers a glowing core in the hand. Letting go throws a burst of blocks in the tier's colour.
+- Voxel view fixes after checking every hero's normal attack, charged attack and ability:
+  - Flashing while invulnerable now turns the body half see-through instead of hiding it, so the Ranger and Hero Shadow stay visible (faintly) while they vanish.
+  - The Illusionist's decoy stands up as a see-through copy instead of lying flat on the ground, and the Phantom's blitz afterimages are see-through copies too.
+  - The Guardian's Aegis bar (and the Soul Anvil's) floats over the hero instead of lying on the ground behind them.
+- Voxel view: attacks are blocks too. Shots fly at chest height in their own shapes: bullets and tracers, arrows with heads and feathers, wind crescents, spinning cards, flasks, crystal shards, and glowing orbs and comets with little blocks circling them. Stronger shots carry a ring of coloured blocks, piercing shots leave a cyan streak and pushing shots a white ring. Guns flash at the muzzle, spells ring the hand, melee swings sweep a fan of blocks in the weapon's colour, and Rapid fire makes embers circle the gun hand.
+- Voxel view: heroes now move like their 2D sprites, with the same poses at the same moments. Each kind of weapon has its own attack: punches, gun shots with a kick, club and blade swings, two-handed overhead blows with hammers and axes, spear and knife thrusts, thrown flasks and cards, two-handed spell casts, drawing a bow and a shield bash. Also new: charging leans back and trembles, beams push both arms forward, casting raises both arms, picking things up crouches and lifts, downed heroes get back up when revived, respawning heroes rise out of the ground, lunges leave fading copies behind, stealth turns you see-through, and wading goes waist-deep.
+- Fixed: in the voxel view, a copy of the haven's green ring and its wooden sign followed you around the map. The ground layer now redraws properly whenever its size changes.
+- Voxel view: the haven is now a log house with a red shingle roof, a chimney that smokes, lit windows, a sign and a lantern over the door. The door swings open when someone comes near and closes behind them. Step inside and the roof lifts away and the front walls drop, so you can see the room from above: hearth, bed, table and stools, the shop counter with potions, barrels and a rug. The house is for looks only: you walk through its walls as before, and R at the haven works the same.
+- Voxel view: each stage now has its own walls. Sunrise Hollow has stone under leafy hedges, Noonshade Thicket mossy rock under pointed pine rows, Duskwater Fen muddy banks with willow tops and hanging moss, and Webbed Barrow uneven grey stones with webs and bones. Sporefall Marsh has earth banks with glowing mushroom caps, Ruined Vale broken masonry with ivy, Rustleaf Woods riveted rusty iron under autumn leaves, Midnight Warrens dark rock with roots and glowing crystals, Blightmoor thorned obsidian with violet cracks, and The Last Night black basalt with lava cracks and spikes.
+- Voxel view: ponds and rivers have a low bank of earth and stones along the shore, so the water sits lower than the land.
+- Voxel view: stage goals are blocks: crystal pillars (with a gold crack once hit), egg sacs on their webs, banshee lanterns (lit or dark), spore vents and the vents you cleanse, the Rusted Ghoul's generator and coil, scrap parts, clean springs and pressure plates. Their rings, timers and labels stay as before.
+- Voxel view: hazards rise from the ground: toxin and spore clouds drift up in blocks, burning ground flickers with block flames, vents and springs puff and bubble, and orange sparks circle the Rusted Ghoul's rust field.
+- Voxel view: walls and trees between the camera and your hero thin out so you can always see yourself.
+- Voxel view: the camera eases in a little when you are alone and back out to the normal view when a fight starts or a boss is near. It never shows more of the map than the classic view.
+
 ### 27 November 2026
 
 - The voxel view now has a block landscape on all 10 stages, in each stage's own style: oak woods and meadows, dense pines, marsh willows and reeds, dead trees, giant glowing mushrooms, cypress spires, autumn maples, root trees and burrows, thorn woods, and dark spires, with their stones, stumps, webs, bones, columns, crystals and other scenery. The ground has grass tufts, flowers, pebbles and puddles on the paths, wet mud with puddles, plank bridges with rails, stones along the shore and fallen logs. Braziers are block posts with a flickering flame.

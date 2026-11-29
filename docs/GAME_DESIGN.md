@@ -608,7 +608,8 @@ The owner asked for these during playtesting on dev. They change the design abov
 - **Enemies:** every enemy is 25% stronger, there are 25% more, and they arrive 25% faster than the tables above, so the larger maps stay busy.
 - **Boss fights:** the arena no longer fences players in, because its edge could trap them in walls. Respawns always land in the open, and an Unstuck button exists.
 - **Stage 5 toxin:** gentler than first built (it builds at 0.5% a second and full toxin never takes you below 20% life), with clean springs on the map.
-- **Music:** "For the King" plays on stages 2, 4, 6, 8 and 10 with the bird ambience at half; the boss "not defeated yet" track plays in 10 second bursts and a victory loop plays on a boss kill.
+- **Music:** "For the King" greets every new stage softly for its first 10 seconds, with the bird ambience at half, then the usual stage sound returns (2026-11-29, it was too loud looping on even stages). The boss "not defeated yet" track plays in 10 second bursts, and the victory music plays for 8 seconds after a boss kill and fades away.
+- **Stamina and running (2026-11-30):** a stamina bar sits beside life and mana. Shift runs instead of costing mana: a normal run (×1.4), then a medium run after 1.2 s (×1.65) and a fast run after 2.6 s (×1.9), each draining more stamina. A dodge is always allowed and takes 12 stamina. Stamina returns after 0.6 s of rest at 8 + 0.6 per level a second, and the haven shop sells a Stamina Tonic (key 4) that refills it. Everyone walks 10% faster than before. Speed boosts from abilities and the Fast Pill multiply on top.
 - **Modes:** Story mode and Warzone are paused (greyed out) so work can focus on Quick Game.
 
 ## 21. The Swarm

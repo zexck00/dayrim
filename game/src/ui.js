@@ -106,14 +106,14 @@ function renderMenu(){
   else if(menuTab==='gym'){body='<p class="mhead">Gold: <b>'+Math.floor(p.gold)+'</b>. Training is permanent and gets more expensive.</p>'+GYM.map(g=>{const r=p.train[g.id]||0,cost=gymCost(r);return'<div class="mrow"><div><strong>'+g.n+'</strong><span>'+g.d+'</span></div><em>'+r+' done</em><button type="button" class="buy" data-gym="'+g.id+'"'+(p.gold<cost?' disabled':'')+'>'+cost+' gold</button></div>'}).join('')}
   else if(menuTab==='shop'){body='<p class="mhead">Gold: <b>'+Math.floor(p.gold)+'</b>. You can carry up to 9 of each.</p>'+SHOP.map(s=>{const cost=shopCost(s),have=p[s.id];return'<div class="mrow"><div><strong>'+s.n+'</strong><span>'+s.d+'</span></div><em>'+have+' held</em><button type="button" class="buy" data-shop="'+s.id+'"'+(p.gold<cost||have>=9?' disabled':'')+'>'+cost+' gold</button></div>'}).join('')}
   else{body='<p class="mhead">'+(netOn()&&!netIsHost()?'Only the room host can change stage.':'Replay any unlocked stage to train.')+'</p>'+STAGES.map((s,i)=>{const n=i+1,locked=n>p.maxStage;return'<div class="mrow"><div><strong>Stage '+n+': '+s.n+'</strong><span>Boss: '+(locked?'unknown':(s.label||s.boss))+'. Recommended level '+recLevel(n)+'.</span></div><em>'+(n<=p.beaten?'Cleared':locked?'Locked':'Open')+'</em><button type="button" class="buy" data-go="'+n+'"'+(locked||n===G.stage||(netOn()&&!netIsHost())?' disabled':'')+'>'+(n===G.stage?'Here':'Go')+'</button></div>'}).join('')}
-  c.innerHTML='<div class="sel-top"><h2>Stage '+G.stage+' · Level '+p.lvl+'</h2><div class="tabs">'+tabs.map(t=>'<button class="tab" type="button" data-m="'+t[0]+'" aria-pressed="'+(menuTab===t[0])+'">'+t[1]+'</button>').join('')+'</div></div><div class="mlist">'+body+'</div><div class="btnrow"><button class="go" id="go" type="button">Back to the city</button><button class="ghost" id="tomenu" type="button">Return to main menu</button></div>';
+  c.innerHTML='<div class="sel-top"><h2>Stage '+G.stage+' · Level '+p.lvl+(canFullscreen?' <button class="ghost fsmenu" type="button" data-fs>'+(fsEl()?'Exit fullscreen':'Fullscreen')+'</button>':'')+'</h2><div class="tabs">'+tabs.map(t=>'<button class="tab" type="button" data-m="'+t[0]+'" aria-pressed="'+(menuTab===t[0])+'">'+t[1]+'</button>').join('')+'</div></div><div class="mlist">'+body+'</div><div class="btnrow"><button class="go" id="go" type="button">Back to the city</button><button class="ghost" id="tomenu" type="button">Return to main menu</button></div>';
   c.querySelectorAll('[data-icon]').forEach(el=>{const id=el.dataset.icon,g=el.getContext('2d');g.imageSmoothingEnabled=false;g.save();g.translate(19,25);g.scale(1.5,1.5);drawWeaponSprite(g,id==='fists'?'fist':id,0,0,-.65,undefined,'#d9ac83');g.restore()});
   c.querySelectorAll('[data-boon]').forEach(b=>b.onclick=()=>{if(netOn())netAct('boon',b.dataset.boon);else{chooseBoon(b.dataset.boon);renderMenu()}});
   c.querySelectorAll('[data-upgrade]').forEach(b=>b.onclick=()=>{if(netOn())netAct('upgrade',b.dataset.upgrade);else{upgradeWeapon(b.dataset.upgrade);renderMenu()}});
   c.querySelectorAll('[data-weapon]').forEach(b=>b.onclick=()=>{if(netOn())netAct('weapon',b.dataset.weapon);else{equipWeapon(b.dataset.weapon);renderMenu()}});
   c.querySelectorAll('[data-setting]').forEach(b=>b.onclick=async()=>{if(b.dataset.setting==='fx3btn')await setFx3(!FX3.enabled);else $(b.dataset.setting).click();if(G.mode==='menu'&&menuTab==='settings')renderMenu()});
   $('tomenu').onclick=returnToMenu;
-  c.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{menuTab=b.dataset.m;renderMenu()});
+  c.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{menuTab=b.dataset.m;renderMenu()});c.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{toggleFullscreen();setTimeout(()=>{if(G.mode==='menu')renderMenu()},300)});
   c.querySelectorAll('[data-skill]').forEach(b=>b.onclick=()=>{if(netOn()){netAct('skill',b.dataset.skill);return}const skill=SKILLS.find(s=>s.id===b.dataset.skill);if(!skill||p.sp<=0||(p.skills[skill.id]||0)>=skill.max)return;p.sp--;p.skills[skill.id]=(p.skills[skill.id]||0)+1;recalc();writeSave();renderMenu()});
   c.querySelectorAll('[data-gym]').forEach(b=>b.onclick=()=>{if(netOn()){netAct('gym',b.dataset.gym);return}const id=b.dataset.gym,cost=gymCost(p.train[id]||0);if(p.gold<cost)return;p.gold-=cost;p.train[id]=(p.train[id]||0)+1;recalc();writeSave();renderMenu()});
   c.querySelectorAll('[data-shop]').forEach(b=>b.onclick=()=>{if(netOn()){netAct('shop',b.dataset.shop);return}const s=SHOP.find(x=>x.id===b.dataset.shop),cost=shopCost(s);if(p.gold<cost||p[s.id]>=9)return;p.gold-=cost;p[s.id]++;dirty();writeSave();renderMenu()});
@@ -164,7 +164,7 @@ function mateRow(){const n=mates();return '<div class="mates" role="group" aria-
 function quickAttackText(n){if(QUICK_TEXT[n])return QUICK_TEXT[n];if(n==='Chronomancer')return 'Hold to charge a time-stop fan. Blue (1.2 s) freezes enemies hit for 2 s, green (3 s hold) for 4 s, red (6 s hold) for 6 s, and frozen enemies take 50% more from you. Basic shots rewind enemies two steps.';
   return 'Hold to charge. Blue (1.2 s) is the charged attack, green (3 s hold) hits twice as hard, red (6 s hold) four times as hard.'}
 /* Input. Online, actions go to the server. Alone, they run here. */
-const LOCAL_ACT={quest:v=>sideAccept(v),unstuck:()=>doUnstuck(),ride:()=>doRide(),tp:v=>doTeleport(v),dash:()=>doDash(),ult:()=>doUlt(),team:()=>doTeam(),special:()=>doMove('special'),ability:()=>doAbility(),use:()=>doUse(),spell:()=>doSpell(),heal:()=>doHeal(),potion:()=>usePotion(),fast:()=>useFast(),magic:()=>useMagic(),cycle:d=>cycleWeapon(d)};
+const LOCAL_ACT={quest:v=>sideAccept(v),unstuck:()=>doUnstuck(),ride:()=>doRide(),tp:v=>doTeleport(v),dash:()=>doDash(),ult:()=>doUlt(),team:()=>doTeam(),special:()=>doMove('special'),ability:()=>doAbility(),use:()=>doUse(),spell:()=>doSpell(),heal:()=>doHeal(),potion:()=>usePotion(),fast:()=>useFast(),magic:()=>useMagic(),tonic:()=>useTonic(),cycle:d=>cycleWeapon(d)};
 /* Name shown in menus: Ability → what using it does. How to use it is the same for everyone. */
 const RIDE_FX=new Set(['truck','bat','aegis','anvil','wolf','shade','lasso','cyborg']),abilityTitle=ab=>ab.n+' → '+ab.use,ABILITY_HOW='Press C to ready it, then click to use it (on touch, tap Ability again). C again cancels; for buffs and grabs it fires the finisher.';
 function doAct(n,v){if(G.p&&(G.p.deadT>0||G.p.respawnT>0))return;if(n==='ability')touchAim=null;if(netOn())netAct(n,v);else LOCAL_ACT[n](v)}
@@ -200,7 +200,7 @@ addEventListener('keydown',ev=>{if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
   if(ev.code==='Space')doAct('dash');
   if(ev.code==='ShiftLeft'||ev.code==='ShiftRight')sprintKey=true;
   if(ev.code==='KeyG')doAct('team');if(ev.code==='KeyV')doAct('ult');if(ev.code==='KeyX')doAct('special');if(ev.code==='KeyC')doAct('ability');if(ev.code==='KeyQ')doAct('spell');if(ev.code==='KeyE')doAct('heal');if(ev.code==='Tab'){ev.preventDefault();doAct('cycle',ev.shiftKey?-1:1)}
-  if(ev.code==='Digit1')doAct('potion');if(ev.code==='KeyF'&&netOn())netAct('revive',true);if(ev.code==='Digit2')doAct('fast');if(ev.code==='Digit3')doAct('magic');
+  if(ev.code==='Digit1')doAct('potion');if(ev.code==='KeyF'&&netOn())netAct('revive',true);if(ev.code==='Digit2')doAct('fast');if(ev.code==='Digit3')doAct('magic');if(ev.code==='Digit4')doAct('tonic');
   if(ev.code==='KeyT'){menuTab='skills';setMode('menu')}
   if(ev.code==='KeyR'&&G.p.nearSafe){menuTab='shop';setMode('menu')}});
 addEventListener('keyup',ev=>{keys.delete(ev.code);if(ev.code==='ShiftLeft'||ev.code==='ShiftRight')sprintKey=false;if(ev.code==='KeyF'&&netOn())netAct('revive',false)});
@@ -236,15 +236,16 @@ const AMB_MIX={ambB:.25,ambA:4.6};let ambSrcs=null,ambGain=null,ambGains={};
 function gameAmbience(){const want=!muted&&!!ac&&!!SOUND_BUF.ambA&&!!SOUND_BUF.ambB&&!!G&&G.mode!=='title'&&!G.boss&&!victoryOn();if(want===!!ambSrcs)return;const now=ac?ac.currentTime:0;
   if(want){try{const m=ac.createGain();m.gain.setValueAtTime(0,now);m.gain.linearRampToValueAtTime(1,now+2.5);m.connect(ac.destination);ambSrcs=Object.entries(AMB_MIX).map(([k,v])=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF[k];const off=loopTrim(s,SOUND_BUF[k]);g.gain.value=v*(k==='ambA'&&songStage()?SONG.birds:1);ambGains[k]=g;s.connect(g).connect(m);s.start(now,off);return s});ambGain=m}catch(e){ambSrcs=null}}
   else{const ss=ambSrcs,m=ambGain;ambSrcs=ambGain=null;try{m.gain.cancelScheduledValues(now);m.gain.setValueAtTime(m.gain.value,now);m.gain.linearRampToValueAtTime(0,now+1);ss.forEach(s=>s.stop(now+1.05))}catch(e){}}}
-/* Stage song: "For the King" plays on stages 2, 4, 6, 8 and 10 (stage 1 and the odd stages keep the ambience alone).
-   While it plays the bird track (ambience A, the one full of chirps) drops to half so the song sits on top. Boss music takes over in a boss fight. */
-const SONG={k:'mus_for_the_king',stages:[2,4,6,8,10],vol:.3,birds:.5};let songSrc=null;
-const songStage=()=>!!G&&!G.story&&SONG.stages.includes(G.stage);
+/* Stage song: "For the King" greets every new stage, softly, for its first 10 seconds, then fades back to the stage's
+   usual sound (the same ambience Stage 1 has). While it plays the bird track (ambience A) drops to half so the song sits
+   on top. Boss music takes over in a boss fight. (Owner request 2026-11-29: it was too loud looping on even stages.) */
+const SONG={k:'mus_for_the_king',ms:10000,fade:2.5,vol:.16,birds:.5};let songSrc=null,songStageSeen=null,songAt=-1e9;
+const songStage=()=>{if(!G||G.story||G.mode==='title')return false;if(G.w&&G.w!==songStageSeen){songStageSeen=G.w;songAt=performance.now()}return performance.now()-songAt<SONG.ms};
 function stageSong(){const want=!muted&&!!ac&&!!SOUND_BUF[SONG.k]&&!!G&&G.mode!=='title'&&!G.boss&&!victoryOn()&&songStage();
   if(ambGains.ambA&&ac){try{ambGains.ambA.gain.setTargetAtTime(AMB_MIX.ambA*(want?SONG.birds:1),ac.currentTime,.6)}catch(e){}}
   if(want===!!songSrc)return;const now=ac?ac.currentTime:0;
   if(want){try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF[SONG.k];s.loop=true;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(SONG.vol,now+2.5);s.connect(g).connect(ac.destination);s.start();songSrc={s,g}}catch(e){songSrc=null}}
-  else{const o=songSrc;songSrc=null;try{o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.linearRampToValueAtTime(0,now+1.5);o.s.stop(now+1.55)}catch(e){}}}
+  else{const o=songSrc;songSrc=null;try{o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.linearRampToValueAtTime(0,now+SONG.fade);o.s.stop(now+SONG.fade+.05)}catch(e){}}}
 /* Footsteps. The ground under each player picks the sound, and each surface has several takes.
    Grass uses the dirt takes (8 of them, as grass is walked on most), sandy paths use dirt v2,
    stone clearings use stone, ponds use water and bridges use wood. Water and wood are boosted to match. */
@@ -283,9 +284,9 @@ function playAsset(n){if(n==='rivalDown'){if(performance.now()-rivalAnnT>6000){r
   const a=ASSET_SFX[n]||genSet(n);if(!a)return false;if(!ASSET_SFX[n])(window.__genLog=window.__genLog||[]).push(n);const ks=a.keys.filter(k=>SOUND_BUF[k]);if(!ks.length)return false;
   try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF[ks[Math.floor(Math.random()*ks.length)]];s.playbackRate.value=.95+Math.random()*.1;g.gain.value=a.vol;s.connect(g).connect(ac.destination);s.start()}catch(e){}return true}
 /* Boss music: the entrance track loops through the fight. After the first minute the "not defeated yet" track cuts in
-   for 10 seconds, then again every 30 seconds while the boss lives. When the boss falls the victory loop plays (up to
-   45 seconds, or until you leave the stage), and the ambience waits for it. */
-const BOSS_MUS={mus_boss:.35,mus_boss_late:.3,mus_victory:.4},BOSS_LATE={after:60,burst:10,gap:30},VICTORY_MS=45000;let victoryAt=-1e9,victoryStage=0;
+   for 10 seconds, then again every 30 seconds while the boss lives. When the boss falls the victory music plays for 8
+   seconds and then fades slowly away (VICTORY_FADE), and the ambience comes back after it. */
+const BOSS_MUS={mus_boss:.35,mus_boss_late:.3,mus_victory:.4},BOSS_LATE={after:60,burst:10,gap:30},VICTORY_MS=8000,VICTORY_FADE=4;let victoryAt=-1e9,victoryStage=0;
 const victoryOn=()=>!!G&&G.stage===victoryStage&&performance.now()-victoryAt<VICTORY_MS&&!G.boss;
 const lateDue=t=>t>=BOSS_LATE.after&&((t-BOSS_LATE.after)%(BOSS_LATE.burst+BOSS_LATE.gap))<BOSS_LATE.burst;let lateMus=null;
 /* The burst plays on top of the entrance music, which dips under it, so the entrance music never restarts */
@@ -293,7 +294,7 @@ function lateBurst(on){if(!ac||on===!!lateMus)return;const now=ac.currentTime;
   if(on&&SOUND_BUF.mus_boss_late){try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF.mus_boss_late;loopTrim(s,SOUND_BUF.mus_boss_late);g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(BOSS_MUS.mus_boss_late,now+.6);s.connect(g).connect(ac.destination);s.start();lateMus={s,g};
     if(bossMus&&bossMus.k==='mus_boss')bossMus.g.gain.setTargetAtTime(BOSS_MUS.mus_boss*.25,now,.3)}catch(e){lateMus=null}}
   else if(!on){const o=lateMus;lateMus=null;try{o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.linearRampToValueAtTime(0,now+1.2);o.s.stop(now+1.25)}catch(e){}if(bossMus&&bossMus.k==='mus_boss')try{bossMus.g.gain.setTargetAtTime(BOSS_MUS.mus_boss,now,.5)}catch(e){}}}let bossMus=null,bossT0=0,bossSeen=null,bossLastHp=1,downSeen={},stageSeen=0;
-function setBossMusic(k){if(bossMus&&bossMus.k===k)return;const now=ac.currentTime;if(bossMus){const o=bossMus;try{o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.linearRampToValueAtTime(0,now+1.5);o.s.stop(now+1.55)}catch(e){}bossMus=null}
+function setBossMusic(k){if(bossMus&&bossMus.k===k)return;const now=ac.currentTime;if(bossMus){const o=bossMus,f=o.k==='mus_victory'?VICTORY_FADE:1.5;try{o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.linearRampToValueAtTime(0,now+f);o.s.stop(now+f+.05)}catch(e){}bossMus=null}
   if(k&&SOUND_BUF[k]){try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF[k];loopTrim(s,SOUND_BUF[k]);g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(BOSS_MUS[k],now+1.5);s.connect(g).connect(ac.destination);s.start();bossMus={k,s,g}}catch(e){}}}
 const isDown=q=>q.deadT>0||q.downed||q.hp<=0;
 /* Watches the game each frame for moments that have a sound: a boss arriving or falling, and players going down */
@@ -322,6 +323,9 @@ function toggleFullscreen(){if(!canFullscreen)return;try{const going=!fsEl(),r=f
 function onFullscreen(){const on=!!fsEl();$('fsbtn').textContent=on?'Exit fullscreen':'Fullscreen';resize();if(G.mode==='menu'&&menuTab==='settings')renderMenu();if(!on&&G&&G.mode==='play'&&!netOn()&&!window.__botOn)setMode('pause')}
 document.addEventListener('fullscreenchange',onFullscreen);document.addEventListener('webkitfullscreenchange',onFullscreen);
 $('fsbtn').hidden=!canFullscreen;$('fsbtn').onclick=ev=>{ev.currentTarget.blur();toggleFullscreen()};
+/* Fullscreen on the title, modes and character screens (in play the HUD's own button and the menu's header button do it) */
+$('fsany').onclick=ev=>{ev.currentTarget.blur();toggleFullscreen()};
+setInterval(()=>{const b=$('fsany'),show=canFullscreen&&!!G&&G.mode!=='play'&&G.mode!=='menu'&&G.mode!=='talk';if(b.hidden===show)b.hidden=!show;const t=fsEl()?'Exit fullscreen':'Fullscreen';if(b.textContent!==t)b.textContent=t},250);
 $('menubtn').onclick=ev=>{ev.currentTarget.blur();if(G.mode==='play'){menuTab='skills';setMode('menu')}};
 /* Indicators describe known local or server-confirmed state; action validation stays in the rules. */
 /* The touch Ability and Use buttons carry the character's own move names. */
@@ -331,12 +335,12 @@ function touchAbilityLabels(ab){const box=$('touch-ability');box.hidden=!ab;if(!
 function updateTouchStatus(){if(!touchMode||G.mode!=='play'||!G.p)return;touchAbilityLabels(abilityOf(G.p));const p=G.p,cd=p.cd||{},kit=!!kitOf(p),wait=t=>t>0?Math.ceil(t)+'s':'',low=p.hp>=p.s.maxHp,states={
   dash:wait(cd.dash),team:wait(p.teamCd),ability:p.abilCast?'Casting':p.abil?'Tap again':wait(p.abilT),ult:p.rage<100?Math.floor(p.rage)+'%':'',special:kit?wait(p.specT):'—',
   spell:kit?(p.mv?'Busy':''):(wait(cd.bolt)||(p.mana<p.s.spellCost?'Mana':'')),heal:wait(cd.pull)||(p.mana<22?'Mana':low?'Full':''),
-  potion:wait(cd.potion)||(!p.potions?'Empty':low?'Full':''),fast:wait(p.fastT)||(!p.fast?'Empty':''),magic:wait(p.magicT)||(!p.magic?'Empty':'')};
+  potion:wait(cd.potion)||(!p.potions?'Empty':low?'Full':''),fast:wait(p.fastT)||(!p.fast?'Empty':''),magic:wait(p.magicT)||(!p.magic?'Empty':''),tonic:!p.stamina?'Empty':(p.stam>=STAMINA.max?'Full':'')};
   const near=!(p.deadT>0||p.respawnT>0)&&((G.players||[]).some(q=>q!==p&&q.deadT>0&&dist(p,q)<=(archKey(p.char)==='medic'?120:60))||(G.npcs||[]).some(q=>q.wounded&&!q.dead&&dist(p,q)<=Math.max(archKey(p.char)==='medic'?120:60,80)));$('touch').querySelector('[data-a=revive]').classList.toggle('nearby',near);
   for(const [id,status] of Object.entries(states)){const b=$('touch').querySelector('[data-a="'+id+'"]'),value=status||'';if(b.dataset.status===value)continue;b.dataset.status=value;b.dataset.state=value?'waiting':id==='ult'?'ready':'';b.setAttribute('aria-label',b.querySelector('.touch-label').textContent+(value?', '+value:''))}}
 $('touch').addEventListener('pointerdown',ev=>{const b=ev.target.closest('button');if(!b)return;ev.preventDefault();const a=b.dataset.a;
   if(a==='more'){const panel=$('touch-extra');panel.hidden=!panel.hidden;b.setAttribute('aria-expanded',String(!panel.hidden));return}if(b.closest('#touch-extra'))closeTouchExtra();
-  if(['slash','guard','revive'].includes(a)){touchPointers.set(ev.pointerId,a);touchHold[a]=true;b.classList.add('held');b.setPointerCapture(ev.pointerId);if(a==='revive'&&netOn())netAct('revive',true)}if(a==='swap')doAct('cycle',1);if(a==='quests')toggleQuests();if(a==='unstuck')doAct('unstuck');if(a==='ride')doAct('ride');if(a==='ability'){doAct(G.p&&G.p.abil?'use':'ability')}if(['ult','team','special','spell','heal','dash','potion','fast','magic'].includes(a))doAct(a);if(a==='menu'){menuTab=G.p.nearSafe?'shop':'skills';setMode('menu')}});
+  if(['slash','guard','revive'].includes(a)){touchPointers.set(ev.pointerId,a);touchHold[a]=true;b.classList.add('held');b.setPointerCapture(ev.pointerId);if(a==='revive'&&netOn())netAct('revive',true)}if(a==='swap')doAct('cycle',1);if(a==='quests')toggleQuests();if(a==='unstuck')doAct('unstuck');if(a==='ride')doAct('ride');if(a==='ability'){doAct(G.p&&G.p.abil?'use':'ability')}if(['ult','team','special','spell','heal','dash','potion','fast','magic','tonic'].includes(a))doAct(a);if(a==='menu'){menuTab=G.p.nearSafe?'shop':'skills';setMode('menu')}});
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>$('touch').addEventListener(n,ev=>{const a=touchPointers.get(ev.pointerId);if(!a)return;touchPointers.delete(ev.pointerId);if(![...touchPointers.values()].includes(a)){touchHold[a]=false;const b=$('touch').querySelector('[data-a="'+a+'"]');if(b)b.classList.remove('held');if(a==='revive'&&netOn())netAct('revive',false)}}));
 document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{const pre=b.previousElementSibling,done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1400)},sel=()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected';setTimeout(()=>b.textContent='Copy',1400)};try{navigator.clipboard.writeText(pre.textContent).then(done,sel)}catch(e){sel()}}));
 if('IntersectionObserver'in window)new IntersectionObserver(es=>{es.forEach(e=>{if(e.intersectionRatio<.35&&G&&G.mode==='play'&&!window.__botOn&&!netOn())setMode('pause')})},{threshold:[.35]}).observe($('screen'));

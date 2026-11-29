@@ -2,7 +2,7 @@
    block trees and a block-built Detective. Drawing only: the map, collisions and rules are the game's own.
    World axes as everywhere: x east, y south, z up, one unit = one 2D pixel. */
 import {kitGeometry,scatterExtras} from './vegetation.js';
-import {Group,InstancedMesh,BoxGeometry,IcosahedronGeometry,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Mesh,PlaneGeometry,CanvasTexture,NearestFilter,NoColorSpace} from '../vendor/three.module.js';
+import {Group,InstancedMesh,BoxGeometry,IcosahedronGeometry,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Mesh,PlaneGeometry,CanvasTexture,NearestFilter,NoColorSpace,Vector2} from '../vendor/three.module.js';
 
 export const ISO_ELEV=40*Math.PI/180;
 const SE=Math.sin(ISO_ELEV),CE=Math.cos(ISO_ELEV),H2=Math.SQRT1_2;
@@ -43,10 +43,13 @@ function groundCanvas(st){
     for(let cy=c.ty0*K;cy<c.ty1*K;cy++)for(let cx=c.tx0*K;cx<c.tx1*K;cx++){
       let r=0,gg=0,b=0;
       for(const o of [[2,2],[7,3],[3,7],[7,7],[5,5]]){const px=Math.min(w-1,Math.max(0,Math.floor((cx*CELL+o[0]-c.tx0*T)*sc))),py=Math.min(h-1,Math.max(0,Math.floor((cy*CELL+o[1]-c.ty0*T)*sc))),i=(py*w+px)*4;r+=src[i];gg+=src[i+1];b+=src[i+2]}
-      r/=5;gg/=5;b/=5;const j=1+(hash(cx,cy)-.5)*.16;
-      const ti=((cy/K)|0)*MW+((cx/K)|0);if(!st.map[ti]&&!st.ground[ti]&&gg>r*1.05&&gg>b)grass.push(cx,cy);
-      for(let py=0;py<P;py++)for(let px=0;px<P;px++){const k=(px===0||py===0)?1.09:(px===P-1||py===P-1)?.84:1,o=((cy*P+py)*cw+cx*P+px)*4;
-        d[o]=C255(r*j*k);d[o+1]=C255(gg*j*k);d[o+2]=C255(b*j*k);d[o+3]=255}}}
+      r/=5;gg/=5;b/=5;
+      const ti=((cy/K)|0)*MW+((cx/K)|0),gt=st.map[ti]?-1:(st.ground?st.ground[ti]:0)||0;if(gt===0&&!st.map[ti]&&gg>r*1.05&&gg>b)grass.push(cx,cy);
+      // grass keeps a faint tile edge; dirt paths are speckled earth (no edges, so they never read as planks);
+      // pavement is a flat stone tone (the cobbles are blocks on top); water and walls stay flat
+      const j=1+(hash(cx,cy)-.5)*(gt===1?.22:.12);
+      for(let py=0;py<P;py++)for(let px=0;px<P;px++){let k=1;if(gt===0)k=(px===0||py===0)?1.035:(px===P-1||py===P-1)?.94:1;else if(gt===1)k=1+(hash(cx*P+px,cy*P+py)-.5)*.18;
+        const o=((cy*P+py)*cw+cx*P+px)*4;d[o]=C255(r*j*k);d[o+1]=C255(gg*j*k);d[o+2]=C255(b*j*k);d[o+3]=255}}}
   g.putImageData(img,0,0);return{canvas:cv,grass};
 }
 
@@ -58,8 +61,23 @@ function chunkedBlocks(list,glow){const g=new Group(),parts=[];
     by.forEach(a=>{const m=blocks(a,isGlow);m.frustumCulled=true;m.computeBoundingSphere();if(m.boundingSphere)m.boundingSphere.radius+=60;g.add(m);parts.push(m)})};
   split(list,false);split(glow,true);g.userData.dispose=()=>parts.forEach(m=>m.userData.dispose());g.userData.count=(list.length+glow.length)/7;return g}
 /* One instanced cube mesh for a list of blocks. Positions are block centres. */
+/* Wall fade: tall blocks standing between the camera and the hero thin out to a quarter of their pixels (an ordered
+   pattern, so no sorting is needed), so the hero is never hidden behind a wall or a tree. hero: the local player's
+   feet; on: 0 turns it off (DAYRIM_GFX.wallFade=false). */
+export const VX_FADE={hero:{value:new Vector2(-1e6,-1e6)},on:{value:1}};
+const FADE_VERT=`#ifdef USE_INSTANCING
+{vec4 vxC=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);float vxH=length(instanceMatrix[2].xyz)*.5,vxW=length(instanceMatrix[0].xyz)*.5;
+vec2 vxD=vxC.xy-uHero;float vxA=dot(vxD,vec2(${H2},${-H2})),vxU=dot(vxD,vec2(${-H2},${-H2}));
+float vxTop=vxU*${SE.toFixed(5)}+(vxC.z+vxH)*${CE.toFixed(5)},vxBot=vxU*${SE.toFixed(5)}+(vxC.z-vxH)*${CE.toFixed(5)};
+vFade=uFadeOn*step(vxU,-6.)*step(9.,vxC.z+vxH)*step(0.,vxTop)*step(vxBot,50.)*(1.-smoothstep(26.,42.,abs(vxA)-vxW));}
+#endif`;
+// a 4×4 ordered (Bayer) pattern: a pixel goes when its threshold is under the fade
+const FADE_FRAG=`if(vFade>.01){vec2 q=floor(gl_FragCoord.xy),r=floor(q/2.);float b=(mod(mod(q.x,2.)*2.+mod(q.y,2.)*3.,4.)*4.+mod(mod(r.x,2.)*2.+mod(r.y,2.)*3.,4.)+.5)/16.;if(b<vFade*.75)discard;}`;
+function fadeMat(m){m.onBeforeCompile=sh=>{sh.uniforms.uHero=VX_FADE.hero;sh.uniforms.uFadeOn=VX_FADE.on;
+  sh.vertexShader='uniform vec2 uHero;uniform float uFadeOn;varying float vFade;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvFade=0.;\n'+FADE_VERT);
+  sh.fragmentShader='varying float vFade;\n'+sh.fragmentShader.replace('void main() {','void main() {\n'+FADE_FRAG)};return m}
 function blocks(list,glow){
-  const geo=flipBox(1,1,1),mat=glow?new MeshBasicMaterial({color:0xffffff}):new MeshLambertMaterial({color:0xffffff}),n=list.length/7,m=new InstancedMesh(geo,mat,Math.max(1,n));
+  const geo=flipBox(1,1,1),mat=fadeMat(glow?new MeshBasicMaterial({color:0xffffff}):new MeshLambertMaterial({color:0xffffff})),n=list.length/7,m=new InstancedMesh(geo,mat,Math.max(1,n));
   const o=new Object3D(),c=new Color();
   for(let i=0;i<n;i++){const k=i*7;o.position.set(list[k],list[k+1],list[k+2]);o.scale.set(list[k+3],list[k+4],list[k+5]);o.updateMatrix();m.setMatrixAt(i,o.matrix);c.setHex(list[k+6]);m.setColorAt(i,c)}
   m.count=n;m.castShadow=!glow;m.receiveShadow=!glow;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;
@@ -85,26 +103,69 @@ export function voxelizeGeometry(geo,size){const P=geo.attributes.position.array
 const hex=s=>parseInt(String(s).replace('#','').slice(0,6),16)||0x888888;
 function jit(h,k){const c=new Color(h),f=1+(k-.5)*.18;c.r=Math.min(1,c.r*f);c.g=Math.min(1,c.g*f);c.b=Math.min(1,c.b*f);return c.getHex()}
 
+/* Walls by stage, one 20×20 column at a time: c {th,B,box,glow,jit,hex}, column centre x,y, two hashes, inner (a tile
+   walled on all four sides, whose sides never show). Each returns the column's top height. */
+const pick=(a,h)=>a[((h*a.length*7)|0)%a.length];
+const capOnly=(c,x,y,z,h,col)=>{c.box(x,y,z-h,20,20,h,col);return z};
+export const WALL_STYLE={
+  // Sunrise Hollow: a stone course under a leafy hedge, a few columns a block taller
+  oak:(c,x,y,hh,h2,inner)=>{const leaf=c.jit(pick(c.B.leaf,hh),h2);if(inner)return capOnly(c,x,y,26,20,leaf);c.box(x,y,0,20,20,14,c.jit(c.B.w[(hh*3|0)%2],h2));c.box(x,y,14,20,20,12,leaf);if(hh>.86){c.box(x,y,26,20,20,10,c.jit(leaf,hh));return 36}return 26},
+  // Noonshade Thicket: mossy rock under dark pine rows with pointed tops
+  pine:(c,x,y,hh,h2,inner)=>{const leaf=c.jit(pick(c.th.canopy,hh),h2);if(inner)return capOnly(c,x,y,26,20,leaf);c.box(x,y,0,20,20,12,c.jit(hh>.5?0x5a5a52:0x4a5244,h2));c.box(x,y,12,20,20,14,leaf);
+    if(hh>.55){c.box(x,y,26,14,14,7,c.jit(leaf,hh));c.box(x,y,33,8,8,6,c.jit(leaf,h2));c.box(x,y,39,3,3,4,0x1f3e2a);return 43}return 26},
+  // Duskwater Fen: a muddy bank topped with willow leaves, moss hanging down the sides
+  willow:(c,x,y,hh,h2,inner)=>{const leaf=c.jit(pick(c.th.canopy,hh),h2);if(inner)return capOnly(c,x,y,24,18,leaf);c.box(x,y,0,20,20,15,c.jit(hh>.5?0x4a3a2a:0x3e3224,h2));c.box(x,y,15,20,20,9,leaf);
+    if(hh>.45){const s=h2>.5?1:-1;c.box(x+s*9.4,y+(hh-.5)*12,6,2,2,10,c.jit(0x20504c,hh));c.box(x+(h2-.5)*12,y+s*9.4,9,2,2,7,c.jit(0x2f6a60,h2))}return 24},
+  // Webbed Barrow: uneven grey barrow stones, webs strung across, a bone now and then
+  dead:(c,x,y,hh,h2,inner)=>{const hgt=18+Math.round(hh*8),st=c.jit(pick([0x6a6574,0x55505e,0x4e4a5a],h2),hh);if(inner)return capOnly(c,x,y,hgt,12,st);c.box(x,y,0,20,20,hgt,st);
+    if(hh>.78)c.box(x,y,hgt-6,21,1,8,0xd8d4c8);if(h2<.1)c.box(x+(hh-.5)*8,y,hgt,7,2,2,0xe8e4d0);return hgt+(h2<.1?2:0)},
+  // Sporefall Marsh: earth banks with mushroom caps that glow at the spots
+  shroom:(c,x,y,hh,h2,inner)=>{const earth=c.jit(hh>.5?0x5c4c3c:0x4e3f30,h2);if(inner)return capOnly(c,x,y,20,12,earth);c.box(x,y,0,20,20,16,earth);c.box(x,y,16,20,20,4,c.jit(0x7a7038,hh));
+    if(hh>.6){const cap=c.jit(pick(c.th.canopy,h2),hh);c.box(x,y,20,6,6,7,0xe8e4d0);c.box(x,y,27,22,22,5,cap);c.box(x-4,y+3,32,4,4,1,c.th.glow?c.hex(c.th.glow):0x90e040);c.glow(x+5,y-4,32,3,3,1,c.hex(c.th.glow||'#90e040'));return 33}return 20},
+  // Ruined Vale: cut masonry, broken to different heights, with ivy
+  cypress:(c,x,y,hh,h2,inner)=>{const hgt=10+Math.round(hh*16),st=c.jit(pick([0xa09a88,0x8a8678,0x7a7668],h2),hh);if(inner)return capOnly(c,x,y,hgt,10,st);
+    c.box(x,y,0,20,20,Math.min(hgt,12),st);if(hgt>12)c.box(x+(h2-.5)*2,y,12,18,19,hgt-12,c.jit(st,h2));if(h2>.7)c.box(x,y+9.6,2,14,1.2,Math.min(hgt-2,14),c.jit(0x3e6a48,hh));return hgt},
+  // Rustleaf Woods: riveted iron plates gone to rust, autumn leaves on top
+  maple:(c,x,y,hh,h2,inner)=>{const iron=c.jit(pick([0x7a4a2a,0x8a5a32,0x5c3a24],hh),h2),leaf=c.jit(pick(c.th.canopy,h2),hh);if(inner)return capOnly(c,x,y,26,10,leaf);c.box(x,y,0,20,20,18,iron);
+    for(const [a,b] of [[-7,-7],[7,-7],[-7,7],[7,7]])c.box(x+a,y+b,16,2,2,2.4,0xc8a070);c.box(x,y,18,20,20,8,leaf);if(hh>.85){c.box(x,y,26,12,12,5,c.jit(leaf,h2));return 31}return 26},
+  // Midnight Warrens: dark rock threaded with roots, glowing crystals breaking through
+  root:(c,x,y,hh,h2,inner)=>{const hgt=20+Math.round(hh*6),st=c.jit(pick([0x2a2438,0x3b3350],h2),hh);if(inner)return capOnly(c,x,y,hgt,12,st);c.box(x,y,0,20,20,hgt,st);
+    if(h2>.6)c.box(x+(hh-.5)*10,y,hgt-10,3,21,3,c.jit(0x4a3524,hh));if(hh>.84){const g=c.hex(c.th.glow||'#70c0a8');c.glow(x,y,hgt,5,5,12,g);c.glow(x+5,y+3,hgt,3,3,7,g);return hgt+12}return hgt},
+  // Blightmoor: thorned obsidian with violet cracks that glow
+  thorn:(c,x,y,hh,h2,inner)=>{const st=c.jit(pick([0x2a2438,0x3a2f5a],h2),hh);if(inner)return capOnly(c,x,y,20,12,st);c.box(x,y,0,20,20,20,st);
+    if(h2<.14)c.glow(x,y-10.2,4+hh*10,12,1,2,0xc080ff);if(hh>.6){c.box(x+(h2-.5)*8,y,20,3,3,10,0x4c3a70);c.box(x-4,y+4,20,2,2,6,0x6a4c9a);return 30}return 20},
+  // The Last Night: black basalt split by lava cracks, iron spikes along the top
+  spire:(c,x,y,hh,h2,inner)=>{const st=c.jit(pick([0x1a1626,0x2a2438],h2),hh);if(inner)return capOnly(c,x,y,22,12,st);c.box(x,y,0,20,20,22,st);
+    if(h2<.22){c.glow(x,y+10.2,2+hh*14,14,1,2.4,0xe8463f);c.glow(x+10.2,y,4+h2*30,1,10,2,0xf0a040)}if(hh>.7){c.box(x,y,22,4,4,14,0x0d0b14);c.box(x,y,36,2,2,4,0x3a1418);return 40}return 22}
+};
 /* st: the same stage record Pixel 3D gets ({map,ground,MW,MH,T,chunks,props,biome}); th: the stage theme */
 export function buildVoxel(st,th){
   const {map,MW,MH,T}=st,root=new Group(),L=[];
   const box=(x,y,z,w,d,h,col)=>L.push(x,y,z+h/2,w,d,h,col);
   const gc=groundCanvas(st),tex=new CanvasTexture(gc.canvas);tex.minFilter=tex.magFilter=NearestFilter;tex.colorSpace=NoColorSpace;tex.generateMipmaps=false;
   const gm=new MeshLambertMaterial({map:tex}),gg=new PlaneGeometry(MW*T,MH*T).scale(1,-1,1),ground=new Mesh(gg,gm);ground.position.set(MW*T/2,MH*T/2,0);ground.receiveShadow=true;root.add(ground);
-  // walls: 2×2 columns per wall tile, a 14-unit stone course and a 12-unit leafy top (about the 26-unit wall of
-  // Pixel 3D, low enough to see over); a few columns grow one more leafy block; inner tiles keep only the top
+  // walls: 2×2 columns per wall tile in the stage's own style (WALL_STYLE: hedges, pine rows, willow banks, barrow
+  // stones, mushroom banks, broken masonry, rusted iron, crystal rock, thorned obsidian, lava-cracked basalt), about the
+  // 26-unit wall of Pixel 3D; inner tiles keep only the top. top[] holds each wall tile's height for trees on walls.
+  const GL=[],glowBox=(x,y,z,w,d,h,col)=>GL.push(x,y,z+h/2,w,d,h,col),kits=new Map();
   const B=st.biome||{w:['#6a6a6a','#5a5a5a','#3a3a3a'],leaf:['#3f9048','#2f7a3f']},isWall=(x,y)=>x<0||y<0||x>=MW||y>=MH||!!map[y*MW+x];
+  const style=WALL_STYLE[th.tree]||WALL_STYLE.oak,top=new Float32Array(MW*MH),wc={th,B,box,glow:glowBox,jit,hex};
   for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){if(!map[ty*MW+tx])continue;
-    const inner=isWall(tx-1,ty)&&isWall(tx+1,ty)&&isWall(tx,ty-1)&&isWall(tx,ty+1);
-    for(let j=0;j<2;j++)for(let i=0;i<2;i++){const x=tx*T+10+i*20,y=ty*T+10+j*20,hh=hash(tx*2+i,ty*2+j),leaf=jit(B.leaf[(hh*7|0)%B.leaf.length],hash(x,y));
-      if(!inner)box(x,y,0,20,20,14,jit(B.w[(hh*3|0)%2],hash(y,x)));box(x,y,inner?6:14,20,20,inner?20:12,leaf);if(hh>.86)box(x,y,26,20,20,10,jit(leaf,hh))}}
+    const inner=isWall(tx-1,ty)&&isWall(tx+1,ty)&&isWall(tx,ty-1)&&isWall(tx,ty+1);let hi=0;
+    for(let j=0;j<2;j++)for(let i=0;i<2;i++){const x=tx*T+10+i*20,y=ty*T+10+j*20;hi=Math.max(hi,style(wc,x,y,hash(tx*2+i,ty*2+j),hash(x,y),inner))}
+    top[ty*MW+tx]=hi}
+  // water edges: a low bank of earth and stones along every land side that meets water, so the water sits lower
+  {const gnd=st.ground||[],bank=new Color(hex(th.gnd)).lerp(new Color(th.tree==='spire'?0x0d0b14:0x4a3a2a),.55).getHex(),stone=th.tree==='spire'?0x2a2438:0x7a7a80,isWater=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&!map[y*MW+x]&&gnd[y*MW+x]===3;
+    for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const i=ty*MW+tx;if(map[i]||gnd[i]===3||gnd[i]===4)continue;
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){if(!isWater(tx+dx,ty+dy))continue;
+        for(let k=0;k<4;k++){const h=hash(tx*5+k,ty*3+dx*7+dy*11),along=-15+k*10,cx=tx*T+20+dx*18+(dy?along:0),cy=ty*T+20+dy*18+(dx?along:0),w=dx?4:10,d=dx?10:4;
+          box(cx,cy,0,w+(dx?h*2:0),d+(dy?h*2:0),1.6+h*2.4,jit(h>.8?stone:bank,h))}}}}
   // ---- vegetation: the stage theme's own 3D kit (Pixel 3D), turned into blocks ----
   // Each kind and variant is voxelised once (VOX_SIZE units a block), then placed on every spot the 2D map uses,
   // turned by a quarter step so the block grid stays square to the camera. Trees on wall tiles stand on the wall.
-  const GL=[],glowBox=(x,y,z,w,d,h,col)=>GL.push(x,y,z+h/2,w,d,h,col),kits=new Map();
   const kitVox=(kind,v)=>{const k=kind+'|'+v;if(kits.has(k))return kits.get(k);const g=kitGeometry(kind,th,v),size=VOX_SIZE[kind]||VOX_SIZE.extra;
     const out=g?{size,solid:g.solid?voxelizeGeometry(g.solid,size):[],glow:g.glow?voxelizeGeometry(g.glow,size):[]}:null;if(g){g.solid&&g.solid.dispose();g.glow&&g.glow.dispose()}kits.set(k,out);return out};
-  const baseZ=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);return tx>=0&&ty>=0&&tx<MW&&ty<MH&&map[ty*MW+tx]?26:0};
+  const baseZ=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);return tx>=0&&ty>=0&&tx<MW&&ty<MH&&map[ty*MW+tx]?top[ty*MW+tx]||26:0};
   const place=(kind,v,x,y)=>{const kv=kitVox(kind,((v|0)%3+3)%3);if(!kv)return false;const q=(hash(x|0,y|0)*4)|0,z0=baseZ(x,y),sz=kv.size;
     const put=(arr,list)=>{for(let i=0;i<arr.length;i+=4){let a=arr[i],b=arr[i+1];if(q===1){const t=a;a=-b;b=t}else if(q===2){a=-a;b=-b}else if(q===3){const t=a;a=b;b=-t}
       list(x+a,y+b,z0+arr[i+2]-sz/2,sz,sz,sz,arr[i+3])}};put(kv.solid,box);put(kv.glow,glowBox);return true};
@@ -113,6 +174,8 @@ export function buildVoxel(st,th){
   for(const e of scatterExtras(th,st,st.avoid||[]))place(e.t,e.v,e.x,e.y);
   // ---- ground details: grass tufts, pebbles, mud and puddles, plank bridges, stones on the shore, fallen logs ----
   const F=th.flower.map(hex),G=th.grass.map(hex),gnd=st.ground||[],water=i=>gnd[i]===3,open=i=>!map[i];
+  // pavement stone per stage: the theme's ground tone mixed toward grey
+  const pave=[.25,.4,.55].map(k=>new Color(hex(th.gnd)).lerp(new Color(0x8a8a88),.5+k*.3).multiplyScalar(.85+k*.3).getHex());
   for(let ty=1;ty<MH-1;ty++)for(let tx=1;tx<MW-1;tx++){const i=ty*MW+tx;if(!open(i))continue;const gt=gnd[i],x0=tx*T,y0=ty*T,h=hash(tx*7,ty*13);
     if(!gt){// grass: tufts of three blades, a few flowers, now and then a fallen log
       for(let k=0;k<2;k++){const hk=hash(tx*31+k,ty*17-k);if(hk>.55)continue;const x=x0+4+hash(tx,ty+k*9)*32,y=y0+4+hash(ty+k*5,tx)*32,c=G[(hk*G.length*1.9|0)%G.length];
@@ -121,13 +184,19 @@ export function buildVoxel(st,th){
     else if(gt===1){// dirt path: pebbles, and puddles after rain
       if(h<.3)box(x0+6+hash(ty,tx)*28,y0+6+hash(tx+3,ty)*28,0,2.5,2,1.6,jit(0x8a8070,h));
       if(h>.96){const w=10+hash(tx,ty+1)*10;box(x0+20,y0+20,0,w,w*.7,.6,0x7f9cb0);box(x0+18,y0+18,.6,w*.4,w*.25,.2,0xb8d4e4)}}
-    else if(gt===2){// bridge: planks across, a post and rail where it meets water
-      for(let k=0;k<4;k++)box(x0+5+k*10,y0+20,0,9,40,2.2,k%2?0x8a6a40:0x7a5a34);
-      for(const [dx,dy] of [[0,-1],[0,1]])if(water((ty+dy)*MW+tx)){const yy=y0+(dy<0?2:38);box(x0+20,yy,2.2,40,2.4,2.4,0x5a3e24);box(x0+3,yy,0,3,3,12,0x4a3020);box(x0+37,yy,0,3,3,12,0x4a3020)}}
-    else if(gt===4){// mud: a darker wet slab with puddles that catch the light
-      box(x0+20,y0+20,0,40,40,.5,jit(0x5a3e24,h));for(let k=0;k<2;k++){const hk=hash(tx+k*11,ty-k*3);if(hk<.5){const w=7+hk*12;box(x0+8+hash(tx,k)*24,y0+8+hash(k,ty)*24,.5,w,w*.6,.4,0x6a7a80)}}}
+    else if(gt===2){// stone pavement: a staggered course of cobbles in the stage's stone colour, worn and mossy here and
+      // there, with a kerb where it meets grass
+      const S=pave,row=k=>((k%2)?5:0);
+      for(let j=0;j<4;j++)for(let i=0;i<5;i++){const cx=x0+row(j)+i*10-2.5,cy=y0+5+j*10;if(cx<x0||cx>x0+40)continue;const hc=hash(tx*13+i*7,ty*17+j*5),w=Math.min(9.2,x0+40-cx+4.6);
+        box(cx+.0,cy,0,Math.max(3,w),9.2,.7+hc*.6,jit(hc>.93?0x5a7a48:S[(hc*S.length*3|0)%S.length],hc))}
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const j2=(ty+dy)*MW+tx+dx;if(!open(j2)||gnd[j2]!==0)continue;if(dx)box(x0+20+dx*19.5,y0+20,0,1.6,40,1.8,jit(S[0],h));else box(x0+20,y0+20+dy*19.5,0,40,1.6,1.8,jit(S[0],h))}}
+    else if(gt===4){// bridge: planks across the way it runs, rails and posts along the water on both sides
+      const ns=water((ty-1)*MW+tx)||water((ty+1)*MW+tx);
+      for(let k=0;k<4;k++){if(ns)box(x0+5+k*10,y0+20,0,9,40,2.2,k%2?0x8a6a40:0x7a5a34);else box(x0+20,y0+5+k*10,0,40,9,2.2,k%2?0x8a6a40:0x7a5a34)}
+      if(ns){for(const s of [-1,1]){const xx=x0+20+s*19;box(xx,y0+20,7,2.4,40,2.4,0x5a3e24);box(xx,y0+3,0,3,3,10,0x4a3020);box(xx,y0+37,0,3,3,10,0x4a3020)}}
+      else{for(const s of [-1,1]){const yy=y0+20+s*19;box(x0+20,yy,7,40,2.4,2.4,0x5a3e24);box(x0+3,yy,0,3,3,10,0x4a3020);box(x0+37,yy,0,3,3,10,0x4a3020)}}}
     else if(gt===3){// water edge: a few stones where the shore meets land
-      const shore=[i-1,i+1,i-MW,i+MW].some(j=>open(j)&&!water(j)&&gnd[j]!==2);if(shore&&h<.18)box(x0+20+(hash(tx,ty)-.5)*28,y0+20+(hash(ty,tx)-.5)*28,-1,6,5,3,jit(0x7a7a80,h))}}
+      const shore=[i-1,i+1,i-MW,i+MW].some(j=>open(j)&&!water(j)&&gnd[j]!==4);if(shore&&h<.18)box(x0+20+(hash(tx,ty)-.5)*28,y0+20+(hash(ty,tx)-.5)*28,-1,6,5,3,jit(0x7a7a80,h))}}
   // scattered flower blocks on open grass, as decoration only
   for(let i=0;i<gc.grass.length;i+=2){const cx=gc.grass[i],cy=gc.grass[i+1],h=hash(cx*3,cy*7);if(h>.03)continue;
     box(cx*CELL+5,cy*CELL+5,0,3,3,4+h*30,0x3f7a3a);box(cx*CELL+5,cy*CELL+5,4+h*30,4,4,3,F[(hash(cy,cx)*F.length)|0]||F[0])}
@@ -229,7 +298,7 @@ const WEAPON_BOXES={
 };
 const WEAPON_WC={wind:0x6fe8ff,blaster:0x3ac85a,candle:0xa050d8,book:0x5a3a7a,flask:0x3ac85a,orb:0xa050d8,sword:0x5a3a8a,staff:0x6fe0a0,shield:0x6a7488};
 function setWeapon(M,w,wc,art){
-  if(M.wpn===w&&M.wpnC===wc&&M.wpnA===art)return;M.wpn=w;M.wpnC=wc;M.wpnA=art;
+  if(M.wpn===w&&M.wpnC===wc&&M.wpnA===art)return;M.wpn=w;M.wpnC=wc;M.wpnA=art;M.alpha=undefined;
   if(M.wpnG){M.wpnG.parent.remove(M.wpnG);M.wpnG.traverse(o=>{if(o.isMesh&&o.geometry!==VOXGEO)o.geometry.dispose();if(o.isInstancedMesh){o.material.dispose();o.dispose()}})}
   M.wpnG=null;
   // the chibi weapon drawing, given thickness, held in the right hand (the shield on the left arm)
@@ -363,7 +432,7 @@ const HERO_EXTRA={
    (rune, gen, genlight) so the same model shows done and not done. anim: bob (floats and turns), flame (flickers),
    glow (pulses), walk (legs step). */
 const PL=0x2a211a;
-const PROP_SHAPES={
+export const PROP_SHAPES={
   sheep:[[4,3,6,PL,-7,4,0,'walk'],[4,3,6,PL,-7,-4,0,'walk2'],[4,3,6,PL,7,4,0,'walk2'],[4,3,6,PL,7,-4,0,'walk'],[22,13,11,0xf0ece0,0,0,6],[16,11,3,0xe2dccc,-2,0,17],[9,9,8,0xf0ece0,12,0,11],[1,2,2,0x1a1626,16.6,2.4,15],[1,2,2,0x1a1626,16.6,-2.4,15],[3,2,4,0xd8d0c0,10,5.5,15],[3,2,4,0xd8d0c0,10,-5.5,15]],
   hound:[[3,3,7,0x5a3a20,-7,3,0,'walk'],[3,3,7,0x5a3a20,-7,-3,0,'walk2'],[3,3,7,0x5a3a20,7,3,0,'walk2'],[3,3,7,0x5a3a20,7,-3,0,'walk'],[22,9,9,0x8a6840,0,0,6],[9,8,8,0x8a6840,12,0,11],[5,5,4,0x6a4a28,17.5,0,11],[1.6,2,2,0x1a1626,20.2,0,13],[1,1.6,1.6,0x1a1626,15.6,2.4,16],[1,1.6,1.6,0x1a1626,15.6,-2.4,16],[3,2,5,0x5a3a20,10,4,17],[3,2,5,0x5a3a20,10,-4,17],[9,2.5,2.5,0x8a6840,-15,0,13]],
   parcel:[[18,14,14,0x8a6840,0,0,0],[18.4,2,14.4,0xc88a30,0,0,-.2],[2,14.4,14.4,0xc88a30,0,0,-.2],[18.6,14.6,1,0x4a3524,0,0,14]],
@@ -375,23 +444,192 @@ const PROP_SHAPES={
   brazier:[[6,6,24,0x3a3630,0,0,0],[16,16,5,0x55504a,0,0,24],[12,12,2,0x2a2420,0,0,29],[9,9,8,0xff8a30,0,0,30,'flame',1],[4,4,8,0xffe080,0,0,31,'flame',1]],
   canister:[[12,12,16,0x8fd6ff,0,0,0],[12.4,12.4,3,0x2b4a63,0,0,5],[4,4,3,0xd8f2ff,0,0,16]],
   purifier:[[14,14,19,0xb8ec72,0,0,0],[14.4,14.4,3,0x304b2c,0,0,6],[4,4,3,0xe9ffd8,0,0,19,0,1]],
-  generator:[[44,30,30,'gen',0,0,0],[1,14,8,'genlight',22.2,0,12,'glow',1],[46,32,2,0x343c38,0,0,30]]
+  generator:[[44,30,30,'gen',0,0,0],[1,14,8,'genlight',22.2,0,12,'glow',1],[46,32,2,0x343c38,0,0,30]],
+  // ---- stage objectives (VOXEL_PLAN Phase 2): the same pieces and colours as their 2D drawings ----
+  // Webbed Barrow egg sacs: three pale eggs on a web of crossed strands
+  egg:[[2,2,22,0xa6b0a3,-19,0,0],[2,2,22,0xa6b0a3,19,0,0],[40,1.4,1.4,0xa6b0a3,0,0,20],[40,1.4,1.4,0xa6b0a3,0,1,6],[9,9,14,0xe6e6c8,-9,0,0,'glow'],[10,10,18,0xeeeed4,0,-1,2,'glow'],[9,9,14,0xe6e6c8,9,0,0,'glow'],[4,4,4,0xd0d4b8,0,0,20]],
+  // Sunrise Hollow crystal pillars: a blue crystal tapering to a white tip; cracked shows a gold seam
+  pillar:[[18,18,4,0x2f6f8c,0,0,0],[15,15,22,0x5aa8c8,0,0,4],[12,12,20,0x8fd6ff,0,0,26],[7,7,14,0xc8ecff,0,0,46],[3,3,6,0xe8f8ff,0,0,60,0,1]],
+  pillarCracked:[[18,18,4,0x2f6f8c,0,0,0],[15,15,22,0x5aa8c8,0,0,4],[12,12,20,0x8fd6ff,0,0,26],[7,7,14,0xc8ecff,0,0,46],[3,3,6,0xe8f8ff,0,0,60,0,1],[1,2,20,0xffe27a,7.6,0,18,0,1]],
+  pillarDone:[[18,18,4,0x2f4a5a,0,0,0],[10,12,5,0x5a7a8c,-2,1,4],[4,5,3,0x8fd6ff,5,-4,0]],
+  // Duskwater Fen banshee lanterns: a post with an iron cap and foot; the glass is lit or dark
+  lantern:[[4,4,6,0x3a3020,0,0,0],[12,12,3,0x3a3020,0,0,6],[10,10,14,0x6a6050,0,0,9],[12,12,4,0x3a3020,0,0,23],[4,4,3,0x3a3020,0,0,27]],
+  lanternLit:[[4,4,6,0x3a3020,0,0,0],[12,12,3,0x3a3020,0,0,6],[10,10,14,0xffe0a0,0,0,9,'flame',1],[12,12,4,0x3a3020,0,0,23],[4,4,3,0x3a3020,0,0,27]],
+  // Sporefall Marsh: the boss's spore vent and the cleansing vents (the colour turns green once cleansed)
+  sporeVent:[[24,16,10,0x5b9271,0,0,0],[3,12,2,0x173c27,-8,0,10],[3,12,2,0x173c27,0,0,10],[3,12,2,0x173c27,8,0,10]],
+  vent:[[28,18,13,'vent',0,0,0],[3,14,2,0x263b28,-9,0,13],[3,14,2,0x263b28,-3,0,13],[3,14,2,0x263b28,3,0,13],[3,14,2,0x263b28,9,0,13]],
+  // Rustleaf Woods: the Rusted Ghoul's generator and coil, and the scrap parts
+  coil:[[28,20,14,'coil',0,0,0],[8,8,14,'coil',0,0,14],[12,12,2,0x5a4a38,0,0,28]],
+  coilReady:[[28,20,14,0xd4f8ff,0,0,0],[8,8,14,0xd4f8ff,0,0,14],[12,12,4,0xa4eaff,0,0,28,'glow',1]],
+  scrap:[[20,14,14,0x9b8264,0,0,0],[21,1,1.6,0xffcf80,0,-7.2,4],[21,1,1.6,0xffcf80,0,-7.2,10],[3,3,3,0x6a5a48,-6,0,14],[4,2,2,0xffcf80,4,2,14]],
+  // the clean spring in the toxin marsh: a stone basin with clear water
+  spring:[[36,20,3,0x3a6a7a,0,0,0],[30,15,1,0x8fe8ff,0,0,3,'glow',1],[6,6,4,0x5a7a80,-17,-8,0],[5,5,3,0x5a7a80,16,7,0]],
+  // pressure plates (hold zones): a stone slab, green once held
+  plate:[[48,24,2,'plate',0,0,0],[50,1.4,2.4,0xded2aa,0,-12,0],[50,1.4,2.4,0xded2aa,0,12,0],[1.4,24,2.4,0xded2aa,-24.5,0,0],[1.4,24,2.4,0xded2aa,24.5,0,0]]
 };
-function propModel(name,cols){const M=rigBase(),anims=[];M.prop=1;M.inner.position.z=0;M.body.position.z=0;
+/* The lost sheep: its own jointed model (legs that step, a nodding head, a wagging tail, wool tufts), turning smoothly
+   to face the way it walks in any direction; standing still it grazes, dipping its head to chew */
+function sheepModel(){const M=rigBase(),{part,inner}=M;M.prop=1;M.sheep=1;M.inner.position.z=0;M.body.position.z=0;M.face=null;M.ph=0;M.last=null;M.lastT=null;
+  const W=0xf0ece0,W2=0xf8f4ea,W3=0xe0d8c6,DK=0x3a2e28,HOOF=0x141010;
+  M.legs=[];for(const [x,y,ph] of [[6,4,0],[6,-4,Math.PI],[-6,4,Math.PI],[-6,-4,0]]){const g=new Group();g.position.set(x,y,8);inner.add(g);part(g,3,3,7,DK,0,0,-3.5);part(g,3.4,3.4,1.6,HOOF,0,0,-7.2);M.legs.push({g,ph})}
+  const body=new Group();inner.add(body);M.wool=body;
+  part(body,22,14,10,W,0,0,13);part(body,18,15,3,W2,0,0,19);part(body,20,12,2,W3,0,0,8.4);
+  for(const [x,y,z,s] of [[-7,-5,18,5],[0,5,19,5],[7,-4,18.5,5],[-3,0,20.5,6],[5,3,20,4],[-9,4,15,5],[9,5,15,4],[-9,-6,13,4],[8,-7,13,4],[0,-7.5,14,5],[0,7.5,13,5]])part(body,s,s,s*.8,(x+y)%2?W2:W,x,y,z);
+  M.tail=new Group();M.tail.position.set(-11.5,0,15);body.add(M.tail);part(M.tail,4,4,4,W2,-1.5,0,0);
+  M.head=new Group();M.head.position.set(11,0,15);inner.add(M.head);
+  part(M.head,8,8,8,DK,4,0,1);part(M.head,8,9,3.4,W,2.6,0,5.6);part(M.head,4,6,2,W2,1,0,7.6);
+  M.ears=[];for(const sy of [1,-1]){const e=new Group();e.position.set(2,sy*4.6,3.5);M.head.add(e);part(e,2,4,1.6,DK,0,sy*1.8,0);part(e,1.2,2.4,.6,0xb88a7a,.4,sy*1.8,.6);M.ears.push({e,sy})}
+  for(const sy of [1,-1]){part(M.head,1,1.8,1.8,0x101010,8.2,sy*2.2,2.6);part(M.head,.6,.8,.8,0xffffff,8.6,sy*2.6,3.2,1)}
+  part(M.head,1,3.4,1.6,0x6a4a40,8.3,0,-1.4);return M}
+function poseSheep(M,h,t){const dt=M.lastT===null?0:Math.min(.1,Math.max(0,t-M.lastT));M.lastT=t;
+  const sp=M.last?Math.hypot(h.x-M.last.x,h.y-M.last.y)/Math.max(dt,1e-3):0;M.last={x:h.x,y:h.y};const moving=h.moving&&sp>2;
+  // turn smoothly toward the way it walks
+  const want=h.face||0;if(M.face===null)M.face=want;let d=want-M.face;d=Math.atan2(Math.sin(d),Math.cos(d));M.face+=d*Math.min(1,dt*8);
+  M.root.position.set(h.x,h.y,h.z||0);M.root.rotation.z=M.face;M.root.scale.setScalar(h.size||1);
+  M.ph+=dt*(moving?Math.min(16,4+sp*.12):0);const ph=M.ph,sw=moving?Math.sin(ph):0;
+  for(const L of M.legs)L.g.rotation.y=moving?Math.sin(ph+L.ph)*.75:0;
+  M.wool.position.z=moving?Math.abs(Math.sin(ph))*1.4:Math.sin(t*2.2)*.25;M.wool.rotation.x=moving?Math.sin(ph)*.04:0;
+  // head: nods while walking; grazes now and then while standing (head down, chewing)
+  const graze=!moving&&Math.sin(t*.55+h.x*.01)>.35,chew=graze?Math.sin(t*9)*.06:0;
+  const pitch=moving?Math.sin(ph*2)*.08:graze?.75+chew:Math.sin(t*1.3)*.05;M.head.rotation.y+=(pitch-M.head.rotation.y)*Math.min(1,dt*6);M.head.position.z=15+(graze?-2:0);
+  M.head.rotation.z=moving?0:Math.sin(t*.8+h.y*.01)*.25;
+  M.tail.rotation.z=Math.sin(t*(moving?14:5))*(moving?.6:.3);
+  for(const {e,sy} of M.ears)e.rotation.x=sy*(.25+Math.max(0,Math.sin(t*3.1+sy))*.25)}
+function propModel(name,cols){if(name==='sheep')return sheepModel();const M=rigBase(),anims=[];M.prop=1;M.inner.position.z=0;M.body.position.z=0;
   for(const b of PROP_SHAPES[name]||[]){const c=typeof b[3]==='string'?(cols&&cols[b[3]])||0x888888:b[3],m=M.part(M.inner,b[0],b[1],b[2],c,b[4],b[5],b[6]+b[2]/2,b[8]);if(b[7])anims.push([m,b[7],m.position.z,m.rotation.z])}
   M.anims=anims;return M}
-function poseProp(M,h,t){M.root.position.set(h.x,h.y,h.z||0);M.root.rotation.z=h.face||0;M.root.scale.setScalar(h.size||1);
+function poseProp(M,h,t){if(M.sheep){poseSheep(M,h,t);return}M.root.position.set(h.x,h.y,h.z||0);M.root.rotation.z=h.face||0;M.root.scale.setScalar(h.size||1);
   for(const [m,a,z0] of M.anims){if(a==='bob'){m.position.z=z0+Math.sin(t*3+h.x)*2.5;m.rotation.z=t*1.6}else if(a==='flame'){m.scale.set(1,1,.8+.35*Math.abs(Math.sin(t*14+h.x)))}else if(a==='glow'){const k=.85+.15*Math.sin(t*4);m.scale.set(k,k,k)}
     else if(a==='walk'||a==='walk2'){m.rotation.y=h.moving?Math.sin(t*12)*(a==='walk'?.6:-.6):0}}}
-/* h: {key,kind,spec,size,x,y,face,moving,sprint,atk,guard,hit,dash,dead,blink,sink} */
+/* ---- The haven: a log house standing on the haven spot ----
+   Back walls (north and west) always stand; the front walls (east and south, the camera's side) sink low and the roof
+   lifts away while the local hero is inside, so the room shows from above. The door on the south wall swings in as
+   someone comes to it from outside and out as they leave. Inside are the haven's stations, each under a floating icon:
+   the shop (potion), weapon upgrades (sword), training (dumbbell) and saving (diskette), plus a bed to rest in.
+   Drawing only: the stations open the haven's own menus (effects3d.js vxSafe), and its rules are unchanged.
+   h: {x,y,door (-1 out, 0 shut, 1 in), inside (0 or 1), station (the station the local hero stands on)} */
+export const HOUSE={w:150,d:124,wall:48,course:6,doorW:26,doorH:34,
+  // station spots from the house centre; all inside the haven's 70-unit reach so its menus work there
+  stations:[{k:'shop',x:40,y:-26,label:'Shop',col:0xe0503a},{k:'weapons',x:-40,y:24,label:'Weapons',col:0xc8d0d8},{k:'gym',x:40,y:28,label:'Training',col:0x6fd06f},{k:'save',x:0,y:-40,label:'Save progress',col:0x4a8ae0}],
+  bed:{x:-52,y:-34}};
+/* floating icons, block by block: [w,d,h,colour,x,y,z(centre),glow] */
+const HOUSE_ICONS={
+  shop:[[7,7,8,0xd83a3a,0,0,0,1],[8,8,2,0xa82a2a,0,0,-4],[3,3,4,0xe8e0d0,0,0,6],[3.6,3.6,1.6,0x8a6a40,0,0,8.6],[2,7.4,2,0xff9a8a,0,0,1,1]],
+  weapons:[[2.4,1.4,16,0xc8d0d8,0,0,3,1],[1,1.6,13,0xffffff,0,0,4,1],[9,2.4,1.8,0xd9a22a,0,0,-5.6],[2,2,5,0x6a4a2a,0,0,-9],[2.8,2.8,2,0xd9a22a,0,0,-12.4]],
+  gym:[[14,1.8,1.8,0xa8b0b8,0,0,0],[3,6,6,0x3a3a44,-6,0,0],[3,6,6,0x3a3a44,6,0,0],[1.6,7,7,0x55555e,-8.4,0,0],[1.6,7,7,0x55555e,8.4,0,0]],
+  save:[[12,2,12,0x2a5aa0,0,0,0],[6,2.2,4,0xc8d0d8,0,0,3.6],[2,2.4,3,0x2a5aa0,1.4,0,3.6],[8,2.2,4.4,0xf0ece0,0,0,-3.2],[6,2.4,.8,0x6a8ab0,0,0,-2.6],[1.6,2.2,1.6,0x1a3a70,-5,0,5]]
+};
+function houseModel(){
+  const M=rigBase(),{part,inner}=M;M.house=1;M.inner.position.z=0;M.body.position.z=0;M.doorA=0;M.roofK=0;M.lastT=null;
+  const {w,d,wall,course,doorW,doorH}=HOUSE,hx=w/2,hy=d/2,logs=[0x7a5430,0x6a4a2a,0x825c36],post=0x4a3020;
+  const back=new Group(),front=new Group(),roof=new Group(),door=new Group();inner.add(back,front,roof);M.front=front;M.roof=roof;M.door=door;
+  // floor of planks, a rug in the middle
+  for(let k=0;k<8;k++)part(inner,w-4,(d-4)/8,1,k%2?0x9a7448:0x8a6a40,0,-hy+2+(k+.5)*(d-4)/8,.5);
+  part(inner,44,30,.6,0x8a3030,0,4,1.3);part(inner,36,22,.7,0xc8a050,0,4,1.6);part(inner,28,14,.8,0x8a3030,0,4,1.9);
+  // log courses
+  for(let c=0;c<wall/course;c++){const z=c*course+course/2,col=logs[c%3];
+    part(back,w,4,course-.4,col,0,-hy+2,z);part(back,4,d,course-.4,col,-hx+2,0,z);part(front,4,d,course-.4,col,hx-2,0,z);
+    if(z>doorH)part(front,w,4,course-.4,col,0,hy-2,z);else{const sw=(w-doorW)/2;part(front,sw,4,course-.4,col,-hx+sw/2,hy-2,z);part(front,sw,4,course-.4,col,hx-sw/2,hy-2,z)}}
+  for(const [x,y,g] of [[-hx,-hy,back],[hx,-hy,back],[-hx,hy,back],[hx,hy,front]])part(g,7,7,wall+2,post,x+(x<0?3.5:-3.5),y+(y<0?3.5:-3.5),(wall+2)/2);
+  // door frame posts and lintel
+  part(front,4,6,doorH+2,post,-doorW/2-2,hy-2,(doorH+2)/2);part(front,4,6,doorH+2,post,doorW/2+2,hy-2,(doorH+2)/2);part(front,doorW+8,6,3,post,0,hy-2,doorH+1.5);
+  // windows: warm light in the back and side walls
+  for(const [x,y,ww,dd,g] of [[-30,-hy,18,1.2,back],[30,-hy+.0,0,0,null],[-hx,0,1.2,16,back],[hx,-14,1.2,16,front],[hx,26,1.2,16,front]]){if(!g)continue;part(g,ww,dd,12,0xffe0a0,x+(dd>ww?(x<0?.2:-.2):0),y+(ww>dd?.2:0),26,1);part(g,ww?ww+4:2,dd?dd+4:2,2,0x4a3020,x,y,19)}
+  // the door, hinged on its west side, with planks and a ring handle; a sign board and a lantern above it
+  door.position.set(-doorW/2,hy-2,0);front.add(door);part(door,doorW,2.4,doorH,0x5a3a1e,doorW/2,0,doorH/2);for(let k=0;k<4;k++)part(door,1,2.8,doorH-2,0x4a2e16,4+k*6,0,doorH/2);part(door,doorW-2,2.8,1.6,0x3a2412,doorW/2,0,doorH*.3);part(door,doorW-2,2.8,1.6,0x3a2412,doorW/2,0,doorH*.75);part(door,2,3.6,2.4,0xd9a22a,doorW-4,0,doorH/2);
+  part(front,44,1.6,9,0x5c3e22,0,hy+.4,doorH+8);part(front,46,1.8,1.4,0x7a5434,0,hy+.5,doorH+13);part(front,4,4,5,0xffd080,doorW/2+8,hy+2,doorH-2,1);part(front,4,4,5,0xffd080,-doorW/2-8,hy+2,doorH-2,1);
+  // hearth with embers and its chimney on the back wall (the chimney stays when the roof lifts away)
+  part(inner,26,10,20,0x6a6a70,-10,-hy+9,10);part(inner,14,4,6,0xff8a30,-10,-hy+12,3.5,1);part(inner,30,12,3,0x55555c,-10,-hy+9,21.5);
+  part(back,12,9,wall+18,0x6a6a70,-10,-hy+4.5,20+(wall+18)/2-20);part(back,14,11,3,0x55555c,-10,-hy+4.5,wall+19.5);
+  // bed to rest in, with a lantern on a stool
+  const B=HOUSE.bed;part(inner,22,36,7,0x6a4a2a,B.x,B.y,3.5);part(inner,22,26,3.5,0xa83a3a,B.x,B.y+4,8.5);part(inner,18,8,4.5,0xeeeae0,B.x,B.y-12,9);part(inner,24,2,12,0x5a3e24,B.x,B.y-18,6);
+  part(inner,7,7,8,0x7a5430,B.x+16,B.y-14,4);part(inner,3,3,4,0xffd080,B.x+16,B.y-14,10,1);
+  // stations: shop counter with potions, weapon rack and anvil, training dummy, save pedestal; each has a glowing floor tile
+  const S={};for(const s of HOUSE.stations)S[s.k]=s;
+  {const s=S.shop;part(inner,12,34,14,0x7a5430,s.x+12,s.y,7);part(inner,13,35,2,0x9a7448,s.x+12,s.y,15);part(inner,4,4,5,0xd83a3a,s.x+12,s.y-9,18.5,1);part(inner,4,4,5,0x3ac85a,s.x+12,s.y,18.5,1);part(inner,4,4,5,0x4a8ae0,s.x+12,s.y+9,18.5,1);part(inner,9,9,12,0x6a4a2a,s.x+14,s.y+24,6)}
+  {const s=S.weapons;part(inner,4,30,22,0x5a3e24,s.x-16,s.y,11);for(let k=0;k<3;k++)part(inner,1.6,1.6,20,[0xc8d0d8,0xb02020,0xa8b0b8][k],s.x-13,s.y-9+k*9,13);part(inner,10,6,4,0x3a3a44,s.x-2,s.y-14,10);part(inner,6,4,8,0x3a3a44,s.x-2,s.y-14,4)}
+  {const s=S.gym;part(inner,3,3,22,0x6a4a2a,s.x+14,s.y+4,11);part(inner,9,9,12,0xc8a070,s.x+14,s.y+4,17);part(inner,6,6,6,0xc8a070,s.x+14,s.y+4,26);part(inner,14,2,2,0x6a4a2a,s.x+14,s.y+4,19);for(const [a,b] of [[0,-14],[-6,-14]])part(inner,5,5,4,0x3a3a44,s.x+a,s.y+b,2)}
+  {const s=S.save;part(inner,12,12,4,0x8a8678,s.x,s.y,2);part(inner,8,8,14,0x9a968a,s.x,s.y,11);part(inner,12,12,3,0x8a8678,s.x,s.y,19.5)}
+  for(const s of HOUSE.stations)part(inner,18,18,.5,s.col,s.x,s.y,2.3,1);
+  // floating icons over the stations; they bob, turn and swell while the hero stands on their tile
+  M.icons=[];for(const s of HOUSE.stations){const g=new Group();g.position.set(s.x,s.y,40);inner.add(g);for(const b of HOUSE_ICONS[s.k])part(g,b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7]);M.icons.push({g,s})}
+  // a wall shelf and barrels by the door
+  part(back,40,6,2,0x7a5434,32,-hy+5,30);for(let k=0;k<4;k++)part(back,5,4,6,[0xd83a3a,0xe8c95c,0x3ac85a,0x9a7ad8][k],18+k*9,-hy+5,34);
+  part(inner,10,10,14,0x6a4a2a,hx-12,hy-12,7);part(inner,10.4,10.4,1.4,0x3a2a1a,hx-12,hy-12,11);part(inner,10,10,14,0x6a4a2a,-hx+12,hy-12,7);
+  // roof: stepped red shingles with the ridge running east to west, eaves past the walls
+  const roofCol=[0x8a3a2a,0x7a3024],steps=Math.ceil((d+16)/16);for(let k=0;k<steps;k++)part(roof,w+16,d+16-k*16,5,roofCol[k%2],0,0,wall+2.5+k*5);
+  part(roof,w+16.4,4,3,0x5a2a1e,0,0,wall+2.5+steps*5);
+  // the roof's own materials, so it can fade without touching the walls
+  roof.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;M.mats.set('roof'+M.mats.size,o.material)}});
+  return M}
+function poseHouse(M,h,t){M.root.position.set(h.x,h.y,0);M.root.rotation.z=0;M.root.scale.setScalar(1);M.root.visible=true;
+  const dt=M.lastT===null?1:Math.min(.1,Math.max(0,t-M.lastT));M.lastT=t;const ease=k=>Math.min(1,dt*k);
+  // the door swings in for someone coming in and out for someone leaving, then swings shut behind them
+  M.doorA+=((h.door||0)-M.doorA)*ease(5);M.door.rotation.z=-M.doorA*1.7;
+  M.roofK+=((h.inside?1:0)-M.roofK)*ease(7);const k=M.roofK;
+  M.roof.position.z=k*20;M.roof.visible=k<.98;M.roof.traverse(o=>{if(o.isMesh){o.material.opacity=1-k;o.material.depthWrite=k<.05;o.castShadow=k<.5}});
+  M.front.scale.z=1-.75*k;// the door sinks with the front walls it hangs in
+  for(const {g,s} of M.icons){const on=h.station===s.k,sc=on?1.9:1.4;g.visible=k>.3;g.position.z=40+Math.sin(t*2.2+s.x)*2.5;g.rotation.z=t*(on?2.4:1.1);g.scale.setScalar(g.scale.x+(sc-g.scale.x)*ease(8))}}
+/* ---- Phase 3: the rig's poses on the block body ----
+   Angles come straight from the 2D rig (rig.js buildFrame): a 2D arm angle aF (π/2 hangs down, 0 points forward, −π/2
+   points up) is a block arm turned by aF−π/2. Attacks use the rig's five keyframes (wind-up, swing, impact, follow-through,
+   recover), eased between keys and timed by the same attack progress q as the 2D frames. Each weapon kind gets its own
+   swing: punch, shoot, swing, heavy, thrust, throw, cast, bow and shield bash. */
+const HP=Math.PI/2,AF=a=>a-HP;
+export const VX_ATTACK={
+  punch:{f:[2.8,2.6,-.05,.25,.9],b:[1.2,1.4,2.4,2.2,1.9],lean:1},
+  shoot:{f:[.7,.5,-.05,.08,.4],b:[2.07,2.07,2.07,2.07,2.07],lean:.4},
+  swing:{f:[-2.6,-2.3,-.5,.75,1.1],b:[2.07,2.07,2.3,2.2,2.07],lean:1},
+  heavy:{f:[-3,-2.95,-.6,.95,1.25],b:[-2.8,-2.75,-.4,.9,1.6],lean:1.5},
+  thrust:{f:[2.3,2.5,-.02,.02,.8],b:[1.9,2,2.4,2.3,2.07],lean:1.3,reach:5},
+  throw:{f:[-2.2,-2.6,-.4,.6,1],b:[.4,.3,2.2,2.1,2.07],lean:1.1},
+  cast:{f:[.6,-.4,-1.1,-1,.2],b:[.9,-.2,-1,-.9,.6],lean:.3},
+  bow:{f:[-.05,-.05,-.05,0,.3],b:[-.05,.5,1,.6,.9],lean:.2},
+  bash:{f:[2.07,2.07,2.07,2.07,2.07],b:[1.2,1.4,-.1,0,.8],lean:1.2}
+};
+const LEAN_K=[-3,-2,4,4,1],STRIDE_K=[3,5,6,5,3];
+const keyAt=(arr,q)=>{const u=Math.max(0,Math.min(4,q*5-.5)),i=Math.min(3,Math.floor(u)),k=u-i,e=k*k*(3-2*k);return arr[i]+(arr[i+1]-arr[i])*e};
+/* Opacity for a whole model (stealth, lunge ghosts): materials go transparent only while needed */
+function setAlpha(M,a){if(M.alpha===a)return;M.alpha=a;const on=a<.99;M.root.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(m.userData.solid===undefined)m.userData.solid=!m.transparent;if(!m.userData.solid)return;m.transparent=on;m.opacity=a;m.depthWrite=!on;m.needsUpdate=true})}
+function poseAnim(M,h,t){
+  const an=h.anim,sz=h.size||HERO_SIZE,ph=(h.walk||0)/4*Math.PI*2,run=an==='run';
+  let tilt=0,z=-24,aR=0,aL=0,lL=0,lR=0,headY=M.headTilt||0,bodyZ=24,reach=0,shake=0;
+  if(an==='walk'||run){const sw=Math.cos(ph),up=Math.abs(Math.sin(ph)),stride=run?.95:.7,arm=run?.95:.55;lL=sw*stride;lR=-sw*stride;aL=-sw*arm;aR=sw*arm;z+=up*(run?1.8:1);tilt=run?.16:.03}
+  else if(an==='idle'){const b=Math.sin(t*2.4+(M.phase||0));z+=b*.5;aL=b*.04;aR=-b*.04}
+  else if(an==='attack'){const K=VX_ATTACK[h.mk]||VX_ATTACK.swing,q=Math.max(0,Math.min(1,h.q||0));aR=AF(keyAt(K.f,q));aL=AF(keyAt(K.b,q));tilt=keyAt(LEAN_K,q)*.035*K.lean;const st=keyAt(STRIDE_K,q)*.05;lL=-st;lR=st;
+    if(K.reach)reach=K.reach*Math.sin(Math.min(1,q*1.6)*Math.PI)}
+  else if(an==='charge'){aR=AF(2.3);aL=AF(2.45);tilt=-.07;z-=1;lL=-.15;lR=.15;shake=(h.chg||0)*.04}
+  else if(an==='beam'){aR=AF(-.05);aL=AF(.08);tilt=.07;lL=-.2;lR=.2;shake=.02}
+  else if(an==='cast'){aR=AF(-1.25);aL=AF(-1.9);z+=h.f?1:0;tilt=-.05}
+  else if(an==='guard'){aR=AF(-.15);aL=AF(-.25);z-=1;lL=-.2;lR=.2}
+  else if(an==='hit'){const k=Math.min(1,(h.hit||.2)*5);tilt=-.45*k;aR=AF(-.6)*k;aL=AF(-2.5)*k;headY-=.3*k;lL=-.1;lR=.1}
+  else if(an==='pickup'){if((h.f||0)<2){z-=6;tilt=.35;aR=AF(1.2);aL=AF(1.9);lL=-.5;lR=.4}else{aR=AF(-1.45);aL=AF(HP)}}
+  if(shake){const s=Math.sin(t*47)*shake;tilt+=s;aR+=s;aL-=s}
+  if(h.dash>=0)tilt=Math.PI*2*h.dash;
+  if(h.dead){tilt=-HP;bodyZ=7;aR=AF(.4);aL=AF(2.7);lL=-.2;lR=.2}
+  // getting up after a revive, or rising out of the ground on respawn
+  if(h.getup>0&&h.getup<1){const k=h.getup;tilt=-HP*(1-k)*(1-k);bodyZ=7+17*k}
+  M.inner.position.z=z;M.body.position.z=bodyZ;M.body.rotation.y=tilt;
+  M.legL.rotation.y=lL;M.legR.rotation.y=lR;M.armL.rotation.set(0,aL,0);M.armR.rotation.set(0,aR,0);M.armR.position.x=reach;M.head.rotation.set(0,headY,0);
+  if(h.seated){M.legL.rotation.y=-1.4;M.legR.rotation.y=-1.4}
+  M.root.position.z=(h.z||0)+(h.sink?-12:0)-(h.rise!==undefined&&h.rise<1?(1-h.rise)*60:0);
+  // invulnerable flashing: half see-through on alternate frames, as the 2D sprite does (never hidden outright)
+  M.root.visible=true;setAlpha(M,h.ghost||((h.blink?.5:1)*(h.stealth?.3:1)));
+}
+/* h: {key,kind,spec,size,x,y,face,moving,sprint,atk,guard,hit,dash,dead,blink,sink,
+       anim,q,mk (attack kind),f,walk,chg,stealth,ghost,getup,rise} */
 /* Block characters stand about as tall as the cast's sprite cards */
 const HERO_SIZE=1.55,WHITE=new Color(1,1,1),DOME_GEO=new IcosahedronGeometry(1,1);
 function poseHero(M,h,t){
+  if(M.house){poseHouse(M,h,t);return}
   if(M.prop){poseProp(M,h,t);return}
   if(M.form){M.root.visible=!h.blink;M.root.position.set(h.x,h.y,(h.z||0)+(h.sink?-6:0));M.root.rotation.z=h.face;M.root.scale.setScalar(h.size||1);
     const show=h.art&&formFrame(M,h.art);M.frames.forEach(m=>{m.visible=m===show});
     const f=h.hit>0?Math.min(.9,h.hit*4):0;M.vmats.forEach(m=>{m.userData.flash.value=f});return}
   M.root.visible=!h.blink;M.root.position.set(h.x,h.y,(h.z||0)+(h.sink?-6:0));if(h.weapon!==undefined&&M.armR)setWeapon(M,h.weapon,h.wc,h.wart);M.root.rotation.z=h.face;M.root.scale.setScalar(h.size||HERO_SIZE);
+  // smooth turning (about 0.1 s for a half turn), so a change of direction swings round instead of snapping
+  if(h.anim&&M.armR){const dt=M.yawT===undefined?1:Math.min(.1,Math.max(0,t-M.yawT));M.yawT=t;if(M.yaw===undefined||h.ghost)M.yaw=h.face;else{const d=Math.atan2(Math.sin(h.face-M.yaw),Math.cos(h.face-M.yaw));M.yaw+=d*Math.min(1,dt*16)}M.root.rotation.z=M.yaw;
+    poseAnim(M,h,t);poseDomeFlash(M,h,t);return}
   const ph=t*(h.sprint||M.lean?16:11)+(M.phase||0),sw=h.moving?Math.sin(ph):0;
   M.inner.position.z=-24+(h.moving?Math.abs(Math.sin(ph))*1.6:Math.sin(t*2.4*Math.PI+(M.phase||0))*.5);
   M.legL.rotation.y=sw*.7;M.legR.rotation.y=-sw*.7;
@@ -405,15 +643,28 @@ function poseHero(M,h,t){
   if(h.dead){tilt=-Math.PI/2;M.body.position.z=7}
   M.body.rotation.y=tilt;
   if(h.seated){M.legL.rotation.y=-1.4;M.legR.rotation.y=-1.4}
+  poseDomeFlash(M,h,t)}
+function poseDomeFlash(M,h,t){
   // Aegis: a golden dome around the Guardian while it soaks damage (Soul Anvil uses ember orange)
   if(h.dome){if(!M.dome){M.dome=new Mesh(DOME_GEO,new MeshBasicMaterial({color:h.dome.col,transparent:true,opacity:.2,depthWrite:false,side:2}));M.dome.add(new Mesh(DOME_GEO,new MeshBasicMaterial({color:h.dome.col,wireframe:true,transparent:true,opacity:.55,depthWrite:false})));M.root.add(M.dome)}
     M.dome.visible=true;M.dome.material.color.setHex(h.dome.col);M.dome.children[0].material.color.setHex(h.dome.col);const r=h.dome.r/(h.size||1);M.dome.scale.set(r,r,r*.75);M.dome.material.opacity=.1+.05*Math.sin(t*4);M.dome.children[0].material.opacity=.45+.2*Math.sin(t*4)}else if(M.dome)M.dome.visible=false;
   const f=h.hit>0?Math.min(.9,h.hit*4):0;if(f!==M.flash){M.flash=f;M.mats.forEach(m=>{const b=m.userData.base;if(b)m.emissive.copy(b).lerp(WHITE,f);else m.emissive.setRGB(f,f,f)});(M.vmats||[]).forEach(m=>{m.userData.flash.value=f});if(M.wpnMat)M.wpnMat.userData.flash.value=f}
 }
+/* Moving blocks (stage hazards: toxin and spore clouds, burning ground, rust sparks, spring bubbles): a flat list
+   [x,y,z(bottom),size,colour,glow,...] each frame, drawn by two instanced meshes (lit and glowing) */
+const DYN_MAX=3000;
+export function createDynBlocks(root){
+  const make=glow=>{const mat=glow?new MeshBasicMaterial({color:0xffffff}):new MeshLambertMaterial({color:0xffffff}),m=new InstancedMesh(VOXGEO,mat,DYN_MAX),w=new Color(1,1,1);for(let i=0;i<DYN_MAX;i++)m.setColorAt(i,w);m.count=0;m.frustumCulled=false;m.castShadow=false;root.add(m);return m};
+  const lit=make(false),glow=make(true),o=new Object3D(),c=new Color();
+  return{update(list){let a=0,b=0;
+      for(let i=0;i+5<list.length;i+=6){const g=list[i+5],m=g?glow:lit,k=g?b:a;if(k>=DYN_MAX)continue;const s=list[i+3];o.position.set(list[i],list[i+1],list[i+2]+s/2);o.scale.setScalar(s);o.updateMatrix();m.setMatrixAt(k,o.matrix);c.setHex(list[i+4]);m.setColorAt(k,c);if(g)b++;else a++}
+      lit.count=a;glow.count=b;for(const m of [lit,glow]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}},
+    dispose(){for(const m of [lit,glow]){root.remove(m);m.material.dispose();m.dispose()}}};
+}
 /* Models are kept per kind (detective, wolf, or a rig name) and reused from frame to frame */
 export function createHeroes(root){
   const pool=new Map();let n=0;
-  const build=h=>{const M=h.kind==='prop'?propModel(h.prop,h.cols):h.kind==='form'?formModel():h.kind==='wolf'?wolfModel():h.kind==='rig'?rigModel(h.spec||{},h.name,h.art):detectiveModel(h.art);M.phase=(n++)*1.7;root.add(M.root);return M};
+  const build=h=>{const M=h.kind==='house'?houseModel():h.kind==='prop'?propModel(h.prop,h.cols):h.kind==='form'?formModel():h.kind==='wolf'?wolfModel():h.kind==='rig'?rigModel(h.spec||{},h.name,h.art):detectiveModel(h.art);M.phase=(n++)*1.7;root.add(M.root);return M};
   return{
     update(list,t){const used=new Map();
       for(const h of list){const key=h.key||h.kind||'det',arr=pool.get(key)||(pool.set(key,[]),pool.get(key)),i=used.get(key)||0;used.set(key,i+1);

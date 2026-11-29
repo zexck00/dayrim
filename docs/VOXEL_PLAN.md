@@ -8,7 +8,7 @@ networking and saves. It is a drawing and camera change only, and Classic 2D and
 **Scope of this round: the 20 heroes, on all 10 stages.** Everything a hero is, does or shows in the 2D game
 must exist in voxel. The 20 villains, the 10 bosses and the Shade follow in a later round, built the same way.
 
-Status (2026-11-27): proof of concept done (Z-96); Phases 0 and 1 done (Z-98, Z-99); Phase 2, the landscape, started (Z-106). The phase order changed on 2026-11-27 at the owner's request: the landscape moved up from Phase 8 to Phase 2. Task rows: Z-98
+Status (2026-11-27): proof of concept done (Z-96); Phases 0 and 1 done (Z-98, Z-99); Phase 2, the landscape (Z-106), built on 2026-11-29 and waiting for its review stop. The phase order changed on 2026-11-27 at the owner's request: the landscape moved up from Phase 8 to Phase 2. Task rows: Z-98
 to Z-108 in [TASKS.md](TASKS.md), one per phase.
 
 ## Ground rules (every phase)
@@ -79,8 +79,8 @@ Each line below must have a voxel version before the round is done. The phase th
 - **Quest objects and NPCs** [1, 2]: villagers, scouts, story characters and side-quest givers as voxel chibi people
   (done); side-quest objects as blocks (done 2026-11-27): items to collect, cursed totems, the shrine to guard, the
   parcel and its drop flag, lost sheep and hounds, the lantern boat (Stage 3 escort), fuel canisters, purifiers and
-  generators; still to do in Phase 2: egg sacs, crystal pillars, banshee lanterns, spore vents, the Rusted Ghoul's
-  generator and coil, scrap parts, clean springs, hold plates and zones (flat parts stay on the ground).
+  generators; and, since 2026-11-29, egg sacs, crystal pillars, banshee lanterns, spore vents, the Rusted Ghoul's
+  generator and coil, scrap parts, clean springs and hold plates (flat parts such as zones stay on the ground).
 
 ### The 10 stages (what a hero walks through)
 
@@ -105,10 +105,10 @@ and side-quest props, day and night with lamp light, and weather. Bosses stay ca
 |---|---|---|---|
 | 0 Groundwork | Z-98 | The checklist above; an **upright effect layer** (effects drawn around a hero stand up facing the camera instead of lying on the ground); voxel open to every hero on every stage while we build (no time limit); a **lineup tool** (`DAYRIM_GFX.lineup=true`) that stands all 20 heroes in voxel beside their 2D art for screenshot review | S |
 | 1 Hero bodies | Z-99 | Block bodies for all 20 heroes with full chibi heads, faces, accessories and weapons from the game's own chibi drawings; Wolf Form, Fire Truck, Aegis; NPCs and side-quest objects. **Done 2026-11-27 (owner reviewed).** | L |
-| 2 Landscape, Stages 1 to 10 | Z-106 | Every stage's own vegetation and scenery in blocks (the Pixel 3D theme kits voxelised: 10 tree kinds, bushes, grass, ferns, reeds, lilies, rocks and the scattered extras); ground detail (grass tufts, pebbles, puddles, mud with puddles, plank bridges with rails, shore stones, fallen logs, flowers); braziers and ruins; then the stage objective props (egg sacs, crystal pillars, banshee lanterns, spore vents, the generator and coil, scrap, springs, plates and zones), stage hazards (toxin clouds, rust fields, burning ground), walls by theme, water edges, wall fade and auto zoom. **Review stop: play Stages 1, 5 and 10.** | L |
-| 3 Animations | Z-100 | Every rig pose and motion listed above, per weapon kind, with the same timing as the 2D frames | M |
-| 4 Weapons and basic attacks | Z-101 | All 30 weapons swap with Tab (done in Phase 1); 3D projectiles, muzzle flashes, upright swing arcs, Rapid fire glow, pierce and push effects | M |
-| 5 Quick attacks | Z-102 | Charge rings and tier colours in 3D; every kit's charged moves and the shared tiers. **Review stop: each hero's quick attacks on Stage 1.** | L |
+| 2 Landscape, Stages 1 to 10 | Z-106 | Every stage's own vegetation and scenery in blocks (the Pixel 3D theme kits voxelised: 10 tree kinds, bushes, grass, ferns, reeds, lilies, rocks and the scattered extras); ground detail (grass tufts, pebbles, puddles, mud with puddles, plank bridges with rails, shore stones, fallen logs, flowers); braziers and ruins; then the stage objective props (egg sacs, crystal pillars, banshee lanterns, spore vents, the generator and coil, scrap, springs, plates and zones), stage hazards (toxin clouds, rust fields, burning ground), walls by theme, water edges, wall fade and auto zoom. **Review stop: play Stages 1, 5 and 10.** **Built 2026-11-29; waiting for the review stop.** | L |
+| 3 Animations | Z-100 | Every rig pose and motion listed above, per weapon kind, with the same timing as the 2D frames. **Built 2026-11-29 (prototype); waiting for the owner's look.** | M |
+| 4 Weapons and basic attacks | Z-101 | All 30 weapons swap with Tab (done in Phase 1); 3D projectiles, muzzle flashes, upright swing arcs, Rapid fire glow, pierce and push effects. **Built 2026-11-29 (prototype); waiting for the owner's look.** | M |
+| 5 Quick attacks | Z-102 | Charge rings and tier colours in 3D; every kit's charged moves and the shared tiers. **Review stop: each hero's quick attacks on Stage 1.** **Built 2026-11-29 (prototype); waiting for the review stop.** | L |
 | 6 Abilities and forms | Z-103 | All 20 abilities and their Use (Wolf, Fire Truck and Aegis done in Phase 1); aim shapes drawn right for the tilted camera | L |
 | 7 Ultimates and combat feel | Z-104 | In-world ultimate effects, combo link, hit stop and shake, hit sparks, element reactions, passive auras, healing links | M |
 | 8 Around the hero | Z-105 | Floating bars and tags, status markers, aim and danger marks, pickup and revive rings, block loot, downed bodies, respawn | M |
@@ -123,7 +123,11 @@ date fixed.
 
 | Reported | Fix | Status |
 |---|---|---|
-| (none yet) | | |
+| 2026-11-29: fix the heroes' animations and movement; redraw the circle under the player as an animated, pulsing aura in each character's colours; fix NPCs, weak and brute minions, vegetation, puddles, pavement, woods and terrain on all stages | Heroes face the way they walk (they walked backwards facing the aim) with smooth turning; `vxAuraRing` aura in the hero's colours with tier ring, flames, motes and attack ripple; minions and villagers use `poseAnim`; ground types 2 (pavement, now cobbles) and 4 (bridge, now planks with rails) were swapped; paths no longer look like plank floors (Z-113). Weather and benches not changed | Fixed 2026-11-29 |
+| 2026-11-29: make the haven a larger proper house with in and out door animation, the roof clearing when you enter, floating icons for the shop, weapon upgrades, skills and a save diskette with a yes/no prompt | Larger house (150 × 124, walls 48), door swings in or out with the visitor, roof clears faster, four stations with floating icons that open the Shop, Weapons and Gym tabs or the save prompt, a bed to rest in; the voxel view no longer turns off when a menu opens (Z-111) | Fixed 2026-11-29 |
+| 2026-11-29: animate the sheep with proper voxels, moving up, down, left and right | `sheepModel`/`poseSheep`: jointed legs that step, wool tufts, a dark face with ears, eyes and nose, a wagging tail, turning smoothly to the way it walks, bobbing, and grazing when still; lost sheep (and villagers) now wander near home until found (`loseWander`, `LOST_WANDER` in game.js) | Fixed 2026-11-29 |
+| 2026-11-29: fix the shooting loop on the Detective; check every hero's normal, quick and ability attacks in voxel, find the errors and fix them (heroes only) | The loop was the agent's test script forcing the attack pose while the owner played in the shared pane (stopped; with no input the Detective stays idle). All 20 heroes checked with contact sheets (tap, hold, release, ability, attack in ability, C again). Fixed: invulnerable flashing hid the body (now half see-through, so Vanish no longer makes the Ranger and Hero Shadow disappear); the Illusionist's decoy and the blitz afterimages lay flat (now see-through voxel copies); the Aegis and Soul Anvil bar lay on the ground (now on an upright card). Left for Phase 5: charge rings are still the 2D drawing on the upright card | Fixed 2026-11-29 |
+| 2026-11-29: the haven's green ring and wooden sign follow the player everywhere; make the haven a proper wooden house with an openable door, animated, seen from the top view | The ground layer's texture is rebuilt whenever its size changes (`world.js`), so no old picture sticks to the camera; the haven is a log house (`houseModel`, `vxSafe`) with a swinging door, a roof that lifts away and front walls that drop while you are inside (Z-111) | Fixed 2026-11-29 |
 
 **Later round (not now):** the 20 villains (including the three video villains' kits and Vampire Form), the 10
 bosses with their auras, the Shade, then villain abilities and boss attacks.
@@ -163,6 +167,15 @@ Blocks are grouped in 640-unit areas so areas off screen are skipped. Block coun
 phones need the lighter landscape planned in Phase 9. Screenshots: `docs/playtests/2026-11-27-voxel-stage-01.jpg`
 to `-10.jpg`. Still to do in Phase 2: objective props, hazards, walls by theme, water edges, wall fade, auto zoom.
 
+**Phase 2, the rest (2026-11-29, Z-106).**
+- **Walls by theme.** `WALL_STYLE` in `three/voxel.js` builds each 20×20 wall column in the stage's own style, picked by the theme's tree kind: hedges, pine rows, willow banks, barrow stones, mushroom banks, broken masonry, rusted iron, crystal rock, thorned obsidian, lava-cracked basalt. Each column reports its height, so trees on walls stand on top.
+- **Water edges.** A low bank of earth and stones runs along every land side that meets water (dark basalt on Stage 10).
+- **Stage goals as blocks.** New `PROP_SHAPES`: pillar (whole, cracked, broken), egg, lantern (dark, lit), sporeVent, vent, coil (idle, ready), scrap, spring and plate. The Ghoul's generator reuses `generator` in its own colours. `vxProp` draws their rings and glows on the ground and their timers and labels on an upright card (`vxLabel`). Zones, drop areas and collapse marks stay flat.
+- **Hazards.** `createDynBlocks` draws a list of moving blocks each frame (`W3.blocks`, lit or glowing): toxin and spore clouds, burning ground, vent and spring puffs, and rust sparks around the Rusted Ghoul's field (`vxHazard`, `vxPuffs`, `vxRustField`). The flat 2D hazard art stays underneath, so its edge still shows where it hurts.
+- **Wall fade.** `VX_FADE`: the block shader thins any tall block standing between the camera and the local hero to a quarter of its pixels with a 4×4 ordered pattern (no sorting needed). `DAYRIM_GFX.wallFade=false` turns it off.
+- **Auto zoom.** `VX_ZOOM` in `effects3d.js`: 1.16 when the hero is alone, 1.08 with an enemy within 380 units, 1.0 with four or more or a boss within 760, eased over about a second. It only zooms in, so nobody sees more than in the classic view. `DAYRIM_GFX.autoZoom=false` and reduced motion keep it still.
+- **Checked.** Agent browser look on Stages 1, 2, 3, 5, 7 and 10: `docs/playtests/2026-11-29-voxel-*.jpg`. The goals and hazards were placed by hand for the look.
+
 **Quest objects (2026-11-27, owner request).** `PROP_SHAPES` in `three/voxel.js` (block lists matching each 2D drawing,
 with named colours for done and not done) and `vxProp` in `effects3d.js` (flat rings and arcs on the ground, the
 standing part as a block model). Animals face the way they move and step their legs. Checked in the browser with
@@ -176,3 +189,26 @@ turns the lineup for side checks.
 
 **Phase 1 (2026-11-27, Z-99).** All 20 heroes have block bodies with their hats, masks, outfits, hair, capes and
 per-hero extras, and hold their current weapon. Agent review of the lineup only; no human review yet.
+
+**Phase 3, animations (2026-11-29, Z-100).**
+- **Same choice as 2D.** `vxAnimOf` in `effects3d.js` picks the anim exactly as `drawPlayer` does (dodge, beam, charge, hit, guard, cast, attack, pickup, run, walk, idle) and passes the attack progress, the frame and the weapon's motion kind (`VX_MOTION`).
+- **Same angles.** `poseAnim` in `three/voxel.js` turns the 2D rig's arm angles into block arm turns (aF−π/2). It plays the rig's five attack keyframes (wind-up, swing, impact, follow-through, recover), eased between keys and timed by the same attack progress, with the rig's lean and stride.
+- **One swing per weapon kind** (`VX_ATTACK`): punch (fists), shoot (guns), swing (clubs, blades), heavy (hammer, axe, scythe, shovel: both hands overhead), thrust (spear, trident, knife: the arm reaches forward), throw (flask, cards), cast (spells and healing items: both hands forward), bow (front arm holds, back arm draws) and bash (the shield arm pushes).
+- **The rest.** Walk and run follow the 2D stride timer (`p.walk`); idle breathes; charge leans back with a tremble that grows; beam has both arms forward; cast has both arms up; guard, hit, a pickup crouch and lift, downed lying. Getting up after a revive takes 0.45 s and rising out of the ground on respawn 0.6 s (`vxUpOf`). Lunges leave three fading ghosts (`vxPushHero`), stealth makes the body see-through (`setAlpha`), wading sinks the body waist-deep (12 units), and size buffs scale it as before.
+- **Limits.** Block limbs have no elbows or knees, so the bow draw and the pickup crouch are approximate. Minions still use the simpler poses. Checked with a pose sheet in the browser only (`docs/playtests/2026-11-29-voxel-attack-poses.jpg`).
+
+**Phase 4, weapons and basic attacks (2026-11-29, Z-101).**
+- **Shots at chest height.** In 2D a shot's y is drawn 23 units above its ground track, so `vxShot` puts the ground point back under it and raises the blocks (`VX_CHEST`). The 3D shot glows use the same height in the voxel view. Thrown and lobbed shots keep their ground shadow and rise with `thrownLift`.
+- **A shape per kind.** Bullet, tracer and pellet: a white head with a fading tracer. Arrow: steel head, wooden shaft, white fletching. Wind: a cyan crescent with gusts. Card: a red and white block that flickers as it spins. Flask: a bottle with a neck. Shard: a crystal line. Flash: a white burst. Orb, arcane, comet, plasma, ember and skull: a glowing core, three circling blocks and a trail.
+- **Extras.** Tiers 1 to 5 add a ring of accent blocks (more and faster with the tier), piercing shots a cyan streak, and pushing shots a white ring.
+- **At the hand** (`vxAttackFx`): a muzzle flash for guns, a ring of spell blocks for casters, melee swings as a fan of blocks in the weapon's colour (`VX_SWING`) sweeping at chest height with a white tip, and a Rapid fire glow (circling embers and sparks) while the streak is on. For voxel heroes the flat 2D arc and flash are skipped, so nothing is drawn twice.
+- **Limits.** Enemy swings and minion attacks keep their 2D look until the villain round. Checked by the agent in the browser only.
+
+**Phase 5, quick attacks (2026-11-29, Z-102).**
+- **Same rules as 2D.** `vxChargeFx` reads `p.chg` and `p.chgTier`, so the thresholds and timing are the 2D ones (`CHARGE`: ready at 60%; `CHARGE_TIER`: green after 3 s, red after 6 s; colours `TIER_COL`).
+- **Tier ring.** A ring of blocks at the feet in the tier's colour. It pulses and turns, and at green and red, sparks rise from it.
+- **Marksmen** (shot users): the fan of the coming charged shot is drawn as marching dots at chest height, dim until ready and bright after. A ring turns at the hand once the shot is ready.
+- **Everyone else:** a white and coloured core grows at the hand, a ring turns around it once ready, and sparks are drawn in.
+- **Release.** A burst of blocks in the tier's colour (white-gold without a tier).
+- **Drawn once.** The 2D charge drawing is skipped for voxel heroes; beams use the 3D ray. Reduced motion keeps the ring and core but drops the sparks.
+- **Checked** by the agent on the Detective and the Sage (`docs/playtests/2026-11-29-voxel-charge-*.png`).

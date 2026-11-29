@@ -7,7 +7,7 @@ import {wallFaces} from '../three/geometry.js';
 import {STAGE_THEMES,THEME_KEYS,themeFor} from '../three/stages.js';
 import {TREE_KINDS,EXTRA_KINDS,scatterExtras,buildVegetation} from '../three/vegetation.js';
 import {WEATHER} from '../three/vfx.js';
-import {isoMatrix,isoProject,isoUnproject,isoScale,isoSpan,isoInView,ISO_TURN,ISO_ELEV,hullVoxels} from '../three/voxel.js';
+import {isoMatrix,isoProject,isoUnproject,isoScale,isoSpan,isoInView,ISO_TURN,ISO_ELEV,hullVoxels,WALL_STYLE,PROP_SHAPES,HOUSE,VX_ATTACK} from '../three/voxel.js';
 let n=0;const ok=(c,m)=>{assert.ok(c,m);n++;console.log('  ok  '+m)};
 
 ok(DAYRIM64.length===64&&new Set(DAYRIM64).size===64,'DAYRIM-64 has 64 different colours');
@@ -70,6 +70,16 @@ ok(themeFor(1)===STAGE_THEMES[0]&&themeFor(10)===STAGE_THEMES[9]&&themeFor(99)==
    if(g.children.length<3)throw new Error(th.n+' built too little');g.userData.dispose()}
  ok(true,'every stage kit builds its trees, shrubs, grass and scenery')}
 
+// Voxel landscape (Phase 2): walls in each stage's own style, block models for every stage objective
+{const jit=c=>typeof c==='number'?c:parseInt(String(c).slice(1),16),hex=c=>parseInt(String(c).slice(1),16);let okAll=true,styles=new Set();
+ for(const th of STAGE_THEMES){const f=WALL_STYLE[th.tree];if(!f){okAll=false;continue}styles.add(f);
+  for(const inner of [false,true])for(let k=0;k<40;k++){const L=[],c={th,B:{w:['#3a3a34','#4a4a42'],leaf:['#2f7a3f','#3f9048']},box:(...a)=>L.push(a),glow:(...a)=>L.push(a),jit,hex},h=f(c,100,100,k/40,((k*7)%40)/40,inner);
+   if(!(h>=10&&h<=45)||!L.length||L.some(a=>a.some(v=>typeof v!=='number'||!isFinite(v))))okAll=false}}
+ ok(okAll&&styles.size===10,'every stage builds its voxel walls in its own style, with sensible heights')}
+ok(['egg','pillar','pillarCracked','pillarDone','lantern','lanternLit','sporeVent','vent','coil','coilReady','scrap','spring','plate','generator'].every(k=>(PROP_SHAPES[k]||[]).length&&PROP_SHAPES[k].every(b=>b.length>=7&&b[0]>0&&b[1]>0&&b[2]>0)),'every stage objective has a voxel block model');
+ok(Math.hypot(HOUSE.w/2+7,HOUSE.d/2+7)<150&&HOUSE.doorW<HOUSE.w/2&&HOUSE.doorH<HOUSE.wall&&HOUSE.wall%HOUSE.course===0,'the voxel haven house fits inside the clearing kept around the haven, with a door lower than its walls');
+ok(HOUSE.stations.length===4&&['shop','weapons','gym','save'].every(k=>HOUSE.stations.some(o=>o.k===k))&&HOUSE.stations.every(o=>Math.hypot(o.x,o.y)+16<70&&Math.abs(o.x)<HOUSE.w/2-8&&Math.abs(o.y)<HOUSE.d/2-8),'the haven house has its shop, weapons, training and save stations inside its walls and within the haven reach (70)');
+ok(Object.values(VX_ATTACK).every(k=>k.f.length===5&&k.b.length===5&&[...k.f,...k.b,k.lean].every(Number.isFinite))&&['punch','shoot','swing','heavy','thrust','throw'].every(n=>Math.abs(VX_ATTACK[n].f[2])<.7)&&VX_ATTACK.swing.f[0]<-2&&VX_ATTACK.punch.f[0]>2,'voxel attacks have five keyframes each, wind up behind or overhead and strike forward on the impact frame, as in the 2D rig');
 // Weather
 ok(STAGE_THEMES.every(t=>WEATHER[t.weather]),'every stage has a weather recipe');
 ok(new Set(STAGE_THEMES.map(t=>t.weather)).size===10,'each stage has its own weather');
