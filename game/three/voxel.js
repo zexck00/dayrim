@@ -2,7 +2,8 @@
    block trees and a block-built Detective. Drawing only: the map, collisions and rules are the game's own.
    World axes as everywhere: x east, y south, z up, one unit = one 2D pixel. */
 import {kitGeometry,scatterExtras} from './vegetation.js';
-import {Group,InstancedMesh,BoxGeometry,IcosahedronGeometry,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Mesh,PlaneGeometry,CanvasTexture,NearestFilter,NoColorSpace,Vector2} from '../vendor/three.module.js';
+import {Group,InstancedMesh,BoxGeometry,IcosahedronGeometry,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Mesh,PlaneGeometry,CanvasTexture,NearestFilter,NoColorSpace,Vector2,
+  WebGLRenderer,Scene,Camera,DirectionalLight,HemisphereLight,PointLight,ColorManagement,LinearSRGBColorSpace,BasicShadowMap} from '../vendor/three.module.js';
 
 export const ISO_ELEV=40*Math.PI/180;
 const SE=Math.sin(ISO_ELEV),CE=Math.cos(ISO_ELEV),H2=Math.SQRT1_2;
@@ -464,6 +465,13 @@ export const PROP_SHAPES={
   scrap:[[20,14,14,0x9b8264,0,0,0],[21,1,1.6,0xffcf80,0,-7.2,4],[21,1,1.6,0xffcf80,0,-7.2,10],[3,3,3,0x6a5a48,-6,0,14],[4,2,2,0xffcf80,4,2,14]],
   // the clean spring in the toxin marsh: a stone basin with clear water
   spring:[[36,20,3,0x3a6a7a,0,0,0],[30,15,1,0x8fe8ff,0,0,3,'glow',1],[6,6,4,0x5a7a80,-17,-8,0],[5,5,3,0x5a7a80,16,7,0]],
+  // ---- loot (Phase 8): what drops on the ground, floating and turning ----
+  lootGold:[[8,8,2,0xc89a2a,0,0,0,'bob'],[8,8,2,0xe8c95c,1,1,2,'bob'],[8,8,2,0xf6dc78,-1,0,4,'bob',1],[3,3,1,0xfff6c0,0,0,6,'bob',1]],
+  lootPotion:[[7,7,8,0xd83a3a,0,0,2,'bob',1],[8,8,2,0xa82a2a,0,0,1,'bob'],[3,3,4,0xe8e0d0,0,0,10,'bob'],[3.6,3.6,1.6,0x8a6a40,0,0,14,'bob']],
+  lootFast:[[9,4,4,0x4a8ae0,0,0,4,'bob',1],[4.6,4.4,4.4,0xe8f0ff,2.4,0,3.8,'bob']],
+  lootMagic:[[9,4,4,0x9a5ad8,0,0,4,'bob',1],[4.6,4.4,4.4,0xf0e8ff,2.4,0,3.8,'bob']],
+  lootStamina:[[7,7,8,0x7bc24a,0,0,2,'bob',1],[3,3,4,0xe8e0d0,0,0,10,'bob'],[3.6,3.6,1.6,0x8a6a40,0,0,14,'bob']],
+  lootGem:[[6,6,6,'gem',0,0,6,'bob',1],[8,8,3,'gem',0,0,7.5,'bob',1],[4,4,3,'gem',0,0,12,'bob',1],[3,3,3,'gem',0,0,3,'bob',1]],
   // pressure plates (hold zones): a stone slab, green once held
   plate:[[48,24,2,'plate',0,0,0],[50,1.4,2.4,0xded2aa,0,-12,0],[50,1.4,2.4,0xded2aa,0,12,0],[1.4,24,2.4,0xded2aa,-24.5,0,0],[1.4,24,2.4,0xded2aa,24.5,0,0]]
 };
@@ -495,6 +503,9 @@ function poseSheep(M,h,t){const dt=M.lastT===null?0:Math.min(.1,Math.max(0,t-M.l
   M.head.rotation.z=moving?0:Math.sin(t*.8+h.y*.01)*.25;
   M.tail.rotation.z=Math.sin(t*(moving?14:5))*(moving?.6:.3);
   for(const {e,sy} of M.ears)e.rotation.x=sy*(.25+Math.max(0,Math.sin(t*3.1+sy))*.25)}
+/* a weapon lying in the world: the chibi weapon drawing given thickness, floating and turning (h.wart) */
+function weaponModel(art){const root=new Group(),M={root,lootWpn:1,vmeshes:[],vmats:[],dispose(){M.vmeshes.forEach(m=>{m.material.dispose();m.dispose()})}};
+  if(art){let v=HULL.get(art);if(!v){v=extrudeVoxels(art);HULL.set(art,v)}const g=new Group();g.rotation.x=Math.PI/2;g.position.z=12;const m=voxMesh(M,v);g.add(m);root.add(g);M.spin=g}return M}
 function propModel(name,cols){if(name==='sheep')return sheepModel();const M=rigBase(),anims=[];M.prop=1;M.inner.position.z=0;M.body.position.z=0;
   for(const b of PROP_SHAPES[name]||[]){const c=typeof b[3]==='string'?(cols&&cols[b[3]])||0x888888:b[3],m=M.part(M.inner,b[0],b[1],b[2],c,b[4],b[5],b[6]+b[2]/2,b[8]);if(b[7])anims.push([m,b[7],m.position.z,m.rotation.z])}
   M.anims=anims;return M}
@@ -508,10 +519,12 @@ function poseProp(M,h,t){if(M.sheep){poseSheep(M,h,t);return}M.root.position.set
    the shop (potion), weapon upgrades (sword), training (dumbbell) and saving (diskette), plus a bed to rest in.
    Drawing only: the stations open the haven's own menus (effects3d.js vxSafe), and its rules are unchanged.
    h: {x,y,door (-1 out, 0 shut, 1 in), inside (0 or 1), station (the station the local hero stands on)} */
-export const HOUSE={w:150,d:124,wall:48,course:6,doorW:26,doorH:34,
-  // station spots from the house centre; all inside the haven's 70-unit reach so its menus work there
-  stations:[{k:'shop',x:40,y:-26,label:'Shop',col:0xe0503a},{k:'weapons',x:-40,y:24,label:'Weapons',col:0xc8d0d8},{k:'gym',x:40,y:28,label:'Training',col:0x6fd06f},{k:'save',x:0,y:-40,label:'Save progress',col:0x4a8ae0}],
-  bed:{x:-52,y:-34}};
+export const HOUSE={w:210,d:170,wall:54,course:6,doorW:56,doorH:42,
+  // the size and door match HAVEN in game.js, whose walls are solid (test-three checks). Station spots from the house
+  // centre, spread along the walls with room between them: anyone inside the house is at the haven, so all menus work
+  stations:[{k:'shop',x:62,y:-22,label:'Shop',col:0xe0503a},{k:'weapons',x:-62,y:26,label:'Weapons',col:0xc8d0d8},{k:'gym',x:70,y:56,label:'Training',col:0x6fd06f},{k:'save',x:22,y:-56,label:'Save progress',col:0x4a8ae0}],
+  // players start and respawn at +60,+30 (game.js), so no station tile may sit within reach of that spot
+  spawn:{x:60,y:30},bed:{x:-78,y:-50},hearth:-34};
 /* floating icons, block by block: [w,d,h,colour,x,y,z(centre),glow] */
 const HOUSE_ICONS={
   shop:[[7,7,8,0xd83a3a,0,0,0,1],[8,8,2,0xa82a2a,0,0,-4],[3,3,4,0xe8e0d0,0,0,6],[3.6,3.6,1.6,0x8a6a40,0,0,8.6],[2,7.4,2,0xff9a8a,0,0,1,1]],
@@ -525,7 +538,7 @@ function houseModel(){
   const back=new Group(),front=new Group(),roof=new Group(),door=new Group();inner.add(back,front,roof);M.front=front;M.roof=roof;M.door=door;
   // floor of planks, a rug in the middle
   for(let k=0;k<8;k++)part(inner,w-4,(d-4)/8,1,k%2?0x9a7448:0x8a6a40,0,-hy+2+(k+.5)*(d-4)/8,.5);
-  part(inner,44,30,.6,0x8a3030,0,4,1.3);part(inner,36,22,.7,0xc8a050,0,4,1.6);part(inner,28,14,.8,0x8a3030,0,4,1.9);
+  part(inner,64,44,.6,0x8a3030,0,8,1.3);part(inner,54,34,.7,0xc8a050,0,8,1.6);part(inner,44,24,.8,0x8a3030,0,8,1.9);
   // log courses
   for(let c=0;c<wall/course;c++){const z=c*course+course/2,col=logs[c%3];
     part(back,w,4,course-.4,col,0,-hy+2,z);part(back,4,d,course-.4,col,-hx+2,0,z);part(front,4,d,course-.4,col,hx-2,0,z);
@@ -534,13 +547,13 @@ function houseModel(){
   // door frame posts and lintel
   part(front,4,6,doorH+2,post,-doorW/2-2,hy-2,(doorH+2)/2);part(front,4,6,doorH+2,post,doorW/2+2,hy-2,(doorH+2)/2);part(front,doorW+8,6,3,post,0,hy-2,doorH+1.5);
   // windows: warm light in the back and side walls
-  for(const [x,y,ww,dd,g] of [[-30,-hy,18,1.2,back],[30,-hy+.0,0,0,null],[-hx,0,1.2,16,back],[hx,-14,1.2,16,front],[hx,26,1.2,16,front]]){if(!g)continue;part(g,ww,dd,12,0xffe0a0,x+(dd>ww?(x<0?.2:-.2):0),y+(ww>dd?.2:0),26,1);part(g,ww?ww+4:2,dd?dd+4:2,2,0x4a3020,x,y,19)}
+  for(const [x,y,ww,dd,g] of [[-56,-hy,18,1.2,back],[64,-hy,18,1.2,back],[-hx,-6,1.2,16,back],[hx,-50,1.2,16,front],[hx,14,1.2,16,front]]){if(!g)continue;part(g,ww,dd,12,0xffe0a0,x+(dd>ww?(x<0?.2:-.2):0),y+(ww>dd?.2:0),26,1);part(g,ww?ww+4:2,dd?dd+4:2,2,0x4a3020,x,y,19)}
   // the door, hinged on its west side, with planks and a ring handle; a sign board and a lantern above it
-  door.position.set(-doorW/2,hy-2,0);front.add(door);part(door,doorW,2.4,doorH,0x5a3a1e,doorW/2,0,doorH/2);for(let k=0;k<4;k++)part(door,1,2.8,doorH-2,0x4a2e16,4+k*6,0,doorH/2);part(door,doorW-2,2.8,1.6,0x3a2412,doorW/2,0,doorH*.3);part(door,doorW-2,2.8,1.6,0x3a2412,doorW/2,0,doorH*.75);part(door,2,3.6,2.4,0xd9a22a,doorW-4,0,doorH/2);
-  part(front,44,1.6,9,0x5c3e22,0,hy+.4,doorH+8);part(front,46,1.8,1.4,0x7a5434,0,hy+.5,doorH+13);part(front,4,4,5,0xffd080,doorW/2+8,hy+2,doorH-2,1);part(front,4,4,5,0xffd080,-doorW/2-8,hy+2,doorH-2,1);
+  door.position.set(-doorW/2,hy-2,0);front.add(door);part(door,doorW,2.4,doorH,0x5a3a1e,doorW/2,0,doorH/2);for(let k=0;k<Math.floor(doorW/7)-1;k++)part(door,1,2.8,doorH-2,0x4a2e16,6+k*7,0,doorH/2);part(door,doorW-2,2.8,1.6,0x3a2412,doorW/2,0,doorH*.3);part(door,doorW-2,2.8,1.6,0x3a2412,doorW/2,0,doorH*.75);part(door,2,3.6,2.4,0xd9a22a,doorW-4,0,doorH/2);
+  part(front,doorW+16,1.6,9,0x5c3e22,0,hy+.4,doorH+8);part(front,doorW+18,1.8,1.4,0x7a5434,0,hy+.5,doorH+13);part(front,4,4,5,0xffd080,doorW/2+8,hy+2,doorH-2,1);part(front,4,4,5,0xffd080,-doorW/2-8,hy+2,doorH-2,1);
   // hearth with embers and its chimney on the back wall (the chimney stays when the roof lifts away)
-  part(inner,26,10,20,0x6a6a70,-10,-hy+9,10);part(inner,14,4,6,0xff8a30,-10,-hy+12,3.5,1);part(inner,30,12,3,0x55555c,-10,-hy+9,21.5);
-  part(back,12,9,wall+18,0x6a6a70,-10,-hy+4.5,20+(wall+18)/2-20);part(back,14,11,3,0x55555c,-10,-hy+4.5,wall+19.5);
+  const hc=HOUSE.hearth;part(inner,26,10,20,0x6a6a70,hc,-hy+9,10);part(inner,14,4,6,0xff8a30,hc,-hy+12,3.5,1);part(inner,30,12,3,0x55555c,hc,-hy+9,21.5);
+  part(back,12,9,wall+18,0x6a6a70,hc,-hy+4.5,20+(wall+18)/2-20);part(back,14,11,3,0x55555c,hc,-hy+4.5,wall+19.5);
   // bed to rest in, with a lantern on a stool
   const B=HOUSE.bed;part(inner,22,36,7,0x6a4a2a,B.x,B.y,3.5);part(inner,22,26,3.5,0xa83a3a,B.x,B.y+4,8.5);part(inner,18,8,4.5,0xeeeae0,B.x,B.y-12,9);part(inner,24,2,12,0x5a3e24,B.x,B.y-18,6);
   part(inner,7,7,8,0x7a5430,B.x+16,B.y-14,4);part(inner,3,3,4,0xffd080,B.x+16,B.y-14,10,1);
@@ -554,7 +567,7 @@ function houseModel(){
   // floating icons over the stations; they bob, turn and swell while the hero stands on their tile
   M.icons=[];for(const s of HOUSE.stations){const g=new Group();g.position.set(s.x,s.y,40);inner.add(g);for(const b of HOUSE_ICONS[s.k])part(g,b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7]);M.icons.push({g,s})}
   // a wall shelf and barrels by the door
-  part(back,40,6,2,0x7a5434,32,-hy+5,30);for(let k=0;k<4;k++)part(back,5,4,6,[0xd83a3a,0xe8c95c,0x3ac85a,0x9a7ad8][k],18+k*9,-hy+5,34);
+  part(back,40,6,2,0x7a5434,66,-hy+5,32);for(let k=0;k<4;k++)part(back,5,4,6,[0xd83a3a,0xe8c95c,0x3ac85a,0x9a7ad8][k],52+k*9,-hy+5,36);
   part(inner,10,10,14,0x6a4a2a,hx-12,hy-12,7);part(inner,10.4,10.4,1.4,0x3a2a1a,hx-12,hy-12,11);part(inner,10,10,14,0x6a4a2a,-hx+12,hy-12,7);
   // roof: stepped red shingles with the ridge running east to west, eaves past the walls
   const roofCol=[0x8a3a2a,0x7a3024],steps=Math.ceil((d+16)/16);for(let k=0;k<steps;k++)part(roof,w+16,d+16-k*16,5,roofCol[k%2],0,0,wall+2.5+k*5);
@@ -591,6 +604,8 @@ const LEAN_K=[-3,-2,4,4,1],STRIDE_K=[3,5,6,5,3];
 const keyAt=(arr,q)=>{const u=Math.max(0,Math.min(4,q*5-.5)),i=Math.min(3,Math.floor(u)),k=u-i,e=k*k*(3-2*k);return arr[i]+(arr[i+1]-arr[i])*e};
 /* Opacity for a whole model (stealth, lunge ghosts): materials go transparent only while needed */
 function setAlpha(M,a){if(M.alpha===a)return;M.alpha=a;const on=a<.99;M.root.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(m.userData.solid===undefined)m.userData.solid=!m.transparent;if(!m.userData.solid)return;m.transparent=on;m.opacity=a;m.depthWrite=!on;m.needsUpdate=true})}
+/* the dodge roll: one full front flip over the dodge (u 0..1), eased so it tucks in and lands, lifted up to 6 at the top */
+const vxRoll=u=>{const q=Math.max(0,Math.min(1,u)),e=q*q*(3-2*q);return{tilt:Math.PI*2*e,lift:Math.sin(q*Math.PI)*6}};
 function poseAnim(M,h,t){
   const an=h.anim,sz=h.size||HERO_SIZE,ph=(h.walk||0)/4*Math.PI*2,run=an==='run';
   let tilt=0,z=-24,aR=0,aL=0,lL=0,lR=0,headY=M.headTilt||0,bodyZ=24,reach=0,shake=0;
@@ -605,7 +620,9 @@ function poseAnim(M,h,t){
   else if(an==='hit'){const k=Math.min(1,(h.hit||.2)*5);tilt=-.45*k;aR=AF(-.6)*k;aL=AF(-2.5)*k;headY-=.3*k;lL=-.1;lR=.1}
   else if(an==='pickup'){if((h.f||0)<2){z-=6;tilt=.35;aR=AF(1.2);aL=AF(1.9);lL=-.5;lR=.4}else{aR=AF(-1.45);aL=AF(HP)}}
   if(shake){const s=Math.sin(t*47)*shake;tilt+=s;aR+=s;aL-=s}
-  if(h.dash>=0)tilt=Math.PI*2*h.dash;
+  // dodge: a front flip in the dodge direction (the body already faces the dodge), eased in and out, with a small lift
+  // at the top so the head clears the ground
+  if(h.dash>=0){const k=vxRoll(h.dash);tilt=k.tilt;bodyZ+=k.lift}
   if(h.dead){tilt=-HP;bodyZ=7;aR=AF(.4);aL=AF(2.7);lL=-.2;lR=.2}
   // getting up after a revive, or rising out of the ground on respawn
   if(h.getup>0&&h.getup<1){const k=h.getup;tilt=-HP*(1-k)*(1-k);bodyZ=7+17*k}
@@ -622,24 +639,40 @@ function poseAnim(M,h,t){
 const HERO_SIZE=1.55,WHITE=new Color(1,1,1),DOME_GEO=new IcosahedronGeometry(1,1);
 function poseHero(M,h,t){
   if(M.house){poseHouse(M,h,t);return}
+  // weapon loot only (M.lootWpn); M.wpn is the held weapon's name set by setWeapon, never test it here
+  if(M.lootWpn){M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+Math.sin(t*3+h.x)*2);M.root.rotation.z=t*1.6;M.root.scale.setScalar(h.size||1.6);return}
   if(M.prop){poseProp(M,h,t);return}
   if(M.form){M.root.visible=!h.blink;M.root.position.set(h.x,h.y,(h.z||0)+(h.sink?-6:0));M.root.rotation.z=h.face;M.root.scale.setScalar(h.size||1);
     const show=h.art&&formFrame(M,h.art);M.frames.forEach(m=>{m.visible=m===show});
     const f=h.hit>0?Math.min(.9,h.hit*4):0;M.vmats.forEach(m=>{m.userData.flash.value=f});return}
-  M.root.visible=!h.blink;M.root.position.set(h.x,h.y,(h.z||0)+(h.sink?-6:0));if(h.weapon!==undefined&&M.armR)setWeapon(M,h.weapon,h.wc,h.wart);M.root.rotation.z=h.face;M.root.scale.setScalar(h.size||HERO_SIZE);
-  // smooth turning (about 0.1 s for a half turn), so a change of direction swings round instead of snapping
-  if(h.anim&&M.armR){const dt=M.yawT===undefined?1:Math.min(.1,Math.max(0,t-M.yawT));M.yawT=t;if(M.yaw===undefined||h.ghost)M.yaw=h.face;else{const d=Math.atan2(Math.sin(h.face-M.yaw),Math.cos(h.face-M.yaw));M.yaw+=d*Math.min(1,dt*16)}M.root.rotation.z=M.yaw;
-    poseAnim(M,h,t);poseDomeFlash(M,h,t);return}
+  M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+(h.sink?-6:0)-(h.rise!==undefined&&h.rise<1?(1-h.rise)*60:0));if(h.weapon!==undefined&&M.armR)setWeapon(M,h.weapon,h.wc,h.wart);M.root.rotation.z=h.face;M.root.scale.setScalar(h.size||HERO_SIZE);
+  // see-through for stealth, lunge ghosts and the invulnerable flash (half, never hidden)
+  setAlpha(M,h.ghost||((h.blink?.5:1)*(h.stealth?.3:1)));
+  // the keyframed rig poses (poseAnim): stride timed by distance walked, five-key attacks per weapon kind, charge, beam,
+  // cast, guard, pickup, getting up. The owner's reference since 2026-11-30 (the dev build). Facing arrives already
+  // smoothed per actor from effects3d (vxFacing), so it is used as is here.
+  if(h.anim&&M.armR){poseAnim(M,h,t);poseDomeFlash(M,h,t);return}
+  // fallback for records without an anim: a simple time-based walk and attack
   const ph=t*(h.sprint||M.lean?16:11)+(M.phase||0),sw=h.moving?Math.sin(ph):0;
   M.inner.position.z=-24+(h.moving?Math.abs(Math.sin(ph))*1.6:Math.sin(t*2.4*Math.PI+(M.phase||0))*.5);
   M.legL.rotation.y=sw*.7;M.legR.rotation.y=-sw*.7;
   M.armL.rotation.set(0,-sw*.6,0);M.armR.rotation.set(0,sw*.6,0);M.head.rotation.set(0,M.headTilt||0,0);
   let tilt=(h.sprint&&h.moving?.16:0)+(M.lean||0);
-  if(h.atk){if(M.lean){const q=Math.sin(t*18);M.armR.rotation.set(0,-1.2-q*.6,0);M.armL.rotation.set(0,-1.2+q*.6,0);tilt+=.1}else{M.armR.rotation.set(0,-Math.PI/2,0);M.armL.rotation.set(0,-.5,0)}}
+  M.armR.position.x=0;M.armL.position.x=0;
+  // the attacking arm moves with the attack (attack progress q, weapon motion kind mk): swings sweep from overhead to the
+  // follow-through, thrusts and punches jab, guns kick, spells push with both hands, shields shove
+  if(h.atk){if(M.lean){const q=Math.sin(t*18);M.armR.rotation.set(0,-1.2-q*.6,0);M.armL.rotation.set(0,-1.2+q*.6,0);tilt+=.1}
+    else{const q=Math.max(0,Math.min(1,h.q===undefined?.5:h.q)),e=1-(1-q)*(1-q),l=Math.sin(q*Math.PI),mk=h.mk||'swing';
+      if(mk==='shoot'||mk==='bow'){M.armR.rotation.set(0,-Math.PI/2-.55*Math.max(0,1-q*3),0);M.armL.rotation.set(0,mk==='bow'?-1.45:-.6,0);tilt-=.06*Math.max(0,1-q*3)}
+      else if(mk==='thrust'||mk==='punch'){M.armR.rotation.set(0,-Math.PI/2,0);M.armR.position.x=l*7;M.armL.rotation.set(0,mk==='punch'?.5-l*.6:-.4,0);tilt+=.14*l}
+      else if(mk==='cast'){M.armR.rotation.set(0,-Math.PI/2-.45*l,0);M.armL.rotation.set(0,-Math.PI/2-.45*l,0);M.armR.position.x=M.armL.position.x=l*3}
+      else if(mk==='bash'){M.armL.rotation.set(0,-Math.PI/2,0);M.armL.position.x=l*7;M.armR.rotation.set(0,.4,0);tilt+=.12*l}
+      else{const a=-2.8+3.7*e;M.armR.rotation.set(0,a,0);M.armL.rotation.set(0,mk==='heavy'?a:-.5,0);tilt+=(mk==='heavy'?.24:.16)*l}}}
   if(h.guard){M.armL.rotation.set(0,-1.3,0);M.armR.rotation.set(0,-1.3,0)}
   if(h.hit>0){const k=Math.min(1,h.hit*5);tilt=-.45*k;M.armL.rotation.set(.9*k,-.6*k,0);M.armR.rotation.set(-.9*k,-.6*k,0);M.head.rotation.y=(M.headTilt||0)-.3*k}
   M.body.position.z=24;
-  if(h.dash>=0)tilt=Math.PI*2*h.dash;
+  // dodge: the same front flip as poseAnim
+  if(h.dash>=0){const k=vxRoll(h.dash);tilt=k.tilt;M.body.position.z+=k.lift}
   if(h.dead){tilt=-Math.PI/2;M.body.position.z=7}
   M.body.rotation.y=tilt;
   if(h.seated){M.legL.rotation.y=-1.4;M.legR.rotation.y=-1.4}
@@ -661,10 +694,77 @@ export function createDynBlocks(root){
       lit.count=a;glow.count=b;for(const m of [lit,glow]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}},
     dispose(){for(const m of [lit,glow]){root.remove(m);m.material.dispose();m.dispose()}}};
 }
+/* ---- Character select preview (owner request 2026-11-30) ----
+   The chosen character's voxel body on a round stone dais in a small medieval hall (stone wall and pillars, two
+   banners in the character's colour, torches with flickering light, flagstones, drifting embers), turning like a figure
+   on a turntable. It has its own renderer on an offscreen canvas; the page copies each frame into the preview box.
+   The camera has the same handedness as the game's isometric view (the block geometry is wound for it) but looks
+   north from low down (PV_ELEV), so the figure is seen almost face on. */
+const PV_ELEV=17*Math.PI/180,PV_SE=Math.sin(PV_ELEV),PV_CE=Math.cos(PV_ELEV),PV_DAIS=15,PV_WALL=-78,PV_PIL=92,PV_TZ=96;
+export function pvMatrix(cz,W,H,s,R=2000){const k1=2*s/W,k2=2*s/H;return[k1,0,0,0, 0,-k2*PV_SE,k2*PV_CE,-k2*PV_CE*cz, 0,-PV_CE/R,-PV_SE/R,0, 0,0,0,1]}
+const pvRnd=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+function pvHall(){const L=[],G=[],b=(x,y,z,sx,sy,sz,c,g)=>(g?G:L).push(x,y,z,sx,sy,sz,c),pick=(a,i)=>a[Math.floor(pvRnd(i)*a.length)],WY=PV_WALL;
+  // floor: warm flagstones over a dark bed (the joints read as mortar) and a red runner leading to the dais
+  b(0,10,-5,420,300,2,0x1c1510);const flag=[0x6e5a46,0x655241,0x77624c,0x5e4c3c,0x6a5644];
+  for(let y=WY;y<150;y+=22)for(let x=-210;x<210;x+=22){const o=((y-WY)/22&1)*11;b(x+o+11,y+11,-2,20.6,20.6,4,pick(flag,x*7+y*13))}
+  for(let y=34;y<160;y+=8){b(0,y,.6,30,8,1.2,0x7a1e22);b(-16,y,.7,3,8,1.4,0xc89a3a);b(16,y,.7,3,8,1.4,0xc89a3a)}
+  // back wall: staggered stone courses, a dark plinth and a cornice
+  const wall=[0x7a7064,0x70675b,0x857a6c,0x686054,0x766b5c,0x7e7262];
+  for(let r=0;r<20;r++){const z=r*10+5,o=(r&1)*13;for(let x=-208;x<=208;x+=26)b(x+o,WY-7,z,25,14,9.4,pick(wall,r*31+x))}
+  for(let x=-208;x<=208;x+=26)b(x,WY+3,4,26,6,8,0x3e3832);
+  // pillars framing the dais, with a base and a capital
+  for(const px of [-PV_PIL,PV_PIL]){b(px,WY+8,4,28,22,8,0x4a433b);for(let r=0;r<17;r++)b(px,WY+8,13+r*10,20,16,9.4,pick([0x938878,0x897e6e,0x9c9080],px+r*17));b(px,WY+8,184,28,22,8,0x4a433b)}
+  // torch brackets and handles on the pillars (the flames are drawn each frame)
+  for(const px of [-PV_PIL,PV_PIL]){b(px,WY+19,PV_TZ-12,4,6,4,0x2a2018);b(px,WY+22,PV_TZ-6,5,5,14,0x6a4a2a);b(px,WY+22,PV_TZ+2,7,7,3,0x3a2a1a)}
+  // a barrel and a crate at the edges
+  b(-150,WY+30,12,22,22,24,0x7a5434);b(-150,WY+30,6,23,23,2,0x3a3a40);b(-150,WY+30,19,23,23,2,0x3a3a40);
+  b(150,WY+30,11,24,22,22,0x8a6a40);b(150,WY+30,22.5,25,23,2,0x5a4024);
+  // the dais: two round tiers of stone blocks, a gold rim and an inlaid top
+  const ring=(r1,z0,h,cols,cell)=>{for(let y=-r1;y<=r1;y+=cell)for(let x=-r1;x<=r1;x+=cell){if(Math.hypot(x,y)<=r1)b(x,y,z0+h/2,cell,cell,h,pick(cols,x*3+y*5))}};
+  ring(48,0,7,[0x4e463e,0x564d44,0x463f38],6);ring(40,7,6,[0x8a8072,0x948a7c,0x7e7466],6);
+  for(let i=0;i<40;i++){const a=i*Math.PI*2/40;b(Math.cos(a)*38,Math.sin(a)*38,PV_DAIS-.6,5,5,1.4,i%2?0xe8c060:0xc89a3a)}
+  ring(26,PV_DAIS-1.4,1.6,[0x6c6256,0x74695c],6);
+  return{lit:blocks(L,false),glow:G.length?blocks(G,true):null}}
+export function createPreview(){
+  ColorManagement.enabled=false;
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=8;
+  const renderer=new WebGLRenderer({canvas,antialias:false,alpha:false,preserveDrawingBuffer:true,stencil:false,powerPreference:'low-power'});
+  renderer.outputColorSpace=LinearSRGBColorSpace;renderer.setPixelRatio(1);renderer.shadowMap.enabled=true;renderer.shadowMap.type=BasicShadowMap;
+  const scene=new Scene(),cam=new Camera();cam.matrixAutoUpdate=false;cam.matrixWorldAutoUpdate=false;
+  const hemi=new HemisphereLight(0xffe8cc,0x4a3828,Math.PI*.6);hemi.position.set(0,0,1);scene.add(hemi);
+  const sun=new DirectionalLight(0xfff0d8,Math.PI*.62),tgt=new Object3D();scene.add(tgt);sun.target=tgt;sun.position.set(-90,220,300);sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.002;sun.shadow.normalBias=.6;Object.assign(sun.shadow.camera,{left:-170,right:170,top:170,bottom:-170,near:1,far:900});scene.add(sun);
+  const torches=[-PV_PIL,PV_PIL].map(x=>{const p=new PointLight(0xff9a48,0,260,1.2);p.position.set(x,PV_WALL+40,PV_TZ+10);scene.add(p);return p});
+  const hall=pvHall();scene.add(hall.lit);if(hall.glow)scene.add(hall.glow);
+  // banners: cloth in the character's colour with a darker border, a gold crest and a swallowtail, hung from rods
+  const cloth=new MeshLambertMaterial({color:0x7a2a2a}),edge=new MeshLambertMaterial({color:0x3a1414}),gold=new MeshLambertMaterial({color:0xe0b850}),rod=new MeshLambertMaterial({color:0x5a3a22}),geos=[];
+  const box=(w,d,h,m,x,y,z)=>{const g=flipBox(w,d,h);geos.push(g);const o=new Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o};
+  const BY=PV_WALL+2,BZ=72;for(const bx of [-50,50]){box(42,3,3,rod,bx,BY,BZ+48);box(4,4,4,gold,bx-22,BY,BZ+48);box(4,4,4,gold,bx+22,BY,BZ+48);
+    box(32,2,76,edge,bx,BY-1,BZ+8);box(27,2.4,70,cloth,bx,BY-1.4,BZ+10);box(11,2.4,10,cloth,bx-8,BY-1.4,BZ-30);box(11,2.4,10,cloth,bx+8,BY-1.4,BZ-30);
+    box(9,2,9,gold,bx,BY-3,BZ+20);box(3.6,2,18,gold,bx,BY-3.2,BZ+20);box(18,2,3.6,gold,bx,BY-3.2,BZ+20)}
+  const heroRoot=new Group();scene.add(heroRoot);const heroes=createHeroes(heroRoot),dyn=createDynBlocks(scene),tc=new Color();let banner=-1;
+  return{canvas,
+    /* h: a hero record as in the game (x,y at the dais centre; z is set here); o: {W,H,t,banner:hex,fx:{col,k,burst}} */
+    render(h,o){const W=Math.max(16,o.W|0),H=Math.max(16,o.H|0),t=o.t||0;if(canvas.width!==W||canvas.height!==H)renderer.setSize(W,H,false);
+      const s=Math.min(H/150,W/200);cam.projectionMatrix.fromArray(pvMatrix(62,W,H,s)).transpose();cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+      if(o.banner!==undefined&&o.banner!==banner){banner=o.banner;cloth.color.setHex(banner);edge.color.copy(tc.setHex(banner).multiplyScalar(.45))}
+      heroes.update(h?[Object.assign({},h,{x:0,y:0,z:PV_DAIS+(h.z||0)})]:[],t);
+      // torch flames, embers drifting up, and the ability glow around the dais
+      const L=[];torches.forEach((p,i)=>{const fl=.8+.2*Math.sin(t*11+i*2.1)*Math.sin(t*7.3+i);p.intensity=Math.PI*2.2*fl;const x=p.position.x;
+        for(let j=0;j<7;j++){const u=(t*1.6+j/7+i*.37)%1;L.push(x+Math.sin(j*2.3+t*5)*2.5*(1-u),PV_WALL+22,PV_TZ+4+u*16,4.5*(1-u)+1,u<.35?0xfff0a0:u<.7?0xffa040:0xd04020,1)}});
+      for(let j=0;j<14;j++){const u=(t*.12+j/14)%1,x=Math.sin(j*12.9898)*110,y=-30+Math.cos(j*4.1)*40;L.push(x+Math.sin(t+j)*6,y,10+u*170,1.6*(1-u)+.4,j%3?0xffb060:0xffe0a0,1)}
+      const fx=o.fx;if(fx&&fx.k>0){const c=fx.col||0xffd070,k=Math.min(1,fx.k);for(let j=0;j<32;j++){const a=j*Math.PI*2/32+t*(1.5+2*k),r=44+(fx.burst||0)*40;L.push(Math.cos(a)*r,Math.sin(a)*r,PV_DAIS+2+Math.max(0,Math.sin(a*3+t*7))*10*k,(2+2*k)*(1-.6*(fx.burst||0)),j%3?c:0xffffff,1)}
+        for(let j=0;j<16;j++){const u=(t*1.4+j/16)%1,a=j*2.4+t*2;L.push(Math.cos(a)*(20+u*14),Math.sin(a)*(20+u*14),PV_DAIS+u*110*k,3*(1-u)+.6,j%2?c:0xffffff,1)}}
+      dyn.update(L);
+      renderer.setRenderTarget(null);renderer.setClearColor(0x120c08,1);renderer.clear();renderer.render(scene,cam);return canvas},
+    dispose(){heroes.dispose();dyn.dispose();hall.lit.userData.dispose();if(hall.glow)hall.glow.userData.dispose();geos.forEach(g=>g.dispose());[cloth,edge,gold,rod].forEach(m=>m.dispose());renderer.dispose()}};
+}
+/* for test-three.mjs: build a model and pose it without a scene */
+export const VX_POSE_TEST={poseHero,detectiveModel,rigModel,weaponModel};
 /* Models are kept per kind (detective, wolf, or a rig name) and reused from frame to frame */
 export function createHeroes(root){
   const pool=new Map();let n=0;
-  const build=h=>{const M=h.kind==='house'?houseModel():h.kind==='prop'?propModel(h.prop,h.cols):h.kind==='form'?formModel():h.kind==='wolf'?wolfModel():h.kind==='rig'?rigModel(h.spec||{},h.name,h.art):detectiveModel(h.art);M.phase=(n++)*1.7;root.add(M.root);return M};
+  const build=h=>{const M=h.kind==='wpn'?weaponModel(h.wart):h.kind==='house'?houseModel():h.kind==='prop'?propModel(h.prop,h.cols):h.kind==='form'?formModel():h.kind==='wolf'?wolfModel():h.kind==='rig'?rigModel(h.spec||{},h.name,h.art):detectiveModel(h.art);M.phase=(n++)*1.7;root.add(M.root);return M};
   return{
     update(list,t){const used=new Map();
       for(const h of list){const key=h.key||h.kind||'det',arr=pool.get(key)||(pool.set(key,[]),pool.get(key)),i=used.get(key)||0;used.set(key,i+1);

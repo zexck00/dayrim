@@ -68,7 +68,7 @@ function swarmPanel(sv){const top=sv&&sv.char===chosen?Math.max(sv.stage||1,sv.m
   return '<div class="cont"><span>The Swarm: endless waves on a stage map. Nothing carries over to your saved game.'+(best?' Best: wave '+best+'.':'')+'</span>'+Array.from({length:Math.min(10,top)},(_,i)=>'<button class="buy" type="button" data-swarm="'+(i+1)+'">Stage '+(i+1)+'</button>').join('')+(netAvailable()?'<button class="ghost" type="button" id="swarmnet" style="margin-left:8px">Swarm online</button>':'')+'</div>'}
 function renderSelect(){
   const c=$('card'),names=Object.keys(ROSTER[selTab]),a=archOf(chosen),sv=readSave(),foe=factionOf(chosen)==='hero'?'villains':'heroes';
-  const abil=ABILITIES[chosen]?' · C '+ABILITIES[chosen].n.toLowerCase()+(RIDE_FX.has(ABILITIES[chosen].fx)?', C again to end':', click to use'):'',controls=touchMode?'Drag on the game to move. Aim is automatic. Hold Attack to charge.':'WASD move · Mouse aim · Left click attack (hold to charge)'+abil+' · Hold right click shield · Q spell · E heal · Space dodge · Hold Shift sprint · V ultimate · Tab change weapon · 1 potion · Hold F revive · G team ability · 2 fast pill · 3 magic pill · T skills · L fullscreen';
+  const abil=ABILITIES[chosen]?' · C '+ABILITIES[chosen].n.toLowerCase()+(RIDE_FX.has(ABILITIES[chosen].fx)?', C again to end':', click to use'):'',controls=touchMode?'Drag on the game to move. Aim is automatic. Hold Attack to charge.':'WASD move · Mouse aim · Left click attack (hold to charge)'+abil+' · Hold right click shield · Q spell · Z heal · E talk or lock on · Space dodge · Hold Shift run · V ultimate · Tab change weapon · 1 potion · Hold F revive · G team ability · 2 fast pill · 3 magic pill · 4 stamina tonic · T skills · L fullscreen';
   const w0=weaponOf(chosen);
   c.innerHTML='<div class="sel-top"><h2><button class="ghost tomodes" id="tomodes" type="button" aria-label="Back to game modes">‹ Modes</button>Choose your character</h2><div class="tabs"><button class="tab" type="button" data-tab="hero" aria-pressed="'+(selTab==='hero')+'">Heroes</button><button class="tab" type="button" data-tab="villain" aria-pressed="'+(selTab==='villain')+'">Villains</button></div></div>'+
   (sv?'<div class="cont"><span>Saved: '+esc(theName(sv.char))+', level '+sv.lvl+', stage '+sv.stage+'</span><button class="go" id="cont" type="button">Continue</button></div>':'')+
@@ -199,7 +199,7 @@ addEventListener('keydown',ev=>{if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
   if(ev.code==='KeyM')toggleSound();
   if(ev.code==='Space')doAct('dash');
   if(ev.code==='ShiftLeft'||ev.code==='ShiftRight')sprintKey=true;
-  if(ev.code==='KeyG')doAct('team');if(ev.code==='KeyV')doAct('ult');if(ev.code==='KeyX')doAct('special');if(ev.code==='KeyC')doAct('ability');if(ev.code==='KeyQ')doAct('spell');if(ev.code==='KeyE')doAct('heal');if(ev.code==='Tab'){ev.preventDefault();doAct('cycle',ev.shiftKey?-1:1)}
+  if(ev.code==='KeyG')doAct('team');if(ev.code==='KeyV')doAct('ult');if(ev.code==='KeyX')doAct('special');if(ev.code==='KeyC')doAct('ability');if(ev.code==='KeyQ')doAct('spell');if(ev.code==='KeyZ')doAct('heal');if(ev.code==='KeyE'&&!ev.repeat)interact();if(ev.code==='Tab'){ev.preventDefault();doAct('cycle',ev.shiftKey?-1:1)}
   if(ev.code==='Digit1')doAct('potion');if(ev.code==='KeyF'&&netOn())netAct('revive',true);if(ev.code==='Digit2')doAct('fast');if(ev.code==='Digit3')doAct('magic');if(ev.code==='Digit4')doAct('tonic');
   if(ev.code==='KeyT'){menuTab='skills';setMode('menu')}
   if(ev.code==='KeyR'&&G.p.nearSafe){menuTab='shop';setMode('menu')}});
@@ -341,13 +341,44 @@ function updateTouchStatus(){if(!touchMode||G.mode!=='play'||!G.p)return;touchAb
   for(const [id,status] of Object.entries(states)){const b=$('touch').querySelector('[data-a="'+id+'"]'),value=status||'';if(b.dataset.status===value)continue;b.dataset.status=value;b.dataset.state=value?'waiting':id==='ult'?'ready':'';b.setAttribute('aria-label',b.querySelector('.touch-label').textContent+(value?', '+value:''))}}
 $('touch').addEventListener('pointerdown',ev=>{const b=ev.target.closest('button');if(!b)return;ev.preventDefault();const a=b.dataset.a;
   if(a==='more'){const panel=$('touch-extra');panel.hidden=!panel.hidden;b.setAttribute('aria-expanded',String(!panel.hidden));return}if(b.closest('#touch-extra'))closeTouchExtra();
-  if(['slash','guard','revive'].includes(a)){touchPointers.set(ev.pointerId,a);touchHold[a]=true;b.classList.add('held');b.setPointerCapture(ev.pointerId);if(a==='revive'&&netOn())netAct('revive',true)}if(a==='swap')doAct('cycle',1);if(a==='quests')toggleQuests();if(a==='unstuck')doAct('unstuck');if(a==='ride')doAct('ride');if(a==='ability'){doAct(G.p&&G.p.abil?'use':'ability')}if(['ult','team','special','spell','heal','dash','potion','fast','magic','tonic'].includes(a))doAct(a);if(a==='menu'){menuTab=G.p.nearSafe?'shop':'skills';setMode('menu')}});
+  if(['slash','guard','revive'].includes(a)){touchPointers.set(ev.pointerId,a);touchHold[a]=true;b.classList.add('held');b.setPointerCapture(ev.pointerId);if(a==='revive'&&netOn())netAct('revive',true)}if(a==='swap')doAct('cycle',1);if(a==='quests')toggleQuests();if(a==='unstuck')doAct('unstuck');if(a==='ride')doAct('ride');if(a==='ability'){doAct(G.p&&G.p.abil?'use':'ability')}if(['ult','team','special','spell','heal','dash','potion','fast','magic','tonic'].includes(a))doAct(a);if(a==='interact')interact();if(a==='menu'){menuTab=G.p.nearSafe?'shop':'skills';setMode('menu')}});
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>$('touch').addEventListener(n,ev=>{const a=touchPointers.get(ev.pointerId);if(!a)return;touchPointers.delete(ev.pointerId);if(![...touchPointers.values()].includes(a)){touchHold[a]=false;const b=$('touch').querySelector('[data-a="'+a+'"]');if(b)b.classList.remove('held');if(a==='revive'&&netOn())netAct('revive',false)}}));
 document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{const pre=b.previousElementSibling,done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1400)},sel=()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected';setTimeout(()=>b.textContent='Copy',1400)};try{navigator.clipboard.writeText(pre.textContent).then(done,sel)}catch(e){sel()}}));
 if('IntersectionObserver'in window)new IntersectionObserver(es=>{es.forEach(e=>{if(e.intersectionRatio<.35&&G&&G.mode==='play'&&!window.__botOn&&!netOn())setMode('pause')})},{threshold:[.35]}).observe($('screen'));
 /* Select-screen preview cycles through every animation */
 const PV=[['walk',WALK_N,18,2,'Walking'],['run',WALK_N,26,2,'Sprinting'],['attack',ATTACK_N,12,2,'Attacking'],['dodge',1,1,2,'Dodging'],['pickup',3,4,2,'Picking up'],['walk',WALK_N,18,0,'Walking'],['walk',WALK_N,18,1,'Walking']];
-function drawPreview(now){const cv=$('pv');if(!cv)return;const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,96,96);
+/* The voxel preview (owner request 2026-11-30): the chosen character's block body on a dais in a small medieval hall,
+   turning like a figure on a turntable while it stands, walks, sprints, attacks, uses its ability and dodges. The 3D
+   module is loaded on the select screen even in Classic 2D; until it is ready, or without WebGL, the sprite loop above
+   plays instead. */
+const PV3={pv:null,loading:false,failed:false},PV3_SEQ=[['idle',4.2,'Standing'],['walk',3.4,'Walking'],['run',2.4,'Sprinting'],['attack',2.8,'Attacking'],['ability',3.2,''],['dodge',1.6,'Dodging']],PV3_LEN=PV3_SEQ.reduce((a,s)=>a+s[1],0);
+function pv3Load(){if(PV3.pv||PV3.loading||PV3.failed)return;PV3.loading=true;
+  const done=m=>{try{PV3.pv=m.createPreview()}catch(e){PV3.failed=true;console.warn('Voxel preview unavailable',e)}PV3.loading=false};
+  if(FX3.mod)done(FX3.mod);else import(new URL(THREE_WORLD_URL,document.baseURI).href).then(m=>{if(!FX3.mod)FX3.mod=m;done(m)},e=>{PV3.failed=true;PV3.loading=false;console.warn('Voxel preview unavailable',e)})}
+/* the hero record for one moment of the preview loop (T seconds), plus the label, banner colour and ability glow */
+function pv3State(name,T){let u=T%PV3_LEN,i=0;while(i<PV3_SEQ.length-1&&u>=PV3_SEQ[i][1]){u-=PV3_SEQ[i][1];i++}const [k,dur,lab]=PV3_SEQ[i],q=u/dur;
+  const sp=SPECS[name]||{},w=weaponOf(name),wc=w===sp.w?sp.wc:undefined,mk=vxMotionKind(w),ab=ABILITIES[name],col=rgbHex((ab&&ab.col)||spellCol(name,'orb')),front=Math.PI/2;
+  const h={kind:name==='Detective'?'det':'rig',key:'pv:'+name,name,spec:sp,art:{head:vxHeadArt(name)},weapon:w,wc,wart:vxWeaponArt(w,wc,sp.s),size:1.55,face:front,moving:false,sprint:false,atk:false,guard:false,hit:0,dash:-1,dead:false,blink:false,sink:false,anim:'idle',mk,walk:0,getup:1,rise:1};
+  let label=lab,fx=null;
+  if(k==='idle')h.face=front+q*TAU;
+  else if(k==='walk'){h.face=front+q*TAU;h.moving=true;h.anim='walk';h.walk=u*11}
+  else if(k==='run'){h.face=front-.7;h.moving=h.sprint=true;h.anim='run';h.walk=u*17}
+  else if(k==='attack'){h.face=front-.45;const sw=.7,v=u%sw;if(u<sw*3){h.atk=true;h.anim='attack';h.q=v/sw}}
+  else if(k==='ability'){h.face=front-.2;label=ab?'Ability · '+ab.n:'Special attack';
+    if(u<1.2){const c=u/1.2;h.anim=mk==='cast'?'cast':'charge';h.chg=c;h.f=0;fx={col,k:c,burst:0}}
+    else if(u<2){const c=(u-1.2)/.8;h.atk=true;h.anim='attack';h.q=c;fx={col,k:1,burst:c}}
+    else fx={col,k:Math.max(0,1-(u-2)/.6),burst:1}}
+  else if(k==='dodge'){h.face=0;if(q<.55){h.anim='dodge';h.dash=q/.55}}
+  // banners in the character's role colour (as on the party list), a shade darker so they read as cloth
+  const rc=parseInt((ROLE_COL[archKey(name)]||'#8a2a2a').slice(1),16),m=.78;
+  return{h,label,fx,banner:((((rc>>16)&255)*m)<<16)|((((rc>>8)&255)*m)<<8)|((rc&255)*m)}}
+function drawPreview(now){const cv=$('pv');if(!cv)return;pv3Load();
+  if(PV3.pv&&!PV3.failed&&SPECS[chosen]){try{const r=cv.getBoundingClientRect(),Wp=Math.max(64,Math.round(r.width)),Hp=Math.max(64,Math.round(r.height));if(cv.width!==Wp||cv.height!==Hp){cv.width=Wp;cv.height=Hp}
+      const s=pv3State(chosen,now/1000),src=PV3.pv.render(s.h,{W:Wp,H:Hp,t:now/1000,banner:s.banner,fx:s.fx}),g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.drawImage(src,0,0,Wp,Hp);
+      const l=$('pvl');if(l&&l.textContent!==s.label)l.textContent=s.label;return}
+    catch(e){PV3.failed=true;console.warn('Voxel preview off',e)}}
+  if(cv.width!==96||cv.height!==96){cv.width=cv.height=96}
+  const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,96,96);
   const seg=Math.floor(now/1400)%PV.length,[anim,nf,fps,dir,label]=PV[seg],f=Math.floor(now/1000*fps)%nf;g.fillStyle='rgba(10,14,28,.5)';g.beginPath();g.ellipse(48,90,20,5,0,0,TAU);g.fill();blit(g,chosen,48,88,dir,anim,f,false,anim==='dodge'?(now/1000*9)%TAU:0);const l=$('pvl');if(l&&l.textContent!==label)l.textContent=label}
 /* Loop */
 /* Phones play in landscape only. mobileLand: the phone landscape layout (joystick bottom left, attack cluster bottom
@@ -362,8 +393,8 @@ addEventListener('orientationchange',resetTouch);
 if('ResizeObserver'in window)new ResizeObserver(resize).observe($('screen'));else addEventListener('resize',resize);
 let last=performance.now(),statT=0,touchStatusT=0;
 function tick(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
-  if(netOn()){if(G.mode==='play'&&!touchMode&&mouse.sx!==undefined){const w=scrPt(mouse.sx,mouse.sy);mouse.x=w.x;mouse.y=w.y}netUpdate(dt)}
-  else if(G.mode==='play'&&!rotateWait()){if(!touchMode&&mouse.sx!==undefined){const w=scrPt(mouse.sx,mouse.sy);mouse.x=w.x;mouse.y=w.y}update(G.hitStop>0?(G.hitStop-=dt,dt*.08):dt)}
+  if(netOn()){if(G.mode==='play'&&!touchMode&&mouse.sx!==undefined){const w=scrPt(mouse.sx,mouse.sy);mouse.x=w.x;mouse.y=w.y}if(G.mode==='play')lockStep();netUpdate(dt)}
+  else if(G.mode==='play'&&!rotateWait()){if(!touchMode&&mouse.sx!==undefined){const w=scrPt(mouse.sx,mouse.sy);mouse.x=w.x;mouse.y=w.y}lockStep();if(selfTalk&&(selfTalk.t-=dt)<=0)selfTalk=null;update(G.hitStop>0?(G.hitStop-=dt,dt*.08):dt)}
   else if(G.mode==='title'||G.mode==='menu'){G.t+=dt;if(G.mode==='title')drawPreview(now)}
   else if(G.mode==='talk'){G.t+=dt;dlgTick(dt,now)}
   {const hide=aimHidden()?'none':'';if(canvas.style.cursor!==hide)canvas.style.cursor=hide}

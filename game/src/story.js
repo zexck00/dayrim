@@ -110,7 +110,7 @@ function storyAct(){
   if(c.chat.length)storyTalk([c.sid+': '+c.chat[c.ci++%c.chat.length]]);
   return true;
 }
-function storyGift(kind){const p=G.players[0],ci=G.story.ci;if(kind==='sp'){p.sp+=2;addLog('Gift: +2 skill points. Press T to spend them.')}else if(kind==='supplies'){p.potions+=3;p.fast++;p.magic++;addLog('Gift: 3 potions, a fast pill and a magic pill.')}else{const g=150*(ci+1);p.gold+=g;addLog('Gift: '+g+' gold.')}sfx('level');dirty()}
+function storyGift(kind){if(kind==='talk'||!G.story)return;const p=G.players[0],ci=G.story.ci;if(kind==='sp'){p.sp+=2;addLog('Gift: +2 skill points. Press T to spend them.')}else if(kind==='supplies'){p.potions+=3;p.fast++;p.magic++;addLog('Gift: 3 potions, a fast pill and a magic pill.')}else{const g=150*(ci+1);p.gold+=g;addLog('Gift: '+g+' gold.')}sfx('level');dirty()}
 
 /* ---------- Dialogue ---------- */
 const DLG={q:[],i:0,n:0,text:'',who:'',art:null,ask:null,on:false,done:null};
@@ -255,3 +255,73 @@ function initModes(){
   $('dlg').addEventListener('click',()=>dlgNext());$('dlgskip').addEventListener('click',ev=>{ev.stopPropagation();dlgSkip()});
   $('story-act').addEventListener('click',ev=>{ev.preventDefault();storyAct()});
 }
+
+/* ---------- Talk (owner request 2026-11-30) ----------
+   E is the interact key in Quick Game. In order: talk to a quest giver beside you (their quest page), talk to a villager
+   or scout beside you (a short conversation with a choice, in your hero's own voice), unlock the target you locked,
+   lock onto the nearest enemy in range (every attack then aims at it), or, with nothing around, think aloud (a speech
+   bubble over your hero). Each hero has three thoughts and three conversations. Drawing and talk only: the lock just
+   moves your aim point, which the game already sends as input, so online play needs nothing new. */
+const HERO_TALK={
+  Detective:{self:['Every footprint tells a story. These ones end badly.','Something about this place smells like a cover-up.','Keep the eyes sharp and the coat buttoned.'],
+    npc:[['Seen anyone strange around here?',['Just you, mister.','Then I\'ll start my notes with me.'],['There were tracks by the river.','Thanks. That\'s my next lead.']],['You look worried. Talk to me.',['My sheep keep vanishing.','Missing sheep, missing answers. I\'ll look.'],['Bandits took the road toll.','Toll\'s about to go unpaid.']],['Stay indoors tonight.',['Is it that bad?','Bad enough to bring a detective.'],['We can fight too!','Then watch my back.']]]},
+  Vigilante:{self:['The night is mine. They just don\'t know it yet.','No badge, no rules. Just the rope.','Another street to clean.'],
+    npc:[['Need something done quietly?',['Who are you?','Nobody. That\'s the point.'],['The bandit boss lives east.','Then he won\'t live there long.']],['You look like trouble.',['Are you trouble?','Only for them.'],['We could use trouble.','You\'ll get it.']],['The guards gave up.',['Why didn\'t you?','Somebody has to stay.'],['Will you stay?','Until it\'s quiet.']]]},
+  Guardian:{self:['Shield up. Heart steady.','No one falls while I stand.','This armour has carried heavier days.'],
+    npc:[['Are you a knight?',['A long time ago.','Now I just keep people safe.'],['Can you protect us?','With my life.']],['My son wants to be like you.',['Tell him to train hard.','And to protect the weak.'],['He\'s brave.','Bravery is the start of it.']],['Is it safe to travel?',['Not yet.','Stay behind my shield.'],['We need supplies.','Then I\'ll walk you there.']]]},
+  Ranger:{self:['The wind says two of them, maybe three.','Quiet feet, quick arrows.','The woods remember everyone who passes.'],
+    npc:[['You\'re from the forest?',['Born under the pines.','The trees taught me patience.'],['Have you seen wolves?','Only the two-legged kind.']],['Can you hunt for us?',['What do you need?','I\'ll bring back supper.'],['The deer have fled.','Something scared them. I\'ll find it.']],['Watch the north trail.',['Why?','Strange tracks. Too heavy for deer.'],['I\'ll check it.','Silent as a fox.']]]},
+  Inventor:{self:['If I tighten this coil, it should... probably not explode.','Gears, sparks and a little luck.','Note to self: build a better toaster.'],
+    npc:[['What is that gadget?',['A ray gun.','Mostly safe. Mostly.'],['Can it fix my cart?','Hold this. Don\'t touch the red bit.']],['Our well pump broke.',['I can fix it.','Give me ten minutes and a hammer.'],['Use a bucket?','Buckets are so last century.']],['Is the Cyborg your friend?',['My best one.','He even laughs at my jokes.'],['Does he bite?','Only bolts.']]]},
+  Firefighter:{self:['Smells like smoke. Always smells like smoke.','Hose ready, axe sharp.','Nobody gets left behind.'],
+    npc:[['There was a fire last night!',['Anyone hurt?','Good. I\'ll check the embers.'],['Who started it?','I\'ll find out, then put them out.']],['Can I ride your truck?',['Maybe later.','Hold on tight when you do.'],['It\'s not a toy.','But the siren is fun.']],['Thank you for helping.',['Just doing my job.','Stay safe out there.'],['Anytime.','The truck\'s always running.']]]},
+  'Hero Shadow':{self:['The shadows are honest. People are not.','Strike once. Vanish twice.','I was never here.'],
+    npc:[['Who... who\'s there?',['A friend.','Pretend you didn\'t see me.'],['Nobody.','Exactly.']],['You move like smoke.',['Practice.','Years of it.'],['Teach me?','Learn to be patient first.']],['Are you a thief?',['No.','I take only from thieves.'],['Sometimes.','Only what was stolen.']]]},
+  Prodigy:{self:['Easy. I could do this in my sleep.','Faster, sharper, better than yesterday.','Watch and learn, everyone.'],
+    npc:[['You\'re so young to fight!',['Age is just a number.','Skill is what counts.'],['I\'m older than I look.','And twice as quick.']],['Show me a trick!',['Watch this.','Ta-da. You blinked, didn\'t you?'],['Maybe later.','Trust me, it\'s worth waiting for.']],['My brother says you\'re showy.',['He\'s jealous.','Tell him to try keeping up.'],['He\'s not wrong.','But showy works.']]]},
+  Sage:{self:['Knowledge is the sharpest blade.','The stars were restless last night.','Patience. Every page in its turn.'],
+    npc:[['Are you a wizard?',['A scholar.','Magic is only careful reading.'],['Something like that.','Read more books, child.']],['Can you read this map?',['Let me see.','The old road. Mind the ruins.'],['It\'s upside down.','Ah. Much clearer now.']],['Strange lights in the sky.',['A warning.','Darker days are coming.'],['Just weather.','Weather does not whisper.']]]},
+  Patriot:{self:['Wings wide, eyes on the horizon.','For the people. Always for the people.','Time to fly.'],
+    npc:[['Can you really fly?',['Like a falcon.','Watch the sky later.'],['Only on good days.','Today is a good day.']],['You make us feel safe.',['That\'s my job.','And my honour.'],['You make me proud.','We\'ll get through this.']],['Can you scout ahead?',['From above.','Nothing hides from a falcon.'],['Already did.','The east road is clear.']]]},
+  Phantom:{self:['Half here, half somewhere else.','The dead are quieter than the living.','I feel the cold place calling.'],
+    npc:[['You\'re a ghost?',['Not quite.','Not yet, anyway.'],['Boo.','Sorry. Couldn\'t resist.']],['My grandmother passed recently.',['She\'s at peace.','I can feel it.'],['I\'m sorry.','She\'d want you to smile.']],['You give me chills.',['Literally.','It happens.'],['Sorry about that.','I\'ll stand further back.']]]},
+  Pyromancer:{self:['Fire answers when I call.','Everything burns if you ask nicely.','Warm hands, warmer heart.'],
+    npc:[['Careful with that fire!',['I\'m always careful.','Mostly.'],['It obeys me.','Most days.']],['Can you light our hearth?',['Of course.','There. Cozy.'],['Stand back.','Maybe a little further.']],['Is fire dangerous?',['Only if you fear it.','Respect it instead.'],['Very.','That\'s what makes it fun.']]]},
+  Chronomancer:{self:['Tick, tock. Always tock.','I\'ve seen this moment before. Probably.','Time is a river. I\'m the dam.'],
+    npc:[['What time is it?',['Which one?','Never mind. It\'s late.'],['Almost now.','Wait for it... now.']],['Can you change the past?',['A little.','Never the big things.'],['Should I?','Some mistakes teach us.']],['You look tired.',['I\'ve lived this day twice.','Third time\'s the charm.'],['Time does that.','Rest helps. Briefly.']]]},
+  Beastmaster:{self:['The beasts know who is strong.','Claws out, fangs ready.','The pack hunts together.'],
+    npc:[['Your eyes look wild.',['The wild lives in me.','Don\'t be scared.'],['Long night.','The hunt was good.']],['A bear raided our farm.',['I\'ll talk to it.','Bears listen. Mostly.'],['I\'ll chase it off.','It won\'t come back.']],['Do animals understand you?',['Better than people.','They\'re honest.'],['Some do.','The rest learn.']]]},
+  Voidwalker:{self:['The void stares back. I stare harder.','Between stars, there is only silence.','I step where nothing walks.'],
+    npc:[['Where did you come from?',['Nowhere.','Literally nowhere.'],['Far away.','Further than maps go.']],['The dark scares me.',['It should.','But I keep it busy.'],['It\'s not so bad.','I live there.']],['Your eyes glow.',['Side effect.','You get used to it.'],['They do?','I should check a mirror.']]]},
+  Exorcist:{self:['By light and by word, be gone.','Every soul deserves rest.','Faith is armour no blade can pierce.'],
+    npc:[['Bless my house, please.',['Gladly.','No spirit will trouble it now.'],['Is it haunted?','Not anymore.']],['My friend is sick.',['I\'ll pray for him.','And bring herbs tomorrow.'],['Bring him to the haven.','We\'ll tend him there.']],['Do you fear the dark?',['No.','The light walks with me.'],['Sometimes.','That\'s why I carry a lantern.']]]},
+  'Gravity Mage':{self:['Everything falls eventually.','Heavy thoughts for a heavy day.','Up is just a suggestion.'],
+    npc:[['How do you float like that?',['Practice.','And very good boots.'],['Gravity likes me.','We have an understanding.']],['Can you lift my cart?',['Easy.','Step back.'],['How heavy?','Never mind. Done.']],['The stones moved last night!',['That was me.','Sorry. Bad dream.'],['Strange.','I\'ll look into it.']]]},
+  Druid:{self:['The roots run deep here.','Every leaf has something to say.','Grow, heal, protect.'],
+    npc:[['My crops are dying.',['Let me see the soil.','It needs rest and rain.'],['I\'ll bless the field.','It will be green by spring.']],['Do trees talk?',['All the time.','You just have to listen slowly.'],['Only the old ones.','Ask the oak by the river.']],['You smell like flowers.',['Thank you.','The meadow agrees.'],['Moss, actually.','It\'s a long story.']]]},
+  Cyborg:{self:['Systems green. Targets: many.','Recalibrating... still awesome.','Half steel, all heart.'],
+    npc:[['Are you a robot?',['Partly.','The good parts are human.'],['Beep boop.','Joking. Mostly.']],['Can you fix the gate?',['Scanning.','Hinge broken. Fixing.'],['Do I look like a smith?','Fine. Hand me the hammer.']],['Does it hurt?',['Sometimes.','Worth it to keep you safe.'],['Error: no.','Okay, a little.']]]},
+  Illusionist:{self:['Now you see me...','The best trick is the one they never notice.','Every show needs a little mystery.'],
+    npc:[['Do a magic trick!',['Pick a card.','Your card was... a goblin.'],['Look behind you.','Gotcha.']],['Is any of this real?',['Define real.','Exactly.'],['Some of it.','The fun parts.']],['Where did my coin go?',['Check your ear.','There it is.'],['What coin?','Exactly what I was going to say.']]]}
+};
+const TALK_GENERIC={self:['Stay sharp.','Long road ahead.','Let\'s keep moving.'],npc:[['Hello, traveller.',['Hello.','Safe travels.'],['Anything new?','Bandits on the roads.']],['Be careful out there.',['I will.','Good.'],['Always.','Then you\'ll be fine.']],['Need help?',['Not today.','Come back anytime.'],['Maybe later.','I\'ll be around.']]]};
+const TALK_RANGE=60,LOCK_RANGE=520,LOCK_KEEP=760,SELF_T=3.4;let talkIx={},aimLock=null,selfTalk=null;
+const talkSet=ch=>HERO_TALK[ch]||TALK_GENERIC;
+function nearTalker(){const p=G.p;let best=null,bd=TALK_RANGE;for(const c of G.npcs||[]){if(c.dead||c.hp<=0)continue;const d=Math.hypot(c.x-p.x,c.y-p.y);if(d<bd){bd=d;best=c}}return best}
+function talkTo(c){const p=G.p,set=talkSet(p.char),k=(talkIx[p.char]=(talkIx[p.char]||0)+1)%set.npc.length,[ask,a,b]=set.npc[k],who='npc_talk';
+  STORY_CAST[who]={n:c.name||'Villager',art:SPECS[c.art||c.name]?(c.art||c.name):SPECS.Tourist?'Tourist':null};
+  c.dx=p.x-c.x;c.dy=p.y-c.y;const n=Math.hypot(c.dx,c.dy)||1;c.dx/=n;c.dy/=n;
+  // your hero opens, the villager answers (one of two), then you choose your reply or to leave, and they react
+  const ans=(G.t*7|0)%2?b:a,thanks=['Thank you!','I knew we could count on you.','Bless you, hero.'][k%3];
+  storyTalk(['me: '+ask,who+': '+ans[0],{ask:who+': '+['What will you do?','Will you help?','What now?'][k%3],opts:[['talk',[ans[1],thanks]],['talk',['Another time.','Safe travels, then.']]]}])}
+function thinkAloud(){const p=G.p,set=talkSet(p.char),k=(talkIx['self'+p.char]=((talkIx['self'+p.char]??-1)+1))%set.self.length;selfTalk={s:set.self[k],t:SELF_T,id:p.id||1}}
+function lockValid(e){const p=G.p;return !!(e&&!e.dead&&e.hp>0&&G.enemies.includes(e)&&p&&Math.hypot(e.x-p.x,e.y-p.y)<LOCK_KEEP&&!(typeof concealed==='function'&&concealed(e,p)))}
+function lockNearest(){const p=G.p;let best=null,bd=LOCK_RANGE;for(const e of G.enemies){if(e.dead||e.hp<=0||(typeof concealed==='function'&&concealed(e,p)))continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<bd){bd=d;best=e}}return best}
+function interact(){if(!G||!G.p||G.mode!=='play'||G.p.deadT>0)return;if(G.story){if(typeof storyAct==='function')storyAct();return}
+  const g=nearGiver();if(g){toggleQuests(true,g.q);return}
+  const c=nearTalker();if(c){talkTo(c);return}
+  if(aimLock){aimLock=null;text(G.p.x,G.p.y-80,'Target unlocked','#d0d8e8');return}
+  const e=lockNearest();if(e){aimLock=e;text(G.p.x,G.p.y-80,'Target locked','#ffb070');sfx('ping');return}
+  thinkAloud()}
+/* each frame: while locked, the aim point follows the target's chest, so melee, shots, spells and abilities go to it */
+function lockStep(){if(!aimLock)return;if(!lockValid(aimLock)){aimLock=null;return}const tx=aimLock.x,ty=aimLock.y-(aimLock.ah?aimLock.ah*.35:20);mouse.x=tx;mouse.y=ty;if(touchMode)touchAim={x:tx,y:ty}}

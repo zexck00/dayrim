@@ -337,7 +337,7 @@ const adv=r=>{G().killsStage=T.quota(G().stage);s.step(r,1/30);r.ev.length=0};
  ok(G().obj.i===1&&zs.every(z=>!z.done&&z.t===0)&&G().obj.steps[1].have===0,'a wipe restarts only the step in progress')}
 // A retry resets carry and escort progress without undoing completed steps.
 {const {r,p}=stg(5);adv(r);const items=G().obj.items;items[0].done=true;items[1].by=p.id;p.carry=items[1];G().obj.steps[1].have=1;T.resetStepState();ok(G().obj.i===1&&!p.carry&&items.every(c=>!c.done&&!c.by)&&G().obj.steps[1].have===0,'checkpoint retry resets carried and delivered items')}
-{const {r,p}=stg(3);adv(r);const e=G().obj.escort;e.x+=200;e.y+=100;e.done=true;e.t=9;G().obj.steps[1].have=1;T.resetStepState();ok(G().obj.i===1&&e.x===G().safe.x+90&&e.y===G().safe.y+70&&!e.done&&e.t===0,'checkpoint retry resets the escort')}
+{const {r,p}=stg(3);adv(r);const e=G().obj.escort;e.x+=200;e.y+=100;e.done=true;e.t=9;G().obj.steps[1].have=1;T.resetStepState();ok(G().obj.i===1&&e.x===G().safe.x+70&&e.y===G().safe.y+T.HAVEN.d/2+44&&!e.done&&e.t===0,'checkpoint retry resets the escort')}
 // C-17: guard bar, stagger, telegraph, enrage, phase changes and the arena.
 {const br=mk(),bp=s.createRoom(br,'Detective',null,'Boss');T.enter(br);G().enemies=[];G().gate.open=true;G().killsStage=15;T.summonBoss();
  const bz=G().boss;
@@ -807,7 +807,7 @@ ok(T.hasFinisher(T.ABILITIES.Cyborg)&&T.hasFinisher(T.ABILITIES.Prodigy)&&!T.has
 {const r=mk(),p=s.createRoom(r,'Hero Shadow',null,'Gone');T.enter(r);G().enemies=[];G().p=p;const e=T.spawnMob(0,{x:p.x+60,y:p.y},false);e.aware=true;p.actions.push({n:'ability'});for(let i=0;i<10;i++){s.step(r,1/30);r.ev.length=0}ok(!e.aware&&p.inv>0,'enemies lose track of an invisible player, who cannot be hurt')}
 {const r=mk(),p=s.createRoom(r,'Blood Reaper',null,'Roar');T.enter(r);G().enemies=[];G().p=p;const e=T.spawnMob(0,{x:p.x+150,y:p.y},false);p.actions.push({n:'ability'});s.step(r,1/30);r.ev.length=0;ok(e.tauntT>0&&e.tauntId===(p.id||0),'a roar taunts nearby enemies')}
 // Sprint: faster with Shift held, costs mana, and stops while attacking.
-{const go=(sp,l,frames=15,setup)=>{const r=mk(),p=s.createRoom(r,'Detective',null,'Run');T.enter(r);G().enemies=[];p.mana=p.s.maxMana;p.stam=T.STAMINA.max;if(setup)setup(p);p.x=G().safe.x;p.y=G().safe.y;const m0=p.mana,s0=p.stam;p.input.x=1;p.input.y=0;p.input.sp=sp;p.input.l=l;p.input.ax=p.x+500;p.input.ay=p.y;let last=0,x1=p.x;for(let i=0;i<frames;i++){x1=p.x;s.step(r,1/30);r.ev.length=0;last=p.x-x1}return{p,step:last,mana:p.mana-m0,stam:p.stam-s0,sprint:p.sprint,tier:T.runTier(p)}};
+{const go=(sp,l,frames=15,setup)=>{const r=mk(),p=s.createRoom(r,'Detective',null,'Run');T.enter(r);G().enemies=[];p.mana=p.s.maxMana;p.stam=T.STAMINA.max;if(setup)setup(p);p.x=G().safe.x;p.y=G().safe.y+T.HAVEN.d/2+40;const m0=p.mana,s0=p.stam;p.input.x=1;p.input.y=0;p.input.sp=sp;p.input.l=l;p.input.ax=p.x+500;p.input.ay=p.y;let last=0,x1=p.x;for(let i=0;i<frames;i++){x1=p.x;s.step(r,1/30);r.ev.length=0;last=p.x-x1}return{p,step:last,mana:p.mana-m0,stam:p.stam-s0,sprint:p.sprint,tier:T.runTier(p)}};
  const walk=go(false,false),run=go(true,false),hit=go(true,true);
  ok(run.sprint&&run.tier===1&&Math.abs(run.step/walk.step-T.STAMINA.mul[1])<.08,'a short run is the normal run, '+T.STAMINA.mul[1]+' times walking: '+(run.step/walk.step).toFixed(2));
  const med=go(true,false,15,p=>{p.sprintT=1.4}),fast=go(true,false,15,p=>{p.sprintT=2.8});
@@ -953,7 +953,7 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
 
 /* ---------- Detective and Ranger ---------- */
 {const run=(r,k)=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0}};
- const setup=ch=>{const r=mk(),p=s.createRoom(r,ch,null,'Gun');T.enter(r);G().enemies=[];G().npcs=[];G().spawnT=G().villT=1e9;G().p=p;p.inv=1e9;p.s.crit=0;const e=T.spawnMob(0,{x:p.x+120,y:p.y},false);e.hp=e.maxHp=1e7;e.sp=0;e.stunT=60;e.dodge=0;p.input.ax=e.x;p.input.ay=e.y-22;return{r,p,e}};
+ const setup=ch=>{const r=mk(),p=s.createRoom(r,ch,null,'Gun');T.enter(r);G().enemies=[];G().npcs=[];G().spawnT=G().villT=1e9;G().p=p;p.inv=1e9;p.x=G().safe.x;p.y=G().safe.y+T.HAVEN.d/2+90;p.s.crit=0;const e=T.spawnMob(0,{x:p.x+120,y:p.y},false);e.hp=e.maxHp=1e7;e.sp=0;e.stunT=60;e.dodge=0;p.input.ax=e.x;p.input.ay=e.y-22;return{r,p,e}};
  ok(['Detective','Ranger','Inventor','Patriot'].every(n=>T.gunHero({char:n}))&&!['Sage','Firefighter','Necromancer','Mad Scientist'].some(n=>T.gunHero({char:n})),'every hero whose own weapon shoots gets the gun basic attack, and nobody else');
  for(const ch of ['Detective','Ranger','Inventor','Patriot']){
   {const {p}=setup(ch);if(ch==='Detective'||ch==='Ranger')ok([1,2,3].map(t=>T.tierMul(p,t)).join()==='3,4,7',ch+': quick attack ×3, ×4, ×7');ok(T.sigHit(p,T.weaponOf(ch))===1.5,ch+': basic shots hit +1')}
@@ -1154,6 +1154,16 @@ T.FINAL.on=false;
   g.p=p;p.cd.slash=0;p.weapon=p.weapon||'pistol';const W=s.test.WEAPONS?null:null;T.doAttack();const fast=p.cd.slash;p.timeBuffT=0;p.cd.slash=0;T.doAttack();const slow=p.cd.slash;ok(fast>0&&Math.abs(slow/fast-2)<.01,'and attacks come twice as fast');
   g.enemies=[];const b=foe(150,0,true);g.boss=b;T.ABILITY_FIRE.timefield(p,ab,{},T.abilityDamage(p));ok(Math.abs(b.frozenT-5)<.01&&p.timeBuffT===5&&T.timeHaste(p)===1.5&&Math.abs(T.timeDmg(p)-1.25)<1e-9,'against a boss the freeze and the buff are halved');g.boss=null;g.enemies=[]}
 }
+// The haven's house (2026-11-30): solid walls with a wide door; anyone inside is at the haven
+{const r=mk(),p=s.createRoom(r,'Detective',null,'Haven');T.enter(r);const g=G(),S=g.safe,H=T.HAVEN,hx=H.w/2,hy=H.d/2,rr=p.r||13;
+  ok(!T.havenWall(S.x,S.y,rr*.8)&&!T.havenWall(S.x,S.y+hy,rr*.8),'the middle of the haven and its doorway are open');
+  ok(T.havenWall(S.x-hx+2,S.y,rr*.8)&&T.havenWall(S.x+hx-2,S.y,rr*.8)&&T.havenWall(S.x,S.y-hy+2,rr*.8)&&T.havenWall(S.x-hx+20,S.y+hy-2,rr*.8),'the haven walls block on every side');
+  ok(H.door>2*rr*.8+20,'the haven door is comfortably wider than a hero');
+  // walking into the west wall from inside stops at it; walking south through the door gets out
+  p.x=S.x-hx+30;p.y=S.y;for(let i=0;i<60;i++)if(!T.blocked(p.x-2,p.y,rr))p.x-=2;ok(p.x>S.x-hx,'a hero cannot walk out through the haven wall');
+  p.x=S.x;p.y=S.y+hy-30;let out=false;for(let i=0;i<60;i++){if(!T.blocked(p.x,p.y+2,rr))p.y+=2;if(p.y>S.y+hy+rr)out=true}ok(out,'a hero walks out through the haven door');
+  p.x=S.x+hx-20;p.y=S.y-hy+20;ok(T.havenInside(p)&&Math.hypot(p.x-S.x,p.y-S.y)>70,'a far corner of the house is still inside the haven');
+  p.actions=[];s.step(r,1/30);ok(p.nearSafe,'anyone inside the house can use the haven menus')}
 console.log('\n'+n+' checks passed');
 
 

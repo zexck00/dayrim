@@ -111,7 +111,7 @@ and side-quest props, day and night with lamp light, and weather. Bosses stay ca
 | 5 Quick attacks | Z-102 | Charge rings and tier colours in 3D; every kit's charged moves and the shared tiers. **Review stop: each hero's quick attacks on Stage 1.** **Built 2026-11-29 (prototype); waiting for the review stop.** | L |
 | 6 Abilities and forms | Z-103 | All 20 abilities and their Use (Wolf, Fire Truck and Aegis done in Phase 1); aim shapes drawn right for the tilted camera. **Built 2026-11-30 (prototype).** | L |
 | 7 Ultimates and combat feel | Z-104 | In-world ultimate effects, combo link, hit stop and shake, hit sparks, element reactions, passive auras, healing links. **Built 2026-11-30 (prototype).** | M |
-| 8 Around the hero | Z-105 | Floating bars and tags, status markers, aim and danger marks, pickup and revive rings, block loot, downed bodies, respawn | M |
+| 8 Around the hero | Z-105 | Floating bars and tags, status markers, aim and danger marks, pickup and revive rings, block loot, downed bodies, respawn. **Built 2026-11-30 (prototype).** | M |
 | 9 Other players, AI teammates, phones | Z-107 | Online players and AI teammates in voxel (drawing only); speed on phones with automatic step back to Pixel 3D; a lighter landscape on phones | M |
 | 10 Release | Z-108 | Voxel becomes a saved graphics setting (the preview button goes); screenshot sheets for 20 heroes × 10 stages; tests and docs | S |
 | 11 Fixes from the owner's testing | Z-110 | A running list of fixes the owner reports while testing on dev ("phase 11"), kept here so none are lost; each is fixed and ticked off with a date | ongoing |
@@ -226,3 +226,15 @@ per-hero extras, and hold their current weapon. Agent review of the lineup only;
 - tank shield links at chest height.
 
 Hit stop and shake already move the voxel camera; the combo link stays in the HUD.
+
+**Phase 8, around the hero (2026-11-30, Z-105).**
+- **Ground marks lie flat.** Enemy danger cones, elite rings and boss telegraphs were painted on the owner's upright card and stood up; `vxGround` sends them to the ground layer.
+- **Tags stand up.** Other players' and AI teammates' tags stand on an upright card.
+- **Block loot.** Gold, potions, pills, the Stamina Tonic, gems with a light column in their rarity colour, and the real weapon turning in the air, over a pickup ring, with standing labels.
+- **Status in blocks.** Stun stars, webs, rust flakes, Fast and Magic motes, and carried items held overhead.
+- **Downed heroes.** A pulsing glow and a revive ring that fills.
+- **Fix (2026-11-30).** The weapon-loot flag `M.wpn` clashed with the held weapon's name, so every armed body was posed as turning loot (frozen limbs, spinning, bobbing). The loot flag is `M.lootWpn`; `poseHero` runs the keyframed `poseAnim` again; heroes face the aim while attacking (0.4 s hold) and the walk direction otherwise; minions face their heading. Covered by the posing checks in `test-three.mjs`. The dodge is a full front flip in the dodge direction again (owner request).
+
+**Character preview and haven house (2026-11-30, Z-118, Z-119).**
+- **Select screen.** The chosen character stands as their voxel body on a dais in a block-built medieval hall, turning like a figure on a turntable through stand, walk, sprint, attack, ability and dodge (`createPreview`, own renderer, low camera).
+- **Haven house.** 210 × 170 with a 56-wide door; the walls are solid in the rules (`HAVEN` in game.js), so the drawing and the walls are kept the same size; stations and the bed are spread along the walls.

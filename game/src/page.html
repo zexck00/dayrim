@@ -49,9 +49,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .rc.h[aria-pressed="true"]{border-color:var(--lichen);box-shadow:0 0 0 1px var(--lichen)}
 .rc.h b{display:block;color:#f0dfa8;font:700 14px/1.25 var(--display)}
 .detail{background:var(--deep);border:1px solid var(--line);padding:10px;display:grid;gap:6px;min-width:0;position:sticky;top:0}
-.pv{display:flex;flex-direction:column;align-items:center;gap:2px;background:#8f9a94;background:linear-gradient(#a3a39a,#8d8d86);padding:2px 0}
-.pv canvas{position:static;width:96px;height:96px;image-rendering:pixelated;cursor:default}
-.pv .ctl{color:#14203a!important;font-weight:700}
+.pv{position:relative;display:block;background:#120c08;padding:0;line-height:0}
+.pv canvas{position:static;display:block;width:100%;height:auto;aspect-ratio:4/3;image-rendering:pixelated;cursor:default}
+/* the voxel preview: a vignette over the hall and the pose name on a block plate */
+.pv::after{content:"";position:absolute;left:0;right:0;top:0;aspect-ratio:4/3;pointer-events:none;background:radial-gradient(ellipse at 50% 58%,transparent 52%,rgba(8,5,2,.55) 100%)}
+.pv .ctl{position:relative;display:block;width:max-content;max-width:94%;margin:6px auto;z-index:1;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 10px;background:#3a2a1a;border:2px solid #0c0703;box-shadow:inset 0 2px 0 rgba(255,226,170,.2),inset 0 -2px 0 rgba(0,0,0,.35),0 0 0 1px #c9a26a;font-family:"Cinzel",serif;letter-spacing:.04em}
+.pv .ctl:empty{display:none}
+.pv .ctl{color:#f2e2bc!important;font-weight:700}
 .cont{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--shelf);border:1px solid var(--lichen);padding:6px 10px;margin-bottom:10px}
 .cont .go{padding:5px 16px;font-size:15px}
 .mhead{margin:0 0 8px!important;color:var(--mist)!important}
@@ -334,7 +338,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .fx3b{top:calc(216px*var(--k,1))!important}
 .menub{top:130px!important}.fsb{top:158px!important}
   .sel-body{grid-template-columns:minmax(0,1fr)}
-  .detail{order:-1;grid-template-columns:90px minmax(0,1fr);column-gap:10px}
+  .detail{order:-1;grid-template-columns:132px minmax(0,1fr);column-gap:10px}
   .pv{grid-row:span 4}
   .detail .go,.detail .ability-note{grid-column:1/-1}
   .detail .ctl{display:none}
@@ -430,7 +434,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .ov.pick .rc.h[aria-pressed="true"]{border-color:#e8c88e;box-shadow:0 0 0 1px #3a2610,0 0 14px rgba(255,180,90,.55)}
 .ov.pick .rc.h b{font-family:"Cinzel",serif;font-weight:900;color:#e0c48e}
 .ov.pick .detail{padding:12px}
-.ov.pick .pv{background:radial-gradient(ellipse at 50% 70%,#5a4a36,#2a2016);box-shadow:inset 0 0 0 1px #0d0906,inset 0 0 0 2px #7a5c34}
+.ov.pick .pv{background:#120c08;box-shadow:0 0 0 2px #0c0703,0 0 0 4px #7a5c34,0 0 0 5px #0c0703,0 6px 14px rgba(0,0,0,.5);margin:5px 5px 4px}
 .ov.pick .pv .ctl{color:#e8d2a8!important}
 .ov.pick .passive{border-left:0;color:#e8dcc4;background:linear-gradient(90deg,rgba(201,162,106,.16),rgba(201,162,106,.04));box-shadow:inset 3px 0 0 #c9a26a}.ov.pick .passive b{color:#e8c88e;font-family:"Cinzel",serif}
 .ov.pick .sb{color:#c8b48e;font-family:"Cinzel",serif;font-weight:700}
@@ -557,6 +561,29 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .fsany{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:40;font:700 13px "Cinzel",serif;color:#f0e2c4;background:#2a1d10;border:2px solid #a8823c;box-shadow:0 3px 0 #120a04;padding:6px 12px;cursor:pointer}
 .fsany:hover,.fsany:focus-visible{border-color:#f0c23c;outline:none}
 @media(max-width:620px){.fsany{font-size:10px;padding:3px 7px;top:calc(env(safe-area-inset-top,0px) + 4px);right:calc(env(safe-area-inset-right,0px) + 4px)}}
+/* ---- Voxel UI theme (owner request 2026-11-30) ----
+   Panels, menus, pop-ups, notices, buttons and the party list are built like blocks: square corners, a 2px dark
+   outline, a light bevel on the top and left and a dark one on the bottom and right, gold corner studs, and a soft
+   block texture of close warm-wood tones. Fonts and colours stay medieval. */
+:root{--vx-face:#37271a;--vx-tex:repeating-conic-gradient(rgba(255,230,180,.035) 0 25%,rgba(0,0,0,.06) 0 50%) 0 0/8px 8px;--vx-bev:inset 2px 2px 0 rgba(255,226,170,.2),inset -2px -2px 0 rgba(0,0,0,.38);--vx-studs:radial-gradient(#c9a26a 0 0) 0 0/4px 4px no-repeat,radial-gradient(#c9a26a 0 0) 100% 0/4px 4px no-repeat,radial-gradient(#c9a26a 0 0) 0 100%/4px 4px no-repeat,radial-gradient(#c9a26a 0 0) 100% 100%/4px 4px no-repeat}
+.party,.qpanel,.md-panel,#vxsave,.ov:not(.pick) .card:not(.notice),.card.notice{border-radius:0!important;border:2px solid #0c0703!important;background:var(--vx-studs),var(--vx-tex),var(--vx-face)!important;box-shadow:var(--vx-bev),inset 0 0 0 4px rgba(201,162,106,.18),0 4px 0 rgba(0,0,0,.45)!important}
+.ov:not(.pick) .card:not(.notice){padding:14px 16px}
+.card.notice{border-color:var(--tone)!important}
+.ghost,.tab,.buy,.sound,.fsany,.pr-tp,#vxsave button,.boon,.mp-ch,.md-nav button{border-radius:0!important;border:2px solid #0c0703!important;background:var(--vx-tex),#4a3420!important;color:#f2e6cc;box-shadow:var(--vx-bev)!important;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+.ghost:hover,.tab:hover,.buy:hover,.sound:hover,.fsany:hover,.pr-tp:hover,#vxsave button:hover,.md-nav button:hover{background:var(--vx-tex),#5e4428!important}
+.tab[aria-pressed=true],.sound[aria-pressed=true]{background:var(--vx-tex),#8a6430!important;color:#fff6e0}
+.buy:disabled,.ghost:disabled{filter:saturate(.4) brightness(.8)}
+.pr-ico{position:static!important;inset:auto!important;display:block;cursor:default;flex:0 0 32px;width:32px!important;height:32px!important;image-rendering:pixelated;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 45%,#2a1d10),#1e140b);border:2px solid #0c0703;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 70%,#fff),0 0 0 1px #c9a26a}
+.pr-ico.form{box-shadow:inset 0 0 0 1px #fff0b0,0 0 0 2px #f0c23c}.pr-ico.titan{box-shadow:inset 0 0 0 1px #ffb080,0 0 0 2px #ff7040}
+.screen.mland .pr-ico{flex-basis:24px;width:24px;height:24px}
+.pr{min-height:36px}.screen.mland .pr{min-height:28px}
+.pr,.pr-lv{border-radius:0!important}.pr-lv{box-shadow:inset 1px 1px 0 rgba(255,255,255,.4),inset -1px -1px 0 rgba(0,0,0,.35);border:1px solid #0c0703}
+.pr-bar{border-radius:0!important;border:2px solid #0c0703!important;box-shadow:inset 0 0 0 1px #22170e}
+.pr-bar i{background-image:repeating-linear-gradient(90deg,transparent 0 7px,rgba(12,7,3,.5) 7px 8px),linear-gradient(#e0574a,#a52a20)!important}
+.pr-head{border-bottom:2px solid rgba(12,7,3,.6)!important}
+.mrow{border-top:2px solid rgba(12,7,3,.45)!important}
+#dlg,.dlg{border-radius:0!important;border:2px solid #0c0703!important;box-shadow:inset 2px 2px 0 rgba(255,255,255,.35),inset -3px -3px 0 rgba(90,60,30,.35),inset 0 0 0 5px rgba(138,100,48,.25),0 4px 0 rgba(0,0,0,.45)!important}
+.dlg-opt,.dlg-skip,#dlgskip{border-radius:0!important;border:2px solid #0c0703!important;box-shadow:var(--vx-bev)!important}
 /* menu buttons: small and round in the top right */
 .screen.mland.touch-playing .touch-tools{left:auto;right:calc(env(safe-area-inset-right,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto;flex-direction:column;align-items:end;gap:6px}
 .screen.mland.touch-playing .touch-tools>button{position:static;width:36px;height:36px}
@@ -619,7 +646,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
           <button type="button" data-a="more" aria-expanded="false" aria-controls="touch-extra"><span class="touch-icon" aria-hidden="true">•••</span><span class="touch-label">More</span></button>
           <button type="button" data-a="menu"><span class="touch-icon" aria-hidden="true">☰</span><span class="touch-label">Menu</span></button>
           <div class="touch-extra" id="touch-extra" hidden>
-            <button type="button" data-a="swap"><span class="touch-icon" aria-hidden="true">⇄</span><span class="touch-label">Weapon</span></button><button type="button" data-a="special"><span class="touch-icon" aria-hidden="true">✶</span><span class="touch-label">Special</span></button><button type="button" data-a="quests"><span class="touch-icon" aria-hidden="true">!</span><span class="touch-label">Quests</span></button><button type="button" data-a="unstuck"><span class="touch-icon" aria-hidden="true">⤴</span><span class="touch-label">Unstuck</span></button>
+            <button type="button" data-a="interact"><span class="touch-icon" aria-hidden="true">✋</span><span class="touch-label">Talk/Lock</span></button><button type="button" data-a="swap"><span class="touch-icon" aria-hidden="true">⇄</span><span class="touch-label">Weapon</span></button><button type="button" data-a="special"><span class="touch-icon" aria-hidden="true">✶</span><span class="touch-label">Special</span></button><button type="button" data-a="quests"><span class="touch-icon" aria-hidden="true">!</span><span class="touch-label">Quests</span></button><button type="button" data-a="unstuck"><span class="touch-icon" aria-hidden="true">⤴</span><span class="touch-label">Unstuck</span></button>
           </div>
         </div>
       </div>

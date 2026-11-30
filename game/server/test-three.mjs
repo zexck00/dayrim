@@ -78,8 +78,34 @@ ok(themeFor(1)===STAGE_THEMES[0]&&themeFor(10)===STAGE_THEMES[9]&&themeFor(99)==
  ok(okAll&&styles.size===10,'every stage builds its voxel walls in its own style, with sensible heights')}
 ok(['egg','pillar','pillarCracked','pillarDone','lantern','lanternLit','sporeVent','vent','coil','coilReady','scrap','spring','plate','generator'].every(k=>(PROP_SHAPES[k]||[]).length&&PROP_SHAPES[k].every(b=>b.length>=7&&b[0]>0&&b[1]>0&&b[2]>0)),'every stage objective has a voxel block model');
 ok(Math.hypot(HOUSE.w/2+7,HOUSE.d/2+7)<150&&HOUSE.doorW<HOUSE.w/2&&HOUSE.doorH<HOUSE.wall&&HOUSE.wall%HOUSE.course===0,'the voxel haven house fits inside the clearing kept around the haven, with a door lower than its walls');
-ok(HOUSE.stations.length===4&&['shop','weapons','gym','save'].every(k=>HOUSE.stations.some(o=>o.k===k))&&HOUSE.stations.every(o=>Math.hypot(o.x,o.y)+16<70&&Math.abs(o.x)<HOUSE.w/2-8&&Math.abs(o.y)<HOUSE.d/2-8),'the haven house has its shop, weapons, training and save stations inside its walls and within the haven reach (70)');
+ok(HOUSE.stations.length===4&&['shop','weapons','gym','save'].every(k=>HOUSE.stations.some(o=>o.k===k))&&HOUSE.stations.every(o=>Math.abs(o.x)<HOUSE.w/2-8&&Math.abs(o.y)<HOUSE.d/2-8),'the haven house has its shop, weapons, training and save stations inside its walls (inside the house counts as at the haven)');
 ok(Object.values(VX_ATTACK).every(k=>k.f.length===5&&k.b.length===5&&[...k.f,...k.b,k.lean].every(Number.isFinite))&&['punch','shoot','swing','heavy','thrust','throw'].every(n=>Math.abs(VX_ATTACK[n].f[2])<.7)&&VX_ATTACK.swing.f[0]<-2&&VX_ATTACK.punch.f[0]>2,'voxel attacks have five keyframes each, wind up behind or overhead and strike forward on the impact frame, as in the 2D rig');
+ok(['lootGold','lootPotion','lootFast','lootMagic','lootStamina','lootGem'].every(k=>(PROP_SHAPES[k]||[]).length&&PROP_SHAPES[k].every(b=>b.length>=7&&b[0]>0&&b[1]>0&&b[2]>0)),'every kind of loot has a voxel block model');
+// The built page's script must parse: the client-only sources (render.js, ui.js, story.js, effects3d.js) are joined into
+// one script that the rule tests never load, so a clash of names between them would only show up in a browser
+{const fs=await import('node:fs');const h=fs.readFileSync(new URL('../dayrim.html',import.meta.url),'utf8');const parts=[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);let bad='';for(const c of parts){try{new Function(c)}catch(e){bad=e.message}}ok(parts.length>0&&!bad,'the built page script parses'+(bad?' ('+bad+')':''))}
+// Posing block bodies (regression 2026-11-30: the weapon-loot flag M.wpn clashed with the held weapon's name, so every
+// armed hero, minion and NPC was posed as floating loot: frozen limbs, endless turning, bobbing)
+{const {VX_POSE_TEST:P}=await import('../three/voxel.js');
+  const rec=(t,o)=>Object.assign({kind:'det',key:'det',name:'Detective',spec:{},art:{},weapon:'pistol',size:1.55,x:100,y:100,face:.7,moving:true,sprint:false,atk:false,guard:false,hit:0,dash:-1,dead:false,blink:false,sink:false,anim:'walk',walk:t*11,mk:'shoot',getup:1,rise:1},o);
+  const run=(M,o,n=6)=>{const out=[];for(let i=0;i<n;i++){const t=10+i*.07;P.poseHero(M,rec(t,o),t);out.push({leg:M.legL.rotation.y,arm:M.armR.rotation.y,yaw:M.root.rotation.z,z:M.root.position.z})}return out};
+  const w=run(P.detectiveModel({}),{});
+  ok(w.every(s=>Math.abs(s.yaw-.7)<1e-9),'an armed walking hero keeps the facing it is given (no turning on its own)');
+  ok(Math.max(...w.map(s=>s.leg))-Math.min(...w.map(s=>s.leg))>.8,'a walking hero strides (legs swing)');
+  ok(w.every(s=>s.z===0),'a walking hero stays on the ground (no bobbing)');
+  const r=run(P.rigModel({w:'sword'},'Grunt',{}),{kind:'rig',key:'rig:Grunt',weapon:'sword',mk:'swing'});
+  ok(r.every(s=>Math.abs(s.yaw-.7)<1e-9)&&Math.max(...r.map(s=>s.leg))-Math.min(...r.map(s=>s.leg))>.8,'an armed minion body walks and keeps its facing');
+  const a=run(P.detectiveModel({}),{atk:true,anim:'attack',q:.5});
+  ok(a[a.length-1].arm<-1,'a shooting hero raises the gun arm');
+  {const M=P.detectiveModel({}),tilt=u=>{P.poseHero(M,rec(10,{anim:'dodge',dash:u}),10);return M.body.rotation.y};
+    ok(Math.abs(tilt(0))<1e-9&&Math.abs(tilt(.5)-Math.PI)<1e-9&&Math.abs(tilt(1)-2*Math.PI)<1e-9&&tilt(.25)>0&&tilt(.75)>tilt(.5),'a dodge is one full front flip (forward, 0 to 360 degrees)')}
+  const L=P.weaponModel(null),l=[];for(const t of [1,2])P.poseHero(L,{x:0,y:0,size:1.6},t),l.push(L.root.rotation.z);
+  ok(l[1]!==l[0],'weapon loot still floats and turns')}
+// The drawn house and the haven's solid walls in the rules must be the same size, with the same door
+{const fs=await import('node:fs');const g=fs.readFileSync(new URL('../src/game.js',import.meta.url),'utf8'),m=g.match(/const HAVEN=\{w:(\d+),d:(\d+),t:(\d+),door:(\d+)\}/);
+  ok(m&&+m[1]===HOUSE.w&&+m[2]===HOUSE.d&&+m[4]===HOUSE.doorW,'the voxel house matches the haven walls in the rules (size and door)');
+  ok(HOUSE.stations.every(s=>Math.abs(s.x)+12<HOUSE.w/2&&Math.abs(s.y)+12<HOUSE.d/2)&&Math.abs(HOUSE.bed.x)+11<HOUSE.w/2,'every station and the bed stand inside the house');
+  const g2=g.match(/q\.x=G\.safe\.x\+(\d+)-i\*30;q\.y=G\.safe\.y\+(\d+)/);ok(g2&&+g2[1]===HOUSE.spawn.x&&+g2[2]===HOUSE.spawn.y&&HOUSE.stations.every(s=>Math.hypot(s.x-HOUSE.spawn.x,s.y-HOUSE.spawn.y)>24),'no station opens its menu on the spot where players start')}
 // Weather
 ok(STAGE_THEMES.every(t=>WEATHER[t.weather]),'every stage has a weather recipe');
 ok(new Set(STAGE_THEMES.map(t=>t.weather)).size===10,'each stage has its own weather');

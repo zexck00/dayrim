@@ -20,7 +20,7 @@ blitHook=w3Card;
 // for checking the look in the browser console: DAYRIM_GFX.pal / .ink / .dither = false
 window.DAYRIM_GFX=W3.opts;W3.opts.finalPreview=art=>{G.fx.push({k:'bossult',art,name:art,move:FINAL.names[art]||'Final assault',x:0,y:0,t:FINAL.wind+.5,m:FINAL.wind+.5});return 'ok'};Object.defineProperty(W3.opts,'state',{get:()=>({cards:W3.cards.map(c=>[c.canvas.width,Math.round(c.footY)]),slow:W3.slow,fx:FX3.layer&&FX3.layer.stats(),p:G.p&&[Math.round(G.p.x),Math.round(G.p.y)],water:(()=>{const i=G.w.ground.findIndex((g,j)=>g===3&&!G.w.map[j]);return i<0?null:[(i%MW+.5)*T,((i/MW|0)+.5)*T]})(),tree:(G.w.props.find(o=>o.t==='tree')||{}).x}),enumerable:false});
 /* The world is drawn in 3D only while playing; menus keep their 2D backdrops */
-const w3On=()=>!!(FX3.enabled&&FX3.layer&&G&&G.mode==='play'&&G.w);
+const w3On=()=>!!(FX3.enabled&&FX3.layer&&G&&(G.mode==='play'||G.mode==='talk')&&G.w);
 
 /* ---- baking the stage for the 3D world ---- */
 const WALL_H=26;
@@ -223,12 +223,28 @@ function vxUpOf(p){let u=VX_UP.get(p);if(!u){u={dead:p.deadT>0,gone:p.respawnT>0
   const dead=p.deadT>0,gone=p.respawnT>0;if(u.dead&&!dead&&!gone)u.g=G.t;if(u.gone&&!gone)u.r=G.t;u.dead=dead;u.gone=gone;
   return{getup:clamp((G.t-u.g)/VX_GETUP,0,1),rise:clamp((G.t-u.r)/VX_RISE,0,1)}}
 /* the hero record plus lunge ghosts: three fading copies behind a lunge, as in 2D */
-function vxPushHero(p){const h=vxHeroOf(p);W3.heroes.push(h);vxAttackFx(p);if(!(p.deadT>0)){const f=p.face||0;vxChargeFx(p,f,Math.cos(f),Math.sin(f))}
+function vxPushHero(p){const h=vxHeroOf(p);W3.heroes.push(h);vxAttackFx(p);vxStatus(p);if(!(p.deadT>0)){const f=p.face||0;vxChargeFx(p,f,Math.cos(f),Math.sin(f))}
   if(p.lungeT>0&&!reduced){const a=p.lungeA||0;for(let i=1;i<=3;i++)W3.heroes.push(Object.assign({},h,{key:'ghost'+i+':'+h.key,x:p.x-Math.cos(a)*i*14,y:p.y-Math.sin(a)*i*14,anim:'attack',q:.5,ghost:.3/i,blink:false,dome:null}))}}
 /* Block bodies face the way they walk (legs and arms stride that way) and turn to the aim only while they attack, charge,
    cast, guard or fire a beam; in 2D the sprite always faces the aim, which reads as walking backwards in 3D */
 const vxBusy=p=>p.atkT>0||p.chg>0||!!p.beam||p.guard||p.castT>0||p.swing>0||p.lungeT>0;
-function vxHeroOf(p){const face=p.dashT>0?Math.atan2(p.dashY,p.dashX):p.moving&&p.moveA!==undefined&&!vxBusy(p)?p.moveA:p.face;
+/* Facing without spinning: the body follows the aim, but keeps its last facing while the aim point is within VX_DEAD of
+   the hero (a cursor next to the feet would otherwise swing it round on every twitch), and turns at most VX_TURN radians
+   a second, so it never whips through a full turn */
+const VX_DEAD=50,VX_TURN=14,VX_FACE=new WeakMap();
+function vxFacing(p,want,near,snap){let f=VX_FACE.get(p);if(!f){f={a:want,t:G.t};VX_FACE.set(p,f)}const dt=Math.min(.1,Math.max(0,G.t-f.t));f.t=G.t;
+  if(snap){f.a=want;return f.a}
+  if(!near){const d=Math.atan2(Math.sin(want-f.a),Math.cos(want-f.a)),m=VX_TURN*dt;f.a+=Math.max(-m,Math.min(m,d))}return f.a}
+/* Aiming: attacking (or holding the attack button) turns the body to the aim, and it stays on the aim for VX_AIM_HOLD
+   after the last attack, so quick clicks while walking don't swing it back and forth between the walk and the aim */
+const VX_AIM_HOLD=.4,VX_AIM=new WeakMap();
+function vxAiming(p){const busy=vxBusy(p)||(p===G.p&&!touchMode&&!!mouse.left);if(busy){VX_AIM.set(p,G.t);return true}
+  const t=VX_AIM.get(p);return t!==undefined&&G.t-t>=0&&G.t-t<VX_AIM_HOLD}
+// movement is free; the body faces the dodge, else the aim while attacking (walking up while aiming down walks
+// backwards), else the way you walk, else (standing) the aim
+function vxHeroOf(p){const walking=p.moving&&p.moveA!==undefined,dodge=p.dashT>0,aim=!dodge&&(!walking||vxAiming(p)),raw=dodge?Math.atan2(p.dashY,p.dashX):aim?p.face:p.moveA;
+  // a dodge snaps the body to the dodge direction, so the front flip always rolls the way you dodge
+  const near=aim&&p===G.p&&!touchMode&&Math.hypot(mouse.x-p.x,mouse.y-p.y)<VX_DEAD,face=vxFacing(p,raw,near,dodge);
   const wolf=wolfForm(p),det=p.char==='Detective',sp=SPECS[p.char]||{},kind=wolf?'form':det?'det':'rig',wc=p.weapon===sp.w?sp.wc:undefined,ride=riding(p)||!!p.rideWith,tank=p.tankPool>0&&p.abil&&(p.abil.fx==='aegis'||p.abil.fx==='anvil');
   return{kind,key:wolf?'wolf':kind==='rig'?'hero:'+p.char:kind,name:p.char,spec:sp,art:wolf?vxWolfArt(p):{head:vxHeadArt(p.char)},weapon:wolf?undefined:p.weapon,wc,wart:wolf?undefined:vxWeaponArt(p.weapon,wc,sp.s),
     size:wolf?1:1.55*(typeof abilSize==='function'?abilSize(p):1),z:(ride?18:0)+(p.dive?Math.sin((1-clamp(p.dive.t/.38,0,1))*Math.PI)*36:0),seated:ride,dome:tank?{r:TANK.r,col:p.abil.fx==='aegis'?0xffe178:0xff963c}:null,x:p.x,y:p.y,face,moving:!!p.moving,sprint:!!p.sprint,atk:p.atkT>0||p.chg>0||!!p.beam,guard:!!p.guard,hit:p.hitT>0?p.hitT:0,dash:p.dashT>0?1-p.dashT/.26:-1,dead:p.deadT>0,
@@ -330,7 +346,7 @@ function vxProp(o,src){src=src||o;const k=o.k,t=G.t,d=k.startsWith('sq_')?sideDe
   return false}
 /* The haven as a log house (voxel view): its zone stays on the floor, the house stands over it, the door opens for anyone
    near it, and the roof lifts away while you are inside. Smoke rises from the chimney; the name floats above. */
-const VX_HOUSE={doorR:60,chimney:[-10,-57,70],onR:16,offR:24},VX_ST={at:null,keys:new Map()};
+const VX_HOUSE={doorR:60,onR:16,offR:24},VX_ST={at:null,keys:new Map()};
 function vxSafe(){const s=G.safe,me=G.p,on=me&&me.nearSafe,Hs=FX3.mod.HOUSE,hx=Hs.w/2,hy=Hs.d/2;
   ctx.fillStyle=on?'rgba(111,220,160,.42)':'rgba(111,220,160,.22)';ctx.beginPath();ctx.ellipse(s.x,s.y+4,40,26,0,0,TAU);ctx.fill();ctx.strokeStyle='#6fdca0';ctx.lineWidth=2;ctx.stroke();
   const live=q=>q&&!(q.deadT>0)&&!(q.respawnT>0),inHouse=q=>Math.abs(q.x-s.x)<hx-2&&Math.abs(q.y-s.y)<hy+4;
@@ -343,7 +359,7 @@ function vxSafe(){const s=G.safe,me=G.p,on=me&&me.nearSafe,Hs=FX3.mod.HOUSE,hx=H
   let st=null;if(inside&&G.mode==='play')for(const o of Hs.stations){const d=Math.hypot(me.x-(s.x+o.x),me.y-(s.y+o.y));if(d<(VX_ST.at===o.k?VX_HOUSE.offR:VX_HOUSE.onR)){st=o.k;break}}
   if(st!==VX_ST.at){VX_ST.at=st;if(st)vxStation(st)}
   W3.heroes.push({kind:'house',key:'house',x:s.x,y:s.y,door,inside,station:st});
-  const [cx,cy,cz]=VX_HOUSE.chimney,n=reduced?3:6;for(let i=0;i<n;i++){const u=vxFr(G.t*.22+i/n);vxB(s.x+cx+Math.sin(G.t*.7+i*1.9)*u*8,s.y+cy-u*10,cz+u*50,5+u*5,u<.5?0xb8b8c0:0x8a8a94,0)}
+  const cx=Hs.hearth,cy=-hy+4.5,cz=Hs.wall+22,n=reduced?3:6;for(let i=0;i<n;i++){const u=vxFr(G.t*.22+i/n);vxB(s.x+cx+Math.sin(G.t*.7+i*1.9)*u*8,s.y+cy-u*10,cz+u*50,5+u*5,u<.5?0xb8b8c0:0x8a8a94,0)}
   if(!inside)vxLabel(s,G.story?storySafeName():'The Haven',128,'#f0e2c4');
   // inside, a station's name shows only when the hero is close to it, so the room stays readable
   else for(const o of Hs.stations){const x=s.x+o.x,y=s.y+o.y;if(Math.hypot(me.x-x,me.y-y)>44)continue;let k=VX_ST.keys.get(o.k);if(!k){k={};VX_ST.keys.set(o.k,k)}k.x=x;k.y=y;vxLabel(k,o.label,70,st===o.k?'#fff6c0':'#f0e2c4')}}
@@ -444,16 +460,12 @@ function vxChargeFx(p,face,c,sn){let m=VX_CHG.get(p);if(!m){m={chg:0,tier:0,burs
 const VX_AURA=new WeakMap();
 function vxAuraRing(p,k,t){const tm=G.t,col=rgbHex(spellCol(p.char,'orb')),lite=((Math.min(255,((col>>16)&255)+90))<<16)|((Math.min(255,((col>>8)&255)+90))<<8)|Math.min(255,(col&255)+90);
   let a=VX_AURA.get(p);if(!a){a={atk:0,rip:-9};VX_AURA.set(p,a)}const at=p.atkT||0;if(at>a.atk+.01)a.rip=tm;a.atk=at;
-  // attack ripple: one ring of blocks running out from the feet
-  const ru=(tm-a.rip)/.32;if(ru>=0&&ru<1){const R=12+ru*26,n=16;for(let i=0;i<n;i++){const q=i*TAU/n;vxB(p.x+Math.cos(q)*R,p.y+Math.sin(q)*R,.4,2.6*(1-ru)+.6,i%2?col:lite,1)}}
   if(k<=0||p.beam)return;
-  const n1=20,R1=13+3*k,wave=reduced?0:1.6*k;
-  for(let i=0;i<n1;i++){const q=i*TAU/n1+tm*(1.5+2*k);vxB(p.x+Math.cos(q)*R1,p.y+Math.sin(q)*R1,.4+Math.max(0,Math.sin(q*3+tm*7))*wave,1.8+k*1.2,i%3?col:lite,1)}
   if(t&&k>=1){const tc=rgbHex(TIER_COL[t]),pul=reduced?0:Math.sin(tm*(6+t*3))*.5+.5,R=20+t*6+pul*3,n=26+t*4;
     for(let i=0;i<n;i++){const q=i*TAU/n-tm*(.9+t*.35);vxB(p.x+Math.cos(q)*R,p.y+Math.sin(q)*R,.4,2.2+t*.5+pul*1.2,i%4?tc:0xffffff,1)}
     // red: a crown of short flames standing on the outer ring
     if(t>=3&&!reduced)for(let i=0;i<8;i++){const q=i*TAU/8-tm*1.6,u=vxFr(tm*2+i/8);vxB(p.x+Math.cos(q)*R,p.y+Math.sin(q)*R,1+u*10,3*(1-u)+.8,u<.5?0xffe080:tc,1)}}
-  if(!reduced){const m=4+Math.round(k*6)+(t||0)*3;for(let i=0;i<m;i++){const u=vxFr(tm*(.8+k)+i/m),q=i*2.39996+tm*.6,rr=R1*(.4+.6*vxFr(i*.618));vxB(p.x+Math.cos(q)*rr,p.y+Math.sin(q)*rr,u*(40+k*30),1.6*(1-u)+.6,i%2?col:lite,1)}}}
+}
 /* ---- Phase 6: abilities and forms ----
    In 2D, ability markers and effects show height by moving up the screen (a target cross 30 up, the heal cross 82 up,
    shots at hand height, lobbed orbs arcing, a meteor falling from 320 up). On the voxel ground that turns into a sideways
@@ -523,17 +535,44 @@ function vxCombat(inView){const tm=G.t;
       for(let z=0;z<160*fade;z+=8)vxB(q.x+Math.sin(tm*12+z)*1.5,q.y,z,(9-z/40)*fade+1,z%16?col:0xffffff,1);
       if(!reduced)for(let i=0;i<14;i++){const v=vxFr(tm*1.4+i/14),an=i*2.4+tm*6;vxB(q.x+Math.cos(an)*(14+v*20),q.y+Math.sin(an)*(14+v*20),v*120,3*(1-v)+.6,i%2?col:0xffffff,1)}
       for(const h of ULT_HITS){const w=(u.t-h)/.45;if(w<0||w>=1)continue;const R=40+w*Math.min(ULT_RADIUS,520),n=48;for(let i=0;i<n;i++){const an=i*TAU/n;vxB(q.x+Math.cos(an)*R,q.y+Math.sin(an)*R,0,5*(1-w)+1.2,i%3?col:0xffffff,1)}}}
-    const au=typeof auraOf==='function'&&auraOf(q);if(au&&au.col&&!reduced){const ac=VXC(au.col);for(let i=0;i<4;i++){const an=i*TAU/4+tm*1.2,z=12+Math.sin(tm*2+i)*5;vxB(q.x+Math.cos(an)*20,q.y+Math.sin(an)*20,z,1.8,ac,1)}}
     if(q.tankPool>0&&q.abil&&(q.abil.fx==='aegis'||q.abil.fx==='anvil')){const col=q.abil.fx==='aegis'?0xffe178:0xff963c;
       for(const o of G.players)if(o!==q&&!(o.deadT>0)&&dist(o,q)<TANK.r){vxDots(q.x,q.y,30,o.x,o.y,30,9,1.6,col);for(let j=0;j<10;j++){const an=j*TAU/10+tm*2;vxB(o.x+Math.cos(an)*16,o.y+Math.sin(an)*16,8+Math.sin(an*2+tm*4)*6,1.8,col,1)}}}}
   for(const f of G.fx){if(f.t<=0)continue;
     if(f.k==='spark'){const w=1-f.t/f.m,n=f.crit?8:5,R=4+w*(f.crit?22:14),gx=f.x,gy=f.y+24,col=VXC(f.c);for(let i=0;i<n;i++){const an=i*TAU/n+(f.a||0);vxB(gx+Math.cos(an)*R,gy+Math.sin(an)*R,24+Math.sin(an*3)*R*.4,(f.crit?3:2.2)*(1-w)+.5,i%2?col:0xffffff,1)}}
     else if(f.k==='nova'){const w=1-f.t/f.m,R=10+w*70,col=VXC(f.c||'200,160,255');for(let i=0;i<24;i++){const an=i*TAU/24;vxB(f.x+Math.cos(an)*R,f.y+Math.sin(an)*R,2+w*6,3*(1-w)+.8,col,1)}}}}
+/* ---- Phase 8: around the hero ----
+   Loot is built from blocks and floats over a glowing pickup ring (items in their rarity colour stand in a column of
+   light, weapons are the weapon itself turning in the air); names stand up on a card. Status shows on the body:
+   stars circle a stunned head, webs wrap webbed legs, rust flakes off a rusting hero, Fast and Magic pills leave motes,
+   and a carried canister or purifier is held up overhead. A downed hero lies with a pulsing glow and a revive ring that
+   fills as a teammate brings them back. */
+const LOOT_SHAPE={gold:'lootGold',potions:'lootPotion',fast:'lootFast',magic:'lootMagic',stamina:'lootStamina'};
+function vxLoot(l){if(!l||!l.kind)return false;const col=l.kind==='item'?RAR[l.item.rar].c:l.kind==='weapon'?'#f0c23c':l.kind==='gold'?'#e8c95c':l.kind==='potions'?'#ff6a7a':l.kind==='fast'?'#6fb4ff':l.kind==='stamina'?'#9be36a':'#c88cff';
+  const pul=reduced?0:Math.sin(G.t*4+l.x*.01)*.5+.5;ctx.save();ctx.strokeStyle=col;ctx.globalAlpha=.45+.35*pul;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(l.x,l.y,12+pul*3,(12+pul*3)*.55,0,0,TAU);ctx.stroke();ctx.restore();
+  if(l.kind==='weapon'){const sp=SPECS[G.p&&G.p.char]||{};W3.heroes.push({kind:'wpn',key:'wpn:'+l.w,wart:vxWeaponArt(l.w==='fists'?'fist':l.w,undefined,'#d9ac83'),x:l.x,y:l.y,z:6,size:1.6});
+    if(!G.p.weapons.includes(l.w)){const W=WEAPONS[l.w];vxLabel(l,W.n+' (power '+W.p+')',40,'#f0c23c')}return true}
+  if(l.kind==='item'){const c=parseInt(col.slice(1,7),16);W3.heroes.push(vxPropEntry(l,'lootGem',{key:'prop:gem'+l.item.rar,cols:{gem:c},face:0,size:1.2}));for(let z=0;z<54;z+=6)vxB(l.x,l.y,z,3*(1-z/60)+.6,c,1);vxLabel(l,l.item.name,72,col);return true}
+  const shape=LOOT_SHAPE[l.kind];if(!shape)return false;W3.heroes.push(vxPropEntry(l,shape,{face:0,size:1.3}));return true}
+function vxStatus(p){if(p.deadT>0||p.respawnT>0)return;const tm=G.t,sz=(typeof abilSize==="function"?abilSize(p):1),top=80*sz;
+  if(p.stunT>0)for(let i=0;i<5;i++){const a=i*TAU/5+tm*4;vxB(p.x+Math.cos(a)*12,p.y+Math.sin(a)*12,top+Math.sin(a*2+tm*6)*2,2.6,i%2?0xfff080:0xffffff,1)}
+  if(p.webT>0)for(let j=0;j<2;j++)for(let i=0;i<10;i++){const a=i*TAU/10+j*.3;vxB(p.x+Math.cos(a)*(12-j*2),p.y+Math.sin(a)*(12-j*2),4+j*8+((i+j)%2)*2,1.6,0xe6e6c8,0)}
+  if((p.rust||0)+(p.fieldRust||0)>0&&!reduced)for(let i=0;i<5;i++){const u=vxFr(tm*.8+i/5),a=i*2.4;vxB(p.x+Math.cos(a)*10,p.y+Math.sin(a)*10,20+u*30,2*(1-u)+.6,0xd2823c,0)}
+  if(p.fastT>0&&!reduced)for(let i=0;i<3;i++){const u=vxFr(tm*2+i/3);vxB(p.x-Math.cos(p.moveA||0)*u*20,p.y-Math.sin(p.moveA||0)*u*20,8+i*10,2*(1-u)+.5,0x6fb4ff,1)}
+  if(p.magicT>0&&!reduced)for(let i=0;i<4;i++){const a=i*TAU/4+tm*3;vxB(p.x+Math.cos(a)*16,p.y+Math.sin(a)*16,26+Math.sin(tm*4+i)*4,2,0xc88cff,1)}
+  if(p.carry&&(p.carry.kind==='canister'||p.carry.kind==='purifier'))W3.heroes.push(vxPropEntry(p,p.carry.kind,{key:'carry:'+(p.id||1),z:top+4,size:.9,face:0}))}
+function vxDowned(p){const tm=G.t,r=G.players.find(q=>q.reviveTarget===p.id&&q.reviveProgress>0),k=r?clamp(r.reviveProgress,0,1):0,n=28;
+  for(let i=0;i<n;i++){const a=-Math.PI/2+i*TAU/n,on=i/n<k;vxB(p.x+Math.cos(a)*26,p.y+Math.sin(a)*26,.5,on?3:1.8,on?0xffcf65:0x6a5a3a,on?1:0)}
+  if(!reduced){const pul=.5+.5*Math.sin(tm*5);for(let i=0;i<6;i++){const a=i*TAU/6+tm;vxB(p.x+Math.cos(a)*14,p.y+Math.sin(a)*14,4+pul*6,2.4*pul+.6,0xff5040,1)}}}
+/* the lock-on marker: a turning red-gold reticle over the locked enemy and an arrow pointing down at it */
+function vxLockMark(e){const h=(e.ah||(e.kind==='boss'?100:56))*1.1,z=h+16,sp=reduced?0:G.t*3,R=13+Math.sin(G.t*6)*2;for(let i=0;i<16;i++){if(i%4===3)continue;const a=sp+i*TAU/16;vxB(e.x+Math.cos(a)*R,e.y+Math.sin(a)*R,z,2.4,i%2?0xff9a50:0xffd070,1)}for(let i=0;i<3;i++)vxB(e.x,e.y,z-6-i*4,4-i*1.2,0xffd070,1)}
 /* The Rusted Ghoul's rust field: orange sparks circling the edge of the field */
 function vxRustField(e){const R=(e.r||30)+32,n=reduced?6:12;for(let i=0;i<n;i++){const a=i*TAU/n+G.t*.8,z=3+((i*7)%3)*5+Math.sin(G.t*5+i)*2;vxB(e.x+Math.cos(a)*R,e.y+Math.sin(a)*R*.95,z,2.6,i%2?0xffa060:0xd2823c,i%2)}}
 /* Minions (weak and strong) stand as block bodies built from their rig record; strong ones are larger, as in 2D */
 const vxMinion=e=>!!(e.mob&&SPECS[e.name]&&!e.scrapDown);
-function vxMinionOf(e){const sp=SPECS[e.name];return{kind:'rig',key:'rig:'+e.name,name:e.name,spec:sp,art:{head:vxHeadArt(e.name)},wart:vxWeaponArt(sp.w,sp.wc,sp.s),weapon:sp.w,wc:sp.wc,size:1.55*(e.mob==='strong'?MINION_SIZE:1),x:e.x,y:e.y,face:e.ang||0,moving:!!e.moving,
+/* minions face their own heading (e.ang: where they walk, wind up and strike, as in the dev build), turning steadily
+   per minion, never spinning; facing the nearest player instead made them slide sideways and walk backwards */
+function vxMinionFace(e){return vxFacing(e,e.ang||0,false)}
+function vxMinionOf(e){const sp=SPECS[e.name];return{kind:'rig',key:'rig:'+e.name,name:e.name,spec:sp,art:{head:vxHeadArt(e.name)},wart:vxWeaponArt(sp.w,sp.wc,sp.s),weapon:sp.w,wc:sp.wc,size:1.55*(e.mob==='strong'?MINION_SIZE:1),x:e.x,y:e.y,face:vxMinionFace(e),moving:!!e.moving,
   atk:e.wind>0||e.atkShow>0,hit:e.stunT>0?.2:e.flash>0?Math.min(.2,e.flash):0,dash:-1,dead:false,blink:false,sink:typeof inWater==='function'&&inWater(e),
   // the same pose choice as their 2D frames: stunned, winding up (held at the first key), striking, walking, idle
   anim:e.stunT>0?'hit':e.wind>0||e.atkShow>0?'attack':e.moving?(e.mob==='strong'?'walk':'run'):'idle',q:e.wind>0?.08:(enemyAttackFrame(e)+.5)/5,mk:vxMotionKind(sp.w),walk:e.walk||0}}
