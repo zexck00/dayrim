@@ -156,6 +156,7 @@ const QUICK_TEXT={
  Guardian:'Shield bashes hit +1 and taunt the enemy. Hold to charge: blue (1.2 s) Shield Slam, a close cone that stuns (×1.5); green (3 s hold) Bulwark Wave, a long cone that throws enemies back (×2.5); red (6 s hold) Judgement, a holy ring that stuns and taunts everything around you (×4).',
  'Soul Forger':'Hammer hits +1 and splash molten sparks on enemies next to the target. Hold to charge: blue (1.2 s) Anvil Slam, a ring around you (×2); green (3 s hold) Molten Fissure, a burning line ahead (×3); red (6 s hold) Anvil Fall, an anvil crushes your aim and stuns (×5).',
  Pyromancer:'Fire bolts hit +1 and set enemies ablaze for 3 s. Hold to charge: blue (1.2 s) Flame Wave, a cone of fire (×2); green (3 s hold) Fire Wall, the wave plus burning ground (×3); red (6 s hold) Flame Pillar at your aim that stuns (×5).',
+ Sage:'White spells hit +1 and push back; keep casting for 2 s and attack speed goes +2 and the push +2. Hold to charge a beam: blue (1.2 s) +3, green (3 s hold) +4, red (6 s hold) +6, and red also slows every enemy near you for 3 s.',
  'Void Empress':'Basic shots open a void that pushes enemies back (+2). Hold to charge a void area at your aim: blue +2, green (3 s hold) +4, red (6 s hold) +5 and scares enemies for 2 s.'};
 /* AI teammates for single play: none, +1, +2 or +3, remembered on this device */
 const mates=()=>clamp(+(store.get('dayrim-mates')||0)|0,0,3);
@@ -166,7 +167,7 @@ function quickAttackText(n){if(QUICK_TEXT[n])return QUICK_TEXT[n];if(n==='Chrono
 /* Input. Online, actions go to the server. Alone, they run here. */
 const LOCAL_ACT={quest:v=>sideAccept(v),unstuck:()=>doUnstuck(),ride:()=>doRide(),tp:v=>doTeleport(v),dash:()=>doDash(),ult:()=>doUlt(),team:()=>doTeam(),special:()=>doMove('special'),ability:()=>doAbility(),use:()=>doUse(),spell:()=>doSpell(),heal:()=>doHeal(),potion:()=>usePotion(),fast:()=>useFast(),magic:()=>useMagic(),tonic:()=>useTonic(),cycle:d=>cycleWeapon(d)};
 /* Name shown in menus: Ability → what using it does. How to use it is the same for everyone. */
-const RIDE_FX=new Set(['truck','bat','aegis','anvil','wolf','shade','lasso','cyborg']),abilityTitle=ab=>ab.n+' → '+ab.use,ABILITY_HOW='Press C to ready it, then click to use it (on touch, tap Ability again). C again cancels; for buffs and grabs it fires the finisher.';
+const RIDE_FX=new Set(['truck','bat','aegis','anvil','wolf','shade','lasso','cyborg','raise']),abilityTitle=ab=>ab.n+' → '+ab.use,ABILITY_HOW='Press C to ready it, then click to use it (on touch, tap Ability again). C again cancels; for buffs and grabs it fires the finisher.';
 function doAct(n,v){if(G.p&&(G.p.deadT>0||G.p.respawnT>0))return;if(n==='ability')touchAim=null;if(netOn())netAct(n,v);else LOCAL_ACT[n](v)}
 /* Screen point → world point; the voxel preview's isometric camera has its own mapping */
 function scrPt(cx,cy){const r=canvas.getBoundingClientRect(),x=cx-r.left,y=cy-r.top;if(vxOn())return vxUnproject(x,y);return{x:G.cam.x+(x-W/2)/zoom,y:G.cam.y+(y-H/2)/zoom}}

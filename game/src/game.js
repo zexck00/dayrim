@@ -993,7 +993,7 @@ function hitEnemy(e,base,ang,kb,heavy=false){if(heavy&&kb>0)G.hitStop=Math.max(G
 function killEnemy(e){if(e.shade&&(e.lives||1)>1){shadeRise(e);return}
   if(e.fleshSplit){fleshDownBody(e);return}
   if(e.scrapGolem&&!e.scrapFinished){scrapDisable(e);return}
-  if(e.grab)lurkRelease(e,false);if(e.role==='bloater')sporeCloud(e);e.dead=true;const p=G.p,boss=e.kind==='boss';if(boss)sfx('boss_death');else enemySfx(e,'die');p.kills++;G.fx.push({k:'ring',x:e.x,y:e.y-20,r:8,to:boss?170:58,t:.3,m:.3,c:'#fff2d0'});onKill(e);if(!G.swarm)achievementCheck(p);if(e.vill||e.elite)sfx('rivalDown');burst(e.x,e.y-20,e.elite?'#e8c95c':'#c8c8d0',boss?70:12,boss?300:150);
+  if(e.grab)lurkRelease(e,false);if(e.role==='bloater')sporeCloud(e);e.dead=true;const p=G.p,boss=e.kind==='boss';if(boss)sfx('boss_death');else enemySfx(e,'die');p.kills++;G.fx.push({k:'ring',x:e.x,y:e.y-20,r:8,to:boss?170:58,t:.3,m:.3,c:'#fff2d0'});onKill(e);sageGrave(e);if(!G.swarm)achievementCheck(p);if(e.vill||e.elite)sfx('rivalDown');burst(e.x,e.y-20,e.elite?'#e8c95c':'#c8c8d0',boss?70:12,boss?300:150);
   const ga=(e.kx||e.ky)?Math.atan2(e.ky,e.kx):rnd(TAU);goreSpray(e,ga,.6,boss);goreChunks(e,ga,boss?26:(e.mob?6:10));gorePool(e,boss?3:1);if(e.vill)G.fx.push({k:'kitdie',key:KIT_OF[e.name],x:e.x,y:e.y,mir:G.p.x>e.x,t:6,m:6});else if(boss||e.art)G.fx.push({k:'bossdie',art:e.art,ah:e.ah,x:e.x,y:e.y,fs:e.fs||1,t:boss?1.5:.8,m:boss?1.5:.8});else G.fx.push({k:'ko',name:e.name,x:e.x,y:e.y,t:.7,m:.7});
   const P=dn();
   if(!boss&&e.kind==='rival'&&!e.minion)G.killsStage++;
@@ -1119,7 +1119,8 @@ const SIG={
  Inventor:{hit:1,slow:1.5,tier:[1,2,4,5],tierKb:[0,240,300,0],tierSlow:[0,2,3.5,4],ally:{dur:10,boost:1,char:'Cyborg'}},
  Detective:{hit:1,kb:200,tier:[1,3,4,7],chargeKb:300,roll:150,wolf:{dmg:5,haste:5,steal:5,speed:5,pounce:2,stun:1.5,range:520,cd:1.2,reach:80}},
  Ranger:{hit:1,kb:200,tier:[1,3,4,7],chargeKb:300,emp:{t:4,k:4},shade:{haste:5,speed:3,shower:10,r:150,cd:1}},
- 'Soul Forger':{hit:1,tier:[1,2,3,5],splash:{r:70,k:.35}}
+ 'Soul Forger':{hit:1,tier:[1,2,3,5],splash:{r:70,k:.35}},
+ Sage:{hit:1,tier:[1,3,4,6]}
 };
 /* ---------- Detective and Ranger ----------
    Both: basic shots hit +1 and push back. Keep firing for 2 seconds and attack speed goes +2 until you stop (a pause of
@@ -1133,7 +1134,7 @@ const STREAK={t:2,gap:.6,haste:2};
    +1 damage, a push back, and Rapid fire (+2 attack speed after 2 seconds of steady fire). */
 const GUN_BASIC={hit:1,kb:200};
 const gunHero=p=>!!p&&!!ROSTER.hero[p.char]&&WEAPONS[weaponOf(p.char)].m==='shoot';
-const streakUser=p=>gunHero(p)||(!!p&&p.char==='Vigilante');
+const streakUser=p=>gunHero(p)||(!!p&&(p.char==='Vigilante'||p.char==='Sage'));
 /* ---------- Vigilante and Inventor ----------
    Vigilante: a wide hook sweep, +1 with push back, and Rapid fire after 2 s of steady attacks. Quick attack ×2, ×4, ×7 with
    +1, +2, +4 reach. Lasso (6 s): ties up the nearest enemy and gives +3 attack speed while it is tied; holding attack ropes
@@ -1162,6 +1163,36 @@ function summonAlly(p){const S=SIG.Inventor.ally;G.players=G.players.filter(q=>!
   const o=freeSpot(p.x+40,p.y+10,q.r||13);q.x=o.x;q.y=o.y;G.players.push(q);G.fx.push({k:'ring',x:q.x,y:q.y,r:10,to:90,t:.5,m:.5,c:'#7fffe0'});text(q.x,q.y-90,'CYBORG ONLINE','#7fffe0',true);sfx('boom')}
 function summonTick(dt){if(!G.players.some(q=>q.summon))return;G.players=G.players.filter(q=>{if(!q.summon)return true;q.summonT-=dt;const own=G.players.find(o=>(o.id||1)===q.owner);
   if(q.summonT>0&&q.hp>0&&!(q.deadT>0)&&own&&!(own.respawnT>0))return true;G.fx.push({k:'ring',x:q.x,y:q.y,r:10,to:70,t:.4,m:.4,c:'#7fffe0'});return false})}
+/* ---------- The Sage (owner spec 2026-11-30) ----------
+   White spells hit +1 and push back. Keep casting for 2 s and Rapid fire starts: attack speed +2 and push +2.
+   Quick attack: a beam, blue ×3, green ×4, red ×6 (the Detective's way of reading "+3, +4, +6"); red also slows every
+   enemy near the Sage. Raise Dead (ability, 8 s): enemies that die near the Sage while it lasts, and the ones that fell
+   near it in the last few seconds, rise as allied minions (up to 6 at once) that hunt the rest. Enemies ignore them; they
+   crumble when it ends. Minions rise in their own body, other enemies as skeletons. Every number is here. */
+const SAGE={white:'255,255,255',kb:210,rapidKb:2,col:['','110,170,255','120,240,140','255,90,80'],slow:{r:240,t:3},
+  raise:{r:380,max:6,grave:4,keep:12,rise:.5,speed:170,reach:30,cd:.8,hit:.6,strong:1.5,seek:520,boss:200,leash:900,col:'190,255,220'}};
+const sageKb=p=>SAGE.kb*(streakHaste(p)>1?plus(SAGE.rapidKb):1);
+function sageCharge(p,c,tier,k){const t=Math.max(1,tier||1),a=p.face;p.beam={t:BEAM.dur,a:+a.toFixed(3),len:beamReach(p,a),k,tick:0,ext:0,hit:0,full:c>=.98?1:0,col:SAGE.col[t]};sfx('boom');shake(2+t);
+  if(t>=3){const S=SAGE.slow;let n=0;for(const e of G.enemies)if(foeAlive(e)&&dist(e,p)<S.r+(e.r||14)){e.slowT=Math.max(e.slowT||0,S.t);n++}G.fx.push({k:'ring',x:p.x,y:p.y,r:20,to:S.r,t:.6,m:.6,c:'#ff7a6a'});if(n)text(p.x,p.y-92,'SLOWED','#ff9a8a',true)}}
+let riseSeq=1;
+function raiseOne(p,g){const R=SAGE.raise,L=p.risen||(p.risen=[]);if(L.length>=R.max)return false;const o=freeSpot(g.x,g.y,13);
+  L.push({id:riseSeq++,x:+o.x.toFixed(1),y:+o.y.toFixed(1),r:13,n:g.n,s:g.s,up:R.rise,cd:R.rise,a:p.face||0,m:0,w:0,k:0});G.fx.push({k:'ring',x:o.x,y:o.y,r:6,to:46,t:.5,m:.5,c:'#bfffdc'});glowP(o.x,o.y-20,R.col,10,120,.6,3);return true}
+/* every fallen enemy (not bosses or villains) leaves a grave for a few seconds; a Sage raising the dead nearby takes it at once */
+function sageGrave(e){if(e.vill||e.kind==='boss'||e.shade)return;const g={x:+e.x.toFixed(1),y:+e.y.toFixed(1),n:e.mob?e.name:'Skeleton',s:e.mob==='strong'||e.role==='brute'?1:0,t:G.t,st:G.stage};
+  for(const q of G.players)if(abilBuff(q,'raise')&&!(q.deadT>0||q.respawnT>0)&&dist(q,g)<SAGE.raise.r&&raiseOne(q,g))return;
+  const L=G.graves||(G.graves=[]);L.push(g);if(L.length>SAGE.raise.keep)L.shift()}
+function raiseArm(p){const R=SAGE.raise;p.risen=[];G.graves=(G.graves||[]).filter(g=>{const fresh=g.st===G.stage&&g.t<=G.t&&G.t-g.t<R.grave;return fresh&&!(dist(p,g)<R.r&&raiseOne(p,g))});
+  text(p.x,p.y-92,'RAISE DEAD','#bfffdc',true);G.fx.push({k:'ring',x:p.x,y:p.y,r:20,to:R.r,t:.7,m:.7,c:'#bfffdc'});sfx('boom')}
+function risenEnd(p){for(const o of p.risen||[])G.fx.push({k:'ring',x:o.x,y:o.y,r:10,to:40,t:.4,m:.4,c:'#bfffdc'});p.risen=null}
+/* the raised minions: walk to the nearest enemy (bosses last) and strike it; with nothing to fight they follow the Sage */
+function risenStep(p,dt){const R=SAGE.raise,L=p.risen;if(!abilBuff(p,'raise')||p.deadT>0||p.respawnT>0){risenEnd(p);return}
+  for(const o of L){o.k=Math.max(0,o.k-dt);if(o.up>0){o.up=Math.max(0,o.up-dt);o.m=0;continue}o.cd-=dt;
+    if(dist(o,p)>R.leash){const f=freeSpot(p.x-30,p.y+20,13);o.x=f.x;o.y=f.y}
+    let foe=null,bd=Infinity;for(const e of G.enemies){if(!foeAlive(e)||e.buried)continue;const d=dist(e,o);if(d>R.seek)continue;const w=d+(e.kind==='boss'?R.boss:0);if(w<bd){bd=w;foe=e}}
+    const to=foe||p,d=dist(to,o),a=Math.atan2(to.y-o.y,to.x-o.x),stop=foe?R.reach+(foe.r||14):70;o.a=+a.toFixed(2);
+    if(d>stop){move(o,Math.cos(a)*R.speed*dt,Math.sin(a)*R.speed*dt);o.m=1;o.w=+(o.w+dt*R.speed/18).toFixed(2)}
+    else{o.m=0;if(foe&&o.cd<=0){o.cd=R.cd;o.k=.25;hitEnemy(foe,basicHit(p)*R.hit*(o.s?R.strong:1),a,60)}}
+    o.x=+o.x.toFixed(1);o.y=+o.y.toFixed(1)}}
 const wolfForm=p=>abilBuff(p,'wolf'),shadeForm=p=>abilBuff(p,'shade');
 const wolfK=(p,k)=>wolfForm(p)?plus(SIG.Detective.wolf[k]):1;
 const shadeK=(p,k)=>shadeForm(p)?plus(SIG.Ranger.shade[k]):1;
@@ -1242,7 +1273,7 @@ const sigOf=p=>p&&SIG[p.char]||null,ownWeapon=(p,id)=>id===weaponOf(p.char);
 const tierMul=(p,t)=>((sigOf(p)||{}).tier||CHARGE_TIER.mul)[t||0];
 /* the basic attack bonus applies to the character's own weapon */
 const sigHit=(p,id)=>{const S=sigOf(p);if(S&&S.hit&&ownWeapon(p,id))return plus(S.hit);return gunHero(p)&&ownWeapon(p,id)?plus(GUN_BASIC.hit):1};
-const riding=p=>abilBuff(p,'truck'),batForm=p=>abilBuff(p,'bat'),keepsAttack=p=>riding(p)||batForm(p)||abilBuff(p,'aegis')||abilBuff(p,'anvil')||abilBuff(p,'wolf')||abilBuff(p,'shade')||abilBuff(p,'lasso')||abilBuff(p,'cyborg');
+const riding=p=>abilBuff(p,'truck'),batForm=p=>abilBuff(p,'bat'),keepsAttack=p=>riding(p)||batForm(p)||abilBuff(p,'raise')||abilBuff(p,'aegis')||abilBuff(p,'anvil')||abilBuff(p,'wolf')||abilBuff(p,'shade')||abilBuff(p,'lasso')||abilBuff(p,'cyborg');
 const batK=(p,k)=>batForm(p)?plus(SIG['Shadow Monarch'].bat[k]):1;
 const sigSpeed=p=>(riding(p)?plus(SIG.Firefighter.truck.speed)*(p.boost?SIG.Firefighter.truck.boostSpeed:1):1)*batK(p,'speed')*wolfK(p,'speed')*shadeK(p,'speed');
 function stealOf(p){if(wolfForm(p))return STEAL_STEP*SIG.Detective.wolf.steal;const S=sigOf(p);if(!S||!S.steal)return 0;if(batForm(p))return STEAL_STEP*S.bat.steal;return STEAL_STEP*(p.lungeT>0?S.stealT[p.lungeTier||1]:S.steal)}
@@ -1337,6 +1368,7 @@ function releaseCharge(p,c,tier=0){const k=+(chargePower(c)*tierMul(p,tier)).toF
   if(p.char==='Detective'||p.char==='Ranger'){p.cd.slash=Math.max(p.cd.slash,.35);aimCharge(p,k,tier);return}
   if(p.char==='Guardian'){p.cd.slash=Math.max(p.cd.slash,.35);guardCharge(p,tier,k);return}
   if(p.char==='Soul Forger'){p.cd.slash=Math.max(p.cd.slash,.35);forgeCharge(p,tier,k);return}
+  if(p.char==='Sage'){sageCharge(p,c,tier,k);return}
   if(p.char==='Chronomancer'){p.cd.slash=Math.max(p.cd.slash,.35);timeFan(p,Math.max(1,tier||1),chargePower(c));return}
   if(shotUser(p)){p.cd.slash=Math.max(p.cd.slash,.35);chargedShot(p,k);return}
   if(CASTER_CHARGE[p.char]){p.cd.slash=Math.max(p.cd.slash,.35);CASTER_CHARGE[p.char](p,k);return}
@@ -1355,10 +1387,10 @@ function doAttack(){
   const p=G.p,id=p.weapon,W=WEAPONS[id];if(p.cd.slash>0||p.guard)return;
   if(wolfForm(p)){wolfClaw(p);return}
   if(W.m==='spell'&&p.mana<W.cost)return;
-  if(W.m==='shoot'&&gunHero(p)&&ownWeapon(p,id))streakTick(p);p.cd.slash=W.cd*cdMulOf(p)/timeHaste(p)/batK(p,'haste')/streakHaste(p)/shadeK(p,'haste')/lassoHaste(p);if(W.m!=='shoot'&&p.char==='Vigilante'&&ownWeapon(p,id))streakTick(p);p.atkT=Math.min(.3,p.cd.slash);p.atkDur=p.atkT;const dmg=weaponDamage(id)*dmgMul()*sigHit(p,id)*(p.empT>0&&p.char==='Ranger'?plus(SIG.Ranger.emp.k):1),vp=sigOf(p)&&sigOf(p).push&&ownWeapon(p,id)?sigOf(p).push:0,up=upgradeLevel(p,id),fx=Math.cos(p.face),fy=Math.sin(p.face);
+  if((W.m==='shoot'&&gunHero(p)||p.char==='Sage')&&ownWeapon(p,id))streakTick(p);p.cd.slash=W.cd*cdMulOf(p)/timeHaste(p)/batK(p,'haste')/streakHaste(p)/shadeK(p,'haste')/lassoHaste(p);if(W.m!=='shoot'&&p.char==='Vigilante'&&ownWeapon(p,id))streakTick(p);p.atkT=Math.min(.3,p.cd.slash);p.atkDur=p.atkT;const dmg=weaponDamage(id)*dmgMul()*sigHit(p,id)*(p.empT>0&&p.char==='Ranger'?plus(SIG.Ranger.emp.k):1),vp=sigOf(p)&&sigOf(p).push&&ownWeapon(p,id)?sigOf(p).push:0,up=upgradeLevel(p,id),fx=Math.cos(p.face),fy=Math.sin(p.face);
   if(up)G.fx.push({k:'ring',x:p.x+fx*12,y:p.y-24+fy*12,r:6,to:22+up*10,t:.24,m:.24,shape:up>=2?'diamond':'circle',c:up===1?'#ffd166':'#80eaff'});
   if(W.m==='shoot'){sfx('shot');const sty={bow:'arrow',blaster:'plasma',tommy:'tracer',camera:'flash',wind:'wind'}[id]||'bullet',sp=sty==='arrow'?470:sty==='plasma'?430:sty==='wind'?560:640;for(const off of GUN_UP[up].angles){const a=p.face+off;G.shots.push({x:p.x+fx*24,y:p.y-24+fy*24,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:sty==='plasma'?7:sty==='wind'?8:4,from:'p',life:.8,dmg:dmg*GUN_UP[up].damage,small:true,kb:ownWeapon(p,id)&&p.char!=='Inventor'&&(sigOf(p)&&sigOf(p).kb||(gunHero(p)?GUN_BASIC.kb:0))||undefined,slowS:ownWeapon(p,id)&&p.char==='Inventor'?SIG.Inventor.slow:undefined,emp:p.empT>0&&p.char==='Ranger'?1:undefined,tier:up,pierce:up>=2&&PIERCING_WEAPONS.has(id)?1:0,piercing:up>=2&&PIERCING_WEAPONS.has(id),fx:sty,col:sty==='plasma'?'111,220,255':sty==='wind'?'150,225,255':'255,220,120',a})}muzzle(p.x+fx*30,p.y-24+fy*30,p.face,sty);return}
-  if(W.m==='spell'){p.mana-=W.cost;sfx('bolt');const sty={book:'arcane',flask:'flask',candle:'ember',staff:'skull',cards:'card'}[id]||'orb';for(const off of SPELL_UP[up].angles){const a=p.face+off;G.shots.push({x:p.x+fx*20,y:p.y-24+fy*20,vx:Math.cos(a)*390,vy:Math.sin(a)*390,r:6,from:'p',life:.9,dmg:dmg*SPELL_UP[up].damage,blast:SPELL_UP[up].blast,tier:up,fx:sty,col:spellCol(p.char,sty),a,hopT:THROWN_HOP[sty]?.9:0,vpush:vp||undefined})}return}
+  if(W.m==='spell'){p.mana-=W.cost;sfx('bolt');const sage=p.char==='Sage'&&ownWeapon(p,id),sty={book:'arcane',flask:'flask',candle:'ember',staff:'skull',cards:'card'}[id]||'orb';for(const off of SPELL_UP[up].angles){const a=p.face+off;G.shots.push({x:p.x+fx*20,y:p.y-24+fy*20,vx:Math.cos(a)*390,vy:Math.sin(a)*390,r:6,from:'p',life:.9,dmg:dmg*SPELL_UP[up].damage,blast:SPELL_UP[up].blast,tier:up,fx:sty,col:sage?SAGE.white:spellCol(p.char,sty),a,hopT:THROWN_HOP[sty]?.9:0,vpush:vp||undefined,kb:sage?sageKb(p):undefined})}return}
   const vig=p.char==='Vigilante'&&ownWeapon(p,id),mdmg=dmg*MELEE_UP[up],reach=meleeReach(W,up)*(vig?1.15:1),arc=vig?Math.max(meleeArc(up),SIG.Vigilante.arc):meleeArc(up);p.swingArc=arc;p.swing=.17;p.swingA=p.face;p.swingR=reach;sfx(W.m==='unarmed'?'hit':'slash');let n=0,landed=false;
   for(const e of G.enemies.slice()){if(e.dead||e.fleshDown||e.scrapDown)continue;const d=dist(e,p);if(d>reach+e.r)continue;const a=Math.atan2(e.y-p.y,e.x-p.x);let da=Math.abs(a-p.face)%TAU;if(da>Math.PI)da=TAU-da;if(da<arc||d<e.r+p.r+4){if(!e.buried)landed=true;hitEnemy(e,mdmg,a,vig?SIG.Vigilante.kb:W.m==='shield'?300:W.m==='unarmed'?90:170);if(W.m==='shield'&&up>=2)shieldInterrupt(e);n++}}
   for(const c of G.npcs){if(c.dead)continue;const d=dist(c,p);if(d>reach+10)continue;const a=Math.atan2(c.y-p.y,c.x-p.x);let da=Math.abs(a-p.face)%TAU;if(da>Math.PI)da=TAU-da;if(da<arc)hitNpc(c,mdmg,a,true)}
@@ -1518,6 +1550,7 @@ const ABILITY_FX={
  titan:{aim:'self',dur:8,r:220,col:'255,140,80',d:'You grow to twice your size for 8 seconds: 50% more damage and a third less damage taken. The finisher stomps a stunning shockwave and ends it.'},
  timefield:{aim:'self',dur:8,r:320,col:'112,221,255',d:'Ready it, then use it: a wide field of stopped time bursts from you. Enemies inside freeze for 10 seconds (5 for bosses). For that time you and your party deal 50% more damage and move and attack twice as fast (half as much while a boss is up).'},
  lasso:{aim:'self',dur:6,r:150,col:'207,216,255',d:'Ready it to lasso the nearest enemy and tie it up for 6 seconds (2 for bosses). While it is tied you attack +3 faster. Hold attack to rope every enemy in the aimed area for 2 seconds. The finisher yanks the tied enemy for a heavy hit.'},
+ raise:{aim:'self',dur:8,r:380,col:'190,255,220',d:'Ready it to raise the dead for 8 seconds: enemies that fall near you, and those that fell in the last few seconds, rise as your minions (up to 6 at once) and fight the rest. Enemies ignore them. The finisher ends it with a burst of light around you and from every raised minion.'},
  cyborg:{aim:'self',dur:10,r:150,col:'127,255,224',d:'Ready it to call in the Cyborg: an ally that fights beside you for 10 seconds with +1 on all your stats, and uses its own ability. The finisher overloads it in a blast.'},
  wolf:{aim:'self',dur:10,r:150,col:'255,200,90',d:'Ready it to turn into a werewolf for 10 seconds: +5 attack, attack speed, life steal and speed. You claw instead of shooting, and holding attack pounces on the nearest enemy (+2) and stuns it. The finisher ends it with a howl that hurts and stuns enemies nearby.'},
  shade:{aim:'self',dur:3,r:150,col:'150,230,120',d:'Ready it to vanish for 3 seconds: enemies lose you, you shoot +5 faster and move +3 faster. Hold attack to call an arrow shower (+10) on the aimed area. The finisher ends it early with a last volley.'},
@@ -1533,7 +1566,7 @@ const defAbility=(fx,n,use,o={})=>Object.assign({fx},ABILITY_FX[fx],{n,use},o);
 const ABILITIES={
  Detective:defAbility('wolf','Wolf Form','Howl'),Vigilante:defAbility('lasso','Lasso','Yank'),Guardian:defAbility('aegis','Aegis','Aegis Release'),Ranger:defAbility('shade','Vanish','Last Volley'),
  Inventor:defAbility('cyborg','Cyborg Ally','Overload'),Firefighter:defAbility('truck','Fire Truck','Hose Blast'),'Hero Shadow':defAbility('vanish','Vanish','Ambush'),Prodigy:defAbility('hurl','Grab','Home Run'),
- Sage:defAbility('stun','Arcane Bind','Seal',{col:'211,168,255'}),Patriot:defAbility('dive','Falcon Dive','Triple Dive'),Phantom:defAbility('blitz','Phase Run','Phase Dash'),Pyromancer:defAbility('meteor','Meteor Storm','Call Meteors'),
+ Sage:defAbility('raise','Raise Dead','Last Rites'),Patriot:defAbility('dive','Falcon Dive','Triple Dive'),Phantom:defAbility('blitz','Phase Run','Phase Dash'),Pyromancer:defAbility('meteor','Meteor Storm','Call Meteors'),
  Chronomancer:defAbility('timefield','Time Field','Time Stop',{col:'112,221,255'}),Beastmaster:defAbility('leap','Stalk','Pounce'),Voidwalker:defAbility('voidfield','Void Field','Open Void'),Exorcist:defAbility('heal','Triage','Sacred Mend',{col:'255,229,159'}),
  'Gravity Mage':defAbility('collapse','Singularity','Collapse'),Druid:defAbility('pool','Thorn Field','Bloom',{col:'139,238,139'}),Cyborg:defAbility('titan','Titan Form','Titan Stomp',{col:'105,224,255'}),Illusionist:defAbility('decoy','Decoy','Swap'),
  Necromancer:defAbility('souls','Soul Swarm','Release'),'Blood Reaper':defAbility('roar','Blood Roar','Ground Pound'),'Toxin Alchemist':defAbility('rain','Plague Rain','Pour'),'Soul Stealer':defAbility('hook','Soul Chain','Drag Soul',{col:'204,146,255'}),
@@ -1600,6 +1633,7 @@ function abilityArm(p,ab){
   else if(ab.fx==='aegis'||ab.fx==='anvil')tankArm(p,ab);
   else if(ab.fx==='lasso')lassoArm(p);
   else if(ab.fx==='cyborg')summonAlly(p);
+  else if(ab.fx==='raise')raiseArm(p);
   else if(ab.fx==='wolf'||ab.fx==='shade'){text(p.x,p.y-90,ab.fx==='wolf'?'WOLF FORM':'VANISH',ab.fx==='wolf'?'#ffd070':'#b8f08a',true);fxAt(p.x,p.y,ab.col,18);sfx('boom')}
   else if(ab.fx==='truck'||ab.fx==='bat'){text(p.x,p.y-90,ab.fx==='truck'?'FIRE TRUCK':'VAMPIRE FORM',ab.fx==='truck'?'#ffb070':'#ff6b7a',true);fxAt(p.x,p.y,ab.col,20);shake(3);sfx('boom')}
   else glowP(p.x,p.y-24,ab.col,12,160,.5,3)}
@@ -1643,6 +1677,7 @@ function flyShot(p,ab,c,dt,d){const S=ab.shot;
 /* What Use does, for each kind. c: the cast, d: special-attack damage. */
 const ABILITY_FIRE={
  lasso(p,ab,c,d){const e=LASSO.get(p);abilityEnd(p);if(foeAlive(e)){hitEnemy(e,d*.6,Math.atan2(e.y-p.y,e.x-p.x),200,true);if(!e.dead)stunFor(e,1);text(e.x,e.y-90,'YANK','#cfd8ff',true)}shake(4)},
+ raise(p,ab,c,d){const L=p.risen||[];abilityEnd(p);blast(p.x,p.y,160,d*.3,200,.5);G.fx.push({k:'ring',x:p.x,y:p.y,r:20,to:160,t:.5,m:.5,c:'#bfffdc'});for(const o of L){blast(o.x,o.y,80,d*.12,160,.4);fxAt(o.x,o.y,ab.col,8)}risenEnd(p);text(p.x,p.y-90,'LAST RITES','#bfffdc',true);shake(4)},
  cyborg(p,ab,c,d){abilityEnd(p);const q=G.players.find(o=>o.summon&&o.owner===(p.id||1));const at=q||p;blast(at.x,at.y,170,d*.6,240,.6);fxAt(at.x,at.y,'127,255,224',22);if(q)q.summonT=0;text(at.x,at.y-90,'OVERLOAD','#7fffe0',true);shake(5)},
  wolf(p,ab,c,d){abilityEnd(p);blast(p.x,p.y,180,d*.3,120,1);G.fx.push({k:'ring',x:p.x,y:p.y,r:20,to:180,t:.5,m:.5,c:'#ffd070'});text(p.x,p.y-90,'HOWL','#ffd070',true);shake(4)},
  shade(p,ab,c,d){abilityEnd(p);p.showerCd=0;arrowShower(p)},
@@ -1699,7 +1734,7 @@ function singStep(p,dt){const S=p.sing,ab=ABILITY_FX.singularity;S.t-=dt;S.tick-
   for(const e of G.enemies){if(!foeAlive(e))continue;const r=Math.hypot(e.x-S.x,e.y-S.y);if(r<ab.r&&r>12){const k=e.kind==='boss'?.25:1;move(e,(S.x-e.x)/r*190*k*dt,(S.y-e.y)/r*190*k*dt)}}
   if(S.tick<=0){S.tick=.5;for(const e of G.enemies.slice())if(foeAlive(e)&&Math.hypot(e.x-S.x,e.y-S.y)<ab.r*.6)hitEnemy(e,S.d*.08,Math.atan2(S.y-e.y,S.x-e.x),0,false)}
   if(S.t<=0){blast(S.x,S.y,120,S.d*.6,260,.6);fxAt(S.x,S.y,ab.col,30);shake(7);sfx('boom');p.sing=null}}
-function tickAbility(p,dt){p.abilT=Math.max(0,(p.abilT||0)-dt);if(p.dive)diveStep(p,dt);if(p.sing)singStep(p,dt);if(p.voidF)voidStep(p,dt);if(p.meteor)meteorStep(p,dt);tankStep(p,dt);if(p.char==='Pyromancer')blazeStep(p,dt);if(riding(p))truckStep(p,dt);const ab=abilityOf(p);if(!ab)return;
+function tickAbility(p,dt){p.abilT=Math.max(0,(p.abilT||0)-dt);if(p.dive)diveStep(p,dt);if(p.sing)singStep(p,dt);if(p.voidF)voidStep(p,dt);if(p.meteor)meteorStep(p,dt);if(p.risen)risenStep(p,dt);tankStep(p,dt);if(p.char==='Pyromancer')blazeStep(p,dt);if(riding(p))truckStep(p,dt);const ab=abilityOf(p);if(!ab)return;
   const c=p.abilCast;if(c){const e=abilFoe.get(p);if(c.aim==='foe'&&foeAlive(e)&&!c.fly){c.x=e.x;c.y=e.y}
     let land=false;if(c.fly)land=flyShot(p,ab,c,dt,abilityDamage(p));else{c.t-=dt;if(c.t<=0){if(ab.shot)launchShot(p,ab,c);else land=true}}
     if(land){p.abilCast=null;ABILITY_FIRE[c.fx](p,ab,c,abilityDamage(p));if(c.aim==='foe')abilFoe.delete(p);shotHits.delete(p)}}

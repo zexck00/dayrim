@@ -758,13 +758,13 @@ const adv=r=>{G().killsStage=T.quota(G().stage);s.step(r,1/30);r.ev.length=0};
  {const {p,b}=setup();G().p=p;b.hp=b.maxHp*.51;T.reactHit(b,b.maxHp*.02,'#fff');ok(b.phase===1&&b.rustField,'reaction splash crossing half life activates Rust Field');T.restartCheckpoint();G().p=p;T.summonBoss();const next=G().boss;next.hp=next.maxHp*.51;next.rotT=2;next.rotRate=next.maxHp*.02;G().p=p;T.updateEnemy(next,1);ok(next.phase===1&&next.rustField,'damage over time crossing half life activates Rust Field')}
 
 }
-// Abilities: C readies an aimed ability (the Sage's Arcane Bind), a click fires it, then the special cooldown runs.
-{const r=mk(),p=s.createRoom(r,'Sage',null,'Mark');T.enter(r);G().enemies=[];G().p=p;const e=T.spawnMob(0,{x:p.x+30,y:p.y},false);e.hp=e.maxHp=1e7;e.sp=0;e.stunT=30;
+// Abilities: C readies an aimed ability (the Mad Scientist's Tesla Lock), a click fires it, then the special cooldown runs.
+{const r=mk(),p=s.createRoom(r,'Mad Scientist',null,'Mark');T.enter(r);G().enemies=[];G().p=p;const e=T.spawnMob(0,{x:p.x+30,y:p.y},false);e.hp=e.maxHp=1e7;e.sp=0;e.stunT=30;
  const run=k=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0}};p.input.ax=e.x;p.input.ay=e.y;
  p.actions.push({n:'use'});run(1);ok(!p.abilCast&&!(p.abilT>0),'Use does nothing until the Ability is armed');
- p.actions.push({n:'ability'});run(1);ok(p.abil&&p.abil.fx==='stun'&&Math.abs(p.abil.x-e.x)<1&&!p.abilCast,'C readies Arcane Bind on the enemy nearest the aim');
+ p.actions.push({n:'ability'});run(1);ok(p.abil&&p.abil.fx==='stun'&&Math.abs(p.abil.x-e.x)<1&&!p.abilCast,'C readies Tesla Lock on the enemy nearest the aim');
  p.input.l=true;run(1);ok(p.abilCast&&!p.abil&&p.abilT>T.SPECIAL_CD*.5&&!(p.cd.slash>0),'a click fires it and starts the cooldown, without a normal attack');run(1);ok(!p.abil&&!(p.cd.slash>0),'holding the click does not attack until it is let go');p.input.l=false;
- const hp=e.hp;G().p=p;const d=T.abilityDamage(p);run(40);ok(!p.abilCast&&hp-e.hp>d*.3,'Arcane Bind hits the marked enemy for special-attack damage');
+ const hp=e.hp;G().p=p;const d=T.abilityDamage(p);run(40);ok(!p.abilCast&&hp-e.hp>d*.3,'Tesla Lock hits the marked enemy for special-attack damage');
  p.actions.push({n:'ability'});run(1);ok(!p.abil,'the Ability waits for its cooldown');
  G().enemies=[];p.abilT=0;p.actions.push({n:'ability'});run(1);ok(!p.abil,'an aimed ability needs a target in range')}
 // Strong minions: twice the old brute life, damage and speed. Minions follow the party's level when it is above the stage's.
@@ -787,11 +787,11 @@ for(const ch of PLAY){const ab=T.ABILITIES[ch],r=mk(),p=s.createRoom(r,ch,null,'
 // One button: a hold kind fires on release, an again kind fires its finisher on the second press.
 {const r=mk(),p=s.createRoom(r,'Cyborg',null,'Again');T.enter(r);G().enemies=[];G().p=p;const e=T.spawnMob(0,{x:p.x+60,y:p.y},false);e.hp=e.maxHp=1e7;e.sp=0;const run=k=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0}};
  p.actions.push({n:'ability'});run(1);const on=T.abilSize(p)===2;p.actions.push({n:'ability'});run(40);ok(on&&e.hp<e.maxHp&&!p.abil,'pressing Titan Form again fires Titan Stomp')}
-ok(T.hasFinisher(T.ABILITIES.Cyborg)&&T.hasFinisher(T.ABILITIES.Prodigy)&&!T.hasFinisher(T.ABILITIES.Sage)&&!T.hasFinisher(T.ABILITIES['Soul Stealer']),'buffs and grabs fire their finisher on a second C; aimed abilities do not');
+ok(T.hasFinisher(T.ABILITIES.Cyborg)&&T.hasFinisher(T.ABILITIES.Prodigy)&&T.hasFinisher(T.ABILITIES.Sage)&&!T.hasFinisher(T.ABILITIES['Mad Scientist'])&&!T.hasFinisher(T.ABILITIES['Soul Stealer']),'buffs and grabs fire their finisher on a second C; aimed abilities do not');
 {const r=mk(),p=s.createRoom(r,'Pyromancer',null,'Cancel');T.enter(r);G().enemies=[];G().p=p;p.actions.push({n:'ability'});s.step(r,1/30);p.actions.push({n:'ability'});s.step(r,1/30);r.ev.length=0;ok(!p.abil&&!p.abilCast&&!(p.abilT>0),'C again cancels an aimed ability without a cooldown')}
 // The Necromancer throws a skull with its small attack.
 // Ranged abilities launch a projectile that travels before it lands.
-{const r=mk(),p=s.createRoom(r,'Sage',null,'Shot');T.enter(r);G().enemies=[];G().p=p;const W=G().w;const e=T.spawnMob(0,{x:p.x+40,y:p.y},false);e.hp=e.maxHp=1e7;e.sp=0;e.stunT=30;e.x=p.x+40;
+{const r=mk(),p=s.createRoom(r,'Mad Scientist',null,'Shot');T.enter(r);G().enemies=[];G().p=p;const W=G().w;const e=T.spawnMob(0,{x:p.x+40,y:p.y},false);e.hp=e.maxHp=1e7;e.sp=0;e.stunT=30;e.x=p.x+40;
  const run=k=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0}};p.input.ax=e.x;p.input.ay=e.y;p.actions.push({n:'ability'});run(1);p.actions.push({n:'use'});run(1);
  let flew=false,landedHp=null;for(let i=0;i<60&&p.abilCast;i++){if(p.abilCast.fly&&e.hp===e.maxHp)flew=true;run(1)}
  ok(flew&&e.hp<e.maxHp&&!p.abilCast,'an aimed ability fires a projectile that flies before it hits')}
@@ -986,6 +986,31 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
  ok(T.ENEMY_BOOST.hp===1.25&&T.ENEMY_BOOST.dmg===1.25&&T.ENEMY_BOOST.count===1.25&&T.ENEMY_BOOST.spawn===1.25,'enemies are 25% stronger, 25% more and arrive 25% faster');
 }
 
+/* ---------- The Sage (owner spec 2026-11-30) ---------- */
+{const run=(r,k)=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0}};
+ const setup=(ch='Sage',n=1)=>{const r=mk(),p=s.createRoom(r,ch,null,'Sage');T.enter(r);G().enemies=[];G().npcs=[];G().spawnT=G().villT=1e9;G().p=p;p.inv=1e9;p.s.crit=0;p.mana=p.s.maxMana=1e6;const es=[...Array(n)].map((_,i)=>{const e=T.spawnMob(0,{x:p.x+70+i*30,y:p.y+(i%2?20:-20)},false);e.hp=e.maxHp=1e7;e.sp=0;e.stunT=60;e.dodge=0;return e});p.input.ax=p.x+200;p.input.ay=p.y-22;return {r,p,es}};
+ const S=T.SAGE;
+ {const {p}=setup();ok(T.sigHit(p,T.weaponOf('Sage'))===1.5,'Sage: spells hit +1');ok([1,2,3].map(t=>T.tierMul(p,t)).join()==='3,4,6','Sage: quick attack blue +3, green +4, red +6')}
+ {const {r,p}=setup();run(r,1);G().p=p;p.cd.slash=0;G().shots=[];T.doAttack();const sh=G().shots.filter(x=>x.from==='p');ok(sh.length&&sh.every(x=>x.col==='255,255,255'),'Sage: basic spells are white');ok(sh.every(x=>x.kb===S.kb),'Sage: basic spells push back')}
+ {const {r,p}=setup();for(let i=0;i<110;i++){p.input.l=i%2===0;run(r,1)}G().p=p;ok(T.streakHaste(p)===2,'Sage: after 2 seconds of steady casting, attack speed goes +2');
+  p.cd.slash=0;G().shots=[];T.doAttack();ok(G().shots.some(x=>x.from==='p'&&x.kb===S.kb*2),'Sage: Rapid fire also gives +2 push back')}
+ {const {p:q}=setup('Druid');G().p=q;ok(!T.streakUser(q),'other casters do not get Rapid fire')}
+ for(const [t,col] of [[1,'blue'],[2,'green'],[3,'red']]){const {r,p}=setup();run(r,1);G().p=p;p.face=0;T.releaseCharge(p,1,t);ok(p.beam&&p.beam.col===S.col[t],'Sage: the '+col+' charge fires a '+col+' beam')}
+ {const {r,p,es}=setup('Sage',3);run(r,1);G().p=p;p.face=Math.PI;es[2].x=p.x+600;es[2].y=p.y;es.forEach(e=>e.slowT=0);T.releaseCharge(p,1,3);ok(es[0].slowT>=S.slow.t-.01&&es[1].slowT>=S.slow.t-.01&&!(es[2].slowT>0),'Sage: red slows every enemy near the Sage (and only near)')}
+ {const {r,p,es}=setup('Sage',3);run(r,1);G().p=p;es.forEach(e=>e.slowT=0);T.releaseCharge(p,1,2);ok(es.every(e=>!(e.slowT>0)),'Sage: green does not slow')}
+ {const {r,p,es}=setup('Sage',2);ok(T.abilityOf(p).fx==='raise'&&T.abilityOf(p).dur===8,'Sage: the ability is Raise Dead, 8 seconds');
+  es[0].hp=1;es[0].x=p.x+60;G().p=p;T.hitEnemy(es[0],10,0,0);run(r,1);
+  p.actions.push({n:'ability'});run(r,1);G().p=p;ok(p.abil&&p.abil.fx==='raise'&&(p.risen||[]).length===1,'Raise Dead raises an enemy that fell nearby just before');
+  es[1].stunT=0;es[1].x=p.x+150;es[1].y=p.y;const hp=es[1].hp;run(r,60);ok(es[1].hp<hp,'the raised minion fights the remaining enemies');
+  const e2=T.spawnMob(0,{x:p.x-60,y:p.y},false);e2.hp=1;e2.dodge=0;G().p=p;T.hitEnemy(e2,10,0,0);ok(p.risen.length===2,'enemies that die near the Sage while it lasts rise at once');
+  run(r,7*30);ok(!p.abil&&!p.risen,'the raised minions crumble when Raise Dead ends after 8 seconds')}
+ {const {r,p}=setup();p.actions.push({n:'ability'});run(r,1);G().p=p;for(let i=0;i<S.raise.max+3;i++){const e=T.spawnMob(0,{x:p.x+40,y:p.y+((i%3)-1)*30},false);e.hp=1;e.dodge=0;G().p=p;T.hitEnemy(e,10,0,0)}ok(p.risen.length===S.raise.max,'at most '+S.raise.max+' raised minions at once')}
+ {const {r,p}=setup();p.actions.push({n:'ability'});run(r,1);G().p=p;const b=T.spawnMob(0,{x:p.x+40,y:p.y},false);b.vill=true;b.hp=1;b.dodge=0;T.hitEnemy(b,10,0,0);ok(!(p.risen||[]).length,'villains do not rise')}
+ {const {r,p}=setup();p.actions.push({n:'ability'});run(r,1);G().p=p;const e=T.spawnMob(0,{x:p.x+40,y:p.y},false);e.hp=1;e.dodge=0;T.hitEnemy(e,10,0,0);p.input.l=true;run(r,2);G().p=p;ok(p.abil&&p.abil.fx==='raise','attacking while the dead are raised does not end it');p.input.l=false;
+  p.actions.push({n:'ability'});run(r,45);ok(!p.abil&&!p.risen,'C again fires Last Rites, which ends it')}
+ {const sync=require('./sync'),{r,p}=setup();const q=s.addPlayer(r,'Guardian',null,'Watcher');q.x=p.x+40;q.y=p.y;p.actions.push({n:'ability'});run(r,1);G().p=p;const e=T.spawnMob(0,{x:p.x+40,y:p.y},false);e.hp=1;e.dodge=0;T.hitEnemy(e,10,0,0);
+  const snap=sync.snapshot(r,q,sync.newClient(),1),row=(snap.p&&snap.p[0]||[]).find(o=>o.id===p.id);ok(row&&typeof row.risen==='string'&&JSON.parse(row.risen).length===1,'online, other players are sent the raised minions')}
+}
 /* ---------- Teleport to a teammate ---------- */
 {const r=mk(),a=s.createRoom(r,'Detective',null,'TA'),b=s.addPlayer(r,'Guardian',null,'TB'),c=s.addPlayer(r,'Ranger',null,'TC'),d=s.addPlayer(r,'Druid',null,'TD');T.enter(r);G().enemies=[];G().spawnT=G().villT=1e9;const run=k=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0}};
  const far=o=>{const p=T.freeSpot(G().safe.x+700,G().safe.y+300,13);o.x=p.x;o.y=p.y};a.x=G().safe.x;a.y=G().safe.y;far(c);
