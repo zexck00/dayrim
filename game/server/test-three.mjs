@@ -107,6 +107,15 @@ ok(['lootGold','lootPotion','lootFast','lootMagic','lootStamina','lootGem'].ever
   ok(HOUSE.stations.every(s=>Math.abs(s.x)+12<HOUSE.w/2&&Math.abs(s.y)+12<HOUSE.d/2)&&Math.abs(HOUSE.bed.x)+11<HOUSE.w/2,'every station and the bed stand inside the house');
   const g2=g.match(/q\.x=G\.safe\.x\+(\d+)-i\*30;q\.y=G\.safe\.y\+(\d+)/);ok(g2&&+g2[1]===HOUSE.spawn.x&&+g2[2]===HOUSE.spawn.y&&HOUSE.stations.every(s=>Math.hypot(s.x-HOUSE.spawn.x,s.y-HOUSE.spawn.y)>24),'no station opens its menu on the spot where players start')}
 // Weather
+// Phase 9, phones: the light landscape keeps the walls and paving but uses far fewer blocks (a stub canvas stands in for the ground picture)
+{const cv=(w=4,h=4)=>({width:w,height:h,getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(90)}),putImageData(){},fillRect(){},drawImage(){}})});
+  const keep=globalThis.document;globalThis.document={createElement:()=>cv()};const {buildVoxel,VOX_LIGHT}=await import('../three/voxel.js');
+  const MW=40,MH=40,T=40,map=new Uint8Array(MW*MH),ground=new Uint8Array(MW*MH);
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(x<2||y<2||x>=MW-2||y>=MH-2)map[y*MW+x]=1;ground[y*MW+x]=x>15&&x<19?2:y>20&&y<24?1:0}
+  const props=[];for(let i=0;i<60;i++)props.push({t:['tree','shrub','grass','flower','rock'][i%5],v:i,x:120+(i*97)%1300,y:120+(i*53)%1300});
+  const st={map,ground,MW,MH,T,chunks:[{tx0:0,ty0:0,tx1:MW,ty1:MH,canvas:cv(MW*T,MH*T)}],props,avoid:[],biome:null};
+  try{const full=buildVoxel(st,STAGE_THEMES[0],false),lite=buildVoxel(st,STAGE_THEMES[0],true),a=full.userData.blocks,b=lite.userData.blocks;
+    ok(VOX_LIGHT>1&&b>0&&b<a*.5&&lite.userData.light&&!full.userData.light,'the phone landscape uses under half the blocks ('+b+' of '+a+')')}finally{globalThis.document=keep}}
 ok(STAGE_THEMES.every(t=>WEATHER[t.weather]),'every stage has a weather recipe');
 ok(new Set(STAGE_THEMES.map(t=>t.weather)).size===10,'each stage has its own weather');
 console.log('\n'+n+' checks passed');

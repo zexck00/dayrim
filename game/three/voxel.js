@@ -139,8 +139,11 @@ export const WALL_STYLE={
   spire:(c,x,y,hh,h2,inner)=>{const st=c.jit(pick([0x1a1626,0x2a2438],h2),hh);if(inner)return capOnly(c,x,y,22,12,st);c.box(x,y,0,20,20,22,st);
     if(h2<.22){c.glow(x,y+10.2,2+hh*14,14,1,2.4,0xe8463f);c.glow(x+10.2,y,4+h2*30,1,10,2,0xf0a040)}if(hh>.7){c.box(x,y,22,4,4,14,0x0d0b14);c.box(x,y,36,2,2,4,0x3a1418);return 40}return 22}
 };
-/* st: the same stage record Pixel 3D gets ({map,ground,MW,MH,T,chunks,props,biome}); th: the stage theme */
-export function buildVoxel(st,th){
+/* st: the same stage record Pixel 3D gets ({map,ground,MW,MH,T,chunks,props,biome}); th: the stage theme.
+   light (phones, Phase 9): plants in blocks VOX_LIGHT times larger, no grass tufts, pebbles, puddles or flowers, one slab
+   per pavement tile and fewer shore stones. Walls, bridges, water edges and stage shapes stay, so the play area reads the same. */
+export const VOX_LIGHT=1.8;
+export function buildVoxel(st,th,light=false){
   const {map,MW,MH,T}=st,root=new Group(),L=[];
   const box=(x,y,z,w,d,h,col)=>L.push(x,y,z+h/2,w,d,h,col);
   const gc=groundCanvas(st),tex=new CanvasTexture(gc.canvas);tex.minFilter=tex.magFilter=NearestFilter;tex.colorSpace=NoColorSpace;tex.generateMipmaps=false;
@@ -159,12 +162,12 @@ export function buildVoxel(st,th){
   {const gnd=st.ground||[],bank=new Color(hex(th.gnd)).lerp(new Color(th.tree==='spire'?0x0d0b14:0x4a3a2a),.55).getHex(),stone=th.tree==='spire'?0x2a2438:0x7a7a80,isWater=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&!map[y*MW+x]&&gnd[y*MW+x]===3;
     for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const i=ty*MW+tx;if(map[i]||gnd[i]===3||gnd[i]===4)continue;
       for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){if(!isWater(tx+dx,ty+dy))continue;
-        for(let k=0;k<4;k++){const h=hash(tx*5+k,ty*3+dx*7+dy*11),along=-15+k*10,cx=tx*T+20+dx*18+(dy?along:0),cy=ty*T+20+dy*18+(dx?along:0),w=dx?4:10,d=dx?10:4;
+        for(let k=0;k<4;k+=light?2:1){const h=hash(tx*5+k,ty*3+dx*7+dy*11),along=-15+k*10,cx=tx*T+20+dx*18+(dy?along:0),cy=ty*T+20+dy*18+(dx?along:0),w=dx?4:10,d=dx?10:4;
           box(cx,cy,0,w+(dx?h*2:0),d+(dy?h*2:0),1.6+h*2.4,jit(h>.8?stone:bank,h))}}}}
   // ---- vegetation: the stage theme's own 3D kit (Pixel 3D), turned into blocks ----
   // Each kind and variant is voxelised once (VOX_SIZE units a block), then placed on every spot the 2D map uses,
   // turned by a quarter step so the block grid stays square to the camera. Trees on wall tiles stand on the wall.
-  const kitVox=(kind,v)=>{const k=kind+'|'+v;if(kits.has(k))return kits.get(k);const g=kitGeometry(kind,th,v),size=VOX_SIZE[kind]||VOX_SIZE.extra;
+  const kitVox=(kind,v)=>{const k=kind+'|'+v;if(kits.has(k))return kits.get(k);const g=kitGeometry(kind,th,v),size=(VOX_SIZE[kind]||VOX_SIZE.extra)*(light?VOX_LIGHT:1);
     const out=g?{size,solid:g.solid?voxelizeGeometry(g.solid,size):[],glow:g.glow?voxelizeGeometry(g.glow,size):[]}:null;if(g){g.solid&&g.solid.dispose();g.glow&&g.glow.dispose()}kits.set(k,out);return out};
   const baseZ=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);return tx>=0&&ty>=0&&tx<MW&&ty<MH&&map[ty*MW+tx]?top[ty*MW+tx]||26:0};
   const place=(kind,v,x,y)=>{const kv=kitVox(kind,((v|0)%3+3)%3);if(!kv)return false;const q=(hash(x|0,y|0)*4)|0,z0=baseZ(x,y),sz=kv.size;
@@ -178,6 +181,7 @@ export function buildVoxel(st,th){
   // pavement stone per stage: the theme's ground tone mixed toward grey
   const pave=[.25,.4,.55].map(k=>new Color(hex(th.gnd)).lerp(new Color(0x8a8a88),.5+k*.3).multiplyScalar(.85+k*.3).getHex());
   for(let ty=1;ty<MH-1;ty++)for(let tx=1;tx<MW-1;tx++){const i=ty*MW+tx;if(!open(i))continue;const gt=gnd[i],x0=tx*T,y0=ty*T,h=hash(tx*7,ty*13);
+    if(light&&gt!==2&&gt!==4)continue;// light: grass, paths and shore keep only the ground picture
     if(!gt){// grass: tufts of three blades, a few flowers, now and then a fallen log
       for(let k=0;k<2;k++){const hk=hash(tx*31+k,ty*17-k);if(hk>.55)continue;const x=x0+4+hash(tx,ty+k*9)*32,y=y0+4+hash(ty+k*5,tx)*32,c=G[(hk*G.length*1.9|0)%G.length];
         for(let b=0;b<3;b++)box(x+(b-1)*2.4,y+(b%2)*1.6,0,2,2,3+hash(x+b,y)*5,jit(c,hash(y+b,x)))}
@@ -187,7 +191,7 @@ export function buildVoxel(st,th){
       if(h>.96){const w=10+hash(tx,ty+1)*10;box(x0+20,y0+20,0,w,w*.7,.6,0x7f9cb0);box(x0+18,y0+18,.6,w*.4,w*.25,.2,0xb8d4e4)}}
     else if(gt===2){// stone pavement: a staggered course of cobbles in the stage's stone colour, worn and mossy here and
       // there, with a kerb where it meets grass
-      const S=pave,row=k=>((k%2)?5:0);
+      const S=pave,row=k=>((k%2)?5:0);if(light){box(x0+20,y0+20,0,39,39,.9,jit(S[(h*S.length*3|0)%S.length],h));continue}
       for(let j=0;j<4;j++)for(let i=0;i<5;i++){const cx=x0+row(j)+i*10-2.5,cy=y0+5+j*10;if(cx<x0||cx>x0+40)continue;const hc=hash(tx*13+i*7,ty*17+j*5),w=Math.min(9.2,x0+40-cx+4.6);
         box(cx+.0,cy,0,Math.max(3,w),9.2,.7+hc*.6,jit(hc>.93?0x5a7a48:S[(hc*S.length*3|0)%S.length],hc))}
       for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const j2=(ty+dy)*MW+tx+dx;if(!open(j2)||gnd[j2]!==0)continue;if(dx)box(x0+20+dx*19.5,y0+20,0,1.6,40,1.8,jit(S[0],h));else box(x0+20,y0+20+dy*19.5,0,40,1.6,1.8,jit(S[0],h))}}
@@ -199,9 +203,9 @@ export function buildVoxel(st,th){
     else if(gt===3){// water edge: a few stones where the shore meets land
       const shore=[i-1,i+1,i-MW,i+MW].some(j=>open(j)&&!water(j)&&gnd[j]!==4);if(shore&&h<.18)box(x0+20+(hash(tx,ty)-.5)*28,y0+20+(hash(ty,tx)-.5)*28,-1,6,5,3,jit(0x7a7a80,h))}}
   // scattered flower blocks on open grass, as decoration only
-  for(let i=0;i<gc.grass.length;i+=2){const cx=gc.grass[i],cy=gc.grass[i+1],h=hash(cx*3,cy*7);if(h>.03)continue;
+  if(!light)for(let i=0;i<gc.grass.length;i+=2){const cx=gc.grass[i],cy=gc.grass[i+1],h=hash(cx*3,cy*7);if(h>.03)continue;
     box(cx*CELL+5,cy*CELL+5,0,3,3,4+h*30,0x3f7a3a);box(cx*CELL+5,cy*CELL+5,4+h*30,4,4,3,F[(hash(cy,cx)*F.length)|0]||F[0])}
-  const bm=chunkedBlocks(L,GL);root.add(bm);root.userData.blocks=bm.userData.count;
+  const bm=chunkedBlocks(L,GL);root.add(bm);root.userData.blocks=bm.userData.count;root.userData.light=!!light;
   root.userData.dispose=()=>{bm.userData.dispose();gg.dispose();gm.dispose();tex.dispose()};
   return root;
 }

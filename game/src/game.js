@@ -1166,7 +1166,7 @@ function summonTick(dt){if(!G.players.some(q=>q.summon))return;G.players=G.playe
 /* ---------- The Sage (owner spec 2026-11-30) ----------
    White spells hit +1 and push back. Keep casting for 2 s and Rapid fire starts: attack speed +2 and push +2.
    Quick attack: a beam, blue ×3, green ×4, red ×6 (the Detective's way of reading "+3, +4, +6"); red also slows every
-   enemy near the Sage. Raise Dead (ability, 8 s): enemies that die near the Sage while it lasts, and the ones that fell
+   enemy near the Sage. Raise Dead (ability, 15 s): enemies that die near the Sage while it lasts, and the ones that fell
    near it in the last few seconds, rise as allied minions (up to 6 at once) that hunt the rest. Enemies ignore them; they
    crumble when it ends. Minions rise in their own body, other enemies as skeletons. Every number is here. */
 const SAGE={white:'255,255,255',kb:210,rapidKb:2,col:['','110,170,255','120,240,140','255,90,80'],slow:{r:240,t:3},
@@ -1550,7 +1550,7 @@ const ABILITY_FX={
  titan:{aim:'self',dur:8,r:220,col:'255,140,80',d:'You grow to twice your size for 8 seconds: 50% more damage and a third less damage taken. The finisher stomps a stunning shockwave and ends it.'},
  timefield:{aim:'self',dur:8,r:320,col:'112,221,255',d:'Ready it, then use it: a wide field of stopped time bursts from you. Enemies inside freeze for 10 seconds (5 for bosses). For that time you and your party deal 50% more damage and move and attack twice as fast (half as much while a boss is up).'},
  lasso:{aim:'self',dur:6,r:150,col:'207,216,255',d:'Ready it to lasso the nearest enemy and tie it up for 6 seconds (2 for bosses). While it is tied you attack +3 faster. Hold attack to rope every enemy in the aimed area for 2 seconds. The finisher yanks the tied enemy for a heavy hit.'},
- raise:{aim:'self',dur:8,r:380,col:'190,255,220',d:'Ready it to raise the dead for 8 seconds: enemies that fall near you, and those that fell in the last few seconds, rise as your minions (up to 6 at once) and fight the rest. Enemies ignore them. The finisher ends it with a burst of light around you and from every raised minion.'},
+ raise:{aim:'self',dur:15,r:380,col:'190,255,220',d:'Ready it to raise the dead for 15 seconds: enemies that fall near you, and those that fell in the last few seconds, rise as your minions (up to 6 at once) and fight the rest. Enemies ignore them. The finisher ends it with a burst of light around you and from every raised minion.'},
  cyborg:{aim:'self',dur:10,r:150,col:'127,255,224',d:'Ready it to call in the Cyborg: an ally that fights beside you for 10 seconds with +1 on all your stats, and uses its own ability. The finisher overloads it in a blast.'},
  wolf:{aim:'self',dur:10,r:150,col:'255,200,90',d:'Ready it to turn into a werewolf for 10 seconds: +5 attack, attack speed, life steal and speed. You claw instead of shooting, and holding attack pounces on the nearest enemy (+2) and stuns it. The finisher ends it with a howl that hurts and stuns enemies nearby.'},
  shade:{aim:'self',dur:3,r:150,col:'150,230,120',d:'Ready it to vanish for 3 seconds: enemies lose you, you shoot +5 faster and move +3 faster. Hold attack to call an arrow shower (+10) on the aimed area. The finisher ends it early with a last volley.'},

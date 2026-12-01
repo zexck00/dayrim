@@ -46,10 +46,10 @@ export function createWorld(canvas){
   const underMat=new MeshBasicMaterial({map:underTex,transparent:true,depthWrite:false,blending:CustomBlending,blendEquation:AddEquation,
     blendSrc:SrcAlphaFactor,blendDst:OneMinusSrcAlphaFactor,blendSrcAlpha:ZeroFactor,blendDstAlpha:OneFactor});
   const underSize=[0,0],under=new Mesh(underGeo,underMat);under.frustumCulled=false;under.renderOrder=1;scene.add(under);
-  let terrain=null,veg=null,water=null,theme=STAGE_THEMES[0],lastSt=null,vox=null,voxOn=false;
+  let terrain=null,veg=null,water=null,theme=STAGE_THEMES[0],lastSt=null,vox=null,voxOn=false,voxLight=false;
   // voxel preview: block stage built on demand, block heroes
   const heroRoot=new Group();scene.add(heroRoot);const heroes=createHeroes(heroRoot),dyn=createDynBlocks(heroRoot);
-  const showVox=()=>{if(voxOn&&!vox&&lastSt){vox=buildVoxel(lastSt,theme);scene.add(vox)}if(vox)vox.visible=voxOn;if(terrain)terrain.visible=!voxOn;if(veg)veg.visible=!voxOn;heroRoot.visible=voxOn};const M=new Matrix4(),clear=new Color(),wind={value:0},tc=new Color(),tc2=new Color();
+  const showVox=()=>{if(vox&&voxOn&&!!vox.userData.light!==voxLight){scene.remove(vox);vox.userData.dispose();vox=null}if(voxOn&&!vox&&lastSt){vox=buildVoxel(lastSt,theme,voxLight);scene.add(vox)}if(vox)vox.visible=voxOn;if(terrain)terrain.visible=!voxOn;if(veg)veg.visible=!voxOn;heroRoot.visible=voxOn};const M=new Matrix4(),clear=new Color(),wind={value:0},tc=new Color(),tc2=new Color();
   const mixHex=(a,b,k)=>'#'+tc.set(a).lerp(tc2.set(b),k).getHexString();
   return{
     underCanvas,underCtx:underCanvas.getContext('2d'),overCanvas:post.overCanvas,overCtx:post.overCtx,post,vegKinds:VEG_KINDS,
@@ -67,7 +67,9 @@ export function createWorld(canvas){
       return theme;
     },
     theme:()=>theme,
-    setVoxel(on){voxOn=!!on;showVox();return voxOn},
+    /* light: the phone landscape (fewer, larger blocks); changing it rebuilds the block stage */
+    setVoxel(on,light){voxOn=!!on;if(light!==undefined)voxLight=!!light;showVox();return voxOn},
+    voxInfo:()=>({on:voxOn,light:voxLight,blocks:vox?vox.userData.blocks:0}),
     debug:()=>({scene,vox,light,heroRoot,renderer}),
     refreshGround(){if(terrain)terrain.userData.refreshGround()},
     /* f: {W,H,iw,ih,cx,cy,vw,vh,sun,amb,lights,tint,cardLight,cards:[{canvas,q,footY,dynamic}]} */

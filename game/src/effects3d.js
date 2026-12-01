@@ -60,7 +60,7 @@ function w3Begin(cam,sx,sy){
   // DAYRIM_GFX.peek={x,y} moves only the picture (for screenshots); the game camera is unchanged
   if(W3.opts.peek)cam=W3.opts.peek;
   const L=FX3.layer,iso=vxOn();if(iso)vxAutoZoom();const s=iso?vxScale():0,D=iso?2*(FX3.mod.isoSpan(W,H,s)+40):0,vw=iso?D:W/zoom,vh=iso?D:H/zoom,iw=Math.max(16,Math.round(vw/PS)),ih=Math.max(16,Math.round(vh/PS));
-  W3.f={iw,ih,vw,vh,cx:cam.x+sx,cy:cam.y+sy,iso,s,rw:Math.round(W),rh:Math.round(H)};W3.heroes=[];W3.blocks=[];
+  const rk=iso&&VX_SPD.light?VX_LITE.res:1;W3.f={iw,ih,vw,vh,cx:cam.x+sx,cy:cam.y+sy,iso,s,rw:Math.round(W*rk),rh:Math.round(H*rk)};W3.heroes=[];W3.blocks=[];
   // voxel preview: everything 2D goes on the ground layer; the screen overlay stays empty (the post pass sizes it)
   for(const cv of iso?[L.underCanvas]:[L.underCanvas,L.overCanvas])if(cv.width!==iw||cv.height!==ih){cv.width=iw;cv.height=ih}
   if(iso){L.overCtx.setTransform(1,0,0,1,0,0);L.overCtx.clearRect(0,0,L.overCanvas.width,L.overCanvas.height)}
@@ -143,12 +143,12 @@ function w3Text(c){if(c.__txt)return;c.__txt=[];const P=CanvasRenderingContext2D
     this.__txt.push({op,s:String(s),x,y,mw,m:this.getTransform(),font:this.font,fill:this.fillStyle,stroke:this.strokeStyle,lw:this.lineWidth,lj:this.lineJoin,al:this.textAlign,bl:this.textBaseline,ga:this.globalAlpha})}}
 function drawFx3(now){
   const show=!!(W3.frame&&w3On());fx3Canvas.hidden=!show;if(!show){W3.frame=null;return}
-  const t0=performance.now();
+  const t0=performance.now();if(W3.frame.iso)vxSpeed(t0);
   try{FX3.layer.frame(W3.frame)}catch(e){fx3Off(e.message)}
   W3.frame=null;
   // a device that keeps missing frames gets the classic view
   const dt=performance.now()-t0;W3.slowT+=1;W3.slow=W3.slow*.97+dt*.03;
-  if(W3.slowT>180&&W3.slow>22){store.set('dayrim-gfx','classic');fx3Off('too slow ('+W3.slow.toFixed(1)+' ms)')}
+  if(W3.slowT>180&&W3.slow>22){if(vxOn()){W3.slowT=0;W3.slow=0;vxStepDown();return}store.set('dayrim-gfx','classic');fx3Off('too slow ('+W3.slow.toFixed(1)+' ms)')}
 }
 {const g=store.get('dayrim-gfx');fx3Button.textContent=gfxLabel();if(g!=='classic')setFx3(true)}
 
@@ -159,12 +159,19 @@ function drawFx3(now){
 /* The voxel view remembers that the player turned it on (dayrim-vox) and keeps itself on: menus, pause, the title, a new
    run or a new stage never turn it off. Only its own button does (owner request 2026-11-30). */
 const VX={on:false,end:Infinity,prevGfx:null,starting:false,want:store.get('dayrim-vox')==='1'},voxBtn=$('voxbtn');
+/* Phase 9, phones: the light voxel view (fewer, larger blocks, VX_LITE.res of the screen resolution) is the default on touch
+   screens and on any device the speed check has stepped down (dayrim-voxlite). DAYRIM_GFX.vxLight=true/false forces it.
+   The speed check (vxSpeed) watches the time between voxel frames: after VX_LITE.warm frames averaging over VX_LITE.ms it
+   first switches to the light view, and if that is still too slow it steps back to Pixel 3D for this visit. */
+const VX_LITE={res:.66,ms:42,warm:240,cap:250};
+const vxLight=()=>W3.opts.vxLight!==undefined?!!W3.opts.vxLight:store.get('dayrim-voxlite')==='1'||!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+const VX_SPD={n:0,avg:0,last:0,light:null};
 const isHero=c=>!!(c&&ROSTER.hero[c]);
 const vxAllowed=()=>!!(G&&G.mode==='play'&&!G.story&&G.p&&isHero(G.p.char));
 function vxOn(){return !!(VX.on&&FX3.enabled&&FX3.layer&&FX3.mod&&w3On())}
 async function vxStart(){
   if(VX.on||VX.starting||!vxAllowed())return;VX.starting=true;VX.prevGfx=store.get('dayrim-gfx');
-  try{if(!FX3.enabled||!FX3.layer)await setFx3(true);if(!FX3.layer||!FX3.mod)return;FX3.layer.setVoxel(true);VX.on=true;VX.end=Infinity;moveRot=FX3.mod.ISO_TURN}
+  try{if(!FX3.enabled||!FX3.layer)await setFx3(true);if(!FX3.layer||!FX3.mod)return;VX_SPD.light=vxLight();FX3.layer.setVoxel(true,VX_SPD.light);vxSpeedReset();VX.on=true;VX.end=Infinity;moveRot=FX3.mod.ISO_TURN}
   finally{VX.starting=false;if(VX.prevGfx!==undefined&&VX.prevGfx!==null)store.set('dayrim-gfx',VX.prevGfx);vxButton()}
 }
 function vxStop(why){
@@ -172,6 +179,13 @@ function vxStop(why){
   if(VX.prevGfx==='classic')setFx3(false);if(VX.prevGfx!==undefined&&VX.prevGfx!==null)store.set('dayrim-gfx',VX.prevGfx);
   if(why&&G&&G.mode==='play')G.banner={t:3,a:'Voxel preview ended',b:why};vxButton();
 }
+function vxSpeedReset(){VX_SPD.n=0;VX_SPD.avg=0;VX_SPD.last=0}
+function vxSpeed(now){const d=VX_SPD.last?now-VX_SPD.last:0,force=W3.opts.vxLight;VX_SPD.last=now;
+  if(force!==undefined){if(!!force!==VX_SPD.light){VX_SPD.light=!!force;FX3.layer.setVoxel(true,VX_SPD.light)}return}if(!d||d>VX_LITE.cap)return;// pauses and hitches do not count
+  VX_SPD.n++;VX_SPD.avg=VX_SPD.n<30?d:VX_SPD.avg*.97+d*.03;if(VX_SPD.n>VX_LITE.warm&&VX_SPD.avg>VX_LITE.ms)vxStepDown()}
+function vxStepDown(){
+  if(!VX_SPD.light){VX_SPD.light=true;store.set('dayrim-voxlite','1');FX3.layer.setVoxel(true,true);vxSpeedReset();if(G&&G.mode==='play')G.banner={t:3,a:'Voxel view',b:'Lighter scenery, for speed on this device'};return}
+  VX.want=false;vxStop('Too slow on this device, back to '+(VX.prevGfx==='classic'?'Classic 2D':'Pixel 3D'))}
 function vxButton(){
   // always shown while playing, so players can find it; where it cannot run it says what it needs
   const play=!!(G&&G.mode==='play'),ok=vxAllowed()||VX.on;voxBtn.hidden=!play;if(!play)return;voxBtn.setAttribute('aria-disabled',String(!ok));
@@ -188,7 +202,7 @@ function vxLineup(){const p=G.p;if(!p)return;const names=Object.keys(ROSTER.hero
     const card=at(-405+(i%10)*90+38,70+Math.floor(i/10)*150+8),im=frame(n,dirOf(Math.PI/2),'idle',0),fx=card.x,fy=card.y,x0=fx-32*PS,y0=fy-61*PS;W3.cards.push({canvas:im,q:[x0,y0,x0+FS*PS,y0,x0+FS*PS,y0+FS*PS,x0,y0+FS*PS],footY:fy})})}
 // for checking in the browser console: DAYRIM_GFX.vx and __vx
 window.__vx={FX3,VX,W3};
-Object.defineProperty(W3.opts,'vx',{get:()=>({on:VX.on,starting:VX.starting,allowed:vxAllowed(),fx3:FX3.enabled,layer:!!FX3.layer,mod:!!FX3.mod,failed:FX3.failed,w3:w3On(),heroes:(W3.heroes||[]).length,cards:W3.cards.length}),enumerable:false});
+Object.defineProperty(W3.opts,'vx',{get:()=>({on:VX.on,light:VX_SPD.light,ms:+VX_SPD.avg.toFixed(1),blocks:FX3.layer&&FX3.layer.voxInfo?FX3.layer.voxInfo().blocks:0,starting:VX.starting,allowed:vxAllowed(),fx3:FX3.enabled,layer:!!FX3.layer,mod:!!FX3.mod,failed:FX3.failed,w3:w3On(),heroes:(W3.heroes||[]).length,cards:W3.cards.length}),enumerable:false});
 // the checks run only while playing: menus, pause and dialogue (the haven's stations open menus) keep the voxel view
 setInterval(()=>{if(G&&G.mode==='play'){if(VX.on){if(!vxAllowed())vxStop('');else if(!vxOn()&&!VX.starting&&!FX3.loading)vxStop('')}else if(VX.want&&!VX.starting&&!FX3.failed&&vxAllowed())vxStart()}vxButton()},250);
 /* view helpers for the voxel camera (CSS pixels on screen) */

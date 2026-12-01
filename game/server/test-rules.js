@@ -998,12 +998,12 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
  for(const [t,col] of [[1,'blue'],[2,'green'],[3,'red']]){const {r,p}=setup();run(r,1);G().p=p;p.face=0;T.releaseCharge(p,1,t);ok(p.beam&&p.beam.col===S.col[t],'Sage: the '+col+' charge fires a '+col+' beam')}
  {const {r,p,es}=setup('Sage',3);run(r,1);G().p=p;p.face=Math.PI;es[2].x=p.x+600;es[2].y=p.y;es.forEach(e=>e.slowT=0);T.releaseCharge(p,1,3);ok(es[0].slowT>=S.slow.t-.01&&es[1].slowT>=S.slow.t-.01&&!(es[2].slowT>0),'Sage: red slows every enemy near the Sage (and only near)')}
  {const {r,p,es}=setup('Sage',3);run(r,1);G().p=p;es.forEach(e=>e.slowT=0);T.releaseCharge(p,1,2);ok(es.every(e=>!(e.slowT>0)),'Sage: green does not slow')}
- {const {r,p,es}=setup('Sage',2);ok(T.abilityOf(p).fx==='raise'&&T.abilityOf(p).dur===8,'Sage: the ability is Raise Dead, 8 seconds');
+ {const {r,p,es}=setup('Sage',2);ok(T.abilityOf(p).fx==='raise'&&T.abilityOf(p).dur===15,'Sage: the ability is Raise Dead, 15 seconds');
   es[0].hp=1;es[0].x=p.x+60;G().p=p;T.hitEnemy(es[0],10,0,0);run(r,1);
   p.actions.push({n:'ability'});run(r,1);G().p=p;ok(p.abil&&p.abil.fx==='raise'&&(p.risen||[]).length===1,'Raise Dead raises an enemy that fell nearby just before');
   es[1].stunT=0;es[1].x=p.x+150;es[1].y=p.y;const hp=es[1].hp;run(r,60);ok(es[1].hp<hp,'the raised minion fights the remaining enemies');
   const e2=T.spawnMob(0,{x:p.x-60,y:p.y},false);e2.hp=1;e2.dodge=0;G().p=p;T.hitEnemy(e2,10,0,0);ok(p.risen.length===2,'enemies that die near the Sage while it lasts rise at once');
-  run(r,7*30);ok(!p.abil&&!p.risen,'the raised minions crumble when Raise Dead ends after 8 seconds')}
+  run(r,7*30);ok(p.abil&&p.risen,'the raised minions still stand 10 seconds in');run(r,7*30);ok(!p.abil&&!p.risen,'the raised minions crumble when Raise Dead ends after 15 seconds')}
  {const {r,p}=setup();p.actions.push({n:'ability'});run(r,1);G().p=p;for(let i=0;i<S.raise.max+3;i++){const e=T.spawnMob(0,{x:p.x+40,y:p.y+((i%3)-1)*30},false);e.hp=1;e.dodge=0;G().p=p;T.hitEnemy(e,10,0,0)}ok(p.risen.length===S.raise.max,'at most '+S.raise.max+' raised minions at once')}
  {const {r,p}=setup();p.actions.push({n:'ability'});run(r,1);G().p=p;const b=T.spawnMob(0,{x:p.x+40,y:p.y},false);b.vill=true;b.hp=1;b.dodge=0;T.hitEnemy(b,10,0,0);ok(!(p.risen||[]).length,'villains do not rise')}
  {const {r,p}=setup();p.actions.push({n:'ability'});run(r,1);G().p=p;const e=T.spawnMob(0,{x:p.x+40,y:p.y},false);e.hp=1;e.dodge=0;T.hitEnemy(e,10,0,0);p.input.l=true;run(r,2);G().p=p;ok(p.abil&&p.abil.fx==='raise','attacking while the dead are raised does not end it');p.input.l=false;

@@ -112,7 +112,7 @@ and side-quest props, day and night with lamp light, and weather. Bosses stay ca
 | 6 Abilities and forms | Z-103 | All 20 abilities and their Use (Wolf, Fire Truck and Aegis done in Phase 1); aim shapes drawn right for the tilted camera. **Built 2026-11-30 (prototype).** | L |
 | 7 Ultimates and combat feel | Z-104 | In-world ultimate effects, combo link, hit stop and shake, hit sparks, element reactions, passive auras, healing links. **Built 2026-11-30 (prototype).** | M |
 | 8 Around the hero | Z-105 | Floating bars and tags, status markers, aim and danger marks, pickup and revive rings, block loot, downed bodies, respawn. **Built 2026-11-30 (prototype).** | M |
-| 9 Other players, AI teammates, phones | Z-107 | Online players and AI teammates in voxel (drawing only); speed on phones with automatic step back to Pixel 3D; a lighter landscape on phones | M |
+| 9 Other players, AI teammates, phones | Z-107 | Online players and AI teammates in voxel (drawing only); speed on phones with automatic step back to Pixel 3D; a lighter landscape on phones. **Built 2026-12-01 (prototype).** | M |
 | 10 Release | Z-108 | Voxel becomes a saved graphics setting (the preview button goes); screenshot sheets for 20 heroes × 10 stages; tests and docs | S |
 | 11 Fixes from the owner's testing | Z-110 | A running list of fixes the owner reports while testing on dev ("phase 11"), kept here so none are lost; each is fixed and ticked off with a date | ongoing |
 
@@ -234,6 +234,11 @@ Hit stop and shake already move the voxel camera; the combo link stays in the HU
 - **Status in blocks.** Stun stars, webs, rust flakes, Fast and Magic motes, and carried items held overhead.
 - **Downed heroes.** A pulsing glow and a revive ring that fills.
 - **Fix (2026-11-30).** The weapon-loot flag `M.wpn` clashed with the held weapon's name, so every armed body was posed as turning loot (frozen limbs, spinning, bobbing). The loot flag is `M.lootWpn`; `poseHero` runs the keyframed `poseAnim` again; heroes face the aim while attacking (0.4 s hold) and the walk direction otherwise; minions face their heading. Covered by the posing checks in `test-three.mjs`. The dodge is a full front flip in the dodge direction again (owner request).
+
+**Phase 9, other players, AI teammates and phones (2026-12-01, Z-107).**
+- **Everyone in voxel.** AI teammates and other players already used the same voxel path as your hero, with standing tags; every field the poses read reaches other players online. Checked with 3 AI teammates in the browser; online only in the code.
+- **Light landscape for phones.** Plants voxelised with blocks 1.8 times larger, no grass tufts, pebbles, puddles or flowers, one slab per pavement tile, fewer bank stones; walls, bridges and stage shapes stay. Drawn at 66% of the screen resolution. Stage 1: 178,072 blocks instead of 486,703. On by default on touch screens.
+- **Speed check.** After about 4 s of voxel frames averaging over 42 ms, the view switches to the light landscape (remembered on the device); if still too slow, it goes back to the earlier graphics setting with a banner.
 
 **Character preview and haven house (2026-11-30, Z-118, Z-119).**
 - **Select screen.** The chosen character stands as their voxel body on a dais in a block-built medieval hall, turning like a figure on a turntable through stand, walk, sprint, attack, ability and dodge (`createPreview`, own renderer, low camera).

@@ -4,6 +4,11 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ## [Unreleased]
 
+### 1 December 2026
+
+- The Sage's Raise Dead lasts 15 seconds instead of 8, so the raised minions fight longer.
+- Voxel view on phones: a lighter version with bigger blocks for trees and plants, no small ground clutter and a lower resolution, about a third of the blocks. Phones and tablets use it on their own. If the voxel view is still too slow on a device, it switches to the lighter version, and if that is still too slow it goes back to Pixel 3D (or Classic 2D, if that was your setting) and says so.
+
 ### 30 November 2026
 
 - The Sage has a new kit. Basic spells are white and hit harder (+1); keep casting for 2 seconds and they come faster (+2) and push enemies twice as far. Hold attack for a beam: blue (+3), green (+4) or red (+6), and red also slows every enemy near the Sage for 3 seconds. The new ability, Raise Dead, lasts 8 seconds: enemies that fall near the Sage rise as its minions (up to 6) and fight the rest; press it again for Last Rites, a burst of light from the Sage and every raised minion. It replaces Arcane Bind.
