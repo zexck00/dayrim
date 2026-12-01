@@ -73,7 +73,7 @@ function renderSelect(){
   c.innerHTML='<div class="sel-top"><h2><button class="ghost tomodes" id="tomodes" type="button" aria-label="Back to game modes">‹ Modes</button>Choose your character</h2><div class="tabs"><button class="tab" type="button" data-tab="hero" aria-pressed="'+(selTab==='hero')+'">Heroes</button><button class="tab" type="button" data-tab="villain" aria-pressed="'+(selTab==='villain')+'">Villains</button></div></div>'+
   (sv?'<div class="cont"><span>Saved: '+esc(theName(sv.char))+', level '+sv.lvl+', stage '+sv.stage+'</span><button class="go" id="cont" type="button">Continue</button></div>':'')+
   '<div class="sel-body"><div class="roster">'+names.map((n,ri)=>'<button class="rc h" type="button" data-c="'+esc(n)+'" aria-pressed="'+(n===chosen)+'" aria-label="'+esc(theName(n))+', '+ARCH[ROSTER[selTab][n]].n+'"><i style="'+cardStyle(n)+'"></i>'+(CARD_ART[n]?'':'<b>'+String(ri+1).padStart(2,'0')+'</b>')+'</button>').join('')+'</div>'+
-  '<div class="detail"><div class="pv"><canvas id="pv" width="96" height="96" aria-label="Animated pixel preview"></canvas><span id="pvl" class="ctl"></span></div><h3>'+esc(theName(chosen))+'</h3><div class="role">'+(factionOf(chosen)==='hero'?'Hero':'Villain')+' · '+a.n+'</div><p>'+a.d+'</p>'+(passiveOf(chosen)?'<p class="passive"><b>Passive · '+esc(passiveOf(chosen)[0])+':</b> '+esc(passiveOf(chosen)[1])+'</p>':'')+'<p class="passive"><b>Unique quick attack:</b> '+esc(quickAttackText(chosen))+'</p>'+(ABILITIES[chosen]?'<p class="passive ability-note"><b>Ability · '+esc(abilityTitle(ABILITIES[chosen]))+':</b> '+esc(ABILITIES[chosen].d)+' <i>'+(RIDE_FX.has(ABILITIES[chosen].fx)?'C to start, C again to end early. You keep attacking.':'C to ready, click to use.')+'</i></p>':'')+mateRow()+'<button class="go" id="go" type="button">'+(sv?(confirmNew?'Confirm: erase saved run':'New game'):'Start game')+'</button><button class="ghost" id="swarm" type="button" style="margin-left:8px">The Swarm</button>'+(swarmPick?swarmPanel(sv):'')+(netAvailable()?'<button class="ghost" id="online" type="button" style="margin-left:8px">Play online</button>':'')+'<div class="sbs">'+statBars(STATS[chosen])+'</div><p class="ctl">Starts with: '+WEAPONS[w0].n+' ('+METHODS[WEAPONS[w0].m].n.toLowerCase()+'). Enemies: the '+foe+'.</p><p class="ctl">'+controls+'</p></div></div>';
+  '<div class="detail"><div class="pv"><canvas id="pv" width="96" height="96" aria-label="Animated pixel preview"></canvas></div><h3>'+esc(theName(chosen))+'</h3><div class="role">'+(factionOf(chosen)==='hero'?'Hero':'Villain')+' · '+a.n+'</div><p>'+a.d+'</p>'+(passiveOf(chosen)?'<p class="passive"><b>Passive · '+esc(passiveOf(chosen)[0])+':</b> '+esc(passiveOf(chosen)[1])+'</p>':'')+'<p class="passive"><b>Unique quick attack:</b> '+esc(quickAttackText(chosen))+'</p>'+(ABILITIES[chosen]?'<p class="passive ability-note"><b>Ability · '+esc(abilityTitle(ABILITIES[chosen]))+':</b> '+esc(ABILITIES[chosen].d)+' <i>'+(RIDE_FX.has(ABILITIES[chosen].fx)?'C to start, C again to end early. You keep attacking.':'C to ready, click to use.')+'</i></p>':'')+mateRow()+'<button class="go" id="go" type="button">'+(sv?(confirmNew?'Confirm: erase saved run':'New game'):'Start game')+'</button><button class="ghost" id="swarm" type="button" style="margin-left:8px">The Swarm</button>'+(swarmPick?swarmPanel(sv):'')+(netAvailable()?'<button class="ghost" id="online" type="button" style="margin-left:8px">Play online</button>':'')+'<div class="sbs">'+statBars(STATS[chosen])+'</div><p class="ctl">Starts with: '+WEAPONS[w0].n+' ('+METHODS[WEAPONS[w0].m].n.toLowerCase()+'). Enemies: the '+foe+'.</p><p class="ctl">'+controls+'</p></div></div>';
   c.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{selTab=b.dataset.tab;playSound(selTab==='hero'?'heroBrowse':'villainBrowse');renderSelect()});
   c.querySelectorAll('.rc').forEach(b=>{b.onclick=()=>{chosen=b.dataset.c;playSound(factionOf(chosen)==='hero'?'heroBrowse':'villainBrowse');confirmNew=false;try{localStorage.setItem('dayrim-char',chosen)}catch(e){}G.p.char=chosen;recalc();renderSelect()}});
   $('go').onclick=()=>{if(sv&&!confirmNew){confirmNew=true;renderSelect();return}confirmNew=false;audioOn();announce('start',2);clearSave();newRun(chosen);addCompanions(mates());addLog('You hit the streets as the '+esc(label(chosen))+'.');setMode('play')};
@@ -349,38 +349,52 @@ if('IntersectionObserver'in window)new IntersectionObserver(es=>{es.forEach(e=>{
 /* Select-screen preview cycles through every animation */
 const PV=[['walk',WALK_N,18,2,'Walking'],['run',WALK_N,26,2,'Sprinting'],['attack',ATTACK_N,12,2,'Attacking'],['dodge',1,1,2,'Dodging'],['pickup',3,4,2,'Picking up'],['walk',WALK_N,18,0,'Walking'],['walk',WALK_N,18,1,'Walking']];
 /* The voxel preview (owner request 2026-11-30): the chosen character's block body on a dais in a small medieval hall,
-   turning like a figure on a turntable while it stands, walks, sprints, attacks, uses its ability and dodges. The 3D
-   module is loaded on the select screen even in Classic 2D; until it is ready, or without WebGL, the sprite loop above
-   plays instead. */
-const PV3={pv:null,loading:false,failed:false},PV3_SEQ=[['idle',4.2,'Standing'],['walk',3.4,'Walking'],['run',2.4,'Sprinting'],['attack',2.8,'Attacking'],['ability',3.2,''],['dodge',1.6,'Dodging']],PV3_LEN=PV3_SEQ.reduce((a,s)=>a+s[1],0);
+   turning like a figure on a turntable while it stands, walks, sprints, attacks, holds a charged attack (blue, green, red)
+   and lets it go, uses its ability in its real look (forms, summons, see-through, leaps) and dodges. No labels (owner
+   request 2026-12-01). The 3D module is loaded on the select screen even in Classic 2D; until it is ready, or without
+   WebGL, the sprite loop above plays instead. */
+const PV3={pv:null,loading:false,failed:false},PV3_SEQ=[['idle',3.6],['walk',3.4],['run',2.2],['attack',2.6],['hold',3.6],['ability',3.6],['dodge',1.6]],PV3_LEN=PV3_SEQ.reduce((a,s)=>a+s[1],0);
 function pv3Load(){if(PV3.pv||PV3.loading||PV3.failed)return;PV3.loading=true;
   const done=m=>{try{PV3.pv=m.createPreview()}catch(e){PV3.failed=true;console.warn('Voxel preview unavailable',e)}PV3.loading=false};
   if(FX3.mod)done(FX3.mod);else import(new URL(THREE_WORLD_URL,document.baseURI).href).then(m=>{if(!FX3.mod)FX3.mod=m;done(m)},e=>{PV3.failed=true;PV3.loading=false;console.warn('Voxel preview unavailable',e)})}
-/* the hero record for one moment of the preview loop (T seconds), plus the label, banner colour and ability glow */
-function pv3State(name,T){let u=T%PV3_LEN,i=0;while(i<PV3_SEQ.length-1&&u>=PV3_SEQ[i][1]){u-=PV3_SEQ[i][1];i++}const [k,dur,lab]=PV3_SEQ[i],q=u/dur;
+/* the ability in the preview: the body record changed into its form, plus extra records (truck, decoy, ally, ghosts) */
+function pv3Ability(h,name,ab,u,front){const fx=ab?ab.fx:'',extra=[],face=h.face,stand=Object.assign({},h);
+  if(fx==='wolf'){Object.assign(h,{kind:'form',key:'pv:wolf',art:vxFormArt('wolf',{char:name,face,moving:false},0,false),weapon:undefined,wart:undefined,size:1,anim:'idle'})}
+  else if(fx==='truck'){Object.assign(h,{z:18,seated:true,anim:'idle'});extra.push({kind:'form',key:'pv:truck',art:vxFormArt('truck',{char:name,face,moving:false},0,false),size:1,x:0,y:0,face,hit:0,dash:-1,blink:false,sink:false})}
+  else if(fx==='aegis'||fx==='anvil'){h.dome={r:76,col:fx==='aegis'?0xffe178:0xff963c};h.anim='guard';h.guard=true}
+  else if(fx==='titan'){h.size=1.55*1.35;h.anim='idle'}
+  else if(fx==='vanish'||fx==='shade'){h.stealth=true;h.anim='walk';h.moving=true;h.walk=u*11}
+  else if(fx==='dive'||fx==='leap'){const k=(u*.9)%1;h.z=Math.sin(k*Math.PI)*(fx==='dive'?36:28);h.anim=fx==='dive'?'attack':'run';h.q=k;h.atk=fx==='dive';h.walk=u*17}
+  else if(fx==='blitz'){h.anim='run';h.moving=h.sprint=true;h.walk=u*17;const a=face;for(let i=1;i<=3;i++)extra.push(Object.assign({},h,{key:'pv:ghost'+i,x:-Math.cos(a)*i*14,y:-Math.sin(a)*i*14,ghost:.3/i}))}
+  else if(fx==='decoy'){h.anim='cast';h.f=0;extra.push(Object.assign({},stand,{key:'pv:decoy',x:-34,y:12,ghost:.5,face:face+.4}))}
+  else if(fx==='cyborg'){h.anim='cast';h.f=0;const sp=SPECS.Cyborg||{};extra.push(Object.assign({},stand,{kind:'rig',key:'pv:ally',name:'Cyborg',spec:sp,art:{head:vxHeadArt('Cyborg')},weapon:sp.w,wc:sp.wc,wart:vxWeaponArt(sp.w,sp.wc,sp.s),x:-36,y:14,face:face+.3,anim:'idle'}))}
+  else{h.anim='cast';h.f=u%1<.5?0:1}
+  return extra}
+/* the hero records for one moment of the preview loop (T seconds), plus the banner colour and the glow at the dais */
+function pv3State(name,T){let u=T%PV3_LEN,i=0;while(i<PV3_SEQ.length-1&&u>=PV3_SEQ[i][1]){u-=PV3_SEQ[i][1];i++}const [k,dur]=PV3_SEQ[i],q=u/dur;
   const sp=SPECS[name]||{},w=weaponOf(name),wc=w===sp.w?sp.wc:undefined,mk=vxMotionKind(w),ab=ABILITIES[name],col=rgbHex((ab&&ab.col)||spellCol(name,'orb')),front=Math.PI/2;
   const h={kind:name==='Detective'?'det':'rig',key:'pv:'+name,name,spec:sp,art:{head:vxHeadArt(name)},weapon:w,wc,wart:vxWeaponArt(w,wc,sp.s),size:1.55,face:front,moving:false,sprint:false,atk:false,guard:false,hit:0,dash:-1,dead:false,blink:false,sink:false,anim:'idle',mk,walk:0,getup:1,rise:1};
-  let label=lab,fx=null;
+  let fx=null,extra=[];
   if(k==='idle')h.face=front+q*TAU;
   else if(k==='walk'){h.face=front+q*TAU;h.moving=true;h.anim='walk';h.walk=u*11}
   else if(k==='run'){h.face=front-.7;h.moving=h.sprint=true;h.anim='run';h.walk=u*17}
   else if(k==='attack'){h.face=front-.45;const sw=.7,v=u%sw;if(u<sw*3){h.atk=true;h.anim='attack';h.q=v/sw}}
-  else if(k==='ability'){h.face=front-.2;label=ab?'Ability · '+ab.n:'Special attack';
-    if(u<1.2){const c=u/1.2;h.anim=mk==='cast'?'cast':'charge';h.chg=c;h.f=0;fx={col,k:c,burst:0}}
-    else if(u<2){const c=(u-1.2)/.8;h.atk=true;h.anim='attack';h.q=c;fx={col,k:1,burst:c}}
-    else fx={col,k:Math.max(0,1-(u-2)/.6),burst:1}}
+  else if(k==='hold'){h.face=front-.3;// hold to charge through blue, green and red, then let go
+    const H=2.8;if(u<H){const c=u/H,tier=c<.33?1:c<.66?2:3,tc=rgbHex(TIER_COL[tier]);h.atk=true;h.chg=c;h.anim=shotUser({weapon:w,char:name})?'attack':'charge';h.q=0;h.f=0;fx={col:tc,k:.35+.65*c,burst:0,core:{col:tc,k:c}}}
+    else{const c=(u-H)/(dur-H);h.atk=true;h.anim='attack';h.q=Math.min(1,c*1.6);fx={col:rgbHex(TIER_COL[3]),k:Math.max(0,1-c),burst:c}}}
+  else if(k==='ability'){h.face=front-.2;extra=pv3Ability(h,name,ab,u,h.face);fx={col,k:u<.5?u/.5:u>dur-.5?(dur-u)/.5:1,burst:0}}
   else if(k==='dodge'){h.face=0;if(q<.55){h.anim='dodge';h.dash=q/.55}}
   // banners in the character's role colour (as on the party list), a shade darker so they read as cloth
   const rc=parseInt((ROLE_COL[archKey(name)]||'#8a2a2a').slice(1),16),m=.78;
-  return{h,label,fx,banner:((((rc>>16)&255)*m)<<16)|((((rc>>8)&255)*m)<<8)|((rc&255)*m)}}
+  return{h:[h,...extra],fx,banner:((((rc>>16)&255)*m)<<16)|((((rc>>8)&255)*m)<<8)|((rc&255)*m)}}
 function drawPreview(now){const cv=$('pv');if(!cv)return;pv3Load();
   if(PV3.pv&&!PV3.failed&&SPECS[chosen]){try{const r=cv.getBoundingClientRect(),Wp=Math.max(64,Math.round(r.width)),Hp=Math.max(64,Math.round(r.height));if(cv.width!==Wp||cv.height!==Hp){cv.width=Wp;cv.height=Hp}
       const s=pv3State(chosen,now/1000),src=PV3.pv.render(s.h,{W:Wp,H:Hp,t:now/1000,banner:s.banner,fx:s.fx}),g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.drawImage(src,0,0,Wp,Hp);
-      const l=$('pvl');if(l&&l.textContent!==s.label)l.textContent=s.label;return}
+      return}
     catch(e){PV3.failed=true;console.warn('Voxel preview off',e)}}
   if(cv.width!==96||cv.height!==96){cv.width=cv.height=96}
   const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,96,96);
-  const seg=Math.floor(now/1400)%PV.length,[anim,nf,fps,dir,label]=PV[seg],f=Math.floor(now/1000*fps)%nf;g.fillStyle='rgba(10,14,28,.5)';g.beginPath();g.ellipse(48,90,20,5,0,0,TAU);g.fill();blit(g,chosen,48,88,dir,anim,f,false,anim==='dodge'?(now/1000*9)%TAU:0);const l=$('pvl');if(l&&l.textContent!==label)l.textContent=label}
+  const seg=Math.floor(now/1400)%PV.length,[anim,nf,fps,dir]=PV[seg],f=Math.floor(now/1000*fps)%nf;g.fillStyle='rgba(10,14,28,.5)';g.beginPath();g.ellipse(48,90,20,5,0,0,TAU);g.fill();blit(g,chosen,48,88,dir,anim,f,false,anim==='dodge'?(now/1000*9)%TAU:0)}
 /* Loop */
 /* Phones play in landscape only. mobileLand: the phone landscape layout (joystick bottom left, attack cluster bottom
    right, small status top left). rotateWait: a phone held upright sees the turn-sideways notice and solo play waits. */

@@ -110,8 +110,8 @@ function w3Light(n,tint,inView){
   if(n>.2&&G.p)lights.push({x:G.p.x,y:G.p.y,z:40,col:'#aabce6',r:170,i:.4*n});
   if(n>.2&&G.safe)lights.push({x:G.safe.x,y:G.safe.y,z:20,col:'#6fdca0',r:150,i:.5*n});
   // combat for the 3D layer: shot glows, beams (same start and growth as the 2D beam) and new hits
-  const iso=W3.f&&W3.f.iso,shots=G.shots.filter(inView).map(s=>({x:s.x,y:s.y+(iso?VX_CHEST:0),z:(iso?VX_CHEST:18)+(thrownLift(s)||0),col:s.col,big:!!s.big}));
-  const beams=G.players.filter(q=>q.beam&&!(q.deadT>0)).map(q=>{const b=q.beam,ca=Math.cos(b.a),sa=Math.sin(b.a);return{x:q.x+ca*18,y:q.y+sa*18,z:22,a:b.a,len:b.len*(b.ext||0),col:b.col,full:!!b.full}});
+  const iso=W3.f&&W3.f.iso,shots=G.shots.filter(inView).map(s=>({x:s.x,y:s.y+(iso?VX_CHEST:0),z:(iso?VX_HAND:18)+(thrownLift(s)||0),col:s.col,big:!!s.big}));
+  const beams=G.players.filter(q=>q.beam&&!(q.deadT>0)).map(q=>{const b=q.beam,ca=Math.cos(b.a),sa=Math.sin(b.a);return{x:q.x+ca*18,y:q.y+sa*18,z:iso?VX_HAND:22,a:b.a,len:b.len*(b.ext||0),col:b.col,full:!!b.full}});
   const hits=[];for(const f of G.fx){if(W3.seen.has(f))continue;W3.seen.add(f);
     if(f.k==='spark')hits.push({k:'spark',x:f.x,y:f.y+24,z:24,col:f.c,power:f.crit?1.6:1});
     else if(f.k==='bossdie')hits.push({k:'bossdie',x:f.x,y:f.y,z:40,col:'255,200,140',power:2});
@@ -411,9 +411,12 @@ function vxHazard(h){const q=clamp(h.t/1.2,0,1),t=G.t,R=h.r||40;if(q<=0)return;
    Shots fly at chest height (a shot's y is drawn 23 units above its ground track in 2D, as it leaves the hand), so the
    voxel view puts the ground point back under it and raises the blocks. Each kind has its own block shape; tiers,
    piercing and push add rings and streaks, as the 2D ornaments do. */
-const VX_CHEST=23,HEX=c=>rgbHex(c||'255,200,120');
+/* VX_CHEST: shots start 24 above the feet in the 2D rules, so their ground track is y+VX_CHEST. VX_HAND: the height of
+   a voxel hero's hand held out in front (shoulders are at 28×1.55≈43), where shots, muzzle flashes, charges and beams
+   start (owner request 2026-12-01: they sat at hip height). */
+const VX_CHEST=23,VX_HAND=38,HEX=c=>rgbHex(c||'255,200,120');
 const vxLine=(x,y,z,dx,dy,n,step,s0,s1,col,glow,dz=0)=>{for(let i=0;i<n;i++){const k=n>1?i/(n-1):0;vxB(x-dx*i*step,y-dy*i*step,z-dz*i*step-(s0+(s1-s0)*k)/2,s0+(s1-s0)*k,typeof col==='function'?col(k):col,glow)}};
-function vxShot(s){const f=s.fx||'bullet',a=Math.atan2(s.vy,s.vx),dx=Math.cos(a),dy=Math.sin(a),lift=thrownLift(s)||0,x=s.x,y=s.y+VX_CHEST,z=VX_CHEST+lift,c=HEX(s.col),big=s.big?1.6:1,t=G.t;
+function vxShot(s){const f=s.fx||'bullet',a=Math.atan2(s.vy,s.vx),dx=Math.cos(a),dy=Math.sin(a),lift=thrownLift(s)||0,x=s.x,y=s.y+VX_CHEST,z=VX_HAND+lift,c=HEX(s.col),big=s.big?1.6:1,t=G.t;
   // thrown and lobbed shots keep their shadow on the ground track
   if(lift>0||s.hopT||s.lob){ctx.fillStyle='rgba(10,14,20,.28)';ctx.beginPath();ctx.ellipse(x,y,7+lift*.04,3,0,0,TAU);ctx.fill()}
   if(f==='bullet'||f==='tracer'||f==='pellet'){const n=f==='tracer'?9:f==='pellet'?3:5;vxB(x,y,z-1.5,3,0xffffff,1);vxLine(x-dx*4,y-dy*4,z,dx,dy,n,4,2.6,1,c,1)}
@@ -435,13 +438,13 @@ function vxShot(s){const f=s.fx||'bullet',a=Math.atan2(s.vy,s.vx),dx=Math.cos(a)
 const VX_SWING={axe:0xff7832,cleaver:0xf04646,bat:0xffdc82,knife:0xc8f0ff,sword:0xbe6eff,scythe:0x6effaa,hammer:0xffaa46,trident:0x6ee6ff,spear:0xfff0be,fists:0xffffff};
 function vxAttackFx(p){if(reduced||p.deadT>0)return;const face=p.face||0,c=Math.cos(face),sn=Math.sin(face),hx=p.x+c*22,hy=p.y+sn*22,kind=attackKind(p);
   if(p.atkT>0){const q=1-p.atkT/(p.atkDur||.3);
-    if(kind==='shoot'&&q<.4){const k=1-q/.4,mx=hx+c*10,my=hy+sn*10;vxB(mx,my,24-3*k,6*k+1,0xfffad2,1);for(const o of [-.5,0,.5])vxB(mx+Math.cos(face+o)*9*k,my+Math.sin(face+o)*9*k,23,2.6*k+.6,0xffbe50,1)}
-    else if(kind==='spell'){const col=HEX(spellCol(p.char,'orb')),r=7+4*Math.sin(q*Math.PI);for(let i=0;i<6;i++){const a=G.t*6+i*TAU/6;vxB(hx+Math.cos(a)*r,hy+Math.sin(a)*r,25+Math.sin(a)*r*.4,1.8,col,1)}}}
+    if(kind==='shoot'&&q<.4){const k=1-q/.4,mx=hx+c*10,my=hy+sn*10;vxB(mx,my,VX_HAND-3*k,6*k+1,0xfffad2,1);for(const o of [-.5,0,.5])vxB(mx+Math.cos(face+o)*9*k,my+Math.sin(face+o)*9*k,VX_HAND-1,2.6*k+.6,0xffbe50,1)}
+    else if(kind==='spell'){const col=HEX(spellCol(p.char,'orb')),r=7+4*Math.sin(q*Math.PI);for(let i=0;i<6;i++){const a=G.t*6+i*TAU/6;vxB(hx+Math.cos(a)*r,hy+Math.sin(a)*r,VX_HAND+1+Math.sin(a)*r*.4,1.8,col,1)}}}
   if(p.swing>0){const q=1-p.swing/.17,arc=p.swingArc||1.1,st=(p.swingA||face)-arc,en=st+2*arc*q,a0=st+Math.max(0,q-.45)*2*arc,R=(p.swingR||60)*.9,col=VX_SWING[p.weapon]||0xe6f0ff,n=Math.max(3,Math.round((en-a0)*R/5));
-    for(let i=0;i<=n;i++){const a=a0+(en-a0)*i/n,tip=i===n;for(const rr of [R*.95,R*.72]){vxB(p.x+Math.cos(a)*rr,p.y+Math.sin(a)*rr,24-1.5+(tip?-1:0),tip?5:3.2*(.5+.5*i/n),tip?0xffffff:col,1)}}}
+    for(let i=0;i<=n;i++){const a=a0+(en-a0)*i/n,tip=i===n;for(const rr of [R*.95,R*.72]){vxB(p.x+Math.cos(a)*rr,p.y+Math.sin(a)*rr,VX_HAND-5.5+(tip?-1:0),tip?5:3.2*(.5+.5*i/n),tip?0xffffff:col,1)}}}
   // Rapid fire: after two seconds of steady shots, a hot glow circles the gun hand and embers fly off it
-  if(p.streakOn&&G.t-(p.lastShot||-9)<STREAK.gap){for(let i=0;i<6;i++){const a=G.t*9+i*TAU/6;vxB(hx+Math.cos(a)*9,hy+Math.sin(a)*9,22+Math.sin(a*2)*4,3.4,i%2?0xffe08a:0xff8a30,1)}vxB(hx,hy,22,4,0xfff2c0,1);
-    for(let i=0;i<3;i++){const u=vxFr(G.t*2.5+i/3);vxB(hx-c*u*16,hy-sn*u*16,24+u*18,3.4*(1-u)+.8,0xffc040,1)}}}
+  if(p.streakOn&&G.t-(p.lastShot||-9)<STREAK.gap){for(let i=0;i<6;i++){const a=G.t*9+i*TAU/6;vxB(hx+Math.cos(a)*9,hy+Math.sin(a)*9,VX_HAND-2+Math.sin(a*2)*4,3.4,i%2?0xffe08a:0xff8a30,1)}vxB(hx,hy,VX_HAND-2,4,0xfff2c0,1);
+    for(let i=0;i<3;i++){const u=vxFr(G.t*2.5+i/3);vxB(hx-c*u*16,hy-sn*u*16,VX_HAND+u*18,3.4*(1-u)+.8,0xffc040,1)}}}
 /* ---- Phase 5: quick attacks (hold to charge) in blocks ----
    The tier ring (blue, green, red: TIER_COL) lies around the feet as a ring of blocks that pulses, with sparks rising
    from it at green and red. Marksmen see the fan of the coming charged shot as marching dotted blocks at chest height,
@@ -453,20 +456,20 @@ function vxChargeFx(p,face,c,sn){let m=VX_CHG.get(p);if(!m){m={chg:0,tier:0,burs
   // the release burst: blocks flying out in the tier colour (white-gold for an untiered release)
   if(m.chg>=CHARGE.min&&k<=0){m.burst={t0:tm,tier:m.tier,x:p.x+c*18,y:p.y+sn*18}}m.chg=k;m.tier=t;
   if(m.burst){const b=m.burst,u=(tm-b.t0)/.35;if(u>=1)m.burst=null;else{const col=b.tier?rgbHex(TIER_COL[b.tier]):0xfff0b4,n=10+b.tier*4;
-    for(let i=0;i<n;i++){const a=i*TAU/n+b.t0,r=6+u*(26+b.tier*10);vxB(b.x+Math.cos(a)*r,b.y+Math.sin(a)*r,22+Math.sin(i*1.7)*6*u,(3.6+b.tier*.4)*(1-u)+.4,i%3?col:0xffffff,1)}}}
+    for(let i=0;i<n;i++){const a=i*TAU/n+b.t0,r=6+u*(26+b.tier*10);vxB(b.x+Math.cos(a)*r,b.y+Math.sin(a)*r,VX_HAND-2+Math.sin(i*1.7)*6*u,(3.6+b.tier*.4)*(1-u)+.4,i%3?col:0xffffff,1)}}}
   vxAuraRing(p,k,t);
   if(k<=0||p.beam)return;
   const hx=p.x+c*20,hy=p.y+sn*20;
   if(shotUser(p)){// marksmen: the fan of the coming shot, marching dots, and a ring at the hand once it is ready
     const C=CHARGED_SHOT[p.weapon]||CHARGED_SHOT.pistol,ok=k>=CHARGE.min,L=(C.flash?C.flash.range:Math.min(260,C.sp*(C.life||.5)))*(.35+.65*k),n=C.flash?5:Math.max(1,Math.min(C.n,7)),sp=C.flash?C.flash.arc*2:C.spread,off=reduced?0:(tm*30)%12;
-    for(let i=0;i<n;i++){const a=face+(n>1?-sp/2+sp*i/(n-1):0),ca=Math.cos(a),sa=Math.sin(a);for(let d=12+off;d<L;d+=12)vxB(hx+ca*d,hy+sa*d,22,ok?2:1.4,ok?0xffe9a0:0xb8a878,1)}
-    if(ok)for(let i=0;i<8;i++){const a=i*TAU/8+tm*8;vxB(hx+Math.cos(a)*9,hy+Math.sin(a)*9,22+Math.sin(a)*3,1.8,0xffe9a0,1)}
-    vxB(hx,hy,22-(3+3*k)/2,3+3*k,0xfffadc,1);return}
+    for(let i=0;i<n;i++){const a=face+(n>1?-sp/2+sp*i/(n-1):0),ca=Math.cos(a),sa=Math.sin(a);for(let d=12+off;d<L;d+=12)vxB(hx+ca*d,hy+sa*d,VX_HAND-2,ok?2:1.4,ok?0xffe9a0:0xb8a878,1)}
+    if(ok)for(let i=0;i<8;i++){const a=i*TAU/8+tm*8;vxB(hx+Math.cos(a)*9,hy+Math.sin(a)*9,VX_HAND-2+Math.sin(a)*3,1.8,0xffe9a0,1)}
+    vxB(hx,hy,VX_HAND-2-(3+3*k)/2,3+3*k,0xfffadc,1);return}
   // everyone else: a glowing core at the hand, a turning ring when ready, sparks drawn in
   const col=rgbHex(spellCol(p.char,'orb')),R=3+10*k+(reduced?0:Math.sin(tm*18)*1.5);
-  vxB(hx,hy,24-R*.35,R*.7,0xffffff,1);vxB(hx,hy,24-R*.55,R*1.1,col,1);
-  if(k>=CHARGE.min)for(let i=0;i<10;i++){const a=i*TAU/10+tm*8;vxB(hx+Math.cos(a)*(R+6),hy+Math.sin(a)*(R+6),24+Math.sin(a*2)*2,1.8,col,1)}
-  if(!reduced)for(let i=0;i<6;i++){const q=vxFr(tm*3+i/6),a=i*2.1+tm,d=40*(1-q)+6;vxB(hx+Math.cos(a)*d,hy+Math.sin(a)*d,24+(1-q)*10*Math.sin(i),1.6+q,col,1)}}
+  vxB(hx,hy,VX_HAND-R*.35,R*.7,0xffffff,1);vxB(hx,hy,VX_HAND-R*.55,R*1.1,col,1);
+  if(k>=CHARGE.min)for(let i=0;i<10;i++){const a=i*TAU/10+tm*8;vxB(hx+Math.cos(a)*(R+6),hy+Math.sin(a)*(R+6),VX_HAND+Math.sin(a*2)*2,1.8,col,1)}
+  if(!reduced)for(let i=0;i<6;i++){const q=vxFr(tm*3+i/6),a=i*2.1+tm,d=40*(1-q)+6;vxB(hx+Math.cos(a)*d,hy+Math.sin(a)*d,VX_HAND+(1-q)*10*Math.sin(i),1.6+q,col,1)}}
 /* The aura at the feet, in the hero's own colours (their spell colour inside, the tier colour outside once charged):
    while charging, an inner ring of the hero's colour turns one way and waves up and down, an outer ring in the tier's
    colour (blue, green, red) turns the other way and pulses, and motes of the hero's colour rise faster as the charge
@@ -531,7 +534,7 @@ function vxSigFx(f,q,al){const k=f.k;
   if(k==='flamepillar'){const H=180*Math.min(1,q*3),w=f.r*.55*(1-q*.4);vxRingFlat(f.x,f.y,f.r*(.6+q*.5),'255,140,40',al);for(let z=0;z<H;z+=8){const t=z/H;vxB(f.x+Math.sin(G.t*9+z)*w*.15,f.y,z,w*(1-t*.6),t<.3?0xc83a1a:t<.7?0xff8a30:0xffe080,1)}return true}
   if(k==='pounce'){vxDots(f.x0,f.y0,20,f.x1,f.y1,20,10,2.6,0xffd26e,30);return true}
   if(k==='rope'){const u=Math.min(1,q*2),x1=f.x0+(f.x1-f.x0)*u,y1=f.y0+(f.y1-f.y0)*u;vxDots(f.x0,f.y0,26,x1,y1,26,6,1.8,0xc8aa6e,60*u);return true}
-  if(k==='raybeam'){const L=f.len*Math.min(1,q*4),w=6*al+2,dx=Math.cos(f.a),dy=Math.sin(f.a);for(let d=0;d<L;d+=5){vxB(f.x+dx*d,f.y+dy*d,24-w/2,w,(d/5)%2?0x78ffe6:0xebfffa,1)}return true}
+  if(k==='raybeam'){const L=f.len*Math.min(1,q*4),w=6*al+2,dx=Math.cos(f.a),dy=Math.sin(f.a);for(let d=0;d<L;d+=5){vxB(f.x+dx*d,f.y+dy*d,VX_HAND-w/2,w,(d/5)%2?0x78ffe6:0xebfffa,1)}return true}
   if(k==='hose'){for(let i=0;i<14;i++){const u=((i*.37)%1)*q*1.4,sp=(i%5-2)*.12,d=30+u*150;vxB(f.x+Math.cos(f.a+sp)*d,f.y+Math.sin(f.a+sp)*d,24*(1-u*.8),4,0x96d7ff,1)}return true}
   if(k==='voidfield'){const R=f.r*Math.min(1,q*f.m*3);if(!reduced)for(let i=0;i<18;i++){const u=vxFr(G.t*.5+i/18),an=i*2.4+G.t*(1.5+u*2),rr=R*(1-u)*.9;vxB(f.x+Math.cos(an)*rr,f.y+Math.sin(an)*rr,u*50,3*(1-u)+.8,i%3?0x6a3ad8:0xc080ff,1)}return false}
   if(k==='timefield'){const R=f.r*Math.min(1,q*2.5);vxTimeWall(f.x,f.y,R,0x70ddff);return false}

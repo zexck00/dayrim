@@ -7,6 +7,9 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 ### 1 December 2026
 
 - The Sage's Raise Dead lasts 15 seconds instead of 8, so the raised minions fight longer.
+- Voxel view: charged attacks, the charge glow, muzzle flashes, Rapid fire, beams and shots now start at your hero's hand and chest instead of at hip height.
+- Character preview: no more labels under the preview. It now also shows each hero holding a charged attack (blue, green, then red at the hand) and letting it go, and the ability in its real look: the Detective turns into the werewolf, the Firefighter rides the fire truck, the Guardian raises the Aegis dome, the Cyborg grows into Titan Form, the Ranger and the Shadow vanish, Falcon EX and the Beastmaster leap, the Phantom leaves afterimages, the Illusionist makes a decoy and the Inventor calls his Cyborg ally.
+- The modes screen: Quick Game no longer has a line of text under it and is the same size as Story and Warzone.
 - Voxel view on phones: a lighter version with bigger blocks for trees and plants, no small ground clutter and a lower resolution, about a third of the blocks. Phones and tablets use it on their own. If the voxel view is still too slow on a device, it switches to the lighter version, and if that is still too slow it goes back to Pixel 3D (or Classic 2D, if that was your setting) and says so.
 
 ### 30 November 2026
