@@ -6,6 +6,7 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ### 1 December 2026
 
+- The voxel view is now a graphics setting: the Graphics button steps through Classic 2D, Pixel 3D and Voxel and remembers your choice. The separate voxel button is gone, and if you had the voxel view on it stays on. Villains and Story mode use Pixel 3D for now.
 - New music on the title and menu screens: three new songs (Title & Menu, v2 and v3) join the old title and menu music. Each time you open the game it starts on a random one, and when a song ends the next one plays in a shuffled order. Music in the stages is unchanged.
 - New hero: the Gunslinger replaces the Shadow (card 07, with new card art). Long dark hair under a purple bandana, a studded duster with two crossed ammo belts, and a sawed-off shotgun. Hold attack to keep firing a combo of three shotgun blasts that hit ×2, ×2 and ×3, then the combo starts again; there is no charged attack. Shots push back, and Rapid fire works as for the Detective. His ability, Dual Guns, lasts 8 seconds: a second shotgun, +3 speed, and both guns fire at once while turning round him, so the shots circle all the way, with a purple aura; press it again for Bullet Storm, a ring of shots all around him. Saved Shadow progress carries over to the Gunslinger.
 - New weapon: the Sawed-off Shotgun.

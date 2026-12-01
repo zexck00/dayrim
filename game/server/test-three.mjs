@@ -116,6 +116,9 @@ ok(['lootGold','lootPotion','lootFast','lootMagic','lootStamina','lootGem'].ever
   const st={map,ground,MW,MH,T,chunks:[{tx0:0,ty0:0,tx1:MW,ty1:MH,canvas:cv(MW*T,MH*T)}],props,avoid:[],biome:null};
   try{const full=buildVoxel(st,STAGE_THEMES[0],false),lite=buildVoxel(st,STAGE_THEMES[0],true),a=full.userData.blocks,b=lite.userData.blocks;
     ok(VOX_LIGHT>1&&b>0&&b<a*.5&&lite.userData.light&&!full.userData.light,'the phone landscape uses under half the blocks ('+b+' of '+a+')')}finally{globalThis.document=keep}}
+// Phase 10: voxel is a saved graphics choice (Classic 2D, Pixel 3D, Voxel); the old separate voxel button is gone
+{const fs=await import('node:fs');const h=fs.readFileSync(new URL('../dayrim.html',import.meta.url),'utf8');
+  ok(!h.includes('id="voxbtn"')&&/const GFX_MODES=\['classic','pixel3d','voxel'\]/.test(h)&&h.includes("VX={on:false,end:Infinity,starting:false,want:gfxMode()==='voxel'}"),'voxel is the third Graphics choice and the old voxel button is gone')}
 ok(STAGE_THEMES.every(t=>WEATHER[t.weather]),'every stage has a weather recipe');
 ok(new Set(STAGE_THEMES.map(t=>t.weather)).size===10,'each stage has its own weather');
 console.log('\n'+n+' checks passed');

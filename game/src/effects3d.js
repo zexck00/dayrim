@@ -5,9 +5,17 @@ const FX3={enabled:false,layer:null,loading:false,failed:false,mod:null};
 const fx3Canvas=$('fx3'),fx3Button=$('fx3btn');
 const W3={seen:new WeakSet(),d3:false,uctx:null,octx:null,base:null,baseInv:null,cards:[],w:null,tide:-1,props:new Map(),bossCv:new WeakMap(),baking:false,slow:0,slowT:0,
   opts:{pal:true,ink:true,dither:true}};
-const gfxLabel=()=>FX3.failed?'Graphics: Classic 2D (3D unavailable)':FX3.enabled?'Graphics: Pixel 3D':'Graphics: Classic 2D';
+/* Graphics (Phase 10, 2026-12-01): one saved setting with three choices, dayrim-gfx = classic, pixel3d or voxel. Voxel draws
+   heroes outside Story mode in the voxel view and everything else in Pixel 3D; the old separate voxel button (dayrim-vox)
+   is gone and a saved 'on' becomes the voxel choice. */
+const GFX_MODES=['classic','pixel3d','voxel'];
+const gfxMode=()=>{const g=store.get('dayrim-gfx');return GFX_MODES.includes(g)?g:'pixel3d'};
+const gfxLabel=()=>FX3.failed?'Graphics: Classic 2D (3D unavailable)':!FX3.enabled?'Graphics: Classic 2D':gfxMode()==='voxel'?'Graphics: Voxel':'Graphics: Pixel 3D';
+async function setGfx(m){if(!GFX_MODES.includes(m))m='pixel3d';store.set('dayrim-gfx',m);VX.want=m==='voxel';if(!VX.want&&VX.on)vxStop('');await setFx3(m!=='classic');fx3Button.textContent=gfxLabel()}
+/* the Graphics button and the menu's Settings tab step through the three choices; without WebGL only Classic 2D is left */
+const gfxNext=()=>setGfx(FX3.failed?'classic':GFX_MODES[(GFX_MODES.indexOf(FX3.enabled?gfxMode():'classic')+1)%3]);
 async function setFx3(on){
-  FX3.enabled=on;store.set('dayrim-gfx',on?'pixel3d':'classic');fx3Button.textContent=gfxLabel();fx3Button.setAttribute('aria-pressed',String(on));
+  FX3.enabled=on;fx3Button.textContent=gfxLabel();fx3Button.setAttribute('aria-pressed',String(on));
   if(!on){fx3Canvas.hidden=true;return}if(FX3.layer||FX3.loading)return;FX3.loading=true;
   try{const mod=await import(new URL(THREE_WORLD_URL,document.baseURI).href);FX3.mod=mod;FX3.layer=mod.createWorld(fx3Canvas);FX3.failed=false;W3.w=null}
   catch(e){console.warn('Pixel 3D unavailable',e);FX3.failed=true;FX3.enabled=false;fx3Button.textContent=gfxLabel();fx3Button.setAttribute('aria-pressed','false');fx3Canvas.hidden=true}
@@ -15,7 +23,7 @@ async function setFx3(on){
 }
 function fx3Off(reason){if(FX3.layer)try{FX3.layer.dispose()}catch(e){}FX3.layer=null;FX3.enabled=false;FX3.failed=true;fx3Canvas.hidden=true;fx3Button.textContent=gfxLabel();fx3Button.setAttribute('aria-pressed','false');console.warn('Pixel 3D off:',reason)}
 fx3Canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fx3Off('context lost')});
-fx3Button.onclick=()=>setFx3(!FX3.enabled);
+fx3Button.onclick=()=>gfxNext();
 blitHook=w3Card;
 // for checking the look in the browser console: DAYRIM_GFX.pal / .ink / .dither = false
 window.DAYRIM_GFX=W3.opts;W3.opts.finalPreview=art=>{G.fx.push({k:'bossult',art,name:art,move:FINAL.names[art]||'Final assault',x:0,y:0,t:FINAL.wind+.5,m:FINAL.wind+.5});return 'ok'};Object.defineProperty(W3.opts,'state',{get:()=>({cards:W3.cards.map(c=>[c.canvas.width,Math.round(c.footY)]),slow:W3.slow,fx:FX3.layer&&FX3.layer.stats(),p:G.p&&[Math.round(G.p.x),Math.round(G.p.y)],water:(()=>{const i=G.w.ground.findIndex((g,j)=>g===3&&!G.w.map[j]);return i<0?null:[(i%MW+.5)*T,((i/MW|0)+.5)*T]})(),tree:(G.w.props.find(o=>o.t==='tree')||{}).x}),enumerable:false});
@@ -150,19 +158,18 @@ function drawFx3(now){
   const dt=performance.now()-t0;W3.slowT+=1;W3.slow=W3.slow*.97+dt*.03;
   if(W3.slowT>180&&W3.slow>22){if(vxOn()){W3.slowT=0;W3.slow=0;vxStepDown();return}store.set('dayrim-gfx','classic');fx3Off('too slow ('+W3.slow.toFixed(1)+' ms)')}
 }
-{const g=store.get('dayrim-gfx');fx3Button.textContent=gfxLabel();if(g!=='classic')setFx3(true)}
+{if(store.get('dayrim-vox')==='1'&&store.get('dayrim-gfx')!=='classic')store.set('dayrim-gfx','voxel');store.set('dayrim-vox','');fx3Button.textContent=gfxLabel();if(gfxMode()!=='classic')setFx3(true)}
 
-/* ---- Voxel preview (proof of concept): Stage 1 with the Detective, two minutes at a time ----
-   An isometric camera, block ground, walls and trees, and a block-built Detective. Drawing and camera only:
-   aim is still a world point and movement still sends a world direction, so the rules see the same game. */
-/* Phase 0: open to every hero on every stage, with no time limit, while the voxel heroes are built (VOXEL_PLAN.md) */
-/* The voxel view remembers that the player turned it on (dayrim-vox) and keeps itself on: menus, pause, the title, a new
-   run or a new stage never turn it off. Only its own button does (owner request 2026-11-30). */
-const VX={on:false,end:Infinity,prevGfx:null,starting:false,want:store.get('dayrim-vox')==='1'},voxBtn=$('voxbtn');
+/* ---- Voxel view ----
+   An isometric camera, block ground, walls and trees, and block-built heroes. Drawing and camera only: aim is still a world
+   point and movement still sends a world direction, so the rules see the same game. It is the Graphics choice 'voxel'
+   (VX.want): menus, pause, the title, a new run or a new stage never turn it off, and it starts by itself whenever the
+   player is a hero outside Story mode. */
+const VX={on:false,end:Infinity,starting:false,want:gfxMode()==='voxel'};
 /* Phase 9, phones: the light voxel view (fewer, larger blocks, VX_LITE.res of the screen resolution) is the default on touch
    screens and on any device the speed check has stepped down (dayrim-voxlite). DAYRIM_GFX.vxLight=true/false forces it.
    The speed check (vxSpeed) watches the time between voxel frames: after VX_LITE.warm frames averaging over VX_LITE.ms it
-   first switches to the light view, and if that is still too slow it steps back to Pixel 3D for this visit. */
+   first switches to the light view, and if that is still too slow it steps back to Pixel 3D and saves that choice. */
 const VX_LITE={res:.66,ms:42,warm:240,cap:250};
 const vxLight=()=>W3.opts.vxLight!==undefined?!!W3.opts.vxLight:store.get('dayrim-voxlite')==='1'||!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
 const VX_SPD={n:0,avg:0,last:0,light:null};
@@ -170,14 +177,13 @@ const isHero=c=>!!(c&&ROSTER.hero[c]);
 const vxAllowed=()=>!!(G&&G.mode==='play'&&!G.story&&G.p&&isHero(G.p.char));
 function vxOn(){return !!(VX.on&&FX3.enabled&&FX3.layer&&FX3.mod&&w3On())}
 async function vxStart(){
-  if(VX.on||VX.starting||!vxAllowed())return;VX.starting=true;VX.prevGfx=store.get('dayrim-gfx');
+  if(VX.on||VX.starting||!vxAllowed())return;VX.starting=true;
   try{if(!FX3.enabled||!FX3.layer)await setFx3(true);if(!FX3.layer||!FX3.mod)return;VX_SPD.light=vxLight();FX3.layer.setVoxel(true,VX_SPD.light);vxSpeedReset();VX.on=true;VX.end=Infinity;moveRot=FX3.mod.ISO_TURN}
-  finally{VX.starting=false;if(VX.prevGfx!==undefined&&VX.prevGfx!==null)store.set('dayrim-gfx',VX.prevGfx);vxButton()}
+  finally{VX.starting=false;vxButton()}
 }
 function vxStop(why){
   if(!VX.on)return;VX.on=false;moveRot=0;if(FX3.layer)FX3.layer.setVoxel(false);
-  if(VX.prevGfx==='classic')setFx3(false);if(VX.prevGfx!==undefined&&VX.prevGfx!==null)store.set('dayrim-gfx',VX.prevGfx);
-  if(why&&G&&G.mode==='play')G.banner={t:3,a:'Voxel preview ended',b:why};vxButton();
+  if(why&&G&&G.mode==='play')G.banner={t:3,a:'Voxel view off',b:why};vxButton();
 }
 function vxSpeedReset(){VX_SPD.n=0;VX_SPD.avg=0;VX_SPD.last=0}
 function vxSpeed(now){const d=VX_SPD.last?now-VX_SPD.last:0,force=W3.opts.vxLight;VX_SPD.last=now;
@@ -185,14 +191,9 @@ function vxSpeed(now){const d=VX_SPD.last?now-VX_SPD.last:0,force=W3.opts.vxLigh
   VX_SPD.n++;VX_SPD.avg=VX_SPD.n<30?d:VX_SPD.avg*.97+d*.03;if(VX_SPD.n>VX_LITE.warm&&VX_SPD.avg>VX_LITE.ms)vxStepDown()}
 function vxStepDown(){
   if(!VX_SPD.light){VX_SPD.light=true;store.set('dayrim-voxlite','1');FX3.layer.setVoxel(true,true);vxSpeedReset();if(G&&G.mode==='play')G.banner={t:3,a:'Voxel view',b:'Lighter scenery, for speed on this device'};return}
-  VX.want=false;vxStop('Too slow on this device, back to '+(VX.prevGfx==='classic'?'Classic 2D':'Pixel 3D'))}
-function vxButton(){
-  // always shown while playing, so players can find it; where it cannot run it says what it needs
-  const play=!!(G&&G.mode==='play'),ok=vxAllowed()||VX.on;voxBtn.hidden=!play;if(!play)return;voxBtn.setAttribute('aria-disabled',String(!ok));
-  if(!ok){voxBtn.textContent='Voxel view: heroes only';voxBtn.title='The voxel view is built for heroes first';voxBtn.setAttribute('aria-pressed','false');return}voxBtn.title='';
-  voxBtn.textContent=VX.on?'Voxel view: on':VX.starting?'Loading voxel view':'Voxel view (beta)';voxBtn.setAttribute('aria-pressed',String(VX.on))
-}
-voxBtn.onclick=()=>{if(VX.on){VX.want=false;store.set('dayrim-vox','0');vxStop('')}else if(vxAllowed()){VX.want=true;store.set('dayrim-vox','1');vxStart()}else if(G)G.banner={t:3,a:'Voxel view',b:G.story?'Not in Story mode':'Heroes only for now'}};
+  VX.want=false;store.set('dayrim-gfx','pixel3d');vxStop('Too slow on this device, back to Pixel 3D')}
+/* the Graphics button shows the current choice (kept up to date by the check below) */
+function vxButton(){const t=gfxLabel();if(fx3Button.textContent!==t)fx3Button.textContent=t;fx3Button.setAttribute('aria-pressed',String(FX3.enabled))}
 /* Lineup for screenshot review (DAYRIM_GFX.lineup=true): all 20 heroes in voxel, facing the camera, each with its 2D
    sprite standing just in front. Drawing only; nothing is added to the game. */
 function vxLineup(){const p=G.p;if(!p)return;const names=Object.keys(ROSTER.hero),down=W3.opts.lineupFace!==undefined?+W3.opts.lineupFace:Math.PI/4;// DAYRIM_GFX.lineupFace turns them (radians)
@@ -265,8 +266,9 @@ function vxHeroOf(p){const walking=p.moving&&p.moveA!==undefined,dodge=p.dashT>0
     blink:p.inv>0&&p.dashT<=0&&Math.floor(G.t*22)%2===0,sink:typeof inWater==='function'&&inWater(p),
     ...(reduced?{}:vxUpOf(p)),...vxAnimOf(p),mk:vxMotionKind(p.weapon),walk:p.walk||0,chg:p.chg>0?Math.min(1,p.chg):0,stealth:typeof abilStealth==='function'&&abilStealth(p)}}
 /* Minions and rivals are painted with their bars and markers onto a small picture that stands up as one card */
-/* Pixels per world unit for the voxel camera; DAYRIM_GFX.vxZoom enlarges it for close-up screenshots only */
-const vxScale=()=>FX3.mod.isoScale(zoom)*(W3.az||1)*Math.min(4,Math.max(1,+W3.opts.vxZoom||1));
+/* Pixels per world unit for the voxel camera; DAYRIM_GFX.vxZoom changes it for screenshots only (above 1 a close-up, down to
+   0.5 a wider view, used for the 20-hero lineup sheets) */
+const vxScale=()=>FX3.mod.isoScale(zoom)*(W3.az||1)*Math.min(4,Math.max(.5,+W3.opts.vxZoom||1));
 /* Auto zoom: the voxel camera eases in a little when the hero is alone and back out to the normal view in a fight or
    near a boss. It only ever zooms in, so nobody sees more of the map than the classic view shows.
    DAYRIM_GFX.autoZoom=false keeps it still; reduced motion keeps it still too. */
