@@ -5,6 +5,10 @@ set -e
 A=../ASSETS/audio; O=sprites/sfx; mkdir -p "$O"
 afconvert -f m4af -d aac -b 96000 "$A/menu.ogg" "$O/menu.m4a"
 afconvert -f m4af -d aac -b 128000 "$A/title song.ogg" "$O/title-song.m4a"
+# Title and menu songs added 2026-12-01 ("Title & Menu", v2, v3): played in a shuffled order with the songs above
+afconvert -f m4af -d aac -b 128000 "$A/Title & Menu.ogg" "$O/title-menu-1.m4a"
+afconvert -f m4af -d aac -b 128000 "$A/Title & Menu v2.ogg" "$O/title-menu-2.m4a"
+afconvert -f m4af -d aac -b 128000 "$A/Title & Menu v3.ogg" "$O/title-menu-3.m4a"
 afconvert -f m4af -d aac -s 0 -b 128000 "$A/heroes browse.wav" "$O/hero-browse.m4a"
 cp "$A/villians browse.mp3" "$O/villain-browse.mp3"
 ls -l "$O"

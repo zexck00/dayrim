@@ -209,10 +209,10 @@ addEventListener('keyup',ev=>{keys.delete(ev.code);if(ev.code==='ShiftLeft'||ev.
 addEventListener('blur',()=>{keys.clear();sprintKey=false;resetTouch();mouse.left=mouse.right=false;if(G&&G.mode==='play'&&!window.__botOn&&!netOn())setMode('pause')});
 function toggleSound(){muted=!muted;$('sound').textContent=muted?'Sound off':'Sound on';titleMusic();menuMusic();gameAmbience();stageSong()}
 /* Menu music and the browse sounds. The files are the owner's, from ASSETS/audio, converted by tools/make_sfx.sh. */
-const SOUND_BUF={},SOUND_WAIT={};let menuSrc=null,menuGain=null,browseSrc=null;
+const SOUND_BUF={},SOUND_WAIT={};let browseSrc=null;
 /* Sounds load in priority order: the title song and menu music first, then the browse sounds and start line, then everything else */
-const SOUND_FIRST=['titleSong','menu','heroBrowse','villainBrowse','an_start','ambA','ambB'];
-function soundLoaded(k,b){SOUND_BUF[k]=b;if(k.startsWith('an_')&&SOUND_WAIT[k]>0&&performance.now()-SOUND_WAIT[k]<900){SOUND_WAIT[k]=0;announce(k.slice(3))}if(k==='menu')menuMusic();else if(k==='titleSong')titleMusic();else if(k==='ambA'||k==='ambB')gameAmbience();else if(SOUND_WAIT[k]>0&&performance.now()-SOUND_WAIT[k]<900)playSound(k);SOUND_WAIT[k]=0}
+const SOUND_FIRST=['titleSong','menu','tm1','tm2','tm3','heroBrowse','villainBrowse','an_start','ambA','ambB'];
+function soundLoaded(k,b){SOUND_BUF[k]=b;if(k.startsWith('an_')&&SOUND_WAIT[k]>0&&performance.now()-SOUND_WAIT[k]<900){SOUND_WAIT[k]=0;announce(k.slice(3))}if(FRONT_KEYS.includes(k))frontMusic();else if(k==='ambA'||k==='ambB')gameAmbience();else if(SOUND_WAIT[k]>0&&performance.now()-SOUND_WAIT[k]<900)playSound(k);SOUND_WAIT[k]=0}
 function loadSounds(){if(!ac)return;const ks=Object.keys(SOUND_CLIPS).sort((a,b)=>{const ia=SOUND_FIRST.indexOf(a),ib=SOUND_FIRST.indexOf(b);return(ia<0?99:ia)-(ib<0?99:ib)});
   ks.forEach(k=>{if(SOUND_BUF[k]||SOUND_WAIT[k]===-1)return;SOUND_WAIT[k]=SOUND_WAIT[k]||-1;queueAudio(SOUND_CLIPS[k],b=>soundLoaded(k,b),()=>{SOUND_WAIT[k]=0})})}
 /* A browse sound cuts off the one before it, so clicking quickly through cards doesn't pile up */
@@ -220,15 +220,22 @@ function loadSounds(){if(!ac)return;const ks=Object.keys(SOUND_CLIPS).sort((a,b)
 const SOUND_VOL={heroBrowse:.8,villainBrowse:1.6};
 function playSound(k,v=SOUND_VOL[k]||.8){if(muted||!ac)return;const b=SOUND_BUF[k];if(!b){if(SOUND_WAIT[k]===-1)SOUND_WAIT[k]=performance.now();return}
   try{if(browseSrc)browseSrc.stop()}catch(e){}try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(ac.destination);s.start();browseSrc=s;(window.__soundLog=window.__soundLog||[]).push(k)}catch(e){}}
-/* Title song: plays on the title poster only. It fades in to 70% volume, at the owner's request, and fades out when Play Game is pressed. */
-const TITLE_VOL=.7;let titleSrc=null,titleGain=null;
-function titleMusic(){const want=!muted&&!!ac&&!!SOUND_BUF.titleSong&&splashOn();if(want===!!titleSrc)return;const now=ac?ac.currentTime:0;
-  if(want){try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF.titleSong;loopTrim(s,SOUND_BUF.titleSong);g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(TITLE_VOL,now+3);s.connect(g).connect(ac.destination);s.start(now,s.loopStart);titleSrc=s;titleGain=g}catch(e){}}
-  else{const s=titleSrc,g=titleGain;titleSrc=titleGain=null;try{g.gain.cancelScheduledValues(now);g.gain.setValueAtTime(g.gain.value,now);g.gain.linearRampToValueAtTime(0,now+.9);s.stop(now+.95)}catch(e){}}}
-/* Loops on the character and online screens, fades in and out, and respects Sound off */
-function menuMusic(){const want=!muted&&!!ac&&!!SOUND_BUF.menu&&!!G&&G.mode==='title'&&!splashOn();if(want===!!menuSrc)return;const now=ac?ac.currentTime:0;
-  if(want){try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF.menu;loopTrim(s,SOUND_BUF.menu);g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.5,now+1.2);s.connect(g).connect(ac.destination);s.start();menuSrc=s;menuGain=g}catch(e){}}
-  else{const s=menuSrc,g=menuGain;menuSrc=menuGain=null;try{g.gain.cancelScheduledValues(now);g.gain.setValueAtTime(g.gain.value,now);g.gain.linearRampToValueAtTime(0,now+.6);s.stop(now+.65)}catch(e){}}}
+/* Title and menu music (owner request 2026-12-01): four songs in a shuffled order. 'cur' is the music the game had before,
+   the title song on the title poster and the menu song on the menu screens; tm1 to tm3 are "Title & Menu", v2 and v3, and
+   carry on from the poster into the menus. Each opening of the game starts on a random song; when a song ends the next
+   one plays, and a new shuffle never starts with the song that just played. Stages keep their own music. */
+const FRONT=['cur','tm1','tm2','tm3'],FRONT_KEYS=['titleSong','menu','tm1','tm2','tm3'],FRONT_VOL={titleSong:.7,menu:.5,tm1:.6,tm2:.6,tm3:.6};
+const frontShuffle=last=>{const a=FRONT.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a[0]===last)a.push(a.shift());return a};
+let frontOrder=frontShuffle(null),frontI=0,frontSrc=null,frontGain=null,frontKey=null;
+const frontScreen=()=>splashOn()?'title':G&&G.mode==='title'?'menu':null;
+function frontWant(){const sc=frontScreen();if(!sc)return null;const slot=frontOrder[frontI];return slot==='cur'?(sc==='title'?'titleSong':'menu'):slot}
+function frontStop(fade){const s=frontSrc,g=frontGain;frontSrc=frontGain=frontKey=null;if(!s)return;const now=ac.currentTime;try{g.gain.cancelScheduledValues(now);g.gain.setValueAtTime(g.gain.value,now);g.gain.linearRampToValueAtTime(0,now+fade);s.stop(now+fade+.05)}catch(e){}}
+function frontNext(){frontI++;if(frontI>=frontOrder.length){frontOrder=frontShuffle(frontOrder[frontOrder.length-1]);frontI=0}frontMusic()}
+function frontMusic(){const k=!muted&&ac?frontWant():null;if(k===frontKey)return;if(frontSrc)frontStop(k?1.2:.8);const b=k&&SOUND_BUF[k];if(!b)return;
+  try{const now=ac.currentTime,s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;const t0=loopTrim(s,b);s.loop=false;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(FRONT_VOL[k]||.6,now+2);s.connect(g).connect(ac.destination);
+    s.onended=()=>{if(frontSrc===s){frontSrc=frontGain=frontKey=null;frontNext()}};s.start(now,t0);frontSrc=s;frontGain=g;frontKey=k;(window.__soundLog=window.__soundLog||[]).push('song:'+k)}catch(e){}}
+/* the old names, still called from the title, the menus and the Sound button */
+const titleMusic=frontMusic,menuMusic=frontMusic;
 /* Encoders add a sliver of silence at each end, so loops skip it to avoid a gap */
 function loopTrim(s,b){const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<j&&Math.abs(d[i])<1e-4)i++;while(j>i&&Math.abs(d[j])<1e-4)j--;s.loop=true;s.loopStart=i/b.sampleRate;s.loopEnd=(j+1)/b.sampleRate;return i/b.sampleRate}
 /* In-game background: both ambience tracks loop at their own lengths, so the mix keeps shifting.
@@ -452,5 +459,5 @@ function splashTick(now){if(!splashOn())return;const dt=Math.min(.05,(now-(spLas
   drawEmbers($('spfx'),spEmbers,dt);requestAnimationFrame(splashTick)}
 demoScene();resize();setMode('title');
 initModes();initSplash();
-window.__dayrim={get state(){return G},net,objTargets,get sound(){return{song:!!songSrc,victory:victoryOn(),late:!!lateMus,birds:ambGains.ambA?+ambGains.ambA.gain.value.toFixed(2):null,boss:bossMus&&bossMus.k,announced:[...(window.__annLog||[])],ambiencePlaying:!!ambSrcs,steps:(window.__stepLog||[]).length,loaded:Object.keys(SOUND_BUF),menuPlaying:!!menuSrc,firstBloodAt:firstBloodAt===-Infinity?null:Math.round(firstBloodAt),titlePlaying:!!titleSrc,titleGain:titleGain&&+titleGain.gain.value.toFixed(2),ambiencePlaying:!!ambSrcs,context:ac&&ac.state,muted}},enterStage,summonBoss,recalc,frame,SPECS,update,keys,mouse,doDash,usePotion,useFast,useMagic,setMode,newRun,gymCost,shopCost,SKILLS,dropLoot,VOICE_BUF,voice,doUlt,addRage,doMove,KIT_OF,KIT,spawnVillainPair,spawnMob,SHOP,GYM,recLevel,quota,xpNeed,STAGES,idx,MW,MH,T,dist,los,drawBossSprite,bossPose,drawBossDeath,doSpell,doHeal,wearBest,equipWeapon,weaponDamage,WEAPONS,METHODS,STATS,guardArmor,ROSTER,STORY,storyBegin,storyMap,storyDone,storyAct,dlgNext,dlgSkip,showModes,killEnemy};
+window.__dayrim={get state(){return G},net,objTargets,get sound(){return{song:!!songSrc,victory:victoryOn(),late:!!lateMus,birds:ambGains.ambA?+ambGains.ambA.gain.value.toFixed(2):null,boss:bossMus&&bossMus.k,announced:[...(window.__annLog||[])],ambiencePlaying:!!ambSrcs,steps:(window.__stepLog||[]).length,loaded:Object.keys(SOUND_BUF),menuPlaying:frontKey==='menu'||(!!frontKey&&!splashOn()),frontSong:frontKey,frontOrder:frontOrder.slice(),frontI,firstBloodAt:firstBloodAt===-Infinity?null:Math.round(firstBloodAt),titlePlaying:!!frontKey&&splashOn(),titleGain:frontGain&&+frontGain.gain.value.toFixed(2),ambiencePlaying:!!ambSrcs,context:ac&&ac.state,muted}},enterStage,summonBoss,recalc,frame,SPECS,update,keys,mouse,doDash,usePotion,useFast,useMagic,setMode,newRun,gymCost,shopCost,SKILLS,dropLoot,VOICE_BUF,voice,doUlt,addRage,doMove,KIT_OF,KIT,spawnVillainPair,spawnMob,SHOP,GYM,recLevel,quota,xpNeed,STAGES,idx,MW,MH,T,dist,los,drawBossSprite,bossPose,drawBossDeath,doSpell,doHeal,wearBest,equipWeapon,weaponDamage,WEAPONS,METHODS,STATS,guardArmor,ROSTER,STORY,storyBegin,storyMap,storyDone,storyAct,dlgNext,dlgSkip,showModes,killEnemy};
 requestAnimationFrame(tick);
