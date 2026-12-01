@@ -260,7 +260,7 @@ function vxHeroOf(p){const walking=p.moving&&p.moveA!==undefined,dodge=p.dashT>0
   // a dodge snaps the body to the dodge direction, so the front flip always rolls the way you dodge
   const near=aim&&p===G.p&&!touchMode&&Math.hypot(mouse.x-p.x,mouse.y-p.y)<VX_DEAD,face=vxFacing(p,raw,near,dodge);
   const wolf=wolfForm(p),det=p.char==='Detective',sp=SPECS[p.char]||{},kind=wolf?'form':det?'det':'rig',wc=p.weapon===sp.w?sp.wc:undefined,ride=riding(p)||!!p.rideWith,tank=p.tankPool>0&&p.abil&&(p.abil.fx==='aegis'||p.abil.fx==='anvil');
-  return{kind,key:wolf?'wolf':kind==='rig'?'hero:'+p.char:kind,name:p.char,spec:sp,art:wolf?vxWolfArt(p):{head:vxHeadArt(p.char)},weapon:wolf?undefined:p.weapon,wc,wart:wolf?undefined:vxWeaponArt(p.weapon,wc,sp.s),
+  return{kind,key:wolf?'wolf':kind==='rig'?'hero:'+p.char:kind,name:p.char,spec:sp,art:wolf?vxWolfArt(p):{head:vxHeadArt(p.char)},weapon:wolf?undefined:p.weapon,wc,wart:wolf?undefined:vxWeaponArt(p.weapon,wc,sp.s),offArt:!wolf&&typeof dualOn==='function'&&dualOn(p)&&p.weapon==='shotgun'?vxWeaponArt('shotgun',wc,sp.s):null,
     size:wolf?1:1.55*(typeof abilSize==='function'?abilSize(p):1),z:(ride?18:0)+(p.dive?Math.sin((1-clamp(p.dive.t/.38,0,1))*Math.PI)*36:0),seated:ride,dome:tank?{r:TANK.r,col:p.abil.fx==='aegis'?0xffe178:0xff963c}:null,x:p.x,y:p.y,face,moving:!!p.moving,sprint:!!p.sprint,atk:p.atkT>0||p.chg>0||!!p.beam,guard:!!p.guard,hit:p.hitT>0?p.hitT:0,dash:p.dashT>0?1-p.dashT/.26:-1,dead:p.deadT>0,
     blink:p.inv>0&&p.dashT<=0&&Math.floor(G.t*22)%2===0,sink:typeof inWater==='function'&&inWater(p),
     ...(reduced?{}:vxUpOf(p)),...vxAnimOf(p),mk:vxMotionKind(p.weapon),walk:p.walk||0,chg:p.chg>0?Math.min(1,p.chg):0,stealth:typeof abilStealth==='function'&&abilStealth(p)}}
@@ -507,6 +507,8 @@ function vxAbility(q,ab){const a=q.abil,c=q.abilCast,col=ab.col,cx=VXC(col),mine
       else if(ab.fx==='decoy'){W3.heroes.push(Object.assign(vxHeroOf(q),{key:'decoy:'+q.char,x:a.x,y:a.y,face:Math.PI/4,anim:'idle',ghost:.45,blink:false,dome:null,sink:false}));vxRingFlat(a.x,a.y,ab.r,col,.35,true)}
       else if(ab.fx==='blitz'&&q.moving){const h=vxHeroOf(q);for(let i=1;i<4;i++)W3.heroes.push(Object.assign({},h,{key:'blitz'+i+':'+h.key,x:q.x-Math.cos(q.moveA||0)*i*14,y:q.y-Math.sin(q.moveA||0)*i*14,ghost:.25/i,blink:false,dome:null}))}
       else if(ab.fx==='titan'){vxRingFlat(q.x,q.y,40,col,.4+.3*pulse);if(!reduced)for(let i=0;i<10;i++){const u=vxFr(G.t*.9+i/10),an=i*2.4;vxB(q.x+Math.cos(an)*30,q.y+Math.sin(an)*30,u*60,3*(1-u)+.6,cx,1)}}
+      else if(ab.fx==='dual'){// Dual Guns: a purple aura, two rings turning opposite ways and motes rising round the body
+        vxRingFlat(q.x,q.y,26+3*pulse,col,.55,true);vxRingFlat(q.x,q.y,40+5*pulse,col,.25,true);if(!reduced)for(let i=0;i<10;i++){const u=vxFr(G.t*.9+i/10),an=i*2.4-G.t*1.4,R=14+(i%3)*7;vxB(q.x+Math.cos(an)*R,q.y+Math.sin(an)*R,u*58,2.4*(1-u)+.6,i%3?cx:0xffffff,1)}}
       else if(ab.fx==='raise'){vxRingFlat(q.x,q.y,ab.r,col,.2+.1*pulse,true);if(!reduced)for(let i=0;i<8;i++){const u=vxFr(G.t*.6+i/8),an=i*2.4+G.t*.5,R=ab.r*.25+(i%3)*20;vxB(q.x+Math.cos(an)*R,q.y+Math.sin(an)*R,u*40,2.6*(1-u)+.5,cx,1)}}
       else if(ab.fx==='timefield'){vxTimeWall(q.x,q.y,ab.r*.35*(.6+.4*pulse),cx)}
       else if(ab.fx==='vanish'||ab.fx==='shade'){if(!reduced)for(let i=0;i<8;i++){const u=vxFr(G.t*.7+i/8),an=i*2.4+G.t;vxB(q.x+Math.cos(an)*16,q.y+Math.sin(an)*16,u*50,3*(1-u)+.5,cx,0)}}}}

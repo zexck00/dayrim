@@ -302,6 +302,10 @@ const WEAPON_BOXES={
   shield:[[2,12,14,'wc',2.6,0,-10]]
 };
 const WEAPON_WC={wind:0x6fe8ff,blaster:0x3ac85a,candle:0xa050d8,book:0x5a3a7a,flask:0x3ac85a,orb:0xa050d8,sword:0x5a3a8a,staff:0x6fe0a0,shield:0x6a7488};
+/* a second weapon in the left hand (the Gunslinger's Dual Guns): the chibi weapon drawing given thickness, or nothing */
+function setOff(M,art){if(M.offA===art)return;M.offA=art;M.alpha=undefined;
+  if(M.offG){M.offG.parent.remove(M.offG);M.offG.traverse(o=>{if(o.isInstancedMesh){o.material.dispose();o.dispose()}});M.offG=null}
+  if(!art||!M.armL)return;const g=new Group();M.armL.add(g);M.offG=g;let v=HULL.get(art);if(!v){v=extrudeVoxels(art);HULL.set(art,v)}g.add(voxMesh(null,v))}
 function setWeapon(M,w,wc,art){
   if(M.wpn===w&&M.wpnC===wc&&M.wpnA===art)return;M.wpn=w;M.wpnC=wc;M.wpnA=art;M.alpha=undefined;
   if(M.wpnG){M.wpnG.parent.remove(M.wpnG);M.wpnG.traverse(o=>{if(o.isMesh&&o.geometry!==VOXGEO)o.geometry.dispose();if(o.isInstancedMesh){o.material.dispose();o.dispose()}})}
@@ -430,7 +434,8 @@ const HERO_EXTRA={
   Phantom:(M,part)=>{part(M.inner,1,6,6,0x6fe0a0,5.4,0,23,1)},// spirit glow
   Voidwalker:(M,part)=>{part(M.inner,1,6,6,0x6a4ad8,5.4,0,23,1)},
   Illusionist:(M,part)=>{part(M.inner,1,1.6,3,0xa01818,5.7,0,27)},// red bow tie
-  'Hero Shadow':(M,part)=>{part(M.inner,1.4,14,1.4,0x8a2a28,5.4,0,17)}// red sash
+  // two crossed ammo belts with brass rounds over the duster, and a purple bandana tail at the back of the head
+  Gunslinger:(M,part)=>{for(const k of [-1,1])for(let i=0;i<5;i++){part(M.inner,1.2,2.2,2.2,0x3a2618,5.2,k*(3.6-i*1.8),25.5-i*2.4);part(M.inner,1.3,1,1,0xc8962a,5.8,k*(3.6-i*1.8),25.5-i*2.4)}part(M.head,1.4,3,6,0x7a3ab0,-6.4,1.5,8)}
 };
 /* ---- Quest objects and animals: blocks matching their 2D drawings (same colours and proportions) ----
    [w,d,h,colour,x,y,z0,anim,glow]: x faces forward, z0 is the bottom. A colour can be a name filled in per object
@@ -630,6 +635,7 @@ function poseAnim(M,h,t){
   if(h.dead){tilt=-HP;bodyZ=7;aR=AF(.4);aL=AF(2.7);lL=-.2;lR=.2}
   // getting up after a revive, or rising out of the ground on respawn
   if(h.getup>0&&h.getup<1){const k=h.getup;tilt=-HP*(1-k)*(1-k);bodyZ=7+17*k}
+  if(h.offArt&&!h.dead&&h.atk)aL=aR;// two guns: both arms aim
   M.inner.position.z=z;M.body.position.z=bodyZ;M.body.rotation.y=tilt;
   M.legL.rotation.y=lL;M.legR.rotation.y=lR;M.armL.rotation.set(0,aL,0);M.armR.rotation.set(0,aR,0);M.armR.position.x=reach;M.head.rotation.set(0,headY,0);
   if(h.seated){M.legL.rotation.y=-1.4;M.legR.rotation.y=-1.4}
@@ -649,7 +655,7 @@ function poseHero(M,h,t){
   if(M.form){M.root.visible=!h.blink;M.root.position.set(h.x,h.y,(h.z||0)+(h.sink?-6:0));M.root.rotation.z=h.face;M.root.scale.setScalar(h.size||1);
     const show=h.art&&formFrame(M,h.art);M.frames.forEach(m=>{m.visible=m===show});
     const f=h.hit>0?Math.min(.9,h.hit*4):0;M.vmats.forEach(m=>{m.userData.flash.value=f});return}
-  M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+(h.sink?-6:0)-(h.rise!==undefined&&h.rise<1?(1-h.rise)*60:0));if(h.weapon!==undefined&&M.armR)setWeapon(M,h.weapon,h.wc,h.wart);M.root.rotation.z=h.face;M.root.scale.setScalar(h.size||HERO_SIZE);
+  M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+(h.sink?-6:0)-(h.rise!==undefined&&h.rise<1?(1-h.rise)*60:0));if(h.weapon!==undefined&&M.armR)setWeapon(M,h.weapon,h.wc,h.wart);if(M.armL)setOff(M,h.offArt||null);M.root.rotation.z=h.face;M.root.scale.setScalar(h.size||HERO_SIZE);
   // see-through for stealth, lunge ghosts and the invulnerable flash (half, never hidden)
   setAlpha(M,h.ghost||((h.blink?.5:1)*(h.stealth?.3:1)));
   // the keyframed rig poses (poseAnim): stride timed by distance walked, five-key attacks per weapon kind, charge, beam,

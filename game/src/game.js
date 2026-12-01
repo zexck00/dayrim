@@ -15,6 +15,8 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas=$('c'),ctx0=canvas.getContext('2d');let ctx=ctx0;
 /* The character art behind every card and sprite. WebP first; if it fails, try once more, then the PNG copy
    (for a browser without WebP or a broken download), so nobody is left with blank character cards. */
+/* heroes with a card file of their own (CARD_ART, from build.py) also draw it in the ultimate banner */
+const CARD_IMG={};if(typeof Image==='function'&&typeof CARD_ART==='object')for(const n in CARD_ART){const i=new Image();i.src=CARD_ART[n];CARD_IMG[n]=i}
 const ATLAS=new Image();
 {let tries=0;const set=u=>{ATLAS.src=u;document.documentElement.style.setProperty('--atlas','url("'+u+'")')};
  ATLAS.onerror=()=>{tries++;if(tries===1)setTimeout(()=>set(ATLAS_URL+'?retry=1'),800);else if(tries===2&&typeof ATLAS_PNG_URL==='string'&&ATLAS_PNG_URL)set(ATLAS_PNG_URL)};set(ATLAS_URL)}
@@ -28,7 +30,7 @@ const ARCH={
   medic:{n:'Medic',d:'Heals 2 life per hit and starts with 3 extra potions.',f:s=>{s.leech+=2},potions:3,e:{hp:.9,sp:66,dmg:.7,r:13,range:20,atk:1.8}},
   scout:{n:'Scout',d:'15% faster, and the dodge recharges 30% quicker.',f:s=>{s.speed*=1.15;s.dashCd*=.7},e:{hp:.8,sp:112,dmg:.85,r:13,range:18,atk:.85}}
 };
-const ROSTER={hero:{Detective:'shooter',Vigilante:'scout',Guardian:'bruiser',Ranger:'scout',Inventor:'shooter',Firefighter:'bruiser','Hero Shadow':'striker',Prodigy:'striker',Sage:'shooter',Patriot:'shooter',Phantom:'scout',Pyromancer:'shooter',Chronomancer:'shooter',Beastmaster:'striker',Voidwalker:'shooter',Exorcist:'medic','Gravity Mage':'shooter',Druid:'medic',Cyborg:'bruiser',Illusionist:'scout'},
+const ROSTER={hero:{Detective:'shooter',Vigilante:'scout',Guardian:'bruiser',Ranger:'scout',Inventor:'shooter',Firefighter:'bruiser',Gunslinger:'shooter',Prodigy:'striker',Sage:'shooter',Patriot:'shooter',Phantom:'scout',Pyromancer:'shooter',Chronomancer:'shooter',Beastmaster:'striker',Voidwalker:'shooter',Exorcist:'medic','Gravity Mage':'shooter',Druid:'medic',Cyborg:'bruiser',Illusionist:'scout'},
 villain:{Necromancer:'shooter','Blood Reaper':'bruiser','Toxin Alchemist':'medic','Soul Stealer':'scout','Shadow Monarch':'striker',Puppeteer:'shooter','Void Empress':'shooter','Plague Doctor':'medic','Mad Scientist':'shooter','Demon Knight':'bruiser','Gravity Weaver':'shooter','Mecha Tyrant':'bruiser','Chrono Thief':'scout','Swarm Queen':'scout','Ice Archmage':'shooter','Deep Siren':'striker','Ash Shaman':'medic','Soul Forger':'bruiser','Mirror Jester':'scout','Cyber Priest':'medic'}};
 /* Signature passives (Z-30): each character has one small bonus of its own, on top of its archetype.
    [name, description, effect on the stat block, 'effect' when it works in play instead of on stats]. Kept small so the archetypes and balance still lead. */
@@ -39,7 +41,7 @@ const PASSIVES={
  Ranger:['Trailwise','Dodge recharges 15% faster.',s=>{s.dashCd*=.85}],
  Inventor:['Tinkerer','Cooldowns are 6% shorter.',s=>{s.cdMul*=.94}],
  Firefighter:['Heat Proof','15% more life.',s=>{s.maxHp*=1.15}],
- 'Hero Shadow':['Backstab','8% more critical chance.',s=>{s.crit+=.08}],
+ Gunslinger:['Dead Aim','8% more critical chance.',s=>{s.crit+=.08}],
  Prodigy:['Natural Talent','8% more damage.',s=>{s.dmg*=1.08}],
  Sage:['Deep Wisdom','25% more mana.',s=>{s.maxMana*=1.25}],
  Patriot:['Tailwind','10% faster movement and 5% more critical chance.',s=>{s.speed*=1.1;s.crit+=.05}],
@@ -81,15 +83,15 @@ const STAT_NAMES={pow:'Melee',aim:'Shooting',mag:'Magic',grd:'Shield',hea:'Heali
 const STAT_MUL=[.6,.8,1,1.2,1.4];
 const mkS=(pow,aim,mag,grd,hea)=>({pow,aim,mag,grd,hea});
 /* Display names. The Patriot is now Falcon EX; the key stays 'Patriot' so saves and online play keep working. */
-const label=n=>n==='Hero Shadow'?'Shadow':n==='Patriot'?'Falcon EX':n;
+const label=n=>n==='Patriot'?'Falcon EX':n;
 const theName=n=>n==='Patriot'?'Falcon EX':'The '+label(n);
 const STATS={Necromancer:mkS(1,1,5,2,4),'Blood Reaper':mkS(5,1,2,3,2),'Toxin Alchemist':mkS(2,3,4,1,4),'Soul Stealer':mkS(2,1,5,1,3),'Shadow Monarch':mkS(5,2,3,2,2),Puppeteer:mkS(1,2,5,2,2),'Void Empress':mkS(1,1,5,3,2),'Plague Doctor':mkS(2,1,3,2,5),'Mad Scientist':mkS(1,5,3,1,2),'Demon Knight':mkS(5,1,2,5,1),'Gravity Weaver':mkS(1,1,5,3,2),'Mecha Tyrant':mkS(5,4,1,5,1),'Chrono Thief':mkS(3,5,2,1,2),'Swarm Queen':mkS(3,2,5,1,3),'Ice Archmage':mkS(1,1,5,3,3),'Deep Siren':mkS(4,1,4,2,3),'Ash Shaman':mkS(2,1,4,2,5),'Soul Forger':mkS(5,1,2,4,2),'Mirror Jester':mkS(4,3,3,1,2),'Cyber Priest':mkS(1,3,4,2,5),
-Guardian:mkS(3,1,1,5,2),Ranger:mkS(3,5,1,1,3),'Hero Shadow':mkS(5,2,2,1,1),Sage:mkS(1,1,5,2,4),Phantom:mkS(2,1,5,1,3),Pyromancer:mkS(1,1,5,1,2),Chronomancer:mkS(2,2,5,2,3),Beastmaster:mkS(5,2,1,2,3),Voidwalker:mkS(1,1,5,2,2),Exorcist:mkS(2,1,4,2,5),'Gravity Mage':mkS(1,1,5,3,2),Druid:mkS(2,1,4,2,5),Cyborg:mkS(5,4,1,4,1),Illusionist:mkS(2,3,5,1,2),Detective:mkS(3,5,1,2,2),Nurse:mkS(1,1,2,2,5),'Beat Cop':mkS(4,3,1,4,1),Vigilante:mkS(4,2,1,2,2),Reporter:mkS(2,3,2,2,2),Firefighter:mkS(5,1,1,4,2),Doctor:mkS(1,2,3,1,5),Boxer:mkS(5,1,1,3,1),Priest:mkS(1,1,5,2,4),Mechanic:mkS(4,2,2,3,1),SWAT:mkS(3,3,1,5,1),Prodigy:mkS(4,2,2,2,2),Ranger:mkS(3,3,1,2,3),Judge:mkS(4,1,3,3,1),Inventor:mkS(2,5,3,2,1),Paramedic:mkS(2,1,2,2,5),Patriot:mkS(3,5,2,3,2),Athlete:mkS(5,1,1,2,3),Baker:mkS(4,1,1,3,3),
+Guardian:mkS(3,1,1,5,2),Ranger:mkS(3,5,1,1,3),Gunslinger:mkS(3,5,1,2,2),Sage:mkS(1,1,5,2,4),Phantom:mkS(2,1,5,1,3),Pyromancer:mkS(1,1,5,1,2),Chronomancer:mkS(2,2,5,2,3),Beastmaster:mkS(5,2,1,2,3),Voidwalker:mkS(1,1,5,2,2),Exorcist:mkS(2,1,4,2,5),'Gravity Mage':mkS(1,1,5,3,2),Druid:mkS(2,1,4,2,5),Cyborg:mkS(5,4,1,4,1),Illusionist:mkS(2,3,5,1,2),Detective:mkS(3,5,1,2,2),Nurse:mkS(1,1,2,2,5),'Beat Cop':mkS(4,3,1,4,1),Vigilante:mkS(4,2,1,2,2),Reporter:mkS(2,3,2,2,2),Firefighter:mkS(5,1,1,4,2),Doctor:mkS(1,2,3,1,5),Boxer:mkS(5,1,1,3,1),Priest:mkS(1,1,5,2,4),Mechanic:mkS(4,2,2,3,1),SWAT:mkS(3,3,1,5,1),Prodigy:mkS(4,2,2,2,2),Ranger:mkS(3,3,1,2,3),Judge:mkS(4,1,3,3,1),Inventor:mkS(2,5,3,2,1),Paramedic:mkS(2,1,2,2,5),Patriot:mkS(3,5,2,3,2),Athlete:mkS(5,1,1,2,3),Baker:mkS(4,1,1,3,3),
 Boss:mkS(2,4,4,2,1),Brute:mkS(4,5,1,3,1),Sister:mkS(1,1,4,2,5),Shadow:mkS(2,5,3,1,1),Scribe:mkS(1,1,5,1,3),Chemist:mkS(1,2,4,1,5),Driver:mkS(4,3,1,2,1),Soldier:mkS(3,5,1,3,1),Spy:mkS(3,3,3,2,1),Prelate:mkS(5,1,3,2,1),Grandmaster:mkS(1,1,5,2,3),Executioner:mkS(5,1,1,4,1),Undertaker:mkS(4,1,3,3,2),Whisperer:mkS(1,2,5,2,2),Smuggler:mkS(3,5,1,2,1),Apothecary:mkS(1,2,3,1,5),Silencer:mkS(5,1,2,1,1),Medium:mkS(1,1,5,1,4),Usurer:mkS(3,2,2,2,4),Initiate:mkS(4,1,2,2,2)};
 /* Weapons. Power never changes, whichever enemy or stage it came from. 25 power means +100% damage. */
 const WEAPONS={
  fists:{n:'Fists',m:'unarmed',p:0,cd:.26,reach:50},knife:{n:'Knife',m:'melee',p:6,cd:.28,reach:54},cane:{n:'Cane',m:'melee',p:7,cd:.34,reach:64},baton:{n:'Baton',m:'melee',p:8,cd:.34,reach:64},pin:{n:'Rolling Pin',m:'melee',p:9,cd:.38,reach:62},wrench:{n:'Wrench',m:'melee',p:10,cd:.38,reach:62},hook:{n:'Crowbar',m:'melee',p:10,cd:.38,reach:64},torch:{n:'Flashlight',m:'melee',p:6,cd:.32,reach:60},money:{n:'Money Bag',m:'melee',p:11,cd:.44,reach:58},gavel:{n:'Gavel',m:'melee',p:12,cd:.44,reach:62},bat:{n:'Baseball Bat',m:'melee',p:13,cd:.44,reach:72},shovel:{n:'Shovel',m:'melee',p:15,cd:.5,reach:76},cleaver:{n:'Cleaver',m:'melee',p:17,cd:.5,reach:62},axe:{n:'Fire Axe',m:'melee',p:20,cd:.58,reach:76},
- pistol:{n:'Pistol',m:'shoot',p:6,cd:.34},wind:{n:'Gale Gauntlets',m:'shoot',p:9,cd:.34},camera:{n:'Flash Camera',m:'shoot',p:4,cd:.3},tommy:{n:'Tommy Gun',m:'shoot',p:3,cd:.22},blaster:{n:'Blaster',m:'shoot',p:16,cd:.6},
+ pistol:{n:'Pistol',m:'shoot',p:6,cd:.34},wind:{n:'Gale Gauntlets',m:'shoot',p:9,cd:.34},camera:{n:'Flash Camera',m:'shoot',p:4,cd:.3},tommy:{n:'Tommy Gun',m:'shoot',p:3,cd:.22},shotgun:{n:'Sawed-off Shotgun',m:'shoot',p:4,cd:.38},blaster:{n:'Blaster',m:'shoot',p:16,cd:.6},
  candle:{n:'Cursed Candle',m:'spell',p:6,cd:.42,cost:4},book:{n:'Spell Book',m:'spell',p:10,cd:.5,cost:6},flask:{n:'Potion Flask',m:'spell',p:12,cd:.55,cost:7},orb:{n:'Magic Orb',m:'spell',p:15,cd:.6,cost:9},
  sword:{n:'Dark Blade',m:'melee',p:16,cd:.46,reach:72},scythe:{n:'Reaper Scythe',m:'melee',p:19,cd:.54,reach:84},hammer:{n:'Forge Hammer',m:'melee',p:22,cd:.62,reach:70},trident:{n:'Trident',m:'melee',p:15,cd:.48,reach:86},staff:{n:'Magic Staff',m:'spell',p:13,cd:.56,cost:8},
  bow:{n:'Longbow',m:'shoot',p:9,cd:.42},spear:{n:'Spear',m:'melee',p:14,cd:.46,reach:84},cards:{n:'Trick Cards',m:'spell',p:8,cd:.46,cost:5},
@@ -251,8 +253,10 @@ let moveRot=0;
 const keys=new Set(),mouse={x:0,y:0,left:false,right:false},joy={on:false,id:null,ox:0,oy:0,dx:0,dy:0},touchHold={slash:false};
 const mini=document.createElement('canvas');mini.width=MW;mini.height=MH;const mctx=mini.getContext('2d');
 function setMapSize(w,h){MW=w;MH=h;if(mini.width!==w||mini.height!==h){mini.width=w;mini.height=h}}
-try{const c=localStorage.getItem('dayrim-char');if(c&&archKey(c)){chosen=c;selTab=factionOf(c)}}catch(e){}
-function readSave(){try{const r=JSON.parse(localStorage.getItem('dayrim-save')||'null');return r&&archKey(r.char)?r:null}catch(e){return null}}
+/* characters that were renamed: old saves and choices load as the new one */
+const RENAMED={'Hero Shadow':'Gunslinger'};
+try{let c=localStorage.getItem('dayrim-char');if(RENAMED[c])c=RENAMED[c];if(c&&archKey(c)){chosen=c;selTab=factionOf(c)}}catch(e){}
+function readSave(){try{const r=JSON.parse(localStorage.getItem('dayrim-save')||'null');if(r&&RENAMED[r.char])r.char=RENAMED[r.char];return r&&archKey(r.char)?r:null}catch(e){return null}}
 /* Starting a Swarm run builds a character and enters a stage, which would normally save. Hold saves until the run is marked. */
 let saveHold=false;
 function writeSave(){if(!G||G.demo||G.mp||G.swarm||G.story||saveHold)return;const p=(G.players||[]).find(q=>!q.ai)||G.p;try{localStorage.setItem('dayrim-save',JSON.stringify({char:p.char,lvl:p.lvl,xp:p.xp,gold:p.gold,potions:p.potions,fast:p.fast,magic:p.magic,stamina:p.stamina||0,gear:p.gear,bag:p.bag,weapons:p.weapons,weapon:p.weapon,skills:p.skills,train:p.train,sp:p.sp,kills:p.kills,rage:p.rage,bestCombo:p.bestCombo,stage:G.stage,runBoons:p.runBoons,weaponUpgrades:p.weaponUpgrades,achievements:p.achievements,secondWind:!!p.secondWind,maxStage:p.maxStage,beaten:p.beaten}))}catch(e){}}
@@ -930,7 +934,7 @@ function text(x,y,s,c,big){G.texts.push({x:x+rnd(-8,8),y,s,c,t:.8,big})}
 function burst(x,y,c,n,sp=120){for(let i=0;i<n;i++){const a=rnd(TAU),v=rnd(sp*.3,sp);G.fx.push({k:'p',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:rnd(.25,.55),m:.55,c,s:rnd(1.5,3.5)})}}
 function shake(v){if(!reduced)G.shake=Math.min(12,G.shake+v)}
 /* Each character's element, from GAME_DESIGN section 12. Reactions need two different elements from two different players. */
-const ELEMENT={Detective:'shock',Vigilante:'bleed',Guardian:'holy',Ranger:'toxin',Inventor:'shock',Firefighter:'soak','Hero Shadow':'void',Prodigy:'shock',Sage:'holy',Patriot:'holy',Phantom:'void',Pyromancer:'burn',Chronomancer:'chill',Beastmaster:'bleed',Voidwalker:'void',Exorcist:'holy','Gravity Mage':'void',Druid:'toxin',Cyborg:'shock',Illusionist:'chill',Necromancer:'void','Blood Reaper':'bleed','Toxin Alchemist':'toxin','Soul Stealer':'void','Shadow Monarch':'bleed',Puppeteer:'shock','Void Empress':'void','Plague Doctor':'toxin','Mad Scientist':'shock','Mirror Jester':'bleed','Demon Knight':'burn','Gravity Weaver':'void','Mecha Tyrant':'shock','Chrono Thief':'chill','Swarm Queen':'toxin','Ice Archmage':'chill','Deep Siren':'soak','Ash Shaman':'burn','Soul Forger':'burn','Cyber Priest':'holy'};
+const ELEMENT={Detective:'shock',Vigilante:'bleed',Guardian:'holy',Ranger:'toxin',Inventor:'shock',Firefighter:'soak',Gunslinger:'void',Prodigy:'shock',Sage:'holy',Patriot:'holy',Phantom:'void',Pyromancer:'burn',Chronomancer:'chill',Beastmaster:'bleed',Voidwalker:'void',Exorcist:'holy','Gravity Mage':'void',Druid:'toxin',Cyborg:'shock',Illusionist:'chill',Necromancer:'void','Blood Reaper':'bleed','Toxin Alchemist':'toxin','Soul Stealer':'void','Shadow Monarch':'bleed',Puppeteer:'shock','Void Empress':'void','Plague Doctor':'toxin','Mad Scientist':'shock','Mirror Jester':'bleed','Demon Knight':'burn','Gravity Weaver':'void','Mecha Tyrant':'shock','Chrono Thief':'chill','Swarm Queen':'toxin','Ice Archmage':'chill','Deep Siren':'soak','Ash Shaman':'burn','Soul Forger':'burn','Cyber Priest':'holy'};
 /* Section 5's reaction table. Order does not matter: the lookup sorts the two elements. */
 const REACTIONS=[{a:'burn',b:'toxin',id:'inferno',n:'INFERNO'},{a:'burn',b:'chill',id:'shatter',n:'SHATTER'},{a:'shock',b:'soak',id:'overload',n:'OVERLOAD'},{a:'chill',b:'soak',id:'freeze',n:'FREEZE'},{a:'toxin',b:'void',id:'rot',n:'ROT'},{a:'void',b:'shock',id:'collapse',n:'COLLAPSE'},{a:'bleed',b:'holy',id:'purge',n:'PURGE'},{a:'holy',b:'void',id:'eclipse',n:'ECLIPSE'},{a:'bleed',b:'burn',id:'cauterise',n:'CAUTERISE'},{a:'bleed',b:'chill',id:'frostbite',n:'FROSTBITE'}];
 const REACT_NAME={},REACT_PAIR={};
@@ -1075,6 +1079,7 @@ function stagger(e,a,power,first){if(!e||e.dead)return;e.redT=first?STAGGER.big:
 function chargeStep(p,held,dt){
   if(riding(p)){p.boost=held?1:0;p.holdT=0;p.chg=0;p.chgTier=0;return}p.boost=0;
   if(wolfForm(p)||shadeForm(p)||lassoOn(p)){if(held){if(!p.holdT)doAttack();p.holdT=(p.holdT||0)+dt;if(p.holdT>=.3){if(wolfForm(p))wolfPounce(p);else if(shadeForm(p))arrowShower(p);else ropeSnare(p)}}else p.holdT=0;p.chg=0;p.chgTier=0;return}
+  if(slinger(p)&&!(p.carry||p.stunT>0||p.guard||p.dashT>0||p.ult)){if(held){if(!(p.cd.slash>0))doAttack();p.holdT=(p.holdT||0)+dt}else p.holdT=0;p.chg=0;p.chgTier=0;return}
   if(p.beam||p.lungeT>0||p.burst){if(!held){p.holdT=0;p.chg=0}return}
   if(p.carry||p.stunT>0||p.guard||p.dashT>0||p.ult){p.holdT=held?.001:0;p.chg=0;return}
   if(held){if(!p.holdT)doAttack();p.holdT=(p.holdT||0)+dt;p.chg=p.holdT>CHARGE.delay?Math.min(1,(p.holdT-CHARGE.delay)/CHARGE.time):0;p.chgTier=chargeTier(p);return}
@@ -1133,6 +1138,21 @@ const STREAK={t:2,gap:.6,haste:2};
 /* Every hero whose own weapon shoots (Detective, Ranger, Inventor, Falcon EX) gets the same basic attack:
    +1 damage, a push back, and Rapid fire (+2 attack speed after 2 seconds of steady fire). */
 const GUN_BASIC={hit:1,kb:200};
+/* ---------- Gunslinger (replaces the Shadow, owner request 2026-12-01) ----------
+   Basic attack: hold attack to keep firing the sawed-off shotgun in a combo of three blasts, ×2, ×2 and ×3 of a basic hit,
+   then the combo starts again (it also starts again after a pause of SLINGER.reset). Each blast is SLINGER.pellets pellets
+   in a short fan; the gun hero push back and Rapid fire apply as for the Detective. He has no charged attack: holding is the
+   combo. Dual Guns (ability, 8 s): a second shotgun, +3 speed, and both guns fire at once, turning round him by SLINGER.spin
+   each blast so the shots circle all the way round; a purple aura. The finisher, Bullet Storm, rings him with shots. */
+const SLINGER={combo:[2,2,3],reset:.9,pellets:3,spread:.22,sp:640,life:.38,r:4,kb:200,speed:3,spin:.7,storm:{n:18,mul:.3}};
+const slinger=p=>!!p&&p.char==='Gunslinger'&&ownWeapon(p,p.weapon),dualOn=p=>abilBuff(p,'dual');
+function slingerBlast(p,a,dmg,i){const C=SLINGER,fx=Math.cos(a),fy=Math.sin(a);for(let k=0;k<C.pellets;k++){const b=a+(C.pellets>1?-C.spread/2+C.spread*k/(C.pellets-1):0),sp=C.sp*rnd(.92,1.08);
+  G.shots.push({x:p.x+fx*24,y:p.y-24+fy*24,vx:Math.cos(b)*sp,vy:Math.sin(b)*sp,r:C.r,from:'p',life:C.life,dmg:dmg/C.pellets,fx:'pellet',col:dualOn(p)?'200,150,255':'255,214,140',a:b,kb:C.kb,small:true,tier:i===2?3:0})}
+  muzzle(p.x+fx*30,p.y-24+fy*30,a,'pellet')}
+/* one combo step: the blast (two at once in Dual Guns, circling) and the next step */
+function slingerShot(p,base){const C=SLINGER;if(G.t-(p.gsT||-9)>C.reset)p.gsI=0;const i=p.gsI||0,dmg=base*C.combo[i];p.gsI=(i+1)%C.combo.length;p.gsT=G.t;
+  if(dualOn(p)){p.spin=((p.spin||0)+C.spin)%TAU;const a=p.face+p.spin;slingerBlast(p,a,dmg,i);slingerBlast(p,a+Math.PI,dmg,i)}else slingerBlast(p,p.face,dmg,i);
+  if(i===2){text(p.x,p.y-80,'×'+C.combo[2],'#e0c8ff');shake(2)}sfx(i===2?'boom':'shot')}
 const gunHero=p=>!!p&&!!ROSTER.hero[p.char]&&WEAPONS[weaponOf(p.char)].m==='shoot';
 const streakUser=p=>gunHero(p)||(!!p&&(p.char==='Vigilante'||p.char==='Sage'));
 /* ---------- Vigilante and Inventor ----------
@@ -1273,9 +1293,9 @@ const sigOf=p=>p&&SIG[p.char]||null,ownWeapon=(p,id)=>id===weaponOf(p.char);
 const tierMul=(p,t)=>((sigOf(p)||{}).tier||CHARGE_TIER.mul)[t||0];
 /* the basic attack bonus applies to the character's own weapon */
 const sigHit=(p,id)=>{const S=sigOf(p);if(S&&S.hit&&ownWeapon(p,id))return plus(S.hit);return gunHero(p)&&ownWeapon(p,id)?plus(GUN_BASIC.hit):1};
-const riding=p=>abilBuff(p,'truck'),batForm=p=>abilBuff(p,'bat'),keepsAttack=p=>riding(p)||batForm(p)||abilBuff(p,'raise')||abilBuff(p,'aegis')||abilBuff(p,'anvil')||abilBuff(p,'wolf')||abilBuff(p,'shade')||abilBuff(p,'lasso')||abilBuff(p,'cyborg');
+const riding=p=>abilBuff(p,'truck'),batForm=p=>abilBuff(p,'bat'),keepsAttack=p=>riding(p)||batForm(p)||abilBuff(p,'raise')||abilBuff(p,'aegis')||abilBuff(p,'anvil')||abilBuff(p,'wolf')||abilBuff(p,'shade')||abilBuff(p,'lasso')||abilBuff(p,'cyborg')||abilBuff(p,'dual');
 const batK=(p,k)=>batForm(p)?plus(SIG['Shadow Monarch'].bat[k]):1;
-const sigSpeed=p=>(riding(p)?plus(SIG.Firefighter.truck.speed)*(p.boost?SIG.Firefighter.truck.boostSpeed:1):1)*batK(p,'speed')*wolfK(p,'speed')*shadeK(p,'speed');
+const sigSpeed=p=>(riding(p)?plus(SIG.Firefighter.truck.speed)*(p.boost?SIG.Firefighter.truck.boostSpeed:1):1)*batK(p,'speed')*wolfK(p,'speed')*shadeK(p,'speed')*(dualOn(p)?plus(SLINGER.speed):1);
 function stealOf(p){if(wolfForm(p))return STEAL_STEP*SIG.Detective.wolf.steal;const S=sigOf(p);if(!S||!S.steal)return 0;if(batForm(p))return STEAL_STEP*S.bat.steal;return STEAL_STEP*(p.lungeT>0?S.stealT[p.lungeTier||1]:S.steal)}
 function lifeSteal(p,d){const f=stealOf(p);if(!(f>0)||!(d>0)||p.deadT>0)return;const h=Math.min(p.s.maxHp-p.hp,d*f);if(h<=0)return;p.hp+=h;p.stealN=(p.stealN||0)+h;
   if(!(p.stealAt>G.t)){p.stealAt=G.t+.5;text(p.x,p.y-84,'+'+Math.round(p.stealN),'#ff6b7a');p.stealN=0}}
@@ -1389,6 +1409,7 @@ function doAttack(){
   if(W.m==='spell'&&p.mana<W.cost)return;
   if((W.m==='shoot'&&gunHero(p)||p.char==='Sage')&&ownWeapon(p,id))streakTick(p);p.cd.slash=W.cd*cdMulOf(p)/timeHaste(p)/batK(p,'haste')/streakHaste(p)/shadeK(p,'haste')/lassoHaste(p);if(W.m!=='shoot'&&p.char==='Vigilante'&&ownWeapon(p,id))streakTick(p);p.atkT=Math.min(.3,p.cd.slash);p.atkDur=p.atkT;const dmg=weaponDamage(id)*dmgMul()*sigHit(p,id)*(p.empT>0&&p.char==='Ranger'?plus(SIG.Ranger.emp.k):1),vp=sigOf(p)&&sigOf(p).push&&ownWeapon(p,id)?sigOf(p).push:0,up=upgradeLevel(p,id),fx=Math.cos(p.face),fy=Math.sin(p.face);
   if(up)G.fx.push({k:'ring',x:p.x+fx*12,y:p.y-24+fy*12,r:6,to:22+up*10,t:.24,m:.24,shape:up>=2?'diamond':'circle',c:up===1?'#ffd166':'#80eaff'});
+  if(W.m==='shoot'&&slinger(p)){slingerShot(p,weaponDamage(id)*dmgMul());return}
   if(W.m==='shoot'){sfx('shot');const sty={bow:'arrow',blaster:'plasma',tommy:'tracer',camera:'flash',wind:'wind'}[id]||'bullet',sp=sty==='arrow'?470:sty==='plasma'?430:sty==='wind'?560:640;for(const off of GUN_UP[up].angles){const a=p.face+off;G.shots.push({x:p.x+fx*24,y:p.y-24+fy*24,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:sty==='plasma'?7:sty==='wind'?8:4,from:'p',life:.8,dmg:dmg*GUN_UP[up].damage,small:true,kb:ownWeapon(p,id)&&p.char!=='Inventor'&&(sigOf(p)&&sigOf(p).kb||(gunHero(p)?GUN_BASIC.kb:0))||undefined,slowS:ownWeapon(p,id)&&p.char==='Inventor'?SIG.Inventor.slow:undefined,emp:p.empT>0&&p.char==='Ranger'?1:undefined,tier:up,pierce:up>=2&&PIERCING_WEAPONS.has(id)?1:0,piercing:up>=2&&PIERCING_WEAPONS.has(id),fx:sty,col:sty==='plasma'?'111,220,255':sty==='wind'?'150,225,255':'255,220,120',a})}muzzle(p.x+fx*30,p.y-24+fy*30,p.face,sty);return}
   if(W.m==='spell'){p.mana-=W.cost;sfx('bolt');const sage=p.char==='Sage'&&ownWeapon(p,id),sty={book:'arcane',flask:'flask',candle:'ember',staff:'skull',cards:'card'}[id]||'orb';for(const off of SPELL_UP[up].angles){const a=p.face+off;G.shots.push({x:p.x+fx*20,y:p.y-24+fy*20,vx:Math.cos(a)*390,vy:Math.sin(a)*390,r:6,from:'p',life:.9,dmg:dmg*SPELL_UP[up].damage,blast:SPELL_UP[up].blast,tier:up,fx:sty,col:sage?SAGE.white:spellCol(p.char,sty),a,hopT:THROWN_HOP[sty]?.9:0,vpush:vp||undefined,kb:sage?sageKb(p):undefined})}return}
   const vig=p.char==='Vigilante'&&ownWeapon(p,id),mdmg=dmg*MELEE_UP[up],reach=meleeReach(W,up)*(vig?1.15:1),arc=vig?Math.max(meleeArc(up),SIG.Vigilante.arc):meleeArc(up);p.swingArc=arc;p.swing=.17;p.swingA=p.face;p.swingR=reach;sfx(W.m==='unarmed'?'hit':'slash');let n=0,landed=false;
@@ -1553,6 +1574,7 @@ const ABILITY_FX={
  raise:{aim:'self',dur:15,r:380,col:'190,255,220',d:'Ready it to raise the dead for 15 seconds: enemies that fall near you, and those that fell in the last few seconds, rise as your minions (up to 6 at once) and fight the rest. Enemies ignore them. The finisher ends it with a burst of light around you and from every raised minion.'},
  cyborg:{aim:'self',dur:10,r:150,col:'127,255,224',d:'Ready it to call in the Cyborg: an ally that fights beside you for 10 seconds with +1 on all your stats, and uses its own ability. The finisher overloads it in a blast.'},
  wolf:{aim:'self',dur:10,r:150,col:'255,200,90',d:'Ready it to turn into a werewolf for 10 seconds: +5 attack, attack speed, life steal and speed. You claw instead of shooting, and holding attack pounces on the nearest enemy (+2) and stuns it. The finisher ends it with a howl that hurts and stuns enemies nearby.'},
+ dual:{aim:'self',dur:8,r:150,col:'176,124,255',d:'Ready it to draw a second shotgun for 8 seconds: you move +3 faster, and while you hold attack both guns fire at once, turning round you so the shots circle the whole way (360 degrees). The finisher ends it with Bullet Storm, a ring of shots all around you.'},
  shade:{aim:'self',dur:3,r:150,col:'150,230,120',d:'Ready it to vanish for 3 seconds: enemies lose you, you shoot +5 faster and move +3 faster. Hold attack to call an arrow shower (+10) on the aimed area. The finisher ends it early with a last volley.'},
  aegis:{aim:'self',dur:6,r:230,col:'255,205,94',d:'Ready it to raise the Aegis for 6 seconds: every enemy nearby turns on you, and damage to you and allies near you is soaked by a shield worth half your life, plus a quarter for each extra party member. It breaks when used up. The finisher releases what it soaked as a holy blast.'},
  anvil:{aim:'self',dur:6,r:230,col:'232,137,42',d:'Ready it to forge the Soul Anvil for 6 seconds: every enemy nearby turns on you, and damage to you and allies near you is soaked by a shield worth half your life, plus a quarter for each extra party member. A molten aura burns nearby enemies harder the more it soaks. The finisher heals allies from what it soaked.'},
@@ -1565,7 +1587,7 @@ const ABILITY_FX={
 const defAbility=(fx,n,use,o={})=>Object.assign({fx},ABILITY_FX[fx],{n,use},o);
 const ABILITIES={
  Detective:defAbility('wolf','Wolf Form','Howl'),Vigilante:defAbility('lasso','Lasso','Yank'),Guardian:defAbility('aegis','Aegis','Aegis Release'),Ranger:defAbility('shade','Vanish','Last Volley'),
- Inventor:defAbility('cyborg','Cyborg Ally','Overload'),Firefighter:defAbility('truck','Fire Truck','Hose Blast'),'Hero Shadow':defAbility('vanish','Vanish','Ambush'),Prodigy:defAbility('hurl','Grab','Home Run'),
+ Inventor:defAbility('cyborg','Cyborg Ally','Overload'),Firefighter:defAbility('truck','Fire Truck','Hose Blast'),Gunslinger:defAbility('dual','Dual Guns','Bullet Storm'),Prodigy:defAbility('hurl','Grab','Home Run'),
  Sage:defAbility('raise','Raise Dead','Last Rites'),Patriot:defAbility('dive','Falcon Dive','Triple Dive'),Phantom:defAbility('blitz','Phase Run','Phase Dash'),Pyromancer:defAbility('meteor','Meteor Storm','Call Meteors'),
  Chronomancer:defAbility('timefield','Time Field','Time Stop',{col:'112,221,255'}),Beastmaster:defAbility('leap','Stalk','Pounce'),Voidwalker:defAbility('voidfield','Void Field','Open Void'),Exorcist:defAbility('heal','Triage','Sacred Mend',{col:'255,229,159'}),
  'Gravity Mage':defAbility('collapse','Singularity','Collapse'),Druid:defAbility('pool','Thorn Field','Bloom',{col:'139,238,139'}),Cyborg:defAbility('titan','Titan Form','Titan Stomp',{col:'105,224,255'}),Illusionist:defAbility('decoy','Decoy','Swap'),
@@ -1634,6 +1656,7 @@ function abilityArm(p,ab){
   else if(ab.fx==='lasso')lassoArm(p);
   else if(ab.fx==='cyborg')summonAlly(p);
   else if(ab.fx==='raise')raiseArm(p);
+  else if(ab.fx==='dual'){p.spin=0;text(p.x,p.y-90,'DUAL GUNS','#d8b8ff',true);fxAt(p.x,p.y,ab.col,20);sfx('boom')}
   else if(ab.fx==='wolf'||ab.fx==='shade'){text(p.x,p.y-90,ab.fx==='wolf'?'WOLF FORM':'VANISH',ab.fx==='wolf'?'#ffd070':'#b8f08a',true);fxAt(p.x,p.y,ab.col,18);sfx('boom')}
   else if(ab.fx==='truck'||ab.fx==='bat'){text(p.x,p.y-90,ab.fx==='truck'?'FIRE TRUCK':'VAMPIRE FORM',ab.fx==='truck'?'#ffb070':'#ff6b7a',true);fxAt(p.x,p.y,ab.col,20);shake(3);sfx('boom')}
   else glowP(p.x,p.y-24,ab.col,12,160,.5,3)}
@@ -1681,6 +1704,8 @@ const ABILITY_FIRE={
  cyborg(p,ab,c,d){abilityEnd(p);const q=G.players.find(o=>o.summon&&o.owner===(p.id||1));const at=q||p;blast(at.x,at.y,170,d*.6,240,.6);fxAt(at.x,at.y,'127,255,224',22);if(q)q.summonT=0;text(at.x,at.y-90,'OVERLOAD','#7fffe0',true);shake(5)},
  wolf(p,ab,c,d){abilityEnd(p);blast(p.x,p.y,180,d*.3,120,1);G.fx.push({k:'ring',x:p.x,y:p.y,r:20,to:180,t:.5,m:.5,c:'#ffd070'});text(p.x,p.y-90,'HOWL','#ffd070',true);shake(4)},
  shade(p,ab,c,d){abilityEnd(p);p.showerCd=0;arrowShower(p)},
+ dual(p,ab,c,d){abilityEnd(p);const S=SLINGER.storm;for(let i=0;i<S.n;i++){const a=i*TAU/S.n;G.shots.push({x:p.x+Math.cos(a)*20,y:p.y-24+Math.sin(a)*20,vx:Math.cos(a)*SLINGER.sp,vy:Math.sin(a)*SLINGER.sp,r:5,from:'p',life:.5,dmg:d*S.mul,fx:'pellet',col:'200,150,255',a,kb:260,stag:1,small:true})}
+  text(p.x,p.y-90,'BULLET STORM','#d8b8ff',true);fxAt(p.x,p.y,ab.col,24);shake(4);sfx('boom')},
  aegis(p,ab,c,d){const s=p.tankAbs||0;abilityEnd(p);p.tankPool=0;blast(p.x,p.y,200,d*.4+s*.5,260,1);G.fx.push({k:'judgement',x:p.x,y:p.y,r:200,t:.9,m:.9});text(p.x,p.y-96,'AEGIS RELEASE','#fff2b0',true);shake(6)},
  anvil(p,ab,c,d){const s=p.tankAbs||0;abilityEnd(p);p.tankPool=0;blast(p.x,p.y,170,d*.35,220,.6);for(const q of G.players){if(q.deadT>0||q.respawnT>0||dist(q,p)>240)continue;const h=Math.min(q.s.maxHp-q.hp,s*.3);if(h>0){q.hp+=h;text(q.x,q.y-84,'+'+Math.round(h),'#80ffaa')}}G.fx.push({k:'anvilslam',x:p.x,y:p.y,r:170,t:.6,m:.6});text(p.x,p.y-96,'TEMPERED','#ffb070',true);shake(5)},
  truck(p,ab,c,d){abilityEnd(p);blast(p.x+Math.cos(p.face)*60,p.y+Math.sin(p.face)*40,ab.r*.8,d*.4,300,.6);G.fx.push({k:'hose',x:p.x,y:p.y,a:p.face,t:.5,m:.5});fxAt(p.x,p.y,'110,200,255',18);shake(4)},
@@ -1799,7 +1824,7 @@ const ULT_BY_KIT={necro:['Army of the Dead','110,255,170'],void:['Event Horizon'
 /* Name, color, animation family and emblem are authored for each playable character. */
 const ULT_STYLE={
  Detective:['Case closed','255,207,112','rays','crosshair'],Vigilante:['Midnight justice','187,201,224','slash','hook'],Guardian:['Last bastion','255,205,94','shield','shield'],Ranger:['Rain of arrows','148,214,117','rays','arrow'],Inventor:['Overclock','100,242,209','tech','gear'],Firefighter:['Flashover','255,156,71','wave','axe'],
- 'Hero Shadow':['Silent strike','181,130,153','slash','dagger'],Prodigy:['Power play','215,153,255','slash','bat'],Sage:['Arcane wisdom','211,168,255','rune','book'],Patriot:['Falcon storm','111,214,255','spiral','star'],Phantom:['Spectral passage','125,255,198','spiral','ghost'],Pyromancer:['Inferno','255,130,60','flame','flame'],Chronomancer:['Time fracture','112,221,255','orbit','clock'],Beastmaster:['Wild hunt','239,190,112','slash','claw'],Voidwalker:['Beyond the veil','170,137,255','spiral','portal'],Exorcist:['Sacred rite','255,229,159','rune','cross'],'Gravity Mage':['Gravity well','184,145,255','orbit','orbit'],Druid:['Wild bloom','139,238,139','bloom','leaf'],Cyborg:['System overload','105,224,255','tech','circuit'],Illusionist:['Grand illusion','255,118,193','shard','card'],
+ Gunslinger:['High noon','176,124,255','rays','crosshair'],Prodigy:['Power play','215,153,255','slash','bat'],Sage:['Arcane wisdom','211,168,255','rune','book'],Patriot:['Falcon storm','111,214,255','spiral','star'],Phantom:['Spectral passage','125,255,198','spiral','ghost'],Pyromancer:['Inferno','255,130,60','flame','flame'],Chronomancer:['Time fracture','112,221,255','orbit','clock'],Beastmaster:['Wild hunt','239,190,112','slash','claw'],Voidwalker:['Beyond the veil','170,137,255','spiral','portal'],Exorcist:['Sacred rite','255,229,159','rune','cross'],'Gravity Mage':['Gravity well','184,145,255','orbit','orbit'],Druid:['Wild bloom','139,238,139','bloom','leaf'],Cyborg:['System overload','105,224,255','tech','circuit'],Illusionist:['Grand illusion','255,118,193','shard','card'],
  Necromancer:['Army of the Dead','110,255,170','rune','skull'],'Blood Reaper':['Crimson harvest','255,91,109','slash','scythe'],'Toxin Alchemist':['Plague Bloom','140,240,70','bloom','flask'],'Soul Stealer':['Soul siphon','204,146,255','spiral','soul'],'Shadow Monarch':['Shadow dominion','192,108,255','slash','crown'],Puppeteer:['Cut the strings','237,147,255','rune','strings'],'Void Empress':['Event Horizon','190,110,255','orbit','crown'],'Plague Doctor':['Black remedy','169,227,117','bloom','mask'],'Mad Scientist':['Voltaic experiment','101,245,236','tech','bolt'],'Demon Knight':['Hellfire oath','255,126,66','flame','sword'],'Gravity Weaver':['Crushing orbit','199,132,255','spiral','orbit'],'Mecha Tyrant':['Iron supremacy','255,103,83','tech','target'],'Chrono Thief':['Stolen seconds','255,214,111','tech','clock'],'Swarm Queen':['Royal swarm','229,221,98','bloom','stinger'],'Ice Archmage':['Winter crown','153,225,255','shard','snow'],'Deep Siren':['Abyssal call','115,239,225','wave','trident'],'Ash Shaman':['Ashen spirits','247,143,101','flame','skull'],'Soul Forger':['Soulforge','255,163,74','rays','hammer'],'Mirror Jester':['Shattered reflection','255,125,196','shard','mirror'],'Cyber Priest':['Digital absolution','111,242,226','tech','cross']
 };
 function ultOf(p){const u=ULT_STYLE[p.char];if(u)return u;const k=kitOf(p);if(k)return ULT_BY_KIT[k];let b='pow';for(const s in p.stats)if(p.stats[s]>p.stats[b])b=s;return ULT_BY_STAT[b]}

@@ -471,7 +471,7 @@ function drawPlayer(p){
   if(p.lungeT>0&&!reduced)for(let i=3;i>=1;i--)blit(ctx,p.char,p.x-Math.cos(p.lungeA||0)*i*14,p.y-Math.sin(p.lungeA||0)*i*14,dir,'attack',2,flip,0,.3/i,p.weapon,abilSize(p));
   const kind=attackKind(p),ride=riding(p),bat=batForm(p),me=ride?Object.assign({},p,dirOf(rideAng(p))===2?{x:p.x+(Math.cos(rideAng(p))<0?-12:12),y:p.y-27}:{x:p.x-(seatedWith(p)?SEAT_SIDE:0),y:p.y-(dirOf(rideAng(p))===1?40:32)}):bat?Object.assign({},p,{y:p.y-batLift(p)}):p;
   if(ride&&W3.skip!==p)drawTruck(p,false);if(bat)drawWings(p,false);
-  const drawMe=()=>(ride?drawActor0:drawActor)(p.char,me,ride?dirOf(rideAng(p)):dir,ride?'idle':anim,ride?0:f,ride?Math.cos(rideAng(p))<0&&dirOf(rideAng(p))===2:flip,ride?0:rot,blink?.5:abilStealth(p)?.3:undefined,p.weapon,abilSize(p)*(bat?1.12:1),motionOf(p,{anim,walk:p.walk,moveA:p.moveA,face,q:atkQ,kind}));
+  const who=dualOn(p)&&p.weapon==='shotgun'?'Gunslinger Dual':p.char,drawMe=()=>(ride?drawActor0:drawActor)(who,me,ride?dirOf(rideAng(p)):dir,ride?'idle':anim,ride?0:f,ride?Math.cos(rideAng(p))<0&&dirOf(rideAng(p))===2:flip,ride?0:rot,blink?.5:abilStealth(p)?.3:undefined,p.weapon,abilSize(p)*(bat?1.12:1),motionOf(p,{anim,walk:p.walk,moveA:p.moveA,face,q:atkQ,kind}));
   if(ride){blitSink=7;try{drawMe()}finally{blitSink=0}}else if(wolfForm(p)){if(W3.skip!==p)drawWolf(p)}else drawMe();
   if(ride&&W3.skip!==p)drawTruck(p,true);if(bat)drawWings(p,true);
   if(W3.skip!==p){attackFx(p,face,kind);drawChargeFx(p)}
@@ -545,7 +545,8 @@ function drawAbility(q){const ab=abilityOf(q);if(!ab)return;if(vxOn()&&isHero(q.
     if(mine&&touchMode&&!touchAim&&(a.aim==='spot'||a.aim==='line'||ab.fx==='hurl'||ab.fx==='blitz')){ctx.setLineDash([]);ctx.font='700 11px "Alegreya",serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(20,13,7,.9)';const t=portraitMode?'Drag on the right to aim':'Drag to aim';ctx.strokeText(t,q.x,q.y+22);ctx.fillStyle=rgba(1);ctx.fillText(t,q.x,q.y+22)}
     else if(a.aim==='line'){let ang=a.a;if(mine){const m=abilAim(q);ang=Math.atan2(m.y-q.y,m.x-q.x)}const x=q.x+Math.cos(ang)*ab.len,y=q.y+Math.sin(ang)*ab.len,k=abilCharge(a,ab);ctx.setLineDash([8,6]);ctx.lineDashOffset=-spin*10;ctx.lineCap='round';lineTo(x,y-24,.25+.6*k,ab.w*.4+k*4)}
     else{const k=abilCharge(a,ab),pulse=.5+.5*Math.sin(G.t*5);
-      if(ab.fx==='brace')ring(q.x,q.y,ab.r,.55+.3*pulse);
+      if(ab.fx==='dual'){ring(q.x,q.y,26+3*pulse,.8);ring(q.x,q.y,40+6*pulse,.35,true);if(!reduced&&Math.random()<.5)G.fx.push({k:'p',x:q.x+rnd(-16,16),y:q.y-rnd(0,52),vx:0,vy:-42,t:.5,m:.5,c:'#b47cff',s:3})}
+      else if(ab.fx==='brace')ring(q.x,q.y,ab.r,.55+.3*pulse);
       else if(ab.fx==='roar')ring(q.x,q.y,ab.r*(.4+.6*pulse),.4);
       else if(ab.fx==='push')ring(q.x,q.y,ab.r+ab.grow*k,.5+.4*k,k<1);
       else if(ab.fx==='decoy'){if(vxOn()&&isHero(q.char))W3.heroes.push(Object.assign(vxHeroOf(q),{key:'decoy:'+q.char,x:a.x,y:a.y,face:Math.PI/4,anim:'idle',ghost:.45,blink:false,dome:null,sink:false}));else blit(ctx,q.char,a.x,a.y,0,'idle',Math.floor(G.t*2)%2,false,0,.45,q.weapon);ring(a.x,a.y,ab.r,.35,true)}
@@ -868,7 +869,7 @@ function render(){
 const XH_IDS=[...Array(55)].map((_,i)=>i+1).concat([81,85,90,103]),XH_CELL=32,XH_SIZE=64;
 // per hero: c colour (chosen to suit the character), n aim and attack, h holding a charge, a ability (ids from ASSETS/others/crosshair)
 const XHAIR={Detective:{c:'240,194,60',n:31,h:4,a:49},Vigilante:{c:'230,80,64',n:55,h:25,a:23},Guardian:{c:'255,220,110',n:46,h:47,a:29},Ranger:{c:'130,214,96',n:40,h:41,a:33},Inventor:{c:'90,220,255',n:39,h:22,a:15},
-  Firefighter:{c:'255,124,52',n:34,h:36,a:44},'Hero Shadow':{c:'176,124,255',n:50,h:51,a:52},Prodigy:{c:'255,150,200',n:37,h:38,a:48},Sage:{c:'211,168,255',n:21,h:14,a:5},Patriot:{c:'120,176,255',n:17,h:18,a:16},
+  Firefighter:{c:'255,124,52',n:34,h:36,a:44},Gunslinger:{c:'176,124,255',n:50,h:51,a:52},Prodigy:{c:'255,150,200',n:37,h:38,a:48},Sage:{c:'211,168,255',n:21,h:14,a:5},Patriot:{c:'120,176,255',n:17,h:18,a:16},
   Phantom:{c:'110,240,170',n:27,h:82,a:28},Pyromancer:{c:'255,112,40',n:9,h:10,a:30},Chronomancer:{c:'112,221,255',n:12,h:13,a:26},Beastmaster:{c:'224,164,92',n:53,h:54,a:49},Voidwalker:{c:'160,100,255',n:24,h:28,a:85},
   Exorcist:{c:'255,229,159',n:45,h:44,a:42},'Gravity Mage':{c:'190,120,255',n:19,h:20,a:2},Druid:{c:'120,220,110',n:32,h:35,a:43},Cyborg:{c:'255,72,72',n:6,h:7,a:30},Illusionist:{c:'240,84,150',n:3,h:11,a:81}};
 // anyone else (villains and the rest) by how their weapon attacks
@@ -927,7 +928,7 @@ function drawUlt(u){
   // diagonal banner with the character card and the attack's name
   if(T<hitT){const inn=clamp(T/.16,0,1),out=clamp((T-(hitT-.12))/.12,0,1),ease=1-Math.pow(1-inn,3),sl=(ease-1)*W*1.2+out*W*1.2,bh=Math.min(H*.46,210,W*.34),by=cy-bh/2;
     ctx.save();ctx.translate(sl,0);ctx.beginPath();ctx.moveTo(-40,by+34);ctx.lineTo(W+40,by-34);ctx.lineTo(W+40,by+bh-34);ctx.lineTo(-40,by+bh+34);ctx.closePath();const g=ctx.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba('+c+',.95)');g.addColorStop(.55,'rgba(20,10,30,.96)');g.addColorStop(1,'rgba(8,4,16,.96)');ctx.fillStyle=g;ctx.fill();ctx.clip();
-    const a=CAST[G.p.char];if(a&&ATLAS.complete){const ch=bh*1.3,cw=a.w/a.h*ch;ctx.drawImage(ATLAS,a.x,a.y,a.w,a.h,W*.06,cy-ch/2+10,cw,ch)}
+    const own=CARD_IMG[G.p.char],a=CAST[G.p.char];if(own&&own.complete&&own.naturalWidth){const ch=bh*1.3,cw=own.naturalWidth/own.naturalHeight*ch;ctx.drawImage(own,W*.06,cy-ch/2+10,cw,ch)}else if(a&&ATLAS.complete){const ch=bh*1.3,cw=a.w/a.h*ch;ctx.drawImage(ATLAS,a.x,a.y,a.w,a.h,W*.06,cy-ch/2+10,cw,ch)}
     ctx.textAlign='left';const tx=W*.06+bh*1.05+14,sz=Math.min(54,Math.max(24,(W-tx)/Math.max(8,u.name.length)*1.45));ctx.font='700 '+Math.round(sz*.42)+'px "IBM Plex Mono",monospace';ctx.fillStyle='rgb('+c+')';ctx.fillText('ULTIMATE',tx,cy-sz*.55);ctx.font='700 '+Math.round(sz)+'px "Cinzel",serif';ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.strokeText(u.name,tx,cy+sz*.35,Math.max(30,W-tx-10));ctx.fillStyle='#fff';ctx.fillText(u.name,tx,cy+sz*.35,Math.max(30,W-tx-10));ctx.restore()}
   // flashes, softened for players who ask for reduced motion
   ULT_HITS.forEach((h,i)=>{const q=(T-h)/.2;if(q>=0&&q<1){ctx.fillStyle='rgba(255,255,255,'+((reduced?.25:(i?.45:.95))*(1-q))+')';ctx.fillRect(0,0,W,H)}});

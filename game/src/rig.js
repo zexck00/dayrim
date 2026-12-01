@@ -41,7 +41,9 @@ Guardian:C({hat:'helm',hc:'#30323c',o:'vest',t:'#3a3c48',t2:'#d9a22a',b:'#30323c
 Ranger:C({hat:'hood',hc:'#2f5a30',m:'shade',cp:'#2f5a30',o:'belt',t:'#4a4e44',t2:'#6a4a2a',b:'#44483f',f:'#6a4a2a',w:'bow'}),
 Inventor:C({h:'#5a3a20',m:'goggles',mc:'#3ac85a',o:'coat',t:'#6a4a2a',t2:'#7a8a70',b:'#2c3a5a',w:'blaster'}),
 Firefighter:C({hat:'fire',hc:'#2a2a30',o:'hivis',t:'#3a3428',t2:'#e8d84a',b:'#3a3428',f:'#e8b82a',w:'axe'}),
-'Hero Shadow':C({s:'#7a5a40',hat:'hood',hc:'#2a2420',m:'bandana',mc:'#1a1614',o:'belt',t:'#2a2420',t2:'#4a2a28',b:'#241e1a',cp:'#3a2422',w:'knife'}),
+/* The Gunslinger (replaced the Shadow, 2026-12-01): long dark hair under a purple bandana, a studded leather duster over a grey
+   shirt, two crossed ammo belts, a sawed-off shotgun; in Dual Guns a second one in the other hand (spec 'Gunslinger Dual') */
+Gunslinger:C({s:'#e2b48a',h:'#2a221c',hs:'long',hat:'band',hc:'#7a3ab0',o:'ammo',t:'#5a4a3e',t2:'#c8962a',b:'#3a3430',f:'#2a201a',w:'shotgun'}),
 Prodigy:C({h:'#6a4228',hat:'band',hc:'#4a2a7a',o:'open',t:'#3a2448',t2:'#5a3090',b:'#2a2c3a',f:'#d8d4c8',w:'bat'}),
 Sage:C({h:'#a8a8a8',m:'glasses',o:'coat',t:'#3a3a30',t2:'#7a4a20',b:'#2a2a24',w:'book',wc:'#a050d8'}),
 /* Falcon EX (key Patriot): winged helm, glowing V visor, red falcon chest, red cape and scarf, wind gauntlets */
@@ -97,7 +99,7 @@ Carpenter:C({h:'#7a4a28',o:'stripes',t:'#a02a2a',t2:'#30323c',b:'#3a4a5a'}),Sing
 Fisher:C({hat:'ranger',hc:'#7a7a4a',o:'vest',t:'#4a6a4a',t2:'#7a7a50',b:'#5a5a48'}),Oldman:C({hat:'flat',hc:'#5a5a38',h:'#c8c8c8',o:'coat',t:'#6a5a38',t2:'#3a3a30',b:'#4a4438'})
 };
 const NPC_NAMES=['Clerk','Busker','Sweeper','Mail','Tourist','Patron','Gardener','Builder','Shopper','Plumber','Commuter','Barista','Elder','Janitor','Chef','Guard','Carpenter','Singer','Fisher','Oldman'];
-const RANGED_W=new Set(['pistol','tommy','blaster','camera','book','flask','orb','candle','torch','medkit','money','bow','cards','herb','censer','staff']);
+const RANGED_W=new Set(['pistol','shotgun','tommy','blaster','camera','book','flask','orb','candle','torch','medkit','money','bow','cards','herb','censer','staff']);
 /* Frames are 64 px: full chibi bodies, about 2.5 heads tall, so faces have room for brows and details. */
 const FS=64;
 /* Long weapons are held upright between attacks, so the chibi silhouette reads clearly. */
@@ -117,6 +119,7 @@ function drawWeaponSprite(g,id,hx,hy,a,wc,skin,atk){
   case'axe':{const e=H(hx,hy,a,19,3,'#7a5230','#9a7248'),b=at(e,-3,a);L(b[0],b[1],pa,6,7,'#c8282a');const s=at(b,7,pa);L(s[0]-Math.cos(a)*4,s[1]-Math.sin(a)*4,a,8,2,'#eef0f2');L(b[0],b[1],pa+Math.PI,2,4,'#8a1818')}break;
   case'wrench':{const e=H(hx,hy,a,14,3,'#b8c0c8','#e0e6ec');L(e[0],e[1],a+.7,4,3,'#b8c0c8');L(e[0],e[1],a-.7,4,3,'#b8c0c8')}break;
   case'pistol':{const b=at([hx,hy],1,pa+Math.PI);H(b[0],b[1],a,11,4,'#3a3e48','#6a7080');C(hx+Math.cos(a)*3,hy+Math.sin(a)*3,3,'#4a4e58');P(hx+Math.cos(a)*3,hy+Math.sin(a)*3,1,1,'#14141c');const gp=at([hx,hy],3,pa);L(hx,hy,pa,5,4,'#6a4426');P(gp[0],gp[1],1,2,'#8a5a36')}break;
+  case'shotgun':{const b=at([hx,hy],1,pa+Math.PI);H(b[0],b[1],a,10,3,'#3a3e48','#7a8090');const b2=at(b,2.6,pa);H(b2[0],b2[1],a,10,3,'#30343c','#5a6070');const m=at(b,10,a);P(m[0]-1,m[1]-1,3,3,'#20222a');L(hx,hy,a+Math.PI,5,5,'#6a4426');L(hx,hy,pa,5,4,'#7a5030');const gp=at([hx,hy],4,pa);P(gp[0],gp[1],1,2,'#9a6a40');P(hx+Math.cos(a)*2,hy+Math.sin(a)*2,2,2,'#b8963a')}break;
   case'tommy':{H(hx,hy,a,17,4,'#30323c','#55586a');L(hx,hy,a+Math.PI,7,4,'#7a5230');C(hx+Math.cos(a)*6+Math.cos(pa)*4,hy+Math.sin(a)*6+Math.sin(pa)*4,3,'#20222c')}break;
   case'blaster':{const e=H(hx,hy,a,13,6,'#9aa4ae','#d8e0e8');for(let i=3;i<12;i+=3){const p=at([hx,hy],i,a);P(p[0]-1,p[1]-1,2,2,'#e8c02a')}const m=at(e,2,a);C(m[0],m[1],2,'#6fd6ff');P(m[0],m[1],1,1,'#ffffff')}break;
   case'knife':{L(hx,hy,a+Math.PI,3,3,'#3a2a20');L(hx,hy,pa,3,2,'#c8a030');L(hx,hy,pa+Math.PI,3,2,'#c8a030');H(hx,hy,a,12,3,'#d8e0e8','#ffffff')}break;
@@ -171,7 +174,7 @@ const FACES={
  Ranger:{hair:'fringe',ec:'#5a7a3a',br:.35,mo:'flat'},
  Inventor:{hair:'messy',h:'#5a3a20',ec:'#3ac85a',br:.25,mo:'grin'},
  Firefighter:{hair:'short',h:'#3a2a20',ec:'#5a4a3a',br:.32,mo:'flat',fx:['stubble']},
- 'Hero Shadow':{ec:'#c8a888',br:.45,mo:'none'},
+ Gunslinger:{hair:'long',h:'#2a221c',ec:'#5a7a8a',br:.36,mo:'smirk',fx:['stubble']},
  Prodigy:{hair:'spiky',h:'#6a4228',ec:'#6a4a2a',br:.3,mo:'smirk'},
  Sage:{hair:'slick',h:'#a8a8a8',ec:'#4a5a6a',br:.25,bc:'#7a7a7a',mo:'flat',fx:['mustache']},
  Patriot:{br:.4,bc:'#d82a2a'},
@@ -210,7 +213,7 @@ const FACES={
 const CARD_LOOK={
  Guardian:{off:'glowsword',wc:'#d9a22a'},Ranger:{m:null},Phantom:{mc:'#6ff0b0'},Pyromancer:{mc:'#ffc040'},Voidwalker:{mc:'#b070ff'},'Gravity Weaver':{mc:'#b070ff'},'Blood Reaper':{mc:'#ff3030'},Inventor:{m:'goggles'},Chronomancer:{wv:'watch'},'Gravity Mage':{wv:'blackhole'},Voidwalker:{wv:'blackhole'},
  Pyromancer:{wv:'fire'},Druid:{hat:'antler',hc:'#3a5a28'},Cyborg:{m:'visor',mc:'#6fd6ff'},
- Vigilante:{m:'domino',mc:'#15161e',fx2:'bandana'},'Hero Shadow':{m:'bandana',mc:'#1a1614'},Firefighter:{hat:'fire',hc:'#22222a'},
+ Vigilante:{m:'domino',mc:'#15161e',fx2:'bandana'},Gunslinger:{hat:'band',hc:'#7a3ab0'},Firefighter:{hat:'fire',hc:'#22222a'},
  Illusionist:{hb:'#a01818'},Necromancer:{wv:'skullstaff'},'Toxin Alchemist':{m:'gasmask'},'Plague Doctor':{wv:'flask',wc:'#3ac85a'},
  Puppeteer:{wv:'strings'},'Soul Stealer':{wv:'lantern',mc:'#d080ff'},'Chrono Thief':{m:'goggles',mc:'#3ac85a',fx2:'bandana',wv:'hourglass'},
  'Cyber Priest':{wv:'holo',m:'cyber',mc:'#6fe0d8'},'Ash Shaman':{hat:'horns',wv:'firestaff'},'Void Empress':{wv:'blackhole',hat:'spikecrown',hc:'#3a3448'},
@@ -219,6 +222,7 @@ const CARD_LOOK={
 };
 /* Apply the card looks and faces to the specs above */
 for(const n in FACES)Object.assign(SPECS[n],FACES[n]);
+SPECS['Gunslinger Dual']=Object.assign({},SPECS.Gunslinger,{off:'shotgun'});
 for(const n in CARD_LOOK)Object.assign(SPECS[n],CARD_LOOK[n]);
 /* Body type. Female characters (from their cards) get a slimmer build, a rounder face with bigger lashed eyes, a hip-swaying walk
    and lighter attacks; everyone else gets the broad male build, square jaw, heavy brows, wider stride and harder swings. */
@@ -375,6 +379,7 @@ function buildFrame(sp,dir,anim,f){
   const front=dir!==1,mid=bx-1;
   switch(sp.o){
    case'coat':P(x-(dir===2?0:1),y+5,w+(dir===2?0:2),h+4,sp.t);if(front&&dir!==2){P(mid-1,y,4,h+4,sp.t2);P(mid,y,2,4,'#e8e4d8');P(mid,y+2,2,6,'#7a2a24');P(x+2,y,3,8,tint(sp.t,.82));P(x+w-5,y,3,8,tint(sp.t,.82))}break;
+   case'ammo':P(x-(dir===2?0:1),y+5,w+(dir===2?0:2),h+4,sp.t);if(front&&dir!==2){P(mid-2,y,6,h,'#8a8780');for(let i=0;i<h;i++){const a1=x+1+i*.9,a2=x+w-3-i*.9;P(a1,y+i,3,1,'#3a2618');P(a2,y+i,3,1,'#3a2618');if(i%2===0){P(a1+1,y+i,1,1,sp.t2);P(a2+1,y+i,1,1,sp.t2)}}P(x,y+h-2,w,2,'#2a1a10');for(let i=1;i<w;i+=3)P(x+i,y+h-2,1,1,sp.t2);P(x,y,2,2,'#b8b4a8');P(x+w-2,y,2,2,'#b8b4a8')}else if(dir===2){for(let i=0;i<h;i++){P(mid-2+i*.4,y+i,3,1,'#3a2618');if(i%2===0)P(mid-1+i*.4,y+i,1,1,sp.t2)}P(x,y+h-2,w,2,'#2a1a10')}else{for(let i=0;i<h;i++){P(x+1+i*.9,y+i,3,1,'#3a2618');P(x+w-3-i*.9,y+i,3,1,'#3a2618')}P(x,y+h-2,w,2,'#2a1a10')}break;
    case'hoodie':if(front){P(x+3,y+7,w-6,5,sp.t2);P(mid,y,1,5,WHT);P(mid+2,y,1,5,WHT)}break;
    case'open':if(front)P(mid-2,y,6,h,sp.t2);break;
    case'vest':P(x+1,y+1,w-2,11,sp.t2);if(front&&sp.t2==='#d9a22a'){P(x+2,y+2,w-4,9,tint(sp.t,1.15));P(mid,y+3,3,6,sp.t2);P(mid-2,y+5,7,1,sp.t2)}break;

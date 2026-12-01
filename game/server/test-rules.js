@@ -220,11 +220,11 @@ const rxPair=(a,b,e)=>{G().p=a;T.hitEnemy(e,10,0,0);G().p=b;T.hitEnemy(e,10,0,0)
 {const [a,b]=rx2('Chronomancer','Firefighter'),x=rxBy(),e=rxFoe(x,G().safe.y);
  e.kind='boss';e.hp=e.maxHp=40000;G().enemies=[e];rxPair(a,b,e);ok(e.frozenT===undefined&&e.slowT>0,'Freeze only slows a boss')}
 // Rot: missing life burns away over five seconds.
-{const [a,b]=rx2('Ranger','Hero Shadow'),x=rxBy(),e=rxFoe(x,G().safe.y);
+{const [a,b]=rx2('Ranger','Gunslinger'),x=rxBy(),e=rxFoe(x,G().safe.y);
  e.hp=e.maxHp*.5;G().enemies=[e];rxPair(a,b,e);ok(Math.abs(e.rotT-5)<1e-9&&e.rotRate>0,'Rot starts a five second burn on missing life');
  const hp0=e.hp;T.updateEnemy(e,.5);T.updateEnemy(e,.5);ok(e.hp<hp0,'Rot keeps eating life')}
 // Collapse: pulls the neighbours in.
-{const [a,b]=rx2('Hero Shadow','Detective'),x=rxBy(),y=G().safe.y,e=rxFoe(x,y),n=rxFoe(x+140,y);
+{const [a,b]=rx2('Gunslinger','Detective'),x=rxBy(),y=G().safe.y,e=rxFoe(x,y),n=rxFoe(x+140,y);
  G().enemies=[e,n];const before=Math.hypot(n.x-e.x,n.y-e.y);rxPair(a,b,e);
  const after=Math.hypot(n.x-e.x,n.y-e.y);
  ok(n.hp<10000,'Collapse bursts the enemies it catches');
@@ -234,7 +234,7 @@ const rxPair=(a,b,e)=>{G().p=a;T.hitEnemy(e,10,0,0);G().p=b;T.hitEnemy(e,10,0,0)
  a.x=x-40;a.y=G().safe.y;b.x=x-60;b.y=G().safe.y;b.hp=b.s.maxHp*.5;G().enemies=[e];const hp0=b.hp;
  rxPair(a,b,e);ok(b.hp>hp0,'Purge heals nearby allies')}
 // Eclipse: stuns everything nearby.
-{const [a,b]=rx2('Guardian','Hero Shadow'),x=rxBy(),y=G().safe.y,e=rxFoe(x,y),n=rxFoe(x+150,y);
+{const [a,b]=rx2('Guardian','Gunslinger'),x=rxBy(),y=G().safe.y,e=rxFoe(x,y),n=rxFoe(x+150,y);
  G().enemies=[e,n];rxPair(a,b,e);ok(n.stunT>0,'Eclipse stuns everything near the target')}
 // Cauterise and Frostbite: the two Bleed rows.
 {const [a,b]=rx2('Vigilante','Pyromancer'),x=rxBy(),y=G().safe.y,e=rxFoe(x,y),n=rxFoe(x+60,y);
@@ -804,7 +804,7 @@ ok(T.hasFinisher(T.ABILITIES.Cyborg)&&T.hasFinisher(T.ABILITIES.Prodigy)&&T.hasF
  ok(T.abilSize(p)===2&&Math.abs(T.abilityDamage(p)/base-1.5)<1e-9&&T.abilGuard(p)<.7,'Titan Form doubles size, adds half again to damage and cuts damage taken');
  q.x=p.x+30;q.y=p.y;q.actions.push({n:'ability'});s.step(r,1/30);r.ev.length=0;G().p=p;p.inv=0;const h=p.hp;T.hurtPlayer(50);ok(p.hp===h&&q.tankPool<q.tankMax,'the Guardian\'s Aegis soaks damage to an ally inside')}
 {const r=mk(),p=s.createRoom(r,'Phantom',null,'Fast');T.enter(r);G().p=p;ok(T.abilSpeed(p)===1,'no speed boost before Overdrive');p.actions.push({n:'ability'});s.step(r,1/30);r.ev.length=0;ok(T.abilSpeed(p)===2&&p.abilT>0,'Overdrive doubles speed and starts its cooldown')}
-{const r=mk(),p=s.createRoom(r,'Hero Shadow',null,'Gone');T.enter(r);G().enemies=[];G().p=p;const e=T.spawnMob(0,{x:p.x+60,y:p.y},false);e.aware=true;p.actions.push({n:'ability'});for(let i=0;i<10;i++){s.step(r,1/30);r.ev.length=0}ok(!e.aware&&p.inv>0,'enemies lose track of an invisible player, who cannot be hurt')}
+{const r=mk(),p=s.createRoom(r,'Ranger',null,'Gone');T.enter(r);G().enemies=[];G().p=p;const e=T.spawnMob(0,{x:p.x+60,y:p.y},false);e.aware=true;p.actions.push({n:'ability'});for(let i=0;i<10;i++){s.step(r,1/30);r.ev.length=0}ok(!e.aware&&p.inv>0,'enemies lose track of an invisible player, who cannot be hurt')}
 {const r=mk(),p=s.createRoom(r,'Blood Reaper',null,'Roar');T.enter(r);G().enemies=[];G().p=p;const e=T.spawnMob(0,{x:p.x+150,y:p.y},false);p.actions.push({n:'ability'});s.step(r,1/30);r.ev.length=0;ok(e.tauntT>0&&e.tauntId===(p.id||0),'a roar taunts nearby enemies')}
 // Sprint: faster with Shift held, costs mana, and stops while attacking.
 {const go=(sp,l,frames=15,setup)=>{const r=mk(),p=s.createRoom(r,'Detective',null,'Run');T.enter(r);G().enemies=[];p.mana=p.s.maxMana;p.stam=T.STAMINA.max;if(setup)setup(p);p.x=G().safe.x;p.y=G().safe.y+T.HAVEN.d/2+40;const m0=p.mana,s0=p.stam;p.input.x=1;p.input.y=0;p.input.sp=sp;p.input.l=l;p.input.ax=p.x+500;p.input.ay=p.y;let last=0,x1=p.x;for(let i=0;i<frames;i++){x1=p.x;s.step(r,1/30);r.ev.length=0;last=p.x-x1}return{p,step:last,mana:p.mana-m0,stam:p.stam-s0,sprint:p.sprint,tier:T.runTier(p)}};
@@ -988,6 +988,23 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
 
 /* ---------- The Sage (owner spec 2026-11-30) ---------- */
 {const run=(r,k)=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0}};
+// The Gunslinger (replaced the Shadow, 2026-12-01): shotgun combo ×2, ×2, ×3 on a held attack, no charge; Dual Guns 8 s
+{const setup=()=>{const r=mk(),p=s.createRoom(r,'Gunslinger',null,'Slinger');T.enter(r);G().enemies=[];G().npcs=[];G().spawnT=G().villT=1e9;G().p=p;p.inv=1e9;p.s.crit=0;p.input.ax=p.x+300;p.input.ay=p.y-24;return{r,p}};
+  const run=(r,k)=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0}},S=T.SLINGER;
+  {const {r,p}=setup();ok(T.weaponOf('Gunslinger')==='shotgun'&&T.ROSTER.hero.Gunslinger==='shooter'&&!T.ROSTER.hero['Hero Shadow'],'the Gunslinger replaces the Shadow as a shooter with a sawed-off shotgun');
+    run(r,1);G().p=p;const per=[];for(let i=0;i<4;i++){G().shots=[];p.cd.slash=0;T.doAttack();const sh=G().shots.filter(x=>x.from==='p');per.push(sh.length?sh.reduce((a,x)=>a+x.dmg,0):0);if(i===0)ok(sh.length===S.pellets&&sh.every(x=>x.fx==='pellet'),'each blast is '+S.pellets+' shotgun pellets')}
+    ok(Math.abs(per[1]/per[0]-1)<1e-9&&Math.abs(per[2]/per[0]-1.5)<1e-9&&Math.abs(per[3]/per[0]-1)<1e-9,'the combo hits ×2, ×2, ×3, then starts again ('+per.map(v=>v.toFixed(1)).join(', ')+')');
+    G().p=p;p.cd.slash=0;p.gsT=G().t-S.reset-.1;p.gsI=2;G().shots=[];T.doAttack();ok(p.gsI===1,'a pause starts the combo again')}
+  {const {r,p}=setup();run(r,1);G().p=p;G().shots=[];p.input.l=true;let most=0,n=0,last=p.gsT;for(let i=0;i<45;i++){s.step(r,1/30);r.ev.length=0;most=Math.max(most,p.chg||0);if(p.gsT!==last){n++;last=p.gsT}}p.input.l=false;
+    ok(n>=3&&most===0,'holding attack keeps firing the combo and never charges ('+n+' blasts in 1.5 s)')}
+  {const {r,p}=setup();run(r,1);G().p=p;const v0=T.sigSpeed(p);p.actions.push({n:'ability'});run(r,1);G().p=p;
+    ok(T.dualOn(p)&&p.abil.t>7&&Math.abs(T.sigSpeed(p)/v0-T.plus(S.speed))<1e-9,'Dual Guns lasts 8 s and gives +3 speed');
+    G().shots=[];p.cd.slash=0;T.doAttack();const sh=G().shots.filter(x=>x.from==='p'),ang=sh.map(x=>Math.atan2(x.vy,x.vx)),s1=p.spin;
+    const opp=ang.some(a=>ang.some(b=>Math.abs(Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))-Math.PI)<.3));ok(sh.length===S.pellets*2&&opp,'in Dual Guns both guns fire at once, back to back');
+    G().shots=[];p.cd.slash=0;T.doAttack();ok(Math.abs(p.spin-s1-S.spin)<1e-9,'and each blast turns round him, so the shots circle all the way');
+    G().shots=[];p.actions.push({n:'ability'});let ring=0;for(let i=0;i<40&&T.dualOn(p);i++){s.step(r,1/30);r.ev.length=0;ring=G().shots.filter(x=>x.from==='p'&&x.kb===260).length}ok(!T.dualOn(p)&&ring>=S.storm.n-2,'Bullet Storm (the finisher) rings him with shots and ends Dual Guns')}
+  {const fs=require('fs'),os=require('os'),path=require('path'),{Profiles}=require('./profiles'),dir=fs.mkdtempSync(path.join(os.tmpdir(),'dayrim-ren-')),P=new Profiles(dir);
+    P.saveSync('tok',{chars:{'Hero Shadow':{lvl:7}}});const o=P.load('tok');ok(o.chars.Gunslinger&&o.chars.Gunslinger.lvl===7&&!o.chars['Hero Shadow'],'an online Shadow save loads as the Gunslinger');fs.rmSync(dir,{recursive:true,force:true})}}
  const setup=(ch='Sage',n=1)=>{const r=mk(),p=s.createRoom(r,ch,null,'Sage');T.enter(r);G().enemies=[];G().npcs=[];G().spawnT=G().villT=1e9;G().p=p;p.inv=1e9;p.s.crit=0;p.mana=p.s.maxMana=1e6;const es=[...Array(n)].map((_,i)=>{const e=T.spawnMob(0,{x:p.x+70+i*30,y:p.y+(i%2?20:-20)},false);e.hp=e.maxHp=1e7;e.sp=0;e.stunT=60;e.dodge=0;return e});p.input.ax=p.x+200;p.input.ay=p.y-22;return {r,p,es}};
  const S=T.SAGE;
  {const {p}=setup();ok(T.sigHit(p,T.weaponOf('Sage'))===1.5,'Sage: spells hit +1');ok([1,2,3].map(t=>T.tierMul(p,t)).join()==='3,4,6','Sage: quick attack blue +3, green +4, red +6')}

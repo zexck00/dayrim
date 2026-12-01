@@ -36,7 +36,7 @@ Each line below must have a voxel version before the round is done. The phase th
 | Ranger | green hood, shades, cape, belt | Longbow | own kit: ×3/×4/×7, red empowers shots | Vanish · Last Volley (invisible, arrow shower) |
 | Inventor | goggles, brown coat | Blaster | own kit: slowing bolts, red ray beam | Cyborg Ally · Overload (summoned Cyborg) |
 | Firefighter | fire helmet, hi-vis stripes, boots | Fire Axe | own kit: tiers up to ×10 | Fire Truck · Hose Blast (drivable truck, passenger seat) |
-| Hero Shadow | hood, bandana, dark belt, cape | Knife | shared tiers | Vanish · Ambush |
+| Gunslinger (replaced the Shadow 2026-12-01) | long dark hair, purple bandana, studded duster, two crossed ammo belts | Sawed-off Shotgun | own kit: held combo ×2/×2/×3, no charge | Dual Guns · Bullet Storm (a second shotgun, 360° fire, purple aura) |
 | Prodigy | headband, open jacket | Baseball Bat | shared tiers | Grab · Home Run (grab and throw an enemy) |
 | Sage | glasses, grey hair, coat | Spell Book | shared tiers | Arcane Bind · Seal |
 | Falcon EX (Patriot) | winged falcon helm, glowing V visor, red falcon chest, red cape and scarf | Gale Gauntlets | shared tiers (+gun basic) | Falcon Dive · Triple Dive |

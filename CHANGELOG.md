@@ -6,6 +6,9 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ### 1 December 2026
 
+- New hero: the Gunslinger replaces the Shadow (card 07, with new card art). Long dark hair under a purple bandana, a studded duster with two crossed ammo belts, and a sawed-off shotgun. Hold attack to keep firing a combo of three shotgun blasts that hit ×2, ×2 and ×3, then the combo starts again; there is no charged attack. Shots push back, and Rapid fire works as for the Detective. His ability, Dual Guns, lasts 8 seconds: a second shotgun, +3 speed, and both guns fire at once while turning round him, so the shots circle all the way, with a purple aura; press it again for Bullet Storm, a ring of shots all around him. Saved Shadow progress carries over to the Gunslinger.
+- New weapon: the Sawed-off Shotgun.
+
 - The Sage's Raise Dead lasts 15 seconds instead of 8, so the raised minions fight longer.
 - Voxel view: charged attacks, the charge glow, muzzle flashes, Rapid fire, beams and shots now start at your hero's hand and chest instead of at hip height.
 - Character preview: no more labels under the preview. It now also shows each hero holding a charged attack (blue, green, then red at the hand) and letting it go, and the ability in its real look: the Detective turns into the werewolf, the Firefighter rides the fire truck, the Guardian raises the Aegis dome, the Cyborg grows into Titan Form, the Ranger and the Shadow vanish, Falcon EX and the Beastmaster leap, the Phantom leaves afterimages, the Illusionist makes a decoy and the Inventor calls his Cyborg ally.

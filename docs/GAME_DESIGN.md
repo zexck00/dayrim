@@ -350,7 +350,7 @@ Elements below are a first pass. Z may change any of them to match the final art
 | Ranger | Scout | Toxin | Beastmaster | Striker | Bleed |
 | Inventor | Marksman | Shock | Voidwalker | Marksman | Void |
 | Firefighter | Bruiser | Soak | Exorcist | Medic | Holy |
-| Shadow | Striker | Void | Gravity Mage | Marksman | Void |
+| Gunslinger | Marksman | Void | Gravity Mage | Marksman | Void |
 | Prodigy | Striker | Shock | Druid | Medic | Toxin |
 | Sage | Marksman | Holy | Cyborg | Bruiser | Shock |
 | Patriot | Striker | Holy | Illusionist | Scout | Chill |
@@ -601,7 +601,7 @@ Hero parties and villain parties hear the same stage themes, with a different in
 
 The owner asked for these during playtesting on dev. They change the design above on purpose:
 
-- **Character kits:** 15 characters have their own basic attack, three-colour quick attack (blue, green, red after 1.2, 3 and 6 seconds of holding) and ability, beyond the shared kit in section 7. "+1" on an attack, ability or speed means +50%; colour values are multipliers. Every hero whose own weapon shoots gets +1 shots that push back and Rapid fire (+2 attack speed after 2 seconds of steady fire). The Sage (2026-11-30, owner request) has white spells (+1) with Rapid fire that also doubles the push, a blue, green or red beam (×3, ×4, ×6; red slows nearby enemies), and Raise Dead instead of Arcane Bind: for 8 seconds fallen enemies rise as the Sage's minions and fight the rest. The marksman ability Arcane Bind is gone from the Sage; the Mad Scientist and Ice Archmage keep the same kind.
+- **Character kits:** 15 characters have their own basic attack, three-colour quick attack (blue, green, red after 1.2, 3 and 6 seconds of holding) and ability, beyond the shared kit in section 7. "+1" on an attack, ability or speed means +50%; colour values are multipliers. Every hero whose own weapon shoots gets +1 shots that push back and Rapid fire (+2 attack speed after 2 seconds of steady fire). The Sage (2026-11-30, owner request) has white spells (+1) with Rapid fire that also doubles the push, a blue, green or red beam (×3, ×4, ×6; red slows nearby enemies), and Raise Dead instead of Arcane Bind: for 15 seconds (8 until 2026-12-01; the owner found it too short) fallen enemies rise as the Sage's minions and fight the rest. The marksman ability Arcane Bind is gone from the Sage; the Mad Scientist and Ice Archmage keep the same kind. The Gunslinger (2026-12-01, owner request) replaces the Shadow (a striker with a knife and Vanish): a marksman with a sawed-off shotgun whose held attack is a combo of three blasts (×2, ×2, ×3, colour values read as multipliers) instead of a charged quick attack, with the gun push back and Rapid fire, and Dual Guns for 8 seconds (+3 speed, both guns fire at once and turn round him through 360 degrees, a purple aura; finisher Bullet Storm). The Shadow's Vanish is no longer on any hero.
 - **Tanks:** the Guardian and the Soul Forger can soak damage for nearby allies with a shield worth half their life plus a quarter per extra party member, and taunt enemies for 6 seconds.
 - **AI teammates:** single play can bring 1 to 3 AI teammates, one level below the player. They count for party scaling (section 6) but not for puzzles that need real teammates, which keep their solo rules.
 - **Party:** a party panel shows everyone's level, life and status, with Teleport to a teammate (60 s cooldown). Gold drops grow with party size (×1.5, ×2, ×2.5).
