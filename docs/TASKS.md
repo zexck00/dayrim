@@ -21,7 +21,7 @@ The split below assumes these strengths. I don't know each person's skills, so s
 
 ## Progress snapshot — 2026-12-01
 
-Work on `feature/voxel-phase9` (branched from `fix/voxel-walk-spin`), not pushed yet.
+Work on `feature/voxel-phase9` (branched from `fix/voxel-walk-spin`), pushed to `dev` on 2026-12-01 (commit 596a3cd), which starts the dev deploy.
 
 **Owner playtest (2026-12-01):** the owner played the local build of `fix/voxel-walk-spin` and reports all OK: the voxel walk, attack and dodge flip, the character preview, the bigger haven house and the Sage's kit (Z-120). The raised minions are fine but did not last long enough.
 
@@ -37,9 +37,9 @@ Work on `feature/voxel-phase9` (branched from `fix/voxel-walk-spin`), not pushed
 
 **Landed (2026-12-01):** title and menu songs in a shuffle (Z-123).
 
-**Landed (2026-12-01, last):** voxel Phase 10, release (Z-108): voxel is the third Graphics choice and the voxel button is gone; screenshot sheets for 20 heroes × 10 stages. Online check before it: every one of the 149 files the built page loads is in `game/assets`, committed, and copied into the server image, and the server runs the same `game.js`/`rig.js`, so online players get the Gunslinger, the new card, the songs and Raise Dead's 15 s once the branch reaches dev. The branch is not pushed yet, so the dev server still runs the 2026-11-30 build.
+**Landed (2026-12-01, last):** voxel Phase 10, release (Z-108): voxel is the third Graphics choice and the voxel button is gone; screenshot sheets for 20 heroes × 10 stages. Online check before it: every one of the 149 files the built page loads is in `game/assets`, committed, and copied into the server image, and the server runs the same `game.js`/`rig.js`, so online players get the Gunslinger, the new card, the songs and Raise Dead's 15 s once the branch reaches dev. Pushed to dev the same day.
 
-**Next work:** push `feature/voxel-phase9` to dev so online players get today's work; the owner listens to the title and menu songs; the owner plays the Gunslinger (combo feel, Dual Guns, the card); then the owner tries the voxel view on a phone (it should pick the light view on its own) and plays online with a second person in voxel. Then voxel Phase 10, release (Z-108): voxel as a saved graphics setting, screenshot sheets, tests and docs. Still most urgent overall: a human playtest of Quick Game, then the balance pass (C-40).
+**Next work:** check the dev deploy finished (https://dayrim-dev.calypso.dedyn.io shows the Gunslinger and the Graphics: Voxel choice); the owner listens to the title and menu songs; the owner plays the Gunslinger (combo feel, Dual Guns, the card); then the owner tries the voxel view on a phone (it should pick the light view on its own) and plays online with a second person in voxel. Then voxel Phase 10, release (Z-108): voxel as a saved graphics setting, screenshot sheets, tests and docs. Still most urgent overall: a human playtest of Quick Game, then the balance pass (C-40).
 
 ## Progress snapshot — 2026-11-30
 
