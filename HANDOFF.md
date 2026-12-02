@@ -49,7 +49,7 @@ Nothing here is promised, and the owner sets priorities.
 - **Human playtest of Quick Game (most urgent):** solo, with AI teammates, and online with 2 to 4 people on dev. Nothing from 2026-11-24 to 11-26 has been played by a person.
 - **Balance pass:** the enemy boost, the 14 new kits and AI teammates all changed difficulty at once; re-run the balance bot and record numbers with a date.
 - **Sage kit (Z-120):** played by the owner on 2026-12-01 (OK); Raise Dead now lasts 15 s. Every number is in `SAGE` in game.js, and the owner may change the open choices listed in the TASKS row.
-- **Gunslinger (Z-122):** play him (combo, Dual Guns, Bullet Storm), online and as an AI teammate; every number is in `SLINGER` in game.js. Two rule checks are flaky from before (Detective red roll, boosted ram).
+- **Gunslinger (Z-122):** play him (combo, Dual Guns, Bullet Storm), online and as an AI teammate; every number is in `SLINGER` in game.js. The rule checks that failed by chance (Detective red roll, truck ride and ram, AI teammates, ultimate) were fixed on 2026-12-03.
 - **Voxel Phase 9 (Z-107):** try the light voxel view on a real phone, and two online players in voxel together. Next is Phase 10, release (Z-108).
 - **Remaining kits:** 25 characters still use the shared kit.
 - **Story mode and Warzone:** greyed out on the modes screen (`page.html`, and the handlers in `story.js`). The code and `test-story.js` still run; switch them back on when wanted.

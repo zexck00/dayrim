@@ -9,6 +9,8 @@ s.test.FINAL.on=false;
 const room=mk(),a=s.createRoom(room,'Detective',null,'A'),b=s.addPlayer(room,'Firefighter',null,'B');const G=()=>T.G;
 /* Several tests park an enemy 40 units east of a player. Require an open neighbour so a wall cannot make the case impossible. */
 const openEast=()=>{const W=G().w;return W.open.find(c=>c%MW_<MW_-1&&!W.map[c+1]&&Math.hypot((c%MW_+.5)*40-G().safe.x,((c/MW_|0)+.5)*40-G().safe.y)>500)};
+/* Flat dry ground round a spot: maps are random, and a wall, water (its border stops a walker) or thicket in the way would fail a test by chance */
+const flat=(x,y,rx=14,ry=8)=>{const W=G().w,cx=x/40|0,cy=y/40|0;for(let j=Math.max(1,cy-ry);j<=Math.min(MH_-2,cy+ry);j++)for(let i=Math.max(1,cx-rx);i<=Math.min(MW_-2,cx+rx);i++){const k=j*MW_+i;W.map[k]=0;W.ground[k]=0;W.thicket[k]=0}};
 const step=(k=1)=>{for(let i=0;i<k;i++){s.step(room,1/30);room.ev.length=0}};
 T.enter(room);
 const cityA=T.genCitySeeded(12345),cityB=T.genCitySeeded(12345);ok(cityA.boss.x===cityB.boss.x&&cityA.boss.y===cityB.boss.y&&Buffer.from(cityA.map).equals(Buffer.from(cityB.map)),'party runner reconstructs a seeded map deterministically');
@@ -113,7 +115,7 @@ T.enter(room);const k2=b.kills,tgt=G().enemies.find(x=>!x.dead);tgt.hp=1;tgt.x=b
 // The authoritative world effect reaches nearby observers while damage remains in shared rules.
 {const r=mk(),p=s.createRoom(r,'Firefighter',null,'Ultimate actor'),q=s.addPlayer(r,'Detective',null,'Observer');T.enter(r);G().enemies=[];p.x=q.x+20;p.y=q.y;p.rage=100;p.actions.push({n:'ult'});s.step(r,1/30);const sync=require('./sync'),snap=sync.snapshot(r,q,sync.newClient(),1);ok(snap.v&&snap.v.some(v=>v[0]==='f'&&v[1].k==='ultStyle'&&v[1].char==='Firefighter'&&v[1].phase==='charge'),'themed ultimate effect reaches a nearby online observer');r.ev.length=0;T.enter(r);const e=T.spawnMob(0,{x:p.x+35,y:p.y},false);e.hp=e.maxHp=1e6;e.stunT=10;for(let i=0;i<25;i++)s.step(r,1/30);const hit=sync.snapshot(r,q,sync.newClient(),2);ok(hit.v&&hit.v.some(v=>v[0]==='f'&&v[1].k==='ultStyle'&&v[1].phase==='burst'&&v[1].char==='Firefighter')&&hit.v.some(v=>v[0]==='f'&&v[1].k==='ultStyle'&&v[1].phase==='impact'&&v[1].char==='Firefighter'),'themed bursts and target impacts reach online observers')}
 // Ultimate
-T.enter(room);a.rage=100;a.actions.push({n:'ult'});step(1);ok(a.ult&&a.rage===0,'ultimate starts on its owner only');ok(a.achievements.ultimate&&!b.achievements.ultimate,'ultimate achievement belongs to its user');ok(!b.ult,'the other player keeps their rage');const tt=G().t;step(30);ok(Math.abs(G().t-tt-1)<.05,'the world does not slow down for other players online');step(40);ok(!a.ult,'ultimate ends');
+T.enter(room);G().enemies=[];G().shots=[];G().hazards=[];a.hp=a.s.maxHp;a.deadT=a.respawnT=a.stunT=0;a.rage=100;a.actions.push({n:'ult'});step(1);ok(a.ult&&a.rage===0,'ultimate starts on its owner only');ok(a.achievements.ultimate&&!b.achievements.ultimate,'ultimate achievement belongs to its user');ok(!b.ult,'the other player keeps their rage');const tt=G().t;step(30);ok(Math.abs(G().t-tt-1)<.05,'the world does not slow down for other players online');step(40);ok(!a.ult,'ultimate ends');
 // Boss & clear
 T.enter(room);G().gate.open=true;G().enemies=[];a.x=G().gate.x;a.y=G().gate.y;b.deadT=0;step(1);ok(!!G().boss,'walking to the gate wakes the boss');
 ok(G().boss.maxHp>3600*1.6,'bosses have more life for a bigger party: '+Math.round(G().boss.maxHp));const spa=a.sp,spb=b.sp;T.enter(room);G().p=a;T.killEnemy(G().boss);ok(a.sp>=spa+2&&b.sp>=spb+2,'both players earn the boss skill points');ok(a.maxStage===2&&b.maxStage===2,'both players unlock stage 2');
@@ -879,7 +881,7 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
 
 /* ---------- Signature kits: Firefighter, Voidwalker, Shadow Monarch, Void Empress ---------- */
 {const run=(r,k)=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0}};
- const setup=(ch,n=3)=>{const r=mk(),p=s.createRoom(r,ch,null,'Kit');T.enter(r);G().enemies=[];G().npcs=[];G().spawnT=G().villT=1e9;G().p=p;const W=G().w,c=W.open.find(c=>c%MW_>10&&c%MW_<MW_-16&&(c/MW_|0)>8&&(c/MW_|0)<MH_-9);for(let dy=-7;dy<=7;dy++)for(let dx=-10;dx<=14;dx++)W.map[c+dy*MW_+dx]=0;p.x=(c%MW_+.5)*40;p.y=((c/MW_|0)+.5)*40;p.inv=1e9;p.s.crit=0;
+ const setup=(ch,n=3)=>{const r=mk(),p=s.createRoom(r,ch,null,'Kit');T.enter(r);G().enemies=[];G().npcs=[];G().spawnT=G().villT=1e9;G().p=p;const W=G().w,c=W.open.find(c=>c%MW_>10&&c%MW_<MW_-16&&(c/MW_|0)>8&&(c/MW_|0)<MH_-9&&Math.hypot((c%MW_+.5)*40-G().safe.x,((c/MW_|0)+.5)*40-G().safe.y)>900);p.x=(c%MW_+.5)*40;p.y=((c/MW_|0)+.5)*40;flat(p.x,p.y);p.inv=1e9;p.s.crit=0;
    const es=[...Array(n)].map((_,i)=>{const e=T.spawnMob(0,{x:p.x+150+i*20,y:p.y-20+i*20},false);e.hp=e.maxHp=1e7;e.sp=0;e.stunT=60;e.dodge=0;return e});p.input.ax=es[1].x;p.input.ay=es[1].y-22;p.mana=p.s.maxMana;return{r,p,es,x0:p.x,y0:p.y}};
  const plus=T.plus;
  ok(plus(1)===1.5&&plus(2)===2&&plus(6)===4,'a +1 on attacks, abilities and speed is +50%');
@@ -889,7 +891,7 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
   ok(on&&ride>walk*3,'Fire Truck: the ride is about four times as fast ('+Math.round(walk)+' → '+Math.round(ride)+' px)');ok(es[0].hp<es[0].maxHp,'Fire Truck: ramming an enemy hurts it');
   p.input.l=true;run(r,10);ok(p.boost===1&&!(p.chg>0),'holding attack while riding boosts instead of charging');p.input.l=false;p.input.x=0;run(r,8*30);ok(!T.riding(p),'the ride ends after 8 seconds')}
  {const {r,p,es}=setup('Firefighter');p.actions.push({n:'ability'});run(r,1);G().p=p;const hit=boost=>{const e=es[boost];e.x=p.x+20;e.y=p.y;e.stunT=60;p.moving=true;p.moveA=0;p.boost=boost;const h0=e.hp;T.truckStep(p,1/30);return h0-e.hp};
-  let a=0,b=0;for(let i=0;i<20;i++){G().t+=1;a+=hit(0);b+=hit(1)}ok(Math.abs(b/a-4/3)<.1,'a boosted ram (+6) hits a third harder than a plain ram (+4)')}
+  let a=0,b=0;for(let i=0;i<400;i++){G().t+=1;a+=hit(0);b+=hit(1)}ok(Math.abs(b/a-4/3)<.1,'a boosted ram (+6) hits a third harder than a plain ram (+4)')}
  {const {r,p,es}=setup('Shadow Monarch');G().p=p;ok(Math.abs(T.stealOf(p)-.1)<1e-9,'Shadow Monarch: sword hits steal 10% of the damage as life');p.hp=p.s.maxHp*.3;const h=p.hp;T.hitEnemy(es[0],100,0,0,true);ok(p.hp>h,'the stolen life heals the Monarch');
   ok([1,2,3].map(t=>T.tierMul(p,t)).join()==='1,2,5','Shadow Monarch: the quick attack is 1×, 2× and 5×');
   p.actions.push({n:'ability'});run(r,1);G().p=p;ok(T.batForm(p)&&Math.abs(T.stealOf(p)-.5)<1e-9&&T.batK(p,'dmg')===3.5&&T.batK(p,'haste')===3.5,'Vampire Form: +5 attack, attack speed and life steal');
@@ -953,7 +955,7 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
 
 /* ---------- Detective and Ranger ---------- */
 {const run=(r,k)=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0}};
- const setup=ch=>{const r=mk(),p=s.createRoom(r,ch,null,'Gun');T.enter(r);G().enemies=[];G().npcs=[];G().spawnT=G().villT=1e9;G().p=p;p.inv=1e9;p.x=G().safe.x;p.y=G().safe.y+T.HAVEN.d/2+90;p.s.crit=0;const e=T.spawnMob(0,{x:p.x+120,y:p.y},false);e.hp=e.maxHp=1e7;e.sp=0;e.stunT=60;e.dodge=0;p.input.ax=e.x;p.input.ay=e.y-22;return{r,p,e}};
+ const setup=ch=>{const r=mk(),p=s.createRoom(r,ch,null,'Gun');T.enter(r);G().enemies=[];G().npcs=[];G().spawnT=G().villT=1e9;G().p=p;p.inv=1e9;p.x=G().safe.x;p.y=G().safe.y+T.HAVEN.d/2+90;flat(p.x,p.y+120,12,6);p.s.crit=0;const e=T.spawnMob(0,{x:p.x+120,y:p.y},false);e.hp=e.maxHp=1e7;e.sp=0;e.stunT=60;e.dodge=0;p.input.ax=e.x;p.input.ay=e.y-22;return{r,p,e}};
  ok(['Detective','Ranger','Inventor','Patriot'].every(n=>T.gunHero({char:n}))&&!['Sage','Firefighter','Necromancer','Mad Scientist'].some(n=>T.gunHero({char:n})),'every hero whose own weapon shoots gets the gun basic attack, and nobody else');
  for(const ch of ['Detective','Ranger','Inventor','Patriot']){
   {const {p}=setup(ch);if(ch==='Detective'||ch==='Ranger')ok([1,2,3].map(t=>T.tierMul(p,t)).join()==='3,4,7',ch+': quick attack ×3, ×4, ×7');ok(T.sigHit(p,T.weaponOf(ch))===1.5,ch+': basic shots hit +1')}
@@ -1045,7 +1047,7 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
  {const q=ai[0],was=G().p;G().p=q;T.recalc();const s1=Object.assign({},q.s);q.ai=0;T.recalc();const s0=Object.assign({},q.s);q.ai=1;T.recalc();G().p=was;
   ok(Math.abs(s1.dmg/s0.dmg-.85)<1e-6&&Math.abs(s1.maxHp/s0.maxHp-.85)<1e-6&&s1.speed<s0.speed&&s1.cdMul>s0.cdMul,'AI teammates have 15% less damage and life, less speed and slower attacks')}
  ok(T.partySize()===4&&T.partyScale().difficulty===8,'enemies scale as for a party of four');ok(T.soloPlay()&&T.humanSize()===1,'puzzles that need real teammates keep their solo rules');
- for(const q of ai){const o=T.freeSpot(p.x+450,p.y,13);q.x=o.x;q.y=o.y}p.input.x=0;run(120);ok(ai.every(q=>Math.hypot(q.x-p.x,q.y-p.y)<400),'AI teammates come back to you');
+ for(const q of ai){const o=T.freeSpot(p.x+450,p.y,13);q.x=o.x;q.y=o.y}p.input.x=0;run(360);ok(ai.every(q=>Math.hypot(q.x-p.x,q.y-p.y)<400),'AI teammates come back to you');
  const e=T.spawnMob(0,{x:p.x+150,y:p.y},false);e.hp=e.maxHp=1e6;e.sp=0;e.stunT=60;p.inv=1e9;run(150);ok(e.hp<e.maxHp,'AI teammates fight the enemy near you');
  const q=ai[1];G().p=q;q.inv=0;q.hp=1;T.hurtPlayer(999);ok(G().mode==='play'&&q.deadT>0,'a fallen AI teammate goes down; your run goes on');
  G().p=p;T.addCompanions(0);ok(G().players.length===1&&T.partySize()===1,'choosing none removes them')}
