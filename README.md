@@ -32,15 +32,19 @@ Open http://localhost:8080, choose a character and press **Play online**. To try
 | Hold right click | Shield |
 | Q | Spell |
 | C | Ready your ability: lock a target, pick an ally, aim a spot or line, grab an enemy, or start a buff. Left click uses it. C again cancels an aimed ability, or fires the finisher of a buff or grab. It hits for ten basic attacks; 60 second cooldown (Max Heal: 90). |
-| E | Heal |
-| V | Ultimate, when the rage gauge is full |
+| Z | Heal |
+| B | Ultimate, when the rage gauge is full |
+| E | Talk to people, or lock on to the nearest enemy |
+| F | Talk to a quest giver, hold to revive, otherwise the flashlight (Voxel graphics) |
+| V | Camera view: Normal, Close up, Closest |
 | Space | Dodge |
 | Hold Shift | Sprint: 1.5 times as fast, costs mana, stops while attacking or shielding. On touch, drag the stick far out. |
 | Tab or mouse wheel | Change weapon |
 | 1, 2, 3 | Potion, Fast Pill, Magic Pill |
 | T | Skills and menu |
 | R | Shop, gym and travel, at the safehouse |
-| J | Quests: the stage goal and side quests. Track picks what the HUD line and arrow follow. |
+| J | Follow the next side quest. After the last one it follows the stage goal again. |
+| K | Quests: the stage goal and side quests. Track picks what the HUD line and arrow follow. |
 | F | Talk to a quest giver (marked with !) |
 | M | Sound on or off |
 | L | Fullscreen. Esc leaves it. |

@@ -6,7 +6,8 @@ tilted and turned camera, block terrain, warm light pools, punchy hit reactions 
 networking and saves. It is a drawing and camera change only, and Classic 2D and Pixel 3D stay as they are.
 
 **Scope of this round: the 20 heroes, on all 10 stages.** Everything a hero is, does or shows in the 2D game
-must exist in voxel. The 20 villains, the 10 bosses and the Shade follow in a later round, built the same way.
+must exist in voxel. The 20 villains, the 10 bosses and the Shade follow in a later round, built the same way:
+see [VOXEL_VILLAINS_PLAN.md](VOXEL_VILLAINS_PLAN.md).
 
 Status (2026-11-27): proof of concept done (Z-96); Phases 0 and 1 done (Z-98, Z-99); Phase 2, the landscape (Z-106), built on 2026-11-29 and waiting for its review stop. The phase order changed on 2026-11-27 at the owner's request: the landscape moved up from Phase 8 to Phase 2. Task rows: Z-98
 to Z-108 in [TASKS.md](TASKS.md), one per phase.

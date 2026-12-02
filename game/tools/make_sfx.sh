@@ -35,3 +35,5 @@ afconvert -f m4af -d aac -b 96000 "$A/boss victory loop.wav" "$O/mus-victory.m4a
 [ -f "$A/for the king.ogg" ] && afconvert -f m4af -d aac -b 96000 "$A/for the king.ogg" "$O/mus-for-the-king.m4a"
 afconvert -f WAVE -d LEI16@44100 "$A/when boss not defeatede yet 1 minute.flac" "$T/late.wav"; afconvert -f m4af -d aac -b 72000 "$T/late.wav" "$O/mus-boss-late.m4a"; rm -r "$T"
 du -ch "$O"/an-* "$O"/sfx-* "$O"/mus-* | tail -1
+# Weather: wind, night, three strengths of rain, snow and thunder, cut into seamless loops at one loudness
+python3 tools/make_weather_sfx.py

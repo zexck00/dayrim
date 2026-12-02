@@ -40,7 +40,7 @@ data+='const ATLAS_PNG_URL='+(J(asset(png_p,'cast-png')) if png_p.exists() and n
 vo=root/'sprites'/'voice'
 data+='const VOICE_CLIPS='+J({f.stem:asset(f,'voice-'+f.stem) for f in sorted(vo.glob('*.wav'))})+';\n'
 sx=root/'sprites'/'sfx'
-clips=[('menu','menu.m4a'),('titleSong','title-song.m4a'),('tm1','title-menu-1.m4a'),('tm2','title-menu-2.m4a'),('tm3','title-menu-3.m4a'),('heroBrowse','hero-browse.m4a'),('villainBrowse','villain-browse.mp3'),('ambA','ambience-a.m4a'),('ambB','ambience-b.m4a')]+[(f.stem.replace('-','_'),f.name) for p in ('step-','an-','sfx-','mus-') for f in sorted(sx.glob(p+'*.m4a'))]
+clips=[('menu','menu.m4a'),('titleSong','title-song.m4a'),('tm1','title-menu-1.m4a'),('tm2','title-menu-2.m4a'),('tm3','title-menu-3.m4a'),('heroBrowse','hero-browse.m4a'),('villainBrowse','villain-browse.mp3'),('ambA','ambience-a.m4a'),('ambB','ambience-b.m4a')]+[(f.stem.replace('-','_'),f.name) for p in ('step-','an-','sfx-','mus-','wx-') for f in sorted(sx.glob(p+'*.m4a'))]
 data+='const SOUND_CLIPS='+J({k:asset(sx/f) for k,f in clips})+';\n'
 ti=root/'sprites'/'title'
 # poster: the title screen and the modes screen · story, quick: the modes screen behind each mode · warzone: the clip played on Warzone
@@ -53,7 +53,7 @@ data+='const THREE_WORLD_URL='+J(asset(root/'vendor'/'three-world.js','three-wor
 repo=root.parent
 data+='const GAME_VERSION='+J((repo/'VERSION').read_text().strip())+';\n'
 data+='const CHANGELOG_MD='+J((repo/'CHANGELOG.md').read_text())+';\n'
-js=data+''.join((root/'src'/f).read_text()+'\n' for f in ['rig.js','game.js','render.js','monsters.js','story-map.js','story-data.js','story.js','net.js','effects3d.js','ui.js'])
+js=data+''.join((root/'src'/f).read_text()+'\n' for f in ['rig.js','game.js','render.js','weather.js','guide.js','monsters.js','story-map.js','story-data.js','story.js','net.js','effects3d.js','select.js','ui.js'])
 page=(root/'src/page.html').read_text()
 assert '/*GAME*/' in page
 out=page.replace('/*GAME*/','(()=>{\n"use strict";\n'+js+'})();')

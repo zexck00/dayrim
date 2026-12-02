@@ -354,7 +354,7 @@ function buildFrame(sp,dir,anim,f){
  /* Attack: wind-up, swing, impact, follow-through, recover */
  /* male swings lean in harder and plant wider; female attacks are quicker and lighter on the feet */
  else if(anim==='attack'){lean=F?[-1,0,2,2,1][f]:[-3,-2,4,4,1][f];lDx=F?[1,2,3,2,1][f]:[3,5,6,5,3][f];rDx=-lDx;atk=f>=1&&f<=3;
-  if(sp.w==='fist')aF=[2.8,2.6,-.05,.25,.9][f];else if(ranged||sp.w==='shield')aF=[.7,.5,-.05,.08,.4][f];else aF=[-2.6,-2.3,-.5,.75,1.1][f];aB=Math.PI/2+.5}
+  if(sp.w==='fist')aF=[2.8,2.6,-.05,.25,.9][f];else if(ranged||sp.w==='shield')aF=[.7,.5,-.05,.08,.4][f];else aF=[-2.6,-2.3,-.5,.75,1.1][f];aB=Math.PI/2+.5;if(sp.w==='shield'&&sp.off){aB=[-2.6,-2.3,-.5,.75,1.1][f];aF=.15}}
  else if(anim==='pickup'){if(f<2){by=8;aF=1.2;aB=1.9;lDx=2;rDx=-2}else{aF=-1.45;aB=Math.PI/2;glint=true}}
  else if(anim==='hit'){lean=-3;aF=-.6;aB=-2.5;lDx=2;rDx=-2;blink=true}
  else if(anim==='dodge'){by=9;tuck=true;aF=.6;aB=.9}

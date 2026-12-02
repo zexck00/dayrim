@@ -4,6 +4,34 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ## [Unreleased]
 
+### 2 December 2026
+
+- Weather: sunny, breeze, rain (light, steady or heavy), snow and storm, picked at random every day and every night. Each has its own look and sound, and the sounds mix: rain at night plays both. The clock shows the weather, and everyone in a room has the same.
+- Water now has a border: stones on the shore and rails on bridges. Walking up to it stops you. Keep pushing, or run at it, and you jump over by yourself, in and out.
+- Rounder scenery on all 10 stages: hills, banks, trees, bushes, rocks, ground, water and bridges are redrawn and less boxy.
+- Press J to follow the next side quest without opening anything. Press it again for the next one, and after the last it goes back to the stage goal. The Quests panel is now on K. Phones have a Track button under More.
+- New dialogue. All 30 quest givers have new stories and their own words for yes, no, waiting and done, and they ask for exactly what the quest counts. Villagers talk about the weather, the stage and people who need help.
+- The screen no longer shakes when you or a teammate attacks or uses an ability. Bosses still shake it. To get the old shake back, turn on Ability shake in Settings.
+- New character menu. Your hero stands on a large stage in the middle: drag to turn them, or tap a button to see them walk, run, attack, charge, use their ability or dodge. Point at any hero or skill to see it at once, show one role only, and move with the arrow keys. Less text, and the full controls are behind one button.
+- A small wooden sword is your pointer on the title and menu screens. In a stage the crosshair stays.
+- Three camera views, changed with V (or View under More on phones): Normal view (wider, the new default), Close up, and Closest view, which is the old camera. The game remembers your choice. The ultimate is now on B.
+- Quests show you the way: a lit path on the ground that goes round walls and water, a large arrow with the name and distance, and a beacon at the end. With nothing else to do it leads to the nearest villain.
+- New minimap: larger, zoomed in around you and turned the same way as the screen, with the route, your quest, quest givers, the haven, the boss gate, enemies and your party. Your current quest and its distance are under it.
+- Quest givers talk to you first (E or F), then you accept or say not now. An accepted quest is followed at once and lit up in the quests panel.
+- Nights are darker in the voxel view. Press F for a flashlight that follows your aim; you can play without it.
+- Shooting answers faster clicks: guns and spells fire quicker with a little less damage a shot, quick clicks are never lost, and shots fly further.
+- Every shooting hero has their own shots and colours in the voxel view, such as arrows, pages, ghosts, clocks and playing cards.
+- The Guardian fights with a sword beside his shield.
+- The dodge is quicker: it bursts off and eases out, with a tighter roll and an afterimage.
+- Heroes walk and run with a fuller stride, kick up dust, and their steps sound different when they walk, run or wear armour.
+- Voxel heroes are sharper, with an outline that stands out from the ground. Names and levels are crisp and easier to read.
+- Crosshairs have a dark edge, so you can see them on every stage.
+- Villains arrive without an announcement.
+- Fixed: the Sage lay flat on the ground while Raise Dead was active in the voxel view.
+- Fixed: a fast runner, such as the wolf, could leave the screen behind or jump through a thin wall.
+- Fixed: a talk cut short by a lost connection or a new stage no longer leaves its box on the screen.
+- Fixed: running over a glowing tile in the haven opened its menu and stopped you. Walk onto it to open it.
+
 ### 1 December 2026
 
 - The voxel view is now a graphics setting: the Graphics button steps through Classic 2D, Pixel 3D and Voxel and remembers your choice. The separate voxel button is gone, and if you had the voxel view on it stays on. Villains and Story mode use Pixel 3D for now.

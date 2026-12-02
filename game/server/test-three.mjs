@@ -3,11 +3,11 @@
 import assert from 'node:assert';
 import {DAYRIM64,buildLut,lutLookup,nearest,hexToRgb} from '../three/palette.js';
 import {obliqueMatrix,project,SHEAR} from '../three/world.js';
-import {wallFaces} from '../three/geometry.js';
+import {WALL_LOOK,landShape,buildLand} from '../three/land.js';
 import {STAGE_THEMES,THEME_KEYS,themeFor} from '../three/stages.js';
-import {TREE_KINDS,EXTRA_KINDS,scatterExtras,buildVegetation} from '../three/vegetation.js';
+import {TREE_KINDS,EXTRA_KINDS,scatterExtras,createScatter,waterBorders} from '../three/vegetation.js';
 import {WEATHER} from '../three/vfx.js';
-import {isoMatrix,isoProject,isoUnproject,isoScale,isoSpan,isoInView,ISO_TURN,ISO_ELEV,hullVoxels,WALL_STYLE,PROP_SHAPES,HOUSE,VX_ATTACK} from '../three/voxel.js';
+import {isoMatrix,isoProject,isoUnproject,isoScale,isoSpan,isoInView,ISO_TURN,ISO_ELEV,hullVoxels,PROP_SHAPES,HOUSE,VX_ATTACK} from '../three/voxel.js';
 let n=0;const ok=(c,m)=>{assert.ok(c,m);n++;console.log('  ok  '+m)};
 
 ok(DAYRIM64.length===64&&new Set(DAYRIM64).size===64,'DAYRIM-64 has 64 different colours');
@@ -49,9 +49,6 @@ ok(worst<1,'ground points land on the same screen pixel as in 2D (within '+worst
  ok(n===56,'the voxel builder keeps only the outside blocks of a solid shape ('+n+' of 64)');
  ok(front===16&&cols.has(0x0000ff)&&cols.has(0x00ff00),'front blocks take the front drawing, back and sides their own drawings')}
 
-const map=new Uint8Array([0,1,1,0, 0,1,0,0, 0,0,0,1]);
-const f=wallFaces(map,4,3);ok(f.tops===4&&f.fronts===3,'walls get a top on every tile and a south face only above open ground');
-
 // Every stage has a complete, different look
 ok(STAGE_THEMES.length===10&&STAGE_THEMES.every(t=>THEME_KEYS.every(k=>t[k]!==undefined)),'all 10 stages have a complete theme');
 ok(new Set(STAGE_THEMES.map(t=>t.tree)).size===10,'each stage grows its own kind of tree');
@@ -66,16 +63,20 @@ ok(themeFor(1)===STAGE_THEMES[0]&&themeFor(10)===STAGE_THEMES[9]&&themeFor(99)==
  ok(ex.every(o=>Math.hypot(o.x-400,o.y-400)>120),'scattered scenery keeps the safehouse clear');
  ok(ex.filter(o=>o.t==='lily').every(o=>ground[tile(o)]===3),'lily pads only float on water');
  ok(JSON.stringify(ex)===JSON.stringify(scatterExtras(STAGE_THEMES[2],st,[{x:400,y:400,r:120}])),'scenery is placed the same way every time');
- for(const th of STAGE_THEMES){const g=buildVegetation({theme:th,props:[{t:'tree',x:100,y:100,v:0},{t:'shrub',x:140,y:100,v:1},{t:'grass',x:180,y:100,v:2}],extras:th.extras.map(([k],i)=>({t:k,x:60+i*30,y:200,v:i%3})),baseZ:()=>0,wind:{value:0}});
-   if(g.children.length<3)throw new Error(th.n+' built too little');g.userData.dispose()}
- ok(true,'every stage kit builds its trees, shrubs, grass and scenery')}
+ for(const th of STAGE_THEMES){const kinds=['tree','shrub','grass','bush','crag','log','cobble','deck','rail','shore'].concat(th.extras.map(([k])=>k)),g=createScatter(th,kinds.map((k,i)=>({t:k,x:60+i*30,y:200,v:i%3})),{solid:null,glow:null});
+   if(g.children.length<kinds.length)throw new Error(th.n+' built too little');g.userData.update(x=>x<300);const seen=g.userData.info();if(seen.drawn!==8||seen.items!==kinds.length)throw new Error('culling drew '+seen.drawn);g.userData.dispose()}
+ ok(true,'every stage kit builds its trees, shrubs, grass and scenery, and only what is near the view is drawn')}
 
-// Voxel landscape (Phase 2): walls in each stage's own style, block models for every stage objective
-{const jit=c=>typeof c==='number'?c:parseInt(String(c).slice(1),16),hex=c=>parseInt(String(c).slice(1),16);let okAll=true,styles=new Set();
- for(const th of STAGE_THEMES){const f=WALL_STYLE[th.tree];if(!f){okAll=false;continue}styles.add(f);
-  for(const inner of [false,true])for(let k=0;k<40;k++){const L=[],c={th,B:{w:['#3a3a34','#4a4a42'],leaf:['#2f7a3f','#3f9048']},box:(...a)=>L.push(a),glow:(...a)=>L.push(a),jit,hex},h=f(c,100,100,k/40,((k*7)%40)/40,inner);
-   if(!(h>=10&&h<=45)||!L.length||L.some(a=>a.some(v=>typeof v!=='number'||!isFinite(v))))okAll=false}}
- ok(okAll&&styles.size===10,'every stage builds its voxel walls in its own style, with sensible heights')}
+// The rounded landscape: ten different looks, hills only where the map blocks, open ground flat
+{const looks=STAGE_THEMES.map(t=>WALL_LOOK[t.tree]);ok(looks.every(Boolean)&&new Set(looks.map(l=>JSON.stringify(l))).size===10,'every stage has its own kind of hill');
+ const MW=12,MH=12,T=40,map=new Uint8Array(MW*MH);for(let y=3;y<8;y++)for(let x=3;x<8;x++)map[y*MW+x]=1;let bad=0,tall=0;
+ for(const th of STAGE_THEMES){const s=landShape({map,MW,MH,T},th);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const h=s.height((x+.5)*T,(y+.5)*T),near=x>1&&x<9&&y>1&&y<9;if(!near&&h>0)bad++;if(map[y*MW+x]){if(h<10||h>60)bad++;tall=Math.max(tall,h)}else if(h>0)bad++}}
+ ok(!bad,'hills rise on every solid tile (10 to 60 high, tallest '+tall.toFixed(0)+') and nowhere else')}
+// Borders: exactly on the edges where open ground or a bridge meets water, rails on bridges and stones on banks
+{const MW=12,MH=9,T=40,map=new Uint8Array(MW*MH),ground=new Uint8Array(MW*MH);for(let x=0;x<MW;x++)for(let y=3;y<6;y++)ground[y*MW+x]=3;for(let y=3;y<6;y++)ground[y*MW+5]=ground[y*MW+6]=4;map[2*MW+1]=1;
+ const b=waterBorders({map,ground,MW,MH,T}),rails=b.filter(o=>o.t==='rail'),shore=b.filter(o=>o.t==='shore'),at=(x,y)=>ground[Math.floor(y/T)*MW+Math.floor(x/T)];
+ ok(b.filter(o=>o.t==='deck').length===6&&rails.length===6&&rails.every(o=>o.dy===0&&at(o.x,o.y)===4&&at(o.x+o.dx*8,o.y)===3),'a bridge has railings only along its sides, where it touches water, and none across its ends');
+ ok(shore.length===2*(MW-2)-1&&shore.every(o=>at(o.x,o.y)===0&&at(o.x,o.y+o.dy*8)===3),'a bank has border stones on every edge that touches water')}
 ok(['egg','pillar','pillarCracked','pillarDone','lantern','lanternLit','sporeVent','vent','coil','coilReady','scrap','spring','plate','generator'].every(k=>(PROP_SHAPES[k]||[]).length&&PROP_SHAPES[k].every(b=>b.length>=7&&b[0]>0&&b[1]>0&&b[2]>0)),'every stage objective has a voxel block model');
 ok(Math.hypot(HOUSE.w/2+7,HOUSE.d/2+7)<150&&HOUSE.doorW<HOUSE.w/2&&HOUSE.doorH<HOUSE.wall&&HOUSE.wall%HOUSE.course===0,'the voxel haven house fits inside the clearing kept around the haven, with a door lower than its walls');
 ok(HOUSE.stations.length===4&&['shop','weapons','gym','save'].every(k=>HOUSE.stations.some(o=>o.k===k))&&HOUSE.stations.every(o=>Math.abs(o.x)<HOUSE.w/2-8&&Math.abs(o.y)<HOUSE.d/2-8),'the haven house has its shop, weapons, training and save stations inside its walls (inside the house counts as at the haven)');
@@ -98,7 +99,9 @@ ok(['lootGold','lootPotion','lootFast','lootMagic','lootStamina','lootGem'].ever
   const a=run(P.detectiveModel({}),{atk:true,anim:'attack',q:.5});
   ok(a[a.length-1].arm<-1,'a shooting hero raises the gun arm');
   {const M=P.detectiveModel({}),tilt=u=>{P.poseHero(M,rec(10,{anim:'dodge',dash:u}),10);return M.body.rotation.y};
-    ok(Math.abs(tilt(0))<1e-9&&Math.abs(tilt(.5)-Math.PI)<1e-9&&Math.abs(tilt(1)-2*Math.PI)<1e-9&&tilt(.25)>0&&tilt(.75)>tilt(.5),'a dodge is one full front flip (forward, 0 to 360 degrees)')}
+    ok(Math.abs(tilt(0))<1e-9&&tilt(.5)>Math.PI&&tilt(.5)<2*Math.PI&&Math.abs(tilt(1)-2*Math.PI)<1e-9&&tilt(.25)>0&&tilt(.75)>tilt(.5),'a dodge is one full front flip that starts fast and eases out (0 to 360 degrees)')}
+  {const M=P.rigModel({w:'shield'},'Guardian',{}),px={w:1,h:1,front:[200,200,200,255],ax:0,ay:0,k:.75,z0:0};P.poseHero(M,rec(10,{kind:'rig',weapon:'shield',mk:'guardsword',offArt:px,atk:true,anim:'attack',q:.1}),10);const up=M.armR.rotation.y;P.poseHero(M,rec(10,{kind:'rig',weapon:'shield',mk:'guardsword',offArt:px,atk:true,anim:'attack',q:.7}),10);
+    ok(M.offG&&M.offG.parent===M.armR&&M.wpnG&&M.wpnG.parent===M.armL&&M.armR.rotation.y-up>2,'the Guardian holds the shield on the left arm and swings a sword with the right')}
   const L=P.weaponModel(null),l=[];for(const t of [1,2])P.poseHero(L,{x:0,y:0,size:1.6},t),l.push(L.root.rotation.z);
   ok(l[1]!==l[0],'weapon loot still floats and turns')}
 // The drawn house and the haven's solid walls in the rules must be the same size, with the same door
@@ -109,13 +112,13 @@ ok(['lootGold','lootPotion','lootFast','lootMagic','lootStamina','lootGem'].ever
 // Weather
 // Phase 9, phones: the light landscape keeps the walls and paving but uses far fewer blocks (a stub canvas stands in for the ground picture)
 {const cv=(w=4,h=4)=>({width:w,height:h,getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(90)}),putImageData(){},fillRect(){},drawImage(){}})});
-  const keep=globalThis.document;globalThis.document={createElement:()=>cv()};const {buildVoxel,VOX_LIGHT}=await import('../three/voxel.js');
+  const keep=globalThis.document;globalThis.document={createElement:()=>cv()};
   const MW=40,MH=40,T=40,map=new Uint8Array(MW*MH),ground=new Uint8Array(MW*MH);
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(x<2||y<2||x>=MW-2||y>=MH-2)map[y*MW+x]=1;ground[y*MW+x]=x>15&&x<19?2:y>20&&y<24?1:0}
   const props=[];for(let i=0;i<60;i++)props.push({t:['tree','shrub','grass','flower','rock'][i%5],v:i,x:120+(i*97)%1300,y:120+(i*53)%1300});
   const st={map,ground,MW,MH,T,chunks:[{tx0:0,ty0:0,tx1:MW,ty1:MH,canvas:cv(MW*T,MH*T)}],props,avoid:[],biome:null};
-  try{const full=buildVoxel(st,STAGE_THEMES[0],false),lite=buildVoxel(st,STAGE_THEMES[0],true),a=full.userData.blocks,b=lite.userData.blocks;
-    ok(VOX_LIGHT>1&&b>0&&b<a*.5&&lite.userData.light&&!full.userData.light,'the phone landscape uses under half the blocks ('+b+' of '+a+')')}finally{globalThis.document=keep}}
+  try{const full=buildLand(st,STAGE_THEMES[0],false),lite=buildLand(st,STAGE_THEMES[0],true),a=full.userData.blocks,b=lite.userData.blocks;
+    ok(b>0&&b<a*.5&&lite.userData.light&&!full.userData.light,'the phone landscape uses under half the pieces ('+b+' of '+a+')')}finally{globalThis.document=keep}}
 // Phase 10: voxel is a saved graphics choice (Classic 2D, Pixel 3D, Voxel); the old separate voxel button is gone
 {const fs=await import('node:fs');const h=fs.readFileSync(new URL('../dayrim.html',import.meta.url),'utf8');
   ok(!h.includes('id="voxbtn"')&&/const GFX_MODES=\['classic','pixel3d','voxel'\]/.test(h)&&h.includes("VX={on:false,end:Infinity,starting:false,want:gfxMode()==='voxel'}"),'voxel is the third Graphics choice and the old voxel button is gone')}

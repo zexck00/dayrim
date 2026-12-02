@@ -43,7 +43,7 @@ class Bot{
   ok((await c.join(ja.code,'__proto__')).t==='error','a made-up character is refused');
   const jb=await b.join(ja.code.toLowerCase(),'Firefighter');ok(jb.t==='joined'&&jb.seed===ja.seed,'second player joins with the same map seed');
   await sleep(400);ok(a.ents.p.size===1&&b.ents.p.size===1,'each player sees the other');ok(a.me.char==='Detective'&&a.me.s&&a.me.gold!==undefined,'own snapshot holds full character data');ok(a.world.hope===4&&a.world.maxHope===4&&b.world.hope===4&&b.world.maxHope===4,'both players receive shared Hope');
-  ok(!!a.world.sd&&a.world.sd===b.world.sd&&JSON.parse(a.world.sd).length>=2,'both players see the same side quests');
+  ok(!!a.world.sd&&a.world.sd===b.world.sd&&JSON.parse(a.world.sd).length>=2,'both players see the same side quests');ok(/^(sun|breeze|rain|snow|storm):[1-3]$/.test(a.world.wx)&&a.world.wx===b.world.wx,'both players have the same weather');
   a.send({t:'i',s:900,x:0,y:0,ax:6100,ay:4300,l:false,r:false});await sleep(80);ok(srv.exitCode===null,'aiming at the far corner of a big map is accepted');
   const other=[...a.ents.p.values()][0];ok(other.gold===undefined&&other.bag===undefined,'other players do not receive your gold or bag');
 

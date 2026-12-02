@@ -42,7 +42,7 @@ function storyElite(at,name,adds){
   const e=spawnRival(0,true,{x:at.x,y:at.y},name);
   if(e){e.hp*=3.2;e.maxHp=e.hp;e.dmg*=1.15;e.xp*=2.5;e.gold*=5;e.lvl=recLevel(G.stage)+3;e.sq='elite';e.lt=true;e.aware=true;e.title=theName(name)}
   storyFoes(at.x,at.y,adds,{tag:'adds',spread:170,aware:true,strong:1});
-  G.banner={t:3,a:theName(name),b:'Lieutenant of the '+(G.story.fac==='hero'?'Night Court':'Dawn Watch')};sfx('boom');shake(6);return e;
+  G.banner={t:3,a:theName(name),b:'Lieutenant of the '+(G.story.fac==='hero'?'Night Court':'Dawn Watch')};sfx('boom');quake(6);return e;
 }
 /* Leftover wave enemies give up when a defence is won */
 function storyRout(tag){for(const e of G.enemies)if(e.sq===tag&&!e.dead){e.dead=true;G.fx.push({k:'ring',x:e.x,y:e.y-20,r:6,to:40,t:.3,m:.3,c:'#c8d8ff'});burst(e.x,e.y-20,'#c8d8ff',8,120)}}
@@ -129,7 +129,7 @@ function dlgLine(){
 function dlgOpts(){
   const o=$('dlgo'),typing=DLG.n<DLG.text.length;$('dlgh').textContent=typing?'':DLG.ask?'Choose one':touchMode?'Tap to continue':'Space or click to continue';
   if(typing||!DLG.ask||o.childElementCount)return;
-  DLG.ask.opts.forEach(([kind,[lab,reply]])=>{const b=document.createElement('button');b.type='button';b.className='dlg-opt';b.textContent=lab;b.onclick=ev=>{ev.stopPropagation();storyGift(kind);DLG.q.splice(DLG.i+1,0,DLG.who+': '+reply);DLG.ask=null;dlgNext(true)};o.appendChild(b)});
+  DLG.ask.opts.forEach(([kind,[lab,reply]])=>{const b=document.createElement('button');b.type='button';b.className='dlg-opt';b.textContent=lab;b.onclick=ev=>{ev.stopPropagation();if(typeof kind==='function')kind();else storyGift(kind);DLG.q.splice(DLG.i+1,0,...(Array.isArray(reply)?reply:[DLG.who+': '+reply]));DLG.ask=null;dlgNext(true)};o.appendChild(b)});
   const first=o.querySelector('button');if(first&&!touchMode)try{first.focus({preventScroll:true})}catch(e){}
 }
 function dlgNext(force){
@@ -140,6 +140,8 @@ function dlgNext(force){
 }
 /* Skip runs to the next choice, or to the end */
 function dlgSkip(){if(!DLG.on)return;while(DLG.on&&!(typeof DLG.q[DLG.i]==='object')){if(DLG.i>=DLG.q.length-1){DLG.n=DLG.text.length;dlgNext(true);return}DLG.i++}if(DLG.on){dlgLine();DLG.n=DLG.text.length;$('dlgt').textContent=DLG.text;dlgOpts()}}
+/* Online, being hit or knocked down ends a talk at once, whatever it was asking */
+function dlgAbort(){if(!DLG.on)return;DLG.i=DLG.q.length;dlgNext(true)}
 let dlgAcc=0;
 function dlgTick(dt,now){
   if(!DLG.on)return;
@@ -264,15 +266,15 @@ function initModes(){
    moves your aim point, which the game already sends as input, so online play needs nothing new. */
 const HERO_TALK={
   Detective:{self:['Every footprint tells a story. These ones end badly.','Something about this place smells like a cover-up.','Keep the eyes sharp and the coat buttoned.'],
-    npc:[['Seen anyone strange around here?',['Just you, mister.','Then I\'ll start my notes with me.'],['There were tracks by the river.','Thanks. That\'s my next lead.']],['You look worried. Talk to me.',['My sheep keep vanishing.','Missing sheep, missing answers. I\'ll look.'],['Bandits took the road toll.','Toll\'s about to go unpaid.']],['Stay indoors tonight.',['Is it that bad?','Bad enough to bring a detective.'],['We can fight too!','Then watch my back.']]]},
+    npc:[['You are that detective. Am I in trouble?',['That depends.','Where were you when the sun went out?'],['Not yet.','But nobody leaves town. Habit.']],['Something walks past my window every night.',['Same time each night?','Then it has a routine. Routines get caught.'],['Leave a lamp lit.','I\'ll be in the dark part, watching.']],['Three of my geese are gone. Not a feather left.',['No feathers means no fox.','That\'s a professional. I\'ll look into it.'],['Describe the geese.','White, loud, angry. Got it.']]]},
   Vigilante:{self:['The night is mine. They just don\'t know it yet.','No badge, no rules. Just the rope.','Another street to clean.'],
-    npc:[['Need something done quietly?',['Who are you?','Nobody. That\'s the point.'],['The bandit boss lives east.','Then he won\'t live there long.']],['You look like trouble.',['Are you trouble?','Only for them.'],['We could use trouble.','You\'ll get it.']],['The guards gave up.',['Why didn\'t you?','Somebody has to stay.'],['Will you stay?','Until it\'s quiet.']]]},
+    npc:[['I did not hear you walk up. Nobody ever does, do they?',['No.','That\'s rather the point.'],['You did well.','Most people never see me at all.']],['You look like trouble.',['I am.','Only not yours.'],['You should see the other one.','You won\'t, though.']],['The guards gave up and went home.',['I noticed.','It\'s quieter without them.'],['Then I\'ll stay.','Until it\'s really quiet.']]]},
   Guardian:{self:['Shield up. Heart steady.','No one falls while I stand.','This armour has carried heavier days.'],
-    npc:[['Are you a knight?',['A long time ago.','Now I just keep people safe.'],['Can you protect us?','With my life.']],['My son wants to be like you.',['Tell him to train hard.','And to protect the weak.'],['He\'s brave.','Bravery is the start of it.']],['Is it safe to travel?',['Not yet.','Stay behind my shield.'],['We need supplies.','Then I\'ll walk you there.']]]},
+    npc:[['Are you a knight?',['A long time ago.','Now I just keep people safe.'],['I\'m whatever you need.','With my life, if it comes to that.']],['My son wants to be like you.',['Tell him to train hard.','And to protect the weak.'],['He\'s brave.','Bravery is the start of it.']],['Is it safe to travel?',['Not yet.','Stay behind my shield.'],['Which road?','Then I\'ll walk you there.']]]},
   Ranger:{self:['The wind says two of them, maybe three.','Quiet feet, quick arrows.','The woods remember everyone who passes.'],
-    npc:[['You\'re from the forest?',['Born under the pines.','The trees taught me patience.'],['Have you seen wolves?','Only the two-legged kind.']],['Can you hunt for us?',['What do you need?','I\'ll bring back supper.'],['The deer have fled.','Something scared them. I\'ll find it.']],['Watch the north trail.',['Why?','Strange tracks. Too heavy for deer.'],['I\'ll check it.','Silent as a fox.']]]},
+    npc:[['You\'re from the forest?',['Born under the pines.','The trees taught me patience.'],['I know every wolf by name.','The two-legged kind worry me more.']],['Can you hunt for us?',['What do you need?','I\'ll bring back supper.'],['The deer have fled.','Something scared them. I\'ll find it.']],['There are tracks on the north trail. Big ones.',['Too heavy for deer.','Keep the children in tonight.'],['I\'ll check it.','Silent as a fox.']]]},
   Inventor:{self:['If I tighten this coil, it should... probably not explode.','Gears, sparks and a little luck.','Note to self: build a better toaster.'],
-    npc:[['What is that gadget?',['A ray gun.','Mostly safe. Mostly.'],['Can it fix my cart?','Hold this. Don\'t touch the red bit.']],['Our well pump broke.',['I can fix it.','Give me ten minutes and a hammer.'],['Use a bucket?','Buckets are so last century.']],['Is the Cyborg your friend?',['My best one.','He even laughs at my jokes.'],['Does he bite?','Only bolts.']]]},
+    npc:[['What is that gadget?',['A ray gun.','Mostly safe. Mostly.'],['It fixes things.','Or removes them. Don\'t touch the red bit.']],['Our well pump broke.',['I can fix it.','Give me ten minutes and a hammer.'],['Use a bucket?','Buckets are so last century.']],['Is the Cyborg your friend?',['My best one.','He even laughs at my jokes.'],['He\'s family.','He only bites bolts.']]]},
   Firefighter:{self:['Smells like smoke. Always smells like smoke.','Hose ready, axe sharp.','Nobody gets left behind.'],
     npc:[['There was a fire last night!',['Anyone hurt?','Good. I\'ll check the embers.'],['Who started it?','I\'ll find out, then put them out.']],['Can I ride your truck?',['Maybe later.','Hold on tight when you do.'],['It\'s not a toy.','But the siren is fun.']],['Thank you for helping.',['Just doing my job.','Stay safe out there.'],['Anytime.','The truck\'s always running.']]]},
   Gunslinger:{self:['Two barrels, no regrets.','Wind\'s picking up. Somebody\'s about to make a mistake.','Plenty of shells. Not much patience.'],
@@ -304,21 +306,43 @@ const HERO_TALK={
   Illusionist:{self:['Now you see me...','The best trick is the one they never notice.','Every show needs a little mystery.'],
     npc:[['Do a magic trick!',['Pick a card.','Your card was... a goblin.'],['Look behind you.','Gotcha.']],['Is any of this real?',['Define real.','Exactly.'],['Some of it.','The fun parts.']],['Where did my coin go?',['Check your ear.','There it is.'],['What coin?','Exactly what I was going to say.']]]}
 };
-const TALK_GENERIC={self:['Stay sharp.','Long road ahead.','Let\'s keep moving.'],npc:[['Hello, traveller.',['Hello.','Safe travels.'],['Anything new?','Bandits on the roads.']],['Be careful out there.',['I will.','Good.'],['Always.','Then you\'ll be fine.']],['Need help?',['Not today.','Come back anytime.'],['Maybe later.','I\'ll be around.']]]};
+const TALK_GENERIC={self:['Stay sharp.','Long road ahead.','Let\'s keep moving.'],npc:[['Hello, traveller.',['Hello.','Nice to be greeted without teeth.'],['Just passing through.','Unless something needs hitting.']],['Be careful out there.',['I will.','You too. Lock the door.'],['Always.','Well. Mostly always.']],['Need help?',['Not today.','But ask me again tomorrow.'],['Maybe later.','I\'ll be around.']]]};
 const TALK_RANGE=60,LOCK_RANGE=520,LOCK_KEEP=760,SELF_T=3.4;let talkIx={},aimLock=null,selfTalk=null;
 const talkSet=ch=>HERO_TALK[ch]||TALK_GENERIC;
 function nearTalker(){const p=G.p;let best=null,bd=TALK_RANGE;for(const c of G.npcs||[]){if(c.dead||c.hp<=0)continue;const d=Math.hypot(c.x-p.x,c.y-p.y);if(d<bd){bd=d;best=c}}return best}
 function talkTo(c){const p=G.p,set=talkSet(p.char),k=(talkIx[p.char]=(talkIx[p.char]||0)+1)%set.npc.length,[ask,a,b]=set.npc[k],who='npc_talk';
   STORY_CAST[who]={n:c.name||'Villager',art:SPECS[c.art||c.name]?(c.art||c.name):SPECS.Tourist?'Tourist':null};
-  c.dx=p.x-c.x;c.dy=p.y-c.y;const n=Math.hypot(c.dx,c.dy)||1;c.dx/=n;c.dy/=n;
-  // your hero opens, the villager answers (one of two), then you choose your reply or to leave, and they react
-  const ans=(G.t*7|0)%2?b:a,thanks=['Thank you!','I knew we could count on you.','Bless you, hero.'][k%3];
-  storyTalk(['me: '+ask,who+': '+ans[0],{ask:who+': '+['What will you do?','Will you help?','What now?'][k%3],opts:[['talk',[ans[1],thanks]],['talk',['Another time.','Safe travels, then.']]]}])}
+  giverHp=p.hp;c.dx=p.x-c.x;c.dy=p.y-c.y;const n=Math.hypot(c.dx,c.dy)||1;c.dx/=n;c.dy/=n;
+  // the villager says what is on their mind today (the weather, the stage, someone who needs help), then asks; you pick an answer
+  const byes=TALK_SAD.test(ask)?TALK_SOFT:TALK_BYE,bye=byes[(G.t*3|0)%byes.length],need=sideUnmet(),opts=[a,b].map(r=>['talk',[r[0],['me: '+r[1],who+': '+bye]]]);
+  if(need){const d=sideDef(need.q.id);opts.push([()=>{store.set('dayrim-track',need.q.id);questGlow(need.q.id)},['Does anyone need help?',[who+': '+d.giver+' does. '+metres(need.d)+' from here, and looking worried. Follow the light.']]])}
+  storyTalk([...(netOn()?[]:[who+': '+talkNews()]),{ask:who+': '+ask,opts}])}
+/* Someone out on this stage with a quest nobody has taken yet, the nearest first */
+function sideUnmet(){let best=null;for(const q of G.side||[]){if(q.st!==0)continue;const t=q.tg?q.tg.map(z=>({x:z[0],y:z[1]})):sideTargets(q.id);if(!t.length)continue;const d=Math.hypot(t[0].x-G.p.x,t[0].y-G.p.y);if(!best||d<best.d)best={q,d}}return best}
+const TALK_BYE=['Mind how you go.','I feel better for having asked.','That is going straight in the family story.','Ha! Wait till I tell the others.','Good. I think. Is it good?','Come back in one piece, would you?'];
+/* Bad news never ends on a joke */
+const TALK_SOFT=['Mind how you go.','I feel better for having asked.','Come back in one piece, would you?'],TALK_SAD=/passed|sick|dying|are gone|raided|a fire|scares me|went home|past my window|on the north trail/i;
+/* Small talk that fits: the weather right now, this stage, the gate and the hour */
+const TALK_WX={sun:['Clear skies. My washing and I are both suspicious.','Sun like this, you could almost forget the monsters.'],breeze:['That wind has had my hat twice today.','Windy. The scarecrow left before I did.'],rain:['Rain again. The ducks are running for mayor.','Wet boots, warm heart, they say. They never had wet boots.'],snow:['Snow! Pretty, until you need to find your door.','Every footprint shows in this. Remember that tonight.'],storm:['That thunder is close. Stay off the hilltops.','If my roof goes past you, kindly point it home.'],night:['Clear night. You can see every star, and they can see us.','I do not sleep much. The quiet is too loud.']};
+const TALK_STAGE={1:['They say a Scurrier has the dawn in its belly. I only know my roosters are confused.','Quiet village, this was. The loudest thing here used to be the cheese.'],2:['If the thicket blinks at you, turn your back on it.','I lost my shadow in there once. It came back with opinions.'],3:['When the water rises, get up on an island. Do not stop for your boots.','Hear singing in the fen? No, you did not. Keep walking.'],4:['Do not pull the threads. Everything here is on the other end of them.','We knock on the barrows before we pass. It is only polite.'],5:['Hold your breath near the big caps, and never near the small ones. Or is it the other way?','The frogs turned purple. Then they turned organised.'],6:['Half of this vale fell down and the other half is considering it.','Listen for the cracking. Then be somewhere else.'],7:['Keep your blade oiled. The woods here are hungry for iron.','I had a tin bath. Had.'],8:['It is always midnight down the warrens. Very hard to be late for anything.','Follow the crystals that hum. Do not follow the ones that stop.'],9:['The moor rearranges itself when you are not looking. So keep looking.','Something out there sews holes in the air. I leave it my mending.'],10:['So this is it, then. The last night. I put my good coat on.','Nobody remembers his name. I think that is what he is so angry about.']};
+function talkNews(){const w=(G.wx||{}).k||'sun',night=nightness(G.hour)>.5,L=[...(TALK_WX[w==='sun'&&night?'night':w]||[]),...(G.story?[]:TALK_STAGE[G.stage]||[])];if(G.gate&&G.gate.open&&!G.boss)L.push('The boss gate is open. I can feel it in my teeth.');if(G.p.hp<G.p.s.maxHp*.35)return'Sit down before you fall down. You are bleeding on my road.';return L[(G.t*7|0)%L.length]}
+/* People with a quest talk first (owner request 2026-12-02): they tell their story, you accept or not, and an accepted quest is followed at
+   once, with its entry lit up in the quests panel. Later they ask how it goes. */
+let giverAt=0,giverHp=0;
+/* A villain who helps is not called a hero */
+const storyTalk0=storyTalk,notHero=s=>s.replace(/\bHero\b/g,'Stranger').replace(/\bhero\b/g,'stranger');
+function giverTalk(g){const q=sideOf(g.q),d=sideDef(g.q);if(!q||!d||performance.now()-giverAt<700)return;const storyTalk=(L,e)=>storyTalk0(isHero(G.p.char)?L:L.map(x=>typeof x==='string'?notHero(x):x),e);const end=()=>{giverAt=performance.now()};giverHp=G.p.hp;const who='giver',me=G.p,gold=sidePay(d),task=sideTask(q.id);STORY_CAST[who]={n:d.giver,art:SPECS[d.art]?d.art:SPECS.Tourist?'Tourist':null};
+  const follow=()=>{store.set('dayrim-track',q.id);questGlow(q.id)},hi=['You there. You look like someone who finishes things.','Hero! One moment, before I lose my nerve.','Good, you stopped. Most people walk faster when they see my face.'][(G.t|0)%3],yes=['I will do it · '+gold+' gold'+(d.loot?' and treasure':''),[who+': '+(d.yes||'Thank you.'),...(netOn()?[]:[who+': '+task+' Follow the light.'])]];
+  if(q.st===2){storyTalk([who+': '+(d.won||'You did it. I will not forget this.'),'me: '+['Glad I could help.','Stay safe out here.','That is what I am here for.'][(G.t|0)%3]],end);return}
+  if(q.st===1){storyTalk([{ask:who+': '+(d.mid||'How goes it?')+(q.need>1?q.have>=1?' That is '+Math.floor(q.have)+(q.kind==='hold'?' of '+q.need+' seconds':' of '+q.need)+' so far.':' I need '+q.need+(q.kind==='hold'?' seconds':'')+' in all.':''),opts:[[follow,['Show me the way',task+' Follow the light.']],['talk',['I am on it','Be careful out there.']]]}],end);return}
+  const S=d.story||[];
+  // they tell you their trouble, then ask for exactly what the quest counts. Online the world does not wait, so the talk is one question
+  storyTalk([...(netOn()?[]:[who+': '+hi,...S.map(s=>who+': '+s)]),{ask:who+': '+task+' Will you help?',opts:[[()=>{doAct('quest',q.id);follow()},yes],[()=>questGlow(q.id),['Not now',d.no||'Come back if you change your mind.']]]}],end)}
 function thinkAloud(){const p=G.p,set=talkSet(p.char),k=(talkIx['self'+p.char]=((talkIx['self'+p.char]??-1)+1))%set.self.length;selfTalk={s:set.self[k],t:SELF_T,id:p.id||1}}
 function lockValid(e){const p=G.p;return !!(e&&!e.dead&&e.hp>0&&G.enemies.includes(e)&&p&&Math.hypot(e.x-p.x,e.y-p.y)<LOCK_KEEP&&!(typeof concealed==='function'&&concealed(e,p)))}
 function lockNearest(){const p=G.p;let best=null,bd=LOCK_RANGE;for(const e of G.enemies){if(e.dead||e.hp<=0||(typeof concealed==='function'&&concealed(e,p)))continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<bd){bd=d;best=e}}return best}
 function interact(){if(!G||!G.p||G.mode!=='play'||G.p.deadT>0)return;if(G.story){if(typeof storyAct==='function')storyAct();return}
-  const g=nearGiver();if(g){toggleQuests(true,g.q);return}
+  const g=nearGiver();if(g){giverTalk(g);return}
   const c=nearTalker();if(c){talkTo(c);return}
   if(aimLock){aimLock=null;text(G.p.x,G.p.y-80,'Target unlocked','#d0d8e8');return}
   const e=lockNearest();if(e){aimLock=e;text(G.p.x,G.p.y-80,'Target locked','#ffb070');sfx('ping');return}

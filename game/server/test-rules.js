@@ -60,7 +60,7 @@ T.enter(ar);G().p=ap;ap.cd.slash=0;ap.weapon='pistol';G().shots=[];T.doAttack();
 // Later tiers use the same checked purchase and save path for weapons and signature moves.
 for(const [ch,id] of [['Detective','pistol']]){const r=mk(),p=s.createRoom(r,ch,null,'Later tiers');T.enter(r);G().enemies=[];p.gold=3000;p.weaponUpgrades[id]=2;for(const [tier,cost] of [[3,300],[4,450],[5,650]]){const gold=p.gold;p.nearSafe=true;p.actions.push({n:'upgrade',v:id});s.step(r,1/30);ok(T.upgradeLevel(p,id)===tier&&p.gold===gold-cost,ch+' buys tier '+tier+' at the expected cost')}const gold=p.gold;p.nearSafe=true;p.actions.push({n:'upgrade',v:id});s.step(r,1/30);ok(T.upgradeLevel(p,id)===5&&p.gold===gold,ch+' cannot buy beyond tier five');if(id==='signature'){T.enter(r);G().p=p;const max=['small','moderate','special'].map(move=>T.moveDamage(p,'',move));p.weaponUpgrades[id]=0;ok(['small','moderate','special'].every((move,i)=>Math.abs(max[i]/T.moveDamage(p,'',move)-2.1)<1e-9),ch+' tier five improves all signature moves by 110 percent');p.weaponUpgrades[id]=5}const q=s.createRoom(mk(),ch,s.saveOf(p),'Reload');ok(T.upgradeLevel(q,id)===5,ch+' retains tier five after saving')}
 // Later ranged tiers strengthen existing volleys without adding projectile count.
-{const r=mk(),p=s.createRoom(r,'Inventor',null,'Late ranged');T.enter(r);G().p=p;G().enemies=[];p.weapons.push('book','pistol');for(const [id,powers,radii] of [['pistol',[.34,.38,.42],null],['book',[.5,.55,.6],[72,76,80]]])for(let tier=3;tier<=5;tier++){p.weapon=id;p.weaponUpgrades[id]=tier;p.cd.slash=0;p.mana=p.s.maxMana;G().shots=[];const base=T.weaponDamage(id)*T.dmgMul();T.doAttack();ok(G().shots.length===(id==='pistol'?5:3)&&G().shots.every(x=>Math.abs(x.dmg/base-powers[tier-3])<1e-9&&(!radii||x.blast===radii[tier-3])) ,id+' tier '+tier+' fires its balanced volley')}}
+{const r=mk(),p=s.createRoom(r,'Inventor',null,'Late ranged');T.enter(r);G().p=p;G().enemies=[];p.weapons.push('book','pistol');for(const [id,powers,radii] of [['pistol',[.34,.38,.42],null],['book',[.5,.55,.6],[72,76,80]]])for(let tier=3;tier<=5;tier++){p.weapon=id;p.weaponUpgrades[id]=tier;p.cd.slash=0;p.mana=p.s.maxMana;G().shots=[];const base=T.weaponDamage(id)*T.dmgMul();T.doAttack();ok(G().shots.length===(id==='pistol'?5:3)&&G().shots.every(x=>Math.abs(x.dmg/base/T.WEAPONS[id].tap-powers[tier-3])<1e-9&&(!radii||x.blast===radii[tier-3])) ,id+' tier '+tier+' fires its balanced volley')}}
 // Projectile appearance belongs to the fired shot and reaches all nearby clients.
 {const r=mk(),p=s.createRoom(r,'Inventor',null,'Projectile tiers'),q=s.addPlayer(r,'Firefighter',null,'Observer'),sync=require('./sync');T.enter(r);G().p=p;G().enemies=[];q.x=p.x+20;q.y=p.y;p.weapons.push('book','pistol');for(const id of ['pistol','book'])for(const tier of [0,1,2,3,4,5]){p.weapon=id;p.weaponUpgrades[id]=tier;p.cd.slash=0;p.mana=p.s.maxMana;G().shots=[];T.doAttack();p.weaponUpgrades[id]=0;const snap=sync.snapshot(r,q,sync.newClient(),1),shots=snap.h&&snap.h[0];ok(shots&&shots.length>0&&shots.every(x=>(x.tier||0)===tier)&&G().shots.every(x=>x.tier===tier),id+' tier '+tier+' is fixed on projectiles and sent online')}}
 // Late melee and signature damage share the same progression, while swing coverage remains bounded.
@@ -71,7 +71,7 @@ for(const [ch,id] of [['Detective','pistol']]){const r=mk(),p=s.createRoom(r,ch,
 {const r=mk(),p=s.createRoom(r,'Detective',null,'Swarm achievements');T.enter(r);const gold=p.gold;T.startSwarm();p.gold=9999;p.lvl=25;p.kills=250;p.rage=100;G().p=p;T.doUlt();G().swarm.wave=5;T.waveCleared();const save=s.saveOf(p);ok(p.achievements.wave5&&!p.achievements.level25&&!p.achievements.kills250,'swarm unlocks its wave milestone without awarding temporary story progress');ok(save.achievements.wave5&&save.achievements.ultimate&&save.gold===gold&&save.lvl===1&&save.kills===0,'swarm unlock persists without carrying run progress');const q=s.createRoom(mk(),'Detective',save,'Reload');ok(q.achievements.wave5,'swarm unlock survives reloading')}
 // The upgrade preview's tables also drive the actual projectile volleys.
 {const r=mk(),p=s.createRoom(r,'Inventor',null,'Weapon tiers'),q=s.addPlayer(r,'Firefighter',null,'Observer');T.enter(r);G().enemies=[];p.weapons.push('book','pistol');G().p=p;
- for(const [weapon,counts,powers,radii] of [['pistol',[1,3,5],[1,.4,.3],null],['book',[1,3,3],[1,.45,.45],[44,56,68]]])for(let n=0;n<3;n++){p.weapon=weapon;p.weaponUpgrades[weapon]=n;p.cd.slash=0;p.mana=p.s.maxMana;G().shots=[];G().fx=[];const base=T.weaponDamage(weapon)*T.dmgMul();T.doAttack();ok(G().shots.length===counts[n]&&G().shots.every(x=>Math.abs(x.dmg/base-powers[n])<1e-9&&(!radii||x.blast===radii[n]))&&G().fx.some(f=>f.k==='ring')===(n>0),weapon+' tier '+n+' has the expected projectile effects')}
+ for(const [weapon,counts,powers,radii] of [['pistol',[1,3,5],[1,.4,.3],null],['book',[1,3,3],[1,.45,.45],[44,56,68]]])for(let n=0;n<3;n++){p.weapon=weapon;p.weaponUpgrades[weapon]=n;p.cd.slash=0;p.mana=p.s.maxMana;G().shots=[];G().fx=[];const base=T.weaponDamage(weapon)*T.dmgMul();T.doAttack();ok(G().shots.length===counts[n]&&G().shots.every(x=>Math.abs(x.dmg/base/T.WEAPONS[weapon].tap-powers[n])<1e-9&&(!radii||x.blast===radii[n]))&&G().fx.some(f=>f.k==='ring')===(n>0),weapon+' tier '+n+' has the expected projectile effects')}
  p.weapon='pistol';p.weaponUpgrades.pistol=2;p.cd.slash=0;p.input.l=true;p.input.ax=p.x+100;p.input.ay=p.y;q.x=p.x+20;q.y=p.y;r.ev.length=0;s.step(r,1/30);p.input.l=false;const snap=require('./sync').snapshot(r,q,require('./sync').newClient(),1);ok(snap.v&&snap.v.some(v=>v[0]==='f'&&v[1].k==='ring'&&v[1].c==='#80eaff'),'an upgraded attack pulse reaches nearby online allies')}
 // Upgraded bullets pass through one distinct enemy, then stop.
 {const r=mk(),p=s.createRoom(r,'Detective',null,'Pierce');T.enter(r);G().npcs=[];G().spawnT=999;const W=G().w,c=W.open.find(c=>c%MW_<MW_-4&&!W.map[c+1]&&!W.map[c+2]&&!W.map[c+3]);p.x=(c%MW_+.5)*40;p.y=((c/MW_|0)+.5)*40;p.face=0;p.weapon='pistol';p.s.crit=0;
@@ -1206,9 +1206,59 @@ T.FINAL.on=false;
   p.x=S.x;p.y=S.y+hy-30;let out=false;for(let i=0;i<60;i++){if(!T.blocked(p.x,p.y+2,rr))p.y+=2;if(p.y>S.y+hy+rr)out=true}ok(out,'a hero walks out through the haven door');
   p.x=S.x+hx-20;p.y=S.y-hy+20;ok(T.havenInside(p)&&Math.hypot(p.x-S.x,p.y-S.y)>70,'a far corner of the house is still inside the haven');
   p.actions=[];s.step(r,1/30);ok(p.nearSafe,'anyone inside the house can use the haven menus')}
-console.log('\n'+n+' checks passed');
+/* Owner requests of 2 December 2026 */
+{const r=mk(),p=s.createRoom(r,'Detective',null,'Owner');T.enter(r);const g=G(),w=g.w,TL=T.TILE,at=(x,y)=>w.map[T.tileAt(x,y)];
+  // a wall one tile thick stops even a very long step (a wolf sprinting on a slow computer used to jump over it)
+  let c=null;for(let y=3;y<MH_-3&&!c;y++)for(let x=4;x<MW_-4;x++)if(!at(x-2,y)&&!at(x-1,y)&&at(x,y)&&!at(x+1,y)&&!at(x+2,y)){const o={x:(x-.6)*TL,y:(y+.5)*TL,r:13};if(!T.blocked(o.x,o.y,13)){c=[x,o];break}}
+  ok(!!c,'there is a thin wall to test against');T.moveBody(c[1],TL*2.6,0);ok(c[1].x<c[0]*TL,'one long step cannot jump over a thin wall');
+  // dodge: quick at the start, easing out, and shorter in time than before
+  ok(T.DASH.t<=.25&&T.dashSpeed(T.DASH.t)>T.dashSpeed(.02)*2,'the dodge bursts off and eases out');
+  // a click made while the last shot is still cooling down is fired as soon as it can be
+  p.x=g.safe.x;p.y=g.safe.y;g.enemies.length=0;const push=l=>{p.input.l=l;p.input.ax=p.x+300;p.input.ay=p.y;s.step(r,1/60);r.ev.length=0};const seen=new Set(),look=()=>G().shots.forEach(x=>seen.add(x));
+  for(let i=0;i<30;i++)push(false);push(true);look();push(false);look();const one=seen.size;push(true);look();push(false);look();ok(one===1&&seen.size===1,'the second click waits for the pistol');for(let i=0;i<20;i++){push(false);look()}ok(seen.size===2,'and is fired when it is ready, not lost');
+  for(let i=0;i<60;i++){push(false);look()}ok(seen.size===2,'a kept click fires once only');
+  // two villains arrive without an announcement
+  T.enter(r);g.banner=null;const had=g.enemies.length;T.spawnVillainPair();ok(g.enemies.length>had&&!g.banner,'villains arrive without an announcement')}
+/* The quest path (guide.js is browser code, but the route needs only the map) */
+{const r=mk(),p=s.createRoom(r,'Detective',null,'Path');T.enter(r);const g=G(),src=require('fs').readFileSync(require('path').join(__dirname,'..','src','guide.js'),'utf8'),idx=T.tileAt;let tg=[];
+  const A=new Function('G','T','MW','MH','idx','blocked','freeSpot','HAVEN','clamp','dist','objTargets','trackedQuest','store','reduced','TAU',src+';return{guideRoute,ROUTE}')(g,T.TILE,MW_,MH_,idx,T.blocked,T.freeSpot,T.HAVEN,(v,a,b)=>Math.max(a,Math.min(b,v)),(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),()=>tg,()=>({id:'x'}),{get:()=>'x'},true,Math.PI*2);
+  const open=g.w.open.filter((c,i)=>i%97===0).slice(0,40);let walls=0,none=0,ends=0,n2=0;p.x=g.safe.x;p.y=g.safe.y+g.safe.r+160;{const f=T.freeSpot(p.x,p.y,11);p.x=f.x;p.y=f.y}
+  for(const c of open){const x=(c%MW_+.5)*T.TILE,y=((c/MW_|0)+.5)*T.TILE;if(Math.hypot(x-g.safe.x,y-g.safe.y)<400)continue;tg=[{x,y,label:'t'}];g.t+=1;const R=A.guideRoute();n2++;if(R.pts.length<2){none++;continue}const e=R.pts[R.pts.length-1];if(Math.hypot(e.x-x,e.y-y)>1)ends++;
+    for(let i=1;i<R.pts.length;i++){const a=R.pts[i-1],b=R.pts[i],L=Math.hypot(b.x-a.x,b.y-a.y);for(let d=0;d<L;d+=8)if(g.w.map[idx((a.x+(b.x-a.x)*d/L)/T.TILE|0,(a.y+(b.y-a.y)*d/L)/T.TILE|0)]){walls++;break}}}
+  ok(n2>10&&!none&&!ends,'the quest path reaches the target from the haven ('+n2+' places)');ok(!walls,'the quest path goes round walls, never through them');
+  p.x=g.safe.x;p.y=g.safe.y;g.t+=1;const R=A.guideRoute(),door=g.safe.y+T.HAVEN.d/2;ok(R.pts.some(q=>Math.abs(q.x-g.safe.x)<4&&q.y>door),'from inside the house the path leaves by the door');
+  tg=[];g.t+=1;ok(A.guideRoute().pts.length===0,'no target, no path')}
+
 
 
 
 
 ;;;
+
+/* ---------- Weather, water borders, quest words and screen shake (2026-12-02) ---------- */
+{const r=mk(),p=s.createRoom(r,'Detective',null,'W');T.enter(r);const g=G(),W=g.w,TL=T.TILE;
+ const seen={};for(let i=0;i<600;i++){const w=T.rollWeather();seen[w.k]=(seen[w.k]||0)+1;if(w.lv<1||w.lv>3||(w.k!=='rain'&&w.k!=='storm'&&w.lv!==1))seen.bad=1}
+ ok(T.WX.w.every(q=>seen[q[0]]>0)&&!seen.bad,'sun, breeze, rain, snow and storm all come up, and only rain has three strengths');
+ let same=0;for(let i=0;i<200;i++)if(T.rollWeather('sun').k==='sun')same++;ok(!same,'a new roll never repeats the weather it replaces');
+ g.wx={k:'rain',lv:2};const back=T.wxRead(T.wxWire());ok(back.k==='rain'&&back.lv===2&&T.wxRead('lava:2')===null&&T.wxRead('rain:99').lv===3,'the weather survives the wire, and nonsense is refused');
+ g.hour=12;g.wxN=T.wxNight(12);g.wx={k:'sun',lv:1};for(let i=0;i<400;i++)T.wxStep(1);ok(g.wx.k==='sun','one weather lasts the whole day');
+ g.hour=23;T.wxStep(1);ok(g.wx.k!=='sun','nightfall brings new weather');const nk=g.wx;T.wxStep(60);ok(g.wx===nk,'and that lasts the whole night');g.hour=9;g.wx={k:'storm',lv:3};T.wxStep(1);ok(g.wx.k!=='storm','dawn changes it again');
+ // a straight bank: two open land tiles with two open water tiles to the east, and the same the other way
+ const at=(x,y)=>y*MW_+x,land=i=>!W.map[i]&&W.ground[i]!==3,wet=i=>!W.map[i]&&W.ground[i]===3;let b=null;
+ for(let y=2;y<MH_-2&&!b;y++)for(let x=3;x<MW_-4&&!b;x++)if([-1,0,1].every(d=>land(at(x-1,y+d))&&land(at(x,y+d))&&wet(at(x+1,y+d))&&wet(at(x+2,y+d))))b={x,y};
+ ok(!!b,'the first stage has a bank to test');const edge=(b.x+1)*TL,y0=(b.y+.5)*TL,set=(x)=>{p.x=x;p.y=y0;p.jumpT=0;p.jumpP=0;p.sprint=false;p.dashT=0},dt=1/60,v=170*dt;
+ set(edge-30);let n2=0;while(p.x+v+T.RIM.pad<edge&&n2++<60)T.walkStep(p,v,0,dt);const stop=p.x;T.walkStep(p,v,0,dt);T.walkStep(p,v,0,dt);ok(p.x===stop&&!(p.jumpT>0),'walking up to the border stops you');
+ T.walkStep(p,0,0,dt);ok(!(p.jumpP>0),'letting go forgets the push');
+ for(let i=0;i<30&&!(p.jumpT>0);i++)T.walkStep(p,v,0,dt);ok(p.jumpT>0,'pushing on makes you jump by yourself');
+ for(let i=0;i<40&&p.jumpT>0;i++)T.walkStep(p,0,0,dt);ok(p.x>edge+T.RIM.pad&&!T.rimAt(p.x,p.y,true),'the jump lands in the water, clear of the border');
+ for(let i=0;i<90&&p.x>edge-12;i++)T.walkStep(p,-v,0,dt);ok(p.x<edge,'and the same jump brings you back out');
+ set(edge-T.RIM.pad-1);p.sprint=true;T.walkStep(p,v*1.6,0,dt);ok(p.jumpT>0,'running at the border jumps at once');
+ set(edge-T.RIM.pad-1);for(let i=0;i<30;i++)T.walkStep(p,v*.2,v*.98,dt);ok(!(p.jumpT>0)||p.y>y0+TL,'a light touch only slides along it');
+ set(edge-30);for(let i=0;i<30;i++)T.moveBody(p,v,0);ok(p.x>edge,'a dodge or an ability passes over it');
+ let stuck=0;for(let a=0;a<16;a++){set(edge-T.RIM.pad-2);const c=Math.cos(a*Math.PI/8)*v,q=Math.sin(a*Math.PI/8)*v,x=p.x,y=p.y;for(let i=0;i<70;i++)T.walkStep(p,c,q,dt);if(Math.hypot(p.x-x,p.y-y)<20)stuck++}ok(!stuck,'no direction leaves a player stuck at a border');
+}
+{const r=mk();s.createRoom(r,'Detective',null,'D');T.enter(r);const all=Object.values(T.SIDE_QUESTS).flat(),word={gather:/Walk over each/,cleanse:/Stand beside each one for [\d.]+ seconds/,bounty:/defeat/,rescue:/back to the haven/,deliver:/marked spot/,hold:/inside the ring for \d+ seconds/};
+ ok(all.every(q=>{const t=T.sideTask(q.id);return word[q.kind].test(t)&&(!q.n||t.includes(' '+q.n+' '))&&(q.kind!=='bounty'||t.includes(q.item.replace(/^The /,'')))}),'every quest giver asks for exactly what the quest counts');
+ ok(all.every(q=>q.yes&&q.no&&q.mid&&q.won)&&new Set(all.map(q=>q.won)).size===30,'every quest giver has words of their own for yes, no, waiting and done')}
+{const r=mk();s.createRoom(r,'Firefighter',null,'K');r.ev=[];T.enter(r);T.shake(5);const one=JSON.stringify(r.ev);T.quake(5);const two=JSON.stringify(r.ev);ok(one.includes('["k",5]')&&!one.includes('["k",5,1]'),'an ability sends a shake the browser may ignore');ok(two.includes('["k",5,1]'),'a boss sends one it never ignores')}
+console.log('\n'+n+' checks passed');

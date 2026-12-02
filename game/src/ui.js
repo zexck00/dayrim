@@ -45,10 +45,12 @@ function setMode(m){
   /* A story chapter ends with its closing scene before the victory card. */
   if(m==='clear'&&G.story&&!G.story.over){storyOutro();return}
   setTimeout(()=>{menuMusic();gameAmbience()},0);
+  /* a lost connection, a new stage or the victory card ends a talk that is still open, or its box would stay and swallow every later talk */
+  if(DLG.on){DLG.on=false;DLG.done=null;$('dlg').hidden=true}
   resetTouch();G.mode=m;mouse.left=mouse.right=false;keys.clear();const ov=$('ov'),c=$('card');
   $('touch').hidden=!(touchMode&&m==='play');$('screen').classList.toggle('touch-playing',touchMode&&m==='play');
   if(m==='play'){ov.hidden=true;return}$('story-act').hidden=true;
-  ov.hidden=false;ov.classList.toggle('pick',m==='title'||m==='menu');c.classList.toggle('sel',m==='title'||m==='menu');c.classList.remove('notice');delete c.dataset.tone;delete ov.dataset.tone;
+  ov.hidden=false;ov.classList.toggle('pick',m==='title'||m==='menu');c.classList.toggle('sel',m==='title'||m==='menu');c.classList.remove('notice','cs');delete c.dataset.tone;delete ov.dataset.tone;
   if(m==='title')renderSelect();
   else if(m==='menu')renderMenu();
   else if(netOn()&&netOverlay(m,c))return;
@@ -66,23 +68,7 @@ const cardStyle=n=>{if(CARD_ART[n])return 'width:100%;aspect-ratio:222/296;backg
 /* The Swarm picker: any stage this character has reached. */
 function swarmPanel(sv){const top=sv&&sv.char===chosen?Math.max(sv.stage||1,sv.maxStage||1):1;let best=0;try{best=JSON.parse(localStorage.getItem('dayrim-swarm-best')||'{}')[chosen]||0}catch(e){}
   return '<div class="cont"><span>The Swarm: endless waves on a stage map. Nothing carries over to your saved game.'+(best?' Best: wave '+best+'.':'')+'</span>'+Array.from({length:Math.min(10,top)},(_,i)=>'<button class="buy" type="button" data-swarm="'+(i+1)+'">Stage '+(i+1)+'</button>').join('')+(netAvailable()?'<button class="ghost" type="button" id="swarmnet" style="margin-left:8px">Swarm online</button>':'')+'</div>'}
-function renderSelect(){
-  const c=$('card'),names=Object.keys(ROSTER[selTab]),a=archOf(chosen),sv=readSave(),foe=factionOf(chosen)==='hero'?'villains':'heroes';
-  const abil=ABILITIES[chosen]?' · C '+ABILITIES[chosen].n.toLowerCase()+(RIDE_FX.has(ABILITIES[chosen].fx)?', C again to end':', click to use'):'',controls=touchMode?'Drag on the game to move. Aim is automatic. Hold Attack to charge.':'WASD move · Mouse aim · Left click attack (hold to charge)'+abil+' · Hold right click shield · Q spell · Z heal · E talk or lock on · Space dodge · Hold Shift run · V ultimate · Tab change weapon · 1 potion · Hold F revive · G team ability · 2 fast pill · 3 magic pill · 4 stamina tonic · T skills · L fullscreen';
-  const w0=weaponOf(chosen);
-  c.innerHTML='<div class="sel-top"><h2><button class="ghost tomodes" id="tomodes" type="button" aria-label="Back to game modes">‹ Modes</button>Choose your character</h2><div class="tabs"><button class="tab" type="button" data-tab="hero" aria-pressed="'+(selTab==='hero')+'">Heroes</button><button class="tab" type="button" data-tab="villain" aria-pressed="'+(selTab==='villain')+'">Villains</button></div></div>'+
-  (sv?'<div class="cont"><span>Saved: '+esc(theName(sv.char))+', level '+sv.lvl+', stage '+sv.stage+'</span><button class="go" id="cont" type="button">Continue</button></div>':'')+
-  '<div class="sel-body"><div class="roster">'+names.map((n,ri)=>'<button class="rc h" type="button" data-c="'+esc(n)+'" aria-pressed="'+(n===chosen)+'" aria-label="'+esc(theName(n))+', '+ARCH[ROSTER[selTab][n]].n+'"><i style="'+cardStyle(n)+'"></i>'+(n==='Patriot'?'':'<b>'+String(ri+1).padStart(2,'0')+'</b>')+'</button>').join('')+'</div>'+
-  '<div class="detail"><div class="pv"><canvas id="pv" width="96" height="96" aria-label="Animated pixel preview"></canvas></div><h3>'+esc(theName(chosen))+'</h3><div class="role">'+(factionOf(chosen)==='hero'?'Hero':'Villain')+' · '+a.n+'</div><p>'+a.d+'</p>'+(passiveOf(chosen)?'<p class="passive"><b>Passive · '+esc(passiveOf(chosen)[0])+':</b> '+esc(passiveOf(chosen)[1])+'</p>':'')+'<p class="passive"><b>Unique quick attack:</b> '+esc(quickAttackText(chosen))+'</p>'+(ABILITIES[chosen]?'<p class="passive ability-note"><b>Ability · '+esc(abilityTitle(ABILITIES[chosen]))+':</b> '+esc(ABILITIES[chosen].d)+' <i>'+(RIDE_FX.has(ABILITIES[chosen].fx)?'C to start, C again to end early. You keep attacking.':'C to ready, click to use.')+'</i></p>':'')+mateRow()+'<button class="go" id="go" type="button">'+(sv?(confirmNew?'Confirm: erase saved run':'New game'):'Start game')+'</button><button class="ghost" id="swarm" type="button" style="margin-left:8px">The Swarm</button>'+(swarmPick?swarmPanel(sv):'')+(netAvailable()?'<button class="ghost" id="online" type="button" style="margin-left:8px">Play online</button>':'')+'<div class="sbs">'+statBars(STATS[chosen])+'</div><p class="ctl">Starts with: '+WEAPONS[w0].n+' ('+METHODS[WEAPONS[w0].m].n.toLowerCase()+'). Enemies: the '+foe+'.</p><p class="ctl">'+controls+'</p></div></div>';
-  c.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{selTab=b.dataset.tab;playSound(selTab==='hero'?'heroBrowse':'villainBrowse');renderSelect()});
-  c.querySelectorAll('.rc').forEach(b=>{b.onclick=()=>{chosen=b.dataset.c;playSound(factionOf(chosen)==='hero'?'heroBrowse':'villainBrowse');confirmNew=false;try{localStorage.setItem('dayrim-char',chosen)}catch(e){}G.p.char=chosen;recalc();renderSelect()}});
-  $('go').onclick=()=>{if(sv&&!confirmNew){confirmNew=true;renderSelect();return}confirmNew=false;audioOn();announce('start',2);clearSave();newRun(chosen);addCompanions(mates());addLog('You hit the streets as the '+esc(label(chosen))+'.');setMode('play')};
-  c.querySelectorAll('[data-mate]').forEach(b=>b.onclick=()=>{store.set('dayrim-mates',b.dataset.mate);renderSelect()});
-  $('tomodes').onclick=showModes;
-  const onl=$('online');if(onl)onl.onclick=()=>{audioOn();renderLobby(false)};
-  {const sw=$('swarm');if(sw)sw.onclick=()=>{swarmPick=!swarmPick;renderSelect()}}{const sn=$('swarmnet');if(sn)sn.onclick=()=>{audioOn();swarmPick=false;renderLobby(true)}}c.querySelectorAll('[data-swarm]').forEach(b=>b.onclick=()=>{audioOn();announce('start',2);swarmPick=false;startSwarmRun(chosen,+b.dataset.swarm);addCompanions(mates());addLog('The Swarm begins. Nothing here changes your saved game.')});
-  const ct=$('cont');if(ct)ct.onclick=()=>{audioOn();announce('start',2);loadRun(sv);addCompanions(mates());addLog('Welcome back, '+esc(label(sv.char))+'.');setMode('play')};
-}
+/* renderSelect, the character menu and the sword pointer are in select.js */
 /* Summaries come from the same upgrade tables that the attack rules use. */
 function upgradeSummary(w,n){if(w.m==='shoot'){const u=GUN_UP[n];return u.angles.length+' shot'+(u.angles.length===1?'':'s')+' at '+Math.round(u.damage*100)+'% each'}if(w.m==='spell'){const u=SPELL_UP[n];return u.angles.length+' blast'+(u.angles.length===1?'':'s')+' at '+Math.round(u.damage*100)+'% each · radius '+u.blast}return 'Damage +'+Math.round((MELEE_UP[n]-1)*100)+'% · reach '+meleeReach(w,n)+' · swing '+Math.round(meleeArc(n)*2*180/Math.PI)+'°'}
 function weaponEffect(id,w){if(PIERCING_WEAPONS.has(id))return 'Shots pierce one additional enemy.';if(w.m==='shield')return 'Bash interrupts ordinary enemy wind-ups.';if(w.m==='heal')return 'A hit restores 2% life to one nearby ally, once per second.';return ''}
@@ -101,7 +87,7 @@ function renderMenu(){
     if(kitOf(p)){const lv=upgradeLevel(p,'signature'),cost=upgradeCost(lv),now=Math.round((MELEE_UP[lv]-1)*100),next=cost?Math.round((MELEE_UP[lv+1]-1)*100):now,reason=upgradeReason(lv,safe,cost,p.gold);body=intro+'<p class="mhead">Small, moderate and special signature moves gain damage.</p><div class="mrow weapon-row"><div class="weapon-choice"><div class="weapon-info"><strong>Signature moves</strong>'+weaponTier(lv)+'<span>Now: damage +'+now+'%</span>'+(cost?'<span>Next: damage +'+next+'%</span>':'')+(reason?'<span class="weapon-reason">'+reason+'</span>':'')+'</div></div><button type="button" class="buy" data-upgrade="signature"'+(!safe||!cost||p.gold<cost?' disabled':'')+'>'+(cost?'Upgrade '+cost+' gold':'Max')+'</button></div>'}
     else body=intro+p.weapons.map(id=>{const w=WEAPONS[id],on=id===p.weapon,lv=upgradeLevel(p,id),cost=upgradeCost(lv),effect=weaponEffect(id,w),reason=upgradeReason(lv,safe,cost,p.gold);return '<div class="mrow weapon-row"><div class="weapon-choice"><canvas class="weapon-icon" width="44" height="44" data-icon="'+id+'" aria-hidden="true"></canvas><div class="weapon-info"><strong>'+esc(w.n)+'</strong><span>'+METHODS[w.m].n+' · power '+w.p+'</span>'+weaponTier(lv)+'<span>Now: '+upgradeSummary(w,lv)+'</span>'+(cost?'<span>Next: '+upgradeSummary(w,lv+1)+'</span>':'')+(effect?'<span class="weapon-effect">'+(lv>=2?'Effect: ':'Tier 2: ')+effect+'</span>':'')+(reason?'<span class="weapon-reason">'+reason+'</span>':'')+'</div></div><em>'+(on?'In hand':'')+'</em><button type="button" class="buy" data-weapon="'+id+'"'+(on?' disabled':'')+'>'+(on?'Equipped':'Equip')+'</button><button type="button" class="buy" data-upgrade="'+id+'"'+(!safe||!cost||p.gold<cost?' disabled':'')+'>'+(cost?'Upgrade '+cost+' gold':'Max')+'</button></div>'}).join('')}
   else if(menuTab==='achievements'){const earned=ACHIEVEMENTS.filter(a=>(p.achievements||{})[a.id]).length,view=G.swarm&&p.swarmSave?Object.assign({},p.swarmSave,{achievements:p.achievements,swarmBest:p.swarmBest}):p;body='<p class="mhead">'+earned+' / '+ACHIEVEMENTS.length+' unlocked · Story progress is for this run. Some teamwork goals require multiplayer.</p>'+[...new Set(ACHIEVEMENTS.map(a=>a.group))].map(group=>'<h3 class="skill-group">'+group+'</h3>'+ACHIEVEMENTS.filter(a=>a.group===group).map(a=>{const done=!!(p.achievements||{})[a.id],value=Math.min(a.goal,achievementValue(view,a));return '<div class="achievement-card'+(done?' earned':'')+'"><span class="medal" aria-hidden="true">'+(done?'★':'◇')+'</span><div><strong>'+a.n+'</strong><span>'+a.d+'</span></div><em>'+(done?'Unlocked':value+' / '+a.goal)+'</em></div>'}).join('')).join('')}
-  else if(menuTab==='settings')body='<div class="settings-actions"><button class="ghost" type="button" data-setting="sound">'+(muted?'Sound off':'Sound on')+'</button>'+(canFullscreen?'<button class="ghost" type="button" data-setting="fsbtn">'+(fsEl()?'Exit fullscreen':'Fullscreen')+'</button>':'')+'<button class="ghost" type="button" data-setting="fx3btn">'+esc($('fx3btn').textContent)+'</button></div>';
+  else if(menuTab==='settings')body='<div class="settings-actions"><button class="ghost" type="button" data-setting="sound">'+(muted?'Sound off':'Sound on')+'</button>'+(canFullscreen?'<button class="ghost" type="button" data-setting="fsbtn">'+(fsEl()?'Exit fullscreen':'Fullscreen')+'</button>':'')+'<button class="ghost" type="button" data-setting="fx3btn">'+esc($('fx3btn').textContent)+'</button><button class="ghost" type="button" data-setting="shake" aria-pressed="'+abilShake+'">Ability shake '+(abilShake?'on':'off')+'</button></div>';
   else if(!safe)body='<p class="mhead">Go to the green safehouse marker to use the '+(menuTab==='gym'?'gym':menuTab==='shop'?'shop':'travel board')+'. Follow its dot on the mini map.</p>';
   else if(menuTab==='gym'){body='<p class="mhead">Gold: <b>'+Math.floor(p.gold)+'</b>. Training is permanent and gets more expensive.</p>'+GYM.map(g=>{const r=p.train[g.id]||0,cost=gymCost(r);return'<div class="mrow"><div><strong>'+g.n+'</strong><span>'+g.d+'</span></div><em>'+r+' done</em><button type="button" class="buy" data-gym="'+g.id+'"'+(p.gold<cost?' disabled':'')+'>'+cost+' gold</button></div>'}).join('')}
   else if(menuTab==='shop'){body='<p class="mhead">Gold: <b>'+Math.floor(p.gold)+'</b>. You can carry up to 9 of each.</p>'+SHOP.map(s=>{const cost=shopCost(s),have=p[s.id];return'<div class="mrow"><div><strong>'+s.n+'</strong><span>'+s.d+'</span></div><em>'+have+' held</em><button type="button" class="buy" data-shop="'+s.id+'"'+(p.gold<cost||have>=9?' disabled':'')+'>'+cost+' gold</button></div>'}).join('')}
@@ -111,7 +97,7 @@ function renderMenu(){
   c.querySelectorAll('[data-boon]').forEach(b=>b.onclick=()=>{if(netOn())netAct('boon',b.dataset.boon);else{chooseBoon(b.dataset.boon);renderMenu()}});
   c.querySelectorAll('[data-upgrade]').forEach(b=>b.onclick=()=>{if(netOn())netAct('upgrade',b.dataset.upgrade);else{upgradeWeapon(b.dataset.upgrade);renderMenu()}});
   c.querySelectorAll('[data-weapon]').forEach(b=>b.onclick=()=>{if(netOn())netAct('weapon',b.dataset.weapon);else{equipWeapon(b.dataset.weapon);renderMenu()}});
-  c.querySelectorAll('[data-setting]').forEach(b=>b.onclick=async()=>{if(b.dataset.setting==='fx3btn')await gfxNext();else $(b.dataset.setting).click();if(G.mode==='menu'&&menuTab==='settings')renderMenu()});
+  c.querySelectorAll('[data-setting]').forEach(b=>b.onclick=async()=>{if(b.dataset.setting==='fx3btn')await gfxNext();else if(b.dataset.setting==='shake'){abilShake=!abilShake;store.set('dayrim-shake',abilShake?'1':'')}else $(b.dataset.setting).click();if(G.mode==='menu'&&menuTab==='settings')renderMenu()});
   $('tomenu').onclick=returnToMenu;
   c.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{menuTab=b.dataset.m;renderMenu()});c.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{toggleFullscreen();setTimeout(()=>{if(G.mode==='menu')renderMenu()},300)});
   c.querySelectorAll('[data-skill]').forEach(b=>b.onclick=()=>{if(netOn()){netAct('skill',b.dataset.skill);return}const skill=SKILLS.find(s=>s.id===b.dataset.skill);if(!skill||p.sp<=0||(p.skills[skill.id]||0)>=skill.max)return;p.sp--;p.skills[skill.id]=(p.skills[skill.id]||0)+1;recalc();writeSave();renderMenu()});
@@ -121,10 +107,16 @@ function renderMenu(){
   $('go').onclick=()=>{writeSave();setMode('play')};
 }
 
-/* ---------- Quests panel (J): the stage goal and this stage's side quests. Track picks what the HUD follows ---------- */
+/* ---------- Quests panel (K): the stage goal and this stage's side quests. Track picks what the HUD follows ---------- */
 const qpanel=$('qpanel'),questBtn=$('questbtn');let qFocus=null,qTimer=null;
 const trackId=()=>store.get('dayrim-track')||'main';
 function setTrack(id){store.set('dayrim-track',id);renderQuests()}
+/* J: follow the next side quest that is not followed yet, and after the last one the stage goal again. One key, no panel (owner request
+   2026-12-02). The quest's name and what it asks show for a moment; the light, the arrow and the HUD line follow it at once. */
+let trackNote=null;
+function trackNext(){if(!G||!G.w)return;const side=(G.side||[]).filter(q=>q.st!==2),ids=side.map(q=>q.id).concat('main');if(!side.length){trackNote={t:performance.now(),a:'No side quests left here',b:'Following the stage goal'};setTrack('main');return}
+  const i=ids.indexOf(trackId()),id=ids[(i<0?-1:i===ids.length-1?-1:i)+1],q=side.find(x=>x.id===id),d=q&&sideDef(id);setTrack(id);sfx('menu');
+  trackNote=q?{t:performance.now(),a:'Following: '+d.title,b:q.st===0?'Talk to '+d.giver+' to take this quest':sideTask(id),n:(ids.indexOf(id)+1)+' of '+side.length+' side quests'}:{t:performance.now(),a:'Following: stage goal',b:G.story?storyTitle():objNow()?objLine(objNow()):'Defeat the '+foeWord()}}
 function renderQuests(){if(qpanel.hidden||!G||!G.w)return;const n=G.stage,cur=objNow&&objNow(),tid=trackId();
   const steps=[];if(G.story)steps.push(esc(G.story&&storyTitle?storyTitle():'Story'));else{if(cur)steps.push([esc(objLine(cur)),G.gate.open]);else steps.push(['Defeat '+foeWord()+' '+Math.min(G.killsStage,quota(n))+'/'+quota(n),G.gate.open]);
     if(n>=SHADE.from)steps.push(['Defeat your shade at the gate',!!G.shadeDone]);steps.push(['Slay '+esc(STAGES[n-1].label||STAGES[n-1].boss),false])}
@@ -134,12 +126,16 @@ function renderQuests(){if(qpanel.hidden||!G||!G.w)return;const n=G.stage,cur=ob
   for(const q of side){const d=sideDef(q.id);if(!d)continue;const on=tid===q.id&&q.st!==2,st=q.st===2?'Done':q.st===1?'Under way':'Not started',prog=q.st===1&&q.need>1?' · '+Math.floor(q.have)+'/'+q.need+(q.kind==='hold'?'s':''):'';
     const btns=(q.st===0?'<button class="go" type="button" data-q="accept" data-id="'+q.id+'">Accept</button>':'')+(q.st!==2?'<button type="button" data-q="track" data-id="'+q.id+'" aria-pressed="'+on+'">Track</button>':'');
     // the buttons sit beside the title, so they are always in view without scrolling
-    h+='<section class="qp-sec'+(on?' on':'')+(q.st===2?' done':'')+(qFocus===q.id?' focus':'')+'" id="qp-'+q.id+'"><div class="qp-head"><div><h3>'+esc(d.title)+'</h3><div class="who">'+esc(d.giver)+'</div></div><div class="qp-row">'+btns+'</div></div><div class="st">'+st+prog+'</div><p>'+d.story.map(esc).join(' ')+'</p><div class="rw">Reward: '+Math.round(d.gold*Math.pow(1.12,n-1))+' gold, XP'+(d.loot?' and treasure':'')+'</div></section>'}
+    h+='<section class="qp-sec'+(on?' on':'')+(q.st===2?' done':'')+(qFocus===q.id||(qGlow&&qGlow.id===q.id)?' focus':'')+'" id="qp-'+q.id+'"><div class="qp-head"><div><h3>'+esc(d.title)+'</h3><div class="who">'+esc(d.giver)+'</div></div><div class="qp-row">'+btns+'</div></div><div class="st">'+st+prog+'</div><p>'+d.story.map(esc).join(' ')+'</p><p class="task">'+esc(sideTask(q.id))+'</p><div class="rw">Reward: '+sidePay(d)+' gold, XP'+(d.loot?' and treasure':'')+'</div></section>'}
   if(h!==qpanel._html){qpanel._html=h;qpanel.innerHTML=h}if(qFocus){const el=$('qp-'+qFocus);if(el)el.scrollIntoView({block:'nearest'});qFocus=null}}
-function toggleQuests(open,focus){const show=open===undefined?qpanel.hidden:open;qpanel.hidden=!show;qpanel._html='';questBtn.setAttribute('aria-expanded',String(show));if(focus)qFocus=focus;clearInterval(qTimer);if(show){renderQuests();qTimer=setInterval(()=>{if(G.mode!=='play')toggleQuests(false);else renderQuests()},500)}}
+/* Light up one quest: its panel entry is shown for a few seconds once the talk is over */
+let qGlow=null;
+function questGlow(id){qGlow={id,wait:1}}
+function questGlowStep(){if(!qGlow||G.mode!=='play')return;if(qGlow.wait){const id=qGlow.id;qGlow.wait=0;qGlow.until=performance.now()+5200;toggleQuests(true,id);qGlow.id=id}else if(performance.now()>qGlow.until){qGlow=null;if(!qpanel.matches(':hover'))toggleQuests(false)}}
+function toggleQuests(open,focus){if(!focus)qGlow=null;const show=open===undefined?qpanel.hidden:open;qpanel.hidden=!show;qpanel._html='';questBtn.setAttribute('aria-expanded',String(show));if(focus)qFocus=focus;clearInterval(qTimer);if(show){renderQuests();qTimer=setInterval(()=>{if(G.mode!=='play')toggleQuests(false);else renderQuests()},500)}}
 qpanel.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const a=b.dataset.q,id=b.dataset.id;
   if(a==='close')toggleQuests(false);else if(a==='track')setTrack(id);else if(a==='accept'){doAct('quest',id);store.set('dayrim-track',id);setTimeout(renderQuests,60)}});
-questBtn.onclick=()=>toggleQuests();
+questBtn.onclick=()=>toggleQuests();$('trackbtn').onclick=()=>{trackNext();$('trackbtn').blur()};
 /* If the character art arrives after the character screen is drawn (slow connection, or the PNG fallback), draw it again */
 ATLAS.addEventListener('load',()=>{try{if(document.querySelector('#card .rc'))renderSelect()}catch(e){}});{const pe=$('party');if(pe)pe.addEventListener('click',ev=>{const b=ev.target.closest('[data-tp]');if(!b||b.disabled)return;b.blur();doAct('tp',+b.dataset.tp)})}{const ub=$('unstuckbtn');if(ub)ub.onclick=()=>{ub.blur();doAct('unstuck')}}{const hb=$('hopbtn');if(hb)hb.onclick=()=>{hb.blur();doAct('ride')}}
 const nearGiver=()=>G.p&&(G.props||[]).find(o=>(o.k||o.kind)==='sq_giver'&&Math.hypot(o.x-G.p.x,o.y-G.p.y)<46);
@@ -153,7 +149,7 @@ const QUICK_TEXT={
  Inventor:'Ray gun shots hit +1 and slow enemies; keep firing for 2 s and attack speed goes +2. Hold to charge: blue (1.2 s) +2 with a push and a slow, green (3 s hold) +4 with a harder push and slow, red (6 s hold) a green-blue ray beam (+5) through every enemy in a line, slowing them.',
  Vigilante:'A wide hook sweep that hits +1 and pushes back; keep attacking for 2 s and attack speed goes +2. Hold to charge: blue (1.2 s) +2 with +1 reach, green (3 s hold) +4 with +2 reach, red (6 s hold) +7 with +4 reach and a heavy push.',
  Patriot:'Wind blasts hit +1 and push back; keep firing for 2 s and attack speed goes +2. Hold to charge: blue (1.2 s) is the charged attack, green (3 s hold) hits twice as hard, red (6 s hold) four times as hard.',
- Guardian:'Shield bashes hit +1 and taunt the enemy. Hold to charge: blue (1.2 s) Shield Slam, a close cone that stuns (×1.5); green (3 s hold) Bulwark Wave, a long cone that throws enemies back (×2.5); red (6 s hold) Judgement, a holy ring that stuns and taunts everything around you (×4).',
+ Guardian:'Sword swings behind the shield hit +1 and taunt the enemy. Hold to charge: blue (1.2 s) Shield Slam, a close cone that stuns (×1.5); green (3 s hold) Bulwark Wave, a long cone that throws enemies back (×2.5); red (6 s hold) Judgement, a holy ring that stuns and taunts everything around you (×4).',
  'Soul Forger':'Hammer hits +1 and splash molten sparks on enemies next to the target. Hold to charge: blue (1.2 s) Anvil Slam, a ring around you (×2); green (3 s hold) Molten Fissure, a burning line ahead (×3); red (6 s hold) Anvil Fall, an anvil crushes your aim and stuns (×5).',
  Pyromancer:'Fire bolts hit +1 and set enemies ablaze for 3 s. Hold to charge: blue (1.2 s) Flame Wave, a cone of fire (×2); green (3 s hold) Fire Wall, the wave plus burning ground (×3); red (6 s hold) Flame Pillar at your aim that stuns (×5).',
  Gunslinger:'No charged attack: hold attack to keep firing the sawed-off shotgun in a combo of three blasts, ×2, ×2 and ×3, then it starts again. Shots push back, and after 2 s of steady fire attack speed goes +2.',
@@ -161,8 +157,6 @@ const QUICK_TEXT={
  'Void Empress':'Basic shots open a void that pushes enemies back (+2). Hold to charge a void area at your aim: blue +2, green (3 s hold) +4, red (6 s hold) +5 and scares enemies for 2 s.'};
 /* AI teammates for single play: none, +1, +2 or +3, remembered on this device */
 const mates=()=>clamp(+(store.get('dayrim-mates')||0)|0,0,3);
-function mateRow(){const n=mates();return '<div class="mates" role="group" aria-label="AI teammates"><span>AI teammates</span>'+[0,1,2,3].map(k=>'<button type="button" class="mate'+(k===n?' on':'')+'" data-mate="'+k+'" aria-pressed="'+(k===n)+'">'+(k?'+'+k:'None')+'</button>').join('')+
-  (n?'<small>Random '+(factionOf(chosen)==='hero'?'heroes':'villains')+', one level below you. Enemies get tougher, as for a party of '+(n+1)+'.</small>':'')+'</div>'}
 function quickAttackText(n){if(QUICK_TEXT[n])return QUICK_TEXT[n];if(n==='Chronomancer')return 'Hold to charge a time-stop fan. Blue (1.2 s) freezes enemies hit for 2 s, green (3 s hold) for 4 s, red (6 s hold) for 6 s, and frozen enemies take 50% more from you. Basic shots rewind enemies two steps.';
   return 'Hold to charge. Blue (1.2 s) is the charged attack, green (3 s hold) hits twice as hard, red (6 s hold) four times as hard.'}
 /* Input. Online, actions go to the server. Alone, they run here. */
@@ -175,7 +169,9 @@ function scrPt(cx,cy){const r=canvas.getBoundingClientRect(),x=cx-r.left,y=cy-r.
 function screenToWorld(ev){return scrPt(ev.clientX,ev.clientY)}
 function trackMouse(ev){const w=screenToWorld(ev);mouse.x=w.x;mouse.y=w.y;mouse.sx=ev.clientX;mouse.sy=ev.clientY}
 function setTouch(on){if(touchMode===on)return;resetTouch();touchMode=on;resize();$('touch').hidden=!(on&&G.mode==='play');$('screen').classList.toggle('touch-playing',on&&G.mode==='play')}
-function mouseButtons(ev){if(G.mode!=='play')return;mouse.left=!!(ev.buttons&1);mouse.right=!!(ev.buttons&2)}
+/* A click that starts and ends between two frames, or a second click right after the first, still counts */
+function stepTaps(f){const tap=mouse.tap,p=G.p,was=mouse.left;mouse.tap=false;if(tap){if(!was)mouse.left=true;else if(p&&p.holdT>0&&!(p.chg>0))p.holdT=0}f();if(tap&&!was&&mouse.left)mouse.left=false}
+function mouseButtons(ev){if(G.mode!=='play')return;const l=!!(ev.buttons&1);if(l&&!mouse.left)mouse.tap=true;mouse.left=l;mouse.right=!!(ev.buttons&2)}
 let aimPointer=null;
 const dragsAim=ev=>{const a=G.p&&G.p.abil;return !!a&&(a.aim==='spot'||a.aim==='line'||a.fx==='hurl'||a.fx==='blitz')&&(joy.on||ev.clientX-canvas.getBoundingClientRect().left>W/2)};
 canvas.addEventListener('pointerdown',ev=>{if(ev.pointerType==='touch'){setTouch(true);if(G.mode!=='play')return;const r=canvas.getBoundingClientRect();if(dragsAim(ev)){aimPointer=ev.pointerId;touchAim=screenToWorld(ev);try{canvas.setPointerCapture(ev.pointerId)}catch(e){}return}const lx=ev.clientX-r.left,ly=ev.clientY-r.top;if(!joy.on&&(!mobileLand()||(lx<W*.45&&ly>H*.3))){joy.on=true;joy.id=ev.pointerId;joy.ox=lx;joy.oy=ly;joy.dx=0;joy.dy=0;const el=$('joystick');el.style.left=joy.ox+'px';el.style.top=joy.oy+'px';el.firstElementChild.style.transform='';el.hidden=false;canvas.setPointerCapture(ev.pointerId)}return}
@@ -194,14 +190,15 @@ addEventListener('keydown',ev=>{if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
   if(G.mode==='menu'&&(ev.code==='KeyT'||ev.code==='KeyR')){writeSave();setMode('play');return}
   if(G.mode!=='play')return;if(GAME_CODES.has(ev.code))ev.preventDefault();if(ev.repeat)return;keys.add(ev.code);
   if(ev.code==='KeyF'&&G.story&&storyAct())return;
-  if(ev.code==='KeyJ'){toggleQuests();return}
+  if(ev.code==='KeyJ'){trackNext();return}
+  if(ev.code==='KeyK'){toggleQuests();return}
   if(ev.code==='KeyU'){doAct('unstuck');return}
   if(ev.code==='KeyH'){doAct('ride');return}
-  if(ev.code==='KeyF'&&!G.story){const g=nearGiver();if(g){toggleQuests(true,g.q);return}}
+  if(ev.code==='KeyF'&&!G.story){const g=nearGiver();if(g){giverTalk(g);return}if(!nearDowned())toggleTorch()}
   if(ev.code==='KeyM')toggleSound();
   if(ev.code==='Space')doAct('dash');
   if(ev.code==='ShiftLeft'||ev.code==='ShiftRight')sprintKey=true;
-  if(ev.code==='KeyG')doAct('team');if(ev.code==='KeyV')doAct('ult');if(ev.code==='KeyX')doAct('special');if(ev.code==='KeyC')doAct('ability');if(ev.code==='KeyQ')doAct('spell');if(ev.code==='KeyZ')doAct('heal');if(ev.code==='KeyE'&&!ev.repeat)interact();if(ev.code==='Tab'){ev.preventDefault();doAct('cycle',ev.shiftKey?-1:1)}
+  if(ev.code==='KeyG')doAct('team');if(ev.code==='KeyB')doAct('ult');if(ev.code==='KeyV')cycleCam();if(ev.code==='KeyX')doAct('special');if(ev.code==='KeyC')doAct('ability');if(ev.code==='KeyQ')doAct('spell');if(ev.code==='KeyZ')doAct('heal');if(ev.code==='KeyE'&&!ev.repeat)interact();if(ev.code==='Tab'){ev.preventDefault();doAct('cycle',ev.shiftKey?-1:1)}
   if(ev.code==='Digit1')doAct('potion');if(ev.code==='KeyF'&&netOn())netAct('revive',true);if(ev.code==='Digit2')doAct('fast');if(ev.code==='Digit3')doAct('magic');if(ev.code==='Digit4')doAct('tonic');
   if(ev.code==='KeyT'){menuTab='skills';setMode('menu')}
   if(ev.code==='KeyR'&&G.p.nearSafe){menuTab='shop';setMode('menu')}});
@@ -238,33 +235,43 @@ function frontMusic(){const k=!muted&&ac?frontWant():null;if(k===frontKey)return
 const titleMusic=frontMusic,menuMusic=frontMusic;
 /* Encoders add a sliver of silence at each end, so loops skip it to avoid a gap */
 function loopTrim(s,b){const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<j&&Math.abs(d[i])<1e-4)i++;while(j>i&&Math.abs(d[j])<1e-4)j--;s.loop=true;s.loopStart=i/b.sampleRate;s.loopEnd=(j+1)/b.sampleRate;return i/b.sampleRate}
-/* In-game background: both ambience tracks loop at their own lengths, so the mix keeps shifting.
-   The "half volume" file is the loud one (about -22 dB) and the other is very quiet (about -51 dB),
-   so these gains bring them to about -34 and -38 dB, a soft bed under the game at about -32 dB. */
-const AMB_MIX={ambB:.25,ambA:4.6};let ambSrcs=null,ambGain=null,ambGains={};
-function gameAmbience(){const want=!muted&&!!ac&&!!SOUND_BUF.ambA&&!!SOUND_BUF.ambB&&!!G&&G.mode!=='title'&&!G.boss&&!victoryOn();if(want===!!ambSrcs)return;const now=ac?ac.currentTime:0;
-  if(want){try{const m=ac.createGain();m.gain.setValueAtTime(0,now);m.gain.linearRampToValueAtTime(1,now+2.5);m.connect(ac.destination);ambSrcs=Object.entries(AMB_MIX).map(([k,v])=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF[k];const off=loopTrim(s,SOUND_BUF[k]);g.gain.value=v*(k==='ambA'&&songStage()?SONG.birds:1);ambGains[k]=g;s.connect(g).connect(m);s.start(now,off);return s});ambGain=m}catch(e){ambSrcs=null}}
-  else{const ss=ambSrcs,m=ambGain;ambSrcs=ambGain=null;try{m.gain.cancelScheduledValues(now);m.gain.setValueAtTime(m.gain.value,now);m.gain.linearRampToValueAtTime(0,now+1);ss.forEach(s=>s.stop(now+1.05))}catch(e){}}}
+/* The in-game background (both ambience tracks, and the weather and night loops) is mixed in weather.js */
 /* Stage song: "For the King" greets every new stage, softly, for its first 10 seconds, then fades back to the stage's
    usual sound (the same ambience Stage 1 has). While it plays the bird track (ambience A) drops to half so the song sits
    on top. Boss music takes over in a boss fight. (Owner request 2026-11-29: it was too loud looping on even stages.) */
 const SONG={k:'mus_for_the_king',ms:10000,fade:2.5,vol:.16,birds:.5};let songSrc=null,songStageSeen=null,songAt=-1e9;
 const songStage=()=>{if(!G||G.story||G.mode==='title')return false;if(G.w&&G.w!==songStageSeen){songStageSeen=G.w;songAt=performance.now()}return performance.now()-songAt<SONG.ms};
 function stageSong(){const want=!muted&&!!ac&&!!SOUND_BUF[SONG.k]&&!!G&&G.mode!=='title'&&!G.boss&&!victoryOn()&&songStage();
-  if(ambGains.ambA&&ac){try{ambGains.ambA.gain.setTargetAtTime(AMB_MIX.ambA*(want?SONG.birds:1),ac.currentTime,.6)}catch(e){}}
   if(want===!!songSrc)return;const now=ac?ac.currentTime:0;
   if(want){try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF[SONG.k];s.loop=true;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(SONG.vol,now+2.5);s.connect(g).connect(ac.destination);s.start();songSrc={s,g}}catch(e){songSrc=null}}
   else{const o=songSrc;songSrc=null;try{o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.linearRampToValueAtTime(0,now+SONG.fade);o.s.stop(now+SONG.fade+.05)}catch(e){}}}
+abilShake=store.get('dayrim-shake')==='1';
+/* A jump over a water border: a short rush of air as someone takes off, then a splash or a step where they land */
+function jumpSound(a,on,wet){if(muted||!ac)return;const p=G.p,d=a===p?0:Math.hypot(a.x-p.x,a.y-p.y),v=(a===p?1:.5)*clamp(1-d/620,0,1);if(v<.05)return;
+  try{if(on){const t=ac.currentTime;if(!stepNoise){stepNoise=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate);const n=stepNoise.getChannelData(0);for(let j=0;j<n.length;j++)n[j]=Math.random()*2-1}
+      const q=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();q.buffer=stepNoise;f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(420,t);f.frequency.exponentialRampToValueAtTime(1500,t+.16);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.1*v,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.19);q.connect(f).connect(g).connect(ac.destination);q.start(t)}
+    else playStep(wet?'water':'dirt',(wet?1.1:.4)*v,{run:1})}catch(e){}}
 /* Footsteps. The ground under each player picks the sound, and each surface has several takes.
    Grass uses the dirt takes (8 of them, as grass is walked on most), sandy paths use dirt v2,
    stone clearings use stone, ponds use water and bridges use wood. Water and wood are boosted to match. */
 const STEP_OF={0:'dirt',1:'dirtv2',2:'stone',3:'water',4:'wood'},STEP_VOL={dirt:.3,dirtv2:.3,stone:.3,water:.75,wood:.42},stepLast={};
 function stepTakes(set){return Object.keys(SOUND_BUF).filter(k=>k.startsWith('step_'+set+'_'))}
-function playStep(set,vol){const ks=stepTakes(set);if(!ks.length)return;let k=ks[Math.floor(Math.random()*ks.length)];if(ks.length>1&&k===stepLast[set])k=ks[(ks.indexOf(k)+1)%ks.length];stepLast[set]=k;
-  try{const b=SOUND_BUF[k],d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.003)i++;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=.94+Math.random()*.12;g.gain.value=vol;s.connect(g).connect(ac.destination);s.start(0,i/b.sampleRate);(window.__stepLog=window.__stepLog||[]).push(set)}catch(e){}}
+/* One foot landing: the recorded step for this ground, plus weight under it. o.run 0 walking, 1 to 3 the running speeds; o.side which
+   foot (a touch left or right and a slightly different pitch); o.heavy for armoured heroes, who add a short clink. */
+let stepNoise=null;const HEAVY=new Set(['Guardian','Firefighter','Cyborg']);
+function playStep(set,vol,o={}){const ks=stepTakes(set);if(!ks.length)return;let k=ks[Math.floor(Math.random()*ks.length)];if(ks.length>1&&k===stepLast[set])k=ks[(ks.indexOf(k)+1)%ks.length];stepLast[set]=k;
+  try{const b=SOUND_BUF[k],d=b.getChannelData(0),run=o.run||0,t=ac.currentTime;let i=0;while(i<d.length&&Math.abs(d[i])<.003)i++;
+    const out=ac.createGain();out.gain.value=1;let end=out;if(ac.createStereoPanner){end=ac.createStereoPanner();end.pan.value=(o.side||0)*.16;out.connect(end)}end.connect(ac.destination);
+    const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=run?9000:4200;s.buffer=b;s.playbackRate.value=(run?.9:1)+(o.side||0)*.025+(Math.random()-.5)*.07;g.gain.value=vol*(run?1.3+.12*run:.9);s.connect(f).connect(g).connect(out);s.start(t,i/b.sampleRate);
+    // the body's weight landing: a short low thump, deeper when running
+    {const q=ac.createOscillator(),h=ac.createGain();q.type='sine';q.frequency.setValueAtTime(run?96:78,t);q.frequency.exponentialRampToValueAtTime(40,t+.07);h.gain.setValueAtTime(vol*(run?.5+.1*run:.2)*(o.heavy?1.5:1),t);h.gain.exponentialRampToValueAtTime(.0001,t+.09);q.connect(h).connect(out);q.start(t);q.stop(t+.1)}
+    // running: grit thrown back by the foot
+    if(run){if(!stepNoise){stepNoise=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate);const n=stepNoise.getChannelData(0);for(let j=0;j<n.length;j++)n[j]=Math.random()*2-1}const q=ac.createBufferSource(),p=ac.createBiquadFilter(),h=ac.createGain();q.buffer=stepNoise;p.type='bandpass';p.frequency.value=set==='stone'?3400:set==='water'?1400:2300;p.Q.value=.8;h.gain.setValueAtTime(.0001,t);h.gain.linearRampToValueAtTime(vol*(.16+.05*run),t+.018);h.gain.exponentialRampToValueAtTime(.0001,t+.11);q.connect(p).connect(h).connect(out);q.start(t,Math.random()*.05,.13)}
+    if(o.heavy){const q=ac.createOscillator(),h=ac.createGain();q.type='triangle';q.frequency.value=1900+Math.random()*500;h.gain.setValueAtTime(vol*(run?.1:.05),t);h.gain.exponentialRampToValueAtTime(.0001,t+.05);q.connect(h).connect(out);q.start(t);q.stop(t+.06)}
+    (window.__stepLog=window.__stepLog||[]).push(set)}catch(e){}}
 function footsteps(){if(muted||!ac||!G||!G.w||G.mode!=='play')return;const me=G.p;
-  for(const q of G.players){const st=Math.floor((q.walk||0)/3);if(!q.moving||q.deadT>0||q.dashT>0||q.downed){q._st=st;continue}if(q._st===undefined||st===q._st){q._st=st;continue}q._st=st;
-    const d=q===me?0:dist(q,me);if(d>650)continue;const g=G.w.ground[idx(clamp(q.x/T|0,0,MW-1),clamp(q.y/T|0,0,MH-1))]||0,set=STEP_OF[g]||'dirt';playStep(set,STEP_VOL[set]*(q===me?1:.5*(1-d/650)))}}
+  for(const q of G.players){const st=strideOf(q).steps;if(!q.moving||q.deadT>0||q.dashT>0||q.downed||riding(q)||q.rideWith){q._st=st;continue}if(q._st===undefined||st===q._st){q._st=st;continue}q._st=st;
+    const d=q===me?0:dist(q,me);if(d>650)continue;const g=G.w.ground[idx(clamp(q.x/T|0,0,MW-1),clamp(q.y/T|0,0,MH-1))]||0,set=STEP_OF[g]||'dirt';playStep(set,STEP_VOL[set]*(q===me?1:.5*(1-d/650)),{run:q.sprint?runTier(q)||1:0,side:strideOf(q).side,heavy:HEAVY.has(q.char)})}}
 /* The owner's announcer lines share one voice, so they never talk over each other. A more important line interrupts a less important one. */
 let annPrio=0,annUntil=0;
 function announce(k,prio=2,vol=.8){if(muted||!ac)return false;const b=SOUND_BUF['an_'+k];if(!b){if(SOUND_WAIT['an_'+k]===-1)SOUND_WAIT['an_'+k]=performance.now();return false}
@@ -350,7 +357,7 @@ function updateTouchStatus(){if(!touchMode||G.mode!=='play'||!G.p)return;touchAb
   for(const [id,status] of Object.entries(states)){const b=$('touch').querySelector('[data-a="'+id+'"]'),value=status||'';if(b.dataset.status===value)continue;b.dataset.status=value;b.dataset.state=value?'waiting':id==='ult'?'ready':'';b.setAttribute('aria-label',b.querySelector('.touch-label').textContent+(value?', '+value:''))}}
 $('touch').addEventListener('pointerdown',ev=>{const b=ev.target.closest('button');if(!b)return;ev.preventDefault();const a=b.dataset.a;
   if(a==='more'){const panel=$('touch-extra');panel.hidden=!panel.hidden;b.setAttribute('aria-expanded',String(!panel.hidden));return}if(b.closest('#touch-extra'))closeTouchExtra();
-  if(['slash','guard','revive'].includes(a)){touchPointers.set(ev.pointerId,a);touchHold[a]=true;b.classList.add('held');b.setPointerCapture(ev.pointerId);if(a==='revive'&&netOn())netAct('revive',true)}if(a==='swap')doAct('cycle',1);if(a==='quests')toggleQuests();if(a==='unstuck')doAct('unstuck');if(a==='ride')doAct('ride');if(a==='ability'){doAct(G.p&&G.p.abil?'use':'ability')}if(['ult','team','special','spell','heal','dash','potion','fast','magic','tonic'].includes(a))doAct(a);if(a==='interact')interact();if(a==='menu'){menuTab=G.p.nearSafe?'shop':'skills';setMode('menu')}});
+  if(['slash','guard','revive'].includes(a)){touchPointers.set(ev.pointerId,a);touchHold[a]=true;b.classList.add('held');b.setPointerCapture(ev.pointerId);if(a==='revive'&&netOn())netAct('revive',true)}if(a==='swap')doAct('cycle',1);if(a==='quests')toggleQuests();if(a==='track')trackNext();if(a==='unstuck')doAct('unstuck');if(a==='view')cycleCam();if(a==='torch')toggleTorch();if(a==='ride')doAct('ride');if(a==='ability'){doAct(G.p&&G.p.abil?'use':'ability')}if(['ult','team','special','spell','heal','dash','potion','fast','magic','tonic'].includes(a))doAct(a);if(a==='interact')interact();if(a==='menu'){menuTab=G.p.nearSafe?'shop':'skills';setMode('menu')}});
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>$('touch').addEventListener(n,ev=>{const a=touchPointers.get(ev.pointerId);if(!a)return;touchPointers.delete(ev.pointerId);if(![...touchPointers.values()].includes(a)){touchHold[a]=false;const b=$('touch').querySelector('[data-a="'+a+'"]');if(b)b.classList.remove('held');if(a==='revive'&&netOn())netAct('revive',false)}}));
 document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{const pre=b.previousElementSibling,done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1400)},sel=()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected';setTimeout(()=>b.textContent='Copy',1400)};try{navigator.clipboard.writeText(pre.textContent).then(done,sel)}catch(e){sel()}}));
 if('IntersectionObserver'in window)new IntersectionObserver(es=>{es.forEach(e=>{if(e.intersectionRatio<.35&&G&&G.mode==='play'&&!window.__botOn&&!netOn())setMode('pause')})},{threshold:[.35]}).observe($('screen'));
@@ -382,7 +389,7 @@ function pv3Ability(h,name,ab,u,front){const fx=ab?ab.fx:'',extra=[],face=h.face
 /* the hero records for one moment of the preview loop (T seconds), plus the banner colour and the glow at the dais */
 function pv3State(name,T){let u=T%PV3_LEN,i=0;while(i<PV3_SEQ.length-1&&u>=PV3_SEQ[i][1]){u-=PV3_SEQ[i][1];i++}const [k,dur]=PV3_SEQ[i],q=u/dur;
   const sp=SPECS[name]||{},w=weaponOf(name),wc=w===sp.w?sp.wc:undefined,mk=vxMotionKind(w),ab=ABILITIES[name],col=rgbHex((ab&&ab.col)||spellCol(name,'orb')),front=Math.PI/2;
-  const h={kind:name==='Detective'?'det':'rig',key:'pv:'+name,name,spec:sp,art:{head:vxHeadArt(name)},weapon:w,wc,wart:vxWeaponArt(w,wc,sp.s),size:1.55,face:front,moving:false,sprint:false,atk:false,guard:false,hit:0,dash:-1,dead:false,blink:false,sink:false,anim:'idle',mk,walk:0,getup:1,rise:1};
+  const h={kind:name==='Detective'?'det':'rig',key:'pv:'+name,name,spec:sp,art:{head:vxHeadArt(name)},weapon:w,wc,wart:vxWeaponArt(w,wc,sp.s),size:1.55,face:front,moving:false,sprint:false,atk:false,guard:false,hit:0,dash:-1,dead:false,blink:false,sink:false,anim:'idle',mk,walk:0,getup:1,rise:1};if(w==='shield')h.offArt=vxWeaponArt('glowsword','#d9a22a',sp.s);
   let fx=null,extra=[];
   if(k==='idle')h.face=front+q*TAU;
   else if(k==='walk'){h.face=front+q*TAU;h.moving=true;h.anim='walk';h.walk=u*11}
@@ -398,13 +405,13 @@ function pv3State(name,T){let u=T%PV3_LEN,i=0;while(i<PV3_SEQ.length-1&&u>=PV3_S
   const rc=parseInt((ROLE_COL[archKey(name)]||'#8a2a2a').slice(1),16),m=.78;
   return{h:[h,...extra],fx,banner:((((rc>>16)&255)*m)<<16)|((((rc>>8)&255)*m)<<8)|((rc&255)*m)}}
 function drawPreview(now){const cv=$('pv');if(!cv)return;pv3Load();
-  if(PV3.pv&&!PV3.failed&&SPECS[chosen]){try{const r=cv.getBoundingClientRect(),Wp=Math.max(64,Math.round(r.width)),Hp=Math.max(64,Math.round(r.height));if(cv.width!==Wp||cv.height!==Hp){cv.width=Wp;cv.height=Hp}
-      const s=pv3State(chosen,now/1000),src=PV3.pv.render(s.h,{W:Wp,H:Hp,t:now/1000,banner:s.banner,fx:s.fx}),g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.drawImage(src,0,0,Wp,Hp);
+  const who=PVU.hero||chosen;if(PV3.pv&&!PV3.failed&&SPECS[who]){try{const r=cv.getBoundingClientRect(),pd=Math.min(1.5,Math.max(1,dpr)),Wp=Math.max(64,Math.round(r.width*pd)),Hp=Math.max(64,Math.round(r.height*pd));if(cv.width!==Wp||cv.height!==Hp){cv.width=Wp;cv.height=Hp}
+      const s=pv3State(who,pvClock(now));if(PVU.turn)for(const v of s.h)v.face+=PVU.turn;const src=PV3.pv.render(s.h,{W:Wp,H:Hp,t:now/1000,banner:s.banner,fx:s.fx}),g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.drawImage(src,0,0,Wp,Hp);
       return}
     catch(e){PV3.failed=true;console.warn('Voxel preview off',e)}}
   if(cv.width!==96||cv.height!==96){cv.width=cv.height=96}
   const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,96,96);
-  const seg=Math.floor(now/1400)%PV.length,[anim,nf,fps,dir]=PV[seg],f=Math.floor(now/1000*fps)%nf;g.fillStyle='rgba(10,14,28,.5)';g.beginPath();g.ellipse(48,90,20,5,0,0,TAU);g.fill();blit(g,chosen,48,88,dir,anim,f,false,anim==='dodge'?(now/1000*9)%TAU:0)}
+  const seg=Math.floor(now/1400)%PV.length,[anim,nf,fps,dir]=PV[seg],f=Math.floor(now/1000*fps)%nf;g.fillStyle='rgba(10,14,28,.5)';g.beginPath();g.ellipse(48,90,20,5,0,0,TAU);g.fill();blit(g,who,48,88,dir,anim,f,false,anim==='dodge'?(now/1000*9)%TAU:0)}
 /* Loop */
 /* Phones play in landscape only. mobileLand: the phone landscape layout (joystick bottom left, attack cluster bottom
    right, small status top left). rotateWait: a phone held upright sees the turn-sideways notice and solo play waits. */
@@ -413,17 +420,32 @@ const rotateWait=()=>!!(ROTATE_Q&&ROTATE_Q.matches);
 function mobileLand(){return touchMode&&W>H&&H<=600}
 /* the joystick's resting place in the phone landscape layout */
 function joyHome(){if(!mobileLand()||joy.on)return;const el=$('joystick'),x=Math.max(84,W*.12)+'px',y=(H-84)+'px';if(el.style.left!==x)el.style.left=x;if(el.style.top!==y)el.style.top=y;el.firstElementChild.style.transform=''}
-function resize(){const r=$('screen').getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);zoom=Math.max(H/560,W/980);portraitMode=touchMode&&W<640&&H>W;$('screen').classList.toggle('mland',mobileLand());hudK=portraitMode?1:clamp(H/640,1,2.5);const cs=getComputedStyle($('screen'));hudTop=parseFloat(cs.paddingTop)||0;hudBottom=parseFloat(cs.paddingBottom)||0;$('screen').style.setProperty('--k',hudK)}
+/* Three camera views, changed with V (or View under More on touch) and remembered: normal (wide), close up, and the closest, which
+   was the only one before 2026-12-02. k is how much of that old closeness each keeps; phones stay a little closer. */
+const CAM=[{n:'Normal view',k:.64,touch:.78},{n:'Close up',k:.82,touch:.9},{n:'Closest view',k:1,touch:1}];
+let camMode=clamp(parseInt(store.get('dayrim-cam')||'0',10)||0,0,2),zoomBase=1,camK=1;
+const camGoal=()=>CAM[camMode][touchMode?'touch':'k'];camK=camGoal();
+function cycleCam(){camMode=(camMode+1)%CAM.length;store.set('dayrim-cam',String(camMode));G.camNote={t:1.6,s:CAM[camMode].n,i:camMode};if(reduced)camK=camGoal()}
+function camStep(dt){const g=camGoal();if(camK!==g){camK+=(g-camK)*Math.min(1,dt*7);if(Math.abs(camK-g)<.004)camK=g}const z=zoomBase*camK;if(zoom!==z)zoom=z;if(G.camNote&&(G.camNote.t-=dt)<=0)G.camNote=null}
+/* The flashlight: F takes it out and puts it away (voxel view). Only this screen shows it; see vxLamp. */
+let torchOn=false;
+const nearDowned=()=>{const p=G.p,r=archKey(p.char)==='medic'?120:60;return(G.players||[]).some(q=>q!==p&&q.deadT>0&&dist(p,q)<=r)||(G.npcs||[]).some(q=>q.wounded&&!q.dead&&dist(p,q)<=Math.max(r,80))};
+function toggleTorch(){const p=G.p;if(!p||p.deadT>0||p.respawnT>0)return;if(!vxOn()){addLog('The flashlight works in the Voxel graphics.');text(p.x,p.y-80,'Flashlight: Voxel graphics only','#d0d8e8');return}
+  torchOn=!torchOn;sfx('ping');text(p.x,p.y-118,torchOn?(nightness(G.hour)<.3?'Flashlight on. It helps at night':'Flashlight on'):'Flashlight off','#ffe7a8')}
+function resize(){const r=$('screen').getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);zoomBase=Math.max(H/560,W/980);zoom=zoomBase*camK;portraitMode=touchMode&&W<640&&H>W;$('screen').classList.toggle('mland',mobileLand());hudK=portraitMode?1:clamp(H/640,1,2.5);const cs=getComputedStyle($('screen'));hudTop=parseFloat(cs.paddingTop)||0;hudBottom=parseFloat(cs.paddingBottom)||0;$('screen').style.setProperty('--k',hudK)}
 addEventListener('orientationchange',resetTouch);
 if('ResizeObserver'in window)new ResizeObserver(resize).observe($('screen'));else addEventListener('resize',resize);
 let last=performance.now(),statT=0,touchStatusT=0;
-function tick(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
-  if(netOn()){if(G.mode==='play'&&!touchMode&&mouse.sx!==undefined){const w=scrPt(mouse.sx,mouse.sy);mouse.x=w.x;mouse.y=w.y}if(G.mode==='play')lockStep();netUpdate(dt)}
-  else if(G.mode==='play'&&!rotateWait()){if(!touchMode&&mouse.sx!==undefined){const w=scrPt(mouse.sx,mouse.sy);mouse.x=w.x;mouse.y=w.y}lockStep();if(selfTalk&&(selfTalk.t-=dt)<=0)selfTalk=null;update(G.hitStop>0?(G.hitStop-=dt,dt*.08):dt)}
+function tickPlay(now,dt){
+  if(netOn()){if(G.mode==='play'&&!touchMode&&mouse.sx!==undefined){const w=scrPt(mouse.sx,mouse.sy);mouse.x=w.x;mouse.y=w.y}if(G.mode==='play')lockStep();netUpdate(dt);if(G.mode==='talk'){if(G.p.deadT>0||G.p.hp<giverHp-1)dlgAbort();else{giverHp=G.p.hp;dlgTick(dt,now)}}}
+  else if(G.mode==='play'&&!rotateWait()){if(!touchMode&&mouse.sx!==undefined){const w=scrPt(mouse.sx,mouse.sy);mouse.x=w.x;mouse.y=w.y}lockStep();if(selfTalk&&(selfTalk.t-=dt)<=0)selfTalk=null;stepTaps(()=>update(G.hitStop>0?(G.hitStop-=dt,dt*.08):dt))}
   else if(G.mode==='title'||G.mode==='menu'){G.t+=dt;if(G.mode==='title')drawPreview(now)}
-  else if(G.mode==='talk'){G.t+=dt;dlgTick(dt,now)}
+  else if(G.mode==='talk'){G.t+=dt;dlgTick(dt,now)}}
+function tick(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;camStep(dt);
+  /* a mistake in one frame of the rules must never stop the game: it is reported once and the next frame carries on */
+  try{tickPlay(now,dt)}catch(err){if(!window.__updErr){window.__updErr=err.message;console.error(err)}}
   {const hide=aimHidden()?'none':'';if(canvas.style.cursor!==hide)canvas.style.cursor=hide}
-  footsteps();soundWatch();
+  questGlowStep();footsteps();soundWatch();
   touchStatusT-=dt;if(touchStatusT<=0){touchStatusT=.1;updateTouchStatus();updateScoutButton();storyButton()}
   {const pe=$('party');if(pe&&!pe.hidden&&G.mode!=='play')pe.hidden=true}
   {const hb=$('hopbtn'),me=G.p;if(hb){const drv=!!me&&riding(me),seat=drv&&seatedWith(me),on=G.mode==='play'&&!!me&&(!!me.rideWith||canHopIn(me)||(drv&&(!!seat||!!pickUpTarget(me))));if(hb.hidden===on)hb.hidden=!on;const t=!me?'':me.rideWith?'In the fire truck · Hop out (H or Space)':drv?(seat?'Drop off (H)':'Pick up (H)'):'Hop in (H)';if(on&&hb.textContent!==t)hb.textContent=t}}
@@ -459,5 +481,5 @@ function splashTick(now){if(!splashOn())return;const dt=Math.min(.05,(now-(spLas
   drawEmbers($('spfx'),spEmbers,dt);requestAnimationFrame(splashTick)}
 demoScene();resize();setMode('title');
 initModes();initSplash();
-window.__dayrim={get state(){return G},net,objTargets,get sound(){return{song:!!songSrc,victory:victoryOn(),late:!!lateMus,birds:ambGains.ambA?+ambGains.ambA.gain.value.toFixed(2):null,boss:bossMus&&bossMus.k,announced:[...(window.__annLog||[])],ambiencePlaying:!!ambSrcs,steps:(window.__stepLog||[]).length,loaded:Object.keys(SOUND_BUF),menuPlaying:frontKey==='menu'||(!!frontKey&&!splashOn()),frontSong:frontKey,frontOrder:frontOrder.slice(),frontI,firstBloodAt:firstBloodAt===-Infinity?null:Math.round(firstBloodAt),titlePlaying:!!frontKey&&splashOn(),titleGain:frontGain&&+frontGain.gain.value.toFixed(2),ambiencePlaying:!!ambSrcs,context:ac&&ac.state,muted}},enterStage,summonBoss,recalc,frame,SPECS,update,keys,mouse,doDash,usePotion,useFast,useMagic,setMode,newRun,gymCost,shopCost,SKILLS,dropLoot,VOICE_BUF,voice,doUlt,addRage,doMove,KIT_OF,KIT,spawnVillainPair,spawnMob,SHOP,GYM,recLevel,quota,xpNeed,STAGES,idx,MW,MH,T,dist,los,drawBossSprite,bossPose,drawBossDeath,doSpell,doHeal,wearBest,equipWeapon,weaponDamage,WEAPONS,METHODS,STATS,guardArmor,ROSTER,STORY,storyBegin,storyMap,storyDone,storyAct,dlgNext,dlgSkip,showModes,killEnemy};
+window.__dayrim={get state(){return G},net,objTargets,get sound(){return{song:!!songSrc,victory:victoryOn(),late:!!lateMus,birds:ambGains.ambA?+ambGains.ambA.gain.value.toFixed(2):null,boss:bossMus&&bossMus.k,announced:[...(window.__annLog||[])],ambiencePlaying:!!ambGain,layers:Object.fromEntries(Object.entries(ambGains).map(([k,g])=>[k,+g.gain.value.toFixed(3)])),steps:(window.__stepLog||[]).length,loaded:Object.keys(SOUND_BUF),menuPlaying:frontKey==='menu'||(!!frontKey&&!splashOn()),frontSong:frontKey,frontOrder:frontOrder.slice(),frontI,firstBloodAt:firstBloodAt===-Infinity?null:Math.round(firstBloodAt),titlePlaying:!!frontKey&&splashOn(),titleGain:frontGain&&+frontGain.gain.value.toFixed(2),ambiencePlaying:!!ambGain,layers:Object.fromEntries(Object.entries(ambGains).map(([k,g])=>[k,+g.gain.value.toFixed(3)])),context:ac&&ac.state,muted}},enterStage,summonBoss,recalc,frame,SPECS,update,keys,mouse,doDash,usePotion,useFast,useMagic,setMode,newRun,gymCost,shopCost,SKILLS,dropLoot,VOICE_BUF,voice,doUlt,addRage,doMove,KIT_OF,KIT,spawnVillainPair,spawnMob,SHOP,GYM,recLevel,quota,xpNeed,STAGES,idx,MW,MH,T,dist,los,drawBossSprite,bossPose,drawBossDeath,doSpell,doHeal,wearBest,equipWeapon,weaponDamage,WEAPONS,METHODS,STATS,guardArmor,ROSTER,STORY,storyBegin,storyMap,storyDone,storyAct,dlgNext,dlgSkip,showModes,killEnemy};
 requestAnimationFrame(tick);

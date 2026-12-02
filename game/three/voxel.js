@@ -1,7 +1,6 @@
 /* Voxel preview (proof of concept, Stage 1 with the Detective): an isometric camera, block ground and walls,
    block trees and a block-built Detective. Drawing only: the map, collisions and rules are the game's own.
    World axes as everywhere: x east, y south, z up, one unit = one 2D pixel. */
-import {kitGeometry,scatterExtras} from './vegetation.js';
 import {Group,InstancedMesh,BoxGeometry,IcosahedronGeometry,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Mesh,PlaneGeometry,CanvasTexture,NearestFilter,NoColorSpace,Vector2,
   WebGLRenderer,Scene,Camera,DirectionalLight,HemisphereLight,PointLight,ColorManagement,LinearSRGBColorSpace,BasicShadowMap} from '../vendor/three.module.js';
 
@@ -32,183 +31,6 @@ export const BILL_V=[ISO_U[0]*SE,ISO_U[1]*SE,CE];
    winding together) to keep their outside faces towards the camera. A flipped box is the same box. */
 const flipBox=(w,d,h)=>new BoxGeometry(w,d,h).scale(1,-1,1);
 const hash=(x,y)=>{let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
-const C255=v=>v<0?0:v>255?255:v;
-export const CELL=10;
-
-/* Ground: every 10×10 cell takes the average colour of the stage's own 2D ground art there, with a small
-   colour jitter and a light and dark rim, so paths, water edges and details stay where they are */
-function groundCanvas(st){
-  const {MW,MH,T}=st,K=T/CELL,P=4,cw=MW*K*P,ch=MH*K*P,cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
-  const g=cv.getContext('2d'),img=g.createImageData(cw,ch),d=img.data,grass=[];
-  for(const c of st.chunks){const w=c.canvas.width,h=c.canvas.height,src=c.canvas.getContext('2d').getImageData(0,0,w,h).data,sc=w/((c.tx1-c.tx0)*T);
-    for(let cy=c.ty0*K;cy<c.ty1*K;cy++)for(let cx=c.tx0*K;cx<c.tx1*K;cx++){
-      let r=0,gg=0,b=0;
-      for(const o of [[2,2],[7,3],[3,7],[7,7],[5,5]]){const px=Math.min(w-1,Math.max(0,Math.floor((cx*CELL+o[0]-c.tx0*T)*sc))),py=Math.min(h-1,Math.max(0,Math.floor((cy*CELL+o[1]-c.ty0*T)*sc))),i=(py*w+px)*4;r+=src[i];gg+=src[i+1];b+=src[i+2]}
-      r/=5;gg/=5;b/=5;
-      const ti=((cy/K)|0)*MW+((cx/K)|0),gt=st.map[ti]?-1:(st.ground?st.ground[ti]:0)||0;if(gt===0&&!st.map[ti]&&gg>r*1.05&&gg>b)grass.push(cx,cy);
-      // grass keeps a faint tile edge; dirt paths are speckled earth (no edges, so they never read as planks);
-      // pavement is a flat stone tone (the cobbles are blocks on top); water and walls stay flat
-      const j=1+(hash(cx,cy)-.5)*(gt===1?.22:.12);
-      for(let py=0;py<P;py++)for(let px=0;px<P;px++){let k=1;if(gt===0)k=(px===0||py===0)?1.035:(px===P-1||py===P-1)?.94:1;else if(gt===1)k=1+(hash(cx*P+px,cy*P+py)-.5)*.18;
-        const o=((cy*P+py)*cw+cx*P+px)*4;d[o]=C255(r*j*k);d[o+1]=C255(gg*j*k);d[o+2]=C255(b*j*k);d[o+3]=255}}}
-  g.putImageData(img,0,0);return{canvas:cv,grass};
-}
-
-/* Blocks grouped by map area (CHUNK world units square), one instanced mesh per area and per glow, so areas off
-   screen are skipped. list: [x,y,z(centre),w,d,h,colour] per block; glow lists draw unlit (crystals, embers, caps). */
-const CHUNK=640;
-function chunkedBlocks(list,glow){const g=new Group(),parts=[];
-  const split=(L,isGlow)=>{const by=new Map();for(let i=0;i<L.length;i+=7){const k=Math.floor(L[i]/CHUNK)+'|'+Math.floor(L[i+1]/CHUNK);let a=by.get(k);if(!a)by.set(k,a=[]);for(let j=0;j<7;j++)a.push(L[i+j])}
-    by.forEach(a=>{const m=blocks(a,isGlow);m.frustumCulled=true;m.computeBoundingSphere();if(m.boundingSphere)m.boundingSphere.radius+=60;g.add(m);parts.push(m)})};
-  split(list,false);split(glow,true);g.userData.dispose=()=>parts.forEach(m=>m.userData.dispose());g.userData.count=(list.length+glow.length)/7;return g}
-/* One instanced cube mesh for a list of blocks. Positions are block centres. */
-/* Wall fade: tall blocks standing between the camera and the hero thin out to a quarter of their pixels (an ordered
-   pattern, so no sorting is needed), so the hero is never hidden behind a wall or a tree. hero: the local player's
-   feet; on: 0 turns it off (DAYRIM_GFX.wallFade=false). */
-export const VX_FADE={hero:{value:new Vector2(-1e6,-1e6)},on:{value:1}};
-const FADE_VERT=`#ifdef USE_INSTANCING
-{vec4 vxC=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);float vxH=length(instanceMatrix[2].xyz)*.5,vxW=length(instanceMatrix[0].xyz)*.5;
-vec2 vxD=vxC.xy-uHero;float vxA=dot(vxD,vec2(${H2},${-H2})),vxU=dot(vxD,vec2(${-H2},${-H2}));
-float vxTop=vxU*${SE.toFixed(5)}+(vxC.z+vxH)*${CE.toFixed(5)},vxBot=vxU*${SE.toFixed(5)}+(vxC.z-vxH)*${CE.toFixed(5)};
-vFade=uFadeOn*step(vxU,-6.)*step(9.,vxC.z+vxH)*step(0.,vxTop)*step(vxBot,50.)*(1.-smoothstep(26.,42.,abs(vxA)-vxW));}
-#endif`;
-// a 4×4 ordered (Bayer) pattern: a pixel goes when its threshold is under the fade
-const FADE_FRAG=`if(vFade>.01){vec2 q=floor(gl_FragCoord.xy),r=floor(q/2.);float b=(mod(mod(q.x,2.)*2.+mod(q.y,2.)*3.,4.)*4.+mod(mod(r.x,2.)*2.+mod(r.y,2.)*3.,4.)+.5)/16.;if(b<vFade*.75)discard;}`;
-function fadeMat(m){m.onBeforeCompile=sh=>{sh.uniforms.uHero=VX_FADE.hero;sh.uniforms.uFadeOn=VX_FADE.on;
-  sh.vertexShader='uniform vec2 uHero;uniform float uFadeOn;varying float vFade;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvFade=0.;\n'+FADE_VERT);
-  sh.fragmentShader='varying float vFade;\n'+sh.fragmentShader.replace('void main() {','void main() {\n'+FADE_FRAG)};return m}
-function blocks(list,glow){
-  const geo=flipBox(1,1,1),mat=fadeMat(glow?new MeshBasicMaterial({color:0xffffff}):new MeshLambertMaterial({color:0xffffff})),n=list.length/7,m=new InstancedMesh(geo,mat,Math.max(1,n));
-  const o=new Object3D(),c=new Color();
-  for(let i=0;i<n;i++){const k=i*7;o.position.set(list[k],list[k+1],list[k+2]);o.scale.set(list[k+3],list[k+4],list[k+5]);o.updateMatrix();m.setMatrixAt(i,o.matrix);c.setHex(list[k+6]);m.setColorAt(i,c)}
-  m.count=n;m.castShadow=!glow;m.receiveShadow=!glow;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;
-  m.userData.dispose=()=>{geo.dispose();mat.dispose();m.dispose()};return m;
-}
-/* Sizes of a block when a 3D kit is turned into voxels: trees and big scenery chunky, small plants finer */
-const VOX_SIZE={tree:6,ruin:3,shrub:4,thicket:4.5,grass:2,fern:2.5,flower:2,mush:2,lily:2.5,reed:2,rock:4,extra:3};
-/* A mesh with vertex colours turned into blocks: triangles are sampled finely and each sample marks the block it
-   falls in, with that triangle's colour. Returns [x,y,z,colour,...] block centres (z from the mesh's bottom). */
-export function voxelizeGeometry(geo,size){const P=geo.attributes.position.array,C=geo.attributes.color&&geo.attributes.color.array,cells=new Map(),step=size*.45;
-  for(let t=0;t<P.length;t+=9){const ax=P[t],ay=P[t+1],az=P[t+2],bx=P[t+3]-ax,by=P[t+4]-ay,bz=P[t+5]-az,cx=P[t+6]-ax,cy=P[t+7]-ay,cz=P[t+8]-az;
-    const n=Math.max(1,Math.ceil(Math.max(Math.hypot(bx,by,bz),Math.hypot(cx,cy,cz))/step)),col=C?((Math.round(C[t]*255)<<16)|(Math.round(C[t+1]*255)<<8)|Math.round(C[t+2]*255)):0x888888;
-    for(let i=0;i<=n;i++)for(let j=0;i+j<=n;j++){const u=i/n,v=j/n,x=ax+bx*u+cx*v,y=ay+by*u+cy*v,z=az+bz*u+cz*v,k=Math.floor(x/size)+','+Math.floor(y/size)+','+Math.floor(z/size);if(!cells.has(k))cells.set(k,col)}}
-  // keep only blocks that touch the outside: flood the empty space from the edges of a padded box, so the hidden
-  // shells where parts overlap (canopy inside canopy) are dropped
-  let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;const keys=[];cells.forEach((c,k)=>{const a=k.split(',').map(Number);keys.push(a);x0=Math.min(x0,a[0]);y0=Math.min(y0,a[1]);z0=Math.min(z0,a[2]);x1=Math.max(x1,a[0]);y1=Math.max(y1,a[1]);z1=Math.max(z1,a[2])});
-  if(!keys.length)return[];const nx=x1-x0+3,ny=y1-y0+3,nz=z1-z0+3,id=(i,j,l)=>((l-z0+1)*ny+(j-y0+1))*nx+(i-x0+1),solid=new Uint8Array(nx*ny*nz),outside=new Uint8Array(nx*ny*nz);
-  for(const a of keys)solid[id(a[0],a[1],a[2])]=1;
-  const st=[0];outside[0]=1;while(st.length){const q=st.pop(),i=q%nx,j=((q/nx)|0)%ny,l=(q/(nx*ny))|0;for(const [di,dj,dl] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){const a=i+di,b=j+dj,c=l+dl;if(a<0||b<0||c<0||a>=nx||b>=ny||c>=nz)continue;const r=(c*ny+b)*nx+a;if(outside[r]||solid[r])continue;outside[r]=1;st.push(r)}}
-  const out=[],seen=(i,j,l)=>{const a=i-x0+1,b=j-y0+1,c=l-z0+1;return a<0||b<0||c<0||a>=nx||b>=ny||c>=nz||outside[(c*ny+b)*nx+a]};
-  for(const a of keys){const [i,j,l]=a;if(!(seen(i+1,j,l)||seen(i-1,j,l)||seen(i,j+1,l)||seen(i,j-1,l)||seen(i,j,l+1)||seen(i,j,l-1)))continue;out.push((i+.5)*size,(j+.5)*size,(l+.5)*size+size/2,cells.get(i+','+j+','+l))}
-  return out}
-const hex=s=>parseInt(String(s).replace('#','').slice(0,6),16)||0x888888;
-function jit(h,k){const c=new Color(h),f=1+(k-.5)*.18;c.r=Math.min(1,c.r*f);c.g=Math.min(1,c.g*f);c.b=Math.min(1,c.b*f);return c.getHex()}
-
-/* Walls by stage, one 20×20 column at a time: c {th,B,box,glow,jit,hex}, column centre x,y, two hashes, inner (a tile
-   walled on all four sides, whose sides never show). Each returns the column's top height. */
-const pick=(a,h)=>a[((h*a.length*7)|0)%a.length];
-const capOnly=(c,x,y,z,h,col)=>{c.box(x,y,z-h,20,20,h,col);return z};
-export const WALL_STYLE={
-  // Sunrise Hollow: a stone course under a leafy hedge, a few columns a block taller
-  oak:(c,x,y,hh,h2,inner)=>{const leaf=c.jit(pick(c.B.leaf,hh),h2);if(inner)return capOnly(c,x,y,26,20,leaf);c.box(x,y,0,20,20,14,c.jit(c.B.w[(hh*3|0)%2],h2));c.box(x,y,14,20,20,12,leaf);if(hh>.86){c.box(x,y,26,20,20,10,c.jit(leaf,hh));return 36}return 26},
-  // Noonshade Thicket: mossy rock under dark pine rows with pointed tops
-  pine:(c,x,y,hh,h2,inner)=>{const leaf=c.jit(pick(c.th.canopy,hh),h2);if(inner)return capOnly(c,x,y,26,20,leaf);c.box(x,y,0,20,20,12,c.jit(hh>.5?0x5a5a52:0x4a5244,h2));c.box(x,y,12,20,20,14,leaf);
-    if(hh>.55){c.box(x,y,26,14,14,7,c.jit(leaf,hh));c.box(x,y,33,8,8,6,c.jit(leaf,h2));c.box(x,y,39,3,3,4,0x1f3e2a);return 43}return 26},
-  // Duskwater Fen: a muddy bank topped with willow leaves, moss hanging down the sides
-  willow:(c,x,y,hh,h2,inner)=>{const leaf=c.jit(pick(c.th.canopy,hh),h2);if(inner)return capOnly(c,x,y,24,18,leaf);c.box(x,y,0,20,20,15,c.jit(hh>.5?0x4a3a2a:0x3e3224,h2));c.box(x,y,15,20,20,9,leaf);
-    if(hh>.45){const s=h2>.5?1:-1;c.box(x+s*9.4,y+(hh-.5)*12,6,2,2,10,c.jit(0x20504c,hh));c.box(x+(h2-.5)*12,y+s*9.4,9,2,2,7,c.jit(0x2f6a60,h2))}return 24},
-  // Webbed Barrow: uneven grey barrow stones, webs strung across, a bone now and then
-  dead:(c,x,y,hh,h2,inner)=>{const hgt=18+Math.round(hh*8),st=c.jit(pick([0x6a6574,0x55505e,0x4e4a5a],h2),hh);if(inner)return capOnly(c,x,y,hgt,12,st);c.box(x,y,0,20,20,hgt,st);
-    if(hh>.78)c.box(x,y,hgt-6,21,1,8,0xd8d4c8);if(h2<.1)c.box(x+(hh-.5)*8,y,hgt,7,2,2,0xe8e4d0);return hgt+(h2<.1?2:0)},
-  // Sporefall Marsh: earth banks with mushroom caps that glow at the spots
-  shroom:(c,x,y,hh,h2,inner)=>{const earth=c.jit(hh>.5?0x5c4c3c:0x4e3f30,h2);if(inner)return capOnly(c,x,y,20,12,earth);c.box(x,y,0,20,20,16,earth);c.box(x,y,16,20,20,4,c.jit(0x7a7038,hh));
-    if(hh>.6){const cap=c.jit(pick(c.th.canopy,h2),hh);c.box(x,y,20,6,6,7,0xe8e4d0);c.box(x,y,27,22,22,5,cap);c.box(x-4,y+3,32,4,4,1,c.th.glow?c.hex(c.th.glow):0x90e040);c.glow(x+5,y-4,32,3,3,1,c.hex(c.th.glow||'#90e040'));return 33}return 20},
-  // Ruined Vale: cut masonry, broken to different heights, with ivy
-  cypress:(c,x,y,hh,h2,inner)=>{const hgt=10+Math.round(hh*16),st=c.jit(pick([0xa09a88,0x8a8678,0x7a7668],h2),hh);if(inner)return capOnly(c,x,y,hgt,10,st);
-    c.box(x,y,0,20,20,Math.min(hgt,12),st);if(hgt>12)c.box(x+(h2-.5)*2,y,12,18,19,hgt-12,c.jit(st,h2));if(h2>.7)c.box(x,y+9.6,2,14,1.2,Math.min(hgt-2,14),c.jit(0x3e6a48,hh));return hgt},
-  // Rustleaf Woods: riveted iron plates gone to rust, autumn leaves on top
-  maple:(c,x,y,hh,h2,inner)=>{const iron=c.jit(pick([0x7a4a2a,0x8a5a32,0x5c3a24],hh),h2),leaf=c.jit(pick(c.th.canopy,h2),hh);if(inner)return capOnly(c,x,y,26,10,leaf);c.box(x,y,0,20,20,18,iron);
-    for(const [a,b] of [[-7,-7],[7,-7],[-7,7],[7,7]])c.box(x+a,y+b,16,2,2,2.4,0xc8a070);c.box(x,y,18,20,20,8,leaf);if(hh>.85){c.box(x,y,26,12,12,5,c.jit(leaf,h2));return 31}return 26},
-  // Midnight Warrens: dark rock threaded with roots, glowing crystals breaking through
-  root:(c,x,y,hh,h2,inner)=>{const hgt=20+Math.round(hh*6),st=c.jit(pick([0x2a2438,0x3b3350],h2),hh);if(inner)return capOnly(c,x,y,hgt,12,st);c.box(x,y,0,20,20,hgt,st);
-    if(h2>.6)c.box(x+(hh-.5)*10,y,hgt-10,3,21,3,c.jit(0x4a3524,hh));if(hh>.84){const g=c.hex(c.th.glow||'#70c0a8');c.glow(x,y,hgt,5,5,12,g);c.glow(x+5,y+3,hgt,3,3,7,g);return hgt+12}return hgt},
-  // Blightmoor: thorned obsidian with violet cracks that glow
-  thorn:(c,x,y,hh,h2,inner)=>{const st=c.jit(pick([0x2a2438,0x3a2f5a],h2),hh);if(inner)return capOnly(c,x,y,20,12,st);c.box(x,y,0,20,20,20,st);
-    if(h2<.14)c.glow(x,y-10.2,4+hh*10,12,1,2,0xc080ff);if(hh>.6){c.box(x+(h2-.5)*8,y,20,3,3,10,0x4c3a70);c.box(x-4,y+4,20,2,2,6,0x6a4c9a);return 30}return 20},
-  // The Last Night: black basalt split by lava cracks, iron spikes along the top
-  spire:(c,x,y,hh,h2,inner)=>{const st=c.jit(pick([0x1a1626,0x2a2438],h2),hh);if(inner)return capOnly(c,x,y,22,12,st);c.box(x,y,0,20,20,22,st);
-    if(h2<.22){c.glow(x,y+10.2,2+hh*14,14,1,2.4,0xe8463f);c.glow(x+10.2,y,4+h2*30,1,10,2,0xf0a040)}if(hh>.7){c.box(x,y,22,4,4,14,0x0d0b14);c.box(x,y,36,2,2,4,0x3a1418);return 40}return 22}
-};
-/* st: the same stage record Pixel 3D gets ({map,ground,MW,MH,T,chunks,props,biome}); th: the stage theme.
-   light (phones, Phase 9): plants in blocks VOX_LIGHT times larger, no grass tufts, pebbles, puddles or flowers, one slab
-   per pavement tile and fewer shore stones. Walls, bridges, water edges and stage shapes stay, so the play area reads the same. */
-export const VOX_LIGHT=1.8;
-export function buildVoxel(st,th,light=false){
-  const {map,MW,MH,T}=st,root=new Group(),L=[];
-  const box=(x,y,z,w,d,h,col)=>L.push(x,y,z+h/2,w,d,h,col);
-  const gc=groundCanvas(st),tex=new CanvasTexture(gc.canvas);tex.minFilter=tex.magFilter=NearestFilter;tex.colorSpace=NoColorSpace;tex.generateMipmaps=false;
-  const gm=new MeshLambertMaterial({map:tex}),gg=new PlaneGeometry(MW*T,MH*T).scale(1,-1,1),ground=new Mesh(gg,gm);ground.position.set(MW*T/2,MH*T/2,0);ground.receiveShadow=true;root.add(ground);
-  // walls: 2×2 columns per wall tile in the stage's own style (WALL_STYLE: hedges, pine rows, willow banks, barrow
-  // stones, mushroom banks, broken masonry, rusted iron, crystal rock, thorned obsidian, lava-cracked basalt), about the
-  // 26-unit wall of Pixel 3D; inner tiles keep only the top. top[] holds each wall tile's height for trees on walls.
-  const GL=[],glowBox=(x,y,z,w,d,h,col)=>GL.push(x,y,z+h/2,w,d,h,col),kits=new Map();
-  const B=st.biome||{w:['#6a6a6a','#5a5a5a','#3a3a3a'],leaf:['#3f9048','#2f7a3f']},isWall=(x,y)=>x<0||y<0||x>=MW||y>=MH||!!map[y*MW+x];
-  const style=WALL_STYLE[th.tree]||WALL_STYLE.oak,top=new Float32Array(MW*MH),wc={th,B,box,glow:glowBox,jit,hex};
-  for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){if(!map[ty*MW+tx])continue;
-    const inner=isWall(tx-1,ty)&&isWall(tx+1,ty)&&isWall(tx,ty-1)&&isWall(tx,ty+1);let hi=0;
-    for(let j=0;j<2;j++)for(let i=0;i<2;i++){const x=tx*T+10+i*20,y=ty*T+10+j*20;hi=Math.max(hi,style(wc,x,y,hash(tx*2+i,ty*2+j),hash(x,y),inner))}
-    top[ty*MW+tx]=hi}
-  // water edges: a low bank of earth and stones along every land side that meets water, so the water sits lower
-  {const gnd=st.ground||[],bank=new Color(hex(th.gnd)).lerp(new Color(th.tree==='spire'?0x0d0b14:0x4a3a2a),.55).getHex(),stone=th.tree==='spire'?0x2a2438:0x7a7a80,isWater=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&!map[y*MW+x]&&gnd[y*MW+x]===3;
-    for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const i=ty*MW+tx;if(map[i]||gnd[i]===3||gnd[i]===4)continue;
-      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){if(!isWater(tx+dx,ty+dy))continue;
-        for(let k=0;k<4;k+=light?2:1){const h=hash(tx*5+k,ty*3+dx*7+dy*11),along=-15+k*10,cx=tx*T+20+dx*18+(dy?along:0),cy=ty*T+20+dy*18+(dx?along:0),w=dx?4:10,d=dx?10:4;
-          box(cx,cy,0,w+(dx?h*2:0),d+(dy?h*2:0),1.6+h*2.4,jit(h>.8?stone:bank,h))}}}}
-  // ---- vegetation: the stage theme's own 3D kit (Pixel 3D), turned into blocks ----
-  // Each kind and variant is voxelised once (VOX_SIZE units a block), then placed on every spot the 2D map uses,
-  // turned by a quarter step so the block grid stays square to the camera. Trees on wall tiles stand on the wall.
-  const kitVox=(kind,v)=>{const k=kind+'|'+v;if(kits.has(k))return kits.get(k);const g=kitGeometry(kind,th,v),size=(VOX_SIZE[kind]||VOX_SIZE.extra)*(light?VOX_LIGHT:1);
-    const out=g?{size,solid:g.solid?voxelizeGeometry(g.solid,size):[],glow:g.glow?voxelizeGeometry(g.glow,size):[]}:null;if(g){g.solid&&g.solid.dispose();g.glow&&g.glow.dispose()}kits.set(k,out);return out};
-  const baseZ=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);return tx>=0&&ty>=0&&tx<MW&&ty<MH&&map[ty*MW+tx]?top[ty*MW+tx]||26:0};
-  const place=(kind,v,x,y)=>{const kv=kitVox(kind,((v|0)%3+3)%3);if(!kv)return false;const q=(hash(x|0,y|0)*4)|0,z0=baseZ(x,y),sz=kv.size;
-    const put=(arr,list)=>{for(let i=0;i<arr.length;i+=4){let a=arr[i],b=arr[i+1];if(q===1){const t=a;a=-b;b=t}else if(q===2){a=-a;b=-b}else if(q===3){const t=a;a=b;b=-t}
-      list(x+a,y+b,z0+arr[i+2]-sz/2,sz,sz,sz,arr[i+3])}};put(kv.solid,box);put(kv.glow,glowBox);return true};
-  for(const p of st.props){if(p.t==='lamp')continue;if(!place(p.t,p.v,p.x,p.y)&&p.t==='reed')place('reed',p.v,p.x,p.y)}
-  // the stage's scattered scenery (stones, stumps, webs, bones, columns, crystals, lava…), placed as in Pixel 3D
-  for(const e of scatterExtras(th,st,st.avoid||[]))place(e.t,e.v,e.x,e.y);
-  // ---- ground details: grass tufts, pebbles, mud and puddles, plank bridges, stones on the shore, fallen logs ----
-  const F=th.flower.map(hex),G=th.grass.map(hex),gnd=st.ground||[],water=i=>gnd[i]===3,open=i=>!map[i];
-  // pavement stone per stage: the theme's ground tone mixed toward grey
-  const pave=[.25,.4,.55].map(k=>new Color(hex(th.gnd)).lerp(new Color(0x8a8a88),.5+k*.3).multiplyScalar(.85+k*.3).getHex());
-  for(let ty=1;ty<MH-1;ty++)for(let tx=1;tx<MW-1;tx++){const i=ty*MW+tx;if(!open(i))continue;const gt=gnd[i],x0=tx*T,y0=ty*T,h=hash(tx*7,ty*13);
-    if(light&&gt!==2&&gt!==4)continue;// light: grass, paths and shore keep only the ground picture
-    if(!gt){// grass: tufts of three blades, a few flowers, now and then a fallen log
-      for(let k=0;k<2;k++){const hk=hash(tx*31+k,ty*17-k);if(hk>.55)continue;const x=x0+4+hash(tx,ty+k*9)*32,y=y0+4+hash(ty+k*5,tx)*32,c=G[(hk*G.length*1.9|0)%G.length];
-        for(let b=0;b<3;b++)box(x+(b-1)*2.4,y+(b%2)*1.6,0,2,2,3+hash(x+b,y)*5,jit(c,hash(y+b,x)))}
-      if(h<.012){const len=26+hash(tx,ty)*14,yy=y0+20;box(x0+20,yy,0,len,6,6,jit(hex(th.trunk),h));box(x0+20+len/2+.6,yy,.5,1.2,5,5,0xc8a070);box(x0+20-len/2-.6,yy,.5,1.2,5,5,0xc8a070)}}
-    else if(gt===1){// dirt path: pebbles, and puddles after rain
-      if(h<.3)box(x0+6+hash(ty,tx)*28,y0+6+hash(tx+3,ty)*28,0,2.5,2,1.6,jit(0x8a8070,h));
-      if(h>.96){const w=10+hash(tx,ty+1)*10;box(x0+20,y0+20,0,w,w*.7,.6,0x7f9cb0);box(x0+18,y0+18,.6,w*.4,w*.25,.2,0xb8d4e4)}}
-    else if(gt===2){// stone pavement: a staggered course of cobbles in the stage's stone colour, worn and mossy here and
-      // there, with a kerb where it meets grass
-      const S=pave,row=k=>((k%2)?5:0);if(light){box(x0+20,y0+20,0,39,39,.9,jit(S[(h*S.length*3|0)%S.length],h));continue}
-      for(let j=0;j<4;j++)for(let i=0;i<5;i++){const cx=x0+row(j)+i*10-2.5,cy=y0+5+j*10;if(cx<x0||cx>x0+40)continue;const hc=hash(tx*13+i*7,ty*17+j*5),w=Math.min(9.2,x0+40-cx+4.6);
-        box(cx+.0,cy,0,Math.max(3,w),9.2,.7+hc*.6,jit(hc>.93?0x5a7a48:S[(hc*S.length*3|0)%S.length],hc))}
-      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const j2=(ty+dy)*MW+tx+dx;if(!open(j2)||gnd[j2]!==0)continue;if(dx)box(x0+20+dx*19.5,y0+20,0,1.6,40,1.8,jit(S[0],h));else box(x0+20,y0+20+dy*19.5,0,40,1.6,1.8,jit(S[0],h))}}
-    else if(gt===4){// bridge: planks across the way it runs, rails and posts along the water on both sides
-      const ns=water((ty-1)*MW+tx)||water((ty+1)*MW+tx);
-      for(let k=0;k<4;k++){if(ns)box(x0+5+k*10,y0+20,0,9,40,2.2,k%2?0x8a6a40:0x7a5a34);else box(x0+20,y0+5+k*10,0,40,9,2.2,k%2?0x8a6a40:0x7a5a34)}
-      if(ns){for(const s of [-1,1]){const xx=x0+20+s*19;box(xx,y0+20,7,2.4,40,2.4,0x5a3e24);box(xx,y0+3,0,3,3,10,0x4a3020);box(xx,y0+37,0,3,3,10,0x4a3020)}}
-      else{for(const s of [-1,1]){const yy=y0+20+s*19;box(x0+20,yy,7,40,2.4,2.4,0x5a3e24);box(x0+3,yy,0,3,3,10,0x4a3020);box(x0+37,yy,0,3,3,10,0x4a3020)}}}
-    else if(gt===3){// water edge: a few stones where the shore meets land
-      const shore=[i-1,i+1,i-MW,i+MW].some(j=>open(j)&&!water(j)&&gnd[j]!==4);if(shore&&h<.18)box(x0+20+(hash(tx,ty)-.5)*28,y0+20+(hash(ty,tx)-.5)*28,-1,6,5,3,jit(0x7a7a80,h))}}
-  // scattered flower blocks on open grass, as decoration only
-  if(!light)for(let i=0;i<gc.grass.length;i+=2){const cx=gc.grass[i],cy=gc.grass[i+1],h=hash(cx*3,cy*7);if(h>.03)continue;
-    box(cx*CELL+5,cy*CELL+5,0,3,3,4+h*30,0x3f7a3a);box(cx*CELL+5,cy*CELL+5,4+h*30,4,4,3,F[(hash(cy,cx)*F.length)|0]||F[0])}
-  const bm=chunkedBlocks(L,GL);root.add(bm);root.userData.blocks=bm.userData.count;root.userData.light=!!light;
-  root.userData.dispose=()=>{bm.userData.dispose();gg.dispose();gm.dispose();tex.dispose()};
-  return root;
-}
 
 /* ---- block-built characters ----
    Every model has the same jointed parts (legs, arms, head, a body that can tilt), so one set of poses moves them all:
@@ -243,19 +65,22 @@ export function extrudeVoxels(a){const {w,h,front:F,ax,ay,k,z0}=a,out=[];
 /* Voxel material: lit, with more of its own light than the block body (the chibi art already has its shading drawn
    in, and faces turned to the camera are on the sun's far side), and a flash uniform for hits */
 const VOX_GLOW=.55,HEAD_TILT=-.3;
+/* Characters write .75 into the picture's spare alpha channel; the post pass finds them by it and outlines them */
+const CHAR_MARK=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','#include <opaque_fragment>\n#ifdef OPAQUE\n\tgl_FragColor.a=.75;\n#endif')};
+const glowChar=c=>{const m=new MeshBasicMaterial({color:c});m.onBeforeCompile=CHAR_MARK;return m};
 function voxMat(){const m=new MeshLambertMaterial({color:0xffffff}),u={value:0};m.userData.flash=u;
-  m.onBeforeCompile=sh=>{sh.uniforms.uFlash=u;sh.fragmentShader='uniform float uFlash;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance+=diffuseColor.rgb*'+VOX_GLOW.toFixed(2)+'+vec3(uFlash);')};return m}
+  m.onBeforeCompile=sh=>{CHAR_MARK(sh);sh.uniforms.uFlash=u;sh.fragmentShader='uniform float uFlash;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance+=diffuseColor.rgb*'+VOX_GLOW.toFixed(2)+'+vec3(uFlash);')};return m}
 const VOXGEO=flipBox(1,1,1);
 function voxMesh(M,v){const n=v.list.length/4,mat=voxMat(),m=new InstancedMesh(VOXGEO,mat,Math.max(1,n)),o=new Object3D(),c=new Color();
   for(let i=0;i<n;i++){const j=i*4;o.position.set(v.list[j],v.list[j+1],v.list[j+2]);o.scale.setScalar(v.size);o.updateMatrix();m.setMatrixAt(i,o.matrix);c.setHex(v.list[j+3]);m.setColorAt(i,c)}
   m.count=n;m.castShadow=true;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;
   if(M){(M.vmats||(M.vmats=[])).push(mat);(M.vmeshes||(M.vmeshes=[])).push(m)}return m}
 const HULL=new WeakMap(),hullOf=(a,step)=>{let v=HULL.get(a);if(!v){v=hullVoxels(a,step);HULL.set(a,v)}return v};
-function charMat(c){const m=new MeshLambertMaterial({color:c});m.emissive.setHex(c).multiplyScalar(CHAR_GLOW);m.userData.base=m.emissive.clone();return m}
+function charMat(c){const m=new MeshLambertMaterial({color:c});m.emissive.setHex(c).multiplyScalar(CHAR_GLOW);m.userData.base=m.emissive.clone();m.onBeforeCompile=CHAR_MARK;return m}
 function rigBase(){
   // a little of their own light (CHAR_GLOW) keeps faces turned towards the camera from going dark in the sun's shade
   const mats=new Map(),geos=[],glows=new Map(),mat=c=>{if(!mats.has(c))mats.set(c,charMat(c));return mats.get(c)},
-    glowMat=c=>{if(!glows.has(c))glows.set(c,new MeshBasicMaterial({color:c}));return glows.get(c)};
+    glowMat=c=>{if(!glows.has(c))glows.set(c,glowChar(c));return glows.get(c)};
   // glow parts (eyes, orbs, visors) stay bright and are left out of the hit flash
   const part=(parent,w,d,h,c,x,y,z,glow)=>{const g=flipBox(w,d,h);geos.push(g);const m=new Mesh(g,glow?glowMat(c):mat(c));m.position.set(x,y,z);m.castShadow=!glow;parent.add(m);return m};
   const root=new Group(),body=new Group(),inner=new Group();root.add(body);body.position.z=24;body.add(inner);inner.position.z=-24;
@@ -305,7 +130,8 @@ const WEAPON_WC={wind:0x6fe8ff,blaster:0x3ac85a,candle:0xa050d8,book:0x5a3a7a,fl
 /* a second weapon in the left hand (the Gunslinger's Dual Guns): the chibi weapon drawing given thickness, or nothing */
 function setOff(M,art){if(M.offA===art)return;M.offA=art;M.alpha=undefined;
   if(M.offG){M.offG.parent.remove(M.offG);M.offG.traverse(o=>{if(o.isInstancedMesh){o.material.dispose();o.dispose()}});M.offG=null}
-  if(!art||!M.armL)return;const g=new Group();M.armL.add(g);M.offG=g;let v=HULL.get(art);if(!v){v=extrudeVoxels(art);HULL.set(art,v)}g.add(voxMesh(null,v))}
+  // beside a shield the second weapon is a sword, so it goes in the right hand
+  if(!art||!M.armL)return;const g=new Group();(M.wpn==='shield'?M.armR:M.armL).add(g);M.offG=g;let v=HULL.get(art);if(!v){v=extrudeVoxels(art);HULL.set(art,v)}g.add(voxMesh(null,v))}
 function setWeapon(M,w,wc,art){
   if(M.wpn===w&&M.wpnC===wc&&M.wpnA===art)return;M.wpn=w;M.wpnC=wc;M.wpnA=art;M.alpha=undefined;
   if(M.wpnG){M.wpnG.parent.remove(M.wpnG);M.wpnG.traverse(o=>{if(o.isMesh&&o.geometry!==VOXGEO)o.geometry.dispose();if(o.isInstancedMesh){o.material.dispose();o.dispose()}})}
@@ -316,7 +142,7 @@ function setWeapon(M,w,wc,art){
   const list=WEAPON_BOXES[w];if(!list)return;
   const g=new Group();(w==='shield'?M.armL:M.armR).add(g);M.wpnG=g;
   const col=wc||WEAPON_WC[w]||0xa8b0b8;
-  for(const b of list){const geo=flipBox(b[0],b[1],b[2]),c=b[3]==='wc'?col:b[3],m=new Mesh(geo,b[7]?new MeshBasicMaterial({color:c}):charMat(c));m.position.set(b[4],b[5],b[6]);m.castShadow=!b[7];if(!b[7])M.mats.set('w'+M.mats.size,m.material);g.add(m)}
+  for(const b of list){const geo=flipBox(b[0],b[1],b[2]),c=b[3]==='wc'?col:b[3],m=new Mesh(geo,b[7]?glowChar(c):charMat(c));m.position.set(b[4],b[5],b[6]);m.castShadow=!b[7];if(!b[7])M.mats.set('w'+M.mats.size,m.material);g.add(m)}
 }
 function detectiveModel(art){
   const M=rigBase(),{part,limb,inner}=M;
@@ -607,39 +433,53 @@ export const VX_ATTACK={
   throw:{f:[-2.2,-2.6,-.4,.6,1],b:[.4,.3,2.2,2.1,2.07],lean:1.1},
   cast:{f:[.6,-.4,-1.1,-1,.2],b:[.9,-.2,-1,-.9,.6],lean:.3},
   bow:{f:[-.05,-.05,-.05,0,.3],b:[-.05,.5,1,.6,.9],lean:.2},
-  bash:{f:[2.07,2.07,2.07,2.07,2.07],b:[1.2,1.4,-.1,0,.8],lean:1.2}
+  bash:{f:[2.07,2.07,2.07,2.07,2.07],b:[1.2,1.4,-.1,0,.8],lean:1.2},
+  // the Guardian: the sword in the right hand sweeps from overhead while the shield stays up in front
+  guardsword:{f:[-2.75,-2.5,-.55,.8,1.15],b:[.2,.1,.35,.3,.7],lean:1.25}
 };
 const LEAN_K=[-3,-2,4,4,1],STRIDE_K=[3,5,6,5,3];
 const keyAt=(arr,q)=>{const u=Math.max(0,Math.min(4,q*5-.5)),i=Math.min(3,Math.floor(u)),k=u-i,e=k*k*(3-2*k);return arr[i]+(arr[i+1]-arr[i])*e};
 /* Opacity for a whole model (stealth, lunge ghosts): materials go transparent only while needed */
 function setAlpha(M,a){if(M.alpha===a)return;M.alpha=a;const on=a<.99;M.root.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(m.userData.solid===undefined)m.userData.solid=!m.transparent;if(!m.userData.solid)return;m.transparent=on;m.opacity=a;m.depthWrite=!on;m.needsUpdate=true})}
 /* the dodge roll: one full front flip over the dodge (u 0..1), eased so it tucks in and lands, lifted up to 6 at the top */
-const vxRoll=u=>{const q=Math.max(0,Math.min(1,u)),e=q*q*(3-2*q);return{tilt:Math.PI*2*e,lift:Math.sin(q*Math.PI)*6}};
+/* The roll starts at full speed and eases out (the dash does the same); tuck: 0 to 1, how far arms, legs and head are pulled in */
+const vxRoll=u=>{const q=Math.max(0,Math.min(1,u)),e=1-Math.pow(1-q,2.1);return{tilt:Math.PI*2*e,lift:Math.sin(Math.min(1,q*1.15)*Math.PI)*9,tuck:Math.min(1,Math.sin(q*Math.PI)*1.5)}};
+/* height over a water border while jumping it (h.jump 0 to 1), the same for every body: heroes, minions, people, forms */
+const JUMP_H=24,jumpZ=h=>h.jump>=0?Math.sin(Math.min(1,h.jump)*Math.PI)*JUMP_H:0;
 function poseAnim(M,h,t){
-  const an=h.anim,sz=h.size||HERO_SIZE,ph=(h.walk||0)/4*Math.PI*2,run=an==='run';
-  let tilt=0,z=-24,aR=0,aL=0,lL=0,lR=0,headY=M.headTilt||0,bodyZ=24,reach=0,shake=0;
-  if(an==='walk'||run){const sw=Math.cos(ph),up=Math.abs(Math.sin(ph)),stride=run?.95:.7,arm=run?.95:.55;lL=sw*stride;lR=-sw*stride;aL=-sw*arm;aR=sw*arm;z+=up*(run?1.8:1);tilt=run?.16:.03}
+  const an=h.anim,sz=h.size||HERO_SIZE,ph=h.ph!==undefined?h.ph:(h.walk||0)/4*Math.PI*2,run=an==='run';
+  let tilt=0,z=-24,aR=0,aL=0,lL=0,lR=0,headY=M.headTilt||0,bodyZ=24,reach=0,shake=0,tw=0,sway=0,upL=0,upR=0,out=0,sq=1;
+  // the stride: legs swing and lift, the shoulders turn against the hips, the body dips as each foot lands; running leans in, reaches
+  // further and pumps the arms, more so the faster the run (h.tier 1 to 3)
+  if(an==='walk'||run){const sw=Math.cos(ph),sn=Math.sin(ph),air=Math.abs(sn),g=run?1+.07*((h.tier||1)-1):1,stride=(run?1.08:.72)*g,arm=(run?1.15:.6)*g;
+    lL=sw*stride;lR=-sw*stride;upL=Math.max(0,sn)*(run?4.4:2.2);upR=Math.max(0,-sn)*(run?4.4:2.2);aL=-sw*arm;aR=sw*arm;out=run?.16:.06;
+    tw=sw*(run?.2:.1);sway=sn*(run?.045:.035);z+=air*(run?3:1.3)-(run?1:0);tilt=run?.2+.05*((h.tier||1)-1)+.03*air:.045;headY-=run?.1:0;sq=1-(1-air)*(run?.05:.025)}
   else if(an==='idle'){const b=Math.sin(t*2.4+(M.phase||0));z+=b*.5;aL=b*.04;aR=-b*.04}
   else if(an==='attack'){const K=VX_ATTACK[h.mk]||VX_ATTACK.swing,q=Math.max(0,Math.min(1,h.q||0));aR=AF(keyAt(K.f,q));aL=AF(keyAt(K.b,q));tilt=keyAt(LEAN_K,q)*.035*K.lean;const st=keyAt(STRIDE_K,q)*.05;lL=-st;lR=st;
     if(K.reach)reach=K.reach*Math.sin(Math.min(1,q*1.6)*Math.PI)}
+  // jumping a water border: push off, knees up and arms out at the top, legs reaching down to land
+  else if(an==='jump'){const k=Math.max(0,Math.min(1,h.jump||0)),u=Math.sin(k*Math.PI),lead=k<.5?1:1-(k-.5)*1.6;lL=-1.25*u*lead;lR=.55*u-.9*Math.max(0,k-.5);upL=3.4*u;upR=2.2*u;aL=-1.7*u;aR=-1.35*u;out=.55*u;tilt=.22*(1-k*1.5);sq=1-.07*Math.cos(k*Math.PI*2)*-1;headY-=.08*u}
   else if(an==='charge'){aR=AF(2.3);aL=AF(2.45);tilt=-.07;z-=1;lL=-.15;lR=.15;shake=(h.chg||0)*.04}
   else if(an==='beam'){aR=AF(-.05);aL=AF(.08);tilt=.07;lL=-.2;lR=.2;shake=.02}
   else if(an==='cast'){aR=AF(-1.25);aL=AF(-1.9);z+=h.f?1:0;tilt=-.05}
   else if(an==='guard'){aR=AF(-.15);aL=AF(-.25);z-=1;lL=-.2;lR=.2}
   else if(an==='hit'){const k=Math.min(1,(h.hit||.2)*5);tilt=-.45*k;aR=AF(-.6)*k;aL=AF(-2.5)*k;headY-=.3*k;lL=-.1;lR=.1}
   else if(an==='pickup'){if((h.f||0)<2){z-=6;tilt=.35;aR=AF(1.2);aL=AF(1.9);lL=-.5;lR=.4}else{aR=AF(-1.45);aL=AF(HP)}}
+  // attacking, charging, guarding or casting on the move: the legs keep walking under it
+  if(h.moving&&(an==='attack'||an==='charge'||an==='guard'||an==='cast')){const sw=Math.cos(ph),sn=Math.sin(ph);lL=sw*.6;lR=-sw*.6;upL=Math.max(0,sn)*2;upR=Math.max(0,-sn)*2;z+=Math.abs(sn)}
   if(shake){const s=Math.sin(t*47)*shake;tilt+=s;aR+=s;aL-=s}
   // dodge: a front flip in the dodge direction (the body already faces the dodge), eased in and out, with a small lift
   // at the top so the head clears the ground
-  if(h.dash>=0){const k=vxRoll(h.dash);tilt=k.tilt;bodyZ+=k.lift}
+  if(h.dash>=0){const k=vxRoll(h.dash);tilt=k.tilt;bodyZ+=k.lift;lL=lR=-1.5*k.tuck;upL=upR=3*k.tuck;aL=aR=-1.9*k.tuck;headY+=.5*k.tuck;sq=1-.1*k.tuck}
   if(h.dead){tilt=-HP;bodyZ=7;aR=AF(.4);aL=AF(2.7);lL=-.2;lR=.2}
   // getting up after a revive, or rising out of the ground on respawn
   if(h.getup>0&&h.getup<1){const k=h.getup;tilt=-HP*(1-k)*(1-k);bodyZ=7+17*k}
-  if(h.offArt&&!h.dead&&h.atk)aL=aR;// two guns: both arms aim
-  M.inner.position.z=z;M.body.position.z=bodyZ;M.body.rotation.y=tilt;
-  M.legL.rotation.y=lL;M.legR.rotation.y=lR;M.armL.rotation.set(0,aL,0);M.armR.rotation.set(0,aR,0);M.armR.position.x=reach;M.head.rotation.set(0,headY,0);
+  if(h.offArt&&h.weapon!=='shield'&&!h.dead&&h.atk)aL=aR;// two guns: both arms aim
+  M.inner.position.z=z;M.inner.rotation.set(sway,0,tw);M.body.position.z=bodyZ;M.body.rotation.y=tilt;M.body.scale.set(1+(1-sq)*.6,1+(1-sq)*.6,sq);
+  if(M.legZ===undefined)M.legZ=M.legL.position.z;M.legL.position.z=M.legZ+upL;M.legR.position.z=M.legZ+upR;
+  M.legL.rotation.y=lL;M.legR.rotation.y=lR;M.armL.rotation.set(out,aL,0);M.armR.rotation.set(-out,aR,0);M.armR.position.x=reach;M.head.rotation.set(0,headY,-tw);
   if(h.seated){M.legL.rotation.y=-1.4;M.legR.rotation.y=-1.4}
-  M.root.position.z=(h.z||0)+(h.sink?-12:0)-(h.rise!==undefined&&h.rise<1?(1-h.rise)*60:0);
+  M.root.position.z=(h.z||0)+jumpZ(h)+(h.sink?-12:0)-(h.rise!==undefined&&h.rise<1?(1-h.rise)*60:0);
   // invulnerable flashing: half see-through on alternate frames, as the 2D sprite does (never hidden outright)
   M.root.visible=true;setAlpha(M,h.ghost||((h.blink?.5:1)*(h.stealth?.3:1)));
 }
@@ -652,10 +492,10 @@ function poseHero(M,h,t){
   // weapon loot only (M.lootWpn); M.wpn is the held weapon's name set by setWeapon, never test it here
   if(M.lootWpn){M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+Math.sin(t*3+h.x)*2);M.root.rotation.z=t*1.6;M.root.scale.setScalar(h.size||1.6);return}
   if(M.prop){poseProp(M,h,t);return}
-  if(M.form){M.root.visible=!h.blink;M.root.position.set(h.x,h.y,(h.z||0)+(h.sink?-6:0));M.root.rotation.z=h.face;M.root.scale.setScalar(h.size||1);
+  if(M.form){M.root.visible=!h.blink;M.root.position.set(h.x,h.y,(h.z||0)+jumpZ(h)+(h.sink?-6:0));M.root.rotation.z=h.face;M.root.scale.setScalar(h.size||1);
     const show=h.art&&formFrame(M,h.art);M.frames.forEach(m=>{m.visible=m===show});
     const f=h.hit>0?Math.min(.9,h.hit*4):0;M.vmats.forEach(m=>{m.userData.flash.value=f});return}
-  M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+(h.sink?-6:0)-(h.rise!==undefined&&h.rise<1?(1-h.rise)*60:0));if(h.weapon!==undefined&&M.armR)setWeapon(M,h.weapon,h.wc,h.wart);if(M.armL)setOff(M,h.offArt||null);M.root.rotation.z=h.face;M.root.scale.setScalar(h.size||HERO_SIZE);
+  M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+jumpZ(h)+(h.sink?-6:0)-(h.rise!==undefined&&h.rise<1?(1-h.rise)*60:0));if(h.weapon!==undefined&&M.armR)setWeapon(M,h.weapon,h.wc,h.wart);if(M.armL)setOff(M,h.offArt||null);M.root.rotation.z=h.face;M.root.scale.setScalar(h.size||HERO_SIZE);
   // see-through for stealth, lunge ghosts and the invulnerable flash (half, never hidden)
   setAlpha(M,h.ghost||((h.blink?.5:1)*(h.stealth?.3:1)));
   // the keyframed rig poses (poseAnim): stride timed by distance walked, five-key attacks per weapon kind, charge, beam,
@@ -757,7 +597,7 @@ export function createPreview(){
     /* h: a hero record as in the game, or a list of them (x,y from the dais centre; z is lifted onto the dais);
        o: {W,H,t,banner:hex,fx:{col,k,burst,core:{col,k}}} (core: a charge glowing at the hand) */
     render(h,o){const W=Math.max(16,o.W|0),H=Math.max(16,o.H|0),t=o.t||0;if(canvas.width!==W||canvas.height!==H)renderer.setSize(W,H,false);
-      const s=Math.min(H/150,W/200);cam.projectionMatrix.fromArray(pvMatrix(62,W,H,s)).transpose();cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+      const s=Math.min(H/(W>H*1.1?150:132),W/(W>420?170:150));cam.projectionMatrix.fromArray(pvMatrix(62,W,H,s)).transpose();cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
       if(o.banner!==undefined&&o.banner!==banner){banner=o.banner;cloth.color.setHex(banner);edge.color.copy(tc.setHex(banner).multiplyScalar(.45))}
       const list=Array.isArray(h)?h:h?[h]:[];heroes.update(list.map(r=>Object.assign({},r,{x:r.x||0,y:r.y||0,z:PV_DAIS+(r.z||0)})),t);
       // torch flames, embers drifting up, and the ability glow around the dais

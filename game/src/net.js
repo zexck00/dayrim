@@ -54,11 +54,11 @@ function netStage(m){
   const me=G.p;G.stage=m.stage;setMapSize(STAGE_MW,STAGE_MH);G.w=genCitySeeded(m.seed);const bin=atob(m.map);for(let i=0;i<bin.length;i++)G.w.map[i]=bin.charCodeAt(i);
   G.killsStage=m.kills||0;G.enemies=[];G.shots=[];G.loot=[];G.fx=[];G.texts=[];G.npcs=[];G.hazards=[];G.decals=[];G.boss=null;G.banner=null;net.bossId=0;placeInStage(m.stage);
   net.ents=mkEnts();net.ents.p.set(me.id,me);G.players=[me];net.pending=[];net.dash=0;me.tx=undefined;
-  G.cam=G.cam||{x:me.x,y:me.y};dirty();if(m.t==='stage'&&G.mode==='clear')setMode('play');
+  G.cam=G.cam||{x:me.x,y:me.y};dirty();if(m.t==='stage'&&(G.mode==='clear'||G.mode==='talk'))setMode('play');
 }
 
 /* Apply what the server says changed */
-const OWN_PREDICTED=new Set(['face','walk','moving','moveA','sprint']);
+const OWN_PREDICTED=new Set(['face','walk','moving','moveA','sprint','sprintT','jumpT']);
 function patch(o,d,glide,own){for(const k in d){if(k==='id')continue;if(own&&OWN_PREDICTED.has(k))continue;let v=d[k];if(typeof v==='string'&&(v[0]==='{'||v[0]==='['))v=JSON.parse(v);
   if(k==='x'&&glide){o.tx=v;continue}if(k==='y'&&glide){o.ty=v;continue}o[k]=v===null?undefined:v}}
 function applyList(rec,map,kind){if(!rec)return false;const [upd,rm]=rec;let changed=rm.length>0;
@@ -76,7 +76,7 @@ function netSnapshot(m){
   if(applyList(m.z,E.z,'z'))G.hazards=[...E.z.values()];
   if(applyList(m.l,E.l,'l'))G.loot=[...E.l.values()];
   if(applyList(m.pr,E.pr,'pr'))G.props=[...E.pr.values()];
-  const g=m.g;if(g){if(g.hour!==undefined)G.hour=g.hour;if(g.kills!==undefined)G.killsStage=g.kills;if(g.hope!==undefined)G.hope=g.hope;if(g.hopeSpent!==undefined)G.hopeSpent=g.hopeSpent;if(g.obj!==undefined){try{const o=JSON.parse(g.obj);G.obj={i:o.i,done:!!o.d,steps:[],cur:{have:o.h,need:o.n,label:o.l},tg:o.tg||[],holdNeed:o.hn||0}}catch(e){}}if(g.sd!==undefined){try{G.side=JSON.parse(g.sd).map(a=>({id:a[0],st:a[1],have:a[2],need:a[3],tg:a[4],kind:(sideDef(a[0])||{}).kind}))}catch(e){}}if(g.maxHope!==undefined)G.hopeMax=g.maxHope;if(g.gate!==undefined)G.gate.open=!!g.gate;if(g.td!==undefined)G.tide=g.td;if(g.sw!==undefined){try{const o=g.sw?JSON.parse(g.sw):null;G.swarm=o?{wave:o.w,left:o.l,breakT:o.b,over:!!o.o}:null}catch(e){}}if(g.time!==undefined&&Math.abs(G.t-g.time)>4)G.t=g.time;if(g.ch!==undefined){if(!G.chain)G.chain={n:0,t:0,tier:null};G.chain.n=g.ch}if(g.ct!==undefined){if(!G.chain)G.chain={n:0,t:0,tier:null};G.chain.t=g.ct}if(g.lk!==undefined){try{const L=g.lk?JSON.parse(g.lk):null;G.link=L?{n:L.n,t:L.t,dmg:(linkTier(L.n)||[0,0])[1],name:'',ids:L.in?[G.p.id]:[]}:null}catch(e){}}
+  const g=m.g;if(g){if(g.hour!==undefined)G.hour=g.hour;if(g.wx!==undefined)G.wx=wxRead(g.wx);if(g.kills!==undefined)G.killsStage=g.kills;if(g.hope!==undefined)G.hope=g.hope;if(g.hopeSpent!==undefined)G.hopeSpent=g.hopeSpent;if(g.obj!==undefined){try{const o=JSON.parse(g.obj);G.obj={i:o.i,done:!!o.d,steps:[],cur:{have:o.h,need:o.n,label:o.l},tg:o.tg||[],holdNeed:o.hn||0}}catch(e){}}if(g.sd!==undefined){try{G.side=JSON.parse(g.sd).map(a=>({id:a[0],st:a[1],have:a[2],need:a[3],tg:a[4],kind:(sideDef(a[0])||{}).kind}))}catch(e){}}if(g.maxHope!==undefined)G.hopeMax=g.maxHope;if(g.gate!==undefined)G.gate.open=!!g.gate;if(g.td!==undefined)G.tide=g.td;if(g.sw!==undefined){try{const o=g.sw?JSON.parse(g.sw):null;G.swarm=o?{wave:o.w,left:o.l,breakT:o.b,over:!!o.o}:null}catch(e){}}if(g.time!==undefined&&Math.abs(G.t-g.time)>4)G.t=g.time;if(g.ch!==undefined){if(!G.chain)G.chain={n:0,t:0,tier:null};G.chain.n=g.ch}if(g.ct!==undefined){if(!G.chain)G.chain={n:0,t:0,tier:null};G.chain.t=g.ct}if(g.lk!==undefined){try{const L=g.lk?JSON.parse(g.lk):null;G.link=L?{n:L.n,t:L.t,dmg:(linkTier(L.n)||[0,0])[1],name:'',ids:L.in?[G.p.id]:[]}:null}catch(e){}}
     if(g.ban!==undefined){if(g.ban){const b=JSON.parse(g.ban);G.banner={a:b.a,b:b.b,t:b.t}}else G.banner=null}
     if(g.boss!==undefined)net.bossId=g.boss}
   G.boss=net.bossId?E.e.get(net.bossId)||null:null;
@@ -86,10 +86,10 @@ function netSnapshot(m){
   else if(me.tx!==undefined){const a=m.a;while(net.pending.length&&net.pending[0].s<=a)net.pending.shift();let x=me.tx,y=me.ty;for(const q of net.pending){x+=q.dx;y+=q.dy}const ex=x-me.x,ey=y-me.y,err=Math.hypot(ex,ey);if(err>110){me.x=x;me.y=y;G.cam.x=x;G.cam.y=y;net.down=false}else{me.x+=ex*.22;me.y+=ey*.22}}
 }
 function netEvent(v){switch(v[0]){
-  case's':sfx(v[1]);break;case'v':voice(v[1]);break;case't':tone(v[1],v[2],v[3],v[4],v[5],v[6]);break;case'o':noiseHit(v[1],v[2]);break;case'g':stinger(v[1]);break;case'k':shake(v[1]);break;
+  case's':sfx(v[1]);break;case'v':voice(v[1]);break;case't':tone(v[1],v[2],v[3],v[4],v[5],v[6]);break;case'o':noiseHit(v[1],v[2]);break;case'g':stinger(v[1]);break;case'k':(v[2]?quake:shake)(v[1]);break;
   case'l':addLog(v[1]);break;case'x':text(v[1],v[2],v[3],v[4],!!v[5]);break;case'b':burst(v[1],v[2],v[3],v[4],v[5]);break;case'w':glowP(v[1],v[2],v[3],v[4],v[5],v[6],v[7]);break;
   case'e':bleed(v[1],v[2],v[3],v[4],v[5]);break;case'd':addDecal(v[1],v[2],v[3],!!v[4],v[5]||undefined);break;case'f':G.fx.push(v[1]);break;
-  case'achievement':showAchievement(v[1]);break;case'clear':if(G.mode==='play'||G.mode==='menu'||G.mode==='pause')setMode('clear');break;case'clearDone':if(G.mode==='clear')setMode('play');break}}
+  case'achievement':showAchievement(v[1]);break;case'clear':if(G.mode==='play'||G.mode==='talk'||G.mode==='menu'||G.mode==='pause')setMode('clear');break;case'clearDone':if(G.mode==='clear')setMode('play');break}}
 
 /* Runs every frame in a room, in place of update() */
 function netUpdate(dt){
@@ -106,24 +106,25 @@ function netUpdate(dt){
   const playing=G.mode==='play'&&!(me.deadT>0||me.respawnT>0),v=G.mode==='play'&&!(me.respawnT>0)?moveVec():{x:0,y:0},guard=playing&&(mouse.right||touchHold.guard);
   if(touchMode){const n=nearestEnemy();if(n)me.face=Math.atan2(n.y-me.y,n.x-me.x);else if(v.x||v.y)me.face=Math.atan2(v.y,v.x)}else if(playing)me.face=Math.atan2(mouse.y-(me.y-22),mouse.x-me.x);
   const bx=me.x,by=me.y;if(me.deadT>0||me.respawnT>0)net.dash=0;
-  if(me.webT>0||me.rideWith)net.dash=0;
-  if(!(me.deadT>0)&&net.dash>0){net.dash-=dt;move(me,net.dx*520*dt,net.dy*520*dt)}
-  else if(!me.rideWith&&(v.x||v.y)){me.sprint=canSprint(me,v);const sp=envSpeed(me)*me.s.speed*abilSpeed(me)*timeHaste(me)*sigSpeed(me)*(me.sprint?SPRINT.mul:1)*(me.deadT>0?.25:(auraHas(me,'scout')?1.08:1)*(archKey(me.char)==='scout'&&me.reviveTarget?.5:1)*(me.fastT>0?1.4:1)*(guard?.55:1)*(me.mv?.3:1)*(me.beam?0:me.chg>0?CHARGE.slow:1)*chainBonus().spd);move(me,v.x*sp*dt,v.y*sp*dt);me.walk+=dt*11*(me.sprint?SPRINT.stride:1);me.moveA=Math.atan2(v.y,v.x)}
-  me.moving=!!(v.x||v.y);
+  if(me.webT>0||me.rideWith)net.dash=0;if(me.deadT>0||me.respawnT>0||me.rideWith)me.jumpT=0;if(!(v.x||v.y))me.jumpP=0;
+  if(!(me.deadT>0)&&net.dash>0){const ds=dashSpeed(net.dash)*Math.min(dt,net.dash);net.dash-=dt;move(me,net.dx*ds,net.dy*ds)}
+  else if(me.jumpT>0&&!me.rideWith&&!(me.deadT>0||me.respawnT>0))walkStep(me,0,0,dt);
+  else if(!me.rideWith&&(v.x||v.y)){me.sprint=canSprint(me,v);me.sprintT=me.sprint?(me.sprintT||0)+dt:0;const sp=me.deadT>0?me.s.speed*.25:paceOf(me,guard,archKey(me.char)==='scout'&&me.reviveTarget);if(me.deadT>0)move(me,v.x*sp*dt,v.y*sp*dt);else walkStep(me,v.x*sp*dt,v.y*sp*dt,dt);me.walk+=dt*11*STAMINA.walk*(me.sprint?SPRINT.stride*(1+.12*(runTier(me)-1)):1);me.moveA=Math.atan2(v.y,v.x)}
+  me.moving=!!(v.x||v.y);if(!me.moving){me.sprint=false;me.sprintT=0}
   if(me.x!==bx||me.y!==by)net.pending.push({s:net.seq+1,dx:me.x-bx,dy:me.y-by});if(net.pending.length>240)net.pending.shift();
   net.reviveT-=dt;if(net.reviveT<=0&&G.mode==='play'&&(keys.has('KeyF')||touchHold.revive)){net.reviveT=.2;netSend({t:'a',n:'revive',v:true})}net.sendT+=dt;net.idleT+=dt;if(net.sendT>=1/30){net.sendT=0;netSendInput(false,v,playing)}
   tickFx(dt);
 }
 function netSendInput(force,v,playing){
   const me=G.p;if(playing===undefined)playing=G.mode==='play'&&!(me.deadT>0||me.respawnT>0);v=v||(G.mode==='play'&&!(me.respawnT>0)?moveVec():{x:0,y:0});const aim=touchMode?(me.abil?abilAim(me):{x:me.x+Math.cos(me.face)*120,y:me.y-22+Math.sin(me.face)*120}):mouse;
-  const l=playing&&!!(mouse.left||touchHold.slash),r=playing&&!!(mouse.right||touchHold.guard);
+  const l=playing&&!!(mouse.left||mouse.tap||touchHold.slash),r=playing&&!!(mouse.right||touchHold.guard);
   const body={x:+v.x.toFixed(3),y:+v.y.toFixed(3),ax:Math.round(aim.x||0),ay:Math.round(aim.y||0),l,r,sp:playing&&sprintKey},str=JSON.stringify(body),same=str===net.last;
   if(same&&!force&&!(v.x||v.y)&&net.dash<=0&&net.idleT<.25)return;
-  net.idleT=0;net.last=str;net.seq++;netSend(Object.assign({t:'i',s:net.seq},body));
+  net.idleT=0;net.last=str;mouse.tap=false;net.seq++;netSend(Object.assign({t:'i',s:net.seq},body));
 }
 function netAct(n,v){
   if(!net.inRoom)return;netSendInput(true);
-  if(n==='dash'){const me=G.p;if(me.cd.dash<=0&&!(me.deadT>0)&&net.dash<=0){const q=moveVec(),a=(q.x||q.y)?Math.atan2(q.y,q.x):me.face;net.dash=.26;net.dx=Math.cos(a);net.dy=Math.sin(a);sfx('dash')}}
+  if(n==='dash'){const me=G.p;if(me.cd.dash<=0&&!(me.deadT>0)&&net.dash<=0){const q=moveVec(),a=(q.x||q.y)?Math.atan2(q.y,q.x):me.face;net.dash=DASH.t;net.dx=Math.cos(a);net.dy=Math.sin(a);sfx('dash')}}
   netSend({t:'a',n,v});
   if(G.mode==='menu')setTimeout(()=>{if(net.inRoom&&G.mode==='menu')renderMenu()},160);
 }
@@ -137,7 +138,7 @@ function netOverlay(m,c){
   return false;
 }
 let lobbyPoll=null;
-function renderLobby(swarm){if(swarm!==undefined)net.swarmPick=!!swarm;
+function renderLobby(swarm){$('card').classList.remove('cs');if(swarm!==undefined)net.swarmPick=!!swarm;
   net.lobby=true;const c=$('card');$('ov').hidden=false;
   const side=factionOf(chosen),nm=net.name||store.get('dayrim-name')||'';
   c.innerHTML='<div class="sel-top"><h2>Play online</h2></div><div class="mlist"><p class="mhead">Up to 4 players fight together. You play as <b>the '+esc(label(chosen))+'</b> ('+(side==='hero'?'hero':'villain')+'). Everyone in a room plays on the same side.</p>'+

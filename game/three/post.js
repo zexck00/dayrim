@@ -7,6 +7,8 @@ import {buildLut,LUT_N} from './palette.js';
 const VERT=`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 const FRAG=`precision highp float;
 uniform sampler2D tScene,tDepth,tOver,tLut;uniform vec2 res;uniform vec3 ink,grade,lift;uniform vec4 tint;uniform float spread,edge,usePal,useInk,useDither,sat;
+// voxel view: the hero outline, the darker night and the flashlight (lamp: hero on screen and aim, lampS: ground units across the screen)
+uniform float charInk,dark,lampOn;uniform vec4 lamp;uniform vec2 lampS;
 varying vec2 vUv;
 // 4x4 Bayer threshold built from the 2x2 one: b2(0,0)=0, (1,0)=2, (0,1)=3, (1,1)=1
 float b2(vec2 p){return mod(2.*p.x+3.*p.y,4.);}
@@ -28,7 +30,18 @@ void main(){
     col=mix(col,ink,hit*.9);
   }
   col=mix(col,o.rgb,o.a);
+  // voxel characters (marked .75 in alpha): a dark outline round them, a light rim on top and a little more contrast, so they read on any ground
+  if(charInk>0.){vec2 px=charInk/res;bool me=abs(s.a-.75)<.07;
+    #define CH(o) (abs(texture2D(tScene,vUv+o).a-.75)<.07)
+    if(me){float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,1.16);col=(col-.5)*1.08+.515;if(!CH(vec2(0.,px.y)))col=col*1.2+.05;}
+    else if(CH(vec2(px.x,0.))||CH(vec2(-px.x,0.))||CH(vec2(0.,px.y))||CH(vec2(0.,-px.y))||CH(px*.7)||CH(-px*.7)||CH(vec2(px.x,-px.y)*.7)||CH(vec2(-px.x,px.y)*.7))col=mix(col,ink*.45,.86);}
+  vec3 base=col;
   col=mix(col,tint.rgb,tint.a);
+  // night is darker; the flashlight gives the real colours back inside its cone, and everything outside it goes a little darker still
+  if(dark>0.){bool who=charInk>0.&&abs(s.a-.75)<.07;col*=1.-(who?.08:.27)*dark;if(who)col=mix(col,base,.22*dark);
+    if(lampOn>0.){vec2 d=(vUv-lamp.xy)*lampS;float L=length(d),ca=dot(d/max(L,1.),lamp.zw),
+      cone=smoothstep(.8,.93,ca)*(1.-smoothstep(300.,560.,L)),pool=.6*(1.-smoothstep(30.,120.,L)),lit=max(cone,pool)*lampOn;
+      col*=1.-.3*dark*lampOn*(1.-lit);col=mix(col,base*vec3(1.1,1.02,.84)+vec3(.035,.028,.01),lit*min(1.,dark*1.2));}}
   // Sprites keep their hand-picked colours; the world and the effects go through dither and palette
   if(usePal>.5&&!(card&&o.a<.5)){
     if(useDither>.5)col+=(bayer(vUv*res)-.5)*spread;
@@ -47,7 +60,8 @@ export function createPost(renderer){
     tScene:{value:rt.texture},tDepth:{value:rt.depthTexture},tOver:{value:overTex},tLut:{value:lutTex},
     res:{value:new Vector2(4,4)},ink:{value:new Vector3(.1,.08,.14)},tint:{value:new Vector4(0,0,0,0)},
     spread:{value:.045},edge:{value:.002},usePal:{value:1},useInk:{value:1},useDither:{value:1},
-    grade:{value:new Vector3(1,1,1)},lift:{value:new Vector3(0,0,0)},sat:{value:1}}});
+    grade:{value:new Vector3(1,1,1)},lift:{value:new Vector3(0,0,0)},sat:{value:1},
+    charInk:{value:0},dark:{value:0},lampOn:{value:0},lamp:{value:new Vector4(0,0,1,0)},lampS:{value:new Vector2(1,1)}}});
   const quad=new Mesh(new PlaneGeometry(2,2),mat);quad.frustumCulled=false;
   const scene=new Scene();scene.add(quad);const cam=new OrthographicCamera(-1,1,1,-1,0,1);
   let w=0,h=0;

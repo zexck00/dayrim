@@ -88,14 +88,16 @@ const theName=n=>n==='Patriot'?'Falcon EX':'The '+label(n);
 const STATS={Necromancer:mkS(1,1,5,2,4),'Blood Reaper':mkS(5,1,2,3,2),'Toxin Alchemist':mkS(2,3,4,1,4),'Soul Stealer':mkS(2,1,5,1,3),'Shadow Monarch':mkS(5,2,3,2,2),Puppeteer:mkS(1,2,5,2,2),'Void Empress':mkS(1,1,5,3,2),'Plague Doctor':mkS(2,1,3,2,5),'Mad Scientist':mkS(1,5,3,1,2),'Demon Knight':mkS(5,1,2,5,1),'Gravity Weaver':mkS(1,1,5,3,2),'Mecha Tyrant':mkS(5,4,1,5,1),'Chrono Thief':mkS(3,5,2,1,2),'Swarm Queen':mkS(3,2,5,1,3),'Ice Archmage':mkS(1,1,5,3,3),'Deep Siren':mkS(4,1,4,2,3),'Ash Shaman':mkS(2,1,4,2,5),'Soul Forger':mkS(5,1,2,4,2),'Mirror Jester':mkS(4,3,3,1,2),'Cyber Priest':mkS(1,3,4,2,5),
 Guardian:mkS(3,1,1,5,2),Ranger:mkS(3,5,1,1,3),Gunslinger:mkS(3,5,1,2,2),Sage:mkS(1,1,5,2,4),Phantom:mkS(2,1,5,1,3),Pyromancer:mkS(1,1,5,1,2),Chronomancer:mkS(2,2,5,2,3),Beastmaster:mkS(5,2,1,2,3),Voidwalker:mkS(1,1,5,2,2),Exorcist:mkS(2,1,4,2,5),'Gravity Mage':mkS(1,1,5,3,2),Druid:mkS(2,1,4,2,5),Cyborg:mkS(5,4,1,4,1),Illusionist:mkS(2,3,5,1,2),Detective:mkS(3,5,1,2,2),Nurse:mkS(1,1,2,2,5),'Beat Cop':mkS(4,3,1,4,1),Vigilante:mkS(4,2,1,2,2),Reporter:mkS(2,3,2,2,2),Firefighter:mkS(5,1,1,4,2),Doctor:mkS(1,2,3,1,5),Boxer:mkS(5,1,1,3,1),Priest:mkS(1,1,5,2,4),Mechanic:mkS(4,2,2,3,1),SWAT:mkS(3,3,1,5,1),Prodigy:mkS(4,2,2,2,2),Ranger:mkS(3,3,1,2,3),Judge:mkS(4,1,3,3,1),Inventor:mkS(2,5,3,2,1),Paramedic:mkS(2,1,2,2,5),Patriot:mkS(3,5,2,3,2),Athlete:mkS(5,1,1,2,3),Baker:mkS(4,1,1,3,3),
 Boss:mkS(2,4,4,2,1),Brute:mkS(4,5,1,3,1),Sister:mkS(1,1,4,2,5),Shadow:mkS(2,5,3,1,1),Scribe:mkS(1,1,5,1,3),Chemist:mkS(1,2,4,1,5),Driver:mkS(4,3,1,2,1),Soldier:mkS(3,5,1,3,1),Spy:mkS(3,3,3,2,1),Prelate:mkS(5,1,3,2,1),Grandmaster:mkS(1,1,5,2,3),Executioner:mkS(5,1,1,4,1),Undertaker:mkS(4,1,3,3,2),Whisperer:mkS(1,2,5,2,2),Smuggler:mkS(3,5,1,2,1),Apothecary:mkS(1,2,3,1,5),Silencer:mkS(5,1,2,1,1),Medium:mkS(1,1,5,1,4),Usurer:mkS(3,2,2,2,4),Initiate:mkS(4,1,2,2,2)};
+/* Shooting (owner request 2026-12-02): guns and spells fire about 60% faster than they did. tap is each tapped shot's share of a
+   basic hit, so quick clicking gives roughly 15% more damage than before and not 60%. Spells cost less mana a shot to match. */
 /* Weapons. Power never changes, whichever enemy or stage it came from. 25 power means +100% damage. */
 const WEAPONS={
  fists:{n:'Fists',m:'unarmed',p:0,cd:.26,reach:50},knife:{n:'Knife',m:'melee',p:6,cd:.28,reach:54},cane:{n:'Cane',m:'melee',p:7,cd:.34,reach:64},baton:{n:'Baton',m:'melee',p:8,cd:.34,reach:64},pin:{n:'Rolling Pin',m:'melee',p:9,cd:.38,reach:62},wrench:{n:'Wrench',m:'melee',p:10,cd:.38,reach:62},hook:{n:'Crowbar',m:'melee',p:10,cd:.38,reach:64},torch:{n:'Flashlight',m:'melee',p:6,cd:.32,reach:60},money:{n:'Money Bag',m:'melee',p:11,cd:.44,reach:58},gavel:{n:'Gavel',m:'melee',p:12,cd:.44,reach:62},bat:{n:'Baseball Bat',m:'melee',p:13,cd:.44,reach:72},shovel:{n:'Shovel',m:'melee',p:15,cd:.5,reach:76},cleaver:{n:'Cleaver',m:'melee',p:17,cd:.5,reach:62},axe:{n:'Fire Axe',m:'melee',p:20,cd:.58,reach:76},
- pistol:{n:'Pistol',m:'shoot',p:6,cd:.34},wind:{n:'Gale Gauntlets',m:'shoot',p:9,cd:.34},camera:{n:'Flash Camera',m:'shoot',p:4,cd:.3},tommy:{n:'Tommy Gun',m:'shoot',p:3,cd:.22},shotgun:{n:'Sawed-off Shotgun',m:'shoot',p:4,cd:.38},blaster:{n:'Blaster',m:'shoot',p:16,cd:.6},
- candle:{n:'Cursed Candle',m:'spell',p:6,cd:.42,cost:4},book:{n:'Spell Book',m:'spell',p:10,cd:.5,cost:6},flask:{n:'Potion Flask',m:'spell',p:12,cd:.55,cost:7},orb:{n:'Magic Orb',m:'spell',p:15,cd:.6,cost:9},
- sword:{n:'Dark Blade',m:'melee',p:16,cd:.46,reach:72},scythe:{n:'Reaper Scythe',m:'melee',p:19,cd:.54,reach:84},hammer:{n:'Forge Hammer',m:'melee',p:22,cd:.62,reach:70},trident:{n:'Trident',m:'melee',p:15,cd:.48,reach:86},staff:{n:'Magic Staff',m:'spell',p:13,cd:.56,cost:8},
- bow:{n:'Longbow',m:'shoot',p:9,cd:.42},spear:{n:'Spear',m:'melee',p:14,cd:.46,reach:84},cards:{n:'Trick Cards',m:'spell',p:8,cd:.46,cost:5},
- shield:{n:'Knight Shield',m:'shield',p:5,cd:.46,reach:56},medkit:{n:'Medkit',m:'heal',p:3,cd:.4,reach:56},censer:{n:'Holy Censer',m:'heal',p:5,cd:.44,reach:60},herb:{n:'Living Herb',m:'heal',p:4,cd:.4,reach:56}
+ pistol:{n:'Pistol',m:'shoot',p:6,cd:.2,tap:.7},wind:{n:'Gale Gauntlets',m:'shoot',p:9,cd:.21,tap:.72},camera:{n:'Flash Camera',m:'shoot',p:4,cd:.2,tap:.76},tommy:{n:'Tommy Gun',m:'shoot',p:3,cd:.13,tap:.7},shotgun:{n:'Sawed-off Shotgun',m:'shoot',p:4,cd:.38},blaster:{n:'Blaster',m:'shoot',p:16,cd:.34,tap:.66},
+ candle:{n:'Cursed Candle',m:'spell',p:6,cd:.28,cost:3,tap:.76},book:{n:'Spell Book',m:'spell',p:10,cd:.32,cost:4,tap:.74},flask:{n:'Potion Flask',m:'spell',p:12,cd:.36,cost:5,tap:.74},orb:{n:'Magic Orb',m:'spell',p:15,cd:.38,cost:6,tap:.74},
+ sword:{n:'Dark Blade',m:'melee',p:16,cd:.46,reach:72},scythe:{n:'Reaper Scythe',m:'melee',p:19,cd:.54,reach:84},hammer:{n:'Forge Hammer',m:'melee',p:22,cd:.62,reach:70},trident:{n:'Trident',m:'melee',p:15,cd:.48,reach:86},staff:{n:'Magic Staff',m:'spell',p:13,cd:.36,cost:5,tap:.74},
+ bow:{n:'Longbow',m:'shoot',p:9,cd:.26,tap:.72},spear:{n:'Spear',m:'melee',p:14,cd:.46,reach:84},cards:{n:'Trick Cards',m:'spell',p:8,cd:.3,cost:3,tap:.74},
+ shield:{n:'Sword and Shield',m:'shield',p:5,cd:.42,reach:64},medkit:{n:'Medkit',m:'heal',p:3,cd:.4,reach:56},censer:{n:'Holy Censer',m:'heal',p:5,cd:.44,reach:60},herb:{n:'Living Herb',m:'heal',p:4,cd:.4,reach:56}
 };
 const weaponOf=name=>{const w=SPECS[name].w;return w&&w!=='fist'?w:'fists'};
 /* Characters whose own weapon is a spell pay mana for every basic attack, so their mana comes back twice as fast. The three asset villains attack without mana. */
@@ -363,7 +365,27 @@ function homeSpot(p){let x=G.safe.x+60,y=G.safe.y+30;if(G.boss&&G.arena){const a
 function doUnstuck(){const p=G.p;if(!p||p.deadT>0||p.respawnT>0||G.mode!=='play')return;if((p.unstuckT||0)>0){addLog('Unstuck ready in '+Math.ceil(p.unstuckT)+' seconds.');return}
   p.unstuckT=UNSTUCK_CD;if(p.carry){p.carry.by=0;p.carry=null}const to=blocked(p.x,p.y,p.r||14)?freeSpot(p.x,p.y,p.r||14):homeSpot(p);p.x=to.x;p.y=to.y;p.dashT=0;p.inv=Math.max(p.inv||0,1.5);
   burst(p.x,p.y-20,'#8fe0ff',14,140);text(p.x,p.y-80,'Unstuck','#8fe0ff',true)}
-function move(e,dx,dy){let hit=false;if(!blocked(e.x+dx,e.y,e.r))e.x+=dx;else hit=true;if(!blocked(e.x,e.y+dy,e.r))e.y+=dy;else hit=true;return hit}
+/* Fast movers (a sprinting wolf covers 80 units in one slow frame) go in short steps, so nobody jumps over a wall */
+const MOVE_STEP=12;
+function move(e,dx,dy){const n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/MOVE_STEP);if(!(n>1))return moveStep(e,dx,dy);let hit=false;for(let i=0;i<n&&i<60;i++)hit=moveStep(e,dx/n,dy/n)||hit;return hit}
+function moveStep(e,dx,dy){let hit=false;if(!blocked(e.x+dx,e.y,e.r))e.x+=dx;else hit=true;if(!blocked(e.x,e.y+dy,e.r))e.y+=dy;else hit=true;return hit}
+/* Water borders (owner request 2026-12-02): wherever open ground or a bridge meets water there is a low border (rails on
+   bridges, stones on the shore). Walking into it stops you; keep pushing for RIM.push seconds, or run at it, and you jump
+   over on your own. Dodges, abilities, enemies and the bat form are never stopped by it. The browser runs the same
+   walkStep for its own player, so the jump is felt at once online. pad: how far from the border you stop. */
+const RIM={pad:9,push:.13,t:.32,v:98,side:.7,h:17};
+const rimAt=(x,y,w)=>{const W=G.w;if(x<0||y<0)return false;const tx=x/T|0,ty=y/T|0;if(tx>=MW||ty>=MH||!W.ground)return false;const i=idx(tx,ty);return !W.map[i]&&(W.ground[i]===3)!==w};
+const wetAt=(x,y)=>rimAt(x,y,false);
+function walkStep(p,dx,dy,dt){
+  if(p.jumpT>0){const s=Math.min(dt,p.jumpT);p.jumpT=Math.max(0,p.jumpT-dt);p.jumpP=0;move(p,(p.jumpX||0)*s,(p.jumpY||0)*s);return}
+  if(!(dx||dy)){p.jumpP=0;return}
+  if(batForm(p)){move(p,dx,dy);return}
+  const w=wetAt(p.x,p.y),sx=Math.sign(dx),sy=Math.sign(dy),bx=!!sx&&rimAt(p.x+dx+sx*RIM.pad,p.y,w);let by=!!sy&&rimAt(p.x,p.y+dy+sy*RIM.pad,w);
+  if(!bx&&!by){const nx=p.x+dx;if(sy&&rimAt(nx,p.y+dy+sy*RIM.pad,wetAt(nx,p.y)))by=true;else{p.jumpP=0;move(p,dx,dy);return}}
+  /* a light touch along the border only slides; pushing into it for a moment, or running at it, jumps */
+  const l=Math.hypot(dx,dy),into=Math.max(bx?Math.abs(dx):0,by?Math.abs(dy):0)/l;p.jumpP=into>.35?(p.jumpP||0)+dt:0;
+  if(p.jumpP>(p.sprint?0:RIM.push)-1e-9){const useX=bx&&(!by||Math.abs(dx)>=Math.abs(dy)),k=l/Math.max(dt,1e-3)*RIM.side;p.jumpT=RIM.t;p.jumpP=0;p.jumpX=useX?sx*RIM.v:dx/l*k;p.jumpY=useX?dy/l*k:sy*RIM.v;return}
+  move(p,bx?0:dx,by?0:dy)}
 function los(a,b){const d=dist(a,b),n=Math.ceil(d/18);for(let i=1;i<n;i++){const t=i/n;if(wall((a.x+(b.x-a.x)*t)/T|0,(a.y+(b.y-a.y)*t)/T|0))return false}return true}
 function updateFlow(){
   const {flow,queue,map}=G.w;flow.fill(-1);let h=0,t=0;for(const q of alivePlayers()){const s=idx(clamp(q.x/T|0,0,MW-1),clamp(q.y/T|0,0,MH-1));if(flow[s]<0){flow[s]=0;queue[t++]=s}}
@@ -405,6 +427,15 @@ function dawnRetreat(e,dt){if(!e.retreat){if(dn().id!=='dawn'||!canRetreat(e))re
   const b=Math.atan2(e.y-q.y,e.x-q.x);stepMove(e,b,e.sp*dt);e.ang=b;e.walk+=dt*6;e.moving=true;return true}
 /* The clock crossed the warning hour this frame (handles the wrap past midnight). */
 function duskCrossed(h0,h1){const w=DAYNIGHT.warnAt;return h1>=h0?h0<w&&h1>=w:h0<w||h1>=w}
+/* Weather (owner request 2026-12-02): sunny, breeze, rain (light, steady, heavy), snow or a storm, picked at random at
+   dawn and again at nightfall, so one weather lasts the whole day or the whole night. It is drawn and heard only; it
+   changes no rule. Story chapters hold their hour still, so there it changes every WX.story seconds. G.wx is sent to
+   every client. wx: {k, lv (rain 1 to 3)}. */
+const WX={w:[['sun',30],['breeze',20],['rain',27],['snow',13],['storm',10]],story:240,night:19,day:5};
+const wxNight=h=>h>=WX.night||h<WX.day;
+function rollWeather(not){const L=WX.w.filter(q=>q[0]!==not);let r=Math.random()*L.reduce((a,q)=>a+q[1],0),k=L[0][0];for(const q of L){r-=q[1];if(r<0){k=q[0];break}}return{k,lv:k==='rain'?1+Math.min(2,Math.floor(Math.random()*3)):k==='storm'?3:1}}
+function wxStep(dt){if(!G.wx){G.wx=rollWeather();G.wxN=wxNight(G.hour);G.wxT=0;return}const n=wxNight(G.hour);G.wxT=(G.wxT||0)+dt;if(n===G.wxN&&!(G.story&&G.wxT>WX.story))return;G.wxN=n;G.wxT=0;G.wx=rollWeather(G.wx.k==='rain'?null:G.wx.k)}
+const wxWire=()=>G.wx?G.wx.k+':'+G.wx.lv:'',wxRead=s=>{const a=String(s||'').split(':'),k=a[0];if(!WX.w.some(q=>q[0]===k))return null;return{k,lv:clamp(a[1]|0,1,3)}};
 function tintOf(h,n){h=(h%24+24)%24;const warm=(h>=5&&h<8)||(h>=16&&h<20);return warm&&n<.75?{c:[235,120,60],a:.16+.12*Math.sin(n*Math.PI)}:{c:[14,18,52],a:n*.62}}
 const clock=h=>{h=(h%24+24)%24;const hh=h|0,m=(h-hh)*60|0;return String(hh).padStart(2,'0')+':'+String(m-(m%5)).padStart(2,'0')};
 
@@ -536,10 +567,10 @@ function objStep(dt){const o=G.obj;if(!o||o.done||G.story)return;const st=o.step
   if(!(st.met!==undefined?st.met:st.have>=st.need))return;o.i++;const next=o.steps[o.i];if(!next){o.done=true;openGate()}else onStepStart(next)}
 /* The wounded scout the Stage 1 objective asks for. Revived only by a player holding F beside them. */
 function spawnScout(){const o=randomOpen(320,900)||randomOpen(0,2200)||{x:G.safe.x+140,y:G.safe.y+40};const hp=40*stageScale(G.stage),c={name:'Scout',x:o.x,y:o.y,r:9,dx:0,dy:1,t:0,walk:0,quip:null,qt:0,sp:0,hp,maxHp:hp,scare:0,kx:0,ky:0,flash:0,wounded:true,reviveT:0,art:'Tourist'};G.npcs.push(c);G.banner={t:3.2,a:'A scout is down',b:'Find the scout and hold F or Revive nearby'};return c}
-function enterStage(n,keepKills){for(const q of G.players){q.abil=null;q.abilCast=null;q.beam=null;q.burst=null;q.lungeT=0;q.chg=0;q.holdT=0}
+function enterStage(n,keepKills){for(const q of G.players){q.abil=null;q.abilCast=null;q.beam=null;q.burst=null;q.lungeT=0;q.chg=0;q.holdT=0;q.jumpT=0;q.jumpP=0}
   const kept=keepKills?G.killsStage:0;
   G.stage=n;G.seed=Math.random()*2147483647|0;if(G.story)setMapSize(STORY_MW,STORY_MH);else setMapSize(STAGE_MW,STAGE_MH);G.w=G.story?storyMap(G.story.ci):genCitySeeded(G.seed);G.enemies=[];G.shots=[];G.loot=[];G.fx=[];G.texts=[];G.npcs=[];G.props=[];G.shadeUp=false;G.shadeDone=false;G.boss=null;G.arena=null;G.flesh=null;G.tide=0;G.tideT=0;G.valeT=VALE.first;G.chain={n:0,t:0,tier:null};G.link=null;G.killsStage=kept;G.spawnT=0;G.clearPending=0;G.hopeMax=G.mp?Math.max(3,partyScale().hope):0;G.hopeSpent=0;G.hope=G.hopeMax;
-  const st=STAGES[n-1];G.hour=st.h;placeInStage(n);sideInit();springInit();
+  const st=STAGES[n-1];G.hour=st.h;G.wx=rollWeather();G.wxN=wxNight(G.hour);G.wxT=0;placeInStage(n);sideInit();springInit();
   G.players.forEach((q,i)=>{q.x=G.safe.x+60-i*30;q.y=G.safe.y+30;q.combo=0;q.comboT=0;q.comboTier=null;q.ult=null;q.mv=null;q.killerT=0;q.boonPending=false;q.weaponHealCd=0;q.teamCd=0;q.breakReady=0;q.tauntGuard=0;q.mendT=0;q.deadT=0;q.respawnT=0;q.reviveHold=0;q.reviveTarget=0;q.reviveProgress=0;q.carry=null;clearEncounterStatus(q);if(!keepKills){q.secondWind=false;q.downCount=0;q.lastDown=-100}});
   G.cam={x:G.p.x,y:G.p.y};
   /* Story chapters bring their own people, enemies and objectives. */
@@ -595,7 +626,7 @@ function loadRun(sv){
   G=baseState(false);G.p=Object.assign(freshPlayer(sv.char),sv);G.players=[G.p];achievementInit(G.p,true);{const p=G.p;delete p.gear.weapon;p.bag=p.bag.filter(i=>i.slot!=='weapon');if(!p.weapons.includes('fists'))p.weapons.unshift('fists');if(!p.weapons.includes(p.weapon))p.weapon='fists'}recalc();enterStage(sv.stage);G.p.secondWind=!!sv.secondWind;G.p.hp=G.p.s.maxHp;G.p.mana=G.p.s.maxMana;writeSave();
 }
 function demoScene(){
-  G=baseState(true);G.p=freshPlayer(chosen);G.players=[G.p];recalc();enterStage(1);G.p.hp=G.p.s.maxHp;G.p.mana=G.p.s.maxMana;G.hour=11;G.banner=null;
+  G=baseState(true);G.p=freshPlayer(chosen);G.players=[G.p];recalc();enterStage(1);G.p.hp=G.p.s.maxHp;G.p.mana=G.p.s.maxMana;G.hour=11;G.wx={k:'sun',lv:1};G.banner=null;
 }
 function addLog(html){if(G.p&&G.p.ai)return;G.log.unshift(html);G.log.length=Math.min(G.log.length,6);dirty()}
 let isDirty=true;function dirty(){isDirty=true}
@@ -621,8 +652,8 @@ function spawnMob(minD=500,at=null,forceStrong=null){
   if(!strong&&G.stage===1&&G.enemies.filter(x=>x.role==='healer').length===0&&G.enemies.length>=2){e.role='healer';e.method='heal';e.a.melee=false;e.a.atk=1.8;e.healT=2}
   e.bornNight=P.id==='night';partyToughen(e);G.enemies.push(e);return e;
 }
-/* Every minute two villains walk in. They come from the far side of the player, not on top of them. */
-function spawnVillainPair(){for(let i=0;i<2;i++){const e=spawnRival(620,false,null,pick(ENEMY_VILLAINS));if(e){e.hp*=2.6;e.maxHp=e.hp;e.xp*=4;e.gold*=3;e.dmg*=1.25;e.vill=true}}G.banner={t:2.6,a:'Two villains arrive',b:'Their minions came first. Now they want you.'};sfx('boom');G.npcs.forEach(c=>say(c,'villain',.25))}
+/* Every minute two villains walk in, unannounced (owner request 2026-12-02). They come from the far side of the player, not on top of them. */
+function spawnVillainPair(){for(let i=0;i<2;i++){const e=spawnRival(620,false,null,pick(ENEMY_VILLAINS));if(e){e.hp*=2.6;e.maxHp=e.hp;e.xp*=4;e.gold*=3;e.dmg*=1.25;e.vill=true}}G.npcs.forEach(c=>say(c,'villain',.25))}
 const isRangedName=n=>['shoot','spell'].includes(WEAPONS[weaponOf(n)].m);
 function dayPick(fac){const all=Object.keys(ROSTER[fac]),rng=all.filter(isRangedName);return rng.length&&Math.random()<dn().ranged?pick(rng):pick(all)}
 function spawnRival(minD=500,elite=null,at=null,force=null){
@@ -643,7 +674,7 @@ function spawnNpc(){const o=randomOpen(0,5000);if(!o)return;const hp=26*stageSca
 const BOSS_GUARD_MAX=100,BOSS_STAGGER=5,BOSS_TELEGRAPH=.6,BOSS_ENRAGE_BASE=240,BOSS_ENRAGE_STEP=30,BOSS_ENRAGE_RATE=.66,BOSS_STAGGER_DMG=1.5;
 const BOSS_PHASES={1:[.5],2:[.6,.25],3:[.5],4:[.6,.3],5:[.6,.3],6:[.66],7:[.5,.2]};
 const BOSS_GUARD_GAIN={break:34,reaction:22,special:10,eye:30};
-function bossGuard(e,amt){if(!e||e.kind!=='boss'||e.staggerT>0)return;e.guard=Math.min(e.guardMax||BOSS_GUARD_MAX,(e.guard||0)+amt);if(e.guard>=(e.guardMax||BOSS_GUARD_MAX)){e.guard=0;e.staggerT=BOSS_STAGGER;sfx('boss_stagger');e.tel=null;e.act='walk';e.actT=BOSS_STAGGER;text(e.x,e.y-e.ah*.8,'STAGGERED','#ffd860',true);shake(8);sfx('boom');addLog('The boss is staggered.')}}
+function bossGuard(e,amt){if(!e||e.kind!=='boss'||e.staggerT>0)return;e.guard=Math.min(e.guardMax||BOSS_GUARD_MAX,(e.guard||0)+amt);if(e.guard>=(e.guardMax||BOSS_GUARD_MAX)){e.guard=0;e.staggerT=BOSS_STAGGER;sfx('boss_stagger');e.tel=null;e.act='walk';e.actT=BOSS_STAGGER;text(e.x,e.y-e.ah*.8,'STAGGERED','#ffd860',true);quake(8);sfx('boom');addLog('The boss is staggered.')}}
 /* Enemy voices (tools/make_audio.py): weak and strong voices for minions and role enemies (brutes, guards and elites
    sound strong), and creature voices for Stalkers, Lurkers and art monsters. Bosses and the three kit villains have their own. */
 const mobVoice=e=>e.kind==='boss'||e.vill?null:(e.role==='stalker'||e.role==='lurker'||(e.art&&!e.mob))?'beast':(e.mob==='strong'||e.elite||e.role==='brute'||e.role==='guard'||e.scrapGolem||e.shieldbearer)?'strong':'weak';
@@ -652,7 +683,7 @@ function enemySfx(e,ev){const v=mobVoice(e);if(v)sfx(v+'_'+ev)}
 function enemyVoiceWatch(e){if(e.dead)return;if(e.aware&&!e.spoke){e.spoke=1;enemySfx(e,'spot')}
   const busy=(e.wind||0)>0||(e.atkShow||0)>0||(e.castT||0)>0||(e.aimT||0)>0||(e.pounceT||0)>0;if(busy&&!e.attacking)enemySfx(e,'attack');e.attacking=busy}
 function bossTelegraph(e,kind,r,dur){sfx('boss_warn');e.tel={k:kind,r,r2:r,dur:Math.max(BOSS_TELEGRAPH,dur)};e.actT=e.tel.dur;return e.tel}
-function bossPhaseCheck(e){if(e.kind!=='boss')return;if(e.fleshSplit){fleshAfterDamage(e);return}const th=BOSS_PHASES[e.kit||G.stage]||[];const frac=e.hp/e.maxHp;while((e.phase||0)<th.length&&frac<=th[e.phase]){e.phase=(e.phase||0)+1;sfx('boss_phase');G.shots=G.shots.filter(s=>s.from!=='e');const fx=BOSS_PHASE_FX[e.kit||G.stage];if(fx)fx(e);e.breatherT=2;e.act='walk';e.actT=2;e.tel=null;G.banner=(e.kit||G.stage)===7?(e.phase===1?{t:3,a:'Rust Field',b:'Shock it with the charged coil'}:{t:3,a:'Last Stand',b:'Watch the faster combo'}):(e.kit||G.stage)===6&&e.phase===1?{t:3,a:'Keep them apart',b:'Separate the bodies or they heal'}:{t:2.4,a:'Phase '+(e.phase+1),b:'It changes its attack'};shake(6);sfx('boom');burst(e.x,e.y-30,'#ffd8a0',40,240)}}
+function bossPhaseCheck(e){if(e.kind!=='boss')return;if(e.fleshSplit){fleshAfterDamage(e);return}const th=BOSS_PHASES[e.kit||G.stage]||[];const frac=e.hp/e.maxHp;while((e.phase||0)<th.length&&frac<=th[e.phase]){e.phase=(e.phase||0)+1;sfx('boss_phase');G.shots=G.shots.filter(s=>s.from!=='e');const fx=BOSS_PHASE_FX[e.kit||G.stage];if(fx)fx(e);e.breatherT=2;e.act='walk';e.actT=2;e.tel=null;G.banner=(e.kit||G.stage)===7?(e.phase===1?{t:3,a:'Rust Field',b:'Shock it with the charged coil'}:{t:3,a:'Last Stand',b:'Watch the faster combo'}):(e.kit||G.stage)===6&&e.phase===1?{t:3,a:'Keep them apart',b:'Separate the bodies or they heal'}:{t:2.4,a:'Phase '+(e.phase+1),b:'It changes its attack'};quake(6);sfx('boom');burst(e.x,e.y-30,'#ffd8a0',40,240)}}
 function bossEnrage(e,dt){if(e.enrageT===undefined)e.enrageT=BOSS_ENRAGE_BASE+BOSS_ENRAGE_STEP*G.stage;e.enrageT-=dt;if(e.enrageT<=0&&!e.enraged){e.enraged=true;e.cd*=.7;G.banner={t:3,a:'Enraged',b:'Its attacks come faster'};sfx('level');addLog('The boss is enraged.')}}
 const bossCd=e=>e.enraged?BOSS_ENRAGE_RATE:1;
 /* ---------- Stage 1: Crystal Scurrier ----------
@@ -668,7 +699,7 @@ function spawnPillars(n){let made=0;for(let i=0;i<220&&made<n;i++){const c=pick(
     addProp('pillar',x,y,26);made++}
   while(made<n){const a=rnd(TAU),o=G.boss||G.p;addProp('pillar',o.x+Math.cos(a)*170,o.y+Math.sin(a)*170,26);made++}
   G.banner={t:2.6,a:'Crystal pillars',b:soloPlay()?'A charged move breaks one':'Hit one together, within 2s'}}
-function breakPillar(c){if(!c||c.done)return false;c.done=true;G.fx.push({k:'ring',x:c.x,y:c.y,r:10,to:90,t:.35,m:.35,c:'#bff0ff'});burst(c.x,c.y,'#bff0ff',26,210);shake(4);sfx('boom');text(c.x,c.y-44,'Pillar broken','#8fd6ff',true);return true}
+function breakPillar(c){if(!c||c.done)return false;c.done=true;G.fx.push({k:'ring',x:c.x,y:c.y,r:10,to:90,t:.35,m:.35,c:'#bff0ff'});burst(c.x,c.y,'#bff0ff',26,210);quake(4);sfx('boom');text(c.x,c.y-44,'Pillar broken','#8fd6ff',true);return true}
 /* A pillar only breaks on timing, never on raw damage. */
 function pillarHit(c,p,charged){if(!c||c.done)return false;
   if(soloPlay()){if(!charged){text(c.x,c.y-44,'Charged move','#8fd6ff',true);return false}const done=breakPillar(c);if(done)achievementUnlock(p,'pillar');return done}
@@ -773,7 +804,7 @@ function bossActStage(e,dt,d,seen,p,n){const a=e.act;
   if(a==='beam'){e.beamA+=e.beamDir*GLOOM.beamSweep/GLOOM.beamT*dt;e.ang=e.beamA;bossHurtWhere(q=>inBeam(e,q,e.beamA,GLOOM.beamLen,GLOOM.beamW),e.dmg*.9);
     if(soloPlay()&&!(e.eyeT>0)&&p.dashT>0&&inBeam(e,p,e.beamA,GLOOM.beamLen,GLOOM.beamW+30))openEye(e,Math.atan2(p.y-e.y,p.x-e.x));
     if(e.actT<=0){if((e.phase||0)>=2&&!e.beamTwice){e.beamTwice=true;e.beamDir*=-1;e.act='beamAim';bossTelegraph(e,'beam',GLOOM.beamLen,BOSS_TELEGRAPH)}else{e.act='walk';e.actT=rnd(1.2,2.2)}}return true}
-  if(a==='slam3'){if(e.actT<=0){const sp=(e.tel&&e.tel.spots)||[];bossHurtWhere(q=>sp.some(s=>Math.hypot(q.x-s.x,q.y-s.y)<GLOOM.slamR+q.r),e.dmg*1.2);for(const s of sp){G.fx.push({k:'ring',x:s.x,y:s.y,r:10,to:GLOOM.slamR+10,t:.3,m:.3,c:'#c88cff'});burst(s.x,s.y,'#8a6aa8',10,170)}e.tel=null;shake(5);sfx('boom');e.act='walk';e.actT=rnd(1.2,2)}return true}
+  if(a==='slam3'){if(e.actT<=0){const sp=(e.tel&&e.tel.spots)||[];bossHurtWhere(q=>sp.some(s=>Math.hypot(q.x-s.x,q.y-s.y)<GLOOM.slamR+q.r),e.dmg*1.2);for(const s of sp){G.fx.push({k:'ring',x:s.x,y:s.y,r:10,to:GLOOM.slamR+10,t:.3,m:.3,c:'#c88cff'});burst(s.x,s.y,'#8a6aa8',10,170)}e.tel=null;quake(5);sfx('boom');e.act='walk';e.actT=rnd(1.2,2)}return true}
   if(a==='pulse'){if(e.actT<=0){e.tel=null;for(const q of G.players)q.blindT=GLOOM.blindT;G.fx.push({k:'ring',x:e.x,y:e.y-30,r:20,to:520,t:.5,m:.5,c:'#3a2050'});text(e.x,e.y-e.ah,'BLINDING PULSE','#c88cff',true);e.act='call';e.actT=.3}return true}
   if(a==='gaze'){const t=G.players.find(q=>(q.id||1)===e.gazeId);if(t)e.ang=Math.atan2(t.y-e.y,t.x-e.x);if(e.actT<=0){e.tel=null;e.act='walk';e.actT=rnd(1.4,2.4);if(t&&!(t.deadT>0)){if(angGap(t.face||0,Math.atan2(e.y-t.y,e.x-t.x))<Math.PI/2){t.stunT=GLOOM.stun;const me=G.p;G.p=t;hurtPlayer(e.dmg*.6);G.p=me;text(t.x,t.y-80,'STUNNED','#c88cff',true)}else openEye(e,Math.atan2(t.y-e.y,t.x-e.x))}}return true}
   if(a==='wail'){if(e.actT<=0){e.tel=null;e.act='wailGo';e.wailR=e.r;e.wailHit=[];sfx('bolt')}return true}
@@ -812,36 +843,36 @@ function escapeCheck(e){if((G.stage||1)<5)return;if(e.escT0===undefined||G.t-e.e
    and accept. Quests never block the gate. */
 const STAGE_GOAL={1:'Free Sunrise Hollow: drive out the foes and slay the Crystal Scurrier.',2:'Light the way through Noonshade Thicket and blind the Gloom Eye.',3:'Cross Duskwater Fen before the tide and silence the Banshee Phantasm.',4:'Break into the Webbed Barrow and crack the Chitin Horror.',5:'Cleanse Sporefall Marsh and fell the Spore Brute.',6:'Hold the crumbling Ruined Vale and tear apart the Flesh Amalgam.',7:'Brave the rusting woods and scrap the Rusted Ghoul.',8:'Delve the Midnight Warrens and shut down the Cyber Dread.',9:'Walk the Blightmoor and unravel the Void Weaver.',10:'Face The Last Night and end the Nameless King.'};
 const SIDE_QUESTS={
- 1:[{id:'s1a',giver:'Miller Hob',title:"The miller's lost sheep",kind:'rescue',item:'Sheep',story:['A storm scattered my flock, and old Bramble never came home.','Find her in the hills and walk her back to the haven, would you?'],gold:40},
-    {id:'s1b',giver:'Herbwife Ela',title:'Sunpetals for a fever',kind:'gather',item:'Sunpetal',n:8,story:['The village children burn with fever.','Sunpetals bloom across the hollow. Bring me eight before it worsens.'],gold:35},
-    {id:'s1c',giver:'Watchman Dorr',title:'The bandit captain',kind:'bounty',item:'Captain Redcap',story:['A captain leads raids on our road at dusk.','End him, and the watch will pay you well.'],gold:55,loot:true}],
- 2:[{id:'s2a',giver:'Herbalist Wren',title:'Moonpetals for the herbalist',kind:'gather',item:'Moonpetal',n:8,story:['Moonpetals only grow where the thicket is darkest.','Gather eight and I can brew sight against the Gloom.'],gold:50},
-    {id:'s2b',giver:'Ranger Tess',title:'The poisoned spring',kind:'cleanse',item:'Tainted spring',n:3,story:['Something has fouled the three springs in the thicket.','Stand by each one until the water runs clear.'],gold:55},
-    {id:'s2c',giver:'Courier Jem',title:'A letter through the thorns',kind:'deliver',item:'Sealed letter',story:['This letter must reach the woodcutters past the thorns.','Carry it to their camp. Mind the beasts.'],gold:50}],
- 3:[{id:'s3a',giver:'Bellkeeper Oswin',title:'The drowned bell of Duskwater',kind:'hold',item:'Old bell tower',n:20,story:['When the bell tower sank, the fen went silent.','Guard the old tower while I ring it one last time.'],gold:70},
-    {id:'s3b',giver:'Fisher Maud',title:'Lost in the reeds',kind:'rescue',item:'Lost boy',story:['My boy chased a light into the reeds at dusk.','Find him and bring him home before the tide.'],gold:65},
-    {id:'s3c',giver:'Witch Nell',title:'Bog-lantern wicks',kind:'gather',item:'Glow-wick',n:10,story:['Bog lanterns guide the lost, but their wicks are spent.','Gather ten glow-wicks from the fen for me.'],gold:60}],
- 4:[{id:'s4a',giver:'Gravekeeper Sol',title:'Silence the web-mother',kind:'bounty',item:'The Web-Mother',story:['A brood-mother nests among the barrows.','Kill her before her young hatch.'],gold:90,loot:true},
-    {id:'s4b',giver:'Priest Avel',title:'Restless barrows',kind:'cleanse',item:'Restless barrow',n:3,story:['Three barrows will not stay quiet.','Stand at each and let them rest again.'],gold:85},
-    {id:'s4c',giver:'Digger Bram',title:'Bones for the ossuary',kind:'gather',item:'Old bone',n:10,story:['The dead deserve their place in the ossuary.','Gather ten scattered bones for me.'],gold:80}],
- 5:[{id:'s5a',giver:'Alchemist Ivo',title:'Purify the spore wells',kind:'cleanse',item:'Spore well',n:3,story:['Spores choke the three wells.','Burn them clean by standing watch over each one.'],gold:120},
-    {id:'s5b',giver:'Mushroom-wife Gilda',title:'Glowcaps for the cure',kind:'gather',item:'Glowcap',n:10,story:['Glowcaps cure the spore-cough.','Pick ten before the marsh rots them.'],gold:110},
-    {id:'s5c',giver:'Hunter Kael',title:'The rot-hound',kind:'bounty',item:'Rot-Hound Grisk',story:['A hound twisted by spores hunts my trail.','Put it down for good.'],gold:140,loot:true}],
- 6:[{id:'s6a',giver:'Scholar Vey',title:"The vale's stolen relic",kind:'deliver',item:'Stone relic',story:['Raiders took our relic to sell beyond the vale.','I got it back. Carry it to the old shrine, quickly.'],gold:160},
-    {id:'s6b',giver:'Mason Gerd',title:'Shore up the ruins',kind:'hold',item:'Leaning ruin',n:22,story:['That old wall is about to fall on my crew.','Hold off the beasts while we brace it.'],gold:170},
-    {id:'s6c',giver:'Widow Ama',title:"A soldier's dog",kind:'rescue',item:'Loyal hound',story:["My husband's hound still waits at the battlefield.",'Bring her home to me.'],gold:150}],
- 7:[{id:'s7a',giver:'Lamplighter Fen',title:'Rust-eaten lanterns',kind:'cleanse',item:'Rusted lantern',n:3,story:['Rust has eaten the lanterns on the woodland path.','Relight each one while I fetch oil.'],gold:210},
-    {id:'s7b',giver:'Smith Oda',title:'Iron for the forge',kind:'gather',item:'Iron scrap',n:12,story:['My forge is cold without iron.','Bring me twelve scraps from the rusting woods.'],gold:200},
-    {id:'s7c',giver:'Tinker Pell',title:'The scrap warden',kind:'bounty',item:'Scrap Warden',story:['A warden of rust guards the old machines.','Bring it down and the parts are yours.'],gold:240,loot:true}],
- 8:[{id:'s8a',giver:'Foreman Rusk',title:"The crystal miner's last shift",kind:'rescue',item:'Trapped miner',story:['One of my miners never came up.','Find him in the warrens and lead him out.'],gold:280},
-    {id:'s8b',giver:'Seer Lio',title:'Singing crystals',kind:'gather',item:'Singing crystal',n:12,story:['The crystals hum warnings of what is coming.','Bring me twelve to listen to.'],gold:270},
-    {id:'s8c',giver:'Warden Hale',title:'Hold the lift',kind:'hold',item:'Mine lift',n:25,story:['The lift is our only way out.','Keep the creatures off it while it climbs.'],gold:300}],
- 9:[{id:'s9a',giver:'Pilgrim Ysolde',title:'Void-touched pilgrim',kind:'deliver',item:'Pilgrim relic',story:['The void is in me. I cannot walk on.','Carry my relic to the moor shrine for me.'],gold:360},
-    {id:'s9b',giver:'Exorcist Brann',title:'Seal the rifts',kind:'cleanse',item:'Void rift',n:3,story:['Three rifts bleed the void onto the moor.','Stand at each until it seals.'],gold:380},
-    {id:'s9c',giver:'Knight Aldric',title:'The fallen champion',kind:'bounty',item:'Champion Morvane',story:['My old champion walks the moor, void-taken.','Free him with your blade.'],gold:420,loot:true}],
- 10:[{id:'s10a',giver:'Herald Corin',title:"The king's broken crown",kind:'gather',item:'Crown shard',n:12,story:['The old crown shattered across the land.','Gather twelve shards, so his power wanes.'],gold:520},
-    {id:'s10b',giver:'Last Priest',title:'The final vigil',kind:'hold',item:'Last altar',n:30,story:['The last altar must burn until dawn.','Guard it against the night.'],gold:560},
-    {id:'s10c',giver:'Queen Mira',title:"The queen's champion",kind:'bounty',item:'The Black Knight',story:["The king's black knight hunts the living.",'End him and I will reward you as a queen should.'],gold:620,loot:true}]
+ 1:[{id:'s1a',giver:'Miller Hob',title:"The miller's lost sheep",kind:'rescue',item:'Sheep',story:["That storm broke my fence and my flock went every which way. I got eleven back. Bramble makes twelve.","She answers to her name, to bread, and to nobody else. She will follow anyone who stays close."],yes:"Bless you. If she bites, it means she likes you.",no:"Then I will keep the gate open and the bread out.",mid:"No Bramble yet? Listen for a bleat with an attitude.",won:"Bramble! Look at the state of you. And you, hero. Same to you, with thanks.",gold:40},
+    {id:'s1b',giver:'Herbwife Ela',title:'Sunpetals for a fever',kind:'gather',item:'Sunpetal',n:8,story:["Six children with the same fever, and one old woman with a pot. I do not like those numbers.","Sunpetals bring it down by morning. They grow out in the open, gold as a coin."],yes:"Pick them whole, stem and all. The stem does the work.",no:"I understand. I will boil what I have and hope.",mid:"The pot is hot and the children are brave. I only need the flowers.",won:"Hear that? No coughing. First quiet night in a week, and it is yours.",gold:35},
+    {id:'s1c',giver:'Watchman Dorr',title:'The bandit captain',kind:'bounty',item:'Captain Redcap',story:["Redcap used to stand this very watch with me. Now he robs the carts I wave through.","He knows our horns, our shifts and my coffee order. I need somebody he has never met."],yes:"He is tougher than his men. Do not let him choose the ground.",no:"Then the carts travel at noon, and I pray at dusk.",mid:"Redcap still walks. I can tell, because the carts still do not.",won:"It is done, then. He was a good watchman once. Take his purse. He owed us all.",gold:55,loot:true}],
+ 2:[{id:'s2a',giver:'Herbalist Wren',title:'Moonpetals for the herbalist',kind:'gather',item:'Moonpetal',n:8,story:["They call it the Gloom because it looks back at you. I can brew eyes that do not blink.","I need moonpetals. They glow only where no sun has ever reached."],yes:"Walk softly. They close when they hear boots, or so my teacher swore.",no:"The dark is patient. Sadly, so am I.",mid:"I have the water warm and the mirror covered. Bring them when you have them all.",won:"One drop in each eye and the dark goes polite. Thank you, truly.",gold:50},
+    {id:'s2b',giver:'Ranger Tess',title:'The poisoned spring',kind:'cleanse',item:'Tainted spring',n:3,story:["My dog will not drink here any more, and that dog drinks from boots.","Something has fouled the springs, all of them. They clear again if someone stands by them without fear."],yes:"Whatever is in the water will try to outwait you. Do not let it.",no:"Then nobody drink, and somebody tell the dog.",mid:"Any spring you have cleared is running sweet already. I checked.",won:"He drank! Straight from the spring, the fool. Best sound in the thicket.",gold:55},
+    {id:'s2c',giver:'Courier Jem',title:'A letter through the thorns',kind:'deliver',item:'Sealed letter',story:["Nine years a courier and I have never lost a letter. Today I lost the use of an ankle instead.","The woodcutters have waited all winter for this one. I left it just outside the haven."],yes:"Keep it dry, keep it sealed, and do not read it. It is mostly about soup.",no:"Then I will hop. Slowly.",mid:"A letter is only a letter once it arrives.",won:"Delivered! They will be reading it aloud by now. Doing the voices, too.",gold:50}],
+ 3:[{id:'s3a',giver:'Bellkeeper Oswin',title:'The drowned bell of Duskwater',kind:'hold',item:'Old bell tower',n:20,story:["When the tower sank, the fen forgot what time it was. So did the drowned.","I can ring her once more, but every dead thing in the marsh will come to complain."],yes:"Stand by the tower and stay there. I will pull until my arms come off.",no:"Silence, then. It has a sound, you know. I hate it.",mid:"She will not ring while nobody guards the tower. The rope is wet and so am I.",won:"Did you hear her? They did. They are lying down again, all the way to the sea.",gold:70},
+    {id:'s3b',giver:'Fisher Maud',title:'Lost in the reeds',kind:'rescue',item:'Lost boy',story:["My boy is eight and afraid of nothing, which is what is wrong with him.","He saw a light in the reeds and went to say hello. The tide is coming."],yes:"He will follow you home if you stay near him. Hold his hand. He will pretend to mind.",no:"Then I am going in myself, and I cannot swim.",mid:"Call for him. He answers to Pip, or to the word pudding.",won:"Pip! Oh, you soaking little monster. Hero, there is pudding, and it is all yours.",gold:65},
+    {id:'s3c',giver:'Witch Nell',title:'Bog-lantern wicks',kind:'gather',item:'Glow-wick',n:10,story:["See those lanterns? Each one is somebody's last good turn, lighting the path for strangers.","Their wicks are spent. New ones grow in the fen and glow like guilty thoughts."],yes:"If a lantern whispers your name, do not answer. It is only being friendly.",no:"The lost will have to stay lost a while, then.",mid:"A few more wicks and I can light the whole south path.",won:"Look at them burn. That is a hundred people who will get home. You did that.",gold:60}],
+ 4:[{id:'s4a',giver:'Gravekeeper Sol',title:'Silence the web-mother',kind:'bounty',item:'The Web-Mother',story:["I have buried kings and beggars, and none of them ever climbed back out. Her children do.","The Web-Mother has laid in the old barrows. I can hear the eggs ticking."],yes:"Burn what you cut. And check your boots.",no:"Then I will dig a second moat, and a third.",mid:"Still ticking. I have started counting along.",won:"It has gone quiet below. Properly quiet. I could weep. Take this, she was hoarding it.",gold:90,loot:true},
+    {id:'s4b',giver:'Priest Avel',title:'Restless barrows',kind:'cleanse',item:'Restless barrow',n:3,story:["I have read them every prayer I know. They have begun to correct my pronunciation.","The barrows will not rest. They do not want words. They want company, for a moment."],yes:"Just stand with them. It is more than most people did.",no:"I shall try the long prayer again. They hate the long prayer.",mid:"One at a time. The dead are in no hurry, whatever they tell you.",won:"Peace at last. One of them thanked me. I have decided to find that comforting.",gold:85},
+    {id:'s4c',giver:'Digger Bram',title:'Bones for the ossuary',kind:'gather',item:'Old bone',n:10,story:["Every skull on that wall has a name and a shelf. Some of the shelves are empty.","The spiders drag bones about like dogs do. I only want everyone home."],yes:"If one of them is holding something, leave it with them.",no:"They have waited two hundred years. What is one more night?",mid:"I have dusted the shelves. Bring them in when you have them all.",won:"Everybody accounted for. I will read them the list tonight. They like that.",gold:80}],
+ 5:[{id:'s5a',giver:'Alchemist Ivo',title:'Purify the spore wells',kind:'cleanse',item:'Spore well',n:3,story:["I can cure the spore cough, or I can stop people catching it. The second one needs clean wells.","Spores drown if someone holds their ground and lets them settle. I would do it, but I am mostly cough now."],yes:"Breathe through your sleeve. Think of something you would like to keep living for.",no:"Then I will go on treating the same forty people. Forever.",mid:"A clean well steams a little. I watch for it from here, between coughs.",won:"Clear water! I had forgotten it was see-through. The marsh owes you one.",gold:120},
+    {id:'s5b',giver:'Mushroom-wife Gilda',title:'Glowcaps for the cure',kind:'gather',item:'Glowcap',n:10,story:["Everybody picks the red ones. The red ones pick back.","Glowcaps, dear. Blue-white, hum when you hold them. They cure the cough."],yes:"If it hums a tune you know, put it down.",no:"Suit yourself. The soup will be plain and so will the funeral.",mid:"Show me what you have when the basket is full. Do not taste them.",won:"Perfect caps, every one. You have an eye, dear. Keep it away from the red ones.",gold:110},
+    {id:'s5c',giver:'Hunter Kael',title:'The rot-hound',kind:'bounty',item:'Rot-Hound Grisk',story:["Grisk was mine. Best tracker I ever raised. Then the spores got in.","He still follows my trail every night, and I cannot make myself draw on him."],yes:"He leads with the left. I taught him that. I am sorry.",no:"Then I keep walking. He always did like a long walk.",mid:"He was near my fire last night. He did not come in. He just sat.",won:"Thank you. He is a good boy again, wherever he is. Take his collar money.",gold:140,loot:true}],
+ 6:[{id:'s6a',giver:'Scholar Vey',title:"The vale's stolen relic",kind:'deliver',item:'Stone relic',story:["Raiders sold our relic to a collector. I sold the collector a convincing spoon.","The real one is wrapped up by the haven. It belongs at the shrine, and I am being watched."],yes:"Walk as if you are carrying bread. Nobody robs bread.",no:"Then I will sit on it until morning. I have sat on worse.",mid:"Straight to the shrine. Do not stop to admire it. It encourages it.",won:"It is home. You can feel the vale breathe out, can you not? That was you.",gold:160},
+    {id:'s6b',giver:'Mason Gerd',title:'Shore up the ruins',kind:'hold',item:'Leaning ruin',n:22,story:["This wall was built by my grandmother's grandmother, and it picks today to sulk.","If it goes, it takes my crew with it. Every hammer blow brings beasts running."],yes:"Stay with us till the braces are in. Shout if you see teeth.",no:"Right. Everybody out from under it. Slowly.",mid:"It leans a little more each time I look. So I have stopped looking.",won:"Good for another hundred years. I will carve your name where the mortar is wet.",gold:170},
+    {id:'s6c',giver:'Widow Ama',title:"A soldier's dog",kind:'rescue',item:'Loyal hound',story:["They sent me his boots and his letters. They did not send his dog.","She is still out there where he fell, waiting for him to say it is time to go home."],yes:"Stay by her and she will come. Tell her he would want her warm.",no:"Then she waits, and so do I. We are good at it.",mid:"She will not come when called. She will come when somebody stays.",won:"Oh, you brave girl. Come in, come in. And you too, hero. There is a fire for both.",gold:150}],
+ 7:[{id:'s7a',giver:'Lamplighter Fen',title:'Rust-eaten lanterns',kind:'cleanse',item:'Rusted lantern',n:3,story:["Forty years I have lit this path, and the rust ate it in a week.","Stand at a lantern till the flame takes. Rust hates company and I am only one man."],yes:"Shield the flame with your body. That is all a lamplighter is, really.",no:"Then nobody come home after dark, please.",mid:"I can count the lights from here. I am still counting.",won:"Look at that. A whole road of them. You can always tell who a light was for.",gold:210},
+    {id:'s7b',giver:'Smith Oda',title:'Iron for the forge',kind:'gather',item:'Iron scrap',n:12,story:["My forge has been cold nine days. I have started naming the hammers.","These woods are full of good iron pretending to be leaves. Bring me scraps and I will wake her up."],yes:"If it moves, it is not scrap yet. Make it scrap.",no:"Then the hammers and I will have another meeting.",mid:"Every piece you find is a hinge somebody needs.",won:"Feel that heat? She is awake! I will name the first hammer after you.",gold:200},
+    {id:'s7c',giver:'Tinker Pell',title:'The scrap warden',kind:'bounty',item:'Scrap Warden',story:["It was built to guard the machines. Nobody told it the owners died.","It is only doing its job. It is doing it to my friends."],yes:"Go for the joints. Everything that stands up has joints.",no:"Then we leave it to its shift. It never ends, poor thing.",mid:"I still hear it clanking. It whistles while it works. It is horrible.",won:"Off duty at last. The parts are yours. It would want them used.",gold:240,loot:true}],
+ 8:[{id:'s8a',giver:'Foreman Rusk',title:"The crystal miner's last shift",kind:'rescue',item:'Trapped miner',story:["Thirty went down, twenty-nine came up, and I signed the sheet for thirty.","He is called Odd. He is not odd. He is the best I have and he is down there in the dark."],yes:"He will follow your lamp if you stay close. Bring him up and I will never sign a sheet again.",no:"Then I will sit here at the shaft and keep talking. He can hear me. I think.",mid:"Any knocking? Three knocks is him. Two knocks is not him.",won:"Odd! Thirty. I can write thirty. Hero, whatever this mine has is yours.",gold:280},
+    {id:'s8b',giver:'Seer Lio',title:'Singing crystals',kind:'gather',item:'Singing crystal',n:12,story:["The crystals sing a little before anything terrible. This week they will not shut up.","Bring me some and I can hear the whole tune. It might have our names in it."],yes:"If one goes silent in your hand, run first and wonder later.",no:"Then we will all be surprised together.",mid:"The tune has holes in it. Every crystal you bring fills one.",won:"There it is. It is not a warning at all. It is a song about someone who came. It is about you.",gold:270},
+    {id:'s8c',giver:'Warden Hale',title:'Hold the lift',kind:'hold',item:'Mine lift',n:25,story:["One lift, sixty people, and a chain older than the king.","It climbs slowly and it screams all the way. Everything down here will know."],yes:"Stay on the platform. If you hear the chain snap, you will not need advice.",no:"Then we take the stairs. There are four thousand and nine.",mid:"She will not climb with nobody on the platform. Sixty people are waiting on you.",won:"That is everybody. Sixty up and not a scratch. Except on the lift. And on you.",gold:300}],
+ 9:[{id:'s9a',giver:'Pilgrim Ysolde',title:'Void-touched pilgrim',kind:'deliver',item:'Pilgrim relic',story:["Do not stand too near. It has my feet already, and it is curious about my hands.","I promised to lay my relic at the moor shrine. I can no longer walk, but a promise can."],yes:"Thank you. If you hear me calling from the fog, it is not me.",no:"Then sit a moment, and tell me what the shrine looks like.",mid:"I can still feel where it is. You have not reached the shrine yet.",won:"It is there. I felt it land. It has let go of my feet. I did not think it knew how.",gold:360},
+    {id:'s9b',giver:'Exorcist Brann',title:'Seal the rifts',kind:'cleanse',item:'Void rift',n:3,story:["Think of a sky with holes in it. Now think of something looking through.","I close them by staring back. I am one man with two eyes and there are more than two holes."],yes:"Do not blink first. It really is that simple and that awful.",no:"Then I will take them in turns and sleep in none.",mid:"Each one you close is one less eye on us.",won:"All shut. Did you notice? The wind came back. It had been afraid to blow.",gold:380},
+    {id:'s9c',giver:'Knight Aldric',title:'The fallen champion',kind:'bounty',item:'Champion Morvane',story:["Morvane taught me the sword. He taught me every way to win but one, how to beat him.","The void wears him now. He still salutes before he strikes. That is the part I cannot bear."],yes:"Salute him back. He would want it done properly.",no:"Then one day it will be me. He always said so.",mid:"He is still walking the moor. I can see the salute from here.",won:"You saluted. I saw. He is free, and so is my sleep. Take his prize. He won it fairly.",gold:420,loot:true}],
+ 10:[{id:'s10a',giver:'Herald Corin',title:"The king's broken crown",kind:'gather',item:'Crown shard',n:12,story:["When he lost his name, his crown broke. Every shard still thinks it is a king.","Gather them and I can read out the truth. A crown in pieces rules nobody."],yes:"They will flatter you. Do not put one near your head.",no:"Then I will write that the last hero was busy.",mid:"A shard alone shouts. A bag of them argues. Aim for the bag.",won:"Twelve little kings in a bag, and none of them in charge. Best headline I ever wrote.",gold:520},
+    {id:'s10b',giver:'Last Priest',title:'The final vigil',kind:'hold',item:'Last altar',n:30,story:["There were nine priests and nine altars. Now count what you see.","If this flame lives till dawn, the night has to admit there is one."],yes:"Stand in the light. It is small. So were all of them, at first.",no:"Then I shall guard it with a spoon and great conviction.",mid:"The flame burns lower when nobody stands by it. Go to the altar, and stay.",won:"Do you see that line in the east? Nobody has seen it for a year. Go on. Look.",gold:560},
+    {id:'s10c',giver:'Queen Mira',title:"The queen's champion",kind:'bounty',item:'The Black Knight',story:["He was my champion before he was my husband's hound. He kept every oath but the one that mattered.","I cannot order him home. I can only ask you to send him."],yes:"Tell him the queen releases him. Say it before, not after.",no:"Then I will wait a little longer. Queens are trained for it.",mid:"The Black Knight still rides. I know the sound of that horse.",won:"You released him. I felt it. There are few things left in my treasury. This one is yours.",gold:620,loot:true}]
 };
 /* Every giver is a different person: their own look, standing somewhere out on the map */
 const GIVER_ART={s1a:'Baker',s1b:'Gardener',s1c:'Guard',s2a:'Apothecary',s2b:'Athlete',s2c:'Mail',s3a:'Prelate',s3b:'Fisher',s3c:'Medium',s4a:'Undertaker',s4b:'Priest',s4c:'Builder',s5a:'Chemist',s5b:'Shopper',s5c:'Soldier',s6a:'Scribe',s6b:'Carpenter',s6c:'Sister',s7a:'Janitor',s7b:'Mechanic',s7c:'Plumber',s8a:'Driver',s8b:'Initiate',s8c:'Judge',s9a:'Nurse',s9b:'Paramedic',s9c:'Boxer',s10a:'Reporter',s10b:'Elder',s10c:'Singer'};
@@ -870,7 +901,7 @@ function sideAccept(id){const q=sideOf(id),d=sideDef(id);if(!q||!d||q.st!==0)ret
   else if(q.kind==='bounty'){const o=far(),e=spawnRival(0,true,o);if(e){e.hp=e.maxHp=e.maxHp*2;e.title=d.item;e.sq=id;e.lvl=(e.lvl||recLevel(G.stage))+2;e.aware=false}}
   G.banner={t:2.6,a:d.title,b:'Quest accepted'};sfx('menu');return true}
 function sideFinish(q){const d=sideDef(q.id);q.st=2;for(const o of G.props)if(o.q===q.id)o.done=true;G.props=G.props.filter(o=>o.q!==q.id||o.kind==='sq_giver');
-  const gold=Math.round(d.gold*Math.pow(1.12,G.stage-1));for(const p of G.players){p.gold+=gold}shareXp(xpNeed(recLevel(G.stage))*.35);
+  const gold=sidePay(d);for(const p of G.players){p.gold+=gold}shareXp(xpNeed(recLevel(G.stage))*.35);
   if(d.loot){const p=G.players[0];dropLoot({x:p.x+20,y:p.y,elite:true,kind:'rival',lvl:recLevel(G.stage)+2,gold:Math.round(gold*.5),xp:0},false)}
   text(G.players[0].x,G.players[0].y-70,'+'+gold+' gold','#e8c95c',true);G.banner={t:3,a:'Quest complete',b:d.title};sfx('loot')}
 function sideStep(dt){if(!G.side||!G.side.length)return;const live=alivePlayers();
@@ -883,11 +914,21 @@ function sideStep(dt){if(!G.side||!G.side.length)return;const live=alivePlayers(
     else if(q.kind==='bounty'){const e=G.enemies.find(x=>x.sq===q.id);if(!e||e.dead)q.have=1}
     if(q.have>=q.need)sideFinish(q)}}
 /* Where the HUD arrow should point for a tracked quest */
-function sideTargets(id){const q=sideOf(id);if(!q)return[];if(q.st===0){const g=(G.props||[]).find(o=>o.q===id&&o.kind==='sq_giver');return g?[{x:g.x,y:g.y,label:'Quest'}]:[]}if(q.st!==1)return[];
+function sideTargets(id){const q=sideOf(id);if(!q)return[];if(q.st===0){const g=(G.props||[]).find(o=>o.q===id&&o.kind==='sq_giver');return g?[{x:g.x,y:g.y,label:sideDef(id).giver||'Quest'}]:[]}if(q.st!==1)return[];
   if(q.kind==='bounty'){const e=G.enemies.find(x=>x.sq===id&&!x.dead);return e?[{x:e.x,y:e.y,label:sideDef(id).item}]:[]}
   if(q.kind==='rescue'){const o=sideProps(id)[0];return o?[{x:o.by?G.safe.x:o.x,y:o.by?G.safe.y:o.y,label:o.by?'Haven':sideDef(id).item}]:[]}
   if(q.kind==='deliver'){const o=sideProps(id).find(x=>x.kind===(sideProps(id).find(y=>y.kind==='sq_parcel'&&y.by)?'sq_drop':'sq_parcel'));return o?[{x:o.x,y:o.y,label:o.kind==='sq_drop'?'Deliver':sideDef(id).item}]:[]}
   return sideProps(id).filter(o=>!o.done).slice(0,6).map(o=>({x:o.x,y:o.y,label:sideDef(id).item}))}
+/* What a quest really asks, in one line, worked out from the same numbers the rules use, so the words can never be wrong */
+const SIDE_MANY=s=>s.replace(/wolf$/,'wolves').replace(/([^s])$/,'$1s');
+function sideTask(id){const d=sideDef(id),q=sideOf(id);if(!d)return'';const n=q?q.need:d.n||1,it=d.item,low=it.toLowerCase();
+  if(d.kind==='gather')return'Find '+n+' '+SIDE_MANY(low)+' around the map. Walk over each one to pick it up.';
+  if(d.kind==='cleanse')return'Find '+n+' '+SIDE_MANY(low)+'. Stand beside each one for '+SIDE_CHANNEL+' seconds.';
+  if(d.kind==='bounty')return'Find and defeat '+(it==='Scrap Warden'?'the '+it:it.replace(/^The /,'the '))+', a strong foe'+(d.loot?' carrying treasure.':'.');
+  if(d.kind==='rescue')return'Find the '+low+' and stay close, so it follows you back to the haven.'.replace('it follows',/sheep|hound|dog/i.test(it)?'it follows':'he follows');
+  if(d.kind==='deliver')return'Pick up the '+low+' beside the haven and carry it to the marked spot.';
+  return'Reach the '+low+' and stay inside the ring for '+n+' seconds in all. Foes come when you arrive.'}
+const sidePay=d=>Math.round(d.gold*Math.pow(1.12,G.stage-1));
 const sideLine=q=>{const d=sideDef(q.id);if(!d)return'';return d.title+(q.st===2?' · done':q.st===0?' · talk to '+d.giver:q.kind==='hold'?' '+Math.floor(q.have)+'/'+q.need+'s':q.need>1?' '+Math.floor(q.have)+'/'+q.need:'')};
 /* Sent to clients as compact JSON: [id,state,have,need,targets] */
 const sideWire=()=>JSON.stringify((G.side||[]).map(q=>[q.id,q.st,Math.floor(q.have*10)/10,q.need,sideTargets(q.id).map(t=>[Math.round(t.x),Math.round(t.y),t.label])]));
@@ -907,16 +948,16 @@ function spawnShade(p,at){const name=p.char,fac=factionOf(name),arch=ROSTER[fac]
     hp,maxHp:hp,lives:SHADE.lives,dmg:mobHit(s,p.lvl)*a.dmg*1.3*k,sp,xp:xpNeed(p.lvl)*.6,gold:60*Math.pow(1.25,s-1),elite:false,cd:rnd(.6,1.2),wind:0,ang:rnd(TAU),aware:true,flash:0,kx:0,ky:0,ph:rnd(TAU),walk:rnd(9),atkShow:0,wander:0,wa:rnd(TAU),target:p.id||1};
   G.enemies.push(e);return e}
 /* A shade that falls with lives to spare rises again at full life, throwing back anyone close */
-function shadeRise(e){e.lives--;e.hp=e.maxHp;e.dodgeUntil=G.t+1.2;e.flash=.4;e.escT0=G.t;e.escHp=e.hp;shake(6);sfx('boss_roar');
+function shadeRise(e){e.lives--;e.hp=e.maxHp;e.dodgeUntil=G.t+1.2;e.flash=.4;e.escT0=G.t;e.escHp=e.hp;quake(6);sfx('boss_roar');
   for(const q of alivePlayers())if(dist(q,e)<120){const a=Math.atan2(q.y-e.y,q.x-e.x);q.kx=(q.kx||0)+Math.cos(a)*380;q.ky=(q.ky||0)+Math.sin(a)*380}
   G.fx.push({k:'ring',x:e.x,y:e.y-20,r:10,to:120,t:.5,m:.5,c:'rgba(150,80,230,.9)'});text(e.x,e.y-90,e.lives===1?'Last life':'It rises again','#c8a8ff',true)}
 function summonShades(){const ps=alivePlayers().filter(q=>!q.ai);ps.forEach((q,i)=>{const a=i/Math.max(1,ps.length)*TAU,at={x:G.gate.x+Math.cos(a)*70,y:G.gate.y-60+Math.sin(a)*40};spawnShade(q,blocked(at.x,at.y,16)?{x:G.gate.x,y:G.gate.y-40}:at)});
-  G.shadeUp=true;shake(8);sfx('boss_roar');G.banner={t:3.2,a:ps.length>1?'Your shades bar the way':'Your shade bars the way',b:'Defeat it to face the boss'}}
+  G.shadeUp=true;quake(8);sfx('boss_roar');G.banner={t:3.2,a:ps.length>1?'Your shades bar the way':'Your shade bars the way',b:'Defeat it to face the boss'}}
 function summonBoss(kit,at){
   const n=G.stage,k=kit||n,st=STAGES[k-1],g=G.gate,o=at||{x:g.x,y:g.y-40};
   const e={kind:'boss',kit:k,name:st.label||st.boss,art:st.boss,ah:st.ah,x:o.x,y:o.y,r:st.r,hp:bossHp(n),maxHp:bossHp(n),dmg:bossDmg(n),sp:58+n*3,xp:xpNeed(recLevel(n)),gold:40*Math.pow(1.25,n-1),cd:1,ang:0,aware:true,flash:0,kx:0,ky:0,ph:rnd(TAU),act:'rise',actT:.95,hitCd:0,atkShow:0,wind:0,walk:0,fs:1,recover:0,recoil:0,release:0,trail:[],guard:0,guardMax:BOSS_GUARD_MAX,staggerT:0,phase:0,breatherT:0,enrageT:BOSS_ENRAGE_BASE+BOSS_ENRAGE_STEP*n,tel:null};
   {const m=bossMult(n);if(m>1){e.hp=e.maxHp=e.maxHp*m;e.dmg*=1+(m-1)*.35;e.sp*=Math.min(1.6,1+.06*(m-1));e.enrageT=Math.max(60,e.enrageT/(1+.1*(m-1)));e.mult=m}}
-  partyToughen(e);G.enemies.push(e);G.boss=e;G.arena=at?null:{x:G.gate.x,y:G.gate.y-40,r:430};shake(10);sfx('boom');
+  partyToughen(e);G.enemies.push(e);G.boss=e;G.arena=at?null:{x:G.gate.x,y:G.gate.y-40,r:430};quake(10);sfx('boom');
   if(k===3)spawnLanterns();if(k===5)spawnSporeArena();if(k===7)spawnGhoulArena();
   sfx('boss_roar');const rec=recLevel(n),lv=G.p.lvl;
   G.banner={t:3.2,a:e.name,b:k===7?(soloPlay()?'The coil charges itself. Lure the boss onto it.':'Hold F / Revive at the generator; lure it onto the coil.'):k===6?'Keep the two bodies apart.':k===5?(soloPlay()?'Clean Toxic Load at the vents.':'Share Toxic Load or carry the purifier to clean it.'):k===4?'Crack the shell: attack its green back':lv<rec?'Recommended level '+rec+'. You are level '+lv+'. Train more if you fall.':'Final boss of stage '+n};
@@ -932,7 +973,11 @@ function cycleWeapon(d){const p=G.p,i=p.weapons.indexOf(p.weapon);equipWeapon(p.
 function wearBest(){const p=G.p;let n=0;SLOTS.forEach(sl=>{p.bag.filter(i=>i.slot===sl).forEach(it=>{const cur=p.gear[sl];if(!cur||it.score>cur.score){p.gear[sl]=it;p.bag.splice(p.bag.indexOf(it),1);if(cur)p.bag.push(cur);n++}})});if(n){recalc();addLog('Wore '+n+' better item'+(n>1?'s':'')+'.');writeSave()}}
 function text(x,y,s,c,big){G.texts.push({x:x+rnd(-8,8),y,s,c,t:.8,big})}
 function burst(x,y,c,n,sp=120){for(let i=0;i<n;i++){const a=rnd(TAU),v=rnd(sp*.3,sp);G.fx.push({k:'p',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:rnd(.25,.55),m:.55,c,s:rnd(1.5,3.5)})}}
-function shake(v){if(!reduced)G.shake=Math.min(12,G.shake+v)}
+/* Two kinds of screen shake. quake: a boss, its death, the ground itself, or a blow you take. shake: anyone's attacks and
+   abilities, yours or a teammate's; off unless the Ability shake setting is on (owner request 2026-12-02). */
+let abilShake=false;
+function quake(v){if(!reduced)G.shake=Math.min(12,G.shake+v)}
+function shake(v){if(abilShake)quake(v)}
 /* Each character's element, from GAME_DESIGN section 12. Reactions need two different elements from two different players. */
 const ELEMENT={Detective:'shock',Vigilante:'bleed',Guardian:'holy',Ranger:'toxin',Inventor:'shock',Firefighter:'soak',Gunslinger:'void',Prodigy:'shock',Sage:'holy',Patriot:'holy',Phantom:'void',Pyromancer:'burn',Chronomancer:'chill',Beastmaster:'bleed',Voidwalker:'void',Exorcist:'holy','Gravity Mage':'void',Druid:'toxin',Cyborg:'shock',Illusionist:'chill',Necromancer:'void','Blood Reaper':'bleed','Toxin Alchemist':'toxin','Soul Stealer':'void','Shadow Monarch':'bleed',Puppeteer:'shock','Void Empress':'void','Plague Doctor':'toxin','Mad Scientist':'shock','Mirror Jester':'bleed','Demon Knight':'burn','Gravity Weaver':'void','Mecha Tyrant':'shock','Chrono Thief':'chill','Swarm Queen':'toxin','Ice Archmage':'chill','Deep Siren':'soak','Ash Shaman':'burn','Soul Forger':'burn','Cyber Priest':'holy'};
 /* Section 5's reaction table. Order does not matter: the lookup sorts the two elements. */
@@ -1004,7 +1049,7 @@ function killEnemy(e){if(e.shade&&(e.lives||1)>1){shadeRise(e);return}
   /* Necromancer passive, Grave Harvest */
   if(p&&p.char==='Necromancer'&&p.s){p.hp=Math.min(p.s.maxHp,p.hp+p.s.maxHp*.03);p.mana=Math.min(p.s.maxMana,p.mana+6)}
   dropLoot(e,P.gold);shareXp(e.xp*P.xp);
-  if(boss){G.flesh=null;clearBossEggs();clearSporeBoss();clearGhoul();shake(12);sfx('boom');G.boss=null;G.arena=null;clearLanterns();G.players.forEach(q=>{q.sp+=2;q.possT=0});G.enemies.forEach(o=>{if(o.minion)o.dead=true});if(!G.swarm)stageCleared()}
+  if(boss){G.flesh=null;clearBossEggs();clearSporeBoss();clearGhoul();quake(12);sfx('boom');G.boss=null;G.arena=null;clearLanterns();G.players.forEach(q=>{q.sp+=2;q.possT=0});G.enemies.forEach(o=>{if(o.minion)o.dead=true});if(!G.swarm)stageCleared()}
   dirty();
 }
 function dropLoot(e,night){
@@ -1019,7 +1064,7 @@ function gainXp(x){const p=G.p;p.xp+=x;let up=false;
   while(p.xp>=xpNeed(p.lvl)){p.xp-=xpNeed(p.lvl);p.lvl++;p.sp++;up=true}
   if(up){if(!G.swarm)achievementCheck(p);recalc();p.hp=p.s.maxHp;p.mana=p.s.maxMana;sfx('level');burst(p.x,p.y-20,'#e8c95c',28,220);text(p.x,p.y-74,'Level '+p.lvl,'#e8c95c',true);addLog('Level '+p.lvl+'. Skill point earned (press T).');writeSave();if(!p.ai)aiLevel()}}
 function hurtPlayer(d){
-  const p=G.p;if(G.mode!=='play'||p.respawnT>0||p.inv>0)return;if(p.deadT>0){p.deadT=Math.max(.001,p.deadT-3);p.inv=.4;return;}let ar=p.s.armor*(1-Math.min(90,(p.rust||0)+(p.fieldRust||0))/100)+(p.guard?guardArmor(p):0),red=ar/(ar+60),v=d*(1-red)*abilGuard(p)*(auraHas(p,'bruiser')?.92:1)*(p.tauntGuard>0?.7:1);{const left=tankSoak(p,v);if(left<=0){p.inv=.4;return}if(left<v){v=left}}if(p.guard)burst(p.x+Math.cos(p.face)*18,p.y-24,'#8fd0ff',7,120);p.hp-=v;p.inv=.4;beaconHit(p);p.hitT=.18;shake(5);sfx('hurt');
+  const p=G.p;if(G.mode!=='play'||p.respawnT>0||p.inv>0)return;if(p.deadT>0){p.deadT=Math.max(.001,p.deadT-3);p.inv=.4;return;}let ar=p.s.armor*(1-Math.min(90,(p.rust||0)+(p.fieldRust||0))/100)+(p.guard?guardArmor(p):0),red=ar/(ar+60),v=d*(1-red)*abilGuard(p)*(auraHas(p,'bruiser')?.92:1)*(p.tauntGuard>0?.7:1);{const left=tankSoak(p,v);if(left<=0){p.inv=.4;return}if(left<v){v=left}}if(p.guard)burst(p.x+Math.cos(p.face)*18,p.y-24,'#8fd0ff',7,120);p.hp-=v;p.inv=.4;beaconHit(p);p.hitT=.18;quake(5);sfx('hurt');
   text(p.x,p.y-72,'-'+Math.round(v),'#ff6a5f');burst(p.x,p.y-20,'#f0805c',8);if(!p.guard)bleed(p.x,p.y-24,rnd(-1,1),rnd(-1,1),clamp(Math.round(v/Math.max(1,p.s.maxHp)*60),3,22));
   if(p.hp<=0){p.hp=0;if(p.summon){p.summonT=0;return}if(p.ai)playerDown(p);else if(soloPlay()&&!p.secondWind){p.secondWind=true;playerDown(p,true);writeSave()}else if(G.mp)playerDown(p);else if(G.swarm){p.hp=0;endSwarm()}else{p.gold=Math.floor(p.gold*.8);writeSave();setMode('dead')}}
 }
@@ -1076,13 +1121,16 @@ const TOXIC_AURA={r:95,mul:.25};
 function beamReach(p,a){for(let d=24;d<=BEAM.len;d+=8)if(wall((p.x+Math.cos(a)*d)/T|0,(p.y+Math.sin(a)*d)/T|0))return d-8;return BEAM.len}
 /* A heavy hit: a red flash, a shove, and a puff of dust. The first hit of a beam also freezes the moment. */
 function stagger(e,a,power,first){if(!e||e.dead)return;e.redT=first?STAGGER.big:STAGGER.red;e.kx=(e.kx||0)+Math.cos(a)*power*(e.kind==='boss'?.15:1);e.ky=(e.ky||0)+Math.sin(a)*power*(e.kind==='boss'?.15:1);burst(e.x,e.y-4,'#d8c8a0',STAGGER.dust,90)}
+const CLICK_KEEP=.25;
 function chargeStep(p,held,dt){
   if(riding(p)){p.boost=held?1:0;p.holdT=0;p.chg=0;p.chgTier=0;return}p.boost=0;
   if(wolfForm(p)||shadeForm(p)||lassoOn(p)){if(held){if(!p.holdT)doAttack();p.holdT=(p.holdT||0)+dt;if(p.holdT>=.3){if(wolfForm(p))wolfPounce(p);else if(shadeForm(p))arrowShower(p);else ropeSnare(p)}}else p.holdT=0;p.chg=0;p.chgTier=0;return}
   if(slinger(p)&&!(p.carry||p.stunT>0||p.guard||p.dashT>0||p.ult)){if(held){if(!(p.cd.slash>0))doAttack();p.holdT=(p.holdT||0)+dt}else p.holdT=0;p.chg=0;p.chgTier=0;return}
   if(p.beam||p.lungeT>0||p.burst){if(!held){p.holdT=0;p.chg=0}return}
   if(p.carry||p.stunT>0||p.guard||p.dashT>0||p.ult){p.holdT=held?.001:0;p.chg=0;return}
-  if(held){if(!p.holdT)doAttack();p.holdT=(p.holdT||0)+dt;p.chg=p.holdT>CHARGE.delay?Math.min(1,(p.holdT-CHARGE.delay)/CHARGE.time):0;p.chgTier=chargeTier(p);return}
+  /* a click made while the last attack is still recovering is kept for a moment, so quick clicking never loses a shot */
+  if(p.atkBuf>0){p.atkBuf-=dt;if(!(p.cd.slash>0)){p.atkBuf=0;doAttack()}}
+  if(held){if(!p.holdT){if(p.cd.slash>0)p.atkBuf=CLICK_KEEP;else doAttack()}p.holdT=(p.holdT||0)+dt;p.chg=p.holdT>CHARGE.delay?Math.min(1,(p.holdT-CHARGE.delay)/CHARGE.time):0;p.chgTier=chargeTier(p);return}
   const c=p.chg||0,tier=chargeTier(p);p.holdT=0;p.chg=0;p.chgTier=0;if(c>=CHARGE.min)releaseCharge(p,c,tier)}
 /* ---------- Unique quick attack: how long you hold the attack sets the charge colour ----------
    Blue (a full charge, about 1.2 s): the usual charged attack. Green (3 s): twice as strong. Red (6 s): four times.
@@ -1219,7 +1267,7 @@ const shadeK=(p,k)=>shadeForm(p)?plus(SIG.Ranger.shade[k]):1;
 const streakHaste=p=>streakUser(p)&&p.streak0!==undefined&&G.t-(p.lastShot||-9)<STREAK.gap&&G.t-p.streak0>=STREAK.t?plus(STREAK.haste):1;
 function streakTick(p){if(G.t-(p.lastShot||-9)>STREAK.gap)p.streak0=G.t;p.lastShot=G.t;if(G.t-p.streak0>=STREAK.t&&!p.streakOn){p.streakOn=1;text(p.x,p.y-84,'Rapid fire','#ffe08a')}if(G.t-p.streak0<STREAK.t)p.streakOn=0}
 function aimCharge(p,k,tier){const S=SIG[p.char],n0=G.shots.length;chargedShot(p,k);for(let i=n0;i<G.shots.length;i++){const s=G.shots[i];if(s.from==='p'){s.kb=Math.max(s.kb||0,S.chargeKb);s.stag=1}}
-  const t=Math.max(1,tier||1);if(t>=3&&p.char==='Detective'){const a=p.face+(Math.random()<.5?1:-1)*Math.PI/2;stepMove(p,a,S.roll);p.inv=Math.max(p.inv||0,.4);p.dashT=.26;p.dashX=Math.cos(a);p.dashY=Math.sin(a);text(p.x,p.y-84,'Roll','#ffe08a')}
+  const t=Math.max(1,tier||1);if(t>=3&&p.char==='Detective'){const a=p.face+(Math.random()<.5?1:-1)*Math.PI/2;stepMove(p,a,S.roll);p.inv=Math.max(p.inv||0,.4);p.dashT=DASH.t;p.dashX=Math.cos(a);p.dashY=Math.sin(a);text(p.x,p.y-84,'Roll','#ffe08a')}
   if(t>=3&&p.char==='Ranger'){p.empT=S.emp.t;text(p.x,p.y-84,'Empowered shots','#b8f08a',true)}}
 /* Wolf Form: claw in front instead of shooting; holding attack pounces on the nearest enemy */
 function wolfClaw(p){const W=SIG.Detective.wolf;p.cd.slash=.42*cdMulOf(p)/wolfK(p,'haste');p.atkT=Math.min(.25,p.cd.slash);p.atkDur=p.atkT;p.swing=.17;p.swingA=p.face;p.swingR=W.reach;p.swingArc=1.1;sfx('slash');
@@ -1401,6 +1449,8 @@ function beamStep(p,dt){const b=p.beam;b.t-=dt;b.tick-=dt;b.ext=Math.min(1,b.ext
 function lungeStep(p,dt){p.lungeT-=dt;p.inv=Math.max(p.inv,.05);const a=p.lungeA,seen=LUNGE_HIT.get(p)||new Set();move(p,Math.cos(a)*LUNGE.speed*dt,Math.sin(a)*LUNGE.speed*dt);
   for(const e of G.enemies.slice()){if(!foeAlive(e)||seen.has(e)||dist(e,p)>LUNGE.reach+e.r)continue;seen.add(e);stagger(e,a,LUNGE.knock,seen.size===1);hitEnemy(e,basicHit(p)*LUNGE.mul*(p.lungeK||1),a,LUNGE.knock,true)}
   if(p.lungeT<=0){p.lungeT=0;LUNGE_HIT.delete(p)}}
+/* How long a tapped shot flies, in seconds: about 40% further than before (owner request 2026-12-02) */
+const SHOT_LIFE={gun:1.12,spell:1.1};
 function doAttack(){
   if(G.p.carry||G.p.stunT>0||riding(G.p))return;
   if(kitOf(G.p)){doMove('small');return}
@@ -1410,8 +1460,8 @@ function doAttack(){
   if((W.m==='shoot'&&gunHero(p)||p.char==='Sage')&&ownWeapon(p,id))streakTick(p);p.cd.slash=W.cd*cdMulOf(p)/timeHaste(p)/batK(p,'haste')/streakHaste(p)/shadeK(p,'haste')/lassoHaste(p);if(W.m!=='shoot'&&p.char==='Vigilante'&&ownWeapon(p,id))streakTick(p);p.atkT=Math.min(.3,p.cd.slash);p.atkDur=p.atkT;const dmg=weaponDamage(id)*dmgMul()*sigHit(p,id)*(p.empT>0&&p.char==='Ranger'?plus(SIG.Ranger.emp.k):1),vp=sigOf(p)&&sigOf(p).push&&ownWeapon(p,id)?sigOf(p).push:0,up=upgradeLevel(p,id),fx=Math.cos(p.face),fy=Math.sin(p.face);
   if(up)G.fx.push({k:'ring',x:p.x+fx*12,y:p.y-24+fy*12,r:6,to:22+up*10,t:.24,m:.24,shape:up>=2?'diamond':'circle',c:up===1?'#ffd166':'#80eaff'});
   if(W.m==='shoot'&&slinger(p)){slingerShot(p,weaponDamage(id)*dmgMul());return}
-  if(W.m==='shoot'){sfx('shot');const sty={bow:'arrow',blaster:'plasma',tommy:'tracer',camera:'flash',wind:'wind'}[id]||'bullet',sp=sty==='arrow'?470:sty==='plasma'?430:sty==='wind'?560:640;for(const off of GUN_UP[up].angles){const a=p.face+off;G.shots.push({x:p.x+fx*24,y:p.y-24+fy*24,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:sty==='plasma'?7:sty==='wind'?8:4,from:'p',life:.8,dmg:dmg*GUN_UP[up].damage,small:true,kb:ownWeapon(p,id)&&p.char!=='Inventor'&&(sigOf(p)&&sigOf(p).kb||(gunHero(p)?GUN_BASIC.kb:0))||undefined,slowS:ownWeapon(p,id)&&p.char==='Inventor'?SIG.Inventor.slow:undefined,emp:p.empT>0&&p.char==='Ranger'?1:undefined,tier:up,pierce:up>=2&&PIERCING_WEAPONS.has(id)?1:0,piercing:up>=2&&PIERCING_WEAPONS.has(id),fx:sty,col:sty==='plasma'?'111,220,255':sty==='wind'?'150,225,255':'255,220,120',a})}muzzle(p.x+fx*30,p.y-24+fy*30,p.face,sty);return}
-  if(W.m==='spell'){p.mana-=W.cost;sfx('bolt');const sage=p.char==='Sage'&&ownWeapon(p,id),sty={book:'arcane',flask:'flask',candle:'ember',staff:'skull',cards:'card'}[id]||'orb';for(const off of SPELL_UP[up].angles){const a=p.face+off;G.shots.push({x:p.x+fx*20,y:p.y-24+fy*20,vx:Math.cos(a)*390,vy:Math.sin(a)*390,r:6,from:'p',life:.9,dmg:dmg*SPELL_UP[up].damage,blast:SPELL_UP[up].blast,tier:up,fx:sty,col:sage?SAGE.white:spellCol(p.char,sty),a,hopT:THROWN_HOP[sty]?.9:0,vpush:vp||undefined,kb:sage?sageKb(p):undefined})}return}
+  if(W.m==='shoot'){sfx('shot');const sty={bow:'arrow',blaster:'plasma',tommy:'tracer',camera:'flash',wind:'wind'}[id]||'bullet',sp=sty==='arrow'?470:sty==='plasma'?430:sty==='wind'?560:640;for(const off of GUN_UP[up].angles){const a=p.face+off;G.shots.push({x:p.x+fx*24,y:p.y-24+fy*24,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:sty==='plasma'?7:sty==='wind'?8:4,from:'p',life:SHOT_LIFE.gun,hs:p.char,dmg:dmg*GUN_UP[up].damage*(W.tap||1),small:true,kb:ownWeapon(p,id)&&p.char!=='Inventor'&&(sigOf(p)&&sigOf(p).kb||(gunHero(p)?GUN_BASIC.kb:0))||undefined,slowS:ownWeapon(p,id)&&p.char==='Inventor'?SIG.Inventor.slow:undefined,emp:p.empT>0&&p.char==='Ranger'?1:undefined,tier:up,pierce:up>=2&&PIERCING_WEAPONS.has(id)?1:0,piercing:up>=2&&PIERCING_WEAPONS.has(id),fx:sty,col:sty==='wind'?'150,225,255':HERO_COL[p.char]&&ownWeapon(p,id)?HERO_COL[p.char]:sty==='plasma'?'111,220,255':'255,220,120',a})}muzzle(p.x+fx*30,p.y-24+fy*30,p.face,sty);return}
+  if(W.m==='spell'){p.mana-=W.cost;sfx('bolt');const sage=p.char==='Sage'&&ownWeapon(p,id),sty={book:'arcane',flask:'flask',candle:'ember',staff:'skull',cards:'card'}[id]||'orb';for(const off of SPELL_UP[up].angles){const a=p.face+off;G.shots.push({x:p.x+fx*20,y:p.y-24+fy*20,vx:Math.cos(a)*450,vy:Math.sin(a)*450,r:6,from:'p',life:SHOT_LIFE.spell,hs:p.char,dmg:dmg*SPELL_UP[up].damage*(W.tap||1),blast:SPELL_UP[up].blast,tier:up,fx:sty,col:sage?SAGE.white:spellCol(p.char,sty),a,hopT:THROWN_HOP[sty]?SHOT_LIFE.spell:0,vpush:vp||undefined,kb:sage?sageKb(p):undefined})}return}
   const vig=p.char==='Vigilante'&&ownWeapon(p,id),mdmg=dmg*MELEE_UP[up],reach=meleeReach(W,up)*(vig?1.15:1),arc=vig?Math.max(meleeArc(up),SIG.Vigilante.arc):meleeArc(up);p.swingArc=arc;p.swing=.17;p.swingA=p.face;p.swingR=reach;sfx(W.m==='unarmed'?'hit':'slash');let n=0,landed=false;
   for(const e of G.enemies.slice()){if(e.dead||e.fleshDown||e.scrapDown)continue;const d=dist(e,p);if(d>reach+e.r)continue;const a=Math.atan2(e.y-p.y,e.x-p.x);let da=Math.abs(a-p.face)%TAU;if(da>Math.PI)da=TAU-da;if(da<arc||d<e.r+p.r+4){if(!e.buried)landed=true;hitEnemy(e,mdmg,a,vig?SIG.Vigilante.kb:W.m==='shield'?300:W.m==='unarmed'?90:170);if(W.m==='shield'&&up>=2)shieldInterrupt(e);n++}}
   for(const c of G.npcs){if(c.dead)continue;const d=dist(c,p);if(d>reach+10)continue;const a=Math.atan2(c.y-p.y,c.x-p.x);let da=Math.abs(a-p.face)%TAU;if(da>Math.PI)da=TAU-da;if(da<arc)hitNpc(c,mdmg,a,true)}
@@ -1421,7 +1471,7 @@ function doAttack(){
   if(n&&W.m==='heal'){const h=p.s.maxHp*.01*p.stats.hea*p.s.mendMul;p.hp=Math.min(p.s.maxHp,p.hp+h);burst(p.x,p.y-24,'#6fdca0',3)}
   if(n>2)shake(1.5);
 }
-function doSpell(){if(G.p.carry||G.p.stunT>0)return;if(kitOf(G.p)){doMove('moderate');return}const p=G.p;if(p.guard||p.cd.bolt>0||p.mana<p.s.spellCost)return;p.mana-=p.s.spellCost;p.cd.bolt=.7*cdMulOf(p);p.castT=.3;sfx('bolt');const sk=1+(p.skills.spell||0)*.1;G.shots.push({x:p.x+Math.cos(p.face)*20,y:p.y-22+Math.sin(p.face)*20,vx:Math.cos(p.face)*410,vy:Math.sin(p.face)*410,r:7,from:'p',life:1.1,heavy:true,dmg:p.s.dmg*1.7*statMul(p,'mag')*sk*dmgMul(),fx:'comet',col:spellCol(p.char,'comet'),a:p.face})}
+function doSpell(){if(G.p.carry||G.p.stunT>0)return;if(kitOf(G.p)){doMove('moderate');return}const p=G.p;if(p.guard||p.cd.bolt>0||p.mana<p.s.spellCost)return;p.mana-=p.s.spellCost;p.cd.bolt=.7*cdMulOf(p);p.castT=.3;sfx('bolt');const sk=1+(p.skills.spell||0)*.1;G.shots.push({x:p.x+Math.cos(p.face)*20,y:p.y-22+Math.sin(p.face)*20,vx:Math.cos(p.face)*410,vy:Math.sin(p.face)*410,r:7,from:'p',life:1.4,hs:p.char,heavy:true,dmg:p.s.dmg*1.7*statMul(p,'mag')*sk*dmgMul(),fx:'comet',col:spellCol(p.char,'comet'),a:p.face})}
 function explode(s){const p=G.p,R=s.blast||p.s.blast;impact(s,R);if(s.vpush)voidPush(s,Math.max(R,46));sfx('boom');shake(s.blast?.8:2);for(const c of G.npcs){if(!c.dead&&Math.hypot(c.x-s.x,c.y-22-s.y)<R)hitNpc(c,s.dmg,Math.atan2(c.y-s.y,c.x-s.x),true)}for(const e of G.enemies.slice()){if(!e.dead&&Math.hypot(e.x-s.x,e.y-22-s.y)<R+e.r){hitEnemy(e,s.dmg,Math.atan2(e.y-s.y,e.x-s.x),s.kb||210,!!s.heavy);if(s.slowS&&!e.dead)e.slowT=Math.max(e.slowT||0,s.slowS)}}}
 const TEAM_ABILITY={bruiser:{n:'Taunt',cd:14,d:'Draw nearby enemies and reduce damage taken.'},striker:{n:'Break',cd:12,d:'Your next hit breaks a target and can interrupt a cast.'},shooter:{n:'Mark',cd:10,d:'Mark an aimed enemy so the party deals more damage.'},medic:{n:'Mend Link',cd:8,d:'Heal the lowest-life nearby ally over time.'},scout:{n:'Rescue Dash',cd:12,d:'Dash to an ally and shield you both.'}};
 function chooseBoon(id){const p=G.p;if(!p.boonPending||(id!=='wide'&&id!=='opening'))return false;const b=p.runBoons||(p.runBoons={wide:0,opening:0});if((b[id]||0)>=3)return false;b[id]=(b[id]||0)+1;p.boonPending=false;achievementUnlock(p,'boon');addLog(id==='wide'?'Dodge protection increased.':'Dodge openings last longer.');writeSave();return true}
@@ -1438,23 +1488,27 @@ function doTeam(){const p=G.p;if(p.carry)return false;const k=archKey(p.char),ab
   p.teamCd=ability.cd*cdMulOf(p);achievementUnlock(p,'teamAbility');return true}
 function doHeal(){const p=G.p;if(p.guard||p.cd.pull>0||p.mana<22||p.hp>=p.s.maxHp)return;p.mana-=22;p.cd.pull=5*cdMulOf(p);p.castT=.45;p.healFx=.8;const h=Math.min(p.s.maxHp-p.hp,p.s.maxHp*(.05+.045*p.stats.hea)*p.s.mendMul);p.hp+=h;threatHeal(p,h);text(p.x,p.y-72,'+'+Math.round(h),'#6fdca0',true);burst(p.x,p.y-24,'#6fdca0',18,120);G.fx.push({k:'ring',x:p.x,y:p.y-20,r:40,to:10,t:.4,m:.4,c:'#6fdca0'});sfx('pull')}
 /* ---------- Style helpers ---------- */
-function spellCol(ch,sty){const w=SPECS[ch]&&SPECS[ch].wc;if(sty==='flask')return'90,240,110';if(sty==='ember')return'255,150,60';if(sty==='card')return'255,90,200';if(w&&w[0]==='#'&&w.length===7)return parseInt(w.slice(1,3),16)+','+parseInt(w.slice(3,5),16)+','+parseInt(w.slice(5,7),16);return'190,120,255'}
+/* Each hero's own shot colour (owner request 2026-12-02). The shapes are in VX_SHOT (effects3d.js). Sage, Falcon EX and the
+   Gunslinger keep the colours they were designed with. */
+const HERO_COL={Detective:'255,206,92',Ranger:'150,232,104',Inventor:'90,240,220',Phantom:'140,255,196',Pyromancer:'255,128,44',Chronomancer:'112,221,255',Voidwalker:'166,92,255','Gravity Mage':'214,120,255',
+  Illusionist:'255,96,176',Vigilante:'255,92,72',Guardian:'255,216,104',Firefighter:'96,196,255',Prodigy:'255,158,206',Beastmaster:'255,176,84',Exorcist:'255,236,160',Druid:'128,226,110',Cyborg:'255,76,76'};
+function spellCol(ch,sty){if(HERO_COL[ch])return HERO_COL[ch];const w=SPECS[ch]&&SPECS[ch].wc;if(sty==='flask')return'90,240,110';if(sty==='ember')return'255,150,60';if(sty==='card')return'255,90,200';if(w&&w[0]==='#'&&w.length===7)return parseInt(w.slice(1,3),16)+','+parseInt(w.slice(3,5),16)+','+parseInt(w.slice(5,7),16);return'190,120,255'}
 function glowP(x,y,c,n=1,sp=60,t=.4,s=3){for(let i=0;i<n;i++){const a=rnd(TAU),v=rnd(sp*.2,sp);G.fx.push({k:'g',x:x+rnd(-3,3),y:y+rnd(-3,3),vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:rnd(t*.5,t),m:t,c,s:rnd(s*.5,s)})}}
 function muzzle(x,y,a,sty){G.fx.push({k:'muz',x,y,a,t:.09,m:.09,big:sty==='plasma'||sty==='tracer'});glowP(x,y,'255,210,110',4,150,.18,2.5);if(sty!=='arrow')G.fx.push({k:'p',x,y,vx:-Math.cos(a)*40+rnd(-30,30),vy:-60,t:.4,m:.5,c:'#e8c070',s:2.5})}
 function impact(s,R){const c=s.col||'190,120,255';if(s.fx==='flask')burst(s.x,s.y+6,'rgb('+c+')',16,210);else if(s.fx==='skull')burst(s.x,s.y,'#e4dcc4',10,170);if(s.pool&&!s.pooled){s.pooled=1;G.hazards.push({x:s.x,y:s.y+22,r:s.pool.r,t:s.pool.t,dps:s.pool.dps,from:s.from,pid:s.pid,col:c})}G.fx.push({k:'nova',x:s.x,y:s.y,r:R||20,t:.32,m:.32,c,a:rnd(TAU)});glowP(s.x,s.y,c,R?22:8,R?260:150,.5,4);if(R)shake(.5)}
 /* ---------- NPCs, gore and talk ---------- */
 const TALK={
- idleDay:['Lovely day, if nothing eats you.','The berries here are safe. Mostly.','Mind the shrubs, things live in them.','Have you seen my goat?'],
- idleNight:['Keep to the torchlight.','I hear bones clicking out there.','You should not be out this late.','Something moved in the ferns.'],
- hero:['Thank the stars, a hero!','You will save us, right?','Strike them down for us!'],
- villain:['Please, I have a family!','Do not look at me. Do not look at me.','Take what you want, just go!'],
- danger:['Monsters! Run!','They are right behind me!','Help! Over here!','Get away from me!'],
+ idleDay:['Lovely day, if nothing eats you.','The berries here are safe. Mostly.','Mind the shrubs, things live in them.','Have you seen my goat?','I buried my savings. I forgot where.','My knees say rain. My knees are liars.','I used to have a quiet job.','Do you take requests?','That hat suits you. Is it a hat?'],
+ idleNight:['Keep to the torchlight.','I hear bones clicking out there.','You should not be out this late.','Something moved in the ferns.','Count the lamps. If one is missing, run.','I leave a candle for the ones who are late.','The owls have stopped. I do not like that.','Night shift again. Story of my life.'],
+ hero:['Thank the stars, a hero!','You will save us, right?','Strike them down for us!','My children play at being you.','You look taller in the stories.','Finally, somebody with a plan. You do have a plan?'],
+ villain:['Please, I have a family!','Do not look at me. Do not look at me.','Take what you want, just go!','I pay my taxes to whoever is standing here.','Nice cape. Please do not kill me.'],
+ danger:['Monsters! Run!','They are right behind me!','Help! Over here!','Get away from me!','I told everyone it was not a bear!','Not the face!'],
  hurt:['Aagh! My arm!','Why are you doing this?!','Stop! Please!','I am bleeding!'],
  hurtEnemy:['It bit me!','Get it off! Get it off!','Somebody help!'],
  witness:['Murderer!','Oh gods, there is so much blood!','You killed them! Stay back!','Run! Run for your life!'],
  witnessEnemy:['They got poor Tam!','Do not let them take me too!','It tore them apart!'],
- boss:['The ground is shaking!','What IS that thing?!','Do not go near the gate!'],
- lowHp:['You look half dead, friend.','Drink something, you are bleeding.','Rest at the safehouse!'],
+ boss:['The ground is shaking!','What IS that thing?!','Do not go near the gate!','Nobody told me it had THAT many teeth!'],
+ lowHp:['You look half dead, friend.','Drink something, you are bleeding.','Rest at the haven!','You are leaking. Is that yours?'],
  killer:['That is the killer!','Keep your distance, butcher.','Do not hurt me, I saw nothing!'],
  gate:['The gate is open. Gods help us.','Something waits past those ruins.'],
  villainArrive:['Their masters are here!','The villains have come!']
@@ -1616,6 +1670,8 @@ function staminaStep(p,dt){if(p.stam===undefined)p.stam=STAMINA.max;if(p.stamina
   if(p.sprint){p.sprintT=(p.sprintT||0)+dt;p.stam=Math.max(0,p.stam-STAMINA.run[runTier(p)]*dt);p.stamRest=0}
   else{p.sprintT=0;p.stamRest=(p.stamRest||0)+dt;if(p.stamRest>=STAMINA.delay)p.stam=Math.min(STAMINA.max,p.stam+stamRegen(p)*dt)}}
 function useTonic(){const p=G.p;if(!(p.stamina>0)||p.stam>=STAMINA.max)return;p.stamina--;p.stam=STAMINA.max;p.pickT=.4;p.pillT=.8;p.pillC='155,227,106';text(p.x,p.y-72,'Stamina Tonic','#9be36a',true);sfx('loot');dirty()}
+/* How fast this player runs right now. The server moves players with it and the browser predicts with it, so the two agree. */
+const paceOf=(p,guard,drag)=>envSpeed(p)*p.s.speed*abilSpeed(p)*STAMINA.walk*STAMINA.mul[runTier(p)]*(auraHas(p,'scout')?1.08:1)*(drag?.5:1)*(p.fastT>0?1.4:1)*(guard?.55:1)*(p.mv?.3:1)*(p.beam?0:p.chg>0?CHARGE.slow:1)*chainBonus().spd*timeHaste(p)*sigSpeed(p);
 let sprintKey=false;
 const canSprint=(p,v)=>sprintKey&&!!(v.x||v.y)&&!p.guard&&!mouse.left&&!touchHold.slash&&!(p.dashT>0)&&!p.mv&&!p.carry&&!(p.stunT>0)&&(p.stam===undefined||p.stam>0);
 /* An ability hits for ten basic attacks: a basic hit is a tenth of an ability. The basic hit is the character's own
@@ -1817,7 +1873,7 @@ function onKill(e){
   addRage(amt);rageShare(e.x,e.y,amt);
 }
 /* ---------- Rage and ultimates ---------- */
-function addRage(n,p){p=p||G.p;const was=p.rage;p.rage=Math.min(100,p.rage+n);if(was<100&&p.rage>=100&&!p.ult){sfx('level');voice('Ultimate ready');text(p.x,p.y-90,'ULTIMATE READY','#ffd860',true);addLog('Rage is full. Press V for your ultimate.')}}
+function addRage(n,p){p=p||G.p;const was=p.rage;p.rage=Math.min(100,p.rage+n);if(was<100&&p.rage>=100&&!p.ult){sfx('level');voice('Ultimate ready');text(p.x,p.y-90,'ULTIMATE READY','#ffd860',true);addLog('Rage is full. Press B for your ultimate.')}}
 const ULT_HITS=[.7,1.05,1.4],ULT_LEN=1.9,ULT_RADIUS=720;
 const ULT_BY_STAT={pow:['Earthshatter','255,140,50'],aim:['Bullet Storm','255,220,110'],mag:['Cataclysm','190,120,255'],grd:['Aegis Nova','120,200,255'],hea:['Judgment Light','130,255,170']};
 const ULT_BY_KIT={necro:['Army of the Dead','110,255,170'],void:['Event Horizon','190,110,255'],toxic:['Plague Bloom','140,240,70']};
@@ -1885,7 +1941,11 @@ const gymCost=r=>Math.round(40*Math.pow(1.3,r));
 const shopCost=s=>Math.round(s.base*(1+(G.stage-1)*.35)*dn().shop);
 const guardArmor=p=>(8+p.stats.grd*10+p.lvl*1.4)*(p.weapon==='shield'?1.6:1)*p.s.guardMul;
 function moveVec(){let x=0,y=0;if(keys.has('KeyA')||keys.has('ArrowLeft'))x--;if(keys.has('KeyD')||keys.has('ArrowRight'))x++;if(keys.has('KeyW')||keys.has('ArrowUp'))y--;if(keys.has('KeyS')||keys.has('ArrowDown'))y++;if(moveRot&&(x||y)){const c=Math.cos(moveRot),s=Math.sin(moveRot),nx=x*c-y*s;y=x*s+y*c;x=nx}if(joy.on){x=joy.dx;y=joy.dy}const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return{x,y}}
-function doDash(){const p=G.p;if(p.rideWith){hopOut(p);return}if(p.cd.dash>0||p.stunT>0||p.grabT>0||p.webT>0)return;const v=moveVec(),a=(v.x||v.y)?Math.atan2(v.y,v.x):p.face;p.cd.dash=p.s.dashCd*cdMulOf(p);p.stam=Math.max(0,(p.stam===undefined?STAMINA.max:p.stam)-STAMINA.dodge);p.stamRest=0;p.dashT=.26;p.dashX=Math.cos(a);p.dashY=Math.sin(a);p.inv=Math.max(p.inv,.32+Math.min(3,(p.runBoons||{}).wide||0)*.12);sfx('dash')}
+/* The dodge (owner request 2026-12-02): a burst that starts fast and eases out, instead of a slow even slide.
+   t: seconds, v: starting speed, fall: how much of that speed is gone at the end. net.js predicts with the same numbers. */
+const DASH={t:.24,v:1060,fall:.82};
+const dashSpeed=left=>DASH.v*(1-DASH.fall*clamp(1-left/DASH.t,0,1));
+function doDash(){const p=G.p;if(p.rideWith){hopOut(p);return}if(p.cd.dash>0||p.stunT>0||p.grabT>0||p.webT>0)return;const v=moveVec(),a=(v.x||v.y)?Math.atan2(v.y,v.x):p.face;p.cd.dash=p.s.dashCd*cdMulOf(p);p.stam=Math.max(0,(p.stam===undefined?STAMINA.max:p.stam)-STAMINA.dodge);p.stamRest=0;p.dashT=DASH.t;p.dashX=Math.cos(a);p.dashY=Math.sin(a);p.inv=Math.max(p.inv,.32+Math.min(3,(p.runBoons||{}).wide||0)*.12);sfx('dash')}
 function usePotion(){const p=G.p;if(p.cd.potion>0||p.potions<=0||p.hp>=p.s.maxHp)return;p.potions--;p.cd.potion=1;p.pickT=.4;p.healFx=.8;const h=Math.min(p.s.maxHp-p.hp,p.s.maxHp*.45);p.hp+=h;threatHeal(p,h);text(p.x,p.y-72,'+'+Math.round(h),'#86dccb',true);burst(p.x,p.y-20,'#86dccb',16);sfx('pull');dirty()}
 function useFast(){const p=G.p;if(p.fast<=0||p.fastT>0)return;p.fast--;p.fastT=20;p.pickT=.4;p.pillT=.8;p.pillC='111,180,255';text(p.x,p.y-72,'Fast Pill','#6fb4ff',true);sfx('loot');dirty()}
 function useMagic(){const p=G.p;if(p.magic<=0||p.magicT>0)return;p.magic--;p.magicT=20;p.pickT=.4;p.pillT=.8;p.pillC='200,140,255';text(p.x,p.y-72,'Magic Pill','#c88cff',true);sfx('loot');dirty()}
@@ -1911,10 +1971,10 @@ function updatePlayer(p,dt){
   p.inv=Math.max(0,p.inv-dt);p.swing=Math.max(0,p.swing-dt);p.atkT=Math.max(0,p.atkT-dt);p.pickT=Math.max(0,p.pickT-dt);p.hitT=Math.max(0,p.hitT-dt);p.castT=Math.max(0,p.castT-dt);p.guard=(mouse.right||touchHold.guard)&&p.dashT<=0;
   if(p.fastT>0)p.fastT-=dt;if(p.magicT>0)p.magicT-=dt;
   p.mana=Math.min(p.s.maxMana,p.mana+p.s.regen*dt*chainBonus().mana);if(auraHas(p,'medic'))p.hp=Math.min(p.s.maxHp,p.hp+p.s.maxHp*.006*dt);
-  p.unstuckT=Math.max(0,(p.unstuckT||0)-dt);p.empT=Math.max(0,(p.empT||0)-dt);p.pounceCd=Math.max(0,(p.pounceCd||0)-dt);p.showerCd=Math.max(0,(p.showerCd||0)-dt);p.tpT=Math.max(0,(p.tpT||0)-dt);p.specT=Math.max(0,(p.specT||0)-dt);tickAbility(p,dt);p.healFx=Math.max(0,(p.healFx||0)-dt);p.pillT=Math.max(0,(p.pillT||0)-dt);updateMove(p,dt);const v=moveVec();p.sprint=canSprint(p,v);staminaStep(p,dt);const drag=archKey(p.char)==='scout'&&p.reviveTarget?G.players.find(q=>q.id===p.reviveTarget&&q.deadT>0):null,ox=p.x,oy=p.y,sp=envSpeed(p)*p.s.speed*abilSpeed(p)*STAMINA.walk*STAMINA.mul[runTier(p)]*(auraHas(p,'scout')?1.08:1)*(drag?.5:1)*(p.fastT>0?1.4:1)*(p.guard?.55:1)*(p.mv?.3:1)*(p.beam?0:p.chg>0?CHARGE.slow:1)*chainBonus().spd*timeHaste(p)*sigSpeed(p);p.timeBuffT=Math.max(0,(p.timeBuffT||0)-dt);p.moving=!!(v.x||v.y)&&!p.beam;
+  p.unstuckT=Math.max(0,(p.unstuckT||0)-dt);p.empT=Math.max(0,(p.empT||0)-dt);p.pounceCd=Math.max(0,(p.pounceCd||0)-dt);p.showerCd=Math.max(0,(p.showerCd||0)-dt);p.tpT=Math.max(0,(p.tpT||0)-dt);p.specT=Math.max(0,(p.specT||0)-dt);tickAbility(p,dt);p.healFx=Math.max(0,(p.healFx||0)-dt);p.pillT=Math.max(0,(p.pillT||0)-dt);updateMove(p,dt);const v=moveVec();p.sprint=canSprint(p,v);staminaStep(p,dt);const drag=archKey(p.char)==='scout'&&p.reviveTarget?G.players.find(q=>q.id===p.reviveTarget&&q.deadT>0):null,ox=p.x,oy=p.y,sp=paceOf(p,p.guard,drag);p.timeBuffT=Math.max(0,(p.timeBuffT||0)-dt);p.moving=!!(v.x||v.y)&&!p.beam;
   if(p.lungeT>0)lungeStep(p,dt);
-  else if(p.dashT>0&&!(p.webT>0)){p.dashT-=dt;move(p,p.dashX*520*dt,p.dashY*520*dt)}
-  else{move(p,v.x*sp*dt,v.y*sp*dt);if(p.moving){p.walk+=dt*11*STAMINA.walk*(p.sprint?SPRINT.stride*(1+.12*(runTier(p)-1)):1);p.moveA=Math.atan2(v.y,v.x)}}
+  else if(p.dashT>0&&!(p.webT>0)){const ds=dashSpeed(p.dashT)*Math.min(dt,p.dashT);p.dashT-=dt;move(p,p.dashX*ds,p.dashY*ds)}
+  else{walkStep(p,v.x*sp*dt,v.y*sp*dt,dt);if(p.moving){p.walk+=dt*11*STAMINA.walk*(p.sprint?SPRINT.stride*(1+.12*(runTier(p)-1)):1);p.moveA=Math.atan2(v.y,v.x)}}
   if(drag)move(drag,p.x-ox,p.y-oy);
   if(touchMode){const n=nearestEnemy();if(n)p.face=Math.atan2(n.y-p.y,n.x-p.x);else if(p.moving)p.face=Math.atan2(v.y,v.x)}else p.face=Math.atan2(mouse.y-(p.y-22),mouse.x-p.x);
   /* A click uses a readied ability; that click is spent and does not attack until the button is let go. */
@@ -1940,7 +2000,7 @@ function update(dt){
   const real=dt;let slow=1;
   chainTick(real);tickLink(real);
   for(const p of G.players){G.p=p;if(p.ult){tickUlt(real);tagOwned(p);if(!G.mp&&p.ult)slow=p.ult.t<ULT_HITS[0]?.06:.45}else if(p.combo){p.comboT-=real;if(p.comboT<=0){p.combo=0;p.comboTier=null}}p.comboPop=Math.max(0,p.comboPop-real*4)}
-  dt*=slow;bossEggTick(dt);G.t+=dt;{const h0=G.hour;G.hour=(G.hour+dt/20)%24;if(duskCrossed(h0,G.hour)&&!G.swarm&&!G.story){G.banner={t:3,a:DAYNIGHT.warn.a,b:DAYNIGHT.warn.b};sfx('boss_warn')}}objStep(dt);sideStep(dt);
+  dt*=slow;bossEggTick(dt);G.t+=dt;{const h0=G.hour;G.hour=(G.hour+dt/20)%24;if(duskCrossed(h0,G.hour)&&!G.swarm&&!G.story){G.banner={t:3,a:DAYNIGHT.warn.a,b:DAYNIGHT.warn.b};sfx('boss_warn')}}wxStep(dt);objStep(dt);sideStep(dt);
   for(const p of G.players){if(p.ai)aiTurn(p,dt);else updatePlayer(p,dt)}seatStep();summonTick(dt);
   valeTick(dt);G.p=G.players[0];
   G.flowT-=dt;if(G.flowT<=0){G.flowT=.25;updateFlow()}
@@ -1998,7 +2058,10 @@ function trail(s,dt){const c=s.col||'255,200,120',f=s.fx;s.age=(s.age||0)+dt;s.t
 function tickFx(dt){for(const f of G.fx){f.t-=dt;if(f.k==='p'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92}}G.fx=G.fx.filter(f=>f.t>0);
   for(const f of G.fx){if(f.k==='g'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.93;f.vy*=.93}else if(f.k==='blood'||f.k==='gib'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vz+=760*dt;f.z+=f.vz*dt;if(f.spin)f.rot+=f.spin*dt;if(f.z>=0&&f.vz>0){if(f.k==='blood'){if(Math.random()<GORE.mark)addDecal(f.x,f.y,f.s*rnd(.9,2.2),false);f.t=0}else{addDecal(f.x,f.y,f.s*.8,false);f.vz*=-.32;f.vx*=.5;f.vy*=.5;f.spin*=.5;f.z=0}}}}
   for(const x of G.texts){x.t-=dt;x.y-=34*dt}G.texts=G.texts.filter(x=>x.t>0);G.shake*=Math.pow(.002,dt);
-  const c=G.cam,p=G.p;c.x+=(p.x-c.x)*Math.min(1,dt*8);c.y+=(p.y-30-c.y)*Math.min(1,dt*8)}
+  const c=G.cam,p=G.p;c.x+=(p.x-c.x)*Math.min(1,dt*8);c.y+=(p.y-30-c.y)*Math.min(1,dt*8);
+  /* the view never trails further than this behind you, however fast you run (a sprinting wolf used to leave the screen) */
+  const lx=p.x-c.x,ly=p.y-30-c.y,ld=Math.hypot(lx,ly);if(ld>CAM_LEASH){c.x=p.x-lx/ld*CAM_LEASH;c.y=p.y-30-ly/ld*CAM_LEASH}}
+const CAM_LEASH=70;
 function steer(e,dt,sp,seen){const a=seen?Math.atan2(G.p.y-e.y,G.p.x-e.x):flowAngle(e);if(a===null||a===undefined)return;const sp2=sp*(e.slowT>0?.6:1);e.ang=a;move(e,Math.cos(a)*sp2*dt,Math.sin(a)*sp2*dt);e.walk=(e.walk||0)+dt*(sp2/18);e.moving=true}
 /* Enemy behaviour, all tuned here. Every attack still shows a wind-up: tracking stops before the hit, so a late dodge always works. */
 const AI={tokens:2,engage:210,ring:125,tokenHold:3,leash:1400,forget:8,alert:260,commit:.35,turn:4.5,lunge:1.5,rusherWind:[.32,.5],bruteWind:[.7,1],comboWind:.3,combo:{rusher:.35,brute:.5,stalker:.35},delay:.24,delayChance:.6,punishR:280,punishCd:5,rush:1.5,rushT:.9,lead:.75,leadMax:140,keep:170,healerKeep:300,strafe:.55,guardTurn:2.2,camp:170,hideAfter:6,bossChain:.3,bossChainLow:.6,bossPunishCd:5};
@@ -2183,14 +2246,14 @@ function bossFinal(e){
   if(e.act!=='final'){if(!FINAL.on||e.finalDone||e.kind!=='boss'||e.act==='rise'||e.hp>e.maxHp*FINAL.at)return false;
     e.finalDone=true;e.act='final';e.finPh=0;e.actT=FINAL.wind;e.tel=null;e.wind=0;e.moving=false;e.finalAim=null;
     G.fx.push({k:'bossult',art:e.art,name:e.name,move:FINAL.names[e.art]||'Final assault',x:e.x,y:e.y,t:FINAL.wind+.3,m:FINAL.wind+.3});
-    shake(6);sfx('boss_roar');text(e.x,e.y-(e.ah||100)-10,'Final attack','#ff8f80',true)}
+    quake(6);sfx('boss_roar');text(e.x,e.y-(e.ah||100)-10,'Final attack','#ff8f80',true)}
   e.moving=false;if(e.actT>0)return true;
   if(e.finPh===0){const foe=alivePlayers().sort((a,b)=>dist(a,e)-dist(b,e))[0]||G.p,[k,r]=finalShape(e);
     e.finalAim=k==='beam'?{k,x:e.x,y:e.y,a:Math.atan2(foe.y-e.y,foe.x-e.x),r,len:900}:k==='slam'?{k,x:foe.x,y:foe.y,r}:{k,x:e.x,y:e.y,r};
     e.finPh=1;e.actT=FINAL.tel;e.ang=Math.atan2(foe.y-e.y,foe.x-e.x);return true}
   const z=e.finalAim;
   for(const q of alivePlayers())if(inFinal(q,z,e)){const me=G.p;G.p=q;hurtPlayer(Math.max(e.dmg*FINAL.mul,q.s.maxHp*FINAL.share));G.p=me}
-  G.fx.push({k:'finalfx',z,ex:e.x,ey:e.y,art:e.art,t:.55,m:.55});G.hitStop=Math.max(G.hitStop||0,.12);shake(18);sfx('boom');
+  G.fx.push({k:'finalfx',z,ex:e.x,ey:e.y,art:e.art,t:.55,m:.55});G.hitStop=Math.max(G.hitStop||0,.12);quake(18);sfx('boom');
   e.finalAim=null;e.finPh=0;e.act='walk';e.actT=1.2;e.cd=1;return true}
 function updateBoss(e,dt,d,seen){
   const p=G.p,n=e.kit||G.stage,low=e.hp<e.maxHp*.5;e.actT-=dt;e.hitCd=Math.max(0,e.hitCd-dt);e.ang=e.ang||0;
@@ -2209,16 +2272,16 @@ function updateBoss(e,dt,d,seen){
     if(e.punishCd<=0&&seen&&aiOpen(p)){e.punishCd=AI.bossPunishCd;e.actT=Math.min(e.actT,.1);e.cd=Math.min(e.cd,.1)}
     if(d>e.r+p.r+6)steer(e,dt,e.sp*(n===6&&e.fleshSplit&&soloPlay()?FLESH.soloSpeed:n===4?(e.phase>=2?1.5:1):(low?1.25:1)),seen);
     const after=Math.sin((e.walk||0)*BOSS_RATE(e));
-    if(e.moving&&before*after<0&&BOSS_STYLE[STYLE_OF[e.art]].step>=6){burst(e.x+(after>0?-1:1)*e.r*.6,e.y,'#8a8478',4,70);shake(.7)}
+    if(e.moving&&before*after<0&&BOSS_STYLE[STYLE_OF[e.art]].step>=6){burst(e.x+(after>0?-1:1)*e.r*.6,e.y,'#8a8478',4,70);quake(.7)}
     if(d<e.r+p.r+14&&e.cd<=0){if(n===7){startGhoulCleave(e,false);return}if(n===6){startFleshGrasp(e);return}e.act=n===5?'sporeSlam':'slam';bossTelegraph(e,'circle',e.r+(n===5?100:52),n===5?.9:Math.max(.34,.6-n*.02));return}
     if(e.actT<=0&&seen)bossPick(e,n,low);else if(e.actT<=0)e.actT=.6;
   }else if(e.act==='slam'){
-    if(e.actT<=0){e.tel=null;if(d<e.r+p.r+52)hurtPlayer(e.dmg*(n===4&&e.phase>=2?1.6:1.2));G.fx.push({k:'ring',x:e.x,y:e.y,r:12,to:e.r+50,t:.22,m:.22,c:'#f0805c'});burst(e.x,e.y,'#8a8478',12,160);e.recover=.3;shake(4);sfx('boom');e.cd=Math.max(.9,1.8-n*.07)*bossCd(e);e.act='walk';e.actT=rnd(1,2);if(bossChains(low)&&dist(e,p)<e.r+p.r+120){e.cd=0;e.act='slam';bossTelegraph(e,'circle',e.r+52,BOSS_TELEGRAPH)}}
+    if(e.actT<=0){e.tel=null;if(d<e.r+p.r+52)hurtPlayer(e.dmg*(n===4&&e.phase>=2?1.6:1.2));G.fx.push({k:'ring',x:e.x,y:e.y,r:12,to:e.r+50,t:.22,m:.22,c:'#f0805c'});burst(e.x,e.y,'#8a8478',12,160);e.recover=.3;quake(4);sfx('boom');e.cd=Math.max(.9,1.8-n*.07)*bossCd(e);e.act='walk';e.actT=rnd(1,2);if(bossChains(low)&&dist(e,p)<e.r+p.r+120){e.cd=0;e.act='slam';bossTelegraph(e,'circle',e.r+52,BOSS_TELEGRAPH)}}
   }else if(e.act==='aim'){if(e.actT>.2)e.ang=aiLead(e,p,430+n*14);if(e.actT<=0){e.act='charge';e.actT=.85;sfx('dash')}
-  }else if(e.act==='charge'){const hit=move(e,Math.cos(e.ang)*(430+n*14)*dt,Math.sin(e.ang)*(430+n*14)*dt);if(dist(e,p)<e.r+p.r+2&&e.hitCd<=0){hurtPlayer(e.dmg*1.15);e.hitCd=.6}if(hit||e.actT<=0){if(hit){shake(6);sfx('boom');e.recover=.3}e.tel=null;e.act='walk';e.actT=rnd(1.4,2.6);if(bossChains(low)&&seen){e.act='aim';bossTelegraph(e,'line',e.r+230,BOSS_TELEGRAPH)}}
+  }else if(e.act==='charge'){const hit=move(e,Math.cos(e.ang)*(430+n*14)*dt,Math.sin(e.ang)*(430+n*14)*dt);if(dist(e,p)<e.r+p.r+2&&e.hitCd<=0){hurtPlayer(e.dmg*1.15);e.hitCd=.6}if(hit||e.actT<=0){if(hit){quake(6);sfx('boom');e.recover=.3}e.tel=null;e.act='walk';e.actT=rnd(1.4,2.6);if(bossChains(low)&&seen){e.act='aim';bossTelegraph(e,'line',e.r+230,BOSS_TELEGRAPH)}}
   }else if(e.act==='nova'){if(e.actT<=0){e.tel=null;const c=(low?16:10)+n,o=rnd(TAU);for(let i=0;i<c;i++){const a=o+i/c*TAU;G.shots.push({x:e.x,y:e.y-30,vx:Math.cos(a)*(170+n*4),vy:Math.sin(a)*(170+n*4),r:7,from:'e',life:3.2,dmg:e.dmg*.7,fx:'orb',col:'255,110,90',a})}sfx('bolt');e.release=.25;e.act='walk';e.actT=rnd(1.5,2.8)}
   }else if(e.act==='burrow'){e.moving=false;if(e.actT<=0){const t=topThreatPlayer(e);e.x=t.x;e.y=t.y;e.ang=0;e.act='erupt';bossTelegraph(e,'circle',112,.6)}
-  }else if(e.act==='erupt'){e.moving=false;if(e.actT<=0){e.tel=null;e.buried=false;for(const q of G.players){if(q.deadT>0||q.respawnT>0)continue;if(Math.hypot(q.x-e.x,q.y-e.y)<112+q.r){G.p=q;hurtPlayer(e.dmg*1.6)}}G.fx.push({k:'ring',x:e.x,y:e.y,r:14,to:130,t:.3,m:.3,c:'#f0805c'});burst(e.x,e.y,'#8a8478',26,230);shake(7);sfx('boom');e.recover=.45;e.cd=Math.max(.9,1.8-n*.07)*bossCd(e);e.act='walk';e.actT=rnd(1.2,2.2)}
-  }else if(e.act==='spray'){e.ang=aiLead(e,p,260+n*6);if(e.actT<=0){e.tel=null;const c=6;for(let i=0;i<c;i++){const a=e.ang+(i-(c-1)/2)*.13;G.shots.push({x:e.x,y:e.y-28,vx:Math.cos(a)*(260+n*6),vy:Math.sin(a)*(260+n*6),r:6,from:'e',life:2.4,dmg:e.dmg*.6,fx:'shard',col:'150,230,255',a})}sfx('bolt');shake(3);e.release=.2;e.act='walk';e.actT=rnd(1.4,2.6)}
+  }else if(e.act==='erupt'){e.moving=false;if(e.actT<=0){e.tel=null;e.buried=false;for(const q of G.players){if(q.deadT>0||q.respawnT>0)continue;if(Math.hypot(q.x-e.x,q.y-e.y)<112+q.r){G.p=q;hurtPlayer(e.dmg*1.6)}}G.fx.push({k:'ring',x:e.x,y:e.y,r:14,to:130,t:.3,m:.3,c:'#f0805c'});burst(e.x,e.y,'#8a8478',26,230);quake(7);sfx('boom');e.recover=.45;e.cd=Math.max(.9,1.8-n*.07)*bossCd(e);e.act='walk';e.actT=rnd(1.2,2.2)}
+  }else if(e.act==='spray'){e.ang=aiLead(e,p,260+n*6);if(e.actT<=0){e.tel=null;const c=6;for(let i=0;i<c;i++){const a=e.ang+(i-(c-1)/2)*.13;G.shots.push({x:e.x,y:e.y-28,vx:Math.cos(a)*(260+n*6),vy:Math.sin(a)*(260+n*6),r:6,from:'e',life:2.4,dmg:e.dmg*.6,fx:'shard',col:'150,230,255',a})}sfx('bolt');quake(3);e.release=.2;e.act='walk';e.actT=rnd(1.4,2.6)}
   }else if(e.act==='call'){if(e.actT<=0){const minions=G.enemies.filter(o=>o.minion).length;if(minions<2+n)for(let i=0;i<2+(n>>2);i++){const a=rnd(TAU),nx=e.x+Math.cos(a)*(e.r+24),ny=e.y+Math.sin(a)*(e.r+24);if(!blocked(nx,ny,13)){const m=useMobs()?spawnMob(0,{x:nx,y:ny},false):spawnRival(0,false,{x:nx,y:ny});if(m){m.aware=true;m.minion=true;m.xp*=.3}}}e.act='walk';e.actT=rnd(1.8,3)}}
 }

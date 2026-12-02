@@ -8,7 +8,9 @@ Solo play and local-network multiplayer are playable prototypes. The server has 
 
 | Area | Status |
 |---|---|
-| Latest full suite | `npm test` on 2026-11-30 (local, branch `fix/voxel-walk-spin` with the Sage kit, pushed to dev): 1117 rule checks, 1014 story checks, 46 Pixel 3D checks and 54 networking checks passed |
+| Latest full suite | `npm test` on 2026-12-02 (local, branch `feature/owner-requests-2026-12-02`): 1160 rule checks, 1014 story checks, 51 Pixel 3D checks and 55 networking checks passed |
+| Weather, water borders, scenery, quest talk, shake (Z-130 to Z-134) | Rule tests and agent browser checks, online included (one scripted teammate). Nobody has played them or listened to the weather sounds. |
+| Owner requests of 2026-12-02 (Z-124 to Z-129) | Rule tests and agent browser checks only. Nobody has played them. The co-op freeze as the wolf was never reproduced. |
 | Stamina and running (Z-114) | Rule tests and an agent browser check only. The faster walk and runs are not balance-tested. |
 | Voxel view | The third Graphics choice (Z-108, 2026-12-01): all 20 heroes on all 10 stages, with a light version for phones. Phases 2 to 9 are prototypes; agent browser checks and the owner's play of the 2026-11-30 build only |
 | Dev deploy | dayrim-dev serves `d6b2e20`; all 144 linked asset files were checked to load (2026-11-26) |
@@ -36,6 +38,10 @@ See [Combat depth review](docs/COMBAT_DEPTH_REVIEW.md) for C-01–C-16 findings 
 
 Nothing here is promised, and the owner sets priorities.
 
+- **Weather, borders, scenery, dialogue (Z-130 to Z-134):** the owner judges the weather and its loudness (`AMB_LEVEL` in weather.js), how the jump over the water border feels (`RIM` in game.js), and whether "the screen appears vibrating" meant less shake (built) or more (then default the Ability shake setting to on).
+- **Villains in voxel (Z-135 to Z-145):** planned, not started, and **on hold by the owner (2026-12-02)**, its three questions too. See [docs/VOXEL_VILLAINS_PLAN.md](docs/VOXEL_VILLAINS_PLAN.md).
+- **Owner's second list of 2026-12-02 (Z-130 to Z-134):** the agent tested it on all 40 characters, all 30 quests and 10 stages (details in the TASKS snapshot). Still open for a person: listen to the weather, and try the water borders and the new talk.
+- **Owner requests of 2026-12-02 (Z-124 to Z-129):** play co-op as the sprinting wolf (the freeze was not reproduced; if it comes back, read `__updErr`, `__actorErr` and `__renderErr` in the console), judge the faster shooting (`cd` and `tap` in `WEAPONS`), listen to the footsteps, and try the new character menu on a real phone.
 - **Phone landscape layout (Z-97):** try it on real phones (iPhone and Android) with real thumbs; check the safe areas on notched phones and that nothing overlaps on narrow landscape screens (about 640 px wide).
 - **Stamina (Z-114):** play-test the walk speed, the three runs and stamina costs, and re-run the balance bot; `STAMINA` in game.js holds every number.
 - **Phase 11 (Z-110):** fixes the owner reports from testing dev are listed in VOXEL_PLAN.md (Phase 11 table) to be done later.
@@ -82,6 +88,9 @@ Nothing here is promised, and the owner sets priorities.
 | `src/rig.js` | Character specs and code-drawn pixel frames |
 | `src/game.js` | All rules: data, maps, combat, enemies, rage, combo, `update(dt)` |
 | `src/render.js` | Canvas drawing and HUD. Reads state and never changes the rules. |
+| `src/weather.js` | Weather drawing, lightning and the layered day, night and weather sounds |
+| `src/guide.js` | Quest path, objective pointer and minimap. Drawing only; `test-rules.js` checks the route. |
+| `src/select.js` | Character menu and the wooden sword pointer |
 | `src/net.js` | Online client: lobby, snapshots, prediction, party HUD |
 | `src/effects3d.js` | Optional visual-only Three.js layer; off by default, with Canvas fallback |
 | `vendor/three-layer.js` | Bundled Three.js r187 effects module, embedded by the build; source and MIT license are in `vendor/` |
@@ -108,7 +117,7 @@ So anything belonging to one player goes on the player object (`p.combo`, `p.ult
 
 **One closure, one set of rules, many rooms.** The server has one instance of the rules. `G` is swapped to `room.G` before each room's step. Everything is synchronous, so rooms can't interfere, but module-level variables in `game.js` are shared across rooms. `mouse`, `keys` and `joy` are reloaded per player by `applyInput`. Any new module-level state must live on `G` instead.
 
-**Effects become events.** On the server, `sim-glue.js` replaces `sfx`, `voice`, `tone`, `noiseHit`, `stinger`, `shake`, `addLog`, `text`, `burst`, `glowP`, `bleed` and `addDecal` with event recorders, and anything pushed to `G.fx` is forwarded. The browser replays them in `netEvent`. To add an effect, either push to `G.fx` with JSON-safe values, or add a function and handle it in both `sim-glue.js` and `netEvent`. Events without a target reach players within 1500 units. `voice`, `shake`, `addLog` and sounds made with `tone` go only to `G.p`.
+**Effects become events.** On the server, `sim-glue.js` replaces `sfx`, `voice`, `tone`, `noiseHit`, `stinger`, `shake`, `quake`, `addLog`, `text`, `burst`, `glowP`, `bleed` and `addDecal` with event recorders, and anything pushed to `G.fx` is forwarded. The browser replays them in `netEvent`. To add an effect, either push to `G.fx` with JSON-safe values, or add a function and handle it in both `sim-glue.js` and `netEvent`. Events without a target reach players within 1500 units. `voice`, `shake`, `addLog` and sounds made with `tone` go only to `G.p`.
 
 **Fields sync automatically, with exceptions.** `sync.js` sends every field of enemies and NPCs, except its `*_SKIP` lists. Other players get only the `OTHER_KEEP` list, so a new field that `drawPlayer` reads must be added there. Shots and hazards are sent once at creation and the browser moves them. Strings starting with `{` or `[` are parsed as JSON by the client.
 
@@ -118,6 +127,15 @@ So anything belonging to one player goes on the player object (`p.combo`, `p.ult
 
 ## Current prototypes
 
+- Weather (Z-130): `G.wx={k,lv}` is rolled in `wxStep` at dawn and nightfall (every `WX.story` seconds in stories) and sent as a string (`wxWire`, `wxRead`). `wxView` eases between weathers for drawing. `gameAmbience` mixes loops by `ambWant`; `__dayrim.sound.layers` shows what is playing. It changes no rule.
+- Water borders (Z-131): `walkStep(p,dx,dy,dt)` replaces `move` for a player's own walking only, in `updatePlayer` and in `netUpdate` alike, so both must keep calling it. `jumpT` is synced for other players; `jumpP` is how long you have pushed. Dodges, abilities and enemies use `move` and pass.
+- Landscape (Z-132): `buildLand` in `three/land.js` makes all hills, banks, paths and plants for voxel, Pixel 3D and stories, cut into chunks that are hidden when off screen. `DAYRIM_GFX.look=1..10` previews another stage's look (set it back to 0).
+- Quest talk (Z-133): the words live on `SIDE_QUESTS` (`story`, `yes`, `no`, `mid`, `won`), and the request itself always comes from `sideTask(id)`. Don't write counts into the stories. `HERO_TALK[..].npc` is `[what the villager says, [your reply, your follow-up], [another reply, its follow-up]]`.
+- Screen shake (Z-134): call `shake` for anything a player does and `quake` for bosses, the world and blows taken.
+- Quest guidance (Z-128): `guide.js`. `guideTargets` picks what to lead to (tracked quest, open gate, objective, else the nearest villain), `guideRoute` finds the way every 0.45 s at most, and the ground path, pointer and minimap all read that one route. `giverTalk` in story.js runs the talk; `dlgAbort` ends it online when you are hit.
+- Camera, night and flashlight (Z-125): `CAM`, `camStep` and `toggleTorch` in ui.js, `vxLamp` in effects3d.js, and the uniforms `dark`, `lampOn`, `lamp` in `three/post.js`. All of it is local to one screen.
+- Shooting (Z-126): `chargeStep` keeps a click for `CLICK_KEEP` seconds while a weapon recovers (`p.atkBuf`); `stepTaps` in ui.js and `mouse.tap` in net.js catch clicks shorter than a frame. Voxel shots are drawn per hero by `VX_SHOT`.
+- Character menu (Z-129): `select.js`. `csShow` redraws only the stage and the hero sheet, so pointing at heroes never rebuilds the roster; `PVU` holds the shown hero, move and turn for `drawPreview`.
 - Character select preview (Z-118): `createPreview` in `game/three/voxel.js` (exported from `world.js`): its own `WebGLRenderer` on an offscreen canvas with `preserveDrawingBuffer`, the low camera `pvMatrix`, the block hall `pvHall`, banners, torches, embers and an ability ring drawn with `createDynBlocks`; the hero is a normal `createHeroes` record. `ui.js`: `pv3Load` imports the bundle on the select screen (sharing `FX3.mod`), `pv3State` builds each moment of the loop (`PV3_SEQ`), `drawPreview` copies the frame into `#pv` and falls back to the sprite loop. The server reads `dayrim.html` once at start, so restart it after a rebuild to see changes.
 - Haven house walls (Z-119): `HAVEN`, `havenWall` and `havenInside` in `game.js`; `blocked` includes the walls, and `nearSafe` is true anywhere inside. `HOUSE` in `voxel.js` must keep the same size and door (test-three checks). Players start and respawn inside (`G.safe`+60,+30, mirrored as `HOUSE.spawn`; no station tile may be within reach of it); the escort starts outside the door.
 - Phone landscape layout (Z-97): `mobileLand()` and `joyHome()` in `ui.js` (the class `mland` is set in `resize`); the `#rotate` notice and the `.screen.mland` rules at the end of the stylesheet in `page.html`; `hudLandscape` in `render.js` draws the compact top-left status, minimap and clock. Portrait phones never play (`rotateWait`), so `hudPortrait` is now unused on phones.
