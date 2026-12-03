@@ -8,11 +8,12 @@ Solo play and local-network multiplayer are playable prototypes. The server has 
 
 | Area | Status |
 |---|---|
-| Latest full suite | `npm test` on 2026-12-02 (local, branch `feature/owner-requests-2026-12-02`): 1160 rule checks, 1014 story checks, 51 Pixel 3D checks and 55 networking checks passed |
+| Latest full suite | `npm test` on 2026-12-04 (local, branch `feature/owner-requests-2026-12-02`): 1160 rule checks, 1014 story checks, 59 Pixel 3D checks and 55 networking checks passed |
 | Weather, water borders, scenery, quest talk, shake (Z-130 to Z-134) | Rule tests and agent browser checks, online included (one scripted teammate). Nobody has played them or listened to the weather sounds. |
 | Owner requests of 2026-12-02 (Z-124 to Z-129) | Rule tests and agent browser checks only. Nobody has played them. The co-op freeze as the wolf was never reproduced. |
 | Stamina and running (Z-114) | Rule tests and an agent browser check only. The faster walk and runs are not balance-tested. |
-| Voxel view | The third Graphics choice (Z-108, 2026-12-01): all 20 heroes on all 10 stages, with a light version for phones. Phases 2 to 9 are prototypes; agent browser checks and the owner's play of the 2026-11-30 build only |
+| Voxel view | The third Graphics choice (Z-108, 2026-12-01): all 20 heroes on all 10 stages, with a light version for phones. Phases 2 to 9 are prototypes; agent browser checks and the owner's play of the 2026-11-30 build only. Villains and bosses are still flat pictures in a game |
+| Voxel villains (Z-135, Z-136) | Phases 0 and 1 built on 2026-12-03: whole boss pictures in every mode, the menu's voxel preview fixed, block bodies for all 20 villains. Tests and agent browser checks only. The bodies show on the character screen; in a game they are off until Phase 2. **The owner approved all 20 looks on 2026-12-04**, from the pictures |
 | Dev deploy | dayrim-dev serves `d6b2e20`; all 144 linked asset files were checked to load (2026-11-26) |
 | Character kits (15 of 40) | Rule tests and short agent browser looks only. Nobody has played them. The Sage's kit (Z-120, 2026-11-30) has rule tests only, no browser look. |
 | AI teammates | Rule tests and a browser look at stage 1. The AI does not do objectives or revive you. Not played through a boss. |
@@ -39,7 +40,7 @@ See [Combat depth review](docs/COMBAT_DEPTH_REVIEW.md) for C-01–C-16 findings 
 Nothing here is promised, and the owner sets priorities.
 
 - **Weather, borders, scenery, dialogue (Z-130 to Z-134):** the owner judges the weather and its loudness (`AMB_LEVEL` in weather.js), how the jump over the water border feels (`RIM` in game.js), and whether "the screen appears vibrating" meant less shake (built) or more (then default the Ability shake setting to on).
-- **Villains in voxel (Z-135 to Z-145):** planned, not started, and **on hold by the owner (2026-12-02)**, its three questions too. See [docs/VOXEL_VILLAINS_PLAN.md](docs/VOXEL_VILLAINS_PLAN.md).
+- **Villains in voxel (Z-135 to Z-145):** Phases 0 and 1 are built (2026-12-03) and pushed to `dev` on 2026-12-04. The owner approved all 20 looks on 2026-12-04 (`docs/playtests/voxel-villains/`, or the character screen, in any Graphics setting). **Next is Phase 2 (Z-137, villains in blocks as enemies), when the owner says so.** Phases 2 to 8 are drawing only; Phase 9A brings new rules for the 10 final attacks. Phones are not measured. See [docs/VOXEL_VILLAINS_PLAN.md](docs/VOXEL_VILLAINS_PLAN.md).
 - **Owner's second list of 2026-12-02 (Z-130 to Z-134):** the agent tested it on all 40 characters, all 30 quests and 10 stages (details in the TASKS snapshot). Still open for a person: listen to the weather, and try the water borders and the new talk.
 - **Owner requests of 2026-12-02 (Z-124 to Z-129):** play co-op as the sprinting wolf (the freeze was not reproduced; if it comes back, read `__updErr`, `__actorErr` and `__renderErr` in the console), judge the faster shooting (`cd` and `tap` in `WEAPONS`), listen to the footsteps, and try the new character menu on a real phone.
 - **Phone landscape layout (Z-97):** try it on real phones (iPhone and Android) with real thumbs; check the safe areas on notched phones and that nothing overlaps on narrow landscape screens (about 640 px wide).
@@ -102,6 +103,7 @@ Nothing here is promised, and the owner sets priorities.
 | `server/profiles.js` | Save files |
 | `tools/balance-bot.js` | Bot that plays solo at high speed |
 | `tools/slice.py`, `hero_cards.py`, `minions.py`, `moves_*.py`, `make_voice.py` | Turn original art and video into `sprites/` |
+| `tools/pack_cast.mjs` | Packs the sprite sheet (`dayrim-cast.webp`, `.png`, `cast.json`) with node and a hidden Chrome. `--bosses` first scales `docs/boss-pictures-repaired/` into `sprites/monster/`. Run `build.py` after it |
 
 ## The ideas you must know
 
@@ -127,6 +129,7 @@ So anything belonging to one player goes on the player object (`p.combo`, `p.ult
 
 ## Current prototypes
 
+- Voxel villains (Z-135, Z-136): the 20 looks are functions in `three/villains.js`, called with the model `M` and a builder `J` from `three/joined.js` (`joinRig`). Boxes are collected per body part and joined, so use `J.p` and `J.g`, and put anything that moves in its own group with a `live` function. `J.grip` holds the weapon: `late` keeps it as carried until that part of the attack, `reach` keeps a long weapon's head off the ground. `LOOSE` marks sparks and flames so they get no outline. An enemy is drawn with an alpha above .82, which `post.js` reads for the crimson outline. In the game, `vxFoe` in `effects3d.js` draws an enemy in blocks when its group in `DAYRIM_GFX.vxCast` is on (all off). Heroes still go through `HERO_EXTRA` in `voxel.js`.
 - Weather (Z-130): `G.wx={k,lv}` is rolled in `wxStep` at dawn and nightfall (every `WX.story` seconds in stories) and sent as a string (`wxWire`, `wxRead`). `wxView` eases between weathers for drawing. `gameAmbience` mixes loops by `ambWant`; `__dayrim.sound.layers` shows what is playing. It changes no rule.
 - Water borders (Z-131): `walkStep(p,dx,dy,dt)` replaces `move` for a player's own walking only, in `updatePlayer` and in `netUpdate` alike, so both must keep calling it. `jumpT` is synced for other players; `jumpP` is how long you have pushed. Dodges, abilities and enemies use `move` and pass.
 - Landscape (Z-132): `buildLand` in `three/land.js` makes all hills, banks, paths and plants for voxel, Pixel 3D and stories, cut into chunks that are hidden when off screen. `DAYRIM_GFX.look=1..10` previews another stage's look (set it back to 0).
@@ -264,5 +267,5 @@ It plays solo using the real rules and returns results per stage. It takes about
 ## Owner preferences seen so far
 
 - Follow the supplied assets closely. "Fully follows the movement assets" is a firm request.
-- No brick-style characters for the three video villains.
+- No brick-style characters for the three video villains on the Classic and Pixel 3D stages. In the voxel view and on the character menu their block bodies are fine: the owner approved them with the other 17 on 2026-12-04.
 - Gear and weapon drops were removed "for now", so don't bring them back unasked.

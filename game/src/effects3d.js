@@ -8,6 +8,13 @@ const W3={seen:new WeakSet(),d3:false,uctx:null,octx:null,base:null,baseInv:null
 /* Graphics (Phase 10, 2026-12-01): one saved setting with three choices, dayrim-gfx = classic, pixel3d or voxel. Voxel draws
    heroes outside Story mode in the voxel view and everything else in Pixel 3D; the old separate voxel button (dayrim-vox)
    is gone and a saved 'on' becomes the voxel choice. */
+/* Villains in voxel (VOXEL_VILLAINS_PLAN): one switch per group, all off until that group's phase is finished. In the browser console,
+   DAYRIM_GFX.vxCast.villains=true turns on street villains, elites, healers and shield bearers (Phase 2), kits the three villains with
+   moves of their own (Phase 4), shade your double and heroes as enemies (Phase 6), bosses (Phases 7 and 8, nothing to show yet) and me
+   playing as a villain (Phase 6). */
+W3.opts.vxCast={villains:false,kits:false,shade:false,bosses:false,me:false};
+const vxCast=k=>!!(W3.opts.vxCast&&W3.opts.vxCast[k]);
+const vxGroupOf=e=>e.kind==='boss'?'bosses':e.kind!=='rival'||e.mob?null:e.shade||isHero(e.name)?'shade':e.vill?'kits':'villains';
 const GFX_MODES=['classic','pixel3d','voxel'];
 const gfxMode=()=>{const g=store.get('dayrim-gfx');return GFX_MODES.includes(g)?g:'pixel3d'};
 const gfxLabel=()=>FX3.failed?'Graphics: Classic 2D (3D unavailable)':!FX3.enabled?'Graphics: Classic 2D':gfxMode()==='voxel'?'Graphics: Voxel':'Graphics: Pixel 3D';
@@ -174,7 +181,7 @@ const VX_SPD={n:0,avg:0,last:0,light:null,plain:store.get('dayrim-voxres')==='1'
    up (VX_LITE.sharpMs a frame) goes back to one dot per CSS pixel first, then to the light view. DAYRIM_GFX.vxRes forces a value. */
 const vxRes=()=>W3.opts.vxRes!==undefined?+W3.opts.vxRes:VX_SPD.light?VX_LITE.res:VX_SPD.plain?1:Math.min(2,Math.max(1,dpr));
 const isHero=c=>!!(c&&ROSTER.hero[c]);
-const vxAllowed=()=>!!(G&&G.mode==='play'&&!G.story&&G.p&&isHero(G.p.char));
+const vxAllowed=()=>!!(G&&G.mode==='play'&&!G.story&&G.p&&(isHero(G.p.char)||vxCast('me')));
 function vxOn(){return !!(VX.on&&FX3.enabled&&FX3.layer&&FX3.mod&&w3On())}
 async function vxStart(){
   if(VX.on||VX.starting||!vxAllowed())return;VX.starting=true;
@@ -197,11 +204,23 @@ function vxStepDown(){
 function vxButton(){const t=gfxLabel();if(fx3Button.textContent!==t)fx3Button.textContent=t;fx3Button.setAttribute('aria-pressed',String(FX3.enabled))}
 /* Lineup for screenshot review (DAYRIM_GFX.lineup=true): all 20 heroes in voxel, facing the camera, each with its 2D
    sprite standing just in front. Drawing only; nothing is added to the game. */
-function vxLineup(){const p=G.p;if(!p)return;const names=Object.keys(ROSTER.hero),down=W3.opts.lineupFace!==undefined?+W3.opts.lineupFace:Math.PI/4;// DAYRIM_GFX.lineupFace turns them (radians)
+function vxLineup(){const p=G.p;if(!p)return;if(W3.opts.lineup==='villains')return vxLineVillains(p);const names=Object.keys(ROSTER.hero),down=W3.opts.lineupFace!==undefined?+W3.opts.lineupFace:Math.PI/4;// DAYRIM_GFX.lineupFace turns them (radians)
   const H2=Math.SQRT1_2,at=(a,b)=>({x:p.x+(a+b)*H2,y:p.y+(b-a)*H2});
   names.forEach((n,i)=>{const c=at(-405+(i%10)*90,70+Math.floor(i/10)*150),x=c.x,y=c.y,sp=SPECS[n]||{};
     W3.heroes.push({kind:n==='Detective'?'det':'rig',key:'line:'+n,name:n,spec:sp,art:{head:vxHeadArt(n)},weapon:sp.w,wc:sp.wc,wart:vxWeaponArt(sp.w,sp.wc,sp.s),size:1.55,x,y,face:down,moving:false,atk:false,guard:false,hit:0,dash:-1,dead:false,blink:false,sink:false});
     const card=at(-405+(i%10)*90+38,70+Math.floor(i/10)*150+8),im=frame(n,dirOf(Math.PI/2),'idle',0),fx=card.x,fy=card.y,x0=fx-32*PS,y0=fy-61*PS;W3.cards.push({canvas:im,q:[x0,y0,x0+FS*PS,y0,x0+FS*PS,y0+FS*PS,x0,y0+FS*PS],footY:fy})})}
+/* The same for the villains (DAYRIM_GFX.lineup='villains'): their block bodies, each beside its own card, 10 to a row.
+   DAYRIM_GFX.lineupOnly=['Necromancer',...] shows just those, lineupPose={anim,q,mk,moving} holds a pose. */
+const lineAt=(p,a,b)=>({x:p.x+(a+b)*Math.SQRT1_2,y:p.y+(b-a)*Math.SQRT1_2});
+function lineCard(name,x,y,h){const a=CAST[name],k='card|'+name;if(!a||!ATLAS.complete||!ATLAS.naturalWidth)return;let cv=W3.props.get(k);if(!cv){cv=document.createElement('canvas');cv.width=a.w;cv.height=a.h;cv.getContext('2d').drawImage(ATLAS,a.x,a.y,a.w,a.h,0,0,a.w,a.h);W3.props.set(k,cv)}
+  const w=h*a.w/a.h;W3.cards.push({canvas:cv,q:[x-w/2,y-h,x+w/2,y-h,x+w/2,y,x-w/2,y],footY:y})}
+function vxLineVillains(p){const only=W3.opts.lineupOnly,names=only||Object.keys(ROSTER.villain),cols=Math.min(10,names.length),gap=120,down=W3.opts.lineupFace!==undefined?+W3.opts.lineupFace:Math.PI/4;
+  names.forEach((n,i)=>{const a=((i%cols)-(cols-1)/2)*gap,b=70+Math.floor(i/cols)*190,c=lineAt(p,a-22,b),k=lineAt(p,a+38,b-14);W3.heroes.push(Object.assign(vxFoeOf({name:n,x:c.x,y:c.y,ang:down,line:1}),{key:'line:'+n,face:down},W3.opts.lineupPose||{}));lineCard(n,k.x,k.y,86)})}
+/* The bosses (DAYRIM_GFX.lineup='bosses'), in every graphics mode: each one as it stands in the game, at its own size, beside its still picture */
+const LINE_BOSS=[];
+function lineBosses(D3,VX){const p=G.p;if(!p)return;if(!LINE_BOSS.length)STAGES.forEach((s,i)=>LINE_BOSS.push({kind:'boss',art:s.boss,ah:s.ah,r:s.r,ph:i,kit:i+1,act:'walk',actT:0,ang:0,walk:0}));
+  LINE_BOSS.forEach((e,i)=>{const a=((i%5)-2)*280,b=40+Math.floor(i/5)*250,c=VX?lineAt(p,a-40,b):{x:p.x+a-40,y:p.y+b},k=VX?lineAt(p,a+74,b+6):{x:p.x+a+74,y:p.y+b+6};e.x=c.x;e.y=c.y;
+    if(D3){w3Boss(e,o=>drawBossSprite(ctx,o,G.t));lineCard(e.art,k.x,k.y,e.ah*.5)}else{drawBossSprite(ctx,e,G.t);const q=CAST[e.art],h=e.ah*.5,w=h*q.w/q.h;ctx.drawImage(ATLAS,q.x,q.y,q.w,q.h,k.x-w/2,k.y-h,w,h)}})}
 // for checking in the browser console: DAYRIM_GFX.vx and __vx
 window.__vx={FX3,VX,W3};
 Object.defineProperty(W3.opts,'vx',{get:()=>({on:VX.on,light:VX_SPD.light,ms:+VX_SPD.avg.toFixed(1),blocks:FX3.layer&&FX3.layer.voxInfo?FX3.layer.voxInfo().blocks:0,starting:VX.starting,allowed:vxAllowed(),fx3:FX3.enabled,layer:!!FX3.layer,mod:!!FX3.mod,failed:FX3.failed,w3:w3On(),heroes:(W3.heroes||[]).length,cards:W3.cards.length}),enumerable:false});
@@ -220,7 +239,7 @@ function vxAnchor(x,y){let best=null,bd=1e9;
   return best?{x,y:best.y,z:best.y-y}:{x,y,z:0}}
 /* Voxel stand-in for a player: the Detective in normal form */
 /* every hero stands as a block body (Phase 1); the Fire Truck stays a card until Phase 5 */
-const vxHero=o=>vxOn()&&isHero(o.char)&&!batForm(o);
+const vxHero=o=>vxOn()&&(isHero(o.char)||vxCast('me'))&&!batForm(o);
 /* the Fire Truck under its driver, drawn by drawTruck and turned into voxels */
 function vxTruckOf(p){const a=rideAng(p);return{kind:'form',key:'truck',art:vxFormArt('truck',p,0,false),size:1,x:p.x,y:p.y,face:a,hit:0,dash:-1,jump:jumpOf(p),blink:false,sink:false}}
 /* Phase 3: the same animation choice as drawPlayer (anim, frame, attack progress), plus the weapon's motion kind and
@@ -274,7 +293,7 @@ function vxHeroOf(p){const walking=p.moving&&p.moveA!==undefined,dodge=p.dashT>0
   const near=aim&&p===G.p&&!touchMode&&Math.hypot(mouse.x-p.x,mouse.y-p.y)<VX_DEAD,face=vxFacing(p,raw,near,dodge);
   const wolf=wolfForm(p),det=p.char==='Detective',sp=SPECS[p.char]||{},kind=wolf?'form':det?'det':'rig',wc=p.weapon===sp.w?sp.wc:undefined,ride=riding(p)||!!p.rideWith,tank=p.tankPool>0&&p.abil&&(p.abil.fx==='aegis'||p.abil.fx==='anvil');
   return{kind,key:wolf?'wolf':kind==='rig'?'hero:'+p.char:kind,name:p.char,spec:sp,art:wolf?vxWolfArt(p):{head:vxHeadArt(p.char)},weapon:wolf?undefined:p.weapon,wc,wart:wolf?undefined:vxWeaponArt(p.weapon,wc,sp.s),offArt:!wolf&&p.weapon==='shield'?vxWeaponArt('glowsword','#d9a22a',sp.s):!wolf&&typeof dualOn==='function'&&dualOn(p)&&p.weapon==='shotgun'?vxWeaponArt('shotgun',wc,sp.s):null,
-    size:wolf?1:1.55*(typeof abilSize==='function'?abilSize(p):1),z:(ride?18:0)+(p.dive?Math.sin((1-clamp(p.dive.t/.38,0,1))*Math.PI)*36:0),seated:ride,dome:tank?{r:TANK.r,col:p.abil.fx==='aegis'?0xffe178:0xff963c}:null,x:p.x,y:p.y,face,moving:!!p.moving,sprint:!!p.sprint,atk:p.atkT>0||p.chg>0||!!p.beam,guard:!!p.guard,hit:p.hitT>0?p.hitT:0,dash:p.dashT>0?1-p.dashT/DASH.t:-1,dead:p.deadT>0,
+    size:wolf?1:1.55*(typeof abilSize==='function'?abilSize(p):1),z:(ride?18:0)+(p.dive?Math.sin((1-clamp(p.dive.t/.38,0,1))*Math.PI)*36:0),seated:ride,dome:tank?{r:TANK.r,col:p.abil.fx==='aegis'?0xffe178:0xff963c}:null,x:p.x,y:p.y,face,moving:!!p.moving,sprint:!!p.sprint,atk:p.atkT>0||p.chg>0||!!p.beam,guard:!!p.guard,hit:p.hitT>0?p.hitT:0,dash:p.dashT>0?1-p.dashT/DASH.t:-1,dead:p.deadT>0,still:reduced,
     jump:jumpOf(p),blink:p.inv>0&&p.dashT<=0&&Math.floor(G.t*22)%2===0,sink:typeof inWater==='function'&&inWater(p),
     ...(reduced?{}:vxUpOf(p)),...vxAnimOf(p),mk:vxMotionKind(p.weapon),walk:p.walk||0,ph:strideOf(p).ph,tier:p.sprint?runTier(p):0,chg:p.chg>0?Math.min(1,p.chg):0,stealth:typeof abilStealth==='function'&&abilStealth(p)}}
 /* Minions and rivals are painted with their bars and markers onto a small picture that stands up as one card */
@@ -301,8 +320,12 @@ function vxPixels(w,h,draw){const cv=document.createElement('canvas');cv.width=w
 const vxP=g=>(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
 const vxE=g=>(cx,cy,rx,ry,c)=>{g.fillStyle=c;for(let y=-ry;y<=ry;y++)for(let x=-rx;x<=rx;x++)if((x*x)/(rx*rx)+(y*y)/(ry*ry)<=1)g.fillRect(Math.round(cx+x),Math.round(cy+y),1,1)};
 /* The chibi head: 64 × 40 pixels, chin on row 31, 0.75 model units a pixel (as big as the sprite's head) */
-function vxHeadArt(name){const key='head|'+name;let a=VXART.get(key);if(a)return a;const sp=SPECS[name]||{};
-  const view=dir=>vxPixels(64,40,g=>drawHead(g,vxP(g),vxE(g),sp,dir,32+(dir===2?1:0),8,false));
+/* Villains whose hat, horns, fins or wild hair are real blocks in voxel (three/villains.js): the head is drawn without them.
+   cut: clear everything above this row (the Swarm Queen's drawn antennae). The 2D sprites and cards are unchanged. */
+const VX_HEAD={'Mirror Jester':{hat:null,hair:'bald'},'Void Empress':{hat:null,hair:'bob'},'Plague Doctor':{hat:null,hair:'bald',s:'#34322a'},Puppeteer:{hat:null},'Demon Knight':{hat:'helm',t2:'#ff8a2a'},'Ash Shaman':{hat:null},'Swarm Queen':{hat:null,cut:8},
+  'Mad Scientist':{hair:'bald'},'Shadow Monarch':{fx:['ears','eyeshade']},'Deep Siren':{hair:'bald'}};
+function vxHeadArt(name){const key='head|'+name;let a=VXART.get(key);if(a)return a;const vh=VX_HEAD[name],sp=Object.assign({},SPECS[name],vh);
+  const view=dir=>vxPixels(64,40,g=>{drawHead(g,vxP(g),vxE(g),sp,dir,32+(dir===2?1:0),8,false);if(vh&&vh.cut)g.clearRect(0,0,64,vh.cut)});
   a={w:64,h:40,front:view(0),side:view(2),back:view(1),cx:32,sx:33,top:31,k:.75};VXART.set(key,a);return a}
 /* The chibi weapon, drawn hanging from the hand (hand at row 10), for the block arm */
 function vxWeaponArt(w,wc,skin){if(!w)return null;const id=w==='fists'?'fist':w,key='wpn|'+id+'|'+(wc||'')+'|'+(skin||'');let a=VXART.get(key);if(a)return a;
@@ -664,6 +687,11 @@ function vxMinionOf(e){const sp=SPECS[e.name];return{kind:'rig',key:'rig:'+e.nam
   atk:e.wind>0||e.atkShow>0,hit:e.stunT>0?.2:e.flash>0?Math.min(.2,e.flash):0,dash:-1,dead:false,blink:false,jump:jumpOf(e),sink:typeof inWater==='function'&&inWater(e),
   // the same pose choice as their 2D frames: stunned, winding up (held at the first key), striking, walking, idle
   anim:e.stunT>0?'hit':e.wind>0||e.atkShow>0?'attack':jumpOf(e)>=0?'jump':e.moving?(e.mob==='strong'?'walk':'run'):'idle',q:e.wind>0?.08:(enemyAttackFrame(e)+.5)/5,mk:vxMotionKind(sp.w),walk:e.walk||0}}
+/* Villains (and heroes) as enemies: a block body when their group's switch is on. The pose choice is the same as their 2D frames. */
+const vxFoe=e=>{const g=vxGroupOf(e);return !!(g&&g!=='bosses'&&vxCast(g)&&SPECS[e.name]&&!e.art&&!e.scrapDown)};
+function vxFoeOf(e){const sp=SPECS[e.name];return{kind:e.name==='Detective'?'det':'rig',key:'foe:'+e.name,name:e.name,spec:sp,art:{head:vxHeadArt(e.name)},weapon:sp.w,wc:sp.wc,wart:vxWeaponArt(sp.w,sp.wc,sp.s),size:1.55,x:e.x,y:e.y,face:e.line?e.ang:vxFacing(e,e.ang||0,false),moving:!!e.moving,
+  atk:e.wind>0||e.atkShow>0,guard:!!e.guarding&&!e.moving,hit:e.stunT>0?.2:e.flash>0?Math.min(.2,e.flash):0,dash:-1,dead:false,blink:false,jump:jumpOf(e),sink:typeof inWater==='function'&&!e.line&&inWater(e),foe:true,still:reduced,
+  anim:e.stunT>0?'hit':e.castT>0?'cast':e.wind>0||e.atkShow>0?'attack':e.guarding&&!e.moving?'guard':jumpOf(e)>=0?'jump':e.moving?'walk':'idle',f:e.castT>.15?0:1,q:e.wind>0?.08:(enemyAttackFrame(e)+.5)/5,mk:vxMotionKind(sp.w),walk:e.walk||0}}
 /* The upright effect layer: whatever a draw function paints around an actor (its sprite is swallowed when it has a block
    body) lands on one picture that stands up at the actor's feet facing the camera, so arcs, rings and glows stand too. */
 function vxActor(e,draw,cw=200,ch=240,fy=200){

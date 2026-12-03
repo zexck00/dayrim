@@ -30,15 +30,21 @@ void main(){
     col=mix(col,ink,hit*.9);
   }
   col=mix(col,o.rgb,o.a);
-  // voxel characters (marked .75 in alpha): a dark outline round them, a light rim on top and a little more contrast, so they read on any ground
-  if(charInk>0.){vec2 px=charInk/res;bool me=abs(s.a-.75)<.07;
-    #define CH(o) (abs(texture2D(tScene,vUv+o).a-.75)<.07)
-    if(me){float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,1.16);col=(col-.5)*1.08+.515;if(!CH(vec2(0.,px.y)))col=col*1.2+.05;}
-    else if(CH(vec2(px.x,0.))||CH(vec2(-px.x,0.))||CH(vec2(0.,px.y))||CH(vec2(0.,-px.y))||CH(px*.7)||CH(-px*.7)||CH(vec2(px.x,-px.y)*.7)||CH(vec2(-px.x,px.y)*.7))col=mix(col,ink*.45,.86);}
+  // voxel characters (marked .75 in alpha, enemies .88): a dark outline round them, a light rim on top and a little more contrast, so they read on any ground.
+  // An enemy's outline is deep crimson and its rim red, so it is never taken for a hero, also at the widest camera
+  #define WHO(a) (abs(a-.815)<.135)
+  #define FOE(a) (a>.82)
+  bool me=charInk>0.&&WHO(s.a);
+  if(charInk>0.){vec2 px=charInk/res;
+    if(me){float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,1.16);col=(col-.5)*1.08+.515;float up=texture2D(tScene,vUv+vec2(0.,px.y)).a;if(!WHO(up))col=FOE(s.a)?mix(col*1.15,vec3(1.,.3,.22),.5):col*1.2+.05;}
+    else if(s.a<.95||s.a>.982){float n=0.,f=0.;// not over sparks and strings (.965)
+      for(int k=0;k<8;k++){vec2 d=k<4?(k==0?vec2(px.x,0.):k==1?vec2(-px.x,0.):k==2?vec2(0.,px.y):vec2(0.,-px.y)):.7*(k==4?px:k==5?-px:k==6?vec2(px.x,-px.y):vec2(-px.x,px.y));
+      float a=texture2D(tScene,vUv+d).a;if(WHO(a)){n=1.;if(FOE(a))f=1.;}}
+      col=mix(col,f>.5?vec3(.36,.02,.05):ink*.45,.86*n);}}
   vec3 base=col;
   col=mix(col,tint.rgb,tint.a);
   // night is darker; the flashlight gives the real colours back inside its cone, and everything outside it goes a little darker still
-  if(dark>0.){bool who=charInk>0.&&abs(s.a-.75)<.07;col*=1.-(who?.08:.27)*dark;if(who)col=mix(col,base,.22*dark);
+  if(dark>0.){bool who=me;col*=1.-(who?.08:.27)*dark;if(who)col=mix(col,base,.22*dark);
     if(lampOn>0.){vec2 d=(vUv-lamp.xy)*lampS;float L=length(d),ca=dot(d/max(L,1.),lamp.zw),
       cone=smoothstep(.8,.93,ca)*(1.-smoothstep(300.,560.,L)),pool=.6*(1.-smoothstep(30.,120.,L)),lit=max(cone,pool)*lampOn;
       col*=1.-.3*dark*lampOn*(1.-lit);col=mix(col,base*vec3(1.1,1.02,.84)+vec3(.035,.028,.01),lit*min(1.,dark*1.2));}}

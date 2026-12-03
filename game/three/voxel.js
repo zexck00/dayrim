@@ -1,8 +1,10 @@
 /* Voxel preview (proof of concept, Stage 1 with the Detective): an isometric camera, block ground and walls,
    block trees and a block-built Detective. Drawing only: the map, collisions and rules are the game's own.
    World axes as everywhere: x east, y south, z up, one unit = one 2D pixel. */
-import {Group,InstancedMesh,BoxGeometry,IcosahedronGeometry,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Mesh,PlaneGeometry,CanvasTexture,NearestFilter,NoColorSpace,Vector2,
+import {Group,InstancedMesh,IcosahedronGeometry,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Mesh,PlaneGeometry,CanvasTexture,NearestFilter,NoColorSpace,Vector2,
   WebGLRenderer,Scene,Camera,DirectionalLight,HemisphereLight,PointLight,ColorManagement,LinearSRGBColorSpace,BasicShadowMap} from '../vendor/three.module.js';
+import {flipBox,markChar,joinRig} from './joined.js';
+import {VILLAINS} from './villains.js';
 
 export const ISO_ELEV=40*Math.PI/180;
 const SE=Math.sin(ISO_ELEV),CE=Math.cos(ISO_ELEV),H2=Math.SQRT1_2;
@@ -28,8 +30,7 @@ export function isoInView(x,y,cx,cy,W,H,s,m=60){const dx=x-cx,dy=y-cy,a=dx*ISO_R
 export const BILL_V=[ISO_U[0]*SE,ISO_U[1]*SE,CE];
 
 /* This view turns the picture like a mirror does, so solid shapes are flipped once (positions, normals and
-   winding together) to keep their outside faces towards the camera. A flipped box is the same box. */
-const flipBox=(w,d,h)=>new BoxGeometry(w,d,h).scale(1,-1,1);
+   winding together) to keep their outside faces towards the camera (flipBox, joined.js). A flipped box is the same box. */
 const hash=(x,y)=>{let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 
 /* ---- block-built characters ----
@@ -46,7 +47,7 @@ export function hullVoxels(a,step=1){
   const {w,h,front:F,side:S,back:B,cx,sx,top,k}=a,op=(I,x,y)=>x>=0&&y>=0&&x<w&&y<h&&I[(y*w+x)*4+3]>100,col=(I,x,y)=>{const i=(y*w+x)*4;return(I[i]<<16)|(I[i+1]<<8)|I[i+2]};
   const nx=Math.ceil(w/step),ny=Math.ceil(h/step),grid=new Uint8Array(nx*nx*ny),at=(fx,sz,y)=>grid[(y*nx+sz)*nx+fx],c=q=>q*step+(step>>1);
   for(let y=0;y<ny;y++)for(let fx=0;fx<nx;fx++){if(!op(F,c(fx),c(y)))continue;for(let sz=0;sz<nx;sz++)if(op(S,c(sz),c(y)))grid[(y*nx+sz)*nx+fx]=1}
-  const out=[],size=step*k;
+  const out=[],seen=[],size=step*k;// seen: which sides of each block are outside (bits +x -x +y -y +z -z), for joined bodies
   for(let y=0;y<ny;y++)for(let sz=0;sz<nx;sz++)for(let fx=0;fx<nx;fx++){if(!at(fx,sz,y))continue;
     const fr=sz+1>=nx||!at(fx,sz+1,y),bk=sz===0||!at(fx,sz-1,y),sd=fx===0||fx+1>=nx||!at(fx-1,sz,y)||!at(fx+1,sz,y),tp=y===0||!at(fx,sz,y-1),bt=y+1>=ny||!at(fx,sz,y+1);
     if(!fr&&!bk&&!sd&&!tp&&!bt)continue;
@@ -55,8 +56,8 @@ export function hullVoxels(a,step=1){
     // a face belongs on the front only: the front half of each side takes the front view's edge colour (skin, hair,
     // hat) instead of the profile drawing, whose eye and mouth would otherwise show on both cheeks
     else if(sd&&!tp&&pz>=sx-(a.face||0))colour=col(F,px,py);else colour=col(S,pz,py);
-    out.push((pz-sx)*k,(px-cx)*k,(top-py)*k,colour)}
-  return{list:out,size};
+    out.push((pz-sx)*k,(px-cx)*k,(top-py)*k,colour);seen.push((fr?1:0)|(bk?2:0)|(fx+1>=nx||!at(fx+1,sz,y)?4:0)|(fx===0||!at(fx-1,sz,y)?8:0)|(tp?16:0)|(bt?32:0))}
+  return{list:out,size,seen};
 }
 /* A flat chibi drawing (a weapon) given a little thickness: every solid pixel is a block, 3 blocks deep */
 export function extrudeVoxels(a){const {w,h,front:F,ax,ay,k,z0}=a,out=[];
@@ -65,18 +66,17 @@ export function extrudeVoxels(a){const {w,h,front:F,ax,ay,k,z0}=a,out=[];
 /* Voxel material: lit, with more of its own light than the block body (the chibi art already has its shading drawn
    in, and faces turned to the camera are on the sun's far side), and a flash uniform for hits */
 const VOX_GLOW=.55,HEAD_TILT=-.3;
-/* Characters write .75 into the picture's spare alpha channel; the post pass finds them by it and outlines them */
-const CHAR_MARK=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','#include <opaque_fragment>\n#ifdef OPAQUE\n\tgl_FragColor.a=.75;\n#endif')};
-const glowChar=c=>{const m=new MeshBasicMaterial({color:c});m.onBeforeCompile=CHAR_MARK;return m};
+/* Characters write a mark into the picture's spare alpha channel; the post pass finds them by it and outlines them (markChar, joined.js) */
+const glowChar=c=>{const m=new MeshBasicMaterial({color:c});m.onBeforeCompile=sh=>markChar(m,sh);return m};
 function voxMat(){const m=new MeshLambertMaterial({color:0xffffff}),u={value:0};m.userData.flash=u;
-  m.onBeforeCompile=sh=>{CHAR_MARK(sh);sh.uniforms.uFlash=u;sh.fragmentShader='uniform float uFlash;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance+=diffuseColor.rgb*'+VOX_GLOW.toFixed(2)+'+vec3(uFlash);')};return m}
+  m.onBeforeCompile=sh=>{markChar(m,sh);sh.uniforms.uFlash=u;sh.fragmentShader='uniform float uFlash;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance+=diffuseColor.rgb*'+VOX_GLOW.toFixed(2)+'+vec3(uFlash);')};return m}
 const VOXGEO=flipBox(1,1,1);
 function voxMesh(M,v){const n=v.list.length/4,mat=voxMat(),m=new InstancedMesh(VOXGEO,mat,Math.max(1,n)),o=new Object3D(),c=new Color();
   for(let i=0;i<n;i++){const j=i*4;o.position.set(v.list[j],v.list[j+1],v.list[j+2]);o.scale.setScalar(v.size);o.updateMatrix();m.setMatrixAt(i,o.matrix);c.setHex(v.list[j+3]);m.setColorAt(i,c)}
   m.count=n;m.castShadow=true;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;
   if(M){(M.vmats||(M.vmats=[])).push(mat);(M.vmeshes||(M.vmeshes=[])).push(m)}return m}
 const HULL=new WeakMap(),hullOf=(a,step)=>{let v=HULL.get(a);if(!v){v=hullVoxels(a,step);HULL.set(a,v)}return v};
-function charMat(c){const m=new MeshLambertMaterial({color:c});m.emissive.setHex(c).multiplyScalar(CHAR_GLOW);m.userData.base=m.emissive.clone();m.onBeforeCompile=CHAR_MARK;return m}
+function charMat(c){const m=new MeshLambertMaterial({color:c});m.emissive.setHex(c).multiplyScalar(CHAR_GLOW);m.userData.base=m.emissive.clone();m.onBeforeCompile=sh=>markChar(m,sh);return m}
 function rigBase(){
   // a little of their own light (CHAR_GLOW) keeps faces turned towards the camera from going dark in the sun's shade
   const mats=new Map(),geos=[],glows=new Map(),mat=c=>{if(!mats.has(c))mats.set(c,charMat(c));return mats.get(c)},
@@ -188,10 +188,11 @@ function wolfModel(){
    extra work; HERO_EXTRA adds the details a rig record cannot say (wings, metal limbs, quivers). */
 const hx=v=>v?parseInt(String(v).replace('#','').slice(0,6),16):0;
 function rigModel(sp,name,art){
-  const M=rigBase(),{part,limb,inner}=M,S=hx(sp.s)||0xf0c8a0,Hr=hx(sp.h)||0x3a2a20,T1=hx(sp.t)||0x555566,T2=hx(sp.t2)||0xdddddd,Bl=hx(sp.b)||0x39404e,F=hx(sp.f)||0x20232c,HC=hx(sp.hc)||0x333333,MC=hx(sp.mc),WC=hx(sp.wc);
+  const M=rigBase(),look=VILLAINS[name],J=look&&joinRig(M,name+(art&&art.head?'':'-')),{part,limb,inner}=M,S=hx(sp.s)||0xf0c8a0,Hr=hx(sp.h)||0x3a2a20,T1=hx(sp.t)||0x555566,T2=hx(sp.t2)||0xdddddd,Bl=hx(sp.b)||0x39404e,F=hx(sp.f)||0x20232c,HC=hx(sp.hc)||0x333333,MC=hx(sp.mc),WC=hx(sp.wc);
   const o=sp.o||'shirt',robe=o==='robe'||o==='dress',coat=o==='coat';
   M.legL=limb(0,3.6,13);M.legR=limb(0,-3.6,13);
   for(const l of [M.legL,M.legR]){part(l,5.5,5,11,robe?T1:Bl,0,0,-5.5);part(l,7.5,6,2.6,F,1,0,-11.7)}
+  if(!look){// a villain's look (villains.js) builds its own clothes
   if(robe)part(inner,10,14,9,T1,0,0,8.5);else if(coat)part(inner,10,14,6,T1,0,0,11)// robe or coat skirt
   part(inner,10,13.5,16,T1,0,0,21);// body
   // what the outfit shows on the front
@@ -204,13 +205,13 @@ function rigModel(sp,name,art){
   else if(o==='vest'||o==='open'||coat||robe||o==='belt'||o==='sash')part(inner,1,4.5,13,T2,5.3,0,21.5);
   else part(inner,1,8,4,T2,5.3,0,25);
   part(inner,10.6,14.1,1.6,o==='belt'||o==='sash'?T2:0x2a2420,0,0,14.5);
-  if(sp.cp)part(inner,1.6,13,17,hx(sp.cp),-5.8,0,20);
+  if(sp.cp)part(inner,1.6,13,17,hx(sp.cp),-5.8,0,20)}
   M.armL=limb(0,8.8,28);M.armR=limb(0,-8.8,28);
   const fist=sp.w==='fist'&&WC;
   for(const a of [M.armL,M.armR]){part(a,4.4,4.4,12,T1,0,0,-6);part(a,4,4,3,fist?WC:S,0,0,-13.4)}
   const head=M.head=limb(0,0,29.5);
   // the full chibi head (big eyes, face, mask, hat) from the game's own drawing; boxes only without it
-  if(art&&art.head){M.chibi=1;M.headTilt=HEAD_TILT;head.add(voxMesh(M,hullOf(art.head)))}else{
+  if(art&&art.head){M.chibi=1;M.headTilt=HEAD_TILT;if(!look)head.add(voxMesh(M,hullOf(art.head)))}else{
   const bald=sp.hs==='bald',glowFace=sp.m==='void';
   part(head,13.5,13.5,12.5,glowFace?(S||0x15161e):S,0,0,6.2);
   const covered=sp.hat==='hood'||sp.hat==='helm'||sp.hat==='riot'||sp.hat==='falcon'||sp.hat==='fire';
@@ -238,6 +239,8 @@ function rigModel(sp,name,art){
   else if(hat==='fedora'||hat==='bowler'||hat==='top'){part(head,17,17,1.6,HC,-1,0,13.2);part(head,11.6,11.6,hat==='top'?10:6,HC,-1,0,hat==='top'?18.8:16.8);if(sp.hb)part(head,12,12,1.6,hx(sp.hb),-1,0,14.8)}
   else if(hat){part(head,14.6,14.6,4,HC,-.5,0,14);if(hat==='cap'||hat==='police'||hat==='flat')part(head,6,12,1.2,HC,6,0,12.4)}
   }
+  // the villains: their look, then every box joined per body part; their own weapon is part of it
+  if(look){J.own(sp.w,sp.wv||sp.w,sp.w==='fist'?'fists':sp.w);look(M,J);if(art&&art.head)J.hull(head,hullOf(art.head),M.eyeCols);M.join();return M}
   // extras on the head are left out when the chibi head (which already has them) is used
   if(HERO_EXTRA[name])HERO_EXTRA[name](M,(pa,...a)=>pa===M.head&&M.chibi?null:part(pa,...a),{S,T1,T2,HC,MC,WC});
   setWeapon(M,sp.w,WC);
@@ -495,13 +498,15 @@ function poseHero(M,h,t){
   if(M.form){M.root.visible=!h.blink;M.root.position.set(h.x,h.y,(h.z||0)+jumpZ(h)+(h.sink?-6:0));M.root.rotation.z=h.face;M.root.scale.setScalar(h.size||1);
     const show=h.art&&formFrame(M,h.art);M.frames.forEach(m=>{m.visible=m===show});
     const f=h.hit>0?Math.min(.9,h.hit*4):0;M.vmats.forEach(m=>{m.userData.flash.value=f});return}
-  M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+jumpZ(h)+(h.sink?-6:0)-(h.rise!==undefined&&h.rise<1?(1-h.rise)*60:0));if(h.weapon!==undefined&&M.armR)setWeapon(M,h.weapon,h.wc,h.wart);if(M.armL)setOff(M,h.offArt||null);M.root.rotation.z=h.face;M.root.scale.setScalar(h.size||HERO_SIZE);
+  M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+jumpZ(h)+(h.sink?-6:0)-(h.rise!==undefined&&h.rise<1?(1-h.rise)*60:0));if(h.weapon!==undefined&&M.armR){// a villain's own weapon is built into its look; any other weapon is the chibi one, as for heroes
+    const mine=M.own&&(!h.weapon||M.own.includes(h.weapon));if(M.own)M.grips.forEach(q=>{q.G.visible=mine});setWeapon(M,mine?null:h.weapon,mine?undefined:h.wc,mine?undefined:h.wart)}
+  if(M.armL)setOff(M,h.offArt||null);M.root.rotation.z=h.face;M.root.scale.setScalar(h.size||HERO_SIZE);
   // see-through for stealth, lunge ghosts and the invulnerable flash (half, never hidden)
   setAlpha(M,h.ghost||((h.blink?.5:1)*(h.stealth?.3:1)));
   // the keyframed rig poses (poseAnim): stride timed by distance walked, five-key attacks per weapon kind, charge, beam,
   // cast, guard, pickup, getting up. The owner's reference since 2026-11-30 (the dev build). Facing arrives already
   // smoothed per actor from effects3d (vxFacing), so it is used as is here.
-  if(h.anim&&M.armR){poseAnim(M,h,t);poseDomeFlash(M,h,t);return}
+  if(h.anim&&M.armR){poseAnim(M,h,t);if(M.tick)M.tick(h,t);poseDomeFlash(M,h,t);return}
   // fallback for records without an anim: a simple time-based walk and attack
   const ph=t*(h.sprint||M.lean?16:11)+(M.phase||0),sw=h.moving?Math.sin(ph):0;
   M.inner.position.z=-24+(h.moving?Math.abs(Math.sin(ph))*1.6:Math.sin(t*2.4*Math.PI+(M.phase||0))*.5);
@@ -526,7 +531,7 @@ function poseHero(M,h,t){
   if(h.dead){tilt=-Math.PI/2;M.body.position.z=7}
   M.body.rotation.y=tilt;
   if(h.seated){M.legL.rotation.y=-1.4;M.legR.rotation.y=-1.4}
-  poseDomeFlash(M,h,t)}
+  if(M.tick)M.tick(h,t);poseDomeFlash(M,h,t)}
 function poseDomeFlash(M,h,t){
   // Aegis: a golden dome around the Guardian while it soaks damage (Soul Anvil uses ember orange)
   if(h.dome){if(!M.dome){M.dome=new Mesh(DOME_GEO,new MeshBasicMaterial({color:h.dome.col,transparent:true,opacity:.2,depthWrite:false,side:2}));M.dome.add(new Mesh(DOME_GEO,new MeshBasicMaterial({color:h.dome.col,wireframe:true,transparent:true,opacity:.55,depthWrite:false})));M.root.add(M.dome)}
@@ -553,6 +558,11 @@ export function createDynBlocks(root){
 const PV_ELEV=17*Math.PI/180,PV_SE=Math.sin(PV_ELEV),PV_CE=Math.cos(PV_ELEV),PV_DAIS=15,PV_WALL=-78,PV_PIL=92,PV_TZ=96;
 export function pvMatrix(cz,W,H,s,R=2000){const k1=2*s/W,k2=2*s/H;return[k1,0,0,0, 0,-k2*PV_SE,k2*PV_CE,-k2*PV_CE*cz, 0,-PV_CE/R,-PV_SE/R,0, 0,0,0,1]}
 const pvRnd=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+/* Boxes drawn in one go: [x,y,z,w,d,h,colour,...] (the hall never moves, so one instanced mesh holds it) */
+function blocks(list,glow){const geo=flipBox(1,1,1),mat=glow?new MeshBasicMaterial({color:0xffffff}):new MeshLambertMaterial({color:0xffffff}),n=list.length/7,m=new InstancedMesh(geo,mat,Math.max(1,n)),o=new Object3D(),c=new Color();
+  for(let i=0;i<n;i++){const k=i*7;o.position.set(list[k],list[k+1],list[k+2]);o.scale.set(list[k+3],list[k+4],list[k+5]);o.updateMatrix();m.setMatrixAt(i,o.matrix);c.setHex(list[k+6]);m.setColorAt(i,c)}
+  m.count=n;m.castShadow=!glow;m.receiveShadow=!glow;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;
+  m.userData.dispose=()=>{geo.dispose();mat.dispose();m.dispose()};return m}
 function pvHall(){const L=[],G=[],b=(x,y,z,sx,sy,sz,c,g)=>(g?G:L).push(x,y,z,sx,sy,sz,c),pick=(a,i)=>a[Math.floor(pvRnd(i)*a.length)],WY=PV_WALL;
   // floor: warm flagstones over a dark bed (the joints read as mortar) and a red runner leading to the dais
   b(0,10,-5,420,300,2,0x1c1510);const flag=[0x6e5a46,0x655241,0x77624c,0x5e4c3c,0x6a5644];
@@ -615,7 +625,7 @@ export function createPreview(){
     dispose(){heroes.dispose();dyn.dispose();hall.lit.userData.dispose();if(hall.glow)hall.glow.userData.dispose();geos.forEach(g=>g.dispose());[cloth,edge,gold,rod].forEach(m=>m.dispose());renderer.dispose()}};
 }
 /* for test-three.mjs: build a model and pose it without a scene */
-export const VX_POSE_TEST={poseHero,detectiveModel,rigModel,weaponModel};
+export const VX_POSE_TEST={poseHero,detectiveModel,rigModel,weaponModel,pvHall};
 /* Models are kept per kind (detective, wolf, or a rig name) and reused from frame to frame */
 export function createHeroes(root){
   const pool=new Map();let n=0;

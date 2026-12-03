@@ -104,6 +104,29 @@ ok(['lootGold','lootPotion','lootFast','lootMagic','lootStamina','lootGem'].ever
     ok(M.offG&&M.offG.parent===M.armR&&M.wpnG&&M.wpnG.parent===M.armL&&M.armR.rotation.y-up>2,'the Guardian holds the shield on the left arm and swings a sword with the right')}
   const L=P.weaponModel(null),l=[];for(const t of [1,2])P.poseHero(L,{x:0,y:0,size:1.6},t),l.push(L.root.rotation.z);
   ok(l[1]!==l[0],'weapon loot still floats and turns')}
+// Voxel villains, phases 0 and 1 (VOXEL_VILLAINS_PLAN). The hall of the character preview was lost once (2026-12-02: blocks() had been removed)
+{const {VX_POSE_TEST:P}=await import('../three/voxel.js'),{VILLAINS}=await import('../three/villains.js'),{CHAR,FOE}=await import('../three/joined.js'),fs=await import('node:fs'),g=fs.readFileSync(new URL('../src/game.js',import.meta.url),'utf8');
+  const hall=P.pvHall();ok(hall.lit&&hall.lit.count>300&&hall.lit.instanceColor,'the hall of the character preview builds ('+hall.lit.count+' blocks)');
+  const names=[...g.match(/villain:\{([^}]*)\}/)[1].matchAll(/(?:'([^']+)'|(\w+)):'/g)].map(m=>m[1]||m[2]);
+  ok(names.length===20&&names.every(n=>VILLAINS[n])&&Object.keys(VILLAINS).length===20,'every one of the 20 villains has its own block body');
+  // a plain square stands in for the drawn head
+  const w=64,h=64,img=(r,q,b)=>{const d=new Uint8ClampedArray(w*h*4);for(let y=10;y<34;y++)for(let x=20;x<44;x++){const i=(y*w+x)*4;d[i]=r;d[i+1]=q;d[i+2]=b;d[i+3]=255}return d},head={w,h,front:img(90,60,40),side:img(60,90,40),back:img(40,40,90),cx:32,sx:32,top:34,k:.75,face:4};
+  const POSES=[{anim:'idle'},{anim:'walk',moving:true,walk:22},{anim:'run',moving:true,sprint:true,walk:40},...[.08,.3,.5,.7,.95].map(q=>({anim:'attack',atk:true,q})),{anim:'cast',f:0},{anim:'guard',guard:true},{anim:'hit',hit:.2},{anim:'dodge',dash:.4},{anim:'idle',dead:true},{anim:'idle',still:true}];
+  let most=0,boxes=0,bad='',low=[],marks=true;const build=n=>P.rigModel({w:'sword',wv:'sword'},n,{head});
+  for(const n of names){const M=build(n);let meshes=0;M.root.traverse(o=>{if(o.isMesh)meshes++});most=Math.max(most,meshes);boxes+=M.boxes;
+    for(const mk of ['swing','heavy','thrust','cast','shoot','throw'])for(const x of POSES)for(let i=0;i<4;i++){P.poseHero(M,{name:n,spec:{},art:{head},weapon:'sword',size:1,x:0,y:0,face:0,hit:0,dash:-1,getup:1,rise:1,foe:true,mk,...x},10+i*.2);M.root.updateMatrixWorld(true);
+      M.root.traverse(o=>{if(!o.matrixWorld.elements.every(Number.isFinite))bad=bad||n+' '+x.anim+' '+mk});
+      // a weapon with a known reach: its head stays above the ground in a swing
+      if(x.anim==='attack'&&i===3)for(const q of M.grips)if(q.o.reach){const e=q.G.matrixWorld.elements,s=q.o.strike==='blade'?-1:1,z=e[14]+e[10]*s*q.o.reach;if(z<-3)low.push(n+' '+mk+' '+x.q+' '+z.toFixed(1))}}
+    M.root.traverse(o=>{if(o.isMesh&&!o.material.userData.nomark&&o.material.userData.mark.value!==FOE)marks=false});
+    P.poseHero(M,{name:n,spec:{},art:{head},weapon:'sword',size:1,x:0,y:0,face:0,hit:0,dash:-1,anim:'idle',getup:1,rise:1},12);M.root.traverse(o=>{if(o.isMesh&&!o.material.userData.nomark&&o.material.userData.mark.value!==CHAR)marks=false})}
+  ok(!bad,'all 20 villains hold together in every pose'+(bad?' ('+bad+')':''));
+  ok(most<=50&&boxes>names.length*150,'their boxes are joined: at most '+most+' pieces to draw a body, for '+Math.round(boxes/20)+' boxes on average');
+  ok(!low.length,'long weapons stay above the ground in a swing'+(low.length?' ('+low.slice(0,3).join(', ')+')':''));
+  ok(marks&&FOE!==CHAR,'a villain is marked as an enemy only while it is one, so the outline tells them apart');
+  {const M=build('Demon Knight'),pose=weapon=>P.poseHero(M,{name:'Demon Knight',spec:{},art:{head},weapon,size:1,x:0,y:0,face:0,hit:0,dash:-1,anim:'idle',getup:1,rise:1},10),own=()=>M.grips.every(q=>q.G.visible);pose('sword');const a=own()&&!M.wpnG;pose('pistol');const b=!own()&&!!M.wpnG;pose('sword');
+    ok(a&&b&&own(),'a villain shows its own weapon from the card, and any other weapon when it holds one')}
+  const fx=fs.readFileSync(new URL('../src/effects3d.js',import.meta.url),'utf8');ok(/vxCast=\{villains:false,kits:false,shade:false,bosses:false,me:false\}/.test(fx),'the five voxel switches for villains and bosses are off until their phases are done')}
 // The drawn house and the haven's solid walls in the rules must be the same size, with the same door
 {const fs=await import('node:fs');const g=fs.readFileSync(new URL('../src/game.js',import.meta.url),'utf8'),m=g.match(/const HAVEN=\{w:(\d+),d:(\d+),t:(\d+),door:(\d+)\}/);
   ok(m&&+m[1]===HOUSE.w&&+m[2]===HOUSE.d&&+m[4]===HOUSE.doorW,'the voxel house matches the haven walls in the rules (size and door)');

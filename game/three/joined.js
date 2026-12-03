@@ -1,0 +1,121 @@
+/* Bodies whose boxes are joined per body part (VOXEL_VILLAINS_PLAN Phase 1). A villain has far more small boxes than a hero;
+   joined, each moving part (an arm, a wing, one fold of a cape) is one mesh, so it costs about as much to draw as a hero.
+   joinRig gives a rig the tools the villains are built with: boxes, pixel pictures, cloth, robes, flames and sparks, strings,
+   and weapons that are carried one way and struck with another. Drawing only. Same axes as voxel.js: x forward, y to the left
+   of the picture when they face you, z up. */
+import {Group,Mesh,InstancedMesh,BoxGeometry,BufferGeometry,BufferAttribute,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Vector3,Quaternion,Euler,
+  CustomBlending,AddEquation,SrcAlphaFactor,OneMinusSrcAlphaFactor,ZeroFactor,OneFactor} from '../vendor/three.module.js';
+
+export const flipBox=(w,d,h)=>new BoxGeometry(w,d,h).scale(1,-1,1);
+/* Characters write a number into the picture's spare alpha channel; the post pass finds them by it and outlines them. Enemies
+   with a joined body write FOE instead of CHAR and get a red rim as well. LOOSE is for sparks, flames and strings: no outline is
+   drawn round them or over them. */
+export const CHAR=.75,FOE=.88,LOOSE=.965;
+const loose=m=>{m.userData.nomark=1;m.userData.mark={value:LOOSE};m.onBeforeCompile=sh=>markChar(m,sh);return m};
+export function markChar(m,sh){sh.uniforms.uMark=m.userData.mark||(m.userData.mark={value:CHAR});
+  sh.fragmentShader='uniform float uMark;\n'+sh.fragmentShader.replace('#include <opaque_fragment>','#include <opaque_fragment>\n#ifdef OPAQUE\n\tgl_FragColor.a=uMark;\n#endif')}
+export function setFoe(M,on){const v=on?FOE:CHAR;M.root.traverse(o=>{if(!o.isMesh)return;const u=o.material.userData;if(u.nomark)return;if(u.mark)u.mark.value=v;else u.mark={value:v}})}
+const BODY_LIT=.28,HEAD_LIT=.55;
+const UNIT=flipBox(1,1,1),UP=UNIT.attributes.position.array,UN=UNIT.attributes.normal.array,UI=UNIT.index.array;
+/* which of the unit box's six sides faces which way: +x, -x, +y, -y, +z, -z */
+const SIDE=[0,1,2,3,4,5].map(f=>{const n=[UN[f*12],UN[f*12+1],UN[f*12+2]],a=n.findIndex(v=>Math.abs(v)>.5);return a*2+(n[a]<0?1:0)});
+const GEO=new Map();/* one geometry per villain and body part, shared by every copy of that villain */
+const E=new Euler(),Q=new Quaternion(),V=new Vector3(),C=new Color();
+/* tone: how bright the body's and the head's own colours are drawn (glowing boxes keep theirs) */
+function joinGeo(list,tone){
+  let n=0;for(const r of list)for(let f=0;f<6;f++)if(r.f===undefined||r.f>>SIDE[f]&1)n++;
+  const P=new Float32Array(n*12),N=new Int8Array(n*12),K=new Uint8Array(n*12),L=new Uint8Array(n*8),I=new Uint32Array(n*6);let a=0,q=0;
+  for(const r of list){const turn=r.rx||r.ry||r.rz;if(turn)Q.setFromEuler(E.set(r.rx,r.ry,r.rz));C.setHex(r.c);const tn=tone&&!r.g?tone[r.lit===undefined?0:1]:1,cr=C.r*255*tn,cg=C.g*255*tn,cb=C.b*255*tn,lit=(r.lit===undefined?BODY_LIT:r.lit)*255,gl=r.g?255:0;
+    for(let f=0;f<6;f++){if(r.f!==undefined&&!(r.f>>SIDE[f]&1))continue;
+      for(let v=0;v<4;v++){const s=(f*4+v)*3,d=(a+v)*3;V.set(UP[s]*r.w,UP[s+1]*r.d,UP[s+2]*r.h);if(turn)V.applyQuaternion(Q);P[d]=V.x+r.x;P[d+1]=V.y+r.y;P[d+2]=V.z+r.z;
+        V.set(UN[s],UN[s+1],UN[s+2]);if(turn)V.applyQuaternion(Q);N[d]=V.x*127;N[d+1]=V.y*127;N[d+2]=V.z*127;K[d]=cr;K[d+1]=cg;K[d+2]=cb;L[(a+v)*2]=lit;L[(a+v)*2+1]=gl}
+      for(let i=0;i<6;i++)I[q++]=UI[f*6+i]-f*4+a;a+=4}}
+  const g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(P,3));g.setAttribute('normal',new BufferAttribute(N,3,true));g.setAttribute('color',new BufferAttribute(K,3,true));g.setAttribute('lit',new BufferAttribute(L,2,true));g.setIndex(new BufferAttribute(I,1));return g}
+/* One material for a whole body: each corner carries how much of its own light it has and whether it glows */
+function joinMat(){const m=new MeshLambertMaterial({color:0xffffff,vertexColors:true}),u={value:0};m.userData.flash=u;
+  m.onBeforeCompile=sh=>{markChar(m,sh);sh.uniforms.uFlash=u;sh.vertexShader='attribute vec2 lit;varying vec2 vLit;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n\tvLit=lit;');
+    sh.fragmentShader='uniform float uFlash;varying vec2 vLit;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance+=diffuseColor.rgb*vLit.x+vec3(uFlash*.5);').replace('#include <opaque_fragment>','outgoingLight=mix(outgoingLight,diffuseColor.rgb,vLit.y);\n#include <opaque_fragment>')};return m}
+/* See-through parts (wings, ghosts, ice): drawn over the scene without touching the outline marks */
+function veilMat(o){const m=new MeshBasicMaterial({color:0xffffff,vertexColors:true,transparent:true,opacity:o,depthWrite:false,blending:CustomBlending,blendEquation:AddEquation,blendSrc:SrcAlphaFactor,blendDst:OneMinusSrcAlphaFactor,blendSrcAlpha:ZeroFactor,blendDstAlpha:OneFactor});m.userData.solid=false;m.userData.nomark=1;return m}
+const lerp=(a,b,k)=>a+(b-a)*k,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),fr=v=>v-Math.floor(v),rnd=i=>fr(Math.sin(i*127.1+311.7)*43758.5453);
+/* How much of the stance (how the villain holds its arms on the card) shows in each motion */
+const STANCE={idle:1,walk:.8,run:.5,jump:.25};
+/* M: a rig from rigBase. key names its shared geometry. After the look has been built, M.join() makes the meshes;
+   M.tick(h,t) moves the cloth, the weapon and the floating pieces after every pose. */
+export function joinRig(M,key){
+  const lists=new Map(),veils=new Map(),mats=[],live=[],grips=[],own=[],I=M.inner,opaque=joinMat();mats.push(opaque);
+  const push=(map,pa,r)=>{let l=map.get(pa);if(!l){l=[];map.set(pa,l)}l.push(r);return r};
+  const p=(pa,w,d,h,c,x,y,z,g,rx,ry,rz)=>push(lists,pa,{w,d,h,c,x,y,z,g:g?1:0,rx:rx||0,ry:ry||0,rz:rz||0});
+  const veil=(pa,w,d,h,c,x,y,z,rx,ry,rz)=>push(veils,pa,{w,d,h,c,x,y,z,g:1,rx:rx||0,ry:ry||0,rz:rz||0});
+  const A=(pa,rows)=>{for(const r of rows)p(pa,...r)};
+  const g=(pa,x,y,z,rx,ry,rz)=>{const o=new Group();o.position.set(x||0,y||0,z||0);o.rotation.set(rx||0,ry||0,rz||0);pa.add(o);return o};
+  M.part=p;M.clear=(...pas)=>pas.forEach(pa=>lists.delete(pa));M.live=live;M.grips=grips;M.own=own;M.flow=0;M.foe=undefined;
+  const aura=g(M.root,0,0,0);M.aura=aura;/* pieces that float round the body and do not turn with a flip or a fall */
+  /* a small picture of blocks facing forward: rows of letters, a palette of letter to colour ([colour,1] glows), k the block size */
+  const pix=(pa,rows,pal,o)=>{const k=o.k||1,d=o.d||1,h=rows.length,w=Math.max(...rows.map(r=>r.length)),sg=o.back?-1:1;
+    rows.forEach((r,j)=>{for(let i=0;i<r.length;){const ch=r[i];let n=1;while(r[i+n]===ch)n++;const c=pal[ch];if(c!==undefined&&ch!==' '){const a=Array.isArray(c)?c:[c,0];
+      (o.veil?veil:p)(pa,d,n*k,k,a[0],o.x||0,(o.y||0)+sg*((w/2-i-n/2)*k),(o.z||0)+(h/2-j-.5)*k,o.veil?0:a[1])}i+=n}})};
+  /* the head from the game's own drawing: only the block sides that can be seen; colours close to one of the eye colours glow */
+  const hull=(pa,v,eyes)=>{const near=(c,e)=>Math.abs((c>>16)-(e>>16))+Math.abs((c>>8&255)-(e>>8&255))+Math.abs((c&255)-(e&255))<70,n=v.seen.length;
+    for(let i=0;i<n;i++){const j=i*4,c=M.headCol?M.headCol(v.list[j+3]):v.list[j+3],gl=(eyes||[]).some(e=>near(c,e))&&v.list[j]>2;push(lists,pa,{w:v.size,d:v.size,h:v.size,c,x:v.list[j],y:v.list[j+1],z:v.list[j+2],g:gl?1:0,lit:HEAD_LIT,f:v.seen[i],rx:0,ry:0,rz:0})}};
+  /* cloth hanging from a point at the back: a chain of strips that lifts when walking and ripples. lin: the lining */
+  const cape=(pa,o)=>{const n=o.n||5,h=o.len/n,chain=[];let q=g(pa,o.x,o.y||0,o.z,o.rx||0,0,0);
+    for(let i=0;i<n;i++){const w=lerp(o.w,o.w2||o.w,n>1?i/(n-1):0),th=o.th||1.4;p(q,th,w,h+.5,i%2&&o.c2?o.c2:o.c,0,0,-h/2);if(o.lin!==undefined)p(q,.7,w-1,h+.5,o.lin,th/2+.3,0,-h/2);
+      if(o.wrap)for(const s of [1,-1]){p(q,o.wrap,1.2,h+.5,o.c,o.wrap/2,s*w/2,-h/2);if(o.lin!==undefined)p(q,o.wrap-.4,.6,h+.5,o.lin,o.wrap/2,s*(w/2-.8),-h/2)}
+      if(o.folds)for(let k=-1;k<=1;k++)p(q,.5,1.1,h+.5,o.folds,-th/2-.15,k*w*.3,-h/2);
+      if(i===n-1&&o.rag)for(let k=0,m=Math.max(3,Math.round(w/3));k<m;k++){const l=1.4+rnd(k*3+w)*3.2;p(q,th,w/m-.5,l,o.c,0,-w/2+(k+.5)*w/m,-h-l/2+.2)}
+      chain.push(q);if(i<n-1)q=g(q,0,0,-h)}
+    live.push((h2,t)=>{const f=M.flow,s=o.sway===undefined?1:o.sway;chain.forEach((c,i)=>{c.rotation.y=i?f*.1*s+Math.sin(t*(2+5*f)-i*.95)*(.035+.07*f)*s+(o.curl||0):(o.rest||.06)+f*.5*s+Math.sin(t*1.7)*.02;c.rotation.x=Math.sin(t*1.3-i*.7)*.02*s+(i?0:o.rx||0)})});return chain};
+  /* a robe or gown: rings that widen to the hem, each swinging a little after the one above, and a torn hem if wanted.
+     a and b: depth and width at the top and the hem; e: fold colour; f: a strip down the front */
+  const robe=o=>{const n=o.n||3,h=o.len/n,chain=[];let q=g(I,0,0,o.z);
+    for(let i=0;i<n;i++){const k=(i+.5)/n,d=lerp(o.a[0],o.b[0],k),w=lerp(o.a[1],o.b[1],k);p(q,d,w,h+.4,o.c,0,0,-h/2);
+      const m=Math.max(2,Math.round(w/4.6)),md=Math.max(2,Math.round(d/5));
+      for(const s of [1,-1]){for(let j=0;j<m;j++)if(!(o.f!==undefined&&s>0&&Math.abs(-w/2+(j+.5)*w/m)<o.fw/2))p(q,.6,w/m*.42,h+.4,j%2?o.e:o.d,s*(d/2+.1),-w/2+(j+.5)*w/m,-h/2);for(let j=0;j<md;j++)p(q,d/md*.42,.6,h+.4,j%2?o.d:o.e,-d/2+(j+.5)*d/md,s*(w/2+.1),-h/2)}
+      if(o.f!==undefined){p(q,.8,o.fw,h+.4,o.f,d/2+.2,0,-h/2);if(o.fe!==undefined)for(const s of [1,-1])p(q,1,.9,h+.4,o.fe,d/2+.25,s*(o.fw/2+.3),-h/2,o.feg)}
+      if(i===n-1){if(o.hem!==undefined)p(q,d+.8,w+.8,1.3,o.hem,0,0,-h+.5,o.hemg);
+        if(o.rag)for(const s of [1,-1]){const r=Math.round(w/2.6),r2=Math.round(d/2.8);for(let j=0;j<r;j++){const l=.8+rnd(j*5+s*3+w)*o.rag;p(q,1.4,w/r-.5,l,j%2?o.c:o.d,s*(d/2-.6),-w/2+(j+.5)*w/r,-h-l/2+.2)}for(let j=0;j<r2;j++){const l=.8+rnd(j*7+s*5+d)*o.rag;p(q,d/r2-.5,1.4,l,j%2?o.d:o.c,-d/2+(j+.5)*d/r2,s*(w/2-.6),-h-l/2+.2)}}}
+      chain.push(q);if(i<n-1)q=g(q,0,0,-h)}
+    live.push((h2,t)=>{const f=M.flow,st=Math.abs(M.legL.rotation.y);chain.forEach((c,i)=>{c.rotation.y=f*.07+Math.sin(t*(1.6+4*f)-i*.8)*(.012+.03*f);c.rotation.x=Math.sin(t*1.2-i*.6)*.012+M.legL.rotation.y*.04;c.scale.x=1+(i+1)*st*.05})});return chain};
+  /* the wide end of a sleeve */
+  const sleeve=(a,c,o={})=>{const w=o.w||7.4;p(a,w*.82,w*.82,5,c,0,0,-7.6);p(a,w,w,3.6,c,0,0,-10.8);p(a,w+.3,w+.3,.9,o.e===undefined?c:o.e,0,0,-12.4,o.g);p(a,w-1.6,w-1.6,.6,o.in===undefined?0x0c0a10:o.in,0,0,-12.7)};
+  const arm=(a,c,hand,o={})=>{M.clear(a);p(a,o.w||4.4,o.w||4.4,o.l||12,c,0,0,-(o.l||12)/2);p(a,4,4,3.2,hand,0,0,-13.5);p(a,1.5,1.5,2.2,hand,2.2,0,-12.8)};
+  /* a hood round a drawn head: closed sides, a rim round the face and a tip that droops behind */
+  const hood=(c,rim,o={})=>{const H=M.head;for(const s of [1,-1]){p(H,13.5,1.3,16,c,1.6,s*10.9,7.4);p(H,2.2,2,15,rim,8.8,s*10,6.2,o.g)}p(H,2.2,18,2.2,rim,9.8,0,14.4,o.g);p(H,17,19,3,c,-1.6,0,20.2);p(H,10,12,2.6,c,-4,0,22.6);
+    if(!o.flat){p(H,6,7,3,c,-7.6,0,24);p(H,5,5,3.4,o.d===undefined?c:o.d,-11.4,0,22.6);p(H,3.6,3.6,3.4,o.d===undefined?c:o.d,-14,0,19.6)}};
+  const skull=(pa,x,y,z,s=1,eye=0x15161e,gl=0)=>{p(pa,4.4*s,4.6*s,3.6*s,0xe4dfc8,x,y,z);p(pa,3.6*s,3.4*s,1.5*s,0xccc6aa,x+.3*s,y,z-2.4*s);for(const k of [-1,1])p(pa,.6*s,1.3*s,1.4*s,eye,x+2.1*s,y+k*1.1*s,z-.1*s,gl);p(pa,.5*s,.7*s,.7*s,0x2a2824,x+2.1*s,y,z-1.3*s);for(const k of [-1,0,1])p(pa,.4*s,.35*s,1.1*s,0x4a463a,x+2.05*s,y+k*.9*s,z-2.6*s)};
+  /* loose blocks redrawn every frame (flames, sparks, smoke, bubbles): fn(i,t,o) fills o {x,y,z,s,c} (s 0 hides one) */
+  const motes=(pa,n,fn,o={})=>{const mat=loose(new MeshBasicMaterial({color:0xffffff}));mats.push(mat);const m=new InstancedMesh(UNIT,mat,n),O=new Object3D(),r={x:0,y:0,z:0,s:1,c:0xffffff};C.setHex(0xffffff);for(let i=0;i<n;i++)m.setColorAt(i,C);m.frustumCulled=false;pa.add(m);(M.vmeshes||(M.vmeshes=[])).push(m);m.userData.motes=1;
+    live.push((h,t)=>{for(let i=0;i<n;i++){r.sx=r.sy=r.sz=0;fn(i,t,r,h);O.position.set(r.x,r.y,r.z);O.scale.set(r.sx||r.s||1e-4,r.sy||r.s||1e-4,r.sz||r.s||1e-4);O.updateMatrix();m.setMatrixAt(i,O.matrix);m.setColorAt(i,C.setHex(r.c))}m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true});return m};
+  /* a flame standing on a point: cols from its heart to its tip */
+  const flame=(pa,x,y,z,o={})=>{const n=o.n||12,r=o.r||2,H=o.h||9,s=o.s||2.6,cols=o.cols||[0xffc858,0xff9a30,0xff641c,0xc03018],sp=o.sp||1.7;return motes(pa,n,(i,t,q)=>{const u=fr(t*sp+i/n+rnd(i)*.2),a=i*2.4+t*2,w=r*(1-u)*(.5+rnd(i+9)*.7);q.x=x+Math.cos(a)*w+(o.dx||0)*u*H;q.y=y+Math.sin(a)*w+(o.dy||0)*u*H;q.z=z+u*H;q.s=s*(1-u*.85)*(.6+rnd(i+4)*.6);q.c=cols[Math.min(cols.length-1,Math.floor(u*cols.length))]})};
+  /* strings, wires and lightning between two points given in the body's own frame: set(i,a,b,width) */
+  const ropes=(n,c,glow)=>{const mat=loose(glow?new MeshBasicMaterial({color:c}):new MeshLambertMaterial({color:c}));mats.push(mat);const m=new InstancedMesh(UNIT,mat,n),O=new Object3D(),d=new Vector3(),z=new Vector3(0,0,1);m.frustumCulled=false;M.root.add(m);(M.vmeshes||(M.vmeshes=[])).push(m);for(let i=0;i<n;i++){O.scale.setScalar(1e-4);O.updateMatrix();m.setMatrixAt(i,O.matrix)}
+    return{m,set(i,a,b,w){d.subVectors(b,a);const l=d.length()||1e-4;O.position.addVectors(a,b).multiplyScalar(.5);O.quaternion.setFromUnitVectors(z,d.divideScalar(l));O.scale.set(w,w,l);O.updateMatrix();m.setMatrixAt(i,O.matrix);m.instanceMatrix.needsUpdate=true}}};
+  /* where a point of a part is in the body's own frame */
+  const at=(o,x,y,z,out=new Vector3())=>{out.set(x,y,z);while(o&&o!==M.root){o.updateMatrix();out.applyMatrix4(o.matrix);o=o.parent}return out};
+  /* A weapon in a hand. carry: how it is held between fights, up: the carry angle is the body's, so a tall weapon stays upright
+     however the arm hangs. strike: how it lies along the arm in an attack ('along' its head leads, 'blade' it already runs down the arm, 'scythe'
+     its long point leads). hang: it dangles and swings (a lantern). late: the part of an attack (0 to 1) before which it stays as it is
+     carried. reach: how far its head is from the hand; in a swing the head is kept above the ground. */
+  const STRIKE={along:new Quaternion().setFromEuler(new Euler(0,Math.PI,0)),blade:new Quaternion(),scythe:new Quaternion(Math.SQRT1_2,Math.SQRT1_2,0,0),keep:null};
+  const grip=(a,o={})=>{const G=g(a,o.x===undefined?1:o.x,o.y||0,o.z===undefined?-13.6:o.z),c=new Quaternion().setFromEuler(new Euler(...(o.carry||[0,0,0])));grips.push({G,a,c,o,k:0,s:STRIKE[o.strike||'along']});return G};
+  const stance=(L,R)=>{M.stance={L,R}};
+  const QA=new Quaternion(),QB=new Quaternion(),QC=new Quaternion(),QD=new Quaternion(),VA=new Vector3(),VB=new Vector3(),VC=new Vector3();
+  const clear=q=>{VA.set(q.o.x===undefined?1:q.o.x,q.o.y||0,q.o.z===undefined?-13.6:q.o.z);at(q.a,VA.x,VA.y,VA.z,VB);QC.copy(q.a.quaternion);for(let o=q.a.parent;o&&o!==M.root;o=o.parent)QC.premultiply(o.quaternion);
+    VA.set(0,0,q.o.strike==='blade'?-1:1).applyQuaternion(QA).applyQuaternion(QC);const z=(2.4-VB.z)/q.o.reach;if(VA.z>=z||z>=.98)return;
+    const f=Math.hypot(VA.x,VA.y),k=Math.sqrt(1-z*z);if(f<.05)VC.set(k,0,z);else VC.set(VA.x/f*k,VA.y/f*k,z);QD.setFromUnitVectors(VA,VC);QA.premultiply(QC);QA.premultiply(QD);QA.premultiply(QC.invert())};
+  M.tick=(h,t0)=>{const first=M.lt===undefined,dt=first?1:clamp(t0-M.lt,0,.1);M.lt=t0;const t=h.still?0:t0,e=k=>1-Math.exp(-dt*k),down=!!(h.dead||h.dash>=0);
+    if(!!h.foe!==M.foe||M.foeW!==M.wpnG){M.foe=!!h.foe;M.foeW=M.wpnG;setFoe(M,M.foe)}
+    M.flow+=((h.moving&&!h.dead?(h.anim==='run'||h.sprint?1:.55):h.dash>=0?.8:0)-M.flow)*e(5);
+    const w=down?0:STANCE[h.anim]||0;M.sw=first?w:(M.sw||0)+(w-(M.sw||0))*e(11);
+    if(M.stance)for(const [a,s] of [[M.armL,M.stance.L],[M.armR,M.stance.R]]){const r=a.rotation;r.set(lerp(r.x,s[0],M.sw),lerp(r.y,s[1]+r.y*.3,M.sw),lerp(0,s[2]||0,M.sw))}
+    const hit=!down&&(h.anim==='attack'||h.anim==='charge'||h.anim==='beam'||h.atk&&!h.anim);
+    for(const q of grips){const on=!!(down||hit&&!(q.o.calm&&(h.mk==='cast'||!h.mk))&&!(q.o.late&&(h.q||0)<q.o.late));q.k=first?+on:q.k+((on?1:0)-q.k)*e(16);QA.copy(q.c);
+      if(q.o.hang){const s=Math.sin(t*2.1)*.1+M.flow*Math.sin(t*9)*.14;QA.multiply(QB.setFromEuler(E.set(Math.sin(t*1.6)*.12,s,0)))}
+      if(q.o.up||q.o.hang){QB.copy(q.a.quaternion).invert();QA.premultiply(QB)}if(q.s)QA.slerp(q.s,q.k);if(q.o.reach&&q.k>.01&&!down)clear(q);q.G.quaternion.copy(QA)}
+    aura.visible=!h.dead;for(const f of live)f(h,t)};
+  M.join=()=>{let i=0;const mesh=(map,kind,mat)=>map.forEach((l,pa)=>{const k=key+'|'+kind+(i++);let geo=GEO.get(k);if(!geo){geo=joinGeo(l,M.tone);GEO.set(k,geo)}const m=new Mesh(geo,mat);m.castShadow=kind==='s';pa.add(m)});
+    mesh(lists,'s',opaque);if(veils.size){const v=veilMat(M.veilO||.62);mats.push(v);mesh(veils,'v',v)}(M.vmats||(M.vmats=[])).push(opaque);M.boxes=0;lists.forEach(l=>{M.boxes+=l.length});lists.clear();veils.clear();
+    const kill=M.dispose;M.dispose=()=>{kill();mats.forEach(m=>m.dispose())}};
+  return{M,p,A,g,I,get H(){return M.head},get L(){return M.armL},get R(){return M.armR},aura,live,veil,pix,hull,cape,robe,sleeve,arm,hood,skull,motes,flame,ropes,at,grip,stance,own:(...n)=>own.push(...n),eyes:(...c)=>{M.eyeCols=c},lerp,fr,rnd,v3:(x,y,z)=>new Vector3(x,y,z)}}

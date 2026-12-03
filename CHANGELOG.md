@@ -4,6 +4,12 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ## [Unreleased]
 
+### 3 December 2026
+
+- All 10 bosses are whole again. Their pictures had missing arms, legs, tentacles and faces, and now show every part, in every graphics setting.
+- The turning 3D character on the character menu is back. Since 2 December it had shown the flat animation.
+- All 20 villains have new voxel bodies on the character menu, with the clothes and weapons from their cards: wings, capes, tails, floating skulls, puppets and more. In a stage they look the same as before for now.
+
 ### 2 December 2026
 
 - Weather: sunny, breeze, rain (light, steady or heavy), snow and storm, picked at random every day and every night. Each has its own look and sound, and the sounds mix: rain at night plays both. The clock shows the weather, and everyone in a room has the same.

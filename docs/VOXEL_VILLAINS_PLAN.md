@@ -2,124 +2,342 @@
 
 Goal: every villain, boss and Shade in **full voxel**, at the same quality as the 20 heroes, on all 10 stages. This is the
 "later round" that [VOXEL_PLAN.md](VOXEL_PLAN.md) set aside. It covers villains as enemies, villains you play, and bosses.
+It also covers two things the owner asked for with it: the missing pixels on the boss pictures, and new final attacks.
 
-Status (2026-12-02): **plan only, nothing built yet. On hold by the owner since 2026-12-02**, the three decisions at the end too.
-Owner request of 2026-12-02. Task rows: Z-135 to Z-145 in
+Status (2026-12-04): **Phases 0 and 1 are built, and the owner approved all 20 looks on 2026-12-04.** Phases 2 to 10 are not
+started; Phase 2 is next, when the owner says so.
+In a game nothing changes for villains yet: they are still flat pictures, because the switches below are off. Players
+do see the repaired boss pictures, and the new villain bodies on the character screen. Task rows: Z-135 to Z-145 in
 [TASKS.md](TASKS.md), one per phase.
 
-## Where it stands today
+**What the owner asked for (2026-12-03)**
 
-| Who | In the voxel view now | Why |
+- Fix the details of the villains and the bosses **on the stage**, the way the heroes look in voxel. The heroes' voxel look is
+  accepted, so it is the benchmark.
+- The character cards are fine, for heroes and villains. They do not change.
+- Fix the missing pixels on the bosses as part of the boss work.
+- Improve the 10 bosses, above all the final attack and how it does real damage to a player and a party.
+
+## What Phases 0 and 1 built (2026-12-03)
+
+**Approved pictures:** [docs/playtests/voxel-villains](playtests/voxel-villains). `looks-1` to `looks-5` show every villain's
+card, front and back; `stage-day` and `stage-night` show all 20 beside their cards at the widest camera; `bosses-*` shows
+the 10 bosses in each graphics mode; `fight-stage-8` is the speed test with the switches on.
+
+- **Boss pictures:** all 10 repaired pictures are in the game. The King's cloak and the Weaver's upper hands were touched up.
+  All 10 were looked at in classic, Pixel 3D and voxel, beside their still pictures, and in voxel on their own stages, rising
+  and standing. `node game/tools/pack_cast.mjs --bosses` puts them in and needs nothing but a Chrome browser.
+- **Character preview:** it turns in blocks again, for heroes and villains, and a test now builds it.
+- **Villain bodies:** the 20 looks are in `three/villains.js`. `three/joined.js` builds them: boxes joined per body part, card
+  weapons, cloth, wings, tails and flames that move. The hero bodies did not change (20 heroes in 400 poses, box for box).
+- **Enemy mark:** villains get a dark crimson outline and a red edge light, and heroes keep their dark outline. Looked at
+  from the widest camera by day and at midnight. It shows only while the villain is an enemy.
+- **Switches, one per group, all off:** in the browser console, `DAYRIM_GFX.vxCast.villains=true` (street villains, elites,
+  healers, shield bearers), `.kits` (the three kit villains), `.shade`, `.bosses` (nothing to show before Phase 7) and `.me`
+  (playing as a villain). They are for looking only until their phase is done: villains already move and fight in blocks, but
+  life bars, marks and wind-ups are Phase 2 work.
+- **Line-ups:** `DAYRIM_GFX.lineup='villains'` (add `DAYRIM_GFX.lineupOnly=['Necromancer']` for some of them) or `'bosses'`;
+  `false` turns it off. `true` is still the heroes.
+- **Blocks:** a villain's body has 166 boxes on average, plus the head, drawn as 9 to 46 pieces (19.5 on average). The test
+  limit is 50 pieces.
+- **Still to do in later phases:** the Forger's hammer hides behind him from straight in front in the wind-up (Phase 3).
+
+**Speed baseline.** M3 Mac, hidden Chrome, 1600×900, Stage 8 with the Cyber Dread and 20 enemies moving and fighting, frame
+limit off. Milliseconds a frame, average and slowest 5%:
+
+| Scene | Normal screen | Slowest 5% | Double-density screen | Slowest 5% |
+|---|---|---|---|---|
+| Boss only | 4.7 | 6.0 | 9.8 | 11.3 |
+| 20 minions, as today | 8.3 | 13.8 | 13.5 | 22 |
+| 20 villains as flat pictures, as today | 6.9 | 10.6 to 10.9 | 11.9 to 12.5 | 51 to 68 (uneven) |
+| 20 villains in blocks | 7.6 to 7.7 | 9.4 to 9.8 | 12.9 to 13.0 | 17.1 |
+
+At the normal limit of 60 frames a second, minions, flat villains and block villains all ran at 16.6 ms. **Phones are not
+measured.** Phase 2 measures again in a real fight.
+
+## Where it stood before Phase 0
+
+| Who | In the voxel view then | Why |
 |---|---|---|
 | Minions (Skeleton, Bone Goliath, Voidling, Void Goliath, Toxin Grunt, Toxin Enforcer) | Block bodies with poses | `vxMinion` and `vxMinionOf` in `effects3d.js` |
 | Villain rivals, elites and healers on the street | Flat picture facing the camera | `drawRival0` still goes through `drawActor` |
 | The three kit villains (Necromancer, Void Empress, Toxin Alchemist) as enemies | Flat picture, flat moves | `drawKitActor` |
 | The Shade, and heroes you fight when you play a villain | Flat, darkened picture | same path, with `blitDark` |
-| The 10 bosses | Flat monster picture that stretches and leans | `drawBossSprite`, `bossPose` |
+| The 10 bosses | Flat monster picture that stretches and leans, with parts of the picture missing | `drawBossSprite`, `bossPose`; see "Boss pictures" below |
 | Playing as a villain | **Voxel is off**: you get Pixel 3D | `vxAllowed` needs `isHero(G.p.char)` |
 | Story chapters | Pixel 3D | `vxAllowed` refuses stories |
+| The character preview in the menu | **Broken since 2026-12-02:** it falls back to the flat animation, for heroes too | `pvHall` in `three/voxel.js` calls `blocks`, which commit `da8565c` removed |
 
 What already works for villains, so it is not built twice: `rigModel` builds a block body from any `SPECS` record, and all 20
 villains have one. `vxHeadArt` makes the full chibi head. `poseAnim` plays every motion. All 30 weapons have block models.
 
+**What the test builds showed (2026-12-03, agent, scratch copies only, nothing in the game)**
+
+- The hero builder already makes all 20 villains with a hero-quality head and clean body. What is missing is each villain's
+  own body details and the right weapon. So Phase 1 adds details; it does not start from nothing.
+- The voxel view gives villains the plain weapon (`sp.w`), not the one on their card (`sp.wv`): the Necromancer's skull staff,
+  the Soul Stealer's lantern and so on.
+- Villain heads take 3,400 to 5,600 blocks (heroes 4,100 to 6,800). Test bodies with rough details took 50 to 61 separate
+  boxes, against 13 to 16 for a hero, so the boxes of one body part must be joined into one.
+- Four rough bosses were built: Crystal Scurrier 7,825 blocks and 119 boxes, Gloom Eye 15,384 and 195, Spore Brute 3,168 and
+  75, Rusted Ghoul 2,295 and 65.
+- Speed could not be measured in that test browser. Phase 0 measured it; see above.
+- Rough spots to solve: boss faces looked stuck on and must be shaped into the head, the Reaper's blade hid behind him, the
+  Ghoul was too pale with a short sword, and the Siren's tail could not be seen from the front.
+- Dropped idea: turning every pixel of the flat picture into a block. The owner wants the hero style instead.
+
 ## Ground rules (every phase)
 
-1. **Drawing only.** Life, damage, reach, timing, hit areas, networking and saves stay as they are. If a block body looks
-   bigger than its hit circle, the body changes, not the rule.
-2. **Nothing disappears.** Anything not rebuilt yet keeps its picture. Classic and Pixel 3D stay exactly as they are.
-3. **Warnings come first.** Every wind-up, charge ring, beam line and slam circle must be at least as easy to read as today,
+1. **Drawing only, except Phase 9A.** Life, damage, reach, timing, hit areas, networking and saves stay as they are. If a
+   block body looks bigger than its hit circle, the body changes, not the rule. The one exception is the new final attacks
+   (Phase 9A): those are rules, so they live in `game.js`, run on the server and work in every graphics mode.
+2. **The heroes are the benchmark.** Same head, same body style, same joints, same block size. Cards do not change.
+3. **Nothing disappears.** Anything not rebuilt yet keeps its picture. Classic and Pixel 3D change only where this plan says
+   so: the repaired boss pictures (Phase 0) and the new final attacks (Phase 9A).
+4. **Warnings come first.** Every wind-up, charge ring, beam line and slam circle must be at least as easy to read as today,
    from all three camera views (V) and at night.
-4. **Villains must not look like heroes.** Dark outline, glowing eyes and an enemy-coloured rim, readable at the widest view.
-5. **Same speed.** 16.7 ms a frame on the owner's computer with 20 enemies and a boss on screen, and the phone step-down
+5. **Villains must not look like heroes.** Dark outline, glowing eyes and an enemy-coloured rim, readable at the widest view.
+6. **Same speed.** 16.7 ms a frame on the owner's computer with 20 enemies and a boss on screen, and the phone step-down
    still works. Measured in Phases 0, 2, 7 and 10.
-6. Each phase ends with `npm test`, a browser check, a screenshot sheet and the docs (TASKS row, HANDOFF, CHANGELOG, this
+7. Each phase ends with `npm test`, a browser check, a screenshot sheet and the docs (TASKS row, HANDOFF, CHANGELOG, this
    file). **Review stops** wait for the owner.
 
 ## Checklist: the 20 villains
 
-| Villain | Look to rebuild | Weapon | Ability · Use (C, then C again) | Extra blocks it needs |
-|---|---|---|---|---|
-| Necromancer | dark hood, green glowing face, robe | Magic staff | Soul Swarm · Release | skull on the staff, ragged hem, circling souls |
-| Blood Reaper | wine hood, void face, vest | Reaper scythe | Blood Roar · Ground Pound | tattered cloak, big curved blade |
-| Toxin Alchemist | quiff, green goggles, belt, cape | Potion flask | Plague Rain · Pour | flask bandolier, backpack tank |
-| Soul Stealer | violet hood, void face, robe | Soul lantern | Soul Chain · Drag Soul | lantern with a soul inside, chain |
-| Shadow Monarch | widow's peak, pale face, fangs, red cape | Dark blade | Vampire Form · Blood Burst | high collar, cape that moves, **bat form** |
-| Puppeteer | top hat with violet band, coat, grin | Strings | String Grab · Fling | control bar and strings from both hands |
-| Void Empress | spiked crown, long hair, dress | Black hole | Void Field · Open Void | wide gown, orbiting void shards |
-| Plague Doctor | top hat, beak mask, long coat | Potion flask | Triage · Black Remedy | long beak, satchel |
-| Mad Scientist | wild white hair, goggles, lab coat | Blaster | Tesla Lock · Arc Shock | coil backpack with sparks |
-| Demon Knight | horned helm, black and orange armour | Dark blade | Hellmark · Infernal Leap | heavy shoulders, lava cracks, burning sword |
-| Gravity Weaver | indigo hood, void face, robe | Magic orb | Gravity Ring · Repel | floating stones, feet off the ground |
-| Mecha Tyrant | metal head, red visor, plates | Fists | Overcharge · Iron Stomp | pistons, chest reactor, oversized fists |
-| Chrono Thief | messy hair, green goggles, bandana | Hourglass | Haste · Time Dash | hourglass on the belt, clock hands |
-| Swarm Queen | bug face, golden crown, wings | Magic orb | Swarm Mark · Release Swarm | four beating wings, striped abdomen |
-| Ice Archmage | ice-blue hood, white beard, robe | Magic staff | Frost Lock · Freeze | ice crystals on the shoulders, frost breath |
-| Deep Siren | teal skin, pink fins, robe | Trident | Siren Lure · Undertow | fins, scaled skirt, water ring |
-| Ash Shaman | horns, skull mask, long hair | Fire staff | Ash Circle · Eruption | bone necklace, embers |
-| Soul Forger | heavy helm, black and orange plates | Forge hammer | Soul Anvil · Temper | anvil plate, glowing hammer head |
-| Mirror Jester | jester hat, painted face, stripes | Knife | Mirror Image · Swap | two bell points that swing, mirror shards |
-| Cyber Priest | dark hood, cyber face, robe | Hologram | Diagnose · Full Restore | floating hologram cross, light lines |
+The head comes from the hero builder. "Details to add" is taken from the cards and goes on the hero-style body.
+
+| Villain | Details to add to the body | Weapon (as on the card) | Ability · Use (C, then C again) |
+|---|---|---|---|
+| Necromancer | wide ragged robe, skull clasps, floating skulls | Magic staff: skull staff with green flame | Soul Swarm · Release |
+| Blood Reaper | plate armour, spiked shoulder, red cloth | Reaper scythe: big curved blade, never hidden behind him | Blood Roar · Ground Pound |
+| Toxin Alchemist | cloak, gas mask, back tank, flask belt | Potion flask: glowing | Plague Rain · Pour |
+| Soul Stealer | ragged robe, pouch, drifting ghosts | Soul lantern: swings, a soul inside, with its chain | Soul Chain · Drag Soul |
+| Shadow Monarch | tall collar, red-lined cape that moves, smoke from the free hand | Dark blade: long | Vampire Form · Blood Burst (**bat form**) |
+| Puppeteer | coat tails, two puppets on purple strings | Strings: control bar, strings from both hands | String Grab · Fling |
+| Void Empress | wide gown, feathered shoulders, short brown hair, spiked crown | Black hole: four of them around her | Void Field · Open Void |
+| Plague Doctor | beak that sticks out, shoulder cape, satchel, syringe | Potion flask | Triage · Black Remedy |
+| Mad Scientist | open lab coat, coil backpack with sparks | Blaster: large, wired to the backpack | Tesla Lock · Arc Shock |
+| Demon Knight | heavy armour with lava cracks, burning shoulders | Dark blade: burning | Hellmark · Infernal Leap |
+| Gravity Weaver | wide sleeves, floating stones, feet off the ground | Magic orb: ringed planets | Gravity Ring · Repel |
+| Mecha Tyrant | huge shoulders, pistons, chest reactor, glowing vents | Fists: one fist and one claw, oversized | Overcharge · Iron Stomp |
+| Chrono Thief | clock on his back with moving hands, gold gauntlets | Hourglass: floating | Haste · Time Dash |
+| Swarm Queen | four beating wings, four arms, striped tail, bees | Magic orb | Swarm Mark · Release Swarm |
+| Ice Archmage | layered robe, long beard, ice shards, frost breath | Magic staff: crystal | Frost Lock · Freeze |
+| Deep Siren | fish tail instead of legs (glides; must show from the front), fins | Trident | Siren Lure · Undertow |
+| Ash Shaman | bare chest, fur collar, horned skull mask, bone belt, embers | Fire staff: burning | Ash Circle · Eruption |
+| Soul Forger | glowing runes, big shoulders, anvil plate | Forge hammer: huge, glowing head | Soul Anvil · Temper |
+| Mirror Jester | two-colour suit, two swinging bells, mirror shards | Knife | Mirror Image · Swap |
+| Cyber Priest | neon coat edges, light lines | Hologram: floating screens and cross | Diagnose · Full Restore |
 
 Shared by all 20: the same poses as the heroes (idle, walk, run, attack per weapon, hold, cast, guard, dodge, hit, stun,
 downed, revive, the jump over water borders), plus the enemy states: noticing you, winding up, elite ring, healer cast,
 marked, broken, open, afraid, retreating at dawn, life bar and target mark.
+
+**How they are built.** One function per villain in `VILLAINS` (`three/villains.js`), drawn by `joinRig` (`three/joined.js`), not
+in the hero table as first planned: that one drops anything placed on a chibi head, and it makes a piece for every box. The
+weapon is `sp.wv||sp.w`, and tall weapons are carried upright. Boxes are joined per body part.
+
+## Boss pictures: the missing pixels
+
+**Done on 2026-12-03 (Phase 0).** The flat boss pictures were cut from the original sheet (`ASSETS/MONSTERS.jpeg`) with parts
+missing. All three graphics modes show them, so the repair helps every mode. The same pictures give the voxel bosses their faces.
+
+| Boss | What was wrong |
+|---|---|
+| Crystal Scurrier | Broken, floating legs |
+| Gloom Eye | Most tentacles missing |
+| Banshee Phantasm | Gaps in the arm and sleeve |
+| Chitin Horror | Back legs missing, a piece of the sheet's frame left in |
+| Spore Brute | Eyes, forehead and one fist missing, frame left in |
+| Flesh Amalgam | Two faces half missing |
+| Rusted Ghoul | Waist, visor and black flames missing |
+| Cyber Dread | Most cables missing |
+| Void Weaver | Hands and cloak edges thin |
+| Nameless King | Both raised arms missing, frame left in |
+
+- **Method (tried on all 10 on 2026-12-03):** trace each boss's edge by hand on the original sheet and cut it again. The sheet
+  itself is never edited. The 10 repaired pictures are saved at full size in
+  [boss-pictures-repaired](boss-pictures-repaired) with the game's file names.
+- **Touched up:** the King's cloak behind his name plate is mirrored cloak, and the sheet's edge cut it off on the right, so
+  that edge is a torn hem. The Void Weaver's upper hands were cleaned.
+- **Putting them in:** `node game/tools/pack_cast.mjs --bosses` scales them to 260 high into `game/sprites/monster/` and packs
+  `dayrim-cast.webp`, `.png` and `cast.json` again. Then run `build.py`. The cards in the sheet are the same pictures; only the
+  WebP compression noise differs (under 1.5 of 255 on average).
+- **Drawn size:** looked at for all 10 afterwards, because the shapes changed. Width at 260 high, old to new: Banshee 216 to 219,
+  Chitin 305 to 293, Scurrier 229 to 256, Cyber 241 to 240, Amalgam 257 to 261, Gloom Eye 253 to 248, King 303 to 257, Ghoul
+  228 to 215, Brute 228 to 205, Weaver 187 to 212.
 
 ## Checklist: the 10 bosses
 
 Bosses are not people, so each gets its own body with its own joints. All share one set of acts (`updateBoss`): rise, walk,
 aim, charge, slam, nova, call, burrow, erupt, spray, the three phases, the guard break and the final attack.
 
-| Stage | Boss | Body plan | Moves by | Final attack to rebuild |
-|---|---|---|---|---|
-| 1 | Crystal Scurrier | low shell, crystal spikes, 6 legs | skittering legs | Shard Storm |
-| 2 | Gloom Eye | one great eye, lids, 8 tentacles | floating, writhing arms | Abyssal Gaze |
-| 3 | Banshee Phantasm | veil, long arms, no legs | floating, rippling cloth | Death Wail |
-| 4 | Chitin Horror | jointed spider, armour plates, fangs | 8 legs in two waves | Carapace Cataclysm |
-| 5 | Spore Brute | mushroom back, huge arms | heavy steps, knuckle walk | Rot Bloom |
-| 6 | Flesh Amalgam | many limbs, **splits into parts** | dragging, pulsing | Feast of Flesh |
-| 7 | Rusted Ghoul | rusty knight, broken plates, hook | stiff armoured steps | Iron Requiem |
-| 8 | Cyber Dread | machine, cables, one red lens | jerky machine steps | Overload Protocol |
-| 9 | Void Weaver | robe of threads, ring of needles | floating, threads trail | The Unmaking |
-| 10 | Nameless King | crown of shards, cape, great sword | slow glide, then steps | The Last Night |
+**How to build them.** The face comes from the repaired picture as small blocks, shaped into the head so it does not look
+stuck on. The rest is a clean block body in the hero style, with real joints. Heights stay as they are (`ah` in `STAGES`: 96,
+100, 124, 112, 130, 136, 140, 136, 150 and 176).
 
-The body plans are a first proposal from the names and pictures; each is checked against the boss's own art in its phase.
+| Stage | Boss | Body and moving parts | Moves by | Final attack |
+|---|---|---|---|---|
+| 1 | Crystal Scurrier | low purple body, a fan of tall crystals that can launch, horned face, six blade legs | quick skitter | Shard Storm |
+| 2 | Gloom Eye | one great eye, wide toothed mouth, about 14 jointed tentacles, small eyes that blink on their own | floating | Abyssal Gaze |
+| 3 | Banshee Phantasm | torn robe without legs, long hair, a jaw that opens, clawed hands | drifting, rippling cloth | Death Wail |
+| 4 | Chitin Horror | grey shell plates that come off with a bare body underneath, red eyes, fangs, scythe front legs | legs in two waves | Carapace Cataclysm |
+| 5 | Spore Brute | giant ape, huge arms and fists, glowing mushrooms that swell and burst | knuckle walk | Rot Bloom |
+| 6 | Flesh Amalgam | three screaming heads, a mouth in the chest, arms that stretch, dripping slime, splits and rejoins | heavy, uneven lurch | Feast of Flesh |
+| 7 | Rusted Ghoul | broken armour over a burning core, black flames, red cloth, huge chipped sword | stiff steps, dragging the sword | Iron Requiem |
+| 8 | Cyber Dread | crouched machine, one red lens, hooked claws, hanging cables, a tail you can cut | jerky, on all fours | Overload Protocol |
+| 9 | Void Weaver | tall alien, high collar, four separate arms, starry robe, a floating star | gliding | The Unmaking |
+| 10 | Nameless King | faceless shadow, pale crown, two giant raised arms, horned shoulders, a cloak of opening eyes (no sword) | slow glide, the cloak fills the arena | The Last Night |
+
+The bodies are read from each boss's own art. The first version of this list was guessed from the names and was wrong for
+several bosses.
 
 Also part of this round: Chitin egg sacs, spore vents and the Scrap Golem's parts when they belong to a boss fight, the boss
 auras (`AURA` in `monsters.js`) as blocks, and the boss gate lighting up.
+
+## The 10 final attacks
+
+### Why they change
+
+Today all ten are the same move (`FINAL` and `bossFinal` in `game.js`): one hit in a circle, line or ring. The ground shows it
+for 0.9 seconds, so one well-timed dodge beats any of them. They either miss or kill, so more damage would not help:
+
+| Final attack damage, as % of your life | Stage 1 | Stage 5 | Stage 10 |
+|---|---|---|---|
+| Alone | 98% | 130% | 745% |
+| Party of 4 | 720% | 958% | 5481% |
+
+*(Worked out from today's rules for the Detective at the recommended level, without gear or training.)*
+
+### New rules for every final attack
+
+1. **Several beats over 5 to 20 seconds**, so one dodge is not enough. Beats are at least 0.5 seconds apart, because a player
+   who is hit cannot be hit again for 0.4 seconds (`hurtPlayer`).
+2. **Damage is a share of your life, taken after armour**, the same in any party size (`PARTY_SCALE` does not touch it).
+   Blocking still reduces it.
+3. **Every player is threatened at once**, and teamwork makes it easier. Solo always has its own answer.
+4. **Mistakes add up.** On Stages 1 to 4, full life survives every hit. From Stage 5, failing everything downs you.
+5. **The body is the warning**, as well as the ground: you see the attack coming in the boss's pose.
+6. **Surviving pays off.** The boss is worn out for 5 seconds and takes 50% more damage.
+
+### The attacks
+
+The percentage is the share of life you lose if every beat hits. All numbers are a starting point and need real playtesting.
+
+**1. Crystal Scurrier, Shard Storm: 70%**
+
+- **Crystals fall:** its back crystals launch and land where players stand (15%).
+- **Storm:** shards sweep the whole arena (35%). Hide behind a fallen crystal.
+- **Burst:** the fallen crystals explode (20%). Get away from them.
+
+**2. Gloom Eye, Abyssal Gaze: 75%**
+
+- **Small eyes:** each fires a thin line at a player (30%).
+- **Great eye opens:** anyone facing it is stunned for 1.5 seconds. Look away.
+- **Full-circle beam:** it sweeps the arena (45%). Dodge through it. In a party, hitting the eye on its back stops the beam
+  early.
+
+**3. Banshee Phantasm, Death Wail: 90%**
+
+- **Three screams:** each is a ring with a gap in a new place (30% each), and she pulls you closer between them.
+- **Lantern light** halves the damage, so a party can gather in it.
+- **If hit:** no spells or abilities for 4 seconds.
+
+**4. Chitin Horror, Carapace Cataclysm: 95%**
+
+- **Plates return:** the shell it shed earlier flies back along marked lines (30%).
+- **Armoured charge:** it bounces around the arena (25%).
+- **Shell bursts:** blades fly out with gaps between them (40%). Afterwards its soft body is bare.
+
+**5. Spore Brute, Rot Bloom: about 120%**
+
+- **Double-fist slam:** a wide ring (30%).
+- **Mushrooms burst:** poison fills the arena for 6 seconds (8% a second). Stand in a clean zone.
+- **Seed:** one player carries a bomb worth 160%, split between everyone beside them, so four together take 40% each. Solo, it
+  is 40%.
+
+**6. Flesh Amalgam, Feast of Flesh: about 115%**
+
+- **Arms shoot out** at every player (35%).
+- **If caught:** you are dragged to the chest mouth, losing 10% a second for up to 3 seconds. Allies hit the arm to free you.
+  Solo, you struggle free.
+- **The bite:** 50% to anyone close, and the boss heals 3% for each player bitten.
+
+**7. Rusted Ghoul, Iron Requiem: 120%**
+
+- **Three sword blows, each on a bell toll:** a crack across the arena (30%), a half-circle swing (40%, get behind him), then
+  the sword driven into the ground (50%, get far away).
+- **Each hit rusts your armour**, shown as rust spreading on your character.
+- **Luring him onto the charged coil** cancels the last blow.
+
+**8. Cyber Dread, Overload Protocol: 125%**
+
+- **Lights out:** it plugs its tail into the ground, and only its red lens and cables glow.
+- **Laser grid:** two moving waves (25% each).
+- **Overload:** a blast across the whole arena (75%). Cut the tail within 8 seconds and it drops to 25%. The tail is weaker
+  when you are alone.
+
+**9. Void Weaver, The Unmaking: 125% or more**
+
+- **Threads:** its four arms string lines across the arena, which snap twice (25% each).
+- **The floor comes apart** block by block from the edge. Standing outside costs 10% a second.
+- **The star collapses** (75%). The only safe place is the calm centre, so you run *into* it.
+
+**10. Nameless King, The Last Night: downs everyone who fails**
+
+- **Every eye opens** and the stage goes black.
+- **Two echoes:** shadows of earlier bosses repeat one beat each (25% each).
+- **Final Toll:** a bell counts down 12 seconds (18 alone). Every living player must stand together on the glowing crown, or
+  the party must stagger him. Otherwise it takes 100%.
+
+**How this fits the game design.** Section 10 of [GAME_DESIGN.md](GAME_DESIGN.md) already plans several of these ideas as boss
+mechanics (Look Away, Lantern Anchor, Generator Shock, boss echoes, Final Toll), and rows C-51, C-53 and C-55 in TASKS.md hold
+the ones not built. Check them before building, so nothing is made twice. Section 10 also lets a linked ultimate survive Final
+Toll. GAME_DESIGN.md is updated when Phase 9A is built, not before.
+
+**A separate balance problem, not part of this plan:** in a party of four, even a boss's normal hit does 206% of your life on
+Stage 1 (same calculation as above). It belongs to the balance pass (C-40), or parties may never live to see these attacks.
 
 ## Phases
 
 | Phase | Row | What it delivers | Done when | Size |
 |---|---|---|---|---|
-| **0 Groundwork** | Z-135 | A villain line-up beside the 2D art (like `DAYRIM_GFX.lineup`), a boss line-up, one switch per group (villains, kit villains, Shade, bosses, playing as one) so each can be turned on alone, and a speed baseline with 20 enemies and a boss | The line-ups show today's art, and the numbers are written here | S |
-| **1 Villain bodies** | Z-136 | Block bodies for all 20 from their rig records, plus the "extra blocks" column above (a `VILLAIN_EXTRA` table beside `HERO_EXTRA`), moving capes, wings and cloth, dark outline and glowing eyes | All 20 beside their cards. **Review stop: the owner checks every look** | L |
+| **0 Groundwork** (built 2026-12-03) | Z-135 | The 10 repaired boss pictures in every graphics mode; the menu's character preview working again (put `blocks` back in `three/voxel.js`, with a test that builds the preview); a villain line-up and a boss line-up beside the 2D art (like `DAYRIM_GFX.lineup`); one switch per group (villains, kit villains, Shade, bosses, playing as one) so each can be turned on alone; a speed baseline with 20 enemies and a boss | All 10 bosses are whole and the right size in classic, Pixel 3D and voxel, the preview turns in blocks, and the speed numbers are written here | M |
+| **1 Villain bodies** (built 2026-12-03, looks approved 2026-12-04) | Z-136 | Hero-style bodies for all 20 with the details above (`VILLAINS`), the card weapons (`sp.wv`), moving capes, wings and cloth, dark outline and glowing eyes, boxes joined per body part | All 20 beside their cards. **Review stop: the owner checks every look** | L |
 | **2 Villains as enemies** | Z-137 | Street villains, elites, healers and shield bearers in blocks: facing the way they walk, wind-up held before the hit, elite ring, stun, fear, retreat, life bar and marks at head height | A full Stage 1 and Stage 8 fight with no flat villain, at 16.7 ms | M |
-| **3 Motion and weapons** | Z-138 | Every weapon motion for villains (scythe sweep, trident thrust, strings, hologram, hourglass), their own walk where it fits (gliding robes, stomping machines, skipping Jester), and their shots in 3D | Attack sheets for all 20: wind-up, hit, recover | M |
+| **3 Motion and weapons** | Z-138 | Every weapon motion for villains (scythe sweep, trident thrust, strings, hologram, hourglass), their own walk where it fits (gliding robes, the Siren's tail, stomping machines, skipping Jester), and their shots in 3D | Attack sheets for all 20: wind-up, hit, recover | M |
 | **4 The three kit villains** | Z-139 | Necromancer, Void Empress and Toxin Alchemist with their small, moderate and special moves: skull throw, void blades, lobbed flasks and poison pools, all standing up in the world | Each move matches its 2D timing frame by frame. **Review stop** | M |
 | **5 Abilities and forms** | Z-140 | All 20 abilities and their Use, aim shapes included. Biggest pieces: the **bat form** with beating wings, Titan size for the Mecha Tyrant, Soul Anvil, souls and swarms, the Void Empress's wide void, mirror copies | Ability sheets for all 20: aim, cast, use, end | L |
 | **6 Playing a villain in voxel** | Z-141 | `vxAllowed` opens for villains: your own villain, online players and AI teammates, ultimates, quick attack tiers, reactions, revive and downed, the character preview, plus **heroes as enemies** and the Shade as a dark block double with smoke and its three life gems | A villain run on Stage 1 with a friend, all voxel. **Review stop: the owner plays it** | L |
-| **7 Boss bodies, Stages 1 to 5** | Z-142 | A small boss skeleton builder (body, legs in waves, tentacles, cloth) and the first five bosses with walk, rise, hit, guard break and death in blocks | Each boss from all three views beside its picture; speed measured | L |
-| **8 Boss bodies, Stages 6 to 10** | Z-143 | The other five, including the Amalgam's split and rejoin, the Ghoul's broken plates and the King's crown and cape | Same as Phase 7. **Review stop: all 10 bosses** | L |
-| **9 Boss attacks and phases** | Z-144 | Charge, slam, nova, burrow, erupt, spray, call and aim as whole-body moves with 3D dust, cracks and shards; the three phases change the body (armour falls off, the glow grows); the 10 final attacks and their scenes; boss auras in blocks | Every warning reads as well as today, checked at night and in rain and snow. One full fight per boss | L |
-| **10 Release** | Z-145 | Phone version (fewer blocks, step-down), story bosses if the owner wants stories in voxel, screenshot sheets of 20 villains and 10 bosses on their stages, tests for every model (`server/test-three.mjs`), docs. Voxel then covers the whole cast | No flat character left in Quick Game; all tests pass; the owner signs off | M |
+| **7 Boss bodies, Stages 1 to 5** | Z-142 | A small boss skeleton builder (body, legs in waves, tentacles, cloth), faces shaped into the head, and the first five bosses with walk, rise, hit, guard break and death in blocks. Includes the parts their final attacks need: launching crystals, blinking eyes, an opening jaw, removable plates, bursting mushrooms | Each boss from all three views beside its repaired picture; speed measured. **Review stop: the first five** | L |
+| **8 Boss bodies, Stages 6 to 10** | Z-143 | The other five, including the Amalgam's split and stretching arms, the Ghoul's broken plates and long sword, the Dread's tail you can cut, the Weaver's four arms and star, and the King's cloak of eyes | Same as Phase 7. **Review stop: all 10 bosses** | L |
+| **9A Final attack rules** | Z-144 | The 10 new final attacks as rules in `game.js`, for solo, party and online, with warnings in every graphics mode. The server decides every hit. Plain shapes are enough here | Rule tests for every beat (who is hit, the share of life, blocking, solo and party answers, the worn-out time), a networking test, and a playtest of each boss with the results written here | L |
+| **9B Boss moves in blocks** | Z-144 | Charge, slam, nova, burrow, erupt, spray, call and aim as whole-body moves with 3D dust, cracks and shards; the three phases change the body (armour falls off, the glow grows); the final attacks and their scenes as body motion; boss auras in blocks | Every warning reads as well as today, checked at night and in rain and snow. One full fight per boss | L |
+| **10 Release** | Z-145 | Phone version (a lighter version of every body, step-down), story bosses if the owner wants stories in voxel, screenshot sheets of 20 villains and 10 bosses on their stages, tests for every model (`server/test-three.mjs`), docs. Voxel then covers the whole cast | No flat character left in Quick Game; all tests pass; the owner signs off | M |
 
-**Order.** 0 to 3 in order. Phase 4 can swap with 5. Phase 7 needs only Phase 0, so bosses can start early if the owner would
-rather see them first. Phase 6 needs 5. Phase 9 needs 7 and 8. Phase 10 is last.
+**Order.** What the owner sees, in order: boss pictures, villain bodies, villains on the stage, boss bodies, boss moves.
+Phases 0 to 3 go in order. Phase 4 can swap with 5. Phase 6 needs 5. Phase 7 needs only Phase 0. Phase 9A needs no voxel bodies
+and can be done any time, but a playtest reads best with them. Phase 9B needs 7, 8 and 9A. Phase 10 is last.
 
-**Rough effort** (sizes as in TASKS.md): 1 small, 4 medium, 6 large.
+**Rough effort** (sizes as in TASKS.md): 5 medium, 7 large.
 
 ## Risks
 
 | Risk | What we do about it |
 |---|---|
-| Too many blocks with 20 villains and a boss | Phase 0 sets a budget. Bodies share one model per villain, and distant enemies use the light one |
-| A boss in blocks is harder to read than its picture | Warnings on the ground do not change. Each boss has a side-by-side sheet and a review stop |
+| Too many blocks with 20 villains and a boss | Phase 0 sets a budget. Boxes are joined per body part, bodies share one model per villain, and distant enemies use the light one |
+| A boss in blocks is harder to read than its picture | Each boss has a side-by-side sheet and a review stop, and warnings on the ground stay |
+| Boss faces look stuck on | The face is shaped into the head, and Phase 7 stops for the owner after five bosses |
 | Villains and heroes look alike at the wide view | Outline, eye glow and rim colour are checked at the widest camera in Phase 1 |
 | Moves look late or early | The same pose clock as the 2D frames (`enemyAttackFrame`, `KIT` hits), checked per villain |
 | Bat form and Titan size break aiming or the water-border jump | Forms are drawing only, and the rules tests for both stay green |
+| New final attacks are too hard or too easy | Every number sits in one table, each attack has a solo answer, and Phase 9A is not done without playtests |
+| A teamwork attack fails with a lost connection or AI teammates | Only living, connected players count, and AI teammates must know each answer. Both get rule tests |
 
-## Decisions for the owner before Phase 1
+## Decisions
 
-1. **Villains first or bosses first?** The plan assumes villains first, because they are on screen all the time.
-2. **Should stories be voxel too?** The plan leaves them in Pixel 3D until Phase 10.
-3. **Any villain whose look should change first?** Redesigns are cheapest before Phase 1.
+- **Settled (2026-12-04):** the owner approved all 20 villain looks, the Necromancer, Void Empress and Toxin Alchemist included.
+- **Settled (2026-12-03):** villains and bosses follow the heroes' voxel style, with details taken from their cards and
+  pictures. Cards stay as they are.
+- **Assumed:** villains before bosses, because they are on screen all the time. The owner can swap them.
+- **Still open, not needed before Phase 10:** should stories be voxel too? The plan leaves them in Pixel 3D until then.
