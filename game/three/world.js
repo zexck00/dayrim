@@ -70,6 +70,7 @@ export function createWorld(canvas){
     /* light: the phone landscape (fewer, simpler pieces); changing it rebuilds the stage */
     setVoxel(on,light){voxOn=!!on;if(light!==undefined)voxLight=!!light;showVox();return voxOn},
     voxInfo:()=>({on:voxOn,light:voxLight,blocks:vox?vox.userData.blocks:0,...(vox?vox.userData.info():{})}),
+    voxTop:key=>heroes.top(key),
     debug:()=>({scene,vox,light,heroRoot,renderer}),
     /* f: {W,H,iw,ih,cx,cy,vw,vh,sun,amb,lights,tint,cardLight,cards:[{canvas,q,footY,dynamic}]} */
     frame(f){

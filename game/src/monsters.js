@@ -34,16 +34,16 @@ function drawBossUlt(f){const a=AURA[f.art],col=a?a.c:'255,90,80',q=1-f.t/f.m,in
   ctx.font='900 '+Math.round(sz)+'px "Cinzel",serif';ctx.lineWidth=6;ctx.strokeStyle='rgba(12,4,4,.9)';ctx.strokeText(f.move,tx,cy+sz*.2,maxW);const tg=ctx.createLinearGradient(0,cy-sz*.6,0,cy+sz*.3);tg.addColorStop(0,'#fff6e2');tg.addColorStop(1,'#d8bf96');ctx.fillStyle=tg;ctx.fillText(f.move,tx,cy+sz*.2,maxW);
   ctx.font='700 '+Math.round(sz*.36)+'px "Alegreya",serif';ctx.fillStyle='#e0b878';ctx.fillText(f.name,tx,cy+sz*.75,maxW);ctx.restore();
   if(q>.74&&q<.9){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='rgba(255,'+(reduced?200:240)+',220,'+((reduced?.25:.8)*(1-(q-.74)/.16)).toFixed(2)+')';ctx.fillRect(0,0,W,H)}}
-/* The final attack's locked danger zone: a pulsing red area that fills as the strike nears */
-function drawFinalZone(e){const z=e.finalAim;if(!z)return;const q=clamp(1-(e.actT||0)/FINAL.tel,0,1),pul=.5+.5*Math.sin(G.t*18),a=AURA[e.art],col=a?a.c:'255,90,80';
+/* The final attack's locked danger zone: a pulsing red area that fills as the strike nears. It is drawn exactly where it hits */
+function drawFinalZone(e){const z=e.finalAim;if(!z)return;const ctx=vxGround(),q=clamp(1-(e.actT||0)/FINAL.tel,0,1),pul=.5+.5*Math.sin(G.t*18),a=AURA[e.art],col=a?a.c:'255,90,80';
   ctx.save();ctx.fillStyle='rgba(232,50,40,'+(.12+.25*q).toFixed(3)+')';ctx.strokeStyle='rgba(255,'+Math.round(90+120*pul)+',80,.95)';ctx.lineWidth=3+2*pul;ctx.setLineDash([12,8]);ctx.lineDashOffset=-G.t*40;
   if(z.k==='beam'){ctx.translate(z.x,z.y);ctx.rotate(z.a);ctx.beginPath();ctx.rect(-20,-z.r,z.len+20,z.r*2);ctx.fill();ctx.stroke();ctx.fillStyle='rgba('+col+','+(.35*q).toFixed(2)+')';ctx.fillRect(-20,-z.r*q,z.len+20,z.r*2*q)}
-  else{const cx=z.k==='nova'?e.x:z.x,cy=z.k==='nova'?e.y:z.y;ctx.beginPath();ctx.ellipse(cx,cy,z.r,z.r*.62,0,0,TAU);ctx.fill();ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba('+col+','+(.4*q).toFixed(2)+')';ctx.beginPath();ctx.ellipse(cx,cy,z.r*q,z.r*.62*q,0,0,TAU);ctx.fill()}
+  else{const cx=z.k==='nova'?e.x:z.x,cy=z.k==='nova'?e.y:z.y;ctx.beginPath();ctx.arc(cx,cy,z.r,0,TAU);ctx.fill();ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba('+col+','+(.4*q).toFixed(2)+')';ctx.beginPath();ctx.arc(cx,cy,z.r*q,0,TAU);ctx.fill()}
   ctx.restore()}
 /* The strike itself: a white-hot flash in the zone's shape that fades */
 function drawFinalFx(f){const z=typeof f.z==='string'?JSON.parse(f.z):f.z;if(!z)return;const q=1-f.t/f.m,al=clamp(1-q,0,1),a=AURA[f.art],col=a?a.c:'255,120,90';
   ctx.save();ctx.globalCompositeOperation='lighter';
   if(z.k==='beam'){ctx.translate(z.x,z.y);ctx.rotate(z.a);const w=z.r*(1+q*.4);const g=ctx.createLinearGradient(0,-w,0,w);g.addColorStop(0,'rgba('+col+',0)');g.addColorStop(.5,'rgba(255,250,235,'+al.toFixed(2)+')');g.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=g;ctx.fillRect(-20,-w,z.len+20,w*2)}
-  else{const cx=z.k==='nova'?f.ex:z.x,cy=z.k==='nova'?f.ey:z.y,r=z.r*(.8+q*.5),g=ctx.createRadialGradient(cx,cy,4,cx,cy,r);g.addColorStop(0,'rgba(255,250,235,'+al.toFixed(2)+')');g.addColorStop(.6,'rgba('+col+','+(al*.8).toFixed(2)+')');g.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(cx,cy,r,r*.65,0,0,TAU);ctx.fill();
-    ctx.strokeStyle='rgba(255,240,220,'+al.toFixed(2)+')';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(cx,cy,r*1.1,r*.7,0,0,TAU);ctx.stroke()}
+  else{const cx=z.k==='nova'?f.ex:z.x,cy=z.k==='nova'?f.ey:z.y,r=z.r*(.8+q*.5),g=ctx.createRadialGradient(cx,cy,4,cx,cy,r);g.addColorStop(0,'rgba(255,250,235,'+al.toFixed(2)+')');g.addColorStop(.6,'rgba('+col+','+(al*.8).toFixed(2)+')');g.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.fill();
+    ctx.strokeStyle='rgba(255,240,220,'+al.toFixed(2)+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,r*1.1,0,TAU);ctx.stroke()}
   ctx.restore()}

@@ -191,7 +191,7 @@ function drawStoryNpcTag(c){
   if(want){const b=reduced?0:Math.sin(G.t*4)*3;ctx.font='700 22px "Cinzel",serif';ctx.lineWidth=4;ctx.strokeText('!',c.x,y-16+b);ctx.fillStyle='#ffd23c';ctx.fillText('!',c.x,y-16+b)}
 }
 
-function drawStoryEliteTag(e){const y=e.y-78;ctx.textAlign='center';ctx.font='700 13px "Cinzel",serif';ctx.lineWidth=4;ctx.strokeStyle='rgba(20,13,7,.92)';ctx.strokeText(e.title,e.x,y);ctx.fillStyle='#ff9a8a';ctx.fillText(e.title,e.x,y)}
+function drawStoryEliteTag(e){const y=e.y-markTop(e)-4;ctx.textAlign='center';ctx.font='700 13px "Cinzel",serif';ctx.lineWidth=4;ctx.strokeStyle='rgba(20,13,7,.92)';ctx.strokeText(e.title,e.x,y);ctx.fillStyle='#ff9a8a';ctx.fillText(e.title,e.x,y)}
 
 /* ---------- Game modes screen ---------- */
 let storyTab='hero',storyPickChar={hero:STORY_PICK.hero[0],villain:STORY_PICK.villain[0]},storyWipe=false;

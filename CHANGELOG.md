@@ -4,6 +4,21 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ## [Unreleased]
 
+### 5 December 2026
+
+- Play a villain in voxel. The voxel view now works for all 20 villains on all 10 stages, the same as for heroes: walking, running, dodging, quick attacks, charged attacks, abilities, ultimates and the bat form. Before, picking a villain put you back in Pixel 3D. Bosses are still pictures.
+- Heroes you fight when you play a villain are block figures too, and so is the Shade, dark and smoking, with its three life gems above it.
+- Every character has their own life, mana and stamina, and all three grow with every level. The Soul Forger has the most life, the Sage has the most mana but the least life, and the Chrono Thief has the most stamina. The character menu shows the numbers and what each level adds, and the bars on the screen show them too.
+- Going up a level, respawning and starting a stage fill your stamina as well as your life and mana.
+- Fixed: the passives of the Druid, the Swarm Queen and the Ash Shaman promised life every second but gave mana. They now give life.
+- Fixed: the stage goal told villains to defeat the villains. It names the heroes now.
+- Villains fight in voxel. In the voxel view every villain on the street, elites, healers and shield bearers included, is now a block figure like the heroes, instead of a flat picture. They glide, stomp, skip or fly, raise their weapon before they strike, have their own shots and blows, and fall over when they are beaten.
+- Stage 3 has a new goal: ring three drowned bells. Hit a bell three times with any attack, or hold F beside it. The first hit wakes enemies. When a bell rings, enemies near it are stunned and the water falls back. The lantern boat is gone.
+- The Banshee is fairer. You can hurt her at any time, except for a moment while she drifts. Her wail is slower, hits less hard and has two gaps to step through. Possess is shorter, and a dodge at the right moment breaks it.
+- Two bells stand in the Banshee's arena. Ring one to stop her attack, Death Wail included, to free a possessed teammate and to daze her. You never have to.
+- The marked area of a boss's final attack now shows exactly where it hits.
+- In Pixel 3D and voxel, the stage stays as it was behind the pause, defeat and victory screens. It used to turn into the flat view.
+
 ### 3 December 2026
 
 - All 10 bosses are whole again. Their pictures had missing arms, legs, tentacles and faces, and now show every part, in every graphics setting.

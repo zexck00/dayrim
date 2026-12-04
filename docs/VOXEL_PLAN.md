@@ -79,8 +79,8 @@ Each line below must have a voxel version before the round is done. The phase th
 - **Loot and pickups** [8]: gold, potions, fast and magic boosts, items by rarity, weapons on the ground.
 - **Quest objects and NPCs** [1, 2]: villagers, scouts, story characters and side-quest givers as voxel chibi people
   (done); side-quest objects as blocks (done 2026-11-27): items to collect, cursed totems, the shrine to guard, the
-  parcel and its drop flag, lost sheep and hounds, the lantern boat (Stage 3 escort), fuel canisters, purifiers and
-  generators; and, since 2026-11-29, egg sacs, crystal pillars, banshee lanterns, spore vents, the Rusted Ghoul's
+  parcel and its drop flag, lost sheep and hounds, the Stage 3 bells (a lantern boat until 2026-12-04), fuel canisters, purifiers and
+  generators; and, since 2026-11-29, egg sacs, crystal pillars, Banshee bells (lanterns until 2026-12-04), spore vents, the Rusted Ghoul's
   generator and coil, scrap parts, clean springs and hold plates (flat parts such as zones stay on the ground).
 
 ### The 10 stages (what a hero walks through)
@@ -106,7 +106,7 @@ and side-quest props, day and night with lamp light, and weather. Bosses stay ca
 |---|---|---|---|
 | 0 Groundwork | Z-98 | The checklist above; an **upright effect layer** (effects drawn around a hero stand up facing the camera instead of lying on the ground); voxel open to every hero on every stage while we build (no time limit); a **lineup tool** (`DAYRIM_GFX.lineup=true`) that stands all 20 heroes in voxel beside their 2D art for screenshot review | S |
 | 1 Hero bodies | Z-99 | Block bodies for all 20 heroes with full chibi heads, faces, accessories and weapons from the game's own chibi drawings; Wolf Form, Fire Truck, Aegis; NPCs and side-quest objects. **Done 2026-11-27 (owner reviewed).** | L |
-| 2 Landscape, Stages 1 to 10 | Z-106 | Every stage's own vegetation and scenery in blocks (the Pixel 3D theme kits voxelised: 10 tree kinds, bushes, grass, ferns, reeds, lilies, rocks and the scattered extras); ground detail (grass tufts, pebbles, puddles, mud with puddles, plank bridges with rails, shore stones, fallen logs, flowers); braziers and ruins; then the stage objective props (egg sacs, crystal pillars, banshee lanterns, spore vents, the generator and coil, scrap, springs, plates and zones), stage hazards (toxin clouds, rust fields, burning ground), walls by theme, water edges, wall fade and auto zoom. **Review stop: play Stages 1, 5 and 10.** **Built 2026-11-29; waiting for the review stop.** | L |
+| 2 Landscape, Stages 1 to 10 | Z-106 | Every stage's own vegetation and scenery in blocks (the Pixel 3D theme kits voxelised: 10 tree kinds, bushes, grass, ferns, reeds, lilies, rocks and the scattered extras); ground detail (grass tufts, pebbles, puddles, mud with puddles, plank bridges with rails, shore stones, fallen logs, flowers); braziers and ruins; then the stage objective props (egg sacs, crystal pillars, Banshee bells (lanterns until 2026-12-04), spore vents, the generator and coil, scrap, springs, plates and zones), stage hazards (toxin clouds, rust fields, burning ground), walls by theme, water edges, wall fade and auto zoom. **Review stop: play Stages 1, 5 and 10.** **Built 2026-11-29; waiting for the review stop.** | L |
 | 3 Animations | Z-100 | Every rig pose and motion listed above, per weapon kind, with the same timing as the 2D frames. **Built 2026-11-29 (prototype); waiting for the owner's look.** | M |
 | 4 Weapons and basic attacks | Z-101 | All 30 weapons swap with Tab (done in Phase 1); 3D projectiles, muzzle flashes, upright swing arcs, Rapid fire glow, pierce and push effects. **Built 2026-11-29 (prototype); waiting for the owner's look.** | M |
 | 5 Quick attacks | Z-102 | Charge rings and tier colours in 3D; every kit's charged moves and the shared tiers. **Review stop: each hero's quick attacks on Stage 1.** **Built 2026-11-29 (prototype); waiting for the review stop.** | L |
@@ -237,7 +237,7 @@ Hit stop and shake already move the voxel camera; the combo link stays in the HU
 - **Fix (2026-11-30).** The weapon-loot flag `M.wpn` clashed with the held weapon's name, so every armed body was posed as turning loot (frozen limbs, spinning, bobbing). The loot flag is `M.lootWpn`; `poseHero` runs the keyframed `poseAnim` again; heroes face the aim while attacking (0.4 s hold) and the walk direction otherwise; minions face their heading. Covered by the posing checks in `test-three.mjs`. The dodge is a full front flip in the dodge direction again (owner request).
 
 **Phase 10, release (2026-12-01, Z-108).**
-- **A saved setting.** The Graphics button steps Classic 2D, Pixel 3D, Voxel and remembers the choice; Voxel uses Pixel 3D where voxel does not draw yet (villains, Story mode). The separate voxel button is gone.
+- **A saved setting.** The Graphics button steps Classic 2D, Pixel 3D, Voxel and remembers the choice; Voxel uses Pixel 3D where voxel does not draw yet (Story mode; villains too until 2026-12-05, see [VOXEL_VILLAINS_PLAN.md](VOXEL_VILLAINS_PLAN.md)). The separate voxel button is gone.
 - **Screenshot sheets.** All 20 heroes beside their 2D sprites on each stage: `docs/playtests/voxel-sheets/stage-01.jpg` to `stage-10.jpg`.
 
 **Phase 9, other players, AI teammates and phones (2026-12-01, Z-107).**

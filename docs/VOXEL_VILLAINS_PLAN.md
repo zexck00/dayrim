@@ -4,11 +4,10 @@ Goal: every villain, boss and Shade in **full voxel**, at the same quality as th
 "later round" that [VOXEL_PLAN.md](VOXEL_PLAN.md) set aside. It covers villains as enemies, villains you play, and bosses.
 It also covers two things the owner asked for with it: the missing pixels on the boss pictures, and new final attacks.
 
-Status (2026-12-04): **Phases 0 and 1 are built, and the owner approved all 20 looks on 2026-12-04.** Phases 2 to 10 are not
-started; Phase 2 is next, when the owner says so.
-In a game nothing changes for villains yet: they are still flat pictures, because the switches below are off. Players
-do see the repaired boss pictures, and the new villain bodies on the character screen. Task rows: Z-135 to Z-145 in
-[TASKS.md](TASKS.md), one per phase.
+Status (2026-12-05): **Phases 0 to 3, 5 and 6 are built.** The owner approved all 20 looks on 2026-12-04 and has not seen them
+move yet. Part of Phase 4 came with Phases 2 and 3, so it is partly done. Phases 7 to 10 are not started.
+The voxel view now works the same whether you play a hero or a villain, on all 10 stages. Still flat: the bosses (Phases 7
+and 8) and Story mode. Task rows: Z-135 to Z-145 in [TASKS.md](TASKS.md), one per phase.
 
 **What the owner asked for (2026-12-03)**
 
@@ -32,15 +31,14 @@ the 10 bosses in each graphics mode; `fight-stage-8` is the speed test with the 
   weapons, cloth, wings, tails and flames that move. The hero bodies did not change (20 heroes in 400 poses, box for box).
 - **Enemy mark:** villains get a dark crimson outline and a red edge light, and heroes keep their dark outline. Looked at
   from the widest camera by day and at midnight. It shows only while the villain is an enemy.
-- **Switches, one per group, all off:** in the browser console, `DAYRIM_GFX.vxCast.villains=true` (street villains, elites,
-  healers, shield bearers), `.kits` (the three kit villains), `.shade`, `.bosses` (nothing to show before Phase 7) and `.me`
-  (playing as a villain). They are for looking only until their phase is done: villains already move and fight in blocks, but
-  life bars, marks and wind-ups are Phase 2 work.
+- **Switches, one per group:** in the browser console, `DAYRIM_GFX.vxCast.villains` (street villains, elites, healers, shield
+  bearers) and `.kits` (the three kit villains) are on since Phases 2 and 3, `.shade` (the Shade, and heroes as enemies) and
+  `.me` (playing as a villain) since Phases 5 and 6. Only `.bosses` is off: there is nothing to show before Phase 7.
 - **Line-ups:** `DAYRIM_GFX.lineup='villains'` (add `DAYRIM_GFX.lineupOnly=['Necromancer']` for some of them) or `'bosses'`;
   `false` turns it off. `true` is still the heroes.
 - **Blocks:** a villain's body has 166 boxes on average, plus the head, drawn as 9 to 46 pieces (19.5 on average). The test
   limit is 50 pieces.
-- **Still to do in later phases:** the Forger's hammer hides behind him from straight in front in the wind-up (Phase 3).
+- The Forger's hammer hid behind him in the wind-up. Fixed in Phase 3.
 
 **Speed baseline.** M3 Mac, hidden Chrome, 1600×900, Stage 8 with the Cyber Dread and 20 enemies moving and fighting, frame
 limit off. Milliseconds a frame, average and slowest 5%:
@@ -54,6 +52,99 @@ limit off. Milliseconds a frame, average and slowest 5%:
 
 At the normal limit of 60 frames a second, minions, flat villains and block villains all ran at 16.6 ms. **Phones are not
 measured.** Phase 2 measures again in a real fight.
+
+## What Phases 2 and 3 built (2026-12-05)
+
+**Pictures:** [docs/playtests/voxel-villains](playtests/voxel-villains), the files that start with `2026-12-05`. `attack-1` to
+`attack-4` show all 20 in wind-up, hit, follow-through and recovery. `walk-1` to `walk-4` show two moments of each walk, then
+stunned and afraid. `shots` and `blows` show every shot and every blow in the air, `three-villains` the three with moves of
+their own, and `fight-stage-1` and `fight-stage-8` live fights.
+
+**Phase 2, villains as enemies**
+
+- Every villain on the street is a block body: rushers, shooters, casters, healers, shield bearers and elites. They face the way
+  they walk and turn to you to strike. Two of the same villain each keep their own body and pose.
+- **The wind-up holds** until the blow lands, with the same timing as before, and the warning on the ground stays.
+- **Life bar, level, role and marks** sit above the real top of the body, so tall hats and horns no longer cover them.
+- **What is wrong with them shows in blocks:** stars when stunned, marks when afraid, ice, rope, fire, the void bubble, the elite
+  ring, a healer's glow and a shield bearer's shield. A beaten villain falls and lies there for a moment.
+- **The Necromancer, Void Empress and Toxin Alchemist are on too.** They were meant for Phase 4, but a pair of villains walks into
+  every stage each minute, so the stage would still have had flat villains in it.
+
+**Phase 3, motion, weapons and shots**
+
+- **`three/moves.js`** holds the moves of all 20: wind-up, hit, follow-through and a cast, plus nine ways to walk (walk, stride,
+  prowl, glide, stomp, skip, swim, fly, hover).
+- **Weapons** sweep, chop, slam, thrust, spin and punch, and point where the blow goes. The floating things take part: skulls,
+  black holes, planets, shards, bees, screens and the clock gather in the wind-up and burst out on the hit.
+- **10 villains shoot** something of their own: skulls, black holes, flasks, souls, puppets' strings, sparks, planets, hourglasses,
+  bees and ice. **The 10 who strike** draw a block arc over the ground the blow really covers.
+- **The beam, the ring and the throw** of the three special villains are drawn where they hit. The Necromancer's beam used to be
+  painted flat to the right of the screen, although it hits along the ground.
+
+**Also found and fixed:** the voxel view fell back to flat 2D when you died, paused or won (Z-148).
+
+**Speed.** Same computer, scene and method as the Phase 0 baseline above (M3 Mac, hidden Chrome, Stage 8 with the boss and 20
+enemies moving and fighting, frame limit off), measured on 2026-12-05. Milliseconds a frame, average and slowest 5%:
+
+| Scene | Normal screen | Slowest 5% | Double-density screen | Slowest 5% |
+|---|---|---|---|---|
+| Boss only | 4.7 | 5.7 | 9.7 | 11.1 |
+| 20 minions | 8.7 | 12.2 | not measured | not measured |
+| 20 villains in blocks | 5.9 to 6.0 | 8.3 to 8.5 | 10.9 | 16.8 to 17.0 |
+
+With the frame limit on, 20 block villains held 16.65 ms a frame. **Phones are not measured.**
+
+**Checked, and not checked.** 8 new checks in `test-three.mjs` (67 in all). An agent looked at all of it in a hidden Chrome,
+by day, at night and from all three cameras. Not looked at: villains in an online game, the light version on a phone, and
+fire on a villain in dry weather. Nobody has played it.
+
+## What Phases 5 and 6 built (2026-12-05)
+
+The owner asked for "full voxel mode when playing villains for all the 10 stages, same as is now on playing heroes". That is
+Phases 5 and 6 together, so they were built before the rest of Phase 4.
+
+**Pictures:** in [docs/playtests/voxel-villains](playtests/voxel-villains). `play-abilities-1` to `-4` show every ability: held,
+cast, landing and after. `play-moves-1` to `-4` show run, dodge, the quick attack (Q), a charged attack, the ultimate and being
+down. `play-ten-stages-1` and `-2` show all 20 in a fight, two on each stage, by day and by night. `shade` and
+`heroes-as-enemies` show the two groups you fight.
+
+**Phase 5, abilities and forms**
+
+- **All 20 abilities** use blocks for the body, the aim, the cast, the landing and what stays behind, and so does every Use. The
+  Soul Forger's anvil falls and cracks the ground, and the bat form has beating wings.
+- **Ultimates and charged attacks** finish with a sign of their own in the world, and every villain has their own shot and beam.
+- The void pools, the line between a tank and the ally they protect, and the colour over the screen during an ultimate are
+  drawn flat, **exactly as they are for heroes**.
+
+**Phase 6, playing a villain**
+
+- **`vxAllowed` is open to villains**, so the Graphics setting Voxel stays on whoever you choose. AI teammates and online
+  players who are villains are block bodies too.
+- **Heroes as enemies** are the heroes' own bodies with the crimson enemy outline. They hold the wind-up and strike or shoot with
+  the weapon in their hand.
+- **The Shade** is a darkened block double of you, with smoke and its three life gems above its head.
+- **Citizens who are killed** fall and lie there in blocks before they fade. They used to turn into a flat picture.
+
+**Also found and fixed:** the stage goal told villains to "Defeat the villains"; it now names the side you fight.
+
+**Speed.** Same computer, scene and method as above (M3 Mac, hidden Chrome, 1600×900, Stage 8 with the boss and 20 enemies moving
+and fighting, frame limit off), measured on 2026-12-05 with pauses so the computer stayed cool. Milliseconds a frame:
+
+| Scene | Average | Slowest 5% |
+|---|---|---|
+| Playing a villain, boss only | 4.1 to 6.0 | 5.1 to 8.5 |
+| Playing a villain, 20 minions | 8.8 | 14.7 |
+| Playing a villain, 20 heroes in blocks | 7.2 to 8.0 | 11.8 to 13.8 |
+| Playing a hero, 20 villains in blocks, the same minutes | 6.4 to 8.4 | 8.4 to 11.3 |
+
+With the frame limit on, 20 block heroes held 16.65 ms a frame. When the computer was busy or hot the same scenes took up to
+twice as long, for heroes and villains alike. **Phones are not measured.**
+
+**Checked, and not checked.** 5 new checks in `test-three.mjs` (72 in all). An agent looked at all 20 villains in a hidden Chrome:
+every move and ability, a scripted fight on all 10 stages, and three online rooms of two villains with a scripted second player
+(`play-online`). Not looked at: a phone, a run from the start of a stage to the boss, and two people playing together. Nobody has
+played it.
 
 ## Where it stood before Phase 0
 
@@ -240,7 +331,8 @@ The percentage is the share of life you lose if every beat hits. All numbers are
 **3. Banshee Phantasm, Death Wail: 90%**
 
 - **Three screams:** each is a ring with a gap in a new place (30% each), and she pulls you closer between them.
-- **Lantern light** halves the damage, so a party can gather in it.
+- **A bell** rung during a scream cancels that scream (it replaced the lantern light on 2026-12-04, Z-147). Today one bell breaks
+  the whole attack, so this must be decided again in Phase 9A.
 - **If hit:** no spells or abilities for 4 seconds.
 
 **4. Chitin Horror, Carapace Cataclysm: 95%**
@@ -291,7 +383,7 @@ The percentage is the share of life you lose if every beat hits. All numbers are
   the party must stagger him. Otherwise it takes 100%.
 
 **How this fits the game design.** Section 10 of [GAME_DESIGN.md](GAME_DESIGN.md) already plans several of these ideas as boss
-mechanics (Look Away, Lantern Anchor, Generator Shock, boss echoes, Final Toll), and rows C-51, C-53 and C-55 in TASKS.md hold
+mechanics (Look Away, the Banshee's bells, Generator Shock, boss echoes, Final Toll), and rows C-51, C-53 and C-55 in TASKS.md hold
 the ones not built. Check them before building, so nothing is made twice. Section 10 also lets a linked ultimate survive Final
 Toll. GAME_DESIGN.md is updated when Phase 9A is built, not before.
 
@@ -304,11 +396,11 @@ Stage 1 (same calculation as above). It belongs to the balance pass (C-40), or p
 |---|---|---|---|---|
 | **0 Groundwork** (built 2026-12-03) | Z-135 | The 10 repaired boss pictures in every graphics mode; the menu's character preview working again (put `blocks` back in `three/voxel.js`, with a test that builds the preview); a villain line-up and a boss line-up beside the 2D art (like `DAYRIM_GFX.lineup`); one switch per group (villains, kit villains, Shade, bosses, playing as one) so each can be turned on alone; a speed baseline with 20 enemies and a boss | All 10 bosses are whole and the right size in classic, Pixel 3D and voxel, the preview turns in blocks, and the speed numbers are written here | M |
 | **1 Villain bodies** (built 2026-12-03, looks approved 2026-12-04) | Z-136 | Hero-style bodies for all 20 with the details above (`VILLAINS`), the card weapons (`sp.wv`), moving capes, wings and cloth, dark outline and glowing eyes, boxes joined per body part | All 20 beside their cards. **Review stop: the owner checks every look** | L |
-| **2 Villains as enemies** | Z-137 | Street villains, elites, healers and shield bearers in blocks: facing the way they walk, wind-up held before the hit, elite ring, stun, fear, retreat, life bar and marks at head height | A full Stage 1 and Stage 8 fight with no flat villain, at 16.7 ms | M |
-| **3 Motion and weapons** | Z-138 | Every weapon motion for villains (scythe sweep, trident thrust, strings, hologram, hourglass), their own walk where it fits (gliding robes, the Siren's tail, stomping machines, skipping Jester), and their shots in 3D | Attack sheets for all 20: wind-up, hit, recover | M |
-| **4 The three kit villains** | Z-139 | Necromancer, Void Empress and Toxin Alchemist with their small, moderate and special moves: skull throw, void blades, lobbed flasks and poison pools, all standing up in the world | Each move matches its 2D timing frame by frame. **Review stop** | M |
-| **5 Abilities and forms** | Z-140 | All 20 abilities and their Use, aim shapes included. Biggest pieces: the **bat form** with beating wings, Titan size for the Mecha Tyrant, Soul Anvil, souls and swarms, the Void Empress's wide void, mirror copies | Ability sheets for all 20: aim, cast, use, end | L |
-| **6 Playing a villain in voxel** | Z-141 | `vxAllowed` opens for villains: your own villain, online players and AI teammates, ultimates, quick attack tiers, reactions, revive and downed, the character preview, plus **heroes as enemies** and the Shade as a dark block double with smoke and its three life gems | A villain run on Stage 1 with a friend, all voxel. **Review stop: the owner plays it** | L |
+| **2 Villains as enemies** (built 2026-12-05) | Z-137 | Street villains, elites, healers and shield bearers in blocks: facing the way they walk, wind-up held before the hit, elite ring, stun, fear, retreat, life bar and marks at head height | A full Stage 1 and Stage 8 fight with no flat villain, at 16.7 ms | M |
+| **3 Motion and weapons** (built 2026-12-05) | Z-138 | Every weapon motion for villains (scythe sweep, trident thrust, strings, hologram, hourglass), their own walk where it fits (gliding robes, the Siren's tail, stomping machines, skipping Jester), and their shots in 3D | Attack sheets for all 20: wind-up, hit, recover | M |
+| **4 The three kit villains** (partly built 2026-12-05: bodies, move timing, beam, ring and throw in blocks. Left: the Void Empress's special ring and the poison pools are still flat on the ground, and the check against the 2D timing) | Z-139 | Necromancer, Void Empress and Toxin Alchemist with their small, moderate and special moves: skull throw, void blades, lobbed flasks and poison pools, all standing up in the world | Each move matches its 2D timing frame by frame. **Review stop** | M |
+| **5 Abilities and forms** (built 2026-12-05) | Z-140 | All 20 abilities and their Use, aim shapes included. Biggest pieces: the **bat form** with beating wings, Titan size for the Mecha Tyrant, Soul Anvil, souls and swarms, the Void Empress's wide void, mirror copies | Ability sheets for all 20: aim, cast, use, end | L |
+| **6 Playing a villain in voxel** (built 2026-12-05; the review stop is open: the owner has not played it) | Z-141 | `vxAllowed` opens for villains: your own villain, online players and AI teammates, ultimates, quick attack tiers, reactions, revive and downed, the character preview, plus **heroes as enemies** and the Shade as a dark block double with smoke and its three life gems | A villain run on Stage 1 with a friend, all voxel. **Review stop: the owner plays it** | L |
 | **7 Boss bodies, Stages 1 to 5** | Z-142 | A small boss skeleton builder (body, legs in waves, tentacles, cloth), faces shaped into the head, and the first five bosses with walk, rise, hit, guard break and death in blocks. Includes the parts their final attacks need: launching crystals, blinking eyes, an opening jaw, removable plates, bursting mushrooms | Each boss from all three views beside its repaired picture; speed measured. **Review stop: the first five** | L |
 | **8 Boss bodies, Stages 6 to 10** | Z-143 | The other five, including the Amalgam's split and stretching arms, the Ghoul's broken plates and long sword, the Dread's tail you can cut, the Weaver's four arms and star, and the King's cloak of eyes | Same as Phase 7. **Review stop: all 10 bosses** | L |
 | **9A Final attack rules** | Z-144 | The 10 new final attacks as rules in `game.js`, for solo, party and online, with warnings in every graphics mode. The server decides every hit. Plain shapes are enough here | Rule tests for every beat (who is hit, the share of life, blocking, solo and party answers, the worn-out time), a networking test, and a playtest of each boss with the results written here | L |

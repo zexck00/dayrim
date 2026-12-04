@@ -24,7 +24,7 @@ class Bot{
  target(){const p=this.me,live=[...this.enemies.values()].filter(e=>Number.isFinite(e.x)&&e.hp>0);const close=live.sort((a,b)=>dist(a,p)-dist(b,p))[0];const obj=this.g.obj||{},label=String(obj.l||'');const ally=[...this.players.values()].filter(q=>q.deadT>0&&dist(q,p)<300).sort((a,b)=>dist(a,p)-dist(b,p))[0];if(ally&&!p.deadT)return {o:ally,ally:true};if(this.g.boss){const boss=this.enemies.get(this.g.boss);if(boss)return {o:boss,combat:true}}
  if(this.g.gate&&this.gate)return {o:this.gate,combat:false};if(/revive/i.test(label)){const n=[...this.npcs.values()].find(n=>n.wounded);if(n)return {o:n,revive:true}}
  if(/beacon|hold|plate|shrine/i.test(label)){const z=[...this.props.values()].filter(z=>z.k==='zone'&&!z.d).sort((a,b)=>dist(a,p)-dist(b,p))[0];if(z)return {o:z}}
- if(/escort/i.test(label)){const z=[...this.props.values()].find(z=>z.k==='escort');if(z)return {o:z}}
+ if(/bell/i.test(label)){const z=[...this.props.values()].filter(z=>z.k==='bell'&&!z.d).sort((a,b)=>dist(a,p)-dist(b,p))[0];if(z)return {o:z,combat:true}}
  return close?{o:close,combat:true}:null}
  move(t,want){const p=this.me;if(!t||!this.map)return {x:0,y:0};const dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy);if(d<=want)return {x:0,y:0};
   /* the haven's house is solid: out through the door in its south wall, and round it when outside */

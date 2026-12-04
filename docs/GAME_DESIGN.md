@@ -151,7 +151,7 @@ Each stage keeps its current name, time of day and boss. Maps stay procedural, w
 |---|---|---|---|---|---|---|
 | 1 | Sunrise Hollow | 06:00 | None | Defeat the quota, then revive a wounded NPC scout | Reviving and Mark | Basic minions only |
 | 2 | Noonshade Thicket | 11:00 | Tall thicket hides enemies until 120 units away | Light 3 beacons while defending the lighter | Calling targets and watching flanks | **Stalker:** ambush from cover |
-| 3 | Duskwater Fen | 17:00 | Rising water slows movement. Standing on islands avoids it. | Escort a lantern boat along the channel | Escort and threat | **Lurker:** drags a player away, and an ally must hit it to free them |
+| 3 | Duskwater Fen | 17:00 | Rising water slows movement. Standing on islands avoids it. | Ring 3 drowned bells: 3 hits each, and the first hit draws enemies. A bell that rings stuns enemies near it and lowers the water | Fighting around one spot, and using the bell at the right moment | **Lurker:** drags a player away, and an ally must hit it to free them |
 | 4 | Webbed Barrow | 21:00 | Webs root players until an ally cuts them free, or after 5 s alone | Cut 4 egg clusters before they hatch | Rescue under pressure | **Webber:** shoots webs from range |
 | 5 | Sporefall Marsh | 05:00 | Spores fill a Toxin meter. At full, life drains. | Carry 3 purifier canisters to vents. Carriers can't attack. | Protecting a carrier | **Bloater:** explodes in a spore cloud |
 | 6 | Ruined Vale | 10:00 | Parts of the floor collapse after a warning | Two pressure plates must be held at once to open each gate | Splitting and reuniting | **Shieldbearer:** blocks from the front, so flank it |
@@ -242,10 +242,12 @@ Life thresholds below are the percent of life left when the phase begins. "Team 
 
 | Phase | Attacks |
 |---|---|
-| 100% | **Wail:** expanding ring with a gap to step through. **Phase Drift:** she becomes untouchable while drifting to a new spot. |
-| 50% | **Possess:** a player's controls are slowed for 6 s, and they drift toward her. |
+| 100% | **Wail:** expanding ring with two gaps to step through, one on each side. **Phase Drift:** she becomes untouchable for 0.9 s while drifting to a new spot. |
+| 50% | **Possess:** a player is slowed for 3 s and drifts toward her. A dodge as it lands breaks it. |
 
-**Team mechanic: Lantern Anchor.** Two lanterns appear. She can only be damaged while standing inside a lit area, so players must carry lanterns to box her in. Solo: the lantern stays lit where placed.
+**Team mechanic: Drowned Bells.** Two bells stand in the arena. Any attack rings one, or hold F beside it. A bell stops whatever she is doing, Death Wail included, frees possessed players, takes a piece of her guard and dazes her. It then stays silent for 14 s, and both are ready again when Death Wail starts. Ringing is a help, never a must: she can be hurt at any time. Solo is the same.
+
+**Changed on 2026-12-04, owner request.** The first version of this stage had a lantern boat to escort and a boss who could only be hurt beside a lantern you carried to her (Lantern Anchor). The owner found the lantern awkward and the boss too hard: you spent the fight carrying a lantern, and a carrier could not attack. The bells use the attack you already have. The story chapter says the same now: Ysolde was a bell-ringer.
 
 ### Stage 4: Chitin Horror (armored insect)
 
@@ -619,6 +621,7 @@ The owner asked for these during playtesting on dev. They change the design abov
 - **Music:** "For the King" greets every new stage softly for its first 10 seconds, with the bird ambience at half, then the usual stage sound returns (2026-11-29, it was too loud looping on even stages). The boss "not defeated yet" track plays in 10 second bursts, and the victory music plays for 8 seconds after a boss kill and fades away.
 - **E to talk and lock on, Z to heal (2026-11-30):** E talks to quest givers and villagers (each hero has their own lines and three conversations with choices), thinks aloud when nobody is near, or locks onto the nearest enemy so every attack aims at it (E again unlocks). Heal moved to Z.
 - **Stamina and running (2026-11-30):** a stamina bar sits beside life and mana. Shift runs instead of costing mana: a normal run (×1.4), then a medium run after 1.2 s (×1.65) and a fast run after 2.6 s (×1.9), each draining more stamina. A dodge is always allowed and takes 12 stamina. Stamina returns after 0.6 s of rest at 8 + 0.6 per level a second, and the haven shop sells a Stamina Tonic (key 4) that refills it. Everyone walks 10% faster than before. Speed boosts from abilities and the Fast Pill multiply on top.
+- **Life, mana and stamina (2026-12-05, owner request):** every character has their own share of all three, and all three grow with every level. `VITAL` in `game.js` is the shared amount (life 94 + 20 a level, mana 62 + 6, stamina 95 + 5) and `VITALS` is each character's share of it in percent; the role and the passive come on top. Level 1 to level 20: the Soul Forger has 188 to 814 life, the Sage 103 to 445 life but 102 to 273 mana, the Chrono Thief 128 to 250 stamina. Before, the shared amounts were life 95 + 18 a level and mana 60 + 4, and everyone had 100 stamina at every level. The shares average about 100 on each side, so heroes and villains stay even, and enemy blows are measured against the same amount, so the number of hits it takes to go down on each stage stays as it was designed (`WEAK_HITS_TO_DOWN`). The character menu shows the numbers at level 1 and what a level adds.
 - **Modes:** Story mode and Warzone are paused (greyed out) so work can focus on Quick Game.
 
 ## 21. The Swarm

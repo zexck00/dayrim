@@ -45,7 +45,7 @@ function snapshot(room,me,known,tick){
   const z=diff((G.hazards||[]).filter(o=>near(me,o,AOI)),known.z,hazard,true);if(z)out.z=z;
   const l=diff(G.loot.filter(o=>near(me,o,AOI)),known.l,o=>flatten(o,LOOT_SKIP));if(l)out.l=l;
   const prop=o=>({x:rnum('x',o.x),y:rnum('y',o.y),r:o.r,k:o.kind,t:rnum('t',o.t||0),by:o.by||0,d:o.done?1:0,q:o.q||''});
-  const pr=diff((G.props||[]).filter(o=>near(me,o,AOI)||o.kind==='drop'||o.kind==='escort'||(o.kind&&o.kind.startsWith('sq_'))),known.pr,prop);if(pr)out.pr=pr;
+  const pr=diff((G.props||[]).filter(o=>near(me,o,AOI)||o.kind==='drop'||(o.kind&&o.kind.startsWith('sq_'))),known.pr,prop);if(pr)out.pr=pr;
   /* Room-wide values. The banner is only sent when a new one appears, and the client counts it down. */
   const b=G.banner;if(b&&!b.t0){b.t0=b.t;b.bid=entId({})}
   const g={hour:Math.round(G.hour*20)/20,wx:G.wx?G.wx.k+':'+G.wx.lv:'',kills:G.killsStage,hope:G.hope,maxHope:G.hopeMax,hopeSpent:G.hopeSpent||0,sd:G.sideWire||'',obj:G.obj?JSON.stringify({i:G.obj.i,d:G.obj.done?1:0,h:(G.obj.steps[G.obj.i]||{}).have||0,n:(G.obj.steps[G.obj.i]||{}).need||0,l:(G.obj.steps[G.obj.i]||{}).label||'',tg:(G.obj.wire||{}).tg||[],hn:(G.obj.wire||{}).hn||0}):'',gate:G.gate.open?1:0,boss:G.boss?entId(G.boss):0,ban:b?JSON.stringify({a:b.a,b:b.b,t:b.t0,i:b.bid}):'',time:Math.floor(G.t/3)*3,td:Math.round((G.tide||0)*20)/20,sw:G.swarm?JSON.stringify({w:G.swarm.wave,l:G.swarm.left,b:Math.ceil(G.swarm.breakT),o:G.swarm.over?1:0}):'',ch:G.chain?G.chain.n:0,ct:G.chain?Math.round(Math.max(0,G.chain.t)*10)/10:0,lk:G.link?JSON.stringify({n:G.link.ids.length,t:Math.round(G.link.t*10)/10,in:G.link.ids.indexOf(me.id)>=0?1:0}):''};

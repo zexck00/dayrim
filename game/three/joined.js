@@ -5,6 +5,7 @@
    of the picture when they face you, z up. */
 import {Group,Mesh,InstancedMesh,BoxGeometry,BufferGeometry,BufferAttribute,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Vector3,Quaternion,Euler,
   CustomBlending,AddEquation,SrcAlphaFactor,OneMinusSrcAlphaFactor,ZeroFactor,OneFactor} from '../vendor/three.module.js';
+import {MOVES,GAITS,HIT,MOVE_ROW,movePose,pointTo} from './moves.js';
 
 export const flipBox=(w,d,h)=>new BoxGeometry(w,d,h).scale(1,-1,1);
 /* Characters write a number into the picture's spare alpha channel; the post pass finds them by it and outlines them. Enemies
@@ -105,15 +106,46 @@ export function joinRig(M,key){
   const clear=q=>{VA.set(q.o.x===undefined?1:q.o.x,q.o.y||0,q.o.z===undefined?-13.6:q.o.z);at(q.a,VA.x,VA.y,VA.z,VB);QC.copy(q.a.quaternion);for(let o=q.a.parent;o&&o!==M.root;o=o.parent)QC.premultiply(o.quaternion);
     VA.set(0,0,q.o.strike==='blade'?-1:1).applyQuaternion(QA).applyQuaternion(QC);const z=(2.4-VB.z)/q.o.reach;if(VA.z>=z||z>=.98)return;
     const f=Math.hypot(VA.x,VA.y),k=Math.sqrt(1-z*z);if(f<.05)VC.set(k,0,z);else VC.set(VA.x/f*k,VA.y/f*k,z);QD.setFromUnitVectors(VA,VC);QA.premultiply(QC);QA.premultiply(QD);QA.premultiply(QC.invert())};
+  /* the villain's own fighting and walking (moves.js). V0 is the pose shown now, chasing the pose asked for; mv is how much of it shows */
+  const mo=MOVES[key.replace(/-$/,'')],V0=new Array(MOVE_ROW).fill(0),V1=new Array(MOVE_ROW).fill(0),QW=new Quaternion(),QL=new Quaternion(),QX=new Quaternion();M.mv=0;M.wk=0;M.gather=0;M.burst=0;
+  const hand=(a,S)=>{a.quaternion.slerp(S,M.mv)};
+  const fight=(h,t,e,first,down)=>{
+    // the character screen has no fight behind it, only the attack's progress
+    let act=h.act,u=h.u||0;if(act===undefined){if(h.anim==='attack'){act=(h.q||0)<.2?'wind':'hit';u=act==='wind'?1:((h.q||0)-.2)/.8}else if(h.anim==='cast')act='cast'}
+    if(down||!mo)act=null;const fast=act==='hit',want=act?movePose(mo,act,u,t,V1):0,flip=mo&&mo.swap&&(h.n||0)%2===1&&(act==='wind'||act==='hit');
+    if(flip){for(let i=0;i<3;i++){const r=V1[i],l=V1[3+i];V1[i]=i===1?l:-l;V1[3+i]=i===1?r:-r}V1[9]*=-1;const x=V1[13];V1[13]=V1[14];V1[14]=x;V1[16]*=-1}
+    if(want){if(first||M.mv<.03)for(let i=0;i<MOVE_ROW;i++)V0[i]=V1[i];else{const k=e(fast?48:15);for(let i=0;i<MOVE_ROW;i++)V0[i]+=(V1[i]-V0[i])*k}}
+    M.mv=first?want:M.mv+(want-M.mv)*e(want?fast?40:15:8);if(M.mv<.004)M.mv=0;
+    // for the floating pieces in villains.js: gather while winding up, burst when it lets go
+    M.gather=first?(act==='wind'?u:0):M.gather+((act==='wind'?Math.min(1,u*1.4):0)-M.gather)*e(act==='wind'?12:30);M.burst=act==='hit'&&!down?Math.sin(Math.min(1,u/HIT.rest)*Math.PI):0;
+    const w=M.mv;M.inner.position.x=V0[12]*w;M.armL.position.x=V0[14]*w;M.legL.rotation.z=M.legR.rotation.z=0;if(!w)return null;
+    M.inner.rotation.z=lerp(M.inner.rotation.z,V0[9],w);M.body.rotation.y+=V0[10]*w;M.inner.position.z+=V0[11]*w;M.armR.position.x+=V0[13]*w;M.head.rotation.y+=V0[15]*w;M.head.rotation.z=lerp(M.head.rotation.z,-V0[9]*.8,w);
+    const tz=-V0[9]*.7*w,sp=V0[16]*w*(h.moving?.3:1);M.legL.rotation.z=M.legR.rotation.z=tz;M.legL.rotation.y-=sp;M.legR.rotation.y+=sp;
+    if(mo.spin&&act==='hit'&&!h.still){const k=clamp(u/.5,0,1),s=(1-(1-k)*(1-k))*Math.PI*2;M.inner.rotation.z+=s;M.head.rotation.z*=1-Math.sin(k*Math.PI)}
+    pointTo(QX,V0[0],V0[1],V0[2]);hand(M.armR,QX);pointTo(QW,V0[6],V0[7],V0[8]);
+    const tw=act==='wind'?mo.two[0]:act==='hit'?mo.two[u<HIT.land?0:1]:act==='cast'?mo.twoCast:M.lastTwo;M.lastTwo=tw;
+    // the left hand goes to the shaft of a weapon held in both
+    if(tw!==undefined&&act!=='stun'&&act!=='scared'){const q=grips.find(x=>x.a===M.armR);VA.set(q&&q.o.x!==undefined?q.o.x:1,0,q&&q.o.z!==undefined?q.o.z:-13.6).applyQuaternion(M.armR.quaternion).add(M.armR.position);VB.set(0,0,-tw).applyQuaternion(QW).add(VA).sub(M.armL.position);
+      const d=Math.hypot(VB.x,VB.y);M.armL.position.x+=clamp(VB.length()-13.6,-3,5)*w*VB.x/(VB.length()||1);pointTo(QX,Math.atan2(VB.y,VB.x),Math.atan2(VB.z,d),0)}else pointTo(QX,V0[3],V0[4],V0[5]);
+    hand(M.armL,QX);pointTo(QL,V0[3],V0[4],V0[5]);return act};
   M.tick=(h,t0)=>{const first=M.lt===undefined,dt=first?1:clamp(t0-M.lt,0,.1);M.lt=t0;const t=h.still?0:t0,e=k=>1-Math.exp(-dt*k),down=!!(h.dead||h.dash>=0);
     if(!!h.foe!==M.foe||M.foeW!==M.wpnG){M.foe=!!h.foe;M.foeW=M.wpnG;setFoe(M,M.foe)}
     M.flow+=((h.moving&&!h.dead?(h.anim==='run'||h.sprint?1:.55):h.dash>=0?.8:0)-M.flow)*e(5);
+    const wk=h.moving&&!down&&!(h.jump>=0)&&h.anim!=='hit'?1:0;M.wk=first?wk:M.wk+(wk-M.wk)*e(9);
     const w=down?0:STANCE[h.anim]||0;M.sw=first?w:(M.sw||0)+(w-(M.sw||0))*e(11);
     if(M.stance)for(const [a,s] of [[M.armL,M.stance.L],[M.armR,M.stance.R]]){const r=a.rotation;r.set(lerp(r.x,s[0],M.sw),lerp(r.y,s[1]+r.y*.3,M.sw),lerp(0,s[2]||0,M.sw))}
-    const hit=!down&&(h.anim==='attack'||h.anim==='charge'||h.anim==='beam'||h.atk&&!h.anim);
-    for(const q of grips){const on=!!(down||hit&&!(q.o.calm&&(h.mk==='cast'||!h.mk))&&!(q.o.late&&(h.q||0)<q.o.late));q.k=first?+on:q.k+((on?1:0)-q.k)*e(16);QA.copy(q.c);
-      if(q.o.hang){const s=Math.sin(t*2.1)*.1+M.flow*Math.sin(t*9)*.14;QA.multiply(QB.setFromEuler(E.set(Math.sin(t*1.6)*.12,s,0)))}
-      if(q.o.up||q.o.hang){QB.copy(q.a.quaternion).invert();QA.premultiply(QB)}if(q.s)QA.slerp(q.s,q.k);if(q.o.reach&&q.k>.01&&!down)clear(q);q.G.quaternion.copy(QA)}
+    if(mo&&!down)GAITS[mo.gait](M,M.wk,h.ph!==undefined?h.ph:(h.walk||0)/4*Math.PI*2,t);
+    // a blow knocks the head and shoulders back
+    if(h.foe&&h.hit>0&&!down)M.body.rotation.y-=Math.min(.2,h.hit)*1.1;
+    fight(h,t,e,first,down);
+    const hit=!mo&&!down&&(h.anim==='attack'||h.anim==='charge'||h.anim==='beam'||h.atk&&!h.anim),busy=(h.anim==='charge'||h.anim==='beam')&&!h.act;
+    for(const q of grips){const own=mo&&!down&&!busy,on=!!(down||(mo?busy:hit)&&!(q.o.calm&&(h.mk==='cast'||!h.mk))&&!(q.o.late&&(h.q||0)<q.o.late));q.k=first?+on:q.k+((on?1:0)-q.k)*e(16);QA.copy(q.c);
+      if(q.o.hang){const s=Math.sin(t*2.1)*.1+M.flow*Math.sin(t*9)*.14-M.burst*.5;QA.multiply(QB.setFromEuler(E.set(Math.sin(t*1.6)*.12,s,0)))}
+      if(q.o.up||q.o.hang){QB.copy(q.a.quaternion).invert();QA.premultiply(QB)}if(q.s)QA.slerp(q.s,q.k);
+      if(own&&M.mv&&q.s&&!q.o.hang&&!(h.act==='stun'||h.act==='scared')){QB.copy(q.a.quaternion).invert().multiply(q.a===M.armR?QW:QL);QB.multiply(q.s);QA.slerp(QB,M.mv)}
+      if(q.o.reach&&(q.k>.01||M.mv>.01)&&!down)clear(q);q.G.quaternion.copy(QA);
+      // a thrown flask is out of the hand for a moment
+      if(own&&mo.throws&&q.a===M.armR&&h.act==='hit'&&q.G.visible)q.G.visible=(h.u||0)<HIT.land||(h.u||0)>.85}
     aura.visible=!h.dead;for(const f of live)f(h,t)};
   M.join=()=>{let i=0;const mesh=(map,kind,mat)=>map.forEach((l,pa)=>{const k=key+'|'+kind+(i++);let geo=GEO.get(k);if(!geo){geo=joinGeo(l,M.tone);GEO.set(k,geo)}const m=new Mesh(geo,mat);m.castShadow=kind==='s';pa.add(m)});
     mesh(lists,'s',opaque);if(veils.size){const v=veilMat(M.veilO||.62);mats.push(v);mesh(veils,'v',v)}(M.vmats||(M.vmats=[])).push(opaque);M.boxes=0;lists.forEach(l=>{M.boxes+=l.length});lists.clear();veils.clear();

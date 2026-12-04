@@ -1,9 +1,9 @@
 /* Voxel preview (proof of concept, Stage 1 with the Detective): an isometric camera, block ground and walls,
    block trees and a block-built Detective. Drawing only: the map, collisions and rules are the game's own.
    World axes as everywhere: x east, y south, z up, one unit = one 2D pixel. */
-import {Group,InstancedMesh,IcosahedronGeometry,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Mesh,PlaneGeometry,CanvasTexture,NearestFilter,NoColorSpace,Vector2,
+import {Group,Box3,InstancedMesh,IcosahedronGeometry,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Mesh,PlaneGeometry,CanvasTexture,NearestFilter,NoColorSpace,Vector2,
   WebGLRenderer,Scene,Camera,DirectionalLight,HemisphereLight,PointLight,ColorManagement,LinearSRGBColorSpace,BasicShadowMap} from '../vendor/three.module.js';
-import {flipBox,markChar,joinRig} from './joined.js';
+import {flipBox,markChar,joinRig,setFoe} from './joined.js';
 import {VILLAINS} from './villains.js';
 
 export const ISO_ELEV=40*Math.PI/180;
@@ -271,6 +271,9 @@ const HERO_EXTRA={
    (rune, gen, genlight) so the same model shows done and not done. anim: bob (floats and turns), flame (flickers),
    glow (pulses), walk (legs step). */
 const PL=0x2a211a;
+const BELL_BEAM=62,BELL_SHAPE=g=>[[18,9,4,0x3a2a1c,0,-23,0],[18,9,4,0x3a2a1c,0,23,0],[6,6,60,0x5a4028,0,-23,2],[6,6,60,0x5a4028,0,23,2],[6.4,2,60,0x7a5a3a,0,-25.2,2],[6.4,2,60,0x7a5a3a,0,20.8,2],[7,7,4,0x4a6a4a,0,-23,7],[7,7,4,0x4a6a4a,0,23,10],[3,3,14,0x5a4028,6,-23,4],[3,3,14,0x5a4028,6,23,4],[3,3,14,0x5a4028,-6,-23,4],[3,3,14,0x5a4028,-6,23,4],
+  [8,60,6,0x6a4a2e,0,0,61],[20,62,3,0x8a6440,0,0,67],[12,62,3,0x4a3420,0,0,70],
+  [3,3,9,0x2a211a,0,0,54,'swing'],[9,9,4,'bellDk',0,0,51,'swing',g],[13,13,5,'bell',0,0,46,'swing',g],[16,12,12,'bell',0,0,34,'swing',g],[12,16,12,'bell',0,0,34,'swing',g],[20,14,7,'bell',0,0,27,'swing',g],[14,20,7,'bell',0,0,27,'swing',g],[26,18,4,'bellDk',0,0,23,'swing',g],[18,26,4,'bellDk',0,0,23,'swing',g],[16.6,3,18,'bellLt',0,-3,29,'swing',g],[3,16.6,18,'bellLt',3,0,29,'swing',g],[5,5,7,0x2a211a,0,0,17,'swing']];
 export const PROP_SHAPES={
   sheep:[[4,3,6,PL,-7,4,0,'walk'],[4,3,6,PL,-7,-4,0,'walk2'],[4,3,6,PL,7,4,0,'walk2'],[4,3,6,PL,7,-4,0,'walk'],[22,13,11,0xf0ece0,0,0,6],[16,11,3,0xe2dccc,-2,0,17],[9,9,8,0xf0ece0,12,0,11],[1,2,2,0x1a1626,16.6,2.4,15],[1,2,2,0x1a1626,16.6,-2.4,15],[3,2,4,0xd8d0c0,10,5.5,15],[3,2,4,0xd8d0c0,10,-5.5,15]],
   hound:[[3,3,7,0x5a3a20,-7,3,0,'walk'],[3,3,7,0x5a3a20,-7,-3,0,'walk2'],[3,3,7,0x5a3a20,7,3,0,'walk2'],[3,3,7,0x5a3a20,7,-3,0,'walk'],[22,9,9,0x8a6840,0,0,6],[9,8,8,0x8a6840,12,0,11],[5,5,4,0x6a4a28,17.5,0,11],[1.6,2,2,0x1a1626,20.2,0,13],[1,1.6,1.6,0x1a1626,15.6,2.4,16],[1,1.6,1.6,0x1a1626,15.6,-2.4,16],[3,2,5,0x5a3a20,10,4,17],[3,2,5,0x5a3a20,10,-4,17],[9,2.5,2.5,0x8a6840,-15,0,13]],
@@ -279,7 +282,6 @@ export const PROP_SHAPES={
   item:[[10,10,10,0xf0c23c,0,0,6,'bob'],[3.4,10.4,3.4,0xfff6c0,0,0,9,'bob',1]],
   totem:[[18,18,5,0x3a3644,0,0,0],[14,14,34,0x4e4a5a,0,0,0],[5,14.4,34,0x6a6574,-4.6,0,0],[1,6,6,'rune',7.3,0,24,'bob',1],[1,6,6,'rune',-7.3,0,24,'bob',1]],
   shrine:[[32,22,14,0x6a6574,0,0,0],[24,16,16,0x8a8678,0,0,14],[12,12,3,0x3a3030,0,0,30],[7,7,10,0xff8a30,0,0,33,'flame',1],[3,3,7,0xffe080,0,0,35,'flame',1]],
-  boat:[[44,18,9,0xb8863f,0,0,1],[48,22,3,0x7a5430,0,0,9],[3,3,16,0x4a3524,0,0,11],[6,6,6,'lamp',0,0,25,'glow',1]],
   brazier:[[6,6,24,0x3a3630,0,0,0],[16,16,5,0x55504a,0,0,24],[12,12,2,0x2a2420,0,0,29],[9,9,8,0xff8a30,0,0,30,'flame',1],[4,4,8,0xffe080,0,0,31,'flame',1]],
   canister:[[12,12,16,0x8fd6ff,0,0,0],[12.4,12.4,3,0x2b4a63,0,0,5],[4,4,3,0xd8f2ff,0,0,16]],
   purifier:[[14,14,19,0xb8ec72,0,0,0],[14.4,14.4,3,0x304b2c,0,0,6],[4,4,3,0xe9ffd8,0,0,19,0,1]],
@@ -291,9 +293,9 @@ export const PROP_SHAPES={
   pillar:[[18,18,4,0x2f6f8c,0,0,0],[15,15,22,0x5aa8c8,0,0,4],[12,12,20,0x8fd6ff,0,0,26],[7,7,14,0xc8ecff,0,0,46],[3,3,6,0xe8f8ff,0,0,60,0,1]],
   pillarCracked:[[18,18,4,0x2f6f8c,0,0,0],[15,15,22,0x5aa8c8,0,0,4],[12,12,20,0x8fd6ff,0,0,26],[7,7,14,0xc8ecff,0,0,46],[3,3,6,0xe8f8ff,0,0,60,0,1],[1,2,20,0xffe27a,7.6,0,18,0,1]],
   pillarDone:[[18,18,4,0x2f4a5a,0,0,0],[10,12,5,0x5a7a8c,-2,1,4],[4,5,3,0x8fd6ff,5,-4,0]],
-  // Duskwater Fen banshee lanterns: a post with an iron cap and foot; the glass is lit or dark
-  lantern:[[4,4,6,0x3a3020,0,0,0],[12,12,3,0x3a3020,0,0,6],[10,10,14,0x6a6050,0,0,9],[12,12,4,0x3a3020,0,0,23],[4,4,3,0x3a3020,0,0,27]],
-  lanternLit:[[4,4,6,0x3a3020,0,0,0],[12,12,3,0x3a3020,0,0,6],[10,10,14,0xffe0a0,0,0,9,'flame',1],[12,12,4,0x3a3020,0,0,23],[4,4,3,0x3a3020,0,0,27]],
+  // Duskwater Fen's drowned bells: a bronze bell in a weathered wooden frame with weed on its feet. 'swing' parts hang from the beam
+  bell:BELL_SHAPE(0),
+  bellRung:BELL_SHAPE(1),
   // Sporefall Marsh: the boss's spore vent and the cleansing vents (the colour turns green once cleansed)
   sporeVent:[[24,16,10,0x5b9271,0,0,0],[3,12,2,0x173c27,-8,0,10],[3,12,2,0x173c27,0,0,10],[3,12,2,0x173c27,8,0,10]],
   vent:[[28,18,13,'vent',0,0,0],[3,14,2,0x263b28,-9,0,13],[3,14,2,0x263b28,-3,0,13],[3,14,2,0x263b28,3,0,13],[3,14,2,0x263b28,9,0,13]],
@@ -345,9 +347,12 @@ function poseSheep(M,h,t){const dt=M.lastT===null?0:Math.min(.1,Math.max(0,t-M.l
 function weaponModel(art){const root=new Group(),M={root,lootWpn:1,vmeshes:[],vmats:[],dispose(){M.vmeshes.forEach(m=>{m.material.dispose();m.dispose()})}};
   if(art){let v=HULL.get(art);if(!v){v=extrudeVoxels(art);HULL.set(art,v)}const g=new Group();g.rotation.x=Math.PI/2;g.position.z=12;const m=voxMesh(M,v);g.add(m);root.add(g);M.spin=g}return M}
 function propModel(name,cols){if(name==='sheep')return sheepModel();const M=rigBase(),anims=[];M.prop=1;M.inner.position.z=0;M.body.position.z=0;
-  for(const b of PROP_SHAPES[name]||[]){const c=typeof b[3]==='string'?(cols&&cols[b[3]])||0x888888:b[3],m=M.part(M.inner,b[0],b[1],b[2],c,b[4],b[5],b[6]+b[2]/2,b[8]);if(b[7])anims.push([m,b[7],m.position.z,m.rotation.z])}
+  for(const b of PROP_SHAPES[name]||[]){const c=typeof b[3]==='string'?(cols&&cols[b[3]])||0x888888:b[3];
+    if(b[7]==='swing'){if(!M.swing){M.swing=new Group();M.swing.position.z=BELL_BEAM;M.inner.add(M.swing)}M.part(M.swing,b[0],b[1],b[2],c,b[4],b[5],b[6]+b[2]/2-BELL_BEAM,b[8]);continue}
+    const m=M.part(M.inner,b[0],b[1],b[2],c,b[4],b[5],b[6]+b[2]/2,b[8]);if(b[7])anims.push([m,b[7],m.position.z,m.rotation.z])}
   M.anims=anims;return M}
 function poseProp(M,h,t){if(M.sheep){poseSheep(M,h,t);return}M.root.position.set(h.x,h.y,h.z||0);M.root.rotation.z=h.face||0;M.root.scale.setScalar(h.size||1);
+  if(M.swing)M.swing.rotation.y=h.swing||0;
   for(const [m,a,z0] of M.anims){if(a==='bob'){m.position.z=z0+Math.sin(t*3+h.x)*2.5;m.rotation.z=t*1.6}else if(a==='flame'){m.scale.set(1,1,.8+.35*Math.abs(Math.sin(t*14+h.x)))}else if(a==='glow'){const k=.85+.15*Math.sin(t*4);m.scale.set(k,k,k)}
     else if(a==='walk'||a==='walk2'){m.rotation.y=h.moving?Math.sin(t*12)*(a==='walk'?.6:-.6):0}}}
 /* ---- The haven: a log house standing on the haven spot ----
@@ -443,6 +448,11 @@ export const VX_ATTACK={
 const LEAN_K=[-3,-2,4,4,1],STRIDE_K=[3,5,6,5,3];
 const keyAt=(arr,q)=>{const u=Math.max(0,Math.min(4,q*5-.5)),i=Math.min(3,Math.floor(u)),k=u-i,e=k*k*(3-2*k);return arr[i]+(arr[i+1]-arr[i])*e};
 /* Opacity for a whole model (stealth, lunge ghosts): materials go transparent only while needed */
+/* The Shade: the same body in smoke-dark violet with burning eyes. Done once per body, and again for a weapon that is put in its hand */
+const SMOKE=new Color(0x1c0d2c),EYE_X=11.6;
+function darken(M){if(M.smoked&&M.smokeW===M.wpnG)return;
+  if(!M.smoked&&M.head)for(const s of [1,-1]){const e=new Mesh(flipBox(1.4,3.4,2.4),glowChar(0xd09aff));e.position.set(EYE_X,s*4.3,6.6);e.material.userData.smoked=1;e.dispose=()=>e.geometry.dispose();M.head.add(e);(M.vmeshes||(M.vmeshes=[])).push(e)}
+  M.smoked=1;M.smokeW=M.wpnG;M.flash=undefined;M.root.traverse(o=>{const m=o.isMesh&&o.material;if(!m||m.userData.smoked||!m.color)return;m.userData.smoked=1;m.color.lerp(SMOKE,.82);if(m.userData.base)m.userData.base.lerp(SMOKE,.82)})}
 function setAlpha(M,a){if(M.alpha===a)return;M.alpha=a;const on=a<.99;M.root.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(m.userData.solid===undefined)m.userData.solid=!m.transparent;if(!m.userData.solid)return;m.transparent=on;m.opacity=a;m.depthWrite=!on;m.needsUpdate=true})}
 /* the dodge roll: one full front flip over the dodge (u 0..1), eased so it tucks in and lands, lifted up to 6 at the top */
 /* The roll starts at full speed and eases out (the dash does the same); tuck: 0 to 1, how far arms, legs and head are pulled in */
@@ -465,6 +475,8 @@ function poseAnim(M,h,t){
   else if(an==='charge'){aR=AF(2.3);aL=AF(2.45);tilt=-.07;z-=1;lL=-.15;lR=.15;shake=(h.chg||0)*.04}
   else if(an==='beam'){aR=AF(-.05);aL=AF(.08);tilt=.07;lL=-.2;lR=.2;shake=.02}
   else if(an==='cast'){aR=AF(-1.25);aL=AF(-1.9);z+=h.f?1:0;tilt=-.05}
+  // Vampire Form: off the ground, leaning into the flight with the legs trailing
+  else if(an==='fly'){const f=h.moving?1:0;tilt=.1+.3*f;lL=.22+.3*f+Math.sin(t*2.3)*.07;lR=.36+.3*f-Math.sin(t*2.1)*.07;aL=-.5-.2*f;aR=-.25;out=.3;headY-=.2*f}
   else if(an==='guard'){aR=AF(-.15);aL=AF(-.25);z-=1;lL=-.2;lR=.2}
   else if(an==='hit'){const k=Math.min(1,(h.hit||.2)*5);tilt=-.45*k;aR=AF(-.6)*k;aL=AF(-2.5)*k;headY-=.3*k;lL=-.1;lR=.1}
   else if(an==='pickup'){if((h.f||0)<2){z-=6;tilt=.35;aR=AF(1.2);aL=AF(1.9);lL=-.5;lR=.4}else{aR=AF(-1.45);aL=AF(HP)}}
@@ -500,7 +512,10 @@ function poseHero(M,h,t){
     const f=h.hit>0?Math.min(.9,h.hit*4):0;M.vmats.forEach(m=>{m.userData.flash.value=f});return}
   M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+jumpZ(h)+(h.sink?-6:0)-(h.rise!==undefined&&h.rise<1?(1-h.rise)*60:0));if(h.weapon!==undefined&&M.armR){// a villain's own weapon is built into its look; any other weapon is the chibi one, as for heroes
     const mine=M.own&&(!h.weapon||M.own.includes(h.weapon));if(M.own)M.grips.forEach(q=>{q.G.visible=mine});setWeapon(M,mine?null:h.weapon,mine?undefined:h.wc,mine?undefined:h.wart)}
-  if(M.armL)setOff(M,h.offArt||null);M.root.rotation.z=h.face;M.root.scale.setScalar(h.size||HERO_SIZE);
+  if(M.armL)setOff(M,h.offArt||null);if(h.shade)darken(M);
+  // heroes as enemies get the crimson enemy outline too (the villains' own is set in joined.js)
+  if(!M.grips&&(h.foe||M.foe)&&(M.foe!==!!h.foe||M.foeW!==M.wpnG)){M.foe=!!h.foe;M.foeW=M.wpnG;setFoe(M,M.foe)}
+  M.root.rotation.z=h.face;M.root.scale.setScalar(h.size||HERO_SIZE);
   // see-through for stealth, lunge ghosts and the invulnerable flash (half, never hidden)
   setAlpha(M,h.ghost||((h.blink?.5:1)*(h.stealth?.3:1)));
   // the keyframed rig poses (poseAnim): stride timed by distance walked, five-key attacks per weapon kind, charge, beam,
@@ -628,13 +643,19 @@ export function createPreview(){
 export const VX_POSE_TEST={poseHero,detectiveModel,rigModel,weaponModel,pvHall};
 /* Models are kept per kind (detective, wolf, or a rig name) and reused from frame to frame */
 export function createHeroes(root){
-  const pool=new Map();let n=0;
+  const pool=new Map(),owner=new Map(),tops=new Map();let n=0,fr=0;
   const build=h=>{const M=h.kind==='wpn'?weaponModel(h.wart):h.kind==='house'?houseModel():h.kind==='prop'?propModel(h.prop,h.cols):h.kind==='form'?formModel():h.kind==='wolf'?wolfModel():h.kind==='rig'?rigModel(h.spec||{},h.name,h.art):detectiveModel(h.art);M.phase=(n++)*1.7;root.add(M.root);return M};
   return{
-    update(list,t){const used=new Map();
-      for(const h of list){const key=h.key||h.kind||'det',arr=pool.get(key)||(pool.set(key,[]),pool.get(key)),i=used.get(key)||0;used.set(key,i+1);
-        const M=arr[i]||(arr[i]=build(h));M.root.visible=true;poseHero(M,h,t)}
-      pool.forEach((arr,key)=>{for(let i=used.get(key)||0;i<arr.length;i++)arr[i].root.visible=false})},
+    /* A record with an id keeps its own body from frame to frame (two of one villain would swap bodies, and the pose each is in the middle of) */
+    update(list,t){fr++;const keep=new Map();
+      for(const h of list)if(h.uid){const M=owner.get(h.uid);if(M&&M.key===(h.key||h.kind||'det')&&M.used!==fr){M.used=fr;keep.set(h,M)}}
+      for(const h of list){const key=h.key||h.kind||'det',arr=pool.get(key)||(pool.set(key,[]),pool.get(key));let M=keep.get(h);
+        if(!M){M=arr.find(m=>m.used!==fr);if(!M){M=build(h);M.key=key;arr.push(M);if(M.head&&h.kind==='rig'&&!tops.has(key)){M.root.updateMatrixWorld(true);tops.set(key,new Box3().setFromObject(M.head).max.z)}}
+          M.used=fr;if(M.uid!==h.uid){owner.delete(M.uid);M.uid=h.uid;M.lt=undefined;if(h.uid)owner.set(h.uid,M)}}
+        M.root.visible=true;poseHero(M,h,t)}
+      pool.forEach(arr=>{for(const M of arr)if(M.used!==fr)M.root.visible=false})},
+    /* how high a body's head reaches, hats and horns included (at size 1), once it has been built */
+    top:key=>tops.get(key),
     dispose(){pool.forEach(arr=>arr.forEach(M=>{root.remove(M.root);M.dispose()}))}
   };
 }

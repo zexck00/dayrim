@@ -201,9 +201,25 @@ ok(T.REACTIONS.length===10&&Object.keys(T.REACT_FX).length===11,'every reaction 
 {const names=Object.keys(T.PASSIVES),titles=names.map(n=>T.PASSIVES[n][0]);
  ok(eRoster.every(n=>T.PASSIVES[n])&&names.every(n=>eRoster.includes(n)),'every character has a signature passive');
  ok(new Set(titles).size===titles.length,'no two characters share a passive name');
- const base={dmg:10,maxHp:100,maxMana:60,armor:5,crit:.05,speed:165,leech:0,regen:3,blast:64,dashCd:2.4,spellCost:16,cdMul:1,guardMul:1,mendMul:1};
+ const base={dmg:10,maxHp:100,maxMana:60,armor:5,crit:.05,speed:165,leech:0,regen:3,lifeRegen:0,blast:64,dashCd:2.4,spellCost:16,cdMul:1,guardMul:1,mendMul:1};
  ok(names.every(n=>{if(T.PASSIVES[n][3]==='effect')return true;const t=Object.assign({},base);T.PASSIVES[n][2](t);return Object.keys(base).some(k=>t[k]!==base[k])}),'each passive changes its character\'s stats, or works in play');
  const r=mk(),p=s.createRoom(r,'Firefighter',null,'Passive'),q=s.addPlayer(r,'Guardian',null,'Plain');T.enter(r);ok(p.s.maxHp>q.s.maxHp*1.05,'the Firefighter passive adds life in play')}
+// The stage goal names the side you fight (found while playing villains, 2026-12-05).
+for(const [c,w] of [['Detective','villains'],['Necromancer','heroes']]){const r=mk();s.createRoom(r,c,null,'Goal');T.enter(r);ok(G().obj.steps[0].label==='Defeat the '+w,'playing '+c+', the goal is to defeat the '+w)}
+// Life, mana and stamina: everyone has their own, and all three grow with every level (owner request 2026-12-05).
+{const V=T.VITALS,key=n=>V[n]&&V[n].join(),K=['maxHp','maxMana','maxStam'];
+ ok(eRoster.every(n=>V[n]&&V[n].length===3)&&Object.keys(V).every(n=>eRoster.includes(n)),'every character has its own life, mana and stamina');
+ ok(new Set(eRoster.map(key)).size===40&&new Set(eRoster.map(n=>K.map(k=>Math.round(T.vitalsShown(n,1)[k])).join())).size===40,'no two characters start with the same three');
+ ok(eRoster.every(n=>{for(let l=1;l<40;l++){const a=T.vitalsShown(n,l),b=T.vitalsShown(n,l+1);if(!K.every(k=>b[k]>a[k]))return false}return true}),'life, mana and stamina all grow with every level, for everyone');
+ ok(eRoster.every(n=>{const a=T.vitalsShown(n,1),b=T.vitalsShown(n,20);return b.maxHp>a.maxHp*3.5&&b.maxMana>a.maxMana*2.2&&b.maxStam>a.maxStam*1.8}),'by level 20 that is over 3.5 times the life, 2.2 times the mana and 1.8 times the stamina of level 1');
+ for(const f of ['hero','villain']){const L=Object.keys(T.ROSTER[f]);[0,1,2].forEach(i=>{const m=L.reduce((t,n)=>t+V[n][i],0)/L.length;ok(Math.abs(m-100)<4,f+' '+K[i]+' shares average '+m.toFixed(1)+', so neither side is stronger')})}
+ const r=mk(),ps=['Sage','Guardian','Chrono Thief'].map((n,i)=>i?s.addPlayer(r,n,null,n):s.createRoom(r,n,null,n));T.enter(r);
+ ok(ps.every(p=>p.stam===p.s.maxStam&&p.hp===p.s.maxHp&&p.mana===p.s.maxMana),'everyone starts with all three full');
+ ok(ps.every(p=>K.every(k=>Math.abs(p.s[k]-T.vitalsShown(p.char,1)[k])<1e-9)),'the character menu shows the real numbers');
+ const p=ps[2],b=K.map(k=>p.s[k]);p.hp=5;p.mana=5;p.stam=5;G().p=p;G().log.length=0;r.ev=r.ev||[];T.gainXp(1e4);
+ ok(p.lvl>1&&K.every((k,i)=>p.s[k]>b[i])&&p.hp===p.s.maxHp&&p.mana===p.s.maxMana&&p.stam===p.s.maxStam,'a new level raises all three and fills them');
+ p.stam=T.STAMINA.max;G().enemies=[];for(let i=0;i<900;i++){p.input.x=p.input.y=0;G().enemies=[];G().spawnT=9;s.step(r,1/30)}ok(p.s.maxStam>T.STAMINA.max&&Math.abs(p.stam-p.s.maxStam)<1e-6,'stamina comes back up to your own maximum, '+Math.round(p.s.maxStam)+' here');
+ {const r=mk(),d=s.createRoom(r,'Druid',null,'Druid');T.enter(r);const g=s.addPlayer(r,'Exorcist',null,'Other');T.enter(r);for(const q of [d,g]){q.hp=20}const m0=d.s.regen;for(let i=0;i<60;i++){G().enemies=[];G().spawnT=9;s.step(r,1/30)}ok(d.hp>25&&d.s.lifeRegen===3&&m0===g.s.regen,'Regrowth gives life back, not mana: '+d.hp.toFixed(1))}}
 const eCov=T.reactionCoverage();
 ok(eCov.total===780&&eCov.byElement===259&&eCov.byResonance===521&&eCov.covered===780,'coverage is pinned: '+eCov.covered+' of '+eCov.total+' ('+eCov.byElement+' by element, '+eCov.byResonance+' by resonance)');
 const rx2=(ca,cb)=>{const r=mk(),a=s.createRoom(r,ca,null,'A'),b=s.addPlayer(r,cb,null,'B');T.enter(r);G().enemies=[];return[a,b]};
@@ -296,7 +312,7 @@ const rAway=p=>{const c=G().w.open.find(c=>Math.hypot((c%MW_+.5)*40-G().safe.x,(
  ok(op.hp>0&&sc.hp===sc.maxHp,'the scout is back on their feet')}
 {const dr=mk(),dp=s.createRoom(dr,'Firefighter',null,'Default');T.enter(dr);
  const fb=T.objectiveSteps(99);ok(fb.length===1&&fb[0].kind==='kill','a stage with no steps defined falls back to the kill quota')}
-// C-18 hold, carry, escort and the checkpoint between steps.
+// C-18 hold, carry, bells and the checkpoint between steps.
 const stg=n=>{const r=mk(),p=s.createRoom(r,'Firefighter',{maxStage:n},'Obj');T.enter(r);G().enemies=[];G().spawnT=1e9;G().villT=1e9;return{r,p}};
 const adv=r=>{G().killsStage=T.quota(G().stage);s.step(r,1/30);r.ev.length=0};
 // Hold: three beacons, each lit by standing on it.
@@ -320,16 +336,23 @@ const adv=r=>{G().killsStage=T.quota(G().stage);s.step(r,1/30);r.ev.length=0};
  ok(G().shots.length===shots&&T.doTeam()===false,'a carrier cannot attack or use a team ability');
  p.x=G().obj.drop.x;p.y=G().obj.drop.y;s.step(r,1/30);r.ev.length=0;s.step(r,1/30);r.ev.length=0;
  ok(c.done&&!p.carry&&G().obj.steps[1].have===1,'delivering a canister counts one')}
-// Escort: moves while somebody stays close, stops when nobody does.
-{const {r,p}=stg(3);adv(r);
- const e=G().obj.escort;ok(!!e&&G().obj.steps[1].kind==='escort','stage 3 spawns the lantern boat');
- const x0=e.x,y0=e.y;
- for(let i=0;i<60;i++){p.x=e.x;p.y=e.y+20;s.step(r,1/30);r.ev.length=0}
- ok(Math.hypot(e.x-x0,e.y-y0)>5,'the boat moves while a player stays close');
- ok(Math.abs(Math.hypot(e.x-x0,e.y-y0)-T.ESCORT_SPEED*2)<4,'the lantern boat moves at its escort speed ('+T.ESCORT_SPEED+' a second)');
- const x1=e.x;p.x=e.x+2000;p.y=e.y;
- for(let i=0;i<30;i++){s.step(r,1/30);r.ev.length=0}
- ok(Math.abs(e.x-x1)<1,'the boat stops when nobody is close')}
+// Bells (Z-146): three drowned bells, three strikes each, by any attack or by holding F.
+{const {r,p}=stg(3);adv(r);const go=(n=1)=>{for(let i=0;i<n;i++){s.step(r,1/30);r.ev.length=0}T.enter(r)},clear=()=>{G().enemies=[];G().npcs=[]/* a citizen in the way would take the shot */};
+ const bs=G().obj.bells;ok(bs.length===3&&G().obj.steps[1].kind==='bells'&&bs.every(b=>b.kind==='bell'&&!b.arena),'stage 3 spawns three drowned bells');
+ ok(bs.every((b,i)=>bs.every((c,k)=>k===i||Math.hypot(b.x-c.x,b.y-c.y)>=T.BELL.apart*.5)),'and they stand well apart');
+ clear();const b=bs[0];G().p=p;ok(T.bellStrike(b,p)&&b.by===1&&!b.done,'one strike does not ring a bell');ok(!T.bellStrike(b,p)&&b.by===1,'strikes in the same moment count once');
+ ok(G().enemies.filter(e=>e.aware).length>=1,'the first strike draws a small wave');const w=G().enemies.length;G().t+=1;T.bellStrike(b,p);ok(b.by===2&&G().enemies.length===w,'the next strike draws no more');
+ clear();const e=T.spawnMob(0,{x:b.x+120,y:b.y},false),f=T.spawnMob(0,{x:b.x+T.BELL.stunR+400,y:b.y},false);G().t+=1;G().tideT=T.TIDE.rise+1;G().tide=1;T.bellStrike(b,p);
+ ok(b.done&&e.stunT>0&&!(f.stunT>0),'the third strike rings it and stuns the enemies near it, not the ones far away');
+ ok(Math.abs(T.tideAt(G().tideT)-1)<1e-9&&T.tideAt(G().tideT+T.TIDE.fall*.5)<.6,'the water starts to fall from where it stood');
+ ok(T.objTargets().length===2&&T.objTargets().every(t=>t.label==='Bell'),'the map points at the two that are left');
+ // every kind of attack counts, and so does holding F
+ const c=bs[1];clear();for(let y=-3;y<=3;y++)for(let x=-7;x<=7;x++){const W=G().w,k=T.tileAt((c.x/T.TILE|0)+x,(c.y/T.TILE|0)+y);if(k>=0&&k<W.map.length)W.map[k]=0}p.x=c.x+40;p.y=c.y;p.face=Math.PI;p.weapon='fists';p.inv=1e9;G().p=p;p.cd.slash=0;T.doAttack();go();ok(c.by===1,'a melee swing strikes a bell');
+ clear();G().t+=1;p.x=c.x+200;p.y=c.y;p.weapon='pistol';p.weapons.push('pistol');p.face=Math.PI;p.swing=p.atkT=0;G().p=p;p.cd.slash=0;T.doAttack();for(let i=0;i<40&&c.by<2;i++){clear();p.x=c.x+200;p.y=c.y;p.face=Math.PI;go()}ok(c.by===2,'a shot from a distance does too');
+ clear();p.x=c.x+60;p.y=c.y+20;p.face=0;p.swing=p.atkT=p.castT=0;go(20);ok(c.by===2,'standing beside it does nothing');p.reviveHold=.45;clear();go(3);ok(c.done,'holding F beside it strikes it');
+ const d=bs[2];for(let i=0;i<60&&!d.done;i++){clear();p.x=d.x+50;p.y=d.y;p.reviveHold=.45;go(3)}go();ok(G().obj.done&&G().gate.open,'ringing all three opens the boss gate')}
+{const {r,p}=stg(3);adv(r);const {snapshot,newClient}=require('./sync'),b=G().obj.bells[0],k=newClient();p.x=b.x+80;p.y=b.y;const first=snapshot(r,p,k,1);ok(JSON.stringify(first.pr).includes('bell')&&JSON.parse(first.g.obj).tg.length===3,'online, a browser is sent the bells near it and where all three stand');b.by=2;b.t=1.2;const next=JSON.stringify(snapshot(r,p,k,1).pr);ok(next.includes('"by":2')&&next.includes('"t":1.2'),'and each strike and swing as it happens')}
+{const {r,p}=stg(3);adv(r);for(const u of [2,T.TIDE.rise+3,T.TIDE.rise+T.TIDE.hold+2,T.TIDE.rise+T.TIDE.hold+T.TIDE.fall+5]){G().tideT=u;const h=T.tideAt(u);T.tideBack();ok(Math.abs(T.tideAt(G().tideT)-h)<1e-9&&T.tideAt(G().tideT+.5)<=h,'a bell never makes the water jump or rise, from '+h.toFixed(2))}}
 // A killed objective scout is replaced so the stage can still be completed.
 {const {r,p}=stg(1);adv(r);const old=G().npcs.find(c=>c.wounded);G().p=p;T.hitNpc(old,1e9,0,true);ok(!old.dead,'hits cannot kill the wounded scout');old.dead=true;s.step(r,1/30);r.ev.length=0;const replacement=G().npcs.find(c=>c.wounded&&!c.dead);ok(old.dead&&replacement&&replacement!==old&&G().obj.steps[1].have===0,'a lost wounded scout is replaced while the revive objective is active')}
 // A wipe restarts the current step but keeps finished steps.
@@ -337,9 +360,9 @@ const adv=r=>{G().killsStage=T.quota(G().stage);s.step(r,1/30);r.ev.length=0};
  const zs=G().obj.zones;zs[0].t=2.5;zs[0].done=true;G().obj.steps[1].have=1;
  T.resetStepState();
  ok(G().obj.i===1&&zs.every(z=>!z.done&&z.t===0)&&G().obj.steps[1].have===0,'a wipe restarts only the step in progress')}
-// A retry resets carry and escort progress without undoing completed steps.
+// A retry resets carry and bell progress without undoing completed steps.
 {const {r,p}=stg(5);adv(r);const items=G().obj.items;items[0].done=true;items[1].by=p.id;p.carry=items[1];G().obj.steps[1].have=1;T.resetStepState();ok(G().obj.i===1&&!p.carry&&items.every(c=>!c.done&&!c.by)&&G().obj.steps[1].have===0,'checkpoint retry resets carried and delivered items')}
-{const {r,p}=stg(3);adv(r);const e=G().obj.escort;e.x+=200;e.y+=100;e.done=true;e.t=9;G().obj.steps[1].have=1;T.resetStepState();ok(G().obj.i===1&&e.x===G().safe.x+70&&e.y===G().safe.y+T.HAVEN.d/2+44&&!e.done&&e.t===0,'checkpoint retry resets the escort')}
+{const {r,p}=stg(3);adv(r);const bs=G().obj.bells;bs[0].done=true;bs[0].by=3;bs[1].by=2;G().obj.steps[1].have=1;T.resetStepState();ok(G().obj.i===1&&bs.every(b=>!b.done&&!b.by)&&G().obj.steps[1].have===0,'checkpoint retry resets the bells')}
 // C-17: guard bar, stagger, telegraph, enrage, phase changes and the arena.
 {const br=mk(),bp=s.createRoom(br,'Detective',null,'Boss');T.enter(br);G().enemies=[];G().gate.open=true;G().killsStage=15;T.summonBoss();
  const bz=G().boss;
@@ -571,7 +594,7 @@ const adv=r=>{G().killsStage=T.quota(G().stage);s.step(r,1/30);r.ev.length=0};
   ok(st.kind==='carry'&&T.objTargets().length===3&&T.objTargets().every(t=>t.label==='Canister'),'a carry step points at every canister still on the ground');
   p.carry={x:0,y:0,done:false,by:p.id};ok(T.objTargets().length===3&&T.objTargets().every(t=>t.label==='Vent'),'and points to each unfilled vent once somebody is carrying');p.carry=null}
  {const {rr,p}=go(3,['Detective']);const o=T.G.obj,st=o.steps[o.i];
-  ok(st.kind==='escort'&&T.objTargets().length===1&&T.objTargets()[0].label==='Boat','an escort step points at the boat')}
+  ok(st.kind==='bells'&&T.objTargets().length===3&&T.objTargets().every(t=>t.label==='Bell'),'a bell step points at every bell still to ring')}
  {const {rr,p}=go(2,['Detective']);const o=T.G.obj,st=o.steps[o.i];
   ok(T.objTargets().length>=1,'a beacon step points at the beacons that are still dark')}}
 // An online client cannot see the objective's rules or far props, so the snapshot carries where to point.
@@ -640,14 +663,19 @@ const adv=r=>{G().killsStage=T.quota(G().stage);s.step(r,1/30);r.ev.length=0};
   const x0=p.x;T.G.p=p;T.updateEnemy(e,.5);ok(p.x!==x0&&T.envSpeed(p)===0,'and drags them, and they cannot walk away');T.G.p=p;p.cd.dash=0;p.dashT=0;T.doDash();ok(!(p.dashT>0),'or dodge out');
   T.G.p=p;T.hitEnemy(e,1,0,0);ok(e.grab===p.id,'in a party, your own hits do not free you');T.G.p=q;T.hitEnemy(e,1,0,0);ok(!e.grab&&!(p.grabT>0)&&e.exposedT>0,'an ally\'s hit frees you and leaves it open')}
  {const {p}=go(3);T.G.tide=0;const e=T.spawnLurker();e.cd=99;p.x=e.x+40;p.y=e.y;T.G.p=p;T.updateEnemy(e,1/30);T.G.p=p;T.hitEnemy(e,1,0,0);ok(!e.grab&&!(p.grabT>0),'solo, your own hit frees you')}
- {const {rr,p,list,step}=go(3,['Detective','Firefighter']),q=list[1],b=boss(p);const ls=T.G.props.filter(o=>o.kind==='lantern');ok(ls.length===2&&T.bossWarded(b),'the Banshee arrives with two unlit lanterns and cannot be hurt');const hp=b.hp;T.G.p=p;T.hitEnemy(b,100,0,0);ok(b.hp===hp,'hits do nothing outside lantern light');
-  const l=ls[0];q.x=l.x;q.y=l.y;step(1);ok(q.carry===l&&l.by===q.id&&T.lanternLit(l),'picking up a lantern lights it');q.x=b.x+40;q.y=b.y;step(1);ok(!T.bossWarded(b),'a lit lantern near her lets the party hurt her');T.G.p=p;p.x=b.x;p.y=b.y+60;T.hitEnemy(b,100,0,0);ok(b.hp<hp,'and hits land');
-  q.reviveHold=.45;step(1);ok(!q.carry&&!l.by&&l.t>0&&l.t<=T.BANSHEE.lanternLit,'setting it down keeps it lit for a while in a party');step(Math.ceil(T.BANSHEE.lanternLit*30)+5);ok(!T.lanternLit(l)&&T.bossWarded(b)&&!q.carry,'then it goes out, and standing on it does not pick it straight back up')}
- {const {p,step}=go(3),b=boss(p);const l=T.G.props.find(o=>o.kind==='lantern');p.x=l.x;p.y=l.y;step(1);p.reviveHold=.45;step(1);step(400);ok(T.lanternLit(l),'solo, a set lantern stays lit')}
- {const {p,list}=go(3,['Detective','Firefighter']),q=list[1],b=boss(p);b.act='wailGo';b.wailR=150;b.wailHit=[];b.wailGap=0;p.x=b.x;p.y=b.y+152;q.x=b.x+152;q.y=b.y;const h0=p.hp,h1=q.hp;tick(b,p,.001);ok(p.hp<h0&&q.hp===h1,'the wail hits everyone on the ring except in its gap');const h2=p.hp;tick(b,p,.001);ok(p.hp===h2,'once per wail')}
+ // Z-147: the Banshee can always be hurt, and her two bells help without being needed.
+ {const {rr,p,list,step}=go(3,['Detective','Firefighter']),q=list[1],b=boss(p),bs=()=>T.G.props.filter(o=>o.kind==='bell'&&o.arena);ok(bs().length===2&&bs().every(o=>!o.done)&&!T.bossWarded(b),'the Banshee arrives with two bells and no ward');const hp=b.hp;T.G.p=p;T.hitEnemy(b,100,0,0);ok(b.hp<hp,'she can be hurt at once, with no lantern');ok(!T.G.props.some(o=>o.kind==='lantern'),'and no lanterns are left in the game');
+  const l=bs()[0];b.act='wail';b.tel={k:'wail',r:120,dur:1};b.guard=0;q.possT=3;T.G.p=p;T.bellStrike(l,p);ok(b.act==='walk'&&!b.tel&&b.staggerT>0&&b.staggerT<=T.BANSHEE.daze&&b.guard===T.BANSHEE.bellGuard,'ringing a bell stops her attack, dazes her and fills some guard');ok(!(q.possT>0),'and frees a possessed player');ok(l.done&&!T.bellStrike(l,p),'a rung bell is silent');
+  for(const x of T.G.players){x.x=2400;x.y=1000}step(Math.ceil(T.BANSHEE.bellT*30)+3);ok(!l.done&&l.by===-1,'and ready again after '+T.BANSHEE.bellT+' seconds');
+  b.staggerT=0;b.act='drift';b.actT=1;b.ghostT=1;T.G.t+=1;T.bellStrike(l,p);ok(!T.bossWarded(b),'it also ends her drift');
+  b.staggerT=0;b.breatherT=0;b.act='walk';b.actT=9;b.finalDone=false;b.hp=b.maxHp*.2;T.G.p=p;const was=T.FINAL.on;T.FINAL.on=true;T.updateBoss(b,1/30,300,true);ok(b.act==='final'&&bs().every(o=>!o.done),'both bells are ready when Death Wail starts');T.G.t+=1;T.bellStrike(bs()[1],p);ok(b.act==='walk'&&!b.finalAim&&b.staggerT>T.BANSHEE.daze,'and ringing one breaks it');
+  for(let i=0;i<150;i++){b.hp=b.maxHp*.2;T.G.p=p;T.updateBoss(b,1/30,300,true);if(b.act==='final')break}T.FINAL.on=was;ok(b.act!=='final','Death Wail does not come back')}
+ {const {p}=go(3),b=boss(p);b.act='rise';b.actT=.5;T.bellStrike(T.G.props.find(o=>o.arena),p);ok(b.act==='rise'&&!(b.staggerT>0),'a bell does nothing to her while she rises')}
+ {const {p,list}=go(3,['Detective','Firefighter']),q=list[1],b=boss(p);b.act='wailGo';b.wailR=150;b.wailHit=[];b.wailGap=0;p.x=b.x;p.y=b.y+152;q.x=b.x+152;q.y=b.y;const h0=p.hp,h1=q.hp;tick(b,p,.001);ok(p.hp<h0&&q.hp===h1,'the wail hits everyone on the ring except in its gaps');ok(T.wailSafe(b,0)&&T.wailSafe(b,Math.PI)&&!T.wailSafe(b,Math.PI/2)&&!T.wailSafe(b,-Math.PI/2),'there is a gap on each side of her');const h2=p.hp;tick(b,p,.001);ok(p.hp===h2,'once per wail')}
  {const {p}=go(3),b=boss(p);b.act='drift';b.actT=1;b.ghostT=1;b.driftTo={x:b.x+200,y:b.y};const hp=b.hp;T.G.p=p;T.hitEnemy(b,100,0,0);ok(b.hp===hp,'she cannot be hurt while drifting')}
- {const {p}=go(3),b=boss(p);b.act='tether';b.possId=p.id;b.actT=0;tick(b,p);ok(p.possT>0&&T.envSpeed(p)===.5,'possess slows the player')}
- {const {rr,p,step}=go(3),b=boss(p);b.act='walk';b.actT=99;const d0=Math.hypot(b.x-p.x,b.y-p.y);p.possT=3;step(30);ok(Math.hypot(b.x-p.x,b.y-p.y)<d0,'and drifts them toward her');const l=T.G.props.find(o=>o.kind==='lantern');p.x=l.x;p.y=l.y;step(1);T.restartCheckpoint();ok(!T.G.props.some(o=>o.kind==='lantern')&&!p.carry,'a wipe clears the lanterns and frees the carrier')}}
+ {const {p}=go(3),b=boss(p);b.act='tether';b.possId=p.id;b.actT=0;tick(b,p);ok(p.possT>0&&p.possT<=3&&T.envSpeed(p)===T.BANSHEE.possSlow,'possess slows the player for up to 3 seconds')}
+ {const {p}=go(3),b=boss(p);b.act='tether';b.possId=p.id;b.actT=0;p.dashT=.2;tick(b,p);ok(!(p.possT>0),'a dash at the right moment breaks it')}
+ {const {rr,p,step}=go(3),b=boss(p);b.act='walk';b.actT=99;const d0=Math.hypot(b.x-p.x,b.y-p.y);p.possT=3;step(30);ok(Math.hypot(b.x-p.x,b.y-p.y)<d0,'and drifts them toward her');T.restartCheckpoint();ok(!T.G.props.some(o=>o.arena),'a wipe clears her bells')}}
 // C-31: Chitin Horror, solo and party.
 {const setup=(party=false)=>{const r=mk(),p=s.createRoom(r,'Detective',null,'Chitin'),q=party?s.addPlayer(r,'Firefighter',null,'Chitin ally'):null;T.enter(r);p.maxStage=10;p.nearSafe=true;s.hostAction(r,p,'travel','4');T.enter(r);for(let y=2;y<MH_-2;y++)for(let x=2;x<MW_-2;x++)T.G.w.map[y*MW_+x]=0;T.G.enemies=[];T.G.spawnT=T.G.villT=1e9;T.G.gate.x=1400;T.G.gate.y=1000;T.G.gate.open=true;T.G.p=p;T.summonBoss();const b=T.G.boss;b.x=1400;b.y=960;b.ang=0;b.act='walk';b.actT=99;b.cd=99;b.hp=b.maxHp=1e7;p.x=1500;p.y=960;p.s.crit=0;p.inv=0;if(q){q.x=1300;q.y=960;q.s.crit=0;q.inv=0}return{r,p,q,b}};
  {const {p,q,b}=setup(true);T.G.p=p;let h=b.hp;T.hitEnemy(b,1000,0,0);const front=h-b.hp;T.G.p=q;h=b.hp;b.statusT=0;T.hitEnemy(b,1000,0,0);const back=h-b.hp;ok(back>front*7,'Chitin shell blocks most damage from the front while an ally can hit its back');b.hp=b.maxHp*.59;T.bossPhaseCheck(b);const eggs=T.G.props.filter(o=>o.bossEgg);ok(b.phase===1&&eggs.length===3&&eggs.every(o=>o.t===10),'at 60 percent three sacs have ten seconds to hatch');T.eggHit(eggs[0]);b.hp=b.maxHp*.29;T.bossPhaseCheck(b);ok(b.phase===2&&T.G.props.filter(o=>o.bossEgg&&!o.done).length===2,'molting leaves unbroken sacs active');T.G.p=p;h=b.hp;T.hitEnemy(b,1000,0,0);ok(h-b.hp>front*7,'the molt removes the front armor');T.restartCheckpoint();ok(!T.G.props.some(o=>o.bossEgg),'a wipe clears boss egg sacs')}
@@ -663,7 +691,7 @@ const adv=r=>{G().killsStage=T.quota(G().stage);s.step(r,1/30);r.ev.length=0};
  {const {p,step}=sw();step(Math.ceil(T.SWARM.first*30)+2);ok(S().wave===1&&S().total===T.SWARM.base+T.SWARM.step,'the first wave starts after the break, sized base plus step');step(200);ok(S().spawned===S().total&&T.G.enemies.filter(e=>!e.dead).every(e=>e.aware),'every enemy of the wave arrives and comes for the party');
   const w1=S().total;clearWave(p);const pot=p.potions;step(1);ok(S().breakT>0&&p.swarmBest===1&&p.potions===Math.min(5,pot+1),'clearing a wave starts a break, records the best wave and hands out a potion');step(Math.ceil(T.SWARM.breakT*30)+2);ok(S().wave===2&&S().total>w1,'each wave is bigger than the last')}
  {const {p,step}=sw();S().breakT=0;S().wave=39;T.nextWave();step(30*40);const own=T.G.enemies.filter(e=>!e.dead&&e.swarm).length;ok(own<=T.SWARM.cap&&own>=T.SWARM.cap-5,'the director keeps about '+T.SWARM.cap+' of its enemies alive at once, never more: '+own);const base=T.spawnMob(0,{x:p.x+900,y:p.y},false);base.dead=true;const late=T.G.enemies.find(e=>!e.dead&&e.swarm&&e.mob==='weak');ok(late&&late.maxHp>=base.maxHp*2&&late.dmg>base.dmg*2,'and late waves are tougher instead: '+(late?Math.round(late.maxHp/base.maxHp*10)/10:0)+'x life')}
- {const {p,rr,step}=sw();const kits=[];for(const w of[4,9,14]){T.G.enemies=[];T.G.boss=null;S().breakT=0;S().wave=w;T.nextWave();kits.push(T.G.boss&&T.G.boss.kit)}ok(kits.join()==='1,2,3','boss waves rotate the three stage bosses: '+kits.join());ok(T.G.props.some(o=>o.kind==='lantern'),'and the Banshee brings her lanterns on any map');
+ {const {p,rr,step}=sw();const kits=[];for(const w of[4,9,14]){T.G.enemies=[];T.G.boss=null;S().breakT=0;S().wave=w;T.nextWave();kits.push(T.G.boss&&T.G.boss.kit)}ok(kits.join()==='1,2,3','boss waves rotate the three stage bosses: '+kits.join());ok(T.G.props.filter(o=>o.kind==='bell'&&o.arena).length===2,'and the Banshee brings her bells on any map');
   const ms=p.maxStage;T.G.p=p;T.killEnemy(T.G.boss);step(2);ok(!rr.cleared&&!T.G.clearPending&&p.maxStage===ms,'killing a Swarm boss does not clear the stage')}
  {const {p,rr,step}=sw(['Detective'],1,{maxStage:3,gold:40,lvl:5});const g0=p.gold,l0=p.lvl;p.gold+=900;p.lvl=12;p.swarmBest=7;const sv=s.saveOf(p);ok(sv.gold===g0&&sv.lvl===l0&&sv.swarmBest===7,'nothing earned in the Swarm reaches the saved character, except the best wave')}
  {const {p,rr,step}=sw();S().breakT=0;T.nextWave();p.gold+=500;T.restartCheckpoint();ok(S().over&&!T.G.enemies.length,'a wipe ends the run');step(Math.ceil(T.SWARM.overT*30)+2);ok(!S().over&&S().wave===0&&p.gold<500,'and a fresh run starts with the character as it was')}
@@ -673,7 +701,7 @@ const adv=r=>{G().killsStage=T.quota(G().stage);s.step(r,1/30);r.ev.length=0};
 // Encounter cleanup must also work for damage over time, wipes and endless-mode retries.
 {const r=mk(),p=s.createRoom(r,'Detective',{maxStage:3},'Cleanup');const q=s.addPlayer(r,'Firefighter',null,'Ally');T.enter(r);
  const e=T.spawnMob(0,{x:p.x+200,y:p.y},false);e.role='lurker';e.grab=p.id;p.grabT=6;T.G.p=q;T.killEnemy(e);ok(!p.grabT&&!e.grab,'killing a grabbing Lurker directly releases its victim');
- T.summonBoss(3);const b=T.G.boss,l=T.G.props.find(o=>o.kind==='lantern');p.carry=l;l.by=p.id;p.possT=6;T.G.p=q;T.killEnemy(b);ok(!p.carry&&!p.possT&&!T.G.props.some(o=>o.kind==='lantern'),'a defeated Banshee releases lantern carriers and possession');
+ T.summonBoss(3);const b=T.G.boss;p.possT=6;T.G.p=q;T.killEnemy(b);ok(!p.possT&&!T.G.props.some(o=>o.arena),'a defeated Banshee leaves no bells and no possession');
  p.grabT=6;p.stunT=2;p.blindT=5;p.possT=6;T.restartCheckpoint();ok(!p.grabT&&!p.stunT&&!p.blindT&&!p.possT,'checkpoint retries clear encounter statuses');
  p.grabT=6;p.stunT=2;p.blindT=5;p.possT=6;p.nearSafe=true;s.hostAction(r,p,'travel',2);T.enter(r);ok(!p.grabT&&!p.stunT&&!p.blindT&&!p.possT,'stage travel clears encounter statuses')}
 {const r=mk(),p=s.createRoom(r,'Detective',{maxStage:3,potions:9,gold:40},'Retry',{mode:'swarm'});T.enter(r);
@@ -818,7 +846,7 @@ ok(T.hasFinisher(T.ABILITIES.Cyborg)&&T.hasFinisher(T.ABILITIES.Prodigy)&&T.hasF
  const empty=go(true,false,15,p=>{p.stam=0});ok(!empty.sprint,'with no stamina left you walk');
  {const r=mk(),p=s.createRoom(r,'Detective',null,'Dodge');T.enter(r);G().enemies=[];p.stam=0;p.cd.dash=0;p.actions.push({n:'dash'});s.step(r,1/30);ok(p.dashT>0&&p.stam===0,'a dodge works even with no stamina');p.stam=50;p.cd.dash=0;p.actions.push({n:'dash'});s.step(r,1/30);ok(Math.abs(p.stam-(50-T.STAMINA.dodge))<.5,'a dodge takes '+T.STAMINA.dodge+' stamina')}
  {const lo={lvl:1},hi={lvl:20};ok(T.stamRegen(hi)>T.stamRegen(lo),'stamina comes back faster at higher levels ('+T.stamRegen(lo).toFixed(1)+' vs '+T.stamRegen(hi).toFixed(1)+' a second)')}
- {const r=mk(),p=s.createRoom(r,'Detective',null,'Tonic');T.enter(r);G().enemies=[];p.stam=10;p.stamina=1;p.actions.push({n:'tonic'});s.step(r,1/30);ok(p.stam>=T.STAMINA.max-1&&p.stamina===0,'the Stamina Tonic refills stamina');
+ {const r=mk(),p=s.createRoom(r,'Detective',null,'Tonic');T.enter(r);G().enemies=[];p.stam=10;p.stamina=1;p.actions.push({n:'tonic'});s.step(r,1/30);ok(p.stam>=p.s.maxStam-1&&p.stamina===0,'the Stamina Tonic refills stamina');
   ok(T.SHOP.some(x=>x.id==='stamina'),'the haven shop sells the Stamina Tonic');p.nearSafe=true;p.x=G().safe.x;p.y=G().safe.y;p.gold=999;p.actions.push({n:'shop',v:'stamina'});s.step(r,1/30);ok(p.stamina===1,'buying a tonic adds one')}}
 // Skills train to 100, and enemies carry a level from the stage.
 ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains to rank 100');
