@@ -12,8 +12,8 @@ export const pointTo=(q,yaw,up,roll)=>q.setFromAxisAngle(Z,yaw).multiply(QT.setF
 const KEY=['tw','ln','dz','fx','rx','lx','hy','sp'];
 /* a pose as a row of numbers, so two of them can be mixed: R, L, W, then KEY */
 const row=p=>[...(p.R||[-.2,-1.2,0]),...(p.L||[.2,-1.2,0]),...(p.W||p.R||[0,0,0]),...KEY.map(k=>p[k]||0)].map(v=>v||0);
-const move=(gait,wind,hit,end,o={})=>({gait,wind:row(wind),hit:row(hit),end:row(end),cast:row(o.cast||{R:[-.45,1.05,0],L:[.45,1.05,0],ln:-.1,dz:1}),
-  two:[wind.two,hit.two,end.two],twoCast:(o.cast||{}).two,aim:!!(wind.W||hit.W),spin:o.spin||0,swap:!!o.swap,throws:!!o.throws});
+const move=(gait,wind,hit,end,o={})=>({gait,wind:row(wind),hit:row(hit),end:row(end),cast:row(o.cast||{R:[-.45,1.05,0],L:[.45,1.05,0],ln:-.1,dz:1}),hold:o.hold?row(o.hold):null,
+  two:[wind.two,hit.two,end.two],twoCast:(o.cast||{}).two,twoHold:o.hold?o.hold.two:wind.two,aim:!!(wind.W||hit.W),spin:o.spin||0,swap:!!o.swap,throws:!!o.throws});
 const STAFF={R:[-.2,1.15,0],W:[0,HP,0],L:[.55,1.05,0],ln:-.1,dz:1};
 export const MOVES={
   // the staff rises, then its skull is thrust at you while the open hand pushes
@@ -57,6 +57,55 @@ export const MOVES={
   // the hologram cross is drawn in and thrown forward; he heals with both arms open and the screens wide
   'Cyber Priest':move('glide',{R:[-.35,.75,0],L:[.6,.3,0],ln:-.1},{R:[.02,.1,0],L:[.35,.25,0],rx:4,ln:.18,fx:3},{R:[-.05,-.05,0],L:[.5,0,0],rx:1,ln:.08},{cast:{R:[-.95,.5,0],L:[.95,.5,0],ln:-.12,dz:1}})
 };
+/* The 20 heroes (Phase 5.1, owner request 2026-12-07): the same kind of moves, read from their cards and the weapon each one
+   starts with. hold is the held (charged) attack, cast the ability. The weapon arm is R, as in the game's own drawing. */
+/* The Detective's Wolf Form: the right claw rises high behind and rakes down across you, the left follows; a held charge is a low
+   crouch with both claws out, ready to pounce; the Howl throws the head back with the arms spread */
+export const FORM_MOVES={
+  'Wolf Form':move('prowl',{R:[-.9,1.1,0],L:[.5,-.2,0],tw:-.45,ln:-.08,sp:.3},{R:[.35,-.5,0],L:[.6,-.6,0],tw:.5,ln:.28,fx:7,sp:.4},{R:[.5,-.8,0],L:[.7,-.8,0],tw:.35,ln:.2,fx:5,sp:.35},{hold:{R:[-.35,-.2,0],L:[.35,-.2,0],ln:.38,dz:-4,sp:.5},cast:{R:[-.7,.9,0],L:[.7,.9,0],ln:-.32,hy:-.6,dz:1}})
+};
+export const HERO_MOVES={
+  // the pistol comes up level and kicks; the badge stays in the other hand. Held: both hands steady the aim
+  Detective:move('stride',{R:[0,.06,0],L:[.55,-.5,0],tw:-.22,ln:-.02},{R:[0,.62,0],L:[.55,-.62,0],tw:-.3,ln:-.14,fx:-2},{R:[0,.14,0],L:[.5,-.6,0],tw:-.16},{hold:{R:[-.02,.05,0],L:[-.3,.02,0],lx:4,tw:-.1,ln:.08,sp:.25},cast:{R:[-.3,-.6,0],L:[.25,.85,0],ln:-.1,hy:-.1}}),
+  // a wide sweep of the grappling hook, low and fast
+  Vigilante:move('prowl',{R:[-1.2,.45,0],L:[.6,-.2,0],tw:-.45,ln:.06,dz:-1.4,sp:.3},{R:[.55,-.02,0],L:[.9,-.4,0],tw:.45,ln:.18,fx:4,dz:-1.4,sp:.35},{R:[1,-.3,0],L:[.9,-.6,0],tw:.5,ln:.12,fx:3,dz:-1},{hold:{R:[-.4,1.25,0],L:[.5,.1,0],tw:-.2,ln:-.04,dz:-1},cast:{R:[-.2,1.35,0],L:[.6,.2,0],ln:-.08}}),
+  // the gold sword comes down from over the helm while the shield stays up in front
+  Guardian:move('stomp',{R:[-.75,1.15,0],W:[-1,1.75,0],L:[.3,.12,0],tw:-.3,ln:-.1,dz:1,sp:.2},{R:[.12,-.05,0],W:[.4,-.2,0],L:[.3,.1,0],tw:.3,ln:.22,fx:5,dz:-1,sp:.4},{R:[.6,-.4,0],W:[.95,-.45,0],L:[.3,.08,0],tw:.35,ln:.16,fx:4,sp:.35},{hold:{R:[-1.25,.25,0],W:[-1.6,.35,0],L:[.15,.2,0],tw:-.35,ln:.06,dz:-1.5,sp:.4},cast:{R:[-.35,1.25,0],W:[-.2,1.9,0],L:[.15,.95,0],ln:-.12,dz:1}}),
+  // the bow is raised in front and the string is drawn to the cheek, side on
+  Ranger:move('prowl',{R:[.05,.08,0],L:[-.25,.1,0],lx:-2,tw:.55,ln:-.02,sp:.25},{R:[.05,.32,0],L:[-.8,-.12,0],lx:-6,tw:.62,ln:-.08,sp:.25},{R:[.1,0,0],L:[-.3,-.35,0],tw:.35,sp:.2},{hold:{R:[.04,.1,0],L:[-.35,.12,0],lx:-7,tw:.6,ln:-.04,dz:-1,sp:.3},cast:{R:[-.45,-.75,0],L:[.45,-.75,0],ln:.2,dz:-3,hy:.3,sp:.3}}),
+  // the ray gun is raised and fires; the metal arm braces
+  Inventor:move('walk',{R:[0,.1,0],L:[.45,-.25,0],tw:-.25,ln:-.02},{R:[0,.66,0],L:[.5,-.4,0],tw:-.3,ln:-.14,fx:-2},{R:[0,.18,0],L:[.45,-.45,0],tw:-.18},{hold:{R:[-.02,.08,0],L:[-.25,.05,0],lx:4,tw:-.12,ln:.06,sp:.25},cast:{R:[-.25,.3,0],L:[.4,.55,0],ln:.08,fx:2}}),
+  // the axe goes up in both hands and chops down
+  Firefighter:move('stomp',{R:[-.6,1.15,HP],W:[-.95,1.6,HP],two:-6,tw:-.2,ln:-.12,dz:1,sp:.2},{R:[0,-.08,HP],W:[0,-.25,HP],two:-6,ln:.3,fx:5,dz:-2,sp:.4},{R:[0,-.4,HP],W:[.05,-.4,HP],two:-6,ln:.28,fx:5,dz:-2,sp:.4},{hold:{R:[-1,.9,HP],W:[-1.5,1.05,HP],two:-6,tw:-.4,ln:-.05,sp:.35},cast:{R:[-.3,.4,HP],W:[-.1,1.4,HP],two:-6,ln:-.08}}),
+  // the shotgun at the hip in both hands; it kicks up
+  Gunslinger:move('stride',{R:[-.3,-.12,0],W:[.02,.02,0],two:9,rx:2,tw:-.3,ln:.06,sp:.3},{R:[-.32,.12,0],W:[.02,.5,0],two:9,rx:-3,tw:-.3,ln:-.16,fx:-3,sp:.35},{R:[-.3,-.08,0],W:[.02,.15,0],two:9,tw:-.25,sp:.3},{hold:{R:[-.2,.02,0],W:[0,.06,0],two:9,rx:4,tw:-.2,ln:.1,dz:-1,sp:.35},cast:{R:[-.35,.2,0],L:[.35,.2,0],ln:.06}}),
+  // a full swing of the bat from over his right shoulder
+  Prodigy:move('stride',{R:[-1.3,.55,0],W:[-1.75,.95,-HP],two:-4,tw:-.6,dz:-1,sp:.35},{R:[-.1,.05,0],W:[.4,0,-HP],two:-4,tw:.5,ln:.12,fx:3,sp:.4},{R:[.95,.3,0],W:[1.45,.55,-HP],two:-4,tw:.85,ln:.06,sp:.35},{hold:{R:[-1.4,.7,0],W:[-1.9,1.1,-HP],two:-4,tw:-.75,dz:-2,sp:.45},cast:{R:[-.4,1.3,0],W:[-.2,1.95,0],two:-4,ln:-.12}}),
+  // the open book is pushed forward and the spell leaves it
+  Sage:move('walk',{R:[-.15,.25,0],L:[.5,.3,0],ln:-.06},{R:[-.02,.12,0],L:[.2,.2,0],rx:4,lx:2,ln:.14,fx:2},{R:[-.08,.05,0],L:[.4,-.1,0],rx:1,ln:.06},{hold:{R:[-.08,.3,0],L:[.2,.35,0],rx:2,lx:2,ln:-.04},cast:{R:[-.3,1.05,0],L:[.6,1.2,0],ln:-.14,dz:1}}),
+  // a boxer's straight punches, right and left in turn, with the wind round the fist
+  Patriot:move('stride',{R:[-.5,-.05,0],L:[.35,.15,0],rx:-6,tw:-.5,sp:.3},{R:[.15,.05,0],L:[.9,-.3,0],rx:9,tw:.45,ln:.22,fx:6,sp:.45},{R:[.1,-.1,0],L:[.8,-.4,0],rx:5,tw:.3,ln:.16,fx:4,sp:.35},{swap:1,hold:{R:[-.6,-.1,0],L:[.3,.2,0],rx:-7,tw:-.6,dz:-1.5,sp:.4},cast:{R:[-.2,1.4,0],L:[.2,1.4,0],ln:-.18,dz:3}}),
+  // both glowing hands are pushed out from the sleeves
+  Phantom:move('drift',{R:[-.45,.8,0],L:[.45,.6,0],ln:-.1,dz:1},{R:[-.05,.2,0],L:[.1,.15,0],rx:3,lx:3,ln:.22,fx:4},{R:[-.3,0,0],L:[.35,0,0],ln:.08},{hold:{R:[-.1,.3,0],L:[.1,.3,0],rx:2,lx:2,ln:.06},cast:{R:[-.6,-.6,0],L:[.6,-.6,0],ln:.35,fx:3}}),
+  // a ball of fire is thrown overarm from the burning hand
+  Pyromancer:move('walk',{R:[-1.05,.95,0],L:[.6,.3,0],tw:-.3,ln:-.1},{R:[.1,.2,0],L:[.7,-.3,0],tw:.3,ln:.2,fx:3},{R:[.25,-.2,0],L:[.7,-.4,0],tw:.3,ln:.14},{hold:{R:[-.12,.25,0],L:[.12,.25,0],rx:2,lx:2,ln:.05},cast:{R:[-.5,1.35,0],L:[.5,1.35,0],ln:-.16,dz:1}}),
+  // the pocket watch is held out and its time let go
+  Chronomancer:move('walk',{R:[-.2,.6,0],L:[.5,.3,0],ln:-.06},{R:[0,.2,0],L:[.45,.15,0],rx:4,ln:.15,fx:2},{R:[0,.05,0],L:[.5,-.1,0],rx:1,ln:.06},{hold:{R:[-.05,.45,0],L:[.35,.45,0],ln:-.04},cast:{R:[-.1,1.3,0],L:[.75,.6,0],ln:-.12,dz:1}}),
+  // the spear is drawn back in both hands and driven forward
+  Beastmaster:move('prowl',{R:[-1.1,-.8,0],W:[.45,.04,0],two:14,rx:-6,tw:-.45,ln:-.04},{R:[-.12,-.35,0],W:[-.2,-.02,0],two:9,rx:8,tw:.25,ln:.2,fx:7},{R:[-.2,-.5,0],W:[-.1,-.04,0],two:10,rx:4,tw:.1,ln:.12,fx:5},{hold:{R:[-1.2,-.7,0],W:[.4,.08,0],two:14,rx:-8,tw:-.55,dz:-2.4,sp:.4},cast:{R:[-.3,-.5,0],W:[0,.3,0],two:12,ln:.32,dz:-4,sp:.4}}),
+  // the black hole in the open hand is thrown, then pulled back
+  Voidwalker:move('drift',{R:[-.35,.75,0],L:[.5,.2,0],ln:-.1,dz:1},{R:[-.02,.2,0],L:[.55,0,0],rx:4,ln:.2,fx:3},{R:[-.2,0,0],L:[.5,-.2,0],rx:1,ln:.08},{hold:{R:[-.1,.55,0],L:[.25,.4,0],ln:-.06,dz:1},cast:{R:[-.6,1.2,0],L:[.6,1.2,0],ln:-.16,dz:2}}),
+  // the censer is swung out on its chain; the bible stays up
+  Exorcist:move('walk',{R:[-.65,-.35,0],L:[.35,.25,0],tw:-.3},{R:[.1,.4,0],L:[.35,.25,0],tw:.25,ln:.12,fx:2},{R:[.2,.15,0],L:[.35,.15,0],tw:.2,ln:.06},{hold:{R:[-.15,.7,0],L:[.35,.3,0],ln:-.04},cast:{R:[-.4,.4,0],L:[.15,1.2,0],ln:-.12,dz:1}}),
+  // stones rise over the raised hands and are pushed at you
+  'Gravity Mage':move('drift',{R:[-.6,1.05,0],L:[.6,1.05,0],ln:-.12,dz:2},{R:[-.08,.12,0],L:[.08,.12,0],rx:3,lx:3,ln:.2,fx:2},{R:[-.4,-.05,0],L:[.4,-.05,0],ln:.08},{hold:{R:[-.5,.6,0],L:[.5,.6,0],ln:-.06,dz:2},cast:{R:[-.3,1.4,0],L:[.3,1.4,0],ln:-.2,dz:3}}),
+  // both burning green hands are thrust forward
+  Druid:move('walk',{R:[-.7,.5,0],L:[.7,.5,0],ln:-.08},{R:[-.1,.12,0],L:[.1,.12,0],rx:3,lx:3,ln:.18,fx:2},{R:[-.35,-.05,0],L:[.35,-.05,0],ln:.08},{hold:{R:[-.25,.35,0],L:[.25,.35,0],ln:-.02},cast:{R:[-.55,-.35,0],L:[.55,-.35,0],ln:.25,dz:-2,hy:.2}}),
+  // heavy straight punches, right and left in turn
+  Cyborg:move('stomp',{R:[-.6,-.1,0],L:[.35,.1,0],rx:-7,tw:-.5,ln:-.02,sp:.25},{R:[.2,.02,0],L:[1,-.5,0],rx:9,tw:.45,ln:.22,fx:7,sp:.45},{R:[.15,-.15,0],L:[.8,-.5,0],rx:5,tw:.3,ln:.16,fx:5,sp:.35},{swap:1,hold:{R:[-.7,-.05,0],L:[.4,.5,0],rx:-8,tw:-.6,dz:-2,sp:.4},cast:{R:[-.9,.6,0],L:[.9,.6,0],ln:-.1,dz:1,sp:.3}}),
+  // a card is flicked from the fan with a turn of the wrist
+  Illusionist:move('stride',{R:[-1.1,.5,0],L:[.5,.4,0],tw:-.35},{R:[.2,.15,0],L:[.5,.3,0],tw:.3,ln:.12,fx:2},{R:[.3,0,0],L:[.5,.1,0],tw:.25,ln:.06},{hold:{R:[-.2,.5,0],L:[.4,.5,0],ln:-.04},cast:{R:[-1.1,.6,0],L:[1.1,.6,0],ln:-.1,dz:1}})
+};
 /* what every villain does when it is stunned, and when it is scared */
 const STUN=row({R:[-.25,-1.35,0],L:[.25,-1.35,0],ln:.1,hy:.4,dz:-1}),SCARED=row({R:[-.45,1.25,0],L:[.45,1.25,0],ln:-.16,hy:.2,dz:-4,sp:.2});
 const mix=(o,a,b,k)=>{for(let i=0;i<o.length;i++)o[i]=a[i]+(b[i]-a[i])*k},cl=v=>v<0?0:v>1?1:v,soft=k=>k*k*(3-2*k);
@@ -67,6 +116,8 @@ export function movePose(m,act,u,t,o){
   if(act==='wind'){const k=cl((u-.5)*2);mix(o,m.wind,m.wind,0);o[10]-=.05*k;o[9]+=Math.sin(t*41)*.025*k;return 1}
   if(act==='hit'){if(u<HIT.land)mix(o,m.wind,m.hit,soft(cl(u/HIT.land)));else mix(o,m.hit,m.end,soft(cl((u-HIT.land)/(HIT.end-HIT.land))));return u<HIT.rest?1:0}
   if(act==='cast'){mix(o,m.cast,m.cast,0);o[11]+=Math.sin(t*5)*.6;return 1}
+  // a held (charged) attack: the hero's own hold pose, shaking more as it fills; a villain without one holds its wind-up
+  if(act==='hold'){if(!m.hold)return movePose(m,'wind',u,t,o);mix(o,m.hold,m.hold,0);const k=cl(u);o[9]+=Math.sin(t*43)*.03*k;o[11]-=k*.6;return 1}
   if(act==='stun'){mix(o,STUN,STUN,0);o[9]=Math.sin(t*2.6)*.22;o[10]+=Math.cos(t*2.1)*.07;return 1}
   if(act==='scared'){mix(o,SCARED,SCARED,0);o[9]=Math.sin(t*34)*.05;return 1}
   return 0}
@@ -87,6 +138,8 @@ export const GAITS={
   swim(M,w,ph,t){const s=Math.sin(ph*.8);M.inner.rotation.z+=s*.2*w;M.inner.rotation.x+=Math.cos(ph*.8)*.09*w;M.inner.position.z+=(2.2+Math.sin(t*3)*1.2)*(.4+.6*w);M.body.rotation.y+=.2*w;M.head.rotation.z-=s*.16*w;M.head.rotation.y-=.14*w},
   // off the ground, legs trailing
   fly(M,w,ph,t){M.inner.position.z+=4.5+Math.sin(t*5.2)*1.3;M.legL.rotation.y=.28+.4*w+Math.sin(t*2.3)*.06;M.legR.rotation.y=.4+.4*w-Math.sin(t*2.1)*.06;M.body.rotation.y+=.2*w;M.head.rotation.y-=.14*w;M.inner.rotation.x*=1-w;M.inner.rotation.z*=1-.6*w},
+  // off the ground and drifting, a ghost or a mage: the legs hang still under the robe, the body bobs and leans into the way it goes
+  drift(M,w,ph,t){const k=1-.9*w;M.legL.rotation.y*=k*.3;M.legR.rotation.y*=k*.3;M.legL.position.z=M.legR.position.z=M.legZ||M.legL.position.z;M.body.position.z+=4+Math.sin(t*2.6)*1.2;M.inner.rotation.x*=1-w;M.inner.rotation.z*=1-.7*w;M.body.rotation.y+=.14*w;M.head.rotation.y-=.08*w},
   hover(M,w,ph,t){M.legL.rotation.y*=1-.8*w;M.legR.rotation.y*=1-.8*w;M.inner.position.z-=Math.abs(Math.sin(ph))*1.3*w;M.inner.rotation.x*=1-w;M.inner.rotation.z*=1-.8*w;M.body.rotation.y+=.16*w;M.head.rotation.y-=.1*w}
 };
 export const MOVE_ROW=17;

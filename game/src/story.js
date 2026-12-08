@@ -342,8 +342,11 @@ function thinkAloud(){const p=G.p,set=talkSet(p.char),k=(talkIx['self'+p.char]=(
 function lockValid(e){const p=G.p;return !!(e&&!e.dead&&e.hp>0&&G.enemies.includes(e)&&p&&Math.hypot(e.x-p.x,e.y-p.y)<LOCK_KEEP&&!(typeof concealed==='function'&&concealed(e,p)))}
 function lockNearest(){const p=G.p;let best=null,bd=LOCK_RANGE;for(const e of G.enemies){if(e.dead||e.hp<=0||(typeof concealed==='function'&&concealed(e,p)))continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<bd){bd=d;best=e}}return best}
 function interact(){if(!G||!G.p||G.mode!=='play'||G.p.deadT>0)return;if(G.story){if(typeof storyAct==='function')storyAct();return}
+  /* the secret stash's gun: standing by it, E takes it; holding it, E drops it (people nearby are talked to first) */
+  if(gunNear(G.p)){doAct('gun');return}
   const g=nearGiver();if(g){giverTalk(g);return}
   const c=nearTalker();if(c){talkTo(c);return}
+  if(hellOn(G.p)){doAct('gun');return}
   if(aimLock){aimLock=null;text(G.p.x,G.p.y-80,'Target unlocked','#d0d8e8');return}
   const e=lockNearest();if(e){aimLock=e;text(G.p.x,G.p.y-80,'Target locked','#ffb070');sfx('ping');return}
   thinkAloud()}

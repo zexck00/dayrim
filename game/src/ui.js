@@ -87,7 +87,7 @@ function renderMenu(){
     if(kitOf(p)){const lv=upgradeLevel(p,'signature'),cost=upgradeCost(lv),now=Math.round((MELEE_UP[lv]-1)*100),next=cost?Math.round((MELEE_UP[lv+1]-1)*100):now,reason=upgradeReason(lv,safe,cost,p.gold);body=intro+'<p class="mhead">Small, moderate and special signature moves gain damage.</p><div class="mrow weapon-row"><div class="weapon-choice"><div class="weapon-info"><strong>Signature moves</strong>'+weaponTier(lv)+'<span>Now: damage +'+now+'%</span>'+(cost?'<span>Next: damage +'+next+'%</span>':'')+(reason?'<span class="weapon-reason">'+reason+'</span>':'')+'</div></div><button type="button" class="buy" data-upgrade="signature"'+(!safe||!cost||p.gold<cost?' disabled':'')+'>'+(cost?'Upgrade '+cost+' gold':'Max')+'</button></div>'}
     else body=intro+p.weapons.map(id=>{const w=WEAPONS[id],on=id===p.weapon,lv=upgradeLevel(p,id),cost=upgradeCost(lv),effect=weaponEffect(id,w),reason=upgradeReason(lv,safe,cost,p.gold);return '<div class="mrow weapon-row"><div class="weapon-choice"><canvas class="weapon-icon" width="44" height="44" data-icon="'+id+'" aria-hidden="true"></canvas><div class="weapon-info"><strong>'+esc(w.n)+'</strong><span>'+METHODS[w.m].n+' · power '+w.p+'</span>'+weaponTier(lv)+'<span>Now: '+upgradeSummary(w,lv)+'</span>'+(cost?'<span>Next: '+upgradeSummary(w,lv+1)+'</span>':'')+(effect?'<span class="weapon-effect">'+(lv>=2?'Effect: ':'Tier 2: ')+effect+'</span>':'')+(reason?'<span class="weapon-reason">'+reason+'</span>':'')+'</div></div><em>'+(on?'In hand':'')+'</em><button type="button" class="buy" data-weapon="'+id+'"'+(on?' disabled':'')+'>'+(on?'Equipped':'Equip')+'</button><button type="button" class="buy" data-upgrade="'+id+'"'+(!safe||!cost||p.gold<cost?' disabled':'')+'>'+(cost?'Upgrade '+cost+' gold':'Max')+'</button></div>'}).join('')}
   else if(menuTab==='achievements'){const earned=ACHIEVEMENTS.filter(a=>(p.achievements||{})[a.id]).length,view=G.swarm&&p.swarmSave?Object.assign({},p.swarmSave,{achievements:p.achievements,swarmBest:p.swarmBest}):p;body='<p class="mhead">'+earned+' / '+ACHIEVEMENTS.length+' unlocked · Story progress is for this run. Some teamwork goals require multiplayer.</p>'+[...new Set(ACHIEVEMENTS.map(a=>a.group))].map(group=>'<h3 class="skill-group">'+group+'</h3>'+ACHIEVEMENTS.filter(a=>a.group===group).map(a=>{const done=!!(p.achievements||{})[a.id],value=Math.min(a.goal,achievementValue(view,a));return '<div class="achievement-card'+(done?' earned':'')+'"><span class="medal" aria-hidden="true">'+(done?'★':'◇')+'</span><div><strong>'+a.n+'</strong><span>'+a.d+'</span></div><em>'+(done?'Unlocked':value+' / '+a.goal)+'</em></div>'}).join('')).join('')}
-  else if(menuTab==='settings')body='<div class="settings-actions"><button class="ghost" type="button" data-setting="sound">'+(muted?'Sound off':'Sound on')+'</button>'+(canFullscreen?'<button class="ghost" type="button" data-setting="fsbtn">'+(fsEl()?'Exit fullscreen':'Fullscreen')+'</button>':'')+'<button class="ghost" type="button" data-setting="fx3btn">'+esc($('fx3btn').textContent)+'</button><button class="ghost" type="button" data-setting="shake" aria-pressed="'+abilShake+'">Ability shake '+(abilShake?'on':'off')+'</button></div>';
+  else if(menuTab==='settings')body='<div class="settings-actions"><button class="ghost" type="button" data-setting="sound">'+(muted?'Sound off':'Sound on')+'</button>'+(canFullscreen?'<button class="ghost" type="button" data-setting="fsbtn">'+(fsEl()?'Exit fullscreen':'Fullscreen')+'</button>':'')+'<button class="ghost" type="button" data-setting="fx3btn">'+esc($('fx3btn').textContent)+'</button><button class="ghost" type="button" data-setting="shake" aria-pressed="'+abilShake+'">Ability shake '+(abilShake?'on':'off')+'</button><button class="ghost" type="button" data-setting="vxcam" title="Voxel graphics only. Phones keep the isometric camera.">Camera: '+(vxCamIso?'Isometric':'Follow')+'</button><button class="ghost" type="button" data-setting="cammotion" aria-pressed="'+(camMotion==='reduced')+'">Camera motion: '+(camMotion==='reduced'?'Reduced':'Full')+'</button></div>';
   else if(!safe)body='<p class="mhead">Go to the green safehouse marker to use the '+(menuTab==='gym'?'gym':menuTab==='shop'?'shop':'travel board')+'. Follow its dot on the mini map.</p>';
   else if(menuTab==='gym'){body='<p class="mhead">Gold: <b>'+Math.floor(p.gold)+'</b>. Training is permanent and gets more expensive.</p>'+GYM.map(g=>{const r=p.train[g.id]||0,cost=gymCost(r);return'<div class="mrow"><div><strong>'+g.n+'</strong><span>'+g.d+'</span></div><em>'+r+' done</em><button type="button" class="buy" data-gym="'+g.id+'"'+(p.gold<cost?' disabled':'')+'>'+cost+' gold</button></div>'}).join('')}
   else if(menuTab==='shop'){body='<p class="mhead">Gold: <b>'+Math.floor(p.gold)+'</b>. You can carry up to 9 of each.</p>'+SHOP.map(s=>{const cost=shopCost(s),have=p[s.id];return'<div class="mrow"><div><strong>'+s.n+'</strong><span>'+s.d+'</span></div><em>'+have+' held</em><button type="button" class="buy" data-shop="'+s.id+'"'+(p.gold<cost||have>=9?' disabled':'')+'>'+cost+' gold</button></div>'}).join('')}
@@ -97,7 +97,7 @@ function renderMenu(){
   c.querySelectorAll('[data-boon]').forEach(b=>b.onclick=()=>{if(netOn())netAct('boon',b.dataset.boon);else{chooseBoon(b.dataset.boon);renderMenu()}});
   c.querySelectorAll('[data-upgrade]').forEach(b=>b.onclick=()=>{if(netOn())netAct('upgrade',b.dataset.upgrade);else{upgradeWeapon(b.dataset.upgrade);renderMenu()}});
   c.querySelectorAll('[data-weapon]').forEach(b=>b.onclick=()=>{if(netOn())netAct('weapon',b.dataset.weapon);else{equipWeapon(b.dataset.weapon);renderMenu()}});
-  c.querySelectorAll('[data-setting]').forEach(b=>b.onclick=async()=>{if(b.dataset.setting==='fx3btn')await gfxNext();else if(b.dataset.setting==='shake'){abilShake=!abilShake;store.set('dayrim-shake',abilShake?'1':'')}else $(b.dataset.setting).click();if(G.mode==='menu'&&menuTab==='settings')renderMenu()});
+  c.querySelectorAll('[data-setting]').forEach(b=>b.onclick=async()=>{if(b.dataset.setting==='fx3btn')await gfxNext();else if(b.dataset.setting==='shake'){abilShake=!abilShake;store.set('dayrim-shake',abilShake?'1':'')}else if(b.dataset.setting==='vxcam'){vxCamIso=!vxCamIso;store.set('dayrim-vxcam',vxCamIso?'iso':'follow')}else if(b.dataset.setting==='cammotion'){camMotion=camMotion==='reduced'?'full':'reduced';store.set('dayrim-cammotion',camMotion)}else $(b.dataset.setting).click();if(G.mode==='menu'&&menuTab==='settings')renderMenu()});
   $('tomenu').onclick=returnToMenu;
   c.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{menuTab=b.dataset.m;renderMenu()});c.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{toggleFullscreen();setTimeout(()=>{if(G.mode==='menu')renderMenu()},300)});
   c.querySelectorAll('[data-skill]').forEach(b=>b.onclick=()=>{if(netOn()){netAct('skill',b.dataset.skill);return}const skill=SKILLS.find(s=>s.id===b.dataset.skill);if(!skill||p.sp<=0||(p.skills[skill.id]||0)>=skill.max)return;p.sp--;p.skills[skill.id]=(p.skills[skill.id]||0)+1;recalc();writeSave();renderMenu()});
@@ -136,33 +136,62 @@ function toggleQuests(open,focus){if(!focus)qGlow=null;const show=open===undefin
 qpanel.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const a=b.dataset.q,id=b.dataset.id;
   if(a==='close')toggleQuests(false);else if(a==='track')setTrack(id);else if(a==='accept'){doAct('quest',id);store.set('dayrim-track',id);setTimeout(renderQuests,60)}});
 questBtn.onclick=()=>toggleQuests();$('trackbtn').onclick=()=>{trackNext();$('trackbtn').blur()};
+/* ---- The quest list (VOXEL_CAMERA_PLAN C1, owner request 2026-12-07) ----
+   Under the party panel on the left: the stage goal first, then each side quest that is not done (a finished one shows ✓ for
+   10 s). Click a quest to follow it: the lit path, the arrow and the light go there. Click it again to stop following. The
+   header button turns following off and on for everything ('off' is kept in dayrim-track; objTargets and the guide then show
+   nothing). Folded, only the followed quest shows; phones start folded and a boss fight folds it. A page element, like the
+   party panel, so clicks on it never reach the game and never fire an attack. What you follow is your own; no server change. */
+const qlist=$('qlist');let QLIST_H=0,qlHtml='',qlFold=null,qlBoss=null,qlLast='main';const qlDone={},QL_DONE=10000;
+const trackOff=()=>store.get('dayrim-track')==='off';
+function qlGoal(){const S=G.swarm,cur=objNow&&objNow(),q=quota(G.stage);
+  return S?(S.over?'Run ended · wave '+S.wave:S.breakT>0?'Wave '+S.wave+' · next in '+Math.ceil(S.breakT)+'s':'Wave '+S.wave+' · '+S.left+' left'):G.boss?'Defeat '+G.boss.name:G.shadeUp?'Defeat your shade':G.gate.open?'Boss gate open':G.story?storyTitle():cur?objLine(cur):'Defeat '+foeWord()+' '+Math.min(G.killsStage,q)+'/'+q}
+function qlState(q,d){if(q.st===2)return'✓ Done';if(q.st===0)return'Talk to '+d.giver;const n=Math.floor(q.have);return q.kind==='hold'?'Hold the ring '+n+'/'+q.need+'s':q.need>1?(d.item?d.item+' ':'')+n+'/'+q.need:({rescue:'Find: ',bounty:'Defeat: '}[q.kind]||'')+(d.item||'')}
+function qlRows(){const now=performance.now(),rows=[{id:'main',t:G.story?'Story':'Stage goal',s:qlGoal()}];
+  for(const q of G.side||[]){const d=sideDef(q.id);if(!d)continue;if(q.st===2){if(!qlDone[q.id])qlDone[q.id]=now;if(now-qlDone[q.id]>QL_DONE)continue}else delete qlDone[q.id];rows.push({id:q.id,t:d.title,s:qlState(q,d),done:q.st===2})}
+  return rows}
+function drawQuestList(x,y,w,scale=1,offY=0){const el=qlist;QLIST_H=0;if(!el)return 0;if(!G||!G.p||!G.w||G.mode!=='play'){if(!el.hidden)el.hidden=true;return 0}
+  if(qlFold===null)qlFold=!!touchMode;if(G.boss&&qlBoss!==G.boss){qlBoss=G.boss;qlFold=true}if(!G.boss)qlBoss=null;
+  const off=trackOff(),tid=trackId(),rows=qlRows(),live=rows.some(r=>r.id===tid&&!r.done),on=r=>!off&&(r.id===tid||(r.id==='main'&&!live));
+  const h='<div class="ql-head"><b>Quests</b><button type="button" data-ql="track" aria-pressed="'+!off+'" title="Follow quests with the lit path and arrow">Tracking '+(off?'off':'on')+'</button><button type="button" data-ql="fold" aria-expanded="'+!qlFold+'" aria-label="'+(qlFold?'Show all quests':'Fold the quest list')+'">'+(qlFold?'▸':'▾')+'</button></div>'+
+    '<div class="ql-rows">'+rows.map(r=>'<button type="button" class="ql-row'+(on(r)?' on':'')+(r.done?' done':'')+'" data-ql="row" data-id="'+esc(r.id)+'" aria-pressed="'+on(r)+'"><b>'+esc(r.t)+'</b><span>'+esc(r.s)+'</span></button>').join('')+'</div>';
+  if(h!==qlHtml){qlHtml=h;const box=el.querySelector('.ql-rows'),top=box?box.scrollTop:0;el.innerHTML=h;const nb=el.querySelector('.ql-rows');if(nb)nb.scrollTop=top}
+  el.classList.toggle('fold',!!qlFold);el.classList.toggle('none',!!qlFold&&!rows.some(on));
+  if(el.hidden)el.hidden=false;const st=el.style,L=x*scale+'px',T=(y*scale+offY)+'px',Wd=w*scale+'px';if(st.left!==L)st.left=L;if(st.top!==T)st.top=T;if(st.width!==Wd)st.width=Wd;
+  QLIST_H=el.offsetHeight/scale+6;return QLIST_H}
+if(qlist)qlist.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;b.blur();const a=b.dataset.ql;
+  if(a==='fold')qlFold=!qlFold;
+  else if(a==='track'){if(trackOff())setTrack(qlLast||'main');else{qlLast=trackId();setTrack('off')}sfx('menu')}
+  else if(a==='row'){const id=b.dataset.id;if(!trackOff()&&trackId()===id){qlLast=id;setTrack('off')}else{qlLast=id;setTrack(id)}sfx('menu')}
+  qlHtml=''});
 /* If the character art arrives after the character screen is drawn (slow connection, or the PNG fallback), draw it again */
 ATLAS.addEventListener('load',()=>{try{if(document.querySelector('#card .rc'))renderSelect()}catch(e){}});{const pe=$('party');if(pe)pe.addEventListener('click',ev=>{const b=ev.target.closest('[data-tp]');if(!b||b.disabled)return;b.blur();doAct('tp',+b.dataset.tp)})}{const ub=$('unstuckbtn');if(ub)ub.onclick=()=>{ub.blur();doAct('unstuck')}}{const hb=$('hopbtn');if(hb)hb.onclick=()=>{hb.blur();doAct('ride')}}
 const nearGiver=()=>G.p&&(G.props||[]).find(o=>(o.k||o.kind)==='sq_giver'&&Math.hypot(o.x-G.p.x,o.y-G.p.y)<46);
 /* The hold-to-charge tiers, as shown in character details */
 const QUICK_TEXT={
- Firefighter:'Fire axe hits +2. Hold to charge: blue (1.2 s) +4, green (3 s hold) +6, red (6 s hold) +10.',
- Voidwalker:'Basic shots open a small void that pushes enemies back (+1). Hold to charge a void area at your aim: blue +1, green (3 s hold) +2, red (6 s hold) +3 and scares enemies for 1 s.',
- 'Shadow Monarch':'Sword hits steal life (+1, 10% of the damage). Hold to charge: blue +1 dmg and +1 life steal, green (3 s hold) +2 and +2, red (6 s hold) +5 dmg and +4 life steal.',
- Detective:'Gun shots hit +1 and push back; keep firing for 2 s and attack speed goes +2. Hold to charge: blue (1.2 s) +3, green (3 s hold) +4, red (6 s hold) +7, all with a heavy push, and on red you roll aside.',
- Ranger:'Arrows hit +1 and push back; keep firing for 2 s and attack speed goes +2. Hold to charge: blue (1.2 s) +3, green (3 s hold) +4, red (6 s hold) +7, all with a heavy push, and red empowers your next shots (+4) for 4 s.',
- Inventor:'Ray gun shots hit +1 and slow enemies; keep firing for 2 s and attack speed goes +2. Hold to charge: blue (1.2 s) +2 with a push and a slow, green (3 s hold) +4 with a harder push and slow, red (6 s hold) a green-blue ray beam (+5) through every enemy in a line, slowing them.',
- Vigilante:'A wide hook sweep that hits +1 and pushes back; keep attacking for 2 s and attack speed goes +2. Hold to charge: blue (1.2 s) +2 with +1 reach, green (3 s hold) +4 with +2 reach, red (6 s hold) +7 with +4 reach and a heavy push.',
- Patriot:'Wind blasts hit +1 and push back; keep firing for 2 s and attack speed goes +2. Hold to charge: blue (1.2 s) is the charged attack, green (3 s hold) hits twice as hard, red (6 s hold) four times as hard.',
- Guardian:'Sword swings behind the shield hit +1 and taunt the enemy. Hold to charge: blue (1.2 s) Shield Slam, a close cone that stuns (×1.5); green (3 s hold) Bulwark Wave, a long cone that throws enemies back (×2.5); red (6 s hold) Judgement, a holy ring that stuns and taunts everything around you (×4).',
- 'Soul Forger':'Hammer hits +1 and splash molten sparks on enemies next to the target. Hold to charge: blue (1.2 s) Anvil Slam, a ring around you (×2); green (3 s hold) Molten Fissure, a burning line ahead (×3); red (6 s hold) Anvil Fall, an anvil crushes your aim and stuns (×5).',
- Pyromancer:'Fire bolts hit +1 and set enemies ablaze for 3 s. Hold to charge: blue (1.2 s) Flame Wave, a cone of fire (×2); green (3 s hold) Fire Wall, the wave plus burning ground (×3); red (6 s hold) Flame Pillar at your aim that stuns (×5).',
+ Firefighter:'Fire axe hits +2. Hold to charge: blue (1.2 s) +4, green (2 s hold) +6, red (4 s hold) +10.',
+ Voidwalker:'Basic shots open a small void that pushes enemies back (+1). Hold to charge a void area at your aim: blue +1, green (2 s hold) +2, red (4 s hold) +3 and scares enemies for 1 s.',
+ 'Shadow Monarch':'Sword hits steal life (+1, 10% of the damage). Hold to charge: blue +1 dmg and +1 life steal, green (2 s hold) +2 and +2, red (4 s hold) +5 dmg and +4 life steal.',
+ Detective:'Gun shots hit +1 and push back; keep firing for 2 s and attack speed goes +2. Hold to charge: blue (1.2 s) +3, green (2 s hold) +4, red (4 s hold) +7, all with a heavy push, and on red you roll aside.',
+ Ranger:'Arrows hit +1 and push back; keep firing for 2 s and attack speed goes +2. Hold to charge: blue (1.2 s) +3, green (2 s hold) +4, red (4 s hold) +7, all with a heavy push, and red empowers your next shots (+4) for 4 s.',
+ Inventor:'Ray gun shots hit +1 and slow enemies; keep firing for 2 s and attack speed goes +2. Hold to charge: blue (1.2 s) +2 with a push and a slow, green (2 s hold) +4 with a harder push and slow, red (4 s hold) a green-blue ray beam (+5) through every enemy in a line, slowing them.',
+ Vigilante:'A wide hook sweep that hits +1 and pushes back; keep attacking for 2 s and attack speed goes +2. Hold to charge: blue (1.2 s) +2 with +1 reach, green (2 s hold) +4 with +2 reach, red (4 s hold) +7 with +4 reach and a heavy push.',
+ Patriot:'Wind blasts hit +1 and push back; keep firing for 2 s and attack speed goes +2. Hold to charge: blue (1.2 s) is the charged attack, green (2 s hold) hits twice as hard, red (4 s hold) four times as hard.',
+ Guardian:'Sword swings behind the shield hit +1 and taunt the enemy. Hold to charge: blue (1.2 s) Shield Slam, a close cone that stuns (×1.5); green (2 s hold) Bulwark Wave, a long cone that throws enemies back (×2.5); red (4 s hold) Judgement, a holy ring that stuns and taunts everything around you (×4).',
+ 'Soul Forger':'Hammer hits +1 and splash molten sparks on enemies next to the target. Hold to charge: blue (1.2 s) Anvil Slam, a ring around you (×2); green (2 s hold) Molten Fissure, a burning line ahead (×3); red (4 s hold) Anvil Fall, an anvil crushes your aim and stuns (×5).',
+ Pyromancer:'Fire bolts hit +1 and set enemies ablaze for 3 s. Hold to charge: blue (1.2 s) Flame Wave, a cone of fire (×2); green (2 s hold) Fire Wall, the wave plus burning ground (×3); red (4 s hold) Flame Pillar at your aim that stuns (×5).',
  Gunslinger:'No charged attack: hold attack to keep firing the sawed-off shotgun in a combo of three blasts, ×2, ×2 and ×3, then it starts again. Shots push back, and after 2 s of steady fire attack speed goes +2.',
- Sage:'White spells hit +1 and push back; keep casting for 2 s and attack speed goes +2 and the push +2. Hold to charge a beam: blue (1.2 s) +3, green (3 s hold) +4, red (6 s hold) +6, and red also slows every enemy near you for 3 s.',
- 'Void Empress':'Basic shots open a void that pushes enemies back (+2). Hold to charge a void area at your aim: blue +2, green (3 s hold) +4, red (6 s hold) +5 and scares enemies for 2 s.'};
+ Sage:'White spells hit +1 and push back; keep casting for 2 s and attack speed goes +2 and the push +2. Hold to charge a beam: blue (1.2 s) +3, green (2 s hold) +4, red (4 s hold) +6, and red also slows every enemy near you for 3 s.',
+ Beastmaster:'His spear thrusts straight ahead, farther than a sword reaches but in a narrow line. Hold to charge Spear Flurry, quick thrusts in a fan: blue (1.2 s) 3, green (2 s hold) 5 and harder, red (4 s hold) 7 and hardest.',
+ 'Void Empress':'Basic shots open a void that pushes enemies back (+2). Hold to charge a void area at your aim: blue +2, green (2 s hold) +4, red (4 s hold) +5 and scares enemies for 2 s.'};
 /* AI teammates for single play: none, +1, +2 or +3, remembered on this device */
 const mates=()=>clamp(+(store.get('dayrim-mates')||0)|0,0,3);
-function quickAttackText(n){if(QUICK_TEXT[n])return QUICK_TEXT[n];if(n==='Chronomancer')return 'Hold to charge a time-stop fan. Blue (1.2 s) freezes enemies hit for 2 s, green (3 s hold) for 4 s, red (6 s hold) for 6 s, and frozen enemies take 50% more from you. Basic shots rewind enemies two steps.';
-  return 'Hold to charge. Blue (1.2 s) is the charged attack, green (3 s hold) hits twice as hard, red (6 s hold) four times as hard.'}
+function quickAttackText(n){if(QUICK_TEXT[n])return QUICK_TEXT[n];if(n==='Chronomancer')return 'Hold to charge a time-stop fan. Blue (1.2 s) freezes enemies hit for 2 s, green (2 s hold) for 4 s, red (4 s hold) for 6 s, and frozen enemies take 50% more from you. Basic shots rewind enemies two steps.';
+  return 'Hold to charge. Blue (1.2 s) is the charged attack, green (2 s hold) hits twice as hard, red (4 s hold) four times as hard.'}
 /* Input. Online, actions go to the server. Alone, they run here. */
-const LOCAL_ACT={quest:v=>sideAccept(v),unstuck:()=>doUnstuck(),ride:()=>doRide(),tp:v=>doTeleport(v),dash:()=>doDash(),ult:()=>doUlt(),team:()=>doTeam(),special:()=>doMove('special'),ability:()=>doAbility(),use:()=>doUse(),spell:()=>doSpell(),heal:()=>doHeal(),potion:()=>usePotion(),fast:()=>useFast(),magic:()=>useMagic(),tonic:()=>useTonic(),cycle:d=>cycleWeapon(d)};
+const LOCAL_ACT={gun:()=>gunUse(),quest:v=>sideAccept(v),unstuck:()=>doUnstuck(),ride:()=>doRide(),tp:v=>doTeleport(v),dash:()=>doDash(),ult:()=>doUlt(),team:()=>doTeam(),special:()=>doMove('special'),ability:()=>doAbility(),use:()=>doUse(),spell:()=>doSpell(),heal:()=>doHeal(),potion:()=>usePotion(),fast:()=>useFast(),magic:()=>useMagic(),tonic:()=>useTonic(),cycle:d=>cycleWeapon(d)};
 /* Name shown in menus: Ability → what using it does. How to use it is the same for everyone. */
-const RIDE_FX=new Set(['truck','bat','aegis','anvil','wolf','shade','lasso','cyborg','raise']),abilityTitle=ab=>ab.n+' → '+ab.use,ABILITY_HOW='Press C to ready it, then click to use it (on touch, tap Ability again). C again cancels; for buffs and grabs it fires the finisher.';
+const RIDE_FX=new Set(['truck','bat','aegis','anvil','wolf','shade','lasso','cyborg','raise']),abilityTitle=ab=>ab.use?ab.n+' → '+ab.use:ab.n,ABILITY_HOW='Press C to ready it, then click to use it (on touch, tap Ability again). C again cancels; for buffs and grabs it fires the finisher.';
 function doAct(n,v){if(G.p&&(G.p.deadT>0||G.p.respawnT>0))return;if(n==='ability')touchAim=null;if(netOn())netAct(n,v);else LOCAL_ACT[n](v)}
 /* Screen point → world point; the voxel preview's isometric camera has its own mapping */
 function scrPt(cx,cy){const r=canvas.getBoundingClientRect(),x=cx-r.left,y=cy-r.top;if(vxOn())return vxUnproject(x,y);return{x:G.cam.x+(x-W/2)/zoom,y:G.cam.y+(y-H/2)/zoom}}
@@ -240,11 +269,15 @@ function loopTrim(s,b){const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<
    usual sound (the same ambience Stage 1 has). While it plays the bird track (ambience A) drops to half so the song sits
    on top. Boss music takes over in a boss fight. (Owner request 2026-11-29: it was too loud looping on even stages.) */
 const SONG={k:'mus_for_the_king',ms:10000,fade:2.5,vol:.16,birds:.5};let songSrc=null,songStageSeen=null,songAt=-1e9;
-const songStage=()=>{if(!G||G.story||G.mode==='title')return false;if(G.w&&G.w!==songStageSeen){songStageSeen=G.w;songAt=performance.now()}return performance.now()-songAt<SONG.ms};
-function stageSong(){const want=!muted&&!!ac&&!!SOUND_BUF[SONG.k]&&!!G&&G.mode!=='title'&&!G.boss&&!victoryOn()&&songStage();
+/* The song plays once for each new stage of a run: waking on the same stage after a fall builds a new map but does not
+   start it again (2026-12-08). It waits until any music before it has faded (musQuiet), so two songs never overlap. */
+let songKey=null;
+const songStage=()=>{if(!G||G.story||G.mode==='title')return false;if(G.w&&(songStageSeen!==G||songKey!==G.stage)){songStageSeen=G;songKey=G.stage;songAt=performance.now()}return performance.now()-songAt<SONG.ms};
+let musQuiet=0;const musBusy=()=>!!ac&&ac.currentTime<musQuiet;
+function stageSong(){const want=!muted&&!!ac&&!!SOUND_BUF[SONG.k]&&!!G&&G.mode!=='title'&&!G.boss&&!victoryOn()&&songStage()&&(!!songSrc||!musBusy());
   if(want===!!songSrc)return;const now=ac?ac.currentTime:0;
   if(want){try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF[SONG.k];s.loop=true;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(SONG.vol,now+2.5);s.connect(g).connect(ac.destination);s.start();songSrc={s,g}}catch(e){songSrc=null}}
-  else{const o=songSrc;songSrc=null;try{o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.linearRampToValueAtTime(0,now+SONG.fade);o.s.stop(now+SONG.fade+.05)}catch(e){}}}
+  else{const o=songSrc,f=!G||G.mode==='title'?1:SONG.fade;songSrc=null;try{o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.linearRampToValueAtTime(0,now+f);o.s.stop(now+f+.05)}catch(e){}}}
 abilShake=store.get('dayrim-shake')==='1';
 /* A jump over a water border: a short rush of air as someone takes off, then a splash or a step where they land */
 function jumpSound(a,on,wet){if(muted||!ac)return;const p=G.p,d=a===p?0:Math.hypot(a.x-p.x,a.y-p.y),v=(a===p?1:.5)*clamp(1-d/620,0,1);if(v<.05)return;
@@ -307,18 +340,30 @@ const victoryOn=()=>!!G&&G.stage===victoryStage&&performance.now()-victoryAt<VIC
 const lateDue=t=>t>=BOSS_LATE.after&&((t-BOSS_LATE.after)%(BOSS_LATE.burst+BOSS_LATE.gap))<BOSS_LATE.burst;let lateMus=null;
 /* The burst plays on top of the entrance music, which dips under it, so the entrance music never restarts */
 function lateBurst(on){if(!ac||on===!!lateMus)return;const now=ac.currentTime;
-  if(on&&SOUND_BUF.mus_boss_late){try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF.mus_boss_late;loopTrim(s,SOUND_BUF.mus_boss_late);g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(BOSS_MUS.mus_boss_late,now+.6);s.connect(g).connect(ac.destination);s.start();lateMus={s,g};
+  if(on&&SOUND_BUF.mus_boss_late){try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF.mus_boss_late;loopTrim(s,SOUND_BUF.mus_boss_late);g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(BOSS_MUS.mus_boss_late,now+.6);s.connect(g).connect(musOut());s.start();lateMus={s,g};
     if(bossMus&&bossMus.k==='mus_boss')bossMus.g.gain.setTargetAtTime(BOSS_MUS.mus_boss*.25,now,.3)}catch(e){lateMus=null}}
   else if(!on){const o=lateMus;lateMus=null;try{o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.linearRampToValueAtTime(0,now+1.2);o.s.stop(now+1.25)}catch(e){}if(bossMus&&bossMus.k==='mus_boss')try{bossMus.g.gain.setTargetAtTime(BOSS_MUS.mus_boss,now,.5)}catch(e){}}}let bossMus=null,bossT0=0,bossSeen=null,bossLastHp=1,downSeen={},stageSeen=0;
-function setBossMusic(k){if(bossMus&&bossMus.k===k)return;const now=ac.currentTime;if(bossMus){const o=bossMus,f=o.k==='mus_victory'?VICTORY_FADE:1.5;try{o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.linearRampToValueAtTime(0,now+f);o.s.stop(now+f+.05)}catch(e){}bossMus=null}
-  if(k&&SOUND_BUF[k]){try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF[k];loopTrim(s,SOUND_BUF[k]);g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(BOSS_MUS[k],now+1.5);s.connect(g).connect(ac.destination);s.start();bossMus={k,s,g}}catch(e){}}}
+/* The order through a boss (VOXEL_CAMERA_PLAN C4, 2026-12-08): the boss music stops in 0.4 s when the boss falls and the victory
+   music starts 0.3 s after; a new stage or the menu cuts the victory music in 1 s (fade), and the stage song waits for it
+   (musQuiet). All boss music goes through musDuck, which drops to 30% under the "You fell" card. */
+const MUS_CUT={boss:.4,victoryIn:.3,stage:1};let musDuck=null;
+const musOut=()=>{if(!musDuck){musDuck=ac.createGain();musDuck.connect(ac.destination)}return musDuck};
+function setBossMusic(k,fade){if(bossMus&&bossMus.k===k)return;const now=ac.currentTime;if(bossMus){const o=bossMus,f=fade!==undefined?fade:o.k==='mus_victory'?VICTORY_FADE:k==='mus_victory'?MUS_CUT.boss:1.5;try{o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.linearRampToValueAtTime(0,now+f);o.s.stop(now+f+.05)}catch(e){}bossMus=null;musQuiet=Math.max(musQuiet,now+f)}
+  if(k&&SOUND_BUF[k]){try{const s=ac.createBufferSource(),g=ac.createGain(),at=now+(k==='mus_victory'?MUS_CUT.victoryIn:0);s.buffer=SOUND_BUF[k];loopTrim(s,SOUND_BUF[k]);g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(BOSS_MUS[k],at+(k==='mus_victory'?.3:1.5));s.connect(g).connect(musOut());s.start(at);bossMus={k,s,g}}catch(e){}}}
 const isDown=q=>q.deadT>0||q.downed||q.hp<=0;
 /* Watches the game each frame for moments that have a sound: a boss arriving or falling, and players going down */
-function soundWatch(){if(!ac||!G||!G.p||G.mode==='title'){if(bossMus&&ac)setBossMusic(null);if(ac)lateBurst(false);bossSeen=null;downSeen={};return}
-  if(G.stage!==stageSeen){stageSeen=G.stage;bossSeen=null}
-  const b=G.boss;if(b&&b!==bossSeen){bossSeen=b;bossT0=G.t;announce('boss_fight',3)}
+/* A boss counts as beaten only when the rules' kill count (G.bossDown) goes up within 2 s of it leaving: a wipe, a restart or
+   joining a room never plays "Boss defeated". After that line no other announcer line plays for 3 s. */
+let bossDownSeen=null,bossDownG=null,bossGone=0;const BOSS_QUIET=3000;
+function soundWatch(){if(!ac||!G||!G.p||G.mode==='title'){if(bossMus&&ac)setBossMusic(null,MUS_CUT.stage);if(ac)lateBurst(false);bossSeen=null;downSeen={};return}
+  const bd=G.bossDown||0;if(bossDownG!==G||bossDownSeen===null||bd<bossDownSeen){bossDownG=G;bossDownSeen=bd}
+  if(G.stage!==stageSeen){stageSeen=G.stage;bossSeen=null;if(bossMus&&bossMus.k==='mus_victory')setBossMusic(null,MUS_CUT.stage)}
+  const b=G.boss;if(b&&b!==bossSeen){bossSeen=b;bossT0=G.t;bossGone=0;announce('boss_fight',3)}
   if(b){bossLastHp=b.hp/(b.maxHp||1);setBossMusic(muted?null:'mus_boss');lateBurst(!muted&&lateDue(G.t-bossT0))}
-  else{lateBurst(false);if(bossSeen&&(bossSeen.dead||bossSeen.hp<=bossSeen.maxHp*.25||bossLastHp<.25)){announce('boss_defeated',4);victoryAt=performance.now();victoryStage=G.stage}bossSeen=null;setBossMusic(!muted&&victoryOn()?'mus_victory':null)}
+  else{lateBurst(false);if(bossSeen){if(!bossGone)bossGone=performance.now();if(bd>bossDownSeen){announce('boss_defeated',4);annUntil=Math.max(annUntil,performance.now()+BOSS_QUIET);victoryAt=performance.now();victoryStage=G.stage;bossSeen=null}else if(performance.now()-bossGone>2000)bossSeen=null}
+    setBossMusic(!muted&&victoryOn()?'mus_victory':null)}
+  bossDownSeen=bd;
+  if(musDuck)try{const d=G.mode==='dead'?.3:1;if(Math.abs(musDuck.gain.value-d)>.01&&musDuck.want!==d){musDuck.want=d;musDuck.gain.setTargetAtTime(d,ac.currentTime,.25)}}catch(e){}
   gameAmbience();stageSong();watchFirstBlood();
   const me=G.p,ps=G.players||[me];for(const q of ps){const d=isDown(q),was=!!downSeen[q.id||0];downSeen[q.id||0]=d;if(!d||was)continue;
     const all=ps.every(isDown),others=ps.filter(o=>o!==q);
@@ -350,7 +395,7 @@ let touchAbilFor=null;
 function touchAbilityLabels(ab){const box=$('touch-ability');box.hidden=!ab;if(!ab)return;const p=G.p,name=p.abil?ab.use:ab.n,b=box.querySelector('[data-a="ability"]');b.classList.toggle('armed',!!p.abil);if(touchAbilFor===name)return;touchAbilFor=name;
   const l=b.querySelector('.touch-label');l.textContent=name;l.classList.toggle('long',name.length>8)}
 function updateTouchStatus(){if(!touchMode||G.mode!=='play'||!G.p)return;touchAbilityLabels(abilityOf(G.p));const p=G.p,cd=p.cd||{},kit=!!kitOf(p),wait=t=>t>0?Math.ceil(t)+'s':'',low=p.hp>=p.s.maxHp,states={
-  dash:wait(cd.dash),team:wait(p.teamCd),ability:p.abilCast?'Casting':p.abil?'Tap again':wait(p.abilT),ult:p.rage<100?Math.floor(p.rage)+'%':'',special:kit?wait(p.specT):'—',
+  dash:wait(cd.dash),team:wait(p.teamCd),ability:p.abilCast?'Casting':p.abil?'Tap again':petOf(p)?'Wolf out':wait(p.abilT),ult:p.rage<100?Math.floor(p.rage)+'%':'',special:kit?wait(p.specT):'—',
   spell:kit?(p.mv?'Busy':''):(wait(cd.bolt)||(p.mana<p.s.spellCost?'Mana':'')),heal:wait(cd.pull)||(p.mana<22?'Mana':low?'Full':''),
   potion:wait(cd.potion)||(!p.potions?'Empty':low?'Full':''),fast:wait(p.fastT)||(!p.fast?'Empty':''),magic:wait(p.magicT)||(!p.magic?'Empty':''),tonic:!p.stamina?'Empty':(p.stam>=stamMax(p)?'Full':'')};
   const near=!(p.deadT>0||p.respawnT>0)&&((G.players||[]).some(q=>q!==p&&q.deadT>0&&dist(p,q)<=(archKey(p.char)==='medic'?120:60))||(G.npcs||[]).some(q=>q.wounded&&!q.dead&&dist(p,q)<=Math.max(archKey(p.char)==='medic'?120:60,80)));$('touch').querySelector('[data-a=revive]').classList.toggle('nearby',near);
@@ -374,7 +419,7 @@ function pv3Load(){if(PV3.pv||PV3.loading||PV3.failed)return;PV3.loading=true;
   if(FX3.mod)done(FX3.mod);else import(new URL(THREE_WORLD_URL,document.baseURI).href).then(m=>{if(!FX3.mod)FX3.mod=m;done(m)},e=>{PV3.failed=true;PV3.loading=false;console.warn('Voxel preview unavailable',e)})}
 /* the ability in the preview: the body record changed into its form, plus extra records (truck, decoy, ally, ghosts) */
 function pv3Ability(h,name,ab,u,front){const fx=ab?ab.fx:'',extra=[],face=h.face,stand=Object.assign({},h);
-  if(fx==='wolf'){Object.assign(h,{kind:'form',key:'pv:wolf',art:vxFormArt('wolf',{char:name,face,moving:false},0,false),weapon:undefined,wart:undefined,size:1,anim:'idle'})}
+  if(fx==='wolf'){Object.assign(h,{kind:'wolf',key:'pv:wolf',art:{},weapon:undefined,wart:undefined,size:h.size*1.13,anim:'idle'})}
   else if(fx==='truck'){Object.assign(h,{z:18,seated:true,anim:'idle'});extra.push({kind:'form',key:'pv:truck',art:vxFormArt('truck',{char:name,face,moving:false},0,false),size:1,x:0,y:0,face,hit:0,dash:-1,blink:false,sink:false})}
   else if(fx==='aegis'||fx==='anvil'){h.dome={r:76,col:fx==='aegis'?0xffe178:0xff963c};h.anim='guard';h.guard=true}
   else if(fx==='titan'){h.size=1.55*1.35;h.anim='idle'}
@@ -383,6 +428,7 @@ function pv3Ability(h,name,ab,u,front){const fx=ab?ab.fx:'',extra=[],face=h.face
   else if(fx==='blitz'){h.anim='run';h.moving=h.sprint=true;h.walk=u*17;const a=face;for(let i=1;i<=3;i++)extra.push(Object.assign({},h,{key:'pv:ghost'+i,x:-Math.cos(a)*i*14,y:-Math.sin(a)*i*14,ghost:.3/i}))}
   else if(fx==='decoy'){h.anim='cast';h.f=0;extra.push(Object.assign({},stand,{key:'pv:decoy',x:-34,y:12,ghost:.5,face:face+.4}))}
   else if(fx==='dual'){const sp=SPECS[name]||{};h.offArt=vxWeaponArt('shotgun',undefined,sp.s);h.atk=true;h.anim='attack';h.q=(u/.38)%1;h.face=face+u*3.4}// both guns, turning all the way round
+  else if(fx==='spiritwolf'){h.anim='cast';h.f=0;const b=u>2.5&&u<3.1?Math.sin((u-2.5)/.6*Math.PI):0;extra.push({kind:'gwolf',key:'pv:gwolf',uid:'pv:gwolf',x:40,y:22,face:.4,moving:false,run:false,charge:false,bite:b,hit:0,rise:Math.min(1,u/1.2),blink:false,size:1.7,jump:-1,walk:0,dash:-1,dead:false,sink:false})}// the ghost wolf rises at his front right, side on as on the card, then snaps
   else if(fx==='cyborg'){h.anim='cast';h.f=0;const sp=SPECS.Cyborg||{};extra.push(Object.assign({},stand,{kind:'rig',key:'pv:ally',name:'Cyborg',spec:sp,art:{head:vxHeadArt('Cyborg')},weapon:sp.w,wc:sp.wc,wart:vxWeaponArt(sp.w,sp.wc,sp.s),x:-36,y:14,face:face+.3,anim:'idle'}))}
   else{h.anim='cast';h.f=u%1<.5?0:1}
   return extra}
@@ -447,7 +493,7 @@ function tick(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;c
   {const hide=aimHidden()?'none':'';if(canvas.style.cursor!==hide)canvas.style.cursor=hide}
   questGlowStep();footsteps();soundWatch();
   touchStatusT-=dt;if(touchStatusT<=0){touchStatusT=.1;updateTouchStatus();updateScoutButton();storyButton()}
-  {const pe=$('party');if(pe&&!pe.hidden&&G.mode!=='play')pe.hidden=true}
+  {const pe=$('party');if(pe&&!pe.hidden&&G.mode!=='play')pe.hidden=true;if(qlist&&!qlist.hidden&&G.mode!=='play'){qlist.hidden=true;QLIST_H=0}}
   {const hb=$('hopbtn'),me=G.p;if(hb){const drv=!!me&&riding(me),seat=drv&&seatedWith(me),on=G.mode==='play'&&!!me&&(!!me.rideWith||canHopIn(me)||(drv&&(!!seat||!!pickUpTarget(me))));if(hb.hidden===on)hb.hidden=!on;const t=!me?'':me.rideWith?'In the fire truck · Hop out (H or Space)':drv?(seat?'Drop off (H)':'Pick up (H)'):'Hop in (H)';if(on&&hb.textContent!==t)hb.textContent=t}}
   try{render();drawFx3(now)}catch(err){ctx=ctx0;shadowTo=null;W3.d3=false;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';if(!window.__renderErr){window.__renderErr=err.message;console.error(err)}}
   statT+=dt;if(isDirty){isDirty=false;statT=0;renderPanel()}else if(statT>.25){statT=0;renderStats()}
@@ -481,5 +527,5 @@ function splashTick(now){if(!splashOn())return;const dt=Math.min(.05,(now-(spLas
   drawEmbers($('spfx'),spEmbers,dt);requestAnimationFrame(splashTick)}
 demoScene();resize();setMode('title');
 initModes();initSplash();
-window.__dayrim={get state(){return G},net,objTargets,get sound(){return{song:!!songSrc,victory:victoryOn(),late:!!lateMus,birds:ambGains.ambA?+ambGains.ambA.gain.value.toFixed(2):null,boss:bossMus&&bossMus.k,announced:[...(window.__annLog||[])],ambiencePlaying:!!ambGain,layers:Object.fromEntries(Object.entries(ambGains).map(([k,g])=>[k,+g.gain.value.toFixed(3)])),steps:(window.__stepLog||[]).length,loaded:Object.keys(SOUND_BUF),menuPlaying:frontKey==='menu'||(!!frontKey&&!splashOn()),frontSong:frontKey,frontOrder:frontOrder.slice(),frontI,firstBloodAt:firstBloodAt===-Infinity?null:Math.round(firstBloodAt),titlePlaying:!!frontKey&&splashOn(),titleGain:frontGain&&+frontGain.gain.value.toFixed(2),ambiencePlaying:!!ambGain,layers:Object.fromEntries(Object.entries(ambGains).map(([k,g])=>[k,+g.gain.value.toFixed(3)])),context:ac&&ac.state,muted}},enterStage,summonBoss,recalc,frame,SPECS,update,keys,mouse,doDash,usePotion,useFast,useMagic,setMode,newRun,gymCost,shopCost,SKILLS,dropLoot,VOICE_BUF,voice,doUlt,addRage,doMove,KIT_OF,KIT,spawnVillainPair,spawnMob,SHOP,GYM,recLevel,quota,xpNeed,STAGES,idx,MW,MH,T,dist,los,drawBossSprite,bossPose,drawBossDeath,doSpell,doHeal,wearBest,equipWeapon,weaponDamage,WEAPONS,METHODS,STATS,guardArmor,ROSTER,STORY,storyBegin,storyMap,storyDone,storyAct,dlgNext,dlgSkip,showModes,killEnemy};
+window.__dayrim={get state(){return G},net,objTargets,get sound(){return{song:!!songSrc,victory:victoryOn(),duck:musDuck?+musDuck.gain.value.toFixed(2):1,songWait:musBusy(),quiet:ac?+(musQuiet-ac.currentTime).toFixed(2):0,t:ac?+ac.currentTime.toFixed(2):0,late:!!lateMus,birds:ambGains.ambA?+ambGains.ambA.gain.value.toFixed(2):null,boss:bossMus&&bossMus.k,announced:[...(window.__annLog||[])],ambiencePlaying:!!ambGain,layers:Object.fromEntries(Object.entries(ambGains).map(([k,g])=>[k,+g.gain.value.toFixed(3)])),steps:(window.__stepLog||[]).length,loaded:Object.keys(SOUND_BUF),menuPlaying:frontKey==='menu'||(!!frontKey&&!splashOn()),frontSong:frontKey,frontOrder:frontOrder.slice(),frontI,firstBloodAt:firstBloodAt===-Infinity?null:Math.round(firstBloodAt),titlePlaying:!!frontKey&&splashOn(),titleGain:frontGain&&+frontGain.gain.value.toFixed(2),ambiencePlaying:!!ambGain,layers:Object.fromEntries(Object.entries(ambGains).map(([k,g])=>[k,+g.gain.value.toFixed(3)])),context:ac&&ac.state,muted}},enterStage,summonBoss,recalc,frame,SPECS,update,keys,mouse,doDash,usePotion,useFast,useMagic,setMode,newRun,gymCost,shopCost,SKILLS,dropLoot,VOICE_BUF,voice,doUlt,addRage,doMove,KIT_OF,KIT,spawnVillainPair,spawnMob,SHOP,GYM,recLevel,quota,xpNeed,STAGES,idx,MW,MH,T,dist,los,drawBossSprite,bossPose,drawBossDeath,doSpell,doHeal,wearBest,equipWeapon,weaponDamage,WEAPONS,METHODS,STATS,guardArmor,ROSTER,STORY,storyBegin,storyMap,storyDone,storyAct,dlgNext,dlgSkip,showModes,killEnemy};
 requestAnimationFrame(tick);

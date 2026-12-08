@@ -346,6 +346,7 @@ const adv=r=>{G().killsStage=T.quota(G().stage);s.step(r,1/30);r.ev.length=0};
  ok(b.done&&e.stunT>0&&!(f.stunT>0),'the third strike rings it and stuns the enemies near it, not the ones far away');
  ok(Math.abs(T.tideAt(G().tideT)-1)<1e-9&&T.tideAt(G().tideT+T.TIDE.fall*.5)<.6,'the water starts to fall from where it stood');
  ok(T.objTargets().length===2&&T.objTargets().every(t=>t.label==='Bell'),'the map points at the two that are left');
+ ok(T.objTargets('off').length===0&&T.objTargets('main').length===2,'with following turned off the map points at nothing, and following the stage goal points at the bells again (quest list, 2026-12-08)');
  // every kind of attack counts, and so does holding F
  const c=bs[1];clear();for(let y=-3;y<=3;y++)for(let x=-7;x<=7;x++){const W=G().w,k=T.tileAt((c.x/T.TILE|0)+x,(c.y/T.TILE|0)+y);if(k>=0&&k<W.map.length)W.map[k]=0}p.x=c.x+40;p.y=c.y;p.face=Math.PI;p.weapon='fists';p.inv=1e9;G().p=p;p.cd.slash=0;T.doAttack();go();ok(c.by===1,'a melee swing strikes a bell');
  clear();G().t+=1;p.x=c.x+200;p.y=c.y;p.weapon='pistol';p.weapons.push('pistol');p.face=Math.PI;p.swing=p.atkT=0;G().p=p;p.cd.slash=0;T.doAttack();for(let i=0;i<40&&c.by<2;i++){clear();p.x=c.x+200;p.y=c.y;p.face=Math.PI;go()}ok(c.by===2,'a shot from a distance does too');
@@ -808,8 +809,8 @@ const adv=r=>{G().killsStage=T.quota(G().stage);s.step(r,1/30);r.ev.length=0};
  ok(Math.abs(c.s.regen/d.s.regen-T.CASTER_REGEN)<1e-9&&Math.abs(n.s.regen/d.s.regen-T.CASTER_REGEN)<1e-9,'casters regain mana twice as fast')}
 // Every character has an Ability and Use pair, and each one lands.
 const PLAY=Object.keys(T.ROSTER.hero).concat(Object.keys(T.ROSTER.villain));
-ok(PLAY.every(n=>T.ABILITIES[n]&&T.ABILITY_FIRE[T.ABILITIES[n].fx]&&T.ABILITIES[n].n&&T.ABILITIES[n].use),'all '+PLAY.length+' playable characters have an Ability and a Use');
-for(const ch of PLAY){const ab=T.ABILITIES[ch],r=mk(),p=s.createRoom(r,ch,null,'Ab');T.enter(r);G().enemies=[];G().npcs=[];G().p=p;const e=T.spawnMob(0,{x:p.x+40,y:p.y},false);e.hp=e.maxHp=1e7;e.sp=0;
+ok(PLAY.every(n=>T.ABILITIES[n]&&T.ABILITY_FIRE[T.ABILITIES[n].fx]&&T.ABILITIES[n].n&&(T.ABILITIES[n].use||T.ABILITIES[n].fx==='spiritwolf')),'all '+PLAY.length+' playable characters have an Ability, and all but the Beastmaster (one press, a wolf) a Use');
+for(const ch of PLAY){const ab=T.ABILITIES[ch];if(ab.fx==='spiritwolf')continue;const r=mk(),p=s.createRoom(r,ch,null,'Ab');T.enter(r);G().enemies=[];G().npcs=[];G().p=p;const e=T.spawnMob(0,{x:p.x+40,y:p.y},false);e.hp=e.maxHp=1e7;e.sp=0;
  const run=k=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0}};p.input.ax=e.x;p.input.ay=e.y;if(ab.fx==='heal')p.hp=p.s.maxHp*.3;
  p.actions.push({n:'ability'});run(ab.charge?Math.ceil(ab.charge*30)+2:1);const armed=!!(p.abil||p.abilCast);const x0=e.x,y0=e.y;p.actions.push({n:'use'});run(ab.fx==='meteor'?90:45);
  const landed=ab.fx==='heal'?p.hp>=p.s.maxHp-1e-6:e.hp<e.maxHp||Math.hypot(e.x-x0,e.y-y0)>20;
@@ -1204,10 +1205,42 @@ T.FINAL.on=false;
  const drop=h=>{g.hour=h;g.enemies=[];g.loot=[];const e=T.spawnRival(0,false,{x:p.x+300,y:p.y},'Necromancer');e.gold=100;const M=VM_MATH(),rnd=M.random;M.random=()=>0;try{T.killEnemy(e)}finally{M.random=rnd}const l=g.loot.find(x=>x.kind==='gold');return l?l.amt:0};
  ok(drop(12)===100&&drop(22)===125&&drop(18)===100,'a kill at night drops 25% more gold')}
 
+/* ---------- The Beastmaster: spear thrust, Spear Flurry and the spirit wolf (owner request 2026-12-07) ---------- */
+{const r=mk(),p=s.createRoom(r,'Beastmaster',null,'Beast'),o=s.addPlayer(r,'Detective',null,'Watch');T.enter(r);const g=G(),W=T.BEAST.wolf;g.enemies=[];g.npcs=[];g.spawnT=1e9;g.p=p;
+ const st=(k=1)=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0}};
+ const foe=(dx,dy,strong)=>{const e=T.spawnMob(0,{x:p.x+dx,y:p.y+dy},!!strong);e.hp=e.maxHp=1e6;e.sp=0;e.cd=99;e.stunT=60;e.aware=false;return e};
+ o.x=p.x-300;o.y=p.y;p.face=0;p.weapon='spear';
+ ok(T.beastSpear(p),'the Beastmaster fights with his spear');
+ {const far=foe(105,0),side=foe(60*Math.cos(.8),60*Math.sin(.8));g.p=p;p.cd.slash=0;T.doAttack();ok(far.hp<far.maxHp&&side.hp===side.maxHp,'his spear thrust reaches farther straight ahead and misses to the side');g.enemies=[]}
+ {const shots=t=>{g.fx=[];g.p=p;p.face=0;T.spearFlurry(p,t,1);const n=p.flurry.n;for(let i=0;i<40&&p.flurry;i++)T.flurryStep(p,1/30);const f=g.fx.filter(x=>x.k==='thrust');const sp=Math.max(...f.map(x=>Math.abs(x.a)));return{n,c:f.length,sp}};
+  const b=shots(1),gr=shots(2),rd=shots(3);ok(b.c===3&&gr.c===5&&rd.c===7&&b.n===3&&rd.n===7,'Spear Flurry thrusts 3 times at blue, 5 at green and 7 at red');
+  ok(b.sp<gr.sp&&gr.sp<rd.sp&&Math.abs(rd.sp-T.BEAST.flurry.spread[3])<.01,'each colour spreads the thrusts wider');
+  const dmg=t=>{g.enemies=[];const e=foe(80,0);g.p=p;p.face=0;T.spearFlurry(p,t,1);p.flurry.n=1;p.flurry.order=[0];for(let i=0;i<5&&p.flurry;i++)T.flurryStep(p,1/30);return e.maxHp-e.hp};
+  const M=T.G.constructor.constructor('return Math')(),rnd=M.random;M.random=()=>.99;let d1,d3;try{d1=dmg(1);d3=dmg(3)}finally{M.random=rnd}ok(d1>0&&Math.abs(d3/d1-1.5)<.02,'a red thrust hits half again as hard as a blue one');
+  g.enemies=[];g.p=p;p.cd.slash=0;T.releaseCharge(p,1,2);ok(p.flurry&&p.flurry.n===5,'releasing a green charge starts the flurry');p.flurry=null}
+ const sp0=(g.p=p,T.sigSpeed(p));p.abilT=0;
+ p.actions.push({n:'ability'});st(1);const w=T.petOf(p);
+ ok(w&&w.pet==='wolf'&&w.summon&&w.owner===(p.id||1)&&w.rise>0,'Spirit Wolf calls a ghost wolf, which rises first');
+ ok(w&&Math.abs(w.s.maxHp/p.s.maxHp-W.hp)<1e-9&&w.hp===w.s.maxHp,'the wolf has twice his life');
+ ok(!(p.abilT>0),'no cooldown while the wolf is out');
+ ok((g.p=p,Math.abs(T.sigSpeed(p)/sp0-T.plus(W.speed))<1e-9)&&T.plus(W.speed)===2,'he is +2 faster while the wolf is out');
+ p.actions.push({n:'ability'});st(1);ok(g.players.filter(q=>q.pet).length===1&&!(p.abilT>0),'pressing again with the wolf out does nothing');
+ st(Math.ceil(W.rise*30)+2);ok(w.rise===0,'the wolf finishes rising');
+ {const weak=foe(150,0,false),strong=foe(150,40,true);ok(!T.wolfBites(weak)&&T.wolfBites(strong)&&T.wolfBites({kind:'boss'})&&T.wolfBites({vill:1}),'the wolf bites strong enemies, bosses and villains, and rams the weak');
+  g.enemies=[strong];let bit=false;for(let i=0;i<150&&!bit;i++){st(1);if(w.bite)bit=true}ok(bit&&strong.hp<strong.maxHp,'the wolf runs to a strong enemy and bites it');
+  g.enemies=[weak];weak.x=w.x+150;weak.y=w.y;w.petCd=0;w.bite=0;w.atkT=0;let charged=false,bitWeak=false;for(let i=0;i<90&&weak.hp===weak.maxHp;i++){st(1);if(w.lungeT>0)charged=true;if(w.bite)bitWeak=true}ok(charged&&!bitWeak&&weak.hp<weak.maxHp,'the wolf charges straight at a weak enemy and rams it without biting');
+  const k0=p.kills,wk=w.kills||0;weak.hp=1;for(let i=0;i<120&&!weak.dead;i++)st(1);ok(weak.dead&&p.kills===k0+1&&(w.kills||0)===wk,'the wolf\'s kills count for the Beastmaster');g.enemies=[]}
+ {const snap=require('./sync').snapshot(r,o,require('./sync').newClient(),1),j=JSON.stringify(snap.p||'');ok(j.includes('"pet":"wolf"')&&j.includes('"owner"'),'other players are told it is a wolf and whose')}
+ w.inv=0;w.rise=0;g.p=w;T.hurtPlayer(1e9);st(1);ok(!T.petOf(p)&&!g.players.some(q=>q.pet)&&p.abilT>T.SPECIAL_CD*.5,'when the wolf dies it goes and the cooldown starts');
+ p.actions.push({n:'ability'});st(1);ok(!T.petOf(p),'no new wolf until the cooldown ends');
+ p.abilT=0;p.actions.push({n:'ability'});st(1);ok(T.petOf(p),'after the cooldown he can call it again');p.deadT=10;st(1);ok(!T.petOf(p)&&p.abilT>0,'when he goes down the wolf goes and the cooldown starts');p.deadT=0;p.hp=p.s.maxHp;
+ p.abilT=0;p.actions.push({n:'ability'});st(1);ok(T.petOf(p),'he calls it again');T.enterStage(g.stage+1);ok(!g.players.some(q=>q.pet)&&p.abilT===0,'the wolf leaves at the end of the stage and the ability is ready at the next')}
+{const r=mk(),p=s.createRoom(r,'Beastmaster',null,'Solo');T.enter(r);G().enemies=[];G().p=p;p.abilT=0;p.actions.push({n:'ability'});s.step(r,1/30);r.ev.length=0;G().p=p;ok(T.petOf(p)&&G().players.length===2&&T.partySize()===1&&T.soloPlay(),'alone with the wolf out still counts as playing alone (no party scaling, links or ally banners)')}
+
 /* ---------- Unique quick attack and the Chronomancer ---------- */
 {const r=mk(),p=s.createRoom(r,'Patriot',null,'U');T.enter(r);const g=G();g.enemies=[];g.spawnT=1e9;g.p=p;
  const tier=(chg,h)=>{p.chg=chg;p.holdT=h;const t=T.chargeTier(p);p.chg=0;p.holdT=0;return t};
- ok(tier(.8,1)===0&&tier(1,1.3)===1&&tier(1,3.1)===2&&tier(1,6.2)===3,'holding gives blue at a full charge, green at 3 s and red at 6 s');
+ ok(tier(.8,1)===0&&tier(1,1.3)===1&&tier(1,1.9)===1&&tier(1,2.1)===2&&tier(1,3.9)===2&&tier(1,4.2)===3,'holding gives blue at a full charge (about 1.2 s), green at 2 s and red at 4 s');
  const shotDmg=t=>{g.shots=[];p.cd.slash=0;T.releaseCharge(p,1,t);const d=g.shots.filter(x=>x.from==='p').reduce((a,x)=>a+x.dmg,0);g.shots=[];return d};
  const blue=shotDmg(1),green=shotDmg(2),red=shotDmg(3);ok(blue>0&&Math.abs(green/blue-2)<.01&&Math.abs(red/blue-4)<.01,'green charged attacks hit twice as hard as blue, red four times')}
 {const r=mk(),p=s.createRoom(r,'Chronomancer',null,'C');T.enter(r);const g=G();g.enemies=[];g.spawnT=1e9;g.p=p;const st=(k=1)=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0}};
@@ -1271,8 +1304,14 @@ T.FINAL.on=false;
  ok(T.WX.w.every(q=>seen[q[0]]>0)&&!seen.bad,'sun, breeze, rain, snow and storm all come up, and only rain has three strengths');
  let same=0;for(let i=0;i<200;i++)if(T.rollWeather('sun').k==='sun')same++;ok(!same,'a new roll never repeats the weather it replaces');
  g.wx={k:'rain',lv:2};const back=T.wxRead(T.wxWire());ok(back.k==='rain'&&back.lv===2&&T.wxRead('lava:2')===null&&T.wxRead('rain:99').lv===3,'the weather survives the wire, and nonsense is refused');
- g.hour=12;g.wxN=T.wxNight(12);g.wx={k:'sun',lv:1};for(let i=0;i<400;i++)T.wxStep(1);ok(g.wx.k==='sun','one weather lasts the whole day');
- g.hour=23;T.wxStep(1);ok(g.wx.k!=='sun','nightfall brings new weather');const nk=g.wx;T.wxStep(60);ok(g.wx===nk,'and that lasts the whole night');g.hour=9;g.wx={k:'storm',lv:3};T.wxStep(1);ok(g.wx.k!=='storm','dawn changes it again');
+ g.hour=12;g.wxN=T.wxNight(12);g.wx={k:'sun',lv:1};g.wxT=0;for(let i=0;i<T.WX.every-5;i++)T.wxStep(1);ok(g.wx.k==='sun','a weather holds for 6 game hours');
+ for(let i=0;i<10;i++)T.wxStep(1);ok(g.wx.k!=='sun'&&g.wxT<10,'then new weather rolls without waiting for dawn or dusk (owner report 2026-12-07)');
+ g.hour=23;g.wx={k:'sun',lv:1};g.wxT=0;T.wxStep(1);ok(g.wx.k!=='sun','nightfall brings new weather');const nk=g.wx;T.wxStep(60);ok(g.wx===nk,'and that lasts until 6 game hours pass');g.hour=9;g.wx={k:'storm',lv:3};T.wxStep(1);ok(g.wx.k!=='storm','dawn changes it again');
+ {const st=g.story;g.story={ci:0};g.hour=12;g.wxN=T.wxNight(12);g.wx={k:'snow',lv:1};g.wxT=0;for(let i=0;i<T.WX.story-5;i++)T.wxStep(1);const held=g.wx.k==='snow';for(let i=0;i<10;i++)T.wxStep(1);ok(T.WX.story===150&&held&&g.wx.k!=='snow','story chapters change the weather every 150 s');g.story=st}
+ {let rep=0,free=0;for(let i=0;i<300;i++){g.wx={k:'sun',lv:1};if(T.wxStageRoll().k==='sun')rep++;g.wx={k:'breeze',lv:1};if(T.wxStageRoll().k==='breeze')rep++;g.wx={k:'rain',lv:1};if(T.wxStageRoll().k==='rain')free++}
+  ok(!rep&&free>0,'a new stage never repeats the calm weather of the stage before (sun or breeze); other weather can come again')}
+ {const rv=mk();s.createRoom(rv,'Necromancer',null,'Villain weather');T.enter(rv);const gv=G();gv.hour=12;gv.wxN=T.wxNight(12);gv.wx={k:'sun',lv:1};gv.wxT=0;for(let i=0;i<T.WX.every+5;i++)T.wxStep(1);
+  ok(gv.wx.k!=='sun','a villain\'s stage gets new weather on the same clock as a hero\'s');T.enter(r)}
  // a straight bank: two open land tiles with two open water tiles to the east, and the same the other way
  const at=(x,y)=>y*MW_+x,land=i=>!W.map[i]&&W.ground[i]!==3,wet=i=>!W.map[i]&&W.ground[i]===3;let b=null;
  for(let y=2;y<MH_-2&&!b;y++)for(let x=3;x<MW_-4&&!b;x++)if([-1,0,1].every(d=>land(at(x-1,y+d))&&land(at(x,y+d))&&wet(at(x+1,y+d))&&wet(at(x+2,y+d))))b={x,y};
@@ -1291,4 +1330,81 @@ T.FINAL.on=false;
  ok(all.every(q=>{const t=T.sideTask(q.id);return word[q.kind].test(t)&&(!q.n||t.includes(' '+q.n+' '))&&(q.kind!=='bounty'||t.includes(q.item.replace(/^The /,'')))}),'every quest giver asks for exactly what the quest counts');
  ok(all.every(q=>q.yes&&q.no&&q.mid&&q.won)&&new Set(all.map(q=>q.won)).size===30,'every quest giver has words of their own for yes, no, waiting and done')}
 {const r=mk();s.createRoom(r,'Firefighter',null,'K');r.ev=[];T.enter(r);T.shake(5);const one=JSON.stringify(r.ev);T.quake(5);const two=JSON.stringify(r.ev);ok(one.includes('["k",5]')&&!one.includes('["k",5,1]'),'an ability sends a shake the browser may ignore');ok(two.includes('["k",5,1]'),'a boss sends one it never ignores')}
+
+/* ---------- Treasure chests and the secret stash's gun (owner request 2026-12-07) ---------- */
+{const C=T.CHEST,H=T.HELLGUN,L=T.LOOTBOX,hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const r=mk(),p=s.createRoom(r,'Detective',null,'Loot');T.enter(r);const stepR=(k=1)=>{for(let i=0;i<k;i++){s.step(r,1/30)}};const g=G(),chests=()=>g.loot.filter(l=>l.kind==='chest');
+ ok(chests().length===10,'a solo stage hides 10 chests');
+ ok(chests().every(l=>!T.blocked(l.x,l.y,16)&&hyp(l,g.safe)>=C.safe&&hyp(l,g.gate)>=C.gate&&g.w.ground[(l.y/40|0)*MW_+(l.x/40|0)]!==3),'chests stand on dry open ground, away from the haven and the gate');
+ ok(chests().every(a=>chests().every(b=>a===b||hyp(a,b)>=C.gap)),'chests are scattered, never bunched together');
+ const hid=chests().filter(l=>l.hid),seen=chests().filter(l=>!l.hid);ok(hid.length>=3&&seen.length>=3&&hid.every(l=>T.wallsNear(l.x/40|0,l.y/40|0)>=4)&&seen.every(l=>T.wallsNear(l.x/40|0,l.y/40|0)===0),'some are tucked into corners and alleys, the rest stand in plain sight');
+ const q2=s.addPlayer(r,'Firefighter',null,'Loot2');T.enter(r);ok(chests().length===15,'a second player brings 5 more chests');
+ const q3=s.addPlayer(r,'Ranger',null,'Loot3'),q4=s.addPlayer(r,'Sage',null,'Loot4');T.enter(r);T.enterStage(2);ok(chests().length===25,'a party of four finds 25 chests on the next stage');
+ for(const q of [q4,q3,q2])s.removePlayer(r,q);T.enter(r);T.enterStage(1);ok(chests().length===10,'back to 10 for one player');
+ // the loot table
+ ok(Math.abs(L.reduce((s,x)=>s+x.w,0)-100)<1e-9&&L.every((x,i)=>!i||(x.w<=L[i-1].w&&x.tier>=L[i-1].tier)),'nine loots whose chances add up to 100%, rarer ones in higher tiers');
+ const cnt={},hc={};for(let i=0;i<40000;i++){const a=T.lootRoll(false).id,b=T.lootRoll(true);cnt[a]=(cnt[a]||0)+1;if(b.tier>=2)hc.rare=(hc.rare||0)+1;if(T.lootRoll(false).tier>=2)hc.base=(hc.base||0)+1}
+ ok(L.every(x=>Math.abs(cnt[x.id]/40000-x.w/100)<.012),'each loot comes up about as often as its chance');
+ ok(hc.rare>hc.base*1.5,'a hidden chest holds the rarer loots more often ('+(hc.rare/400).toFixed(1)+'% against '+(hc.base/400).toFixed(1)+'%)');
+ const rollN=200000;let sec=0;g.loot=g.loot.filter(l=>l.kind!=='hgun'&&!(l.kind==='chest'&&l.secret));g.players.forEach(q=>q.hg=0);for(let i=0;i<rollN;i++)if(T.stashRoll())sec++;
+ ok(C.secret===.01&&Math.abs(sec/rollN-.01)<.0015,'a chest is a secret stash 1 time in 100 ('+(sec/rollN*100).toFixed(2)+'%)');
+ {const keep=C.secret;C.secret=1;g.loot=[];T.chestSpawn(10);const n=chests().filter(l=>l.secret).length;C.secret=keep;ok(n===1&&chests().find(l=>l.secret).tier===4,'even at certain odds only one secret stash appears while it is unopened')}
+ // opening a chest
+ g.loot=[];g.enemies=[];p.x=g.safe.x;p.y=g.safe.y;const box=(id,x,y)=>{const l={kind:'chest',x,y,t:0,tier:T.lootOf(id).tier,secret:0,hid:0,f:1.57,in:id};g.loot.push(l);return l};
+ let c1=box('boots',p.x+12,p.y);r.ev=[];stepR(1);ok(c1.o===1&&c1.got==='boots'&&c1.in===undefined&&p.bootsT>29,'walking into a chest opens it and gives what is inside');
+ ok(r.ev.some(v=>JSON.stringify(v.e)==='["s","chest"]'),'a chest makes its own sound as it opens');
+ {const ai=s.addPlayer(r,'Firefighter',null,'Bot');T.enter(r);ai.ai=true;const c2=box('copper',ai.x,ai.y);g.p=ai;T.chestStep(c2);ok(!c2.o,'a helper bot never takes the treasure');s.removePlayer(r,ai);T.enter(r)}
+ stepR(Math.round(C.stay*30)+5);ok(!g.loot.includes(c1),'an open chest goes away after a few seconds');
+ {g.p=p;const r2=box('iron',p.x+12,p.y);r.ev=[];stepR(1);ok(r.ev.some(v=>JSON.stringify(v.e)==='["s","chest_rare"]'),'a rare chest has a brighter sound')}
+ // each effect
+ g.p=p;const give=id=>T.lootGive(p,T.lootOf(id));
+ for(const [id,n] of [['copper',50],['stash',250],['royal',1000]]){const g0=p.gold;give(id);ok(p.gold===g0+n,T.lootOf(id).n+' gives '+n+' gold')}
+ p.hp=p.s.maxHp*.2;p.webT=3;p.blindT=2;p.toxin=40;p.rust=30;p.stunT=0;give('vital');ok(Math.abs(p.hp-p.s.maxHp*.55)<1e-6&&!p.webT&&!p.blindT&&!p.toxin&&!p.rust,'Vitality Draught gives back 35% of life and clears minor ailments');
+ {const sp0=p.sp;give('tome');ok(p.sp===sp0+1,'Tome of Novice gives a skill point')}
+ for(const [id,k,t] of [['boots','bootsT',30],['iron','ironT',30],['fang','fangT',25],['ember','emberT',20]]){p[k]=0;give(id);const a=p[k];T.lootTick(p,t-1);const b=p[k];T.lootTick(p,2);ok(a===t&&b>0&&p[k]===0,T.lootOf(id).n+' lasts '+t+' seconds')}
+ {p.bootsT=0;const v0=T.paceOf(p,false,false);p.bootsT=10;const v1=T.paceOf(p,false,false);p.bootsT=0;ok(Math.abs(v1/v0-1.2)<1e-9,'Swift Boots Charm: 20% faster')}
+ {const hit=()=>{p.inv=0;p.hp=p.s.maxHp;const h=p.hp;g.p=p;T.hurtPlayer(40);return h-p.hp};p.ironT=0;const d0=hit();p.ironT=10;const d1=hit();p.ironT=0;ok(Math.abs(d1/d0-.75)<1e-6,'Iron Skin Tonic: 25% less damage taken')}
+ {p.hp=p.s.maxHp*.5;const h0=p.hp;p.fangT=0;T.lifeSteal(p,100);const none=p.hp-h0;p.fangT=5;T.lifeSteal(p,100);ok(none===0&&Math.abs(p.hp-h0-10)<1e-6,'Vampiric Fang: hits heal 10% of their damage');p.fangT=0}
+ {const foe={kind:'rival',x:p.x+500,y:p.y,r:14,hp:1e9,maxHp:1e9,ang:0,kx:0,ky:0,a:{},name:'Cultist'};g.enemies=[foe];const c0=p.s.crit,sum=[0,0];p.s.crit=1;g.p=p;
+  for(let i=0;i<4000;i++)for(const k of [0,1]){p.emberT=k*5;foe.hp=1e9;foe.statusT=0;foe.statusType=undefined;T.hitEnemy(foe,100,0,0,true);sum[k]+=1e9-foe.hp}p.s.crit=c0;p.emberT=0;
+  ok(Math.abs(sum[1]/sum[0]-1.3)<.01,"Berserker's Ember: critical hits deal 30% more ("+(sum[1]/sum[0]).toFixed(3)+'x)')}
+ // the secret stash and the gun
+ g.loot=[];g.enemies=[];p.hp=p.s.maxHp;p.x=g.safe.x;p.y=g.safe.y;p.weapon=p.weapons.includes('pistol')?'pistol':p.weapons[p.weapons.length-1];const before=p.weapon;
+ const st={kind:'chest',x:p.x+12,y:p.y,t:0,tier:4,secret:1,hid:0,f:1.57,in:'gun'};g.loot.push(st);r.ev=[];stepR(1);const lying=g.loot.find(l=>l.kind==='hgun');
+ ok(st.o&&lying&&lying.ammo===10000&&g.banner&&/Secret stash/.test(g.banner.a)&&r.ev.some(v=>JSON.stringify(v.e)==='["s","stash"]'),'a secret stash opens with its own sound and leaves the gun lying with 10,000 rounds');
+ ok(!T.stashRoll(),'no second secret stash can roll while the gun is in the world');
+ p.x=lying.x+200;p.y=lying.y;g.p=p;ok(!T.gunUse()&&!T.hellOn(p),'the gun cannot be taken from afar');
+ p.x=lying.x+10;p.y=lying.y;p.actions.push({n:'gun'});r.ev=[];stepR(1);ok(T.hellOn(p)&&p.hg===10000&&p.weapon==='hellfire'&&!g.loot.some(l=>l.kind==='hgun')&&r.ev.some(v=>JSON.stringify(v.e)==='["s","hgpick"]'),'the use key takes it, with its own sound');
+ g.p=p;T.equipWeapon('fists');ok(p.weapon==='hellfire','no swapping weapons while holding it');
+ {const sv=s.saveOf(p);ok(sv.weapon===before,'it is never saved: a save keeps the weapon held before')}
+ // hold to fire
+ g.enemies=[];g.shots=[];p.input.ax=p.x+300;p.input.ay=p.y-22;p.input.l=true;r.ev=[];const h0=p.hg;let shots=0;for(let i=0;i<30;i++){s.step(r,1/30);shots+=g.shots.filter(x=>x.hell&&!x.counted&&(x.counted=1)).length}
+ const fired=h0-p.hg,kicks=r.ev.filter(v=>v.e[0]==='k'&&v.e[2]===2);
+ ok(fired>=9&&fired<=11&&shots===fired,'holding attack fires about 10 rounds a second ('+fired+' in 1 s), each taking a round');
+ ok(g.shots.filter(x=>x.hell).every(x=>x.fx==='hellfire'&&Math.abs(Math.atan2(x.vy,x.vx)-p.face)<=H.spread+1e-6),'the rounds are fiery, with slight spread');
+ ok(kicks.length>=9&&kicks.every(v=>v.to===p.id&&v.e[1]<=1),'each round gives the shooter, and only the shooter, a slight shake');
+ ok(r.ev.filter(v=>JSON.stringify(v.e)==='["s","hgfire"]').length===fired,'each round has the gun\'s firing sound');
+ p.input.l=false;r.ev=[];const h1=p.hg;stepR(15);ok(p.hg===h1,'letting go stops the fire');
+ {p.timeBuffT=5;p.fastT=5;p.input.l=true;const h=p.hg;stepR(30);p.input.l=false;const n2=h-p.hg;p.timeBuffT=0;p.fastT=0;stepR(5);ok(n2>=9&&n2<=11,'haste does not change its rate ('+n2+' in 1 s under a time buff and a Fast Pill)')}
+ // burning rounds
+ {g.shots=[];T.enter(r);const e2={kind:'rival',x:p.x+90,y:p.y,r:14,hp:5000,maxHp:5000,ang:Math.PI,kx:0,ky:0,a:{},name:'Cultist',aware:true,cd:9};g.enemies=[e2];p.input.ax=e2.x;p.input.ay=e2.y-22;p.input.l=true;r.ev=[];let hit=false;for(let i=0;i<20&&!hit;i++){e2.x=p.x+90;e2.y=p.y;e2.cd=9;s.step(r,1/30);hit=e2.hbT>0}p.input.l=false;
+  ok(hit&&r.ev.some(v=>JSON.stringify(v.e)==='["s","hghit"]')&&r.ev.some(v=>v.e[0]==='f'&&v.e[1].k==='hgHit'),'a round sets its target burning, with a fiery hit and embers');
+  const hp0=e2.hp;for(let i=0;i<30;i++){e2.x=p.x+90;e2.y=p.y;e2.cd=9;s.step(r,1/30)}ok(e2.hp<hp0&&e2.hbT<H.burn.t,'the burn keeps hurting after the shooting stops');
+  for(let i=0;i<120;i++){e2.cd=9;s.step(r,1/30)}ok(!(e2.hbT>0),'and goes out after 3 seconds')}
+ {T.enter(r);T.summonBoss();const b=g.boss;b.x=p.x+120;b.y=p.y;g.enemies=[b];g.p=p;r.ev=[];const sh={x:b.x,y:b.y-22,vx:-1,vy:0,dmg:5,hell:1};T.hellIgnite(b,sh,p);
+  ok(b.hbT===H.burn.t,'bosses burn too');g.enemies=[];g.boss=null}
+ // running out
+ g.enemies=[];g.shots=[];p.hg=3;p.input.ax=p.x+300;p.input.ay=p.y-22;p.input.l=true;r.ev=[];stepR(15);p.input.l=false;
+ ok(p.hg===0&&!T.hellOn(p)&&p.weapon===before&&!g.loot.some(l=>l.kind==='hgun')&&r.ev.some(v=>JSON.stringify(v.e)==='["s","hgout"]'),'at 0 rounds the gun is gone for good and the old weapon is back');
+ ok(!T.gunInWorld(),'and a new secret stash can roll again');
+ // dropping, falling, leaving
+ g.loot=[];g.loot.push({kind:'hgun',x:p.x+8,y:p.y,t:0,ammo:500});g.p=p;T.gunUse();ok(p.hg===500,'a dropped gun keeps the rounds it had');
+ g.p=p;T.gunUse();const d1=g.loot.find(l=>l.kind==='hgun');ok(d1&&d1.ammo===500&&!T.hellOn(p)&&p.weapon===before,'the same key drops it where you stand');
+ g.p=p;T.gunUse();p.inv=0;g.p=p;T.hurtPlayer(1e6);ok(!T.hellOn(p)&&g.loot.some(l=>l.kind==='hgun'&&l.ammo===500),'a player who falls drops it');
+ {const q=s.addPlayer(r,'Ranger',null,'Leaver');T.enter(r);g.loot=g.loot.filter(l=>l.kind!=='hgun');g.loot.push({kind:'hgun',x:q.x,y:q.y,t:0,ammo:77});g.p=q;T.gunUse();ok(T.hellOn(q),'another player can take it');s.removePlayer(r,q);T.enter(r);ok(g.loot.some(l=>l.kind==='hgun'&&l.ammo===77),'a player who leaves leaves it on the ground')}
+ // what each browser is told
+ {const sync=require('./sync'),known=sync.newClient();p.deadT=0;p.respawnT=0;g.loot.push({kind:'chest',x:p.x+30,y:p.y,t:0,tier:2,secret:0,hid:0,f:1.57,in:'royal'});const out=sync.snapshot(r,p,known,1),ls=out.l?out.l[0]:[];
+  ok(ls.some(o=>o.kind==='chest')&&ls.every(o=>o.in===undefined),'a closed chest\'s contents are never sent to the browser');
+  ok(ls.some(o=>o.kind==='hgun'&&o.ammo===77),'the lying gun and its rounds are')}
+}
 console.log('\n'+n+' checks passed');

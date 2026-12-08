@@ -5,7 +5,7 @@
    of the picture when they face you, z up. */
 import {Group,Mesh,InstancedMesh,BoxGeometry,BufferGeometry,BufferAttribute,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Vector3,Quaternion,Euler,
   CustomBlending,AddEquation,SrcAlphaFactor,OneMinusSrcAlphaFactor,ZeroFactor,OneFactor} from '../vendor/three.module.js';
-import {MOVES,GAITS,HIT,MOVE_ROW,movePose,pointTo} from './moves.js';
+import {MOVES,HERO_MOVES,FORM_MOVES,GAITS,HIT,MOVE_ROW,movePose,pointTo} from './moves.js';
 
 export const flipBox=(w,d,h)=>new BoxGeometry(w,d,h).scale(1,-1,1);
 /* Characters write a number into the picture's spare alpha channel; the post pass finds them by it and outlines them. Enemies
@@ -66,7 +66,7 @@ export function joinRig(M,key){
       if(o.folds)for(let k=-1;k<=1;k++)p(q,.5,1.1,h+.5,o.folds,-th/2-.15,k*w*.3,-h/2);
       if(i===n-1&&o.rag)for(let k=0,m=Math.max(3,Math.round(w/3));k<m;k++){const l=1.4+rnd(k*3+w)*3.2;p(q,th,w/m-.5,l,o.c,0,-w/2+(k+.5)*w/m,-h-l/2+.2)}
       chain.push(q);if(i<n-1)q=g(q,0,0,-h)}
-    live.push((h2,t)=>{const f=M.flow,s=o.sway===undefined?1:o.sway;chain.forEach((c,i)=>{c.rotation.y=i?f*.1*s+Math.sin(t*(2+5*f)-i*.95)*(.035+.07*f)*s+(o.curl||0):(o.rest||.06)+f*.5*s+Math.sin(t*1.7)*.02;c.rotation.x=Math.sin(t*1.3-i*.7)*.02*s+(i?0:o.rx||0)})});return chain};
+    live.push((h2,t)=>{const f=M.flow,s=o.sway===undefined?1:o.sway;chain.forEach((c,i)=>{c.rotation.y=i?f*.1*s+Math.sin(t*(2+5*f)-i*.95)*(.035+.07*f)*s+(o.curl||0):(o.rest||.06)+f*.5*s+Math.sin(t*1.7)*.02;c.rotation.x=Math.sin(t*1.3-i*.7)*.02*s+(i?0:o.rx||0)-(M.swS||0)*(i?.1:.38)*s})});return chain};
   /* a robe or gown: rings that widen to the hem, each swinging a little after the one above, and a torn hem if wanted.
      a and b: depth and width at the top and the hem; e: fold colour; f: a strip down the front */
   const robe=o=>{const n=o.n||3,h=o.len/n,chain=[];let q=g(I,0,0,o.z);
@@ -77,7 +77,7 @@ export function joinRig(M,key){
       if(i===n-1){if(o.hem!==undefined)p(q,d+.8,w+.8,1.3,o.hem,0,0,-h+.5,o.hemg);
         if(o.rag)for(const s of [1,-1]){const r=Math.round(w/2.6),r2=Math.round(d/2.8);for(let j=0;j<r;j++){const l=.8+rnd(j*5+s*3+w)*o.rag;p(q,1.4,w/r-.5,l,j%2?o.c:o.d,s*(d/2-.6),-w/2+(j+.5)*w/r,-h-l/2+.2)}for(let j=0;j<r2;j++){const l=.8+rnd(j*7+s*5+d)*o.rag;p(q,d/r2-.5,1.4,l,j%2?o.d:o.c,-d/2+(j+.5)*d/r2,s*(w/2-.6),-h-l/2+.2)}}}
       chain.push(q);if(i<n-1)q=g(q,0,0,-h)}
-    live.push((h2,t)=>{const f=M.flow,st=Math.abs(M.legL.rotation.y);chain.forEach((c,i)=>{c.rotation.y=f*.07+Math.sin(t*(1.6+4*f)-i*.8)*(.012+.03*f);c.rotation.x=Math.sin(t*1.2-i*.6)*.012+M.legL.rotation.y*.04;c.scale.x=1+(i+1)*st*.05})});return chain};
+    live.push((h2,t)=>{const f=M.flow,st=Math.abs(M.legL.rotation.y);chain.forEach((c,i)=>{c.rotation.y=f*.07+Math.sin(t*(1.6+4*f)-i*.8)*(.012+.03*f);c.rotation.x=Math.sin(t*1.2-i*.6)*.012+M.legL.rotation.y*.04-(M.swS||0)*.06*(i+1);c.scale.x=1+(i+1)*st*.05})});return chain};
   /* the wide end of a sleeve */
   const sleeve=(a,c,o={})=>{const w=o.w||7.4;p(a,w*.82,w*.82,5,c,0,0,-7.6);p(a,w,w,3.6,c,0,0,-10.8);p(a,w+.3,w+.3,.9,o.e===undefined?c:o.e,0,0,-12.4,o.g);p(a,w-1.6,w-1.6,.6,o.in===undefined?0x0c0a10:o.in,0,0,-12.7)};
   const arm=(a,c,hand,o={})=>{M.clear(a);p(a,o.w||4.4,o.w||4.4,o.l||12,c,0,0,-(o.l||12)/2);p(a,4,4,3.2,hand,0,0,-13.5);p(a,1.5,1.5,2.2,hand,2.2,0,-12.8)};
@@ -107,30 +107,32 @@ export function joinRig(M,key){
     VA.set(0,0,q.o.strike==='blade'?-1:1).applyQuaternion(QA).applyQuaternion(QC);const z=(2.4-VB.z)/q.o.reach;if(VA.z>=z||z>=.98)return;
     const f=Math.hypot(VA.x,VA.y),k=Math.sqrt(1-z*z);if(f<.05)VC.set(k,0,z);else VC.set(VA.x/f*k,VA.y/f*k,z);QD.setFromUnitVectors(VA,VC);QA.premultiply(QC);QA.premultiply(QD);QA.premultiply(QC.invert())};
   /* the villain's own fighting and walking (moves.js). V0 is the pose shown now, chasing the pose asked for; mv is how much of it shows */
-  const mo=MOVES[key.replace(/-$/,'')],V0=new Array(MOVE_ROW).fill(0),V1=new Array(MOVE_ROW).fill(0),QW=new Quaternion(),QL=new Quaternion(),QX=new Quaternion();M.mv=0;M.wk=0;M.gather=0;M.burst=0;
+  const mo=MOVES[key.replace(/-$/,'')]||HERO_MOVES[key.replace(/-$/,'')]||FORM_MOVES[key.replace(/-$/,'')],V0=new Array(MOVE_ROW).fill(0),V1=new Array(MOVE_ROW).fill(0),QW=new Quaternion(),QL=new Quaternion(),QX=new Quaternion();M.mv=0;M.wk=0;M.gather=0;M.burst=0;
   const hand=(a,S)=>{a.quaternion.slerp(S,M.mv)};
   const fight=(h,t,e,first,down)=>{
     // the character screen has no fight behind it, only the attack's progress
-    let act=h.act,u=h.u||0;if(act===undefined){if(h.anim==='attack'){act=(h.q||0)<.2?'wind':'hit';u=act==='wind'?1:((h.q||0)-.2)/.8}else if(h.anim==='cast')act='cast'}
+    let act=h.act,u=h.u||0;if(act===undefined){if(h.anim==='attack'){act=(h.q||0)<.2?'wind':'hit';u=act==='wind'?1:((h.q||0)-.2)/.8}else if(h.anim==='cast')act='cast';else if(h.anim==='charge'){act='hold';u=h.chg||0}}
     if(down||!mo)act=null;const fast=act==='hit',want=act?movePose(mo,act,u,t,V1):0,flip=mo&&mo.swap&&(h.n||0)%2===1&&(act==='wind'||act==='hit');
     if(flip){for(let i=0;i<3;i++){const r=V1[i],l=V1[3+i];V1[i]=i===1?l:-l;V1[3+i]=i===1?r:-r}V1[9]*=-1;const x=V1[13];V1[13]=V1[14];V1[14]=x;V1[16]*=-1}
     if(want){if(first||M.mv<.03)for(let i=0;i<MOVE_ROW;i++)V0[i]=V1[i];else{const k=e(fast?48:15);for(let i=0;i<MOVE_ROW;i++)V0[i]+=(V1[i]-V0[i])*k}}
     M.mv=first?want:M.mv+(want-M.mv)*e(want?fast?40:15:8);if(M.mv<.004)M.mv=0;
     // for the floating pieces in villains.js: gather while winding up, burst when it lets go
-    M.gather=first?(act==='wind'?u:0):M.gather+((act==='wind'?Math.min(1,u*1.4):0)-M.gather)*e(act==='wind'?12:30);M.burst=act==='hit'&&!down?Math.sin(Math.min(1,u/HIT.rest)*Math.PI):0;
+    const gw=act==='wind'||act==='hold';M.gather=first?(gw?u:0):M.gather+((gw?Math.min(1,u*1.4):0)-M.gather)*e(gw?12:30);M.burst=act==='hit'&&!down?Math.sin(Math.min(1,u/HIT.rest)*Math.PI):0;
     const w=M.mv;M.inner.position.x=V0[12]*w;M.armL.position.x=V0[14]*w;M.legL.rotation.z=M.legR.rotation.z=0;if(!w)return null;
     M.inner.rotation.z=lerp(M.inner.rotation.z,V0[9],w);M.body.rotation.y+=V0[10]*w;M.inner.position.z+=V0[11]*w;M.armR.position.x+=V0[13]*w;M.head.rotation.y+=V0[15]*w;M.head.rotation.z=lerp(M.head.rotation.z,-V0[9]*.8,w);
     const tz=-V0[9]*.7*w,sp=V0[16]*w*(h.moving?.3:1);M.legL.rotation.z=M.legR.rotation.z=tz;M.legL.rotation.y-=sp;M.legR.rotation.y+=sp;
     if(mo.spin&&act==='hit'&&!h.still){const k=clamp(u/.5,0,1),s=(1-(1-k)*(1-k))*Math.PI*2;M.inner.rotation.z+=s;M.head.rotation.z*=1-Math.sin(k*Math.PI)}
     pointTo(QX,V0[0],V0[1],V0[2]);hand(M.armR,QX);pointTo(QW,V0[6],V0[7],V0[8]);
-    const tw=act==='wind'?mo.two[0]:act==='hit'?mo.two[u<HIT.land?0:1]:act==='cast'?mo.twoCast:M.lastTwo;M.lastTwo=tw;
+    const tw=act==='hold'?mo.twoHold:act==='wind'?mo.two[0]:act==='hit'?mo.two[u<HIT.land?0:1]:act==='cast'?mo.twoCast:M.lastTwo;M.lastTwo=tw;
     // the left hand goes to the shaft of a weapon held in both
     if(tw!==undefined&&act!=='stun'&&act!=='scared'){const q=grips.find(x=>x.a===M.armR);VA.set(q&&q.o.x!==undefined?q.o.x:1,0,q&&q.o.z!==undefined?q.o.z:-13.6).applyQuaternion(M.armR.quaternion).add(M.armR.position);VB.set(0,0,-tw).applyQuaternion(QW).add(VA).sub(M.armL.position);
       const d=Math.hypot(VB.x,VB.y);M.armL.position.x+=clamp(VB.length()-13.6,-3,5)*w*VB.x/(VB.length()||1);pointTo(QX,Math.atan2(VB.y,VB.x),Math.atan2(VB.z,d),0)}else pointTo(QX,V0[3],V0[4],V0[5]);
     hand(M.armL,QX);pointTo(QL,V0[3],V0[4],V0[5]);return act};
   M.tick=(h,t0)=>{const first=M.lt===undefined,dt=first?1:clamp(t0-M.lt,0,.1);M.lt=t0;const t=h.still?0:t0,e=k=>1-Math.exp(-dt*k),down=!!(h.dead||h.dash>=0);
     if(!!h.foe!==M.foe||M.foeW!==M.wpnG){M.foe=!!h.foe;M.foeW=M.wpnG;setFoe(M,M.foe)}
-    M.flow+=((h.moving&&!h.dead?(h.anim==='run'||h.sprint?1:.55):h.dash>=0?.8:0)-M.flow)*e(5);
+    // how far the cloth lifts back: a spring (rate 7, damping .5), so capes and tails swing a little past and settle when a run
+    // starts or stops, plus the forward swing from the body's own speed changes (M.swF, poseLife in voxel.js)
+    {const ft=(h.moving&&!h.dead?(h.anim==='run'||h.sprint?1:.55):h.dash>=0?.8:0)+(M.swF||0)*.35;if(first){M.flow=ft;M.flowV=0}else{M.flowV=(M.flowV||0)+(49*(ft-M.flow)-7*(M.flowV||0))*dt;M.flow=clamp(M.flow+M.flowV*dt,-.35,1.4)}}
     const wk=h.moving&&!down&&!(h.jump>=0)&&h.anim!=='hit'?1:0;M.wk=first?wk:M.wk+(wk-M.wk)*e(9);
     const w=down?0:STANCE[h.anim]||0;M.sw=first?w:(M.sw||0)+(w-(M.sw||0))*e(11);
     if(M.stance)for(const [a,s] of [[M.armL,M.stance.L],[M.armR,M.stance.R]]){const r=a.rotation;r.set(lerp(r.x,s[0],M.sw),lerp(r.y,s[1]+r.y*.3,M.sw),lerp(0,s[2]||0,M.sw))}

@@ -4,6 +4,43 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ## [Unreleased]
 
+### 8 December 2026
+
+- A quest list now sits on the left under the party panel: the stage goal and each open side quest. Click a quest to follow it, click it again to stop, or turn following off for everything with its button. It folds on phones and in boss fights.
+- Weather now changes every few minutes as well as at dawn and nightfall, so villain stages and short stages get rain, snow and storms too.
+- The birds are a little quieter.
+- Beating a boss sounds right: the boss music stops, the victory music follows a moment later and fades out when the next stage starts, and the stage song waits for it. A wipe or a restart no longer plays the victory music.
+- In the voxel view the camera now follows your character in perspective, a little ahead of you and toward the mouse. It goes lower in forests, higher in open ground and boss fights, wider when foes crowd in, and close during talks. Each stage starts with a short fly-in; press any key to skip it.
+- In the voxel view, your character shows as a gold outline when standing behind trees or walls, and grass or branches pass by at the bottom of the screen.
+- In the voxel view, distant places fade into fog (thicker in rain, snow and on Stage 8), the far edges of the screen blur a little, light falls through the trees by day, and the colours follow the weather and the hour.
+- In the voxel view, fire leaves scorch marks, slams leave cracks and ice leaves frost, all fading after a while. Feet leave prints in snow, mud and sand, everyone has a soft shadow underfoot, dust kicks up when you start, stop, turn hard or land, and plants bend away as you walk through them.
+- In the voxel view, all 40 characters lean into turns, tilt as they speed up, squash a little when they land, breathe, and look around when standing still. Capes, coats, robes and tails swing a moment after you move.
+- New settings: "Camera: Follow" or "Isometric" (the old view), and "Camera motion: Full" or "Reduced" (one steady view, no fly-in, roll or sway; Reduced is the default if your system asks for less motion).
+- Fixed: the dust from running and dodging in the voxel view never showed.
+- If the voxel view runs slowly, it now drops the light beams, blur, foreground, ground marks and fog before lowering the resolution.
+- Treasure chests: every Quick Game stage hides 10 chests, and 5 more for each extra player. Some stand in the open, others are tucked into corners and dead ends. Walk into one to open it.
+- Chests hold gold (50, 250 or 1,000), a Vitality Draught (35% life back, minor ailments gone), a skill point, or 20 to 30 seconds of faster running, less damage taken, life steal or stronger critical hits. Hidden chests hold the rarer prizes more often.
+- A secret stash, 1 chest in 100, shines and holds the Arma pesada incendiaria especial, a medieval volley gun in a dark red flaming aura. Press E (Use on a phone) to take it or drop it.
+- Hold attack with the gun to fire 10 burning rounds a second. Every round sets its target on fire for 3 seconds, bosses too. It has 10,000 rounds that never refill, then it crumbles. Falling or leaving drops it for others. It is not saved.
+- Chests, the secret stash and the gun have their own sounds: wood and coins, a chime for rare prizes, a boom and a choir for the stash, and the gun's crackling fire.
+
+### 7 December 2026
+
+- The Beastmaster thrusts his spear straight ahead. It reaches farther than a sword, in a narrow line.
+- The Beastmaster's held attack is Spear Flurry: 3 quick thrusts at blue, 5 at green and 7 at red, fanned wider and hitting harder each colour.
+- The Beastmaster's ability is Spirit Wolf. A ghost blue wolf rises with a howl and fights beside him for the rest of the stage. It has twice his life and +5 attack, charges at enemies and bites the strong ones with a snarl. He is +2 faster while it is out. The cooldown starts when the wolf or he falls, and at the next stage the ability is ready again. Its kills count for him. Stalk and Pounce are gone.
+- Every held attack charges faster: green after 2 seconds of holding and red after 4 (it was 3 and 6). Blue still comes after about 1.2 seconds.
+- Fixed: playing alone with the Cyborg ally or the spirit wolf out no longer counts as playing in a party, so the spore boss arena, ultimates and the webbed and Lurker messages act as they do for one player.
+- In the voxel view, all 20 heroes now have bodies built from their cards, like the villains: hats, hoods, helmets, masks, coats and armour, and the weapon from their card in hand. The Guardian carries his gold sword and cross shield, and the Gunslinger shows a second gun during Dual Guns.
+- In the voxel view, Falcon EX now follows his own card: a winged blue helm with a glowing visor, a red scarf and cape, a red falcon on his chest and wind gauntlets.
+- In the voxel view, each hero has their own walk, wind-up and hit, a pose while holding a charged attack, and a pose for their ability. The Phantom, the Voidwalker and the Gravity Mage float.
+- In the voxel view, the Detective's Wolf Form is now built from blocks like the heroes: police cap with a gold badge, a furry head with glowing eyes and teeth, the navy coat, vest and red tie, claws and a swaying tail. He prowls, claws, crouches low while holding a pounce, and howls with his arms up. The character menu preview shows it too.
+- The four dark orbs around the Void Empress are now four floating embers of purple fire, with sparks drifting off them. Her card does not change.
+- In the voxel view, the Void Empress's special is now waves of void in blocks. Each wave rolls out to where it hurts, the next edge glows before it lands, and a glowing scar stays behind. It used to be a flat ring.
+- In the voxel view, poison pools are block pools that grow in, bubble and give off fumes, with a dark rim where they hurt. This covers the Toxin Alchemist's flasks and its special, and the purple pools.
+- In the voxel view, the void grounds of the Voidwalker and the Void Empress are black floors sunk into the ground, with an edge of light and motes pulled in: the quick-attack void area, the burst when a void shot pushes, the Void Field and its small void strikes.
+- The Necromancer's beam shows only while it hurts, and as far as it reaches. It used to show early and too short on the flat figures, and its block edges were a little off.
+
 ### 5 December 2026
 
 - Play a villain in voxel. The voxel view now works for all 20 villains on all 10 stages, the same as for heroes: walking, running, dodging, quick attacks, charged attacks, abilities, ultimates and the bat form. Before, picking a villain put you back in Pixel 3D. Bosses are still pictures.

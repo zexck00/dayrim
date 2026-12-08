@@ -2,7 +2,7 @@
    The camera is an oblique 3/4 projection: the ground maps to the screen exactly as in the 2D game
    (so aiming, hit areas and 2D effects line up), and height rises straight up the screen. */
 import {WebGLRenderer,Scene,Camera,Matrix4,Mesh,PlaneGeometry,MeshBasicMaterial,CanvasTexture,NearestFilter,NoColorSpace,
-  LinearSRGBColorSpace,ColorManagement,BasicShadowMap,CustomBlending,AddEquation,SrcAlphaFactor,OneMinusSrcAlphaFactor,ZeroFactor,OneFactor,Color} from '../vendor/three.module.js';
+  LinearSRGBColorSpace,ColorManagement,BasicShadowMap,CustomBlending,AddEquation,SrcAlphaFactor,OneMinusSrcAlphaFactor,ZeroFactor,OneFactor,Color,BoxGeometry,GreaterDepth,Vector3} from '../vendor/three.module.js';
 import {createPost} from './post.js';
 import {createLighting} from './lighting.js';
 import {createCards} from './characters.js';
@@ -14,8 +14,10 @@ import {createVfx} from './vfx.js';
 import {createCombat} from './combat.js';
 import {themeFor,STAGE_THEMES} from './stages.js';
 import {DAYRIM64,hexToRgb,nearest} from './palette.js';
-import {createHeroes,createDynBlocks,isoMatrix,isoDepth,isoInView,BILL_V,ISO_R} from './voxel.js';
-export {ISO_R,ISO_U,isoProject,isoUnproject,isoScale,isoSpan,isoInView,isoDepth,ISO_TURN,ISO_ELEV,HOUSE,createPreview} from './voxel.js';
+import {createHeroes,createDynBlocks,isoMatrix,isoDepth,isoInView,BILL_V,ISO_R,camMatrix,camDepth,camInView,CAM_NEAR,LIFE} from './voxel.js';
+export {ISO_R,ISO_U,isoProject,isoUnproject,isoScale,isoSpan,isoInView,isoDepth,ISO_TURN,ISO_ELEV,HOUSE,createPreview,CAM_FOV,camFit,camMatrix,camDepth,camProject,camUnproject,camInView,camCorners,camArea,camSpan} from './voxel.js';
+export {CAM_ZONES,CAM_FLY,camZone,camSpring,camShake,camForeground} from './camera.js';
+import {camForeground} from './camera.js';
 import {Group} from '../vendor/three.module.js';
 export {DAYRIM64,buildLut,nearest,lutLookup} from './palette.js';
 export {STAGE_THEMES,themeFor,THEME_KEYS} from './stages.js';
@@ -50,9 +52,39 @@ export function createWorld(canvas){
   let vegAt=null,water=null,theme=STAGE_THEMES[0],lastSt=null,vox=null,voxOn=false,voxLight=false;
   // voxel preview: block stage built on demand, block heroes
   const heroRoot=new Group();scene.add(heroRoot);const heroes=createHeroes(heroRoot),dyn=createDynBlocks(heroRoot);
+  // foreground clumps (follow camera only, A3): branches in forests, tall grass elsewhere, standing just below the bottom edge
+  const fg=new Group();scene.add(fg);const fgBox=new BoxGeometry(1,1,1),fgLeaf=new MeshBasicMaterial({color:0x1a2a18,side:2}),fgLeaf2=new MeshBasicMaterial({color:0x22341e,side:2}),fgGrass=new MeshBasicMaterial({color:0x3a5a2a,side:2}),fgGrass2=new MeshBasicMaterial({color:0x4a6a32,side:2}),fgStem=new MeshBasicMaterial({color:0x1c1610,side:2}),fgSlots=[];
+  for(let i=0;i<6;i++){const g=new Group(),br=new Group(),gr=new Group(),bx=(m,x,y,z,w,d,h,p)=>{const o=new Mesh(fgBox,m);o.position.set(x,y,z);o.scale.set(w,d,h);o.frustumCulled=false;p.add(o)};
+    // a branch: a trunk that stretches to the height, and a crown of leaf blocks that keeps its size
+    const trunk=new Mesh(fgBox,fgStem),crown=new Group();trunk.frustumCulled=false;trunk.scale.set(.1,.1,1);br.add(trunk,crown);
+    for(let k=0;k<11;k++){const a=k*2.39+i,r=.12+.3*((k*7+i*3)%5)/5;bx(k%3?fgLeaf:fgLeaf2,Math.cos(a)*r,Math.sin(a)*r,-.12+.24*((k*5+i)%4)/4,.22+.1*(k%2),.22+.1*((k+1)%2),.14,crown)}
+    for(let k=0;k<14;k++){const a=k*2.4+i,r=.1+.4*((k*37+i*11)%10)/10,ht=.45+.55*((k*13+i)%7)/7,o=new Mesh(fgBox,k%3?fgGrass:fgGrass2);o.position.set(Math.cos(a)*r,Math.sin(a)*r,ht/2);o.scale.set(.035,.035,ht);o.rotation.set(Math.sin(a)*.3,Math.cos(a)*.3,0);o.frustumCulled=false;gr.add(o)}
+    g.add(br,gr);g.visible=false;fg.add(g);fgSlots.push({g,br,gr,trunk,crown})}
+  const fgTint=th=>{const d=(h,k)=>tc.set(h).multiplyScalar(k).getHex();fgLeaf.color.setHex(d((th.canopy&&th.canopy[0])||'#2a4a2a',.3));fgLeaf2.color.setHex(d((th.canopy&&th.canopy[1])||(th.canopy&&th.canopy[0])||'#2a4a2a',.42));fgStem.color.setHex(d(th.trunk||'#3a2a1a',.4));fgGrass.color.setHex(d((th.grass&&th.grass[0])||'#4a7a3a',.55));fgGrass2.color.setHex(d((th.grass&&th.grass[1])||'#5a8a42',.66))};
   // the rounded landscape (land.js), built for the view that shows it: voxel, or Pixel 3D with lower hills
   const showVox=()=>{if(vox&&(!!vox.userData.light!==voxLight||vox.userData.pixel===voxOn)){scene.remove(vox);vox.userData.dispose();vox=null}if(!vox&&lastSt){vox=buildLand(lastSt,theme,voxLight,!voxOn);vegAt=null;scene.add(vox)}heroRoot.visible=voxOn};const M=new Matrix4(),clear=new Color(),tc=new Color(),tc2=new Color();
   const mixHex=(a,b,k)=>'#'+tc.set(a).lerp(tc2.set(b),k).getHexString();
+  /* Light and air for the voxel view (A4): fog, depth of field, light shafts, a grade for the weather and the hour, and a
+     small glow. f.cut lists what the speed check has turned off; light voxel (phones) keeps fog and the grade only. */
+  const DEG=Math.PI/180,AIR_FOREST=new Set(['oak','pine','maple','willow','cypress','dead']);
+  function air(C,f,u){const on=!!C,cut=f.cut||{},wx=f.wx||{},night=f.night||0,hr=f.hour===undefined?12:f.hour,rain=wx.rain||0,snow=wx.snow||0,gloom=wx.gloom||0,lt=!!voxLight;
+    if(C)u.cam.value.set(C.persp?1:0,CAM_NEAR,C.far||4000,C.D||0);u.depthR.value=DEPTH_R;
+    // fog: thicker in rain, snow and gloom, a little at night, and mist on Stage 8
+    const amt=on&&!cut.fog?Math.min(.72,.16+.28*rain+.2*snow+.14*gloom+.03*night+(f.stage===8?.24:0)):0;
+    if(amt){tc.set(theme.sky).lerp(tc2.set('#8e99a8'),Math.min(1,rain+gloom*.6)).lerp(tc2.set('#e8eef6'),snow*.5).lerp(tc2.set('#33405a'),night*.6);u.fogCol.value.set(tc.r,tc.g,tc.b)}
+    u.fog.value.set(amt,260,1400,0);
+    // depth of field: a tilt-shift blur, sharp round the hero (off on light voxel)
+    u.dof.value.set(on&&!lt&&!cut.dof?1:0,180,320,3*(f.rw||f.W)/f.W);
+    // light shafts: by day on forest and ruin stages, less under cloud
+    const day=hr>=7&&hr<17.5&&night<.2,sh=on&&!lt&&!cut.shafts&&day&&AIR_FOREST.has(theme.tree)?.075*(1-Math.min(1,gloom+rain*.8)):0;
+    if(sh>0&&f.sun&&C){const d=f.sun.dir,L=Math.hypot(d[0],d[1])||1,a=-d[0]/L,b=-d[1]/L,x=a*C.R[0]+b*C.R[1],y=a*C.U[0]+b*C.U[1],l=Math.hypot(x,y)||1;u.shaft.value.set(sh,x/l,y/l,f.time||0)}else u.shaft.value.x=0;
+    tc.set(theme.sun);u.shaftCol.value.set(tc.r,tc.g*.96,tc.b*.84);
+    // grade: rain cooler, sunset and dawn warmer, night bluer
+    const dusk=Math.max(0,1-Math.abs(hr-18.2)/1.3),dawn=Math.max(0,1-Math.abs(hr-6)/1.1),g=[1,1,1];
+    const mul=(r,gg,b,k)=>{g[0]*=1+(r-1)*k;g[1]*=1+(gg-1)*k;g[2]*=1+(b-1)*k};
+    if(on){mul(.95,.99,1.06,Math.min(1,rain+gloom*.5));mul(.99,1.01,1.05,snow*.6);mul(1.07,.98,.89,dusk);mul(1.04,.98,.95,dawn);mul(.96,.99,1.05,night)}
+    u.grade2.value.set(g[0],g[1],g[2]);u.lift2.value.set(0,0,on?.006*night:0);
+    u.bloom.value=on&&!lt&&!cut.dof?.6:0}
   return{
     underCanvas,underCtx:underCanvas.getContext('2d'),overCanvas:post.overCanvas,overCtx:post.overCtx,post,vegKinds:VEG_KINDS,
     /* stage: {map,ground,isle,bld,deckEW,MW,MH,T,chunks (the 2D ground art),edge,stage,story,ci,props,avoid} */
@@ -63,7 +95,7 @@ export function createWorld(canvas){
       water=buildWater(st,theme,1.2);if(water)scene.add(water);else water=null;
       vfx.setWeather(theme.weather);
       const u=post.uniforms;u.grade.value.set(...theme.grade);u.lift.value.set(...theme.lift);u.sat.value=theme.sat;u.ink.value.set(...tc.set(theme.ink).toArray());
-      post.setLut(themeWeights(theme));showVox();
+      post.setLut(themeWeights(theme));fgTint(theme);showVox();
       return theme;
     },
     theme:()=>theme,
@@ -81,32 +113,38 @@ export function createWorld(canvas){
       // its size differs from the one last uploaded; otherwise the old picture (the haven, rings) stays stuck to the camera
       if(underCanvas.width!==f.iw||underCanvas.height!==f.ih){underCanvas.width=f.iw;underCanvas.height=f.ih}
       if(underCanvas.width!==underSize[0]||underCanvas.height!==underSize[1]){underSize[0]=underCanvas.width;underSize[1]=underCanvas.height;underTex.dispose()}
-      M.set(...(iso?isoMatrix(f.cx,f.cy,f.W,f.H,f.s,DEPTH_R):obliqueMatrix(f.cx,f.cy,f.vw,f.vh)));cam.projectionMatrix.copy(M);cam.projectionMatrixInverse.copy(M).invert();
+      const C=iso?f.cam:null;M.set(...(C?camMatrix(C,DEPTH_R):iso?isoMatrix(f.cx,f.cy,f.W,f.H,f.s,DEPTH_R):obliqueMatrix(f.cx,f.cy,f.vw,f.vh)));cam.projectionMatrix.copy(M);cam.projectionMatrixInverse.copy(M).invert();
       // combat glows and weather move first; their flashes join the point lights below
       const dt=lastT===null?0:Math.min(.1,Math.max(0,(f.time||0)-lastT));lastT=f.time||0;
       const fight=combat.update(dt,f);vfx.update(dt,f);
       // the stage colours the sun and sky; glowing scenery near the view joins the point lights
       const glows=(vox&&vox.userData.glows||[]).filter(g=>Math.abs(g.x-f.cx)<f.vw*.7&&Math.abs(g.y-f.cy)<f.vh*.7).map(g=>({x:g.x,y:g.y,z:g.z,col:g.col,r:120,i:.25+.5*(f.night||0)}));
       light.update({cx:f.cx,cy:f.cy,vw:f.vw,vh:f.vh,sun:{dir:f.sun.dir,col:mixHex(f.sun.col,theme.sun,.35),i:f.sun.i},amb:{sky:mixHex(f.amb.sky,theme.sky,.25),ground:mixHex(f.amb.ground,theme.gnd,.5),i:f.amb.i},lights:f.lights.concat(glows,fight)});
+      {const P=iso&&f.push||[],U=WXU.push.value;for(let i=0;i<8;i++){const q=P[i];if(q)U[i].set(q[0],q[1],q[2],q[3]);else U[i].w=0}}
       const wx=f.wx||{};WXU.time.value=f.time||0;WXU.snow.value=wx.snow||0;WXU.wet.value=wx.wet||0;WXU.rain.value=wx.rain||0;WXU.wind.value=f.reduced?.1:wx.wind===undefined?.3:wx.wind;
       if(water)water.userData.update(f.time||0,(f.dayLight===undefined?1:f.dayLight)*(1-.22*(wx.gloom||0)),iso);
       // plants and scenery: only what is near the view is drawn; the list is refreshed when the view has moved a little
-      {const S=vox,key=(iso?'v':'p')+Math.round(f.vw/40);if(S&&S.userData.update&&(!vegAt||vegAt.S!==S||vegAt.key!==key||Math.hypot(vegAt.x-f.cx,vegAt.y-f.cy)>90)){vegAt={S,key,x:f.cx,y:f.cy};
-        S.userData.update(iso?(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,(90+70)*f.s):(x,y)=>Math.abs(x-f.cx)<f.vw/2+170&&y>f.cy-f.vh/2-130&&y<f.cy+f.vh/2+210)}}
+      {const S=vox,key=(iso?'v':'p')+Math.round(f.vw/40)+(C&&C.persp?'f'+Math.round(C.th*20):'');if(S&&S.userData.update&&(!vegAt||vegAt.S!==S||vegAt.key!==key||Math.hypot(vegAt.x-f.cx,vegAt.y-f.cy)>90)){vegAt={S,key,x:f.cx,y:f.cy};
+        S.userData.update(C?(x,y)=>camInView(C,x,y,(90+70)*f.s):iso?(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,(90+70)*f.s):(x,y)=>Math.abs(x-f.cx)<f.vw/2+170&&y>f.cy-f.vh/2-130&&y<f.cy+f.vh/2+210)}}
       under.position.set(f.cx,f.cy,2);under.scale.set(f.vw,f.vh,1);under.updateMatrix();underTex.needsUpdate=true;
       if(vox)vox.userData.tide(f.tide||0);if(!iso)VX_FADE.on.value=0;
-      if(iso){heroes.update(f.heroes||[],f.time||0);dyn.update(f.blocks||[]);VX_FADE.on.value=f.fade===false?0:1;if(f.hero)VX_FADE.hero.value.set(f.hero.x,f.hero.y);else VX_FADE.hero.value.set(-1e6,-1e6)}
-      cards.begin(f.cy,DEPTH_R,f.cardLight,iso?{cx:f.cx,cy:f.cy,R:ISO_R,V:BILL_V,depth:isoDepth}:null);for(const c of f.cards)cards.add(c.canvas,c.q,c.footY,c.dynamic,c.sink);cards.end();
+      if(iso){LIFE.off=!!f.still;heroes.update(f.heroes||[],f.time||0);heroes.xray(f.xray!==false);dyn.update(f.blocks||[]);VX_FADE.on.value=f.fade===false?0:1;if(C){VX_FADE.se.value=Math.sin(C.th);VX_FADE.ce.value=Math.cos(C.th)}if(f.hero)VX_FADE.hero.value.set(f.hero.x,f.hero.y);else VX_FADE.hero.value.set(-1e6,-1e6)}
+      // the follow camera: cards face it and take a perspective depth from their feet (pz: on, A, B, distance)
+      cards.begin(f.cy,DEPTH_R,f.cardLight,C?{cx:C.cx,cy:C.cy,R:C.R0,V:C.V,depth:(x,y)=>camDepth(C,x,y,0),pz:C.persp?[1,(C.far+CAM_NEAR)/(C.far-CAM_NEAR),-2*C.far*CAM_NEAR/(C.far-CAM_NEAR),C.D]:null}:iso?{cx:f.cx,cy:f.cy,R:ISO_R,V:BILL_V,depth:isoDepth}:null);for(const c of f.cards)cards.add(c.canvas,c.q,c.footY,c.dynamic,c.sink);cards.end();
       const u=post.uniforms;u.tint.value.set(f.tint[0],f.tint[1],f.tint[2],f.tint[3]);
       // ink edge: a jump of about 14 world rows in depth
       u.edge.value=14*.5/DEPTH_R;
       if(f.opts){u.usePal.value=f.opts.pal?1:0;u.useInk.value=f.opts.ink?1:0;u.useDither.value=f.opts.dither?1:0}
       u.charInk.value=iso&&f.outline!==false?Math.max(1,Math.round(f.rw/f.W*1.2)):0;u.dark.value=iso?(f.dark||0):0;
       {const l=iso&&f.lamp;u.lampOn.value=l?l.on:0;if(l){u.lamp.value.set(l.u,l.v,l.ax,l.ay);u.lampS.value.set(l.sx,l.sy)}}
+      air(C,f,u);
+      {const sp=C&&C.persp&&f.fg?camForeground(C,f.fgSeed||1):[];for(let i=0;i<fgSlots.length;i++){const o=fgSlots[i],q=sp[i];o.g.visible=!!q;if(!q)continue;const br=f.fg==='branch',w=br?150+90*q.r:90+50*q.r;
+        o.br.visible=br;o.gr.visible=!br;o.g.position.set(q.x,q.y,0);o.g.rotation.z=q.r*6.283;
+        if(br){o.g.scale.set(w,w,w);o.trunk.scale.z=q.h/w;o.trunk.position.z=q.h/w/2;o.crown.position.z=q.h/w}else o.g.scale.set(w,w,q.h)}}
       renderer.setRenderTarget(post.rt);renderer.setClearColor(clear,1);renderer.clear();renderer.render(scene,cam);
       post.render();
     },
     stats:()=>vfx.counts(),
-    dispose(){for(const o of [water,vox])if(o)o.userData.dispose();heroes.dispose();dyn.dispose();vfx.dispose();combat.dispose();post.dispose();light.dispose();cards.dispose();underGeo.dispose();underMat.dispose();underTex.dispose();renderer.dispose()}
+    dispose(){fgBox.dispose();fgLeaf.dispose();fgLeaf2.dispose();fgGrass.dispose();fgGrass2.dispose();fgStem.dispose();for(const o of [water,vox])if(o)o.userData.dispose();heroes.dispose();dyn.dispose();vfx.dispose();combat.dispose();post.dispose();light.dispose();cards.dispose();underGeo.dispose();underMat.dispose();underTex.dispose();renderer.dispose()}
   };
 }

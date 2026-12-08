@@ -2,9 +2,11 @@
    block trees and a block-built Detective. Drawing only: the map, collisions and rules are the game's own.
    World axes as everywhere: x east, y south, z up, one unit = one 2D pixel. */
 import {Group,Box3,InstancedMesh,IcosahedronGeometry,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Mesh,PlaneGeometry,CanvasTexture,NearestFilter,NoColorSpace,Vector2,
-  WebGLRenderer,Scene,Camera,DirectionalLight,HemisphereLight,PointLight,ColorManagement,LinearSRGBColorSpace,BasicShadowMap} from '../vendor/three.module.js';
+  WebGLRenderer,Scene,Camera,DirectionalLight,HemisphereLight,PointLight,ColorManagement,LinearSRGBColorSpace,BasicShadowMap,
+  GreaterDepth,CustomBlending,AddEquation,SrcAlphaFactor,OneMinusSrcAlphaFactor,ZeroFactor,OneFactor} from '../vendor/three.module.js';
 import {flipBox,markChar,joinRig,setFoe} from './joined.js';
 import {VILLAINS} from './villains.js';
+import {HEROES,FORMS} from './heroes.js';
 
 export const ISO_ELEV=40*Math.PI/180;
 const SE=Math.sin(ISO_ELEV),CE=Math.cos(ISO_ELEV),H2=Math.SQRT1_2;
@@ -28,6 +30,44 @@ export function isoSpan(W,H,s){return(W/(2*s)+H/(2*s)/SE)*H2}
 export function isoInView(x,y,cx,cy,W,H,s,m=60){const dx=x-cx,dy=y-cy,a=dx*ISO_R[0]+dy*ISO_R[1],b=(dx*ISO_U[0]+dy*ISO_U[1])*SE;return Math.abs(a)<W/(2*s)+m&&b>-H/(2*s)-m-120&&b<H/(2*s)+m}
 /* Sprite cards lean back to face the camera: this is "up" on a card */
 export const BILL_V=[ISO_U[0]*SE,ISO_U[1]*SE,CE];
+/* ---- The voxel camera as one object (VOXEL_CAMERA_PLAN.md A1). It covers both the isometric view and the follow camera.
+   c: {cx,cy,s,th,roll,persp,fov,W,H}. cx,cy is the ground point the view centres on; s is pixels per world unit there;
+   th is the pitch (ISO_ELEV is the classic view); persp picks the follow camera (perspective, field of view fov).
+   The yaw never changes, so W, A, S, D and aim stay screen-relative. The basis keeps the classic view's handedness, so the
+   block geometry (wound with flipBox) needs no change. camFit fills in the distance and the basis. ---- */
+export const CAM_FOV=30*Math.PI/180,CAM_NEAR=10;
+/* the x-ray: a see-through gold drawn only where something already stands in front (scenery is drawn first, bodies last) */
+/* (not marked transparent, so it stays in the solid list and renderOrder puts it between the two; it still blends) */
+export const XRAY_MAT=new MeshBasicMaterial({color:0xffd25a,transparent:false,opacity:.34,depthWrite:false,depthFunc:GreaterDepth,
+  blending:CustomBlending,blendEquation:AddEquation,blendSrc:SrcAlphaFactor,blendDst:OneMinusSrcAlphaFactor,blendSrcAlpha:ZeroFactor,blendDstAlpha:OneFactor});
+export function camFit(c){const se=Math.sin(c.th),ce=Math.cos(c.th),r=c.roll||0,cr=Math.cos(r),sr=Math.sin(r);
+  const R0=[ISO_R[0],ISO_R[1],0],U0=[ISO_U[0]*se,ISO_U[1]*se,ce];
+  c.R=[R0[0]*cr+U0[0]*sr,R0[1]*cr+U0[1]*sr,U0[2]*sr];c.U=[U0[0]*cr-R0[0]*sr,U0[1]*cr-R0[1]*sr,U0[2]*cr];c.F=[ISO_U[0]*ce,ISO_U[1]*ce,-se];
+  c.V=U0;c.R0=R0;c.D=c.persp?c.H/(2*c.s*Math.tan((c.fov||CAM_FOV)/2)):0;c.far=c.D+6000;return c}
+const cdot=(a,x,y,z)=>a[0]*x+a[1]*y+a[2]*z;
+/* World (x,y,z) → clip space; depthR is the isometric depth range */
+export function camMatrix(c,depthR=4000){const{R,U,F,cx,cy}=c,rt=R[0]*cx+R[1]*cy,ut=U[0]*cx+U[1]*cy,ft=F[0]*cx+F[1]*cy;
+  if(!c.persp){const k1=2*c.s/c.W,k2=2*c.s/c.H;return[k1*R[0],k1*R[1],k1*R[2],-k1*rt, k2*U[0],k2*U[1],k2*U[2],-k2*ut, F[0]/depthR,F[1]/depthR,F[2]/depthR,-ft/depthR, 0,0,0,1]}
+  const kx=2*c.s*c.D/c.W,ky=2*c.s*c.D/c.H,n=CAM_NEAR,f=c.far,A=(f+n)/(f-n),B=-2*f*n/(f-n),w0=c.D-ft;
+  return[kx*R[0],kx*R[1],kx*R[2],-kx*rt, ky*U[0],ky*U[1],ky*U[2],-ky*ut, A*F[0],A*F[1],A*F[2],A*w0+B, F[0],F[1],F[2],w0]}
+/* Depth along the view from the centre point (larger is farther); add c.D for the distance from the eye */
+export function camDepth(c,x,y,z=0){return cdot(c.F,x-c.cx,y-c.cy,z)}
+/* Where a world point lands on screen (CSS pixels); k is pixels per world unit at that depth */
+export function camProject(c,x,y,z=0){const dx=x-c.cx,dy=y-c.cy,a=cdot(c.R,dx,dy,z),b=cdot(c.U,dx,dy,z);
+  let k=c.s,w=1;if(c.persp){w=cdot(c.F,dx,dy,z)+c.D;k=c.s*c.D/Math.max(w,CAM_NEAR)}return{x:c.W/2+k*a,y:c.H/2-k*b,k,w}}
+/* The point at height h under a screen point: a ray from the camera through the pixel meets the plane z=h */
+export function camUnproject(c,sx,sy,h=0){const a=(sx-c.W/2)/c.s,b=(c.H/2-sy)/c.s,{R,U,F}=c;
+  if(!c.persp){const p=[c.cx+a*R[0]+b*U[0],c.cy+a*R[1]+b*U[1],a*R[2]+b*U[2]],l=(h-p[2])/F[2];return{x:p[0]+l*F[0],y:p[1]+l*F[1]}}
+  const D=c.D,e=[c.cx-D*F[0],c.cy-D*F[1],-D*F[2]],d=[F[0]+a/D*R[0]+b/D*U[0],F[1]+a/D*R[1]+b/D*U[1],F[2]+a/D*R[2]+b/D*U[2]];
+  // at or above the horizon the ray never meets the ground: take a far point along it
+  const l=d[2]<-1e-4?(h-e[2])/d[2]:c.far;return{x:e[0]+l*d[0],y:e[1]+l*d[1]}}
+/* Is a ground point (with its scenery) near enough to the view to draw? m is a margin in world units */
+export function camInView(c,x,y,m=60){const P=camProject(c,x,y,0);if(c.persp&&P.w<CAM_NEAR)return false;const k=P.k*m;return P.x>-k&&P.x<c.W+k&&P.y>-k&&P.y<c.H+k+120*P.k}
+/* The corners of the screen on the ground, top-left first */
+export function camCorners(c,h=0){return[[0,0],[c.W,0],[c.W,c.H],[0,c.H]].map(([x,y])=>camUnproject(c,x,y,h))}
+/* Ground area the view shows, and the half-size of a ground square (lined up with the map) that covers it */
+export function camArea(c){const q=camCorners(c);let a=0;for(let i=0;i<4;i++){const p=q[i],n=q[(i+1)%4];a+=p.x*n.y-n.x*p.y}return Math.abs(a)/2}
+export function camSpan(c,max=2600){let m=0;for(const p of camCorners(c))m=Math.max(m,Math.abs(p.x-c.cx),Math.abs(p.y-c.cy));return Math.min(max,m)}
 
 /* This view turns the picture like a mirror does, so solid shapes are flipped once (positions, normals and
    winding together) to keep their outside faces towards the camera (flipBox, joined.js). A flipped box is the same box. */
@@ -163,32 +203,15 @@ function detectiveModel(art){
 /* Forms drawn in 2D by code (Wolf Form, Fire Truck) become voxels whole: each pose is one frame of a flipbook */
 function formModel(){const root=new Group(),M={root,form:1,frames:new Map(),vmats:[],vmeshes:[],dispose(){M.vmeshes.forEach(m=>{m.material.dispose();m.dispose()})}};return M}
 function formFrame(M,art){let m=M.frames.get(art);if(!m){m=voxMesh(M,hullOf(art,art.step||2));M.root.add(m);M.frames.set(art,m)}return m}
-/* Wolf Form: the Detective as an upright werewolf in his police cap and navy coat, leaning into a fast stride */
-const WOLF={navy:0x26304a,navyD:0x18203a,navyL:0x34405e,fur:0x4a3020,furL:0x8a6a4a,furD:0x2a1a10,boot:0x3a2414,claw:0xf0ead8,eye:0xffd040,gold:0xe8c95c,nose:0x101010};
-function wolfModel(){
-  const M=rigBase(),{part,limb,inner}=M;M.lean=.22;
-  M.legL=limb(0,4.2,15);M.legR=limb(0,-4.2,15);
-  for(const l of [M.legL,M.legR]){part(l,6.5,6,8,WOLF.navyD,0,0,-4);part(l,5.5,5.5,6,WOLF.navy,-1.5,0,-10);part(l,9,6.5,3,WOLF.boot,1.8,0,-13.6)}
-  part(inner,12,16,8,WOLF.navy,0,0,13);part(inner,12,17,16,WOLF.navy,0,0,25);// coat skirt and body
-  part(inner,1,7,13,WOLF.furL,6.3,0,25);part(inner,1.3,2,9,0x8a2a2a,6.9,0,25);part(inner,12.6,17.4,1.8,WOLF.navyD,0,0,18.5);// furry chest, tie, belt
-  part(inner,4,12,5,WOLF.fur,-6,0,33);// shoulder fur
-  const tail=new Group();tail.position.set(-6.5,0,15);tail.rotation.y=.9;inner.add(tail);part(tail,5,5,14,WOLF.fur,0,0,-6);part(tail,4,4,5,WOLF.furL,0,0,-14);
-  M.armL=limb(0,11,32);M.armR=limb(0,-11,32);
-  for(const a of [M.armL,M.armR]){part(a,5.5,5.5,14,WOLF.navy,0,0,-7);part(a,5.5,5.5,4,WOLF.fur,0,0,-15.5);for(let k=-1;k<=1;k++)part(a,1,1.2,3.5,WOLF.claw,2.6,k*1.8,-19)}
-  const head=M.head=limb(1,0,33.5);
-  part(head,13,13,12,WOLF.fur,0,0,6);part(head,8,8,6,WOLF.furL,9,0,3.5);part(head,2,3,2,WOLF.nose,13.2,0,5.6);part(head,6,7,1.6,WOLF.claw,9.5,0,1.2);// head, snout, nose, teeth
-  part(head,1,2.2,2.2,WOLF.eye,6.6,3.2,8);part(head,1,2.2,2.2,WOLF.eye,6.6,-3.2,8);
-  part(head,3,3,6,WOLF.fur,-2,4.6,14);part(head,3,3,6,WOLF.fur,-2,-4.6,14);// ears
-  const cap=new Group();cap.position.set(0,0,12.4);cap.rotation.y=-.12;head.add(cap);
-  part(cap,13.6,13.6,4,WOLF.navy,-1,0,1.6);part(cap,6,12,1.2,0x101018,6,0,0);part(cap,1,3,3,WOLF.gold,5.9,0,2.4);
-  return M;
-}
+/* Wolf Form: the Detective as an upright werewolf in his police cap and navy coat, built like the heroes (FORMS in heroes.js),
+   with his own claw moves (FORM_MOVES in moves.js) */
+function wolfModel(){return rigModel({w:'claws'},'Wolf Form',{})}
 /* Heroes, minions and anyone else with a rig record: s skin, h/hs hair, hat/hc, m/mc mask, o outfit, t/t2 colours,
    b legs, f feet, cp cape, w/wc weapon. Each record becomes the same kind of block body, so a new character needs no
    extra work; HERO_EXTRA adds the details a rig record cannot say (wings, metal limbs, quivers). */
 const hx=v=>v?parseInt(String(v).replace('#','').slice(0,6),16):0;
 function rigModel(sp,name,art){
-  const M=rigBase(),look=VILLAINS[name],J=look&&joinRig(M,name+(art&&art.head?'':'-')),{part,limb,inner}=M,S=hx(sp.s)||0xf0c8a0,Hr=hx(sp.h)||0x3a2a20,T1=hx(sp.t)||0x555566,T2=hx(sp.t2)||0xdddddd,Bl=hx(sp.b)||0x39404e,F=hx(sp.f)||0x20232c,HC=hx(sp.hc)||0x333333,MC=hx(sp.mc),WC=hx(sp.wc);
+  const M=rigBase(),look=VILLAINS[name]||HEROES[name]||FORMS[name],J=look&&joinRig(M,name+(art&&art.head?'':'-')),{part,limb,inner}=M,S=hx(sp.s)||0xf0c8a0,Hr=hx(sp.h)||0x3a2a20,T1=hx(sp.t)||0x555566,T2=hx(sp.t2)||0xdddddd,Bl=hx(sp.b)||0x39404e,F=hx(sp.f)||0x20232c,HC=hx(sp.hc)||0x333333,MC=hx(sp.mc),WC=hx(sp.wc);
   const o=sp.o||'shirt',robe=o==='robe'||o==='dress',coat=o==='coat';
   M.legL=limb(0,3.6,13);M.legR=limb(0,-3.6,13);
   for(const l of [M.legL,M.legR]){part(l,5.5,5,11,robe?T1:Bl,0,0,-5.5);part(l,7.5,6,2.6,F,1,0,-11.7)}
@@ -239,8 +262,9 @@ function rigModel(sp,name,art){
   else if(hat==='fedora'||hat==='bowler'||hat==='top'){part(head,17,17,1.6,HC,-1,0,13.2);part(head,11.6,11.6,hat==='top'?10:6,HC,-1,0,hat==='top'?18.8:16.8);if(sp.hb)part(head,12,12,1.6,hx(sp.hb),-1,0,14.8)}
   else if(hat){part(head,14.6,14.6,4,HC,-.5,0,14);if(hat==='cap'||hat==='police'||hat==='flat')part(head,6,12,1.2,HC,6,0,12.4)}
   }
-  // the villains: their look, then every box joined per body part; their own weapon is part of it
-  if(look){J.own(sp.w,sp.wv||sp.w,sp.w==='fist'?'fists':sp.w);look(M,J);if(art&&art.head)J.hull(head,hullOf(art.head),M.eyeCols);M.join();return M}
+  // the villains and (since Phase 5.1) the heroes: their look, then every box joined per body part; their own weapon is part of it.
+  // A look with a full helmet builds the whole head itself (M.ownHead)
+  if(look){J.own(sp.w,sp.wv||sp.w,sp.w==='fist'?'fists':sp.w);look(M,J);if(art&&art.head&&!M.ownHead)J.hull(head,hullOf(art.head),M.eyeCols);M.join();return M}
   // extras on the head are left out when the chibi head (which already has them) is used
   if(HERO_EXTRA[name])HERO_EXTRA[name](M,(pa,...a)=>pa===M.head&&M.chibi?null:part(pa,...a),{S,T1,T2,HC,MC,WC});
   setWeapon(M,sp.w,WC);
@@ -274,7 +298,19 @@ const PL=0x2a211a;
 const BELL_BEAM=62,BELL_SHAPE=g=>[[18,9,4,0x3a2a1c,0,-23,0],[18,9,4,0x3a2a1c,0,23,0],[6,6,60,0x5a4028,0,-23,2],[6,6,60,0x5a4028,0,23,2],[6.4,2,60,0x7a5a3a,0,-25.2,2],[6.4,2,60,0x7a5a3a,0,20.8,2],[7,7,4,0x4a6a4a,0,-23,7],[7,7,4,0x4a6a4a,0,23,10],[3,3,14,0x5a4028,6,-23,4],[3,3,14,0x5a4028,6,23,4],[3,3,14,0x5a4028,-6,-23,4],[3,3,14,0x5a4028,-6,23,4],
   [8,60,6,0x6a4a2e,0,0,61],[20,62,3,0x8a6440,0,0,67],[12,62,3,0x4a3420,0,0,70],
   [3,3,9,0x2a211a,0,0,54,'swing'],[9,9,4,'bellDk',0,0,51,'swing',g],[13,13,5,'bell',0,0,46,'swing',g],[16,12,12,'bell',0,0,34,'swing',g],[12,16,12,'bell',0,0,34,'swing',g],[20,14,7,'bell',0,0,27,'swing',g],[14,20,7,'bell',0,0,27,'swing',g],[26,18,4,'bellDk',0,0,23,'swing',g],[18,26,4,'bellDk',0,0,23,'swing',g],[16.6,3,18,'bellLt',0,-3,29,'swing',g],[3,16.6,18,'bellLt',3,0,29,'swing',g],[5,5,7,0x2a211a,0,0,17,'swing']];
+/* Treasure chests (owner request 2026-12-07), as in the owner's videos: a planked body with corner bands and a lock plate,
+   an arched lid that swings back on its rear edge ('lid' parts turn by h.lid), and light inside that shows once it opens.
+   Colours are filled per tier: cb body, cd dark, ct trim, ch highlight, cg gem. The secret stash (chestS) is dark purple
+   trimmed in gold, with gold studs, bone horns on the lid and a skull lock with red eyes. */
+const CHEST_HINGE=[-8,12];
+const CHEST_BODY=(cb,cd,ct,ch,cg,gem)=>[[17,27,2,cd,0,0,0],[16,26,10,cb,0,0,2],[.6,26,.8,cd,8.1,0,6],[.6,26,.8,cd,8.1,0,9],[17,3,12.4,ct,0,-11.6,0],[17,3,12.4,ct,0,11.6,0],[16.6,26.6,1.2,ct,0,0,11],[14,24,.6,0xffe8a0,0,0,11.8,0,1],
+  [16,26,4,cb,0,0,12,'lid'],[12,26,2.4,cb,0,0,16,'lid'],[7,26,1.6,cb,0,0,18.4,'lid'],[16.4,3,4.2,ct,0,-11.6,12,'lid'],[12.4,3,2.6,ct,0,-11.6,16,'lid'],[7.4,3,1.8,ct,0,-11.6,18.4,'lid'],[16.4,3,4.2,ct,0,11.6,12,'lid'],[12.4,3,2.6,ct,0,11.6,16,'lid'],[7.4,3,1.8,ct,0,11.6,18.4,'lid'],[1,26.4,1.2,ch,8.2,0,12,'lid']];
+const CHEST_SHAPE=[...CHEST_BODY('cb','cd','ct','ch'),[1.2,6,6,'ct',8.4,0,5],[1,3.4,3.4,'cg',9,0,6.3,0,1]];
+const CHEST_SECRET=[...CHEST_BODY(0x3a1a4a,0x1e0c28,0xf0c040,0xfff4b0),[1.6,7,7,0xe8e0d0,8.4,0,4],[1,1.6,1.6,0xff2030,9.3,-1.6,7.4,0,1],[1,1.6,1.6,0xff2030,9.3,1.6,7.4,0,1],[1,3,1,0x3a3030,9.3,0,5],
+  ...[-8,-4,4,8].map(y=>[1,1.4,1.4,0xf0c040,8.3,y,8]),...[-8,-4,4,8].map(y=>[1,1.4,1.4,0xf0c040,8.3,y,3.6]),
+  [3,3,6,0xe8dcc0,-2,-15,14,'lid'],[3,3,6,0xe8dcc0,-2,15,14,'lid'],[2.2,2.2,4,0xd8ccb0,-3,-16.4,19,'lid'],[2.2,2.2,4,0xd8ccb0,-3,16.4,19,'lid'],[3,6,2,0xf0c040,0,0,20,'lid',1]];
 export const PROP_SHAPES={
+  chest:CHEST_SHAPE,chestS:CHEST_SECRET,
   sheep:[[4,3,6,PL,-7,4,0,'walk'],[4,3,6,PL,-7,-4,0,'walk2'],[4,3,6,PL,7,4,0,'walk2'],[4,3,6,PL,7,-4,0,'walk'],[22,13,11,0xf0ece0,0,0,6],[16,11,3,0xe2dccc,-2,0,17],[9,9,8,0xf0ece0,12,0,11],[1,2,2,0x1a1626,16.6,2.4,15],[1,2,2,0x1a1626,16.6,-2.4,15],[3,2,4,0xd8d0c0,10,5.5,15],[3,2,4,0xd8d0c0,10,-5.5,15]],
   hound:[[3,3,7,0x5a3a20,-7,3,0,'walk'],[3,3,7,0x5a3a20,-7,-3,0,'walk2'],[3,3,7,0x5a3a20,7,3,0,'walk2'],[3,3,7,0x5a3a20,7,-3,0,'walk'],[22,9,9,0x8a6840,0,0,6],[9,8,8,0x8a6840,12,0,11],[5,5,4,0x6a4a28,17.5,0,11],[1.6,2,2,0x1a1626,20.2,0,13],[1,1.6,1.6,0x1a1626,15.6,2.4,16],[1,1.6,1.6,0x1a1626,15.6,-2.4,16],[3,2,5,0x5a3a20,10,4,17],[3,2,5,0x5a3a20,10,-4,17],[9,2.5,2.5,0x8a6840,-15,0,13]],
   parcel:[[18,14,14,0x8a6840,0,0,0],[18.4,2,14.4,0xc88a30,0,0,-.2],[2,14.4,14.4,0xc88a30,0,0,-.2],[18.6,14.6,1,0x4a3524,0,0,14]],
@@ -343,16 +379,49 @@ function poseSheep(M,h,t){const dt=M.lastT===null?0:Math.min(.1,Math.max(0,t-M.l
   M.head.rotation.z=moving?0:Math.sin(t*.8+h.y*.01)*.25;
   M.tail.rotation.z=Math.sin(t*(moving?14:5))*(moving?.6:.3);
   for(const {e,sy} of M.ears)e.rotation.x=sy*(.25+Math.max(0,Math.sin(t*3.1+sy))*.25)}
+/* The Beastmaster's spirit wolf (owner request 2026-12-07), after the blue ghost wolf on his card: a pale blue wolf, see-through,
+   with a white glowing ruff, tail tip and eyes, and blue wisps drifting off its back. It trots, gallops when it runs or charges
+   (nose down, ears back), opens its jaws to bite, wags its tail and rises out of the ground when it is called (h.rise 0 to 1). */
+const GW={b:0x3f86ee,b2:0x2c64d0,lt:0x6fe2ff,wh:0xc8f8ff,dp:0x1e48b4,nose:0x0e2470,alpha:.8};// as on the card: a deep blue body edged in glowing cyan
+function ghostWolfModel(){const M=rigBase(),{part,inner}=M;M.gwolf=1;M.inner.position.z=0;M.body.position.z=0;M.ph=0;
+  M.legs=[];for(const [x,y,front,ph] of [[7,3.2,1,0],[7,-3.2,1,.35],[-8,3.2,0,Math.PI],[-8,-3.2,0,Math.PI+.35]]){const g=new Group();g.position.set(x,y,10);inner.add(g);
+    part(g,2.8,2.6,6,GW.b,0,0,-3);part(g,2.2,2.2,4.4,GW.b2,front?.3:-.3,0,-7.6);part(g,3.2,2.6,1.4,GW.lt,.5,0,-9.3);M.legs.push({g,front,ph})}
+  const t=new Group();inner.add(t);M.torso=t;
+  part(t,18,8.4,7.4,GW.b,0,0,14);part(t,7,9.2,9,GW.lt,7,0,14.6,1);part(t,13,6.4,2,GW.dp,-1,0,10.2);part(t,15,5,1.6,GW.lt,-1,0,18.2,1);part(t,6.4,8.8,8,GW.b,-7,0,14.4);
+  part(t,4,9,4.4,GW.wh,9.4,0,18.6,1);part(t,2.4,9.4,2.4,GW.wh,4.4,0,18.4,1);
+  M.head=new Group();M.head.position.set(11.5,0,19.5);t.add(M.head);const H=M.head;
+  part(H,7,7,6.4,GW.b,1.5,0,0);part(H,3.2,7.4,1.6,GW.lt,3,0,3.2);part(H,6,4.2,3,GW.lt,7,0,-1);part(H,1.4,2.2,1.4,GW.nose,10.2,0,-.2);
+  for(const s of [1,-1])part(H,1,1.6,1.2,0xffffff,5.1,s*2.2,1.3,1);
+  M.ears=[];for(const s of [1,-1]){const e=new Group();e.position.set(.4,s*2.4,3.2);H.add(e);part(e,2.2,2.4,2.6,GW.b,0,0,1.3);part(e,1.4,1.6,2.4,GW.lt,0,0,3.6,1);M.ears.push(e)}
+  M.jaw=new Group();M.jaw.position.set(4.6,0,-2.6);H.add(M.jaw);part(M.jaw,5.6,3.6,1.4,GW.lt,2.8,0,-.4);for(const s of [1,-1])part(M.jaw,1,.8,1.4,0xffffff,4.8,s*1.2,.8,1);
+  M.tail=new Group();M.tail.position.set(-10.5,0,16.5);t.add(M.tail);part(M.tail,4.4,3.6,3.4,GW.b,-2,0,.4);part(M.tail,4.6,4.4,4,GW.lt,-5.6,0,1.4,1);part(M.tail,3.4,3.4,3.2,GW.wh,-8.8,0,2.2,1);
+  M.wisps=[];for(let i=0;i<6;i++)M.wisps.push(part(t,1.6,1.6,1.6,i%2?GW.wh:GW.lt,0,0,0,1));
+  return M}
+function poseGhostWolf(M,h,t){const dt=M.lastT===undefined?0:Math.min(.1,Math.max(0,t-M.lastT));M.lastT=t;const rise=h.rise===undefined?1:h.rise,mv=!!h.moving,run=!!h.run,k=h.hit>0?Math.min(1,h.hit*5):0;
+  M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+jumpZ(h)-(1-rise)*12);M.root.rotation.z=h.face||0;M.root.scale.setScalar((h.size||1.7)*(.55+.45*rise));
+  const ph=(h.walk||0)*(run?1.6:1.15);
+  // trot: diagonal legs together; gallop: the front pair, then the hind pair, a little apart
+  for(const L of M.legs){const p=run?L.ph:(L.front?0:Math.PI)+(L.g.position.y>0?0:Math.PI);L.g.rotation.y=mv?Math.sin(ph+p)*(run?.95:.6):0}
+  M.torso.position.z=mv?Math.abs(Math.cos(ph))*(run?2.2:1):Math.sin(t*2.4)*.3;M.torso.rotation.y=(run?Math.sin(ph)*.06:0)+(h.charge?.12:0)-.2*k;
+  // the bite: head down and forward while the jaw drops and snaps shut
+  const b=h.bite>=0?Math.sin(Math.min(1,h.bite)*Math.PI):0;M.head.rotation.y=.28*b+(h.charge?.18:0);M.head.position.x=11.5+2*b;M.jaw.rotation.y=.75*b;
+  M.head.rotation.z=mv||b?0:Math.sin(t*.7+h.x*.01)*.25;
+  for(const e of M.ears)e.rotation.y=run||h.charge?-.55:Math.max(0,Math.sin(t*2.7))*-.15;
+  M.tail.rotation.z=Math.sin(t*(mv?12:5))*(mv?.3:.5);M.tail.rotation.y=run?-.15:.12+Math.sin(t*1.6)*.05;
+  // blue wisps drift up and back off its back and fade
+  M.wisps.forEach((w,i)=>{const v=((h.still?0:t)*.8+i/M.wisps.length)%1;w.position.set(-4-v*12+i%3*3,(i%2?1:-1)*(1.5+v*2),18+v*10+Math.sin(t*3+i)*1.2);w.scale.setScalar(Math.max(.05,1-v))});
+  setAlpha(M,(h.ghost||GW.alpha*(.25+.75*rise))*(h.blink?.55:1))}
 /* a weapon lying in the world: the chibi weapon drawing given thickness, floating and turning (h.wart) */
 function weaponModel(art){const root=new Group(),M={root,lootWpn:1,vmeshes:[],vmats:[],dispose(){M.vmeshes.forEach(m=>{m.material.dispose();m.dispose()})}};
   if(art){let v=HULL.get(art);if(!v){v=extrudeVoxels(art);HULL.set(art,v)}const g=new Group();g.rotation.x=Math.PI/2;g.position.z=12;const m=voxMesh(M,v);g.add(m);root.add(g);M.spin=g}return M}
 function propModel(name,cols){if(name==='sheep')return sheepModel();const M=rigBase(),anims=[];M.prop=1;M.inner.position.z=0;M.body.position.z=0;
   for(const b of PROP_SHAPES[name]||[]){const c=typeof b[3]==='string'?(cols&&cols[b[3]])||0x888888:b[3];
+    if(b[7]==='lid'){if(!M.lid){M.lid=new Group();M.lid.position.set(CHEST_HINGE[0],0,CHEST_HINGE[1]);M.inner.add(M.lid)}M.part(M.lid,b[0],b[1],b[2],c,b[4]-CHEST_HINGE[0],b[5],b[6]+b[2]/2-CHEST_HINGE[1],b[8]);continue}
     if(b[7]==='swing'){if(!M.swing){M.swing=new Group();M.swing.position.z=BELL_BEAM;M.inner.add(M.swing)}M.part(M.swing,b[0],b[1],b[2],c,b[4],b[5],b[6]+b[2]/2-BELL_BEAM,b[8]);continue}
     const m=M.part(M.inner,b[0],b[1],b[2],c,b[4],b[5],b[6]+b[2]/2,b[8]);if(b[7])anims.push([m,b[7],m.position.z,m.rotation.z])}
   M.anims=anims;return M}
 function poseProp(M,h,t){if(M.sheep){poseSheep(M,h,t);return}M.root.position.set(h.x,h.y,h.z||0);M.root.rotation.z=h.face||0;M.root.scale.setScalar(h.size||1);
-  if(M.swing)M.swing.rotation.y=h.swing||0;
+  if(M.swing)M.swing.rotation.y=h.swing||0;if(M.lid)M.lid.rotation.y=h.lid||0;
   for(const [m,a,z0] of M.anims){if(a==='bob'){m.position.z=z0+Math.sin(t*3+h.x)*2.5;m.rotation.z=t*1.6}else if(a==='flame'){m.scale.set(1,1,.8+.35*Math.abs(Math.sin(t*14+h.x)))}else if(a==='glow'){const k=.85+.15*Math.sin(t*4);m.scale.set(k,k,k)}
     else if(a==='walk'||a==='walk2'){m.rotation.y=h.moving?Math.sin(t*12)*(a==='walk'?.6:-.6):0}}}
 /* ---- The haven: a log house standing on the haven spot ----
@@ -498,12 +567,44 @@ function poseAnim(M,h,t){
   // invulnerable flashing: half see-through on alternate frames, as the 2D sprite does (never hidden outright)
   M.root.visible=true;setAlpha(M,h.ghost||((h.blink?.5:1)*(h.stealth?.3:1)));
 }
+/* Weight and life (VOXEL_CAMERA_PLAN.md A6), on top of the keyframed pose for every block body. It follows the body's own
+   ground speed: leans into turns, tilts forward when speeding up and back when stopping, squashes on landing from a jump or
+   a dodge, breathes (harder after a run) and looks round after standing still a while. M.swF and M.swS (forward and
+   sideways swing) are read by the cloth in joined.js and heroes.js. Springs: w rate, z damping (under 1 overshoots, so
+   things settle with a little swing). Turning speed itself is limited in effects3d (vxFacing). LIFE.off ("Camera motion:
+   Reduced" or the system asking for less motion, set each frame by world.js) or h.still turns it all off. */
+export const LIFE={w:9,z:.55,ka:1/2600,lean:.24,tilt:.12,land:2.4,qw:16,qz:.35,breath:.012,look:.42,lookAfter:1.6,lookW:5};
+const lifeHash=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)};
+const spring=(o,k,v,g,w,z,dt)=>{o[v]+=(w*w*(g-o[k])-2*z*w*o[v])*dt;o[k]+=o[v]*dt};
+export function poseLife(M,h,t){let L=M.life;
+  if(!L)L=M.life={x:h.x,y:h.y,t,vx:0,vy:0,ax:0,ay:0,f:0,fv:0,s:0,sv:0,q:0,qv:0,idle:0,look:0,lv:0,lg:0,lt:0,n:0,air:false,puff:0};
+  const dt=Math.min(.1,Math.max(0,t-L.t));L.t=t;
+  let dx=h.x-L.x,dy=h.y-L.y;L.x=h.x;L.y=h.y;
+  // a jump in place (a respawn, a new stage, a teleport) is not a run; a still body (Reduced motion, pictures) gets none of it
+  if(dx*dx+dy*dy>200*200||h.still||LIFE.off){L.vx=L.vy=L.ax=L.ay=L.f=L.fv=L.s=L.sv=L.q=L.qv=L.look=L.lv=0;M.swF=M.swS=0;if(h.still||LIFE.off){M.body.rotation.x=0;return}dx=dy=0}
+  if(dt>0){const kv=1-Math.exp(-dt*12),vx=L.vx+(dx/dt-L.vx)*kv,vy=L.vy+(dy/dt-L.vy)*kv,ka=1-Math.exp(-dt*10);
+    L.ax+=((vx-L.vx)/dt-L.ax)*ka;L.ay+=((vy-L.vy)/dt-L.ay)*ka;L.vx=vx;L.vy=vy;
+    const c=Math.cos(h.face||0),sn=Math.sin(h.face||0),af=L.ax*c+L.ay*sn,al=-L.ax*sn+L.ay*c,cl=(v,a,b)=>v<a?a:v>b?b:v;
+    spring(L,'f','fv',cl(af*LIFE.ka,-.7,1),LIFE.w,LIFE.z,dt);spring(L,'s','sv',cl(al*LIFE.ka,-1,1),LIFE.w,LIFE.z,dt);
+    // landing: from a water-border jump or the end of a dodge roll
+    const air=h.jump>=0||h.dash>=0;if(L.air&&!air&&!h.dead)L.qv-=LIFE.land;L.air=air;spring(L,'q','qv',0,LIFE.qw,LIFE.qz,dt);
+    L.puff=Math.max(0,Math.min(1,L.puff+(h.moving&&(h.sprint||h.anim==='run')?dt/3:-dt/5)));
+    // looking round: after standing still a while, a new spot every 2 to 4 s, sometimes straight ahead
+    const idle=(h.anim==='idle'||!h.anim&&!h.moving)&&!h.act&&!h.atk&&!h.hit;L.idle=idle?L.idle+dt:0;
+    if(L.idle>LIFE.lookAfter){L.lt-=dt;if(L.lt<=0){L.n++;const r=lifeHash(L.n+(M.phase||0)*7);L.lg=r<.3?0:(lifeHash(L.n*3.1+1)-.5)*2*LIFE.look;L.lt=2+r*2}}else{L.lg=0;L.lt=0}
+    spring(L,'look','lv',L.lg,LIFE.lookW,.85,dt)}
+  M.swF=L.f;M.swS=L.s;const B=M.body;B.rotation.x=0;// nothing else turns the body this way, so it is set, not added to
+  if(h.dead||h.dash>=0||h.seated||h.getup>0&&h.getup<1)return;
+  B.rotation.y+=LIFE.tilt*L.f;B.rotation.x=-LIFE.lean*L.s;
+  const q=Math.max(-.2,Math.min(.12,L.q)),br=LIFE.breath*(1+1.5*L.puff)*Math.sin(t*(1.9+1.6*L.puff)+(M.phase||0));
+  B.scale.set(B.scale.x*(1-q*.5+br),B.scale.y*(1-q*.5+br),B.scale.z*(1+q+br*.5));if(M.head)M.head.rotation.z+=L.look}
 /* h: {key,kind,spec,size,x,y,face,moving,sprint,atk,guard,hit,dash,dead,blink,sink,
        anim,q,mk (attack kind),f,walk,chg,stealth,ghost,getup,rise} */
 /* Block characters stand about as tall as the cast's sprite cards */
 const HERO_SIZE=1.55,WHITE=new Color(1,1,1),DOME_GEO=new IcosahedronGeometry(1,1);
 function poseHero(M,h,t){
   if(M.house){poseHouse(M,h,t);return}
+  if(M.gwolf){poseGhostWolf(M,h,t);return}
   // weapon loot only (M.lootWpn); M.wpn is the held weapon's name set by setWeapon, never test it here
   if(M.lootWpn){M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+Math.sin(t*3+h.x)*2);M.root.rotation.z=t*1.6;M.root.scale.setScalar(h.size||1.6);return}
   if(M.prop){poseProp(M,h,t);return}
@@ -511,8 +612,9 @@ function poseHero(M,h,t){
     const show=h.art&&formFrame(M,h.art);M.frames.forEach(m=>{m.visible=m===show});
     const f=h.hit>0?Math.min(.9,h.hit*4):0;M.vmats.forEach(m=>{m.userData.flash.value=f});return}
   M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+jumpZ(h)+(h.sink?-6:0)-(h.rise!==undefined&&h.rise<1?(1-h.rise)*60:0));if(h.weapon!==undefined&&M.armR){// a villain's own weapon is built into its look; any other weapon is the chibi one, as for heroes
-    const mine=M.own&&(!h.weapon||M.own.includes(h.weapon));if(M.own)M.grips.forEach(q=>{q.G.visible=mine});setWeapon(M,mine?null:h.weapon,mine?undefined:h.wc,mine?undefined:h.wart)}
-  if(M.armL)setOff(M,h.offArt||null);if(h.shade)darken(M);
+    const mine=M.own&&(!h.weapon||M.own.includes(h.weapon));M.mine=mine;if(M.own)M.grips.forEach(q=>{q.G.visible=mine&&!(q.G===M.offOwn&&!h.offArt)});setWeapon(M,mine?null:h.weapon,mine?undefined:h.wc,mine?undefined:h.wart)}
+  // a look that carries its own second weapon (the Guardian's sword, the Gunslinger's second gun) shows it instead of the chibi one
+  if(M.armL)setOff(M,M.mine&&M.ownOff?null:h.offArt||null);if(h.shade)darken(M);
   // heroes as enemies get the crimson enemy outline too (the villains' own is set in joined.js)
   if(!M.grips&&(h.foe||M.foe)&&(M.foe!==!!h.foe||M.foeW!==M.wpnG)){M.foe=!!h.foe;M.foeW=M.wpnG;setFoe(M,M.foe)}
   M.root.rotation.z=h.face;M.root.scale.setScalar(h.size||HERO_SIZE);
@@ -521,7 +623,7 @@ function poseHero(M,h,t){
   // the keyframed rig poses (poseAnim): stride timed by distance walked, five-key attacks per weapon kind, charge, beam,
   // cast, guard, pickup, getting up. The owner's reference since 2026-11-30 (the dev build). Facing arrives already
   // smoothed per actor from effects3d (vxFacing), so it is used as is here.
-  if(h.anim&&M.armR){poseAnim(M,h,t);if(M.tick)M.tick(h,t);poseDomeFlash(M,h,t);return}
+  if(h.anim&&M.armR){poseAnim(M,h,t);poseLife(M,h,t);if(M.tick)M.tick(h,t);poseDomeFlash(M,h,t);return}
   // fallback for records without an anim: a simple time-based walk and attack
   const ph=t*(h.sprint||M.lean?16:11)+(M.phase||0),sw=h.moving?Math.sin(ph):0;
   M.inner.position.z=-24+(h.moving?Math.abs(Math.sin(ph))*1.6:Math.sin(t*2.4*Math.PI+(M.phase||0))*.5);
@@ -546,7 +648,7 @@ function poseHero(M,h,t){
   if(h.dead){tilt=-Math.PI/2;M.body.position.z=7}
   M.body.rotation.y=tilt;
   if(h.seated){M.legL.rotation.y=-1.4;M.legR.rotation.y=-1.4}
-  if(M.tick)M.tick(h,t);poseDomeFlash(M,h,t)}
+  if(M.armR){M.body.scale.set(1,1,1);poseLife(M,h,t)}if(M.tick)M.tick(h,t);poseDomeFlash(M,h,t)}
 function poseDomeFlash(M,h,t){
   // Aegis: a golden dome around the Guardian while it soaks damage (Soul Anvil uses ember orange)
   if(h.dome){if(!M.dome){M.dome=new Mesh(DOME_GEO,new MeshBasicMaterial({color:h.dome.col,transparent:true,opacity:.2,depthWrite:false,side:2}));M.dome.add(new Mesh(DOME_GEO,new MeshBasicMaterial({color:h.dome.col,wireframe:true,transparent:true,opacity:.55,depthWrite:false})));M.root.add(M.dome)}
@@ -640,11 +742,15 @@ export function createPreview(){
     dispose(){heroes.dispose();dyn.dispose();hall.lit.userData.dispose();if(hall.glow)hall.glow.userData.dispose();geos.forEach(g=>g.dispose());[cloth,edge,gold,rod].forEach(m=>m.dispose());renderer.dispose()}};
 }
 /* for test-three.mjs: build a model and pose it without a scene */
-export const VX_POSE_TEST={poseHero,detectiveModel,rigModel,weaponModel,pvHall};
+export const VX_POSE_TEST={poseHero,detectiveModel,rigModel,weaponModel,wolfModel,ghostWolfModel,pvHall};
 /* Models are kept per kind (detective, wolf, or a rig name) and reused from frame to frame */
 export function createHeroes(root){
   const pool=new Map(),owner=new Map(),tops=new Map();let n=0,fr=0;
-  const build=h=>{const M=h.kind==='wpn'?weaponModel(h.wart):h.kind==='house'?houseModel():h.kind==='prop'?propModel(h.prop,h.cols):h.kind==='form'?formModel():h.kind==='wolf'?wolfModel():h.kind==='rig'?rigModel(h.spec||{},h.name,h.art):detectiveModel(h.art);M.phase=(n++)*1.7;root.add(M.root);return M};
+  const build=h=>{const M=h.kind==='wpn'?weaponModel(h.wart):h.kind==='house'?houseModel():h.kind==='prop'?propModel(h.prop,h.cols):h.kind==='form'?formModel():h.kind==='wolf'?wolfModel():h.kind==='gwolf'?ghostWolfModel():h.kind==='rig'||h.kind==='det'&&HEROES.Detective&&h.spec?rigModel(h.spec||{},h.name||'Detective',h.art):detectiveModel(h.art);M.phase=(n++)*1.7;root.add(M.root);
+    // bodies (not weapons, houses or props) are drawn after the scenery, with a gold copy of each part drawn just before
+    // them where scenery stands in front (the x-ray); only players show it, and only scenery can set it off
+    if(h.kind!=='wpn'&&h.kind!=='house'&&h.kind!=='prop'){M.chr=true;M.xrs=[];const parts=[];M.root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.nomark&&!o.userData.xr)parts.push(o)});
+      for(const o of parts){o.renderOrder=10;const x=new Mesh(o.geometry,XRAY_MAT);x.renderOrder=5;x.userData.xr=1;x.visible=false;x.frustumCulled=o.frustumCulled;o.add(x);M.xrs.push(x)}}return M};
   return{
     /* A record with an id keeps its own body from frame to frame (two of one villain would swap bodies, and the pose each is in the middle of) */
     update(list,t){fr++;const keep=new Map();
@@ -654,6 +760,8 @@ export function createHeroes(root){
           M.used=fr;if(M.uid!==h.uid){owner.delete(M.uid);M.uid=h.uid;M.lt=undefined;if(h.uid)owner.set(h.uid,M)}}
         M.root.visible=true;poseHero(M,h,t)}
       pool.forEach(arr=>{for(const M of arr)if(M.used!==fr)M.root.visible=false})},
+    /* the x-ray (gold through scenery) for players' bodies; on: false turns it off everywhere */
+    xray(on){let n=0;pool.forEach(arr=>{for(const M of arr){if(!M.chr)continue;const w=on&&M.used===fr&&!!M.uid&&String(M.uid)[0]==='p';if(w)n++;if(M.xron!==w){M.xron=w;for(const x of M.xrs)x.visible=w}}});return n},
     /* how high a body's head reaches, hats and horns included (at size 1), once it has been built */
     top:key=>tops.get(key),
     dispose(){pool.forEach(arr=>arr.forEach(M=>{root.remove(M.root);M.dispose()}))}

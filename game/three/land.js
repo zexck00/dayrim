@@ -83,7 +83,9 @@ function landMass(st,th,light,shape,mat){
       const strata=.5+.5*Math.sin(h/shape.k3*.75+q*5),sd=mix(side[0],side[1],Math.min(1,u*.75+strata*.3));
       if(L.leaf){const lf=mix(leaf[(hash(Math.floor(x/L.lump),Math.floor(y/L.lump))*3)|0],leaf[0],.45);c=mix(sd,lf.map(v=>v*(.66+.42*cr+.16*(q2-.5))),smooth(.34,.62,u+(q2-.5)*.3))}
       else{const rk=mix(rock[0],rock[1],smooth(.3,.7,q)).map(v=>v*(.76+.3*cr+.2*(q2-.5)));c=mix(sd,rk,smooth(.5,.85,u-steep*.25+.12));if(L.moss)c=mix(c,moss,L.moss*smooth(.45,.8,q2*.5+q*.5+.1-steep*.3)*(u>.3?1:.4))}
-      const ao=.7+.3*smooth(0,.35,u);col.push(c[0]*ao,c[1]*ao,c[2]*ao);return v};
+      // corner shading, baked: creases between lumps and the foot of banks are darker, crests a touch lighter (A4)
+      const H2=(a,b)=>H[Math.max(0,Math.min(ny,j+b))*(nx+1)+Math.max(0,Math.min(nx,i+a))],av=(H2(-2,0)+H2(2,0)+H2(0,-2)+H2(0,2)+H2(-2,-2)+H2(2,2)+H2(-2,2)+H2(2,-2))/8,cv=Math.max(-1,Math.min(1,(av-h)/(5*shape.k3)));
+      const ao=(.7+.3*smooth(0,.35,u))*(cv>0?1-.32*cv:1-.08*cv);col.push(c[0]*ao,c[1]*ao,c[2]*ao);return v};
     for(let j=cj;j<Math.min(ny,cj+n);j++)for(let i=ci;i<Math.min(nx,ci+n);i++){const k=j*(nx+1)+i;if(M[k]<.3&&M[k+1]<.3&&M[k+nx+1]<.3&&M[k+nx+2]<.3)continue;const a=vert(i,j),b=vert(i+1,j),c=vert(i+1,j+1),e=vert(i,j+1);idx.push(a,c,b,a,e,c);quads++}
     if(!idx.length)continue;const geo=new BufferGeometry();geo.setAttribute('position',new Float32BufferAttribute(pos,3));geo.setAttribute('normal',new Float32BufferAttribute(nor,3));geo.setAttribute('color',new Float32BufferAttribute(col,3));geo.setIndex(new Uint32BufferAttribute(idx,1));
     geo.computeBoundingSphere();geo.boundingSphere.radius+=60;const m=new Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;g.add(m)}

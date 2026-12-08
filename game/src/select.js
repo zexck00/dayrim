@@ -12,11 +12,11 @@ const CS_STAT={pow:'#ff8a5a',aim:'#ffd45a',mag:'#c59aff',grd:'#8ec4ff',hea:'#7fe
 const CS_VIT=[['Life','maxHp','#ff6f5f'],['Mana','maxMana','#6fb2ff'],['Stamina','maxStam','#9be36a']];
 const csVitals=n=>{const a=vitalsShown(n,1),b=vitalsShown(n,11);return'<div class="cs-vit">'+CS_VIT.map(([t,k,c])=>'<div style="--c:'+c+'"><span>'+t+'</span><b>'+Math.round(a[k])+'</b><em>+'+((b[k]-a[k])/10).toFixed(k==='maxHp'?0:1)+' a level</em></div>').join('')+'</div>'};
 const CS_ACTS=[['idle','Turn'],['walk','Walk'],['run','Run'],['attack','Attack'],['hold','Charge'],['ability','Ability'],['dodge','Dodge']];
-const CS_KEYS=[['W A S D','Move'],['Shift','Run'],['Space','Dodge'],['Mouse','Aim'],['Left click','Attack, hold to charge'],['Right click','Shield'],['C','Ability'],['X','Special'],['B','Ultimate'],['Q','Spell'],['Z','Heal'],['Tab','Change weapon'],['E','Talk or lock on'],['F','Flashlight, hold to revive'],['V','Camera view'],['1 2 3 4','Potion, pills, tonic'],['G','Team ability'],['J','Follow the next side quest'],['K','Quests'],['T','Skills and shop'],['L','Fullscreen']];
+const CS_KEYS=[['W A S D','Move'],['Shift','Run'],['Space','Dodge'],['Mouse','Aim'],['Left click','Attack, hold to charge'],['Right click','Shield'],['C','Ability'],['X','Special'],['B','Ultimate'],['Q','Spell'],['Z','Heal'],['Tab','Change weapon'],['E','Talk, lock on, take or drop the secret gun'],['F','Flashlight, hold to revive'],['V','Camera view'],['1 2 3 4','Potion, pills, tonic'],['G','Team ability'],['J','Follow the next side quest'],['K','Quests'],['T','Skills and shop'],['L','Fullscreen']];
 /* one skill: icon, key, name and what it does */
 function csSkills(n){const ab=ABILITIES[n],ps=passiveOf(n),w=WEAPONS[weaponOf(n)],u=ultOf({char:n,stats:STATS[n]});return[
   {k:'attack',key:touchMode?'Attack':'Click',n:w.n,t:quickAttackText(n),act:n==='Gunslinger'?'attack':'hold'},
-  ab&&{k:'ability',key:touchMode?'Ability':'C',n:abilityTitle(ab),t:ab.d+' '+(RIDE_FX.has(ab.fx)?'Press again to end early.':'Ready it, then attack to use it.'),act:'ability'},
+  ab&&{k:'ability',key:touchMode?'Ability':'C',n:abilityTitle(ab),t:ab.d+(ab.fx==='spiritwolf'?'':' '+(RIDE_FX.has(ab.fx)?'Press again to end early.':'Ready it, then attack to use it.')),act:'ability'},
   ps&&{k:'passive',key:'Always on',n:ps[0],t:ps[1],act:'idle'},
   {k:'ult',key:touchMode?'Ultimate':'B',n:u[0],t:'Fill the rage bar by fighting, then release it to strike everything near you.',act:'ability'}].filter(Boolean)}
 /* the preview's clock: the whole show, or one move over and over */

@@ -65,8 +65,11 @@ function w3Begin(cam,sx,sy){
   w3Stage();
   // DAYRIM_GFX.peek={x,y} moves only the picture (for screenshots); the game camera is unchanged
   if(W3.opts.peek)cam=W3.opts.peek;
-  const L=FX3.layer,iso=vxOn();if(iso)vxAutoZoom();const s=iso?vxScale():0,D=iso?2*(FX3.mod.isoSpan(W,H,s)+40):0,vw=iso?D:W/zoom,vh=iso?D:H/zoom,iw=Math.max(16,Math.round(vw/PS)),ih=Math.max(16,Math.round(vh/PS));
-  const rk=iso?vxRes():1;W3.f={iw,ih,vw,vh,cx:cam.x+sx,cy:cam.y+sy,iso,s,rw:Math.round(W*rk),rh:Math.round(H*rk)};W3.heroes=[];W3.blocks=[];W3.tags=[];
+  const L=FX3.layer,iso=vxOn();if(iso)vxAutoZoom();
+  // the voxel camera: the follow camera trails the hero itself (its shake moves the camera, so the picture offset is dropped)
+  let C=null;if(iso){if(vxFollow()){C=vxCamStep(cam);cam={x:C.cx,y:C.cy};sx=sy=0}else C=FX3.mod.camFit({cx:cam.x+sx,cy:cam.y+sy,s:vxScale(),th:FX3.mod.ISO_ELEV,W,H})}
+  const s=iso?C.s:0,D=iso?2*(FX3.mod.camSpan(C)+40):0,vw=iso?D:W/zoom,vh=iso?D:H/zoom,iw=Math.max(16,Math.round(vw/PS)),ih=Math.max(16,Math.round(vh/PS));
+  const rk=iso?vxRes():1;W3.f={iw,ih,vw,vh,cx:cam.x+sx,cy:cam.y+sy,iso,s,cam:C,rw:Math.round(W*rk),rh:Math.round(H*rk)};W3.heroes=[];W3.blocks=[];W3.tags=[];
   // voxel preview: everything 2D goes on the ground layer; the screen overlay stays empty (the post pass sizes it)
   for(const cv of iso?[L.underCanvas]:[L.underCanvas,L.overCanvas])if(cv.width!==iw||cv.height!==ih){cv.width=iw;cv.height=ih}
   if(iso){L.overCtx.setTransform(1,0,0,1,0,0);L.overCtx.clearRect(0,0,L.overCanvas.width,L.overCanvas.height)}
@@ -121,7 +124,7 @@ function w3Light(n,tint,inView){
   const hits=[];for(const f of G.fx){if(W3.seen.has(f))continue;W3.seen.add(f);
     if(f.k==='spark')hits.push({k:'spark',x:f.x,y:f.y+24,z:24,col:f.c,power:f.crit?1.6:1});
     else if(f.k==='bossdie')hits.push({k:'bossdie',x:f.x,y:f.y,z:40,col:'255,200,140',power:2});
-    else if(f.k==='nova')hits.push({k:'nova',x:f.x,y:f.y,z:10,col:f.c,power:1.2});
+    else if(f.k==='nova')hits.push({k:'nova',x:f.x,y:f.y+(iso&&f.kit?44:0),z:10,col:f.c,power:1.2});
     else if(f.k==='muz')hits.push({k:'muz',x:f.x,y:f.y+22,z:22,col:'255,230,170',power:.4})}
   // Three.js divides diffuse light by pi; these keep a lit face at about its 2D brightness at noon
   return{sun:{dir:[-.45,.55,1],col:warm?'#ffd8a8':n>.6?'#8090d0':'#fff6e4',i:Math.PI*(.35+.15*day)},
@@ -129,8 +132,8 @@ function w3Light(n,tint,inView){
     tint:tint.a>.01?[tint.c[0]/255,tint.c[1]/255,tint.c[2]/255,tint.a*.75]:[0,0,0,0],cardLight:[1,1,1],time:G.t,night:n,dayLight:1-.35*n,shots,beams,hits,reduced};
 }
 /* The flashlight (F): a cone from the hero towards the aim, worked out on the ground. Seen only on this screen. */
-function vxLamp(){const p=G.p;if(!torchOn||!p||p.deadT>0||p.respawnT>0)return null;const f=W3.f,P=vxScreen(p.x,p.y,18),a=p.face,R=FX3.mod.ISO_R,U=FX3.mod.ISO_U,cx=Math.cos(a),cy=Math.sin(a);
-  return{on:1,u:P.x/W,v:1-P.y/H,ax:cx*R[0]+cy*R[1],ay:cx*U[0]+cy*U[1],sx:W/f.s,sy:H/f.s/Math.sin(FX3.mod.ISO_ELEV)}}
+function vxLamp(){const p=G.p;if(!torchOn||!p||p.deadT>0||p.respawnT>0)return null;const f=W3.f,P=vxScreen(p.x,p.y,18),a=p.face,R=FX3.mod.ISO_R,U=FX3.mod.ISO_U,cx=Math.cos(a),cy=Math.sin(a),k=P.k||f.s;
+  return{on:1,u:P.x/W,v:1-P.y/H,ax:cx*R[0]+cy*R[1],ay:cx*U[0]+cy*U[1],sx:W/k,sy:H/k/Math.sin(f.cam?f.cam.th:FX3.mod.ISO_ELEV)}}
 /* Name tags are drawn straight on the screen, at full sharpness and never smaller than is easy to read */
 function vxTags(){for(const t of W3.tags||[]){const o=t.o,f=W3.f,P=vxScreen(o.x,o.y,0),k=Math.max((t.min||1.12)*clamp(hudK,1,1.5),f.s*.66),up=t.up*f.s;ctx.save();ctx.setTransform(dpr*k,0,0,dpr*k,Math.round(dpr*(P.x-k*o.x)),Math.round(dpr*(P.y-up-k*(o.y-t.up))));try{t.draw()}finally{ctx.restore()}}W3.tags=[]}
 function w3End(lt){
@@ -138,8 +141,8 @@ function w3End(lt){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
   // back to the screen with the usual world transform, for damage numbers and callouts
   ctx.setTransform(zoom*dpr,0,0,zoom*dpr,(W/2-W3.f.cx*zoom)*dpr,(H/2-W3.f.cy*zoom)*dpr);
-  if(W3.f.iso)vxPuffs();
-  W3.frame=Object.assign({W,H,dpr,cards:W3.cards,opts:W3.f.iso?{pal:false,ink:false,dither:false}:W3.opts,heroes:W3.heroes,blocks:W3.blocks,hero:W3.f.iso&&G.p&&!(G.p.deadT>0)?{x:G.p.x,y:G.p.y}:null,fade:W3.opts.wallFade!==false,tide:G.tide||0,wx:{snow:WV.snow,wet:WV.wet,rain:WV.rain,wind:WV.wind,gloom:Math.min(1,WV.gloom)}},W3.f,lt,W3.f.iso?{dark:lt.night,lamp:vxLamp(),outline:W3.opts.outline!==false}:{});
+  if(W3.f.iso){vxDust();vxBlobs()}
+  W3.frame=Object.assign({W,H,dpr,cards:W3.cards,opts:W3.f.iso?{pal:false,ink:false,dither:false}:W3.opts,heroes:W3.heroes,blocks:W3.blocks,hero:W3.f.iso&&G.p&&!(G.p.deadT>0)?{x:G.p.x,y:G.p.y}:null,fade:W3.opts.wallFade!==false,tide:G.tide||0,wx:{snow:WV.snow,wet:WV.wet,rain:WV.rain,wind:WV.wind,gloom:Math.min(1,WV.gloom)}},W3.f,lt,W3.f.iso?{dark:lt.night,lamp:vxLamp(),outline:W3.opts.outline!==false,xray:W3.opts.xray!==false,fg:vxFgKind(),still:camCalm()||reduced,fgSeed:G.stage||1,hour:G.hour,stage:G.stage,cut:vxCuts(),push:vxPushers()}:{});
   // text held back from the pixel layer is drawn here at full screen resolution
   const o=FX3.layer.overCtx,S=ctx.getTransform(),list=W3.f.iso?(FX3.layer.underCtx.__txt||[]):(o.__txt||[]);ctx.save();
   for(const t of list){if(W3.f.iso){const m=W3.baseInv.multiply(t.m),p=m.transformPoint(new DOMPoint(t.x,t.y)),a=vxAnchor(p.x,p.y),P=vxScreen(a.x,a.y,a.z),k=W3.f.s;
@@ -196,7 +199,12 @@ function vxSpeedReset(){VX_SPD.n=0;VX_SPD.avg=0;VX_SPD.last=0}
 function vxSpeed(now){const d=VX_SPD.last?now-VX_SPD.last:0,force=W3.opts.vxLight;VX_SPD.last=now;
   if(force!==undefined){if(!!force!==VX_SPD.light){VX_SPD.light=!!force;FX3.layer.setVoxel(true,VX_SPD.light)}return}if(!d||d>VX_LITE.cap)return;// pauses and hitches do not count
   VX_SPD.n++;VX_SPD.avg=VX_SPD.n<30?d:VX_SPD.avg*.97+d*.03;if(VX_SPD.n>VX_LITE.warm&&VX_SPD.avg>(vxRes()>1?VX_LITE.sharpMs:VX_LITE.ms))vxStepDown()}
+/* The speed check turns the camera plan's extras off first, cheapest loss first (A7): light shafts, depth of field, foreground
+   props, ground marks, then fog. Only then does it drop the resolution and move to light voxel. Kept for the session. */
+const VX_CUTS=['shafts','dof','fg','marks','fog'];
+const vxCuts=()=>{const n=VX_SPD.cut||0,o={};for(let i=0;i<n;i++)o[VX_CUTS[i]]=true;return o};
 function vxStepDown(){
+  if(!VX_SPD.light&&(VX_SPD.cut||0)<VX_CUTS.length){VX_SPD.cut=(VX_SPD.cut||0)+1;if(VX_CUTS[VX_SPD.cut-1]==='fg')VX_SPD.noFg=true;vxSpeedReset();return}
   if(!VX_SPD.light&&!VX_SPD.plain&&vxRes()>1){VX_SPD.plain=true;store.set('dayrim-voxres','1');vxSpeedReset();return}
   if(!VX_SPD.light){VX_SPD.light=true;store.set('dayrim-voxlite','1');FX3.layer.setVoxel(true,true);vxSpeedReset();if(G&&G.mode==='play')G.banner={t:3,a:'Voxel view',b:'Lighter scenery, for speed on this device'};return}
   VX.want=false;store.set('dayrim-gfx','pixel3d');vxStop('Too slow on this device, back to Pixel 3D')}
@@ -227,9 +235,92 @@ Object.defineProperty(W3.opts,'vx',{get:()=>({on:VX.on,light:VX_SPD.light,ms:+VX
 // the checks run only while playing: menus, pause and dialogue (the haven's stations open menus) keep the voxel view
 setInterval(()=>{if(G&&G.mode==='play'){if(VX.on){if(!vxAllowed())vxStop('');else if(!vxOn()&&!VX.starting&&!FX3.loading)vxStop('')}else if(VX.want&&!VX.starting&&!FX3.failed&&vxAllowed())vxStart()}vxButton()},250);
 /* view helpers for the voxel camera (CSS pixels on screen) */
-function vxScreen(x,y,z){const f=W3.f||{cx:G.cam.x,cy:G.cam.y,s:vxScale()};return FX3.mod.isoProject(x,y,z||0,f.cx,f.cy,W,H,f.s)}
-function vxUnproject(sx,sy){return FX3.mod.isoUnproject(sx,sy,G.cam.x,G.cam.y,W,H,vxScale(),18)}
-function vxInView(o){const f=W3.f;return FX3.mod.isoInView(o.x,o.y,f.cx,f.cy,W,H,f.s,90)}
+function vxScreen(x,y,z){const f=W3.f;if(f&&f.cam)return FX3.mod.camProject(f.cam,x,y,z||0);const g=f||{cx:G.cam.x,cy:G.cam.y,s:vxScale()};return FX3.mod.isoProject(x,y,z||0,g.cx,g.cy,W,H,g.s)}
+/* aim: the follow camera casts a ray through the cursor to hand height; the isometric view keeps its own maths */
+function vxUnproject(sx,sy){const c=W3.f&&W3.f.cam;if(c&&c.persp)return FX3.mod.camUnproject(c,sx,sy,18);return FX3.mod.isoUnproject(sx,sy,G.cam.x,G.cam.y,W,H,vxScale(),18)}
+function vxInView(o){const f=W3.f;return f.cam?FX3.mod.camInView(f.cam,o.x,o.y,90):FX3.mod.isoInView(o.x,o.y,f.cx,f.cy,W,H,f.s,90)}
+/* ---- Follow camera (VOXEL_CAMERA_PLAN.md A1). Drawing only: G.cam stays the rules camera. This one trails the hero on a
+   critically damped spring (ω 7 for position, ω 4 for distance and pitch) with a dead zone, leads where they run (0.22 s of
+   their speed, up to 70) and leans 12% toward the cursor (up to 60). Hits shake the camera itself (trauma², a little roll).
+   Settings: "Camera: Follow / Isometric" (dayrim-vxcam) and "Camera motion: Full / Reduced" (dayrim-cammotion; prefers
+   reduced motion picks Reduced). Light voxel (phones) keeps the isometric camera. ---- */
+const VCAM_K={wPos:7,wDist:4,dead:8,lead:.22,leadMax:70,lean:.12,leanMax:60,snap:400};
+const VCAM={x:null,y:null,vx:0,vy:0,gx:0,gy:0,gvx:0,gvy:0,hx:0,hy:0,hvx:0,hvy:0,t:null,G:null,th:null,vth:0,dm:1,vdm:0,fov:null,vfov:0,area:null};
+let vxCamIso=store.get('dayrim-vxcam')==='iso',camMotion=store.get('dayrim-cammotion')||(reduced?'reduced':'full');
+const vxFollow=()=>!vxCamIso&&!VX_SPD.light&&W3.opts.camera!=='iso';
+const camCalm=()=>camMotion==='reduced';
+/* The ground area matches the isometric view at 40°: the follow camera's scale is the isometric one times this */
+function vxAreaK(s){const M=FX3.mod,k=W+'x'+H;if(VCAM.area&&VCAM.area.k===k)return VCAM.area.v;
+  const a=M.camArea(M.camFit({cx:0,cy:0,s,th:M.ISO_ELEV,W,H})),b=M.camArea(M.camFit({cx:0,cy:0,s,th:M.ISO_ELEV,W,H,persp:true}));VCAM.area={k,v:Math.sqrt(b/a)};return VCAM.area.v}
+/* Camera zones (A2): the view each frame wants (pitch, distance multiplier, field of view and blend rate), worked out from
+   the map round the hero; three/camera.js holds the table. The view never changes zone in a dodge or a held attack, and
+   "Camera motion: Reduced" keeps one fixed follow view. The stage fly-in starts each new stage; any key skips it. */
+function vxDense(p){const t=G.t;if(VCAM.denseT!==undefined&&Math.abs(t-VCAM.denseT)<.5)return VCAM.dense;VCAM.denseT=t;const cx=p.x/T|0,cy=p.y/T|0;let n=0,w=0;
+  for(let y=-6;y<=6;y++)for(let x=-6;x<=6;x++){if(x*x+y*y>36)continue;n++;if(wall(cx+x,cy+y))w++}return VCAM.dense=w/n}
+function vxCamWant(){const M=FX3.mod,p=G.p,fov=M.CAM_FOV;if(!p||G.mode==='title')return{th:M.ISO_ELEV,dm:1,fov,w:4,zone:'title'};
+  if(VCAM.flyG!==G||VCAM.flyS!==G.stage){VCAM.flyG=G;VCAM.flyS=G.stage;VCAM.flyWait=true;VCAM.flyAt=-1e9}
+  if(VCAM.flyWait&&G.mode==='play'){VCAM.flyWait=false;VCAM.flyAt=performance.now()}
+  if(VCAM.hold&&(p.dashT>0||p.chg>0))return VCAM.hold;
+  let foes=null,boss=null;if(!camCalm()){let n=0,d=0;for(const e of G.enemies){if(e.dead||e.hp<=0)continue;const k=Math.hypot(e.x-p.x,e.y-p.y);if(e===G.boss&&G.arena)boss={d:k};else if(k<300){n++;d=Math.max(d,k)}}foes={n,d}}
+  const z=M.camZone({calm:camCalm(),talk:G.mode==='talk'||(typeof DLG!=='undefined'&&DLG.on),boss,foes,haven:!!p.nearSafe,dense:camCalm()?0:vxDense(p),
+    jump:typeof jumpOf==='function'&&jumpOf(p)>=0,fly:camCalm()?-1:(performance.now()-VCAM.flyAt)/1000});
+  z.fov=fov;return VCAM.hold=z}
+['keydown','pointerdown'].forEach(n=>addEventListener(n,()=>{if(VCAM.flyAt>0&&performance.now()-VCAM.flyAt<FX3_FLY_MS)VCAM.flyAt=-1e9},{capture:true,passive:true}));
+const FX3_FLY_MS=2500;
+function vxCamStep(rc){const M=FX3.mod,p=G.p,t=G.t,first=VCAM.x===null||VCAM.G!==G;let dt=first||VCAM.t===null?0:Math.min(.1,Math.max(0,t-VCAM.t));VCAM.t=t;
+  const play=p&&G.mode!=='title',hx=play?p.x:rc.x,hy=play?p.y-30:rc.y,jump=Math.hypot(hx-VCAM.hx,hy-VCAM.hy)>VCAM_K.snap;
+  // a frame with no game step (dt 0) only redraws: the view stays where it is
+  if(dt>0&&!jump){const k=Math.min(1,dt*10);VCAM.hvx+=((hx-VCAM.hx)/dt-VCAM.hvx)*k;VCAM.hvy+=((hy-VCAM.hy)/dt-VCAM.hvy)*k}else if(jump||first){VCAM.hvx=VCAM.hvy=0}
+  const still=dt===0&&!first&&!jump;if(!still){VCAM.hx=hx;VCAM.hy=hy}
+  // where the view wants to be: the hero, led by their speed, leaning toward the cursor
+  let tx=hx,ty=hy;if(still){tx=VCAM.tx;ty=VCAM.ty}else if(play&&!camCalm()){let lx=VCAM.hvx*VCAM_K.lead,ly=VCAM.hvy*VCAM_K.lead,l=Math.hypot(lx,ly);if(l>VCAM_K.leadMax){lx*=VCAM_K.leadMax/l;ly*=VCAM_K.leadMax/l}tx+=lx;ty+=ly;
+    if(!touchMode&&mouse.sx!==undefined&&G.mode==='play'){let mx=(mouse.x-p.x)*VCAM_K.lean,my=(mouse.y-p.y)*VCAM_K.lean,m=Math.hypot(mx,my);if(m>VCAM_K.leanMax){mx*=VCAM_K.leanMax/m;my*=VCAM_K.leanMax/m}tx+=mx;ty+=my}}
+  VCAM.tx=tx;VCAM.ty=ty;const want=vxCamWant();
+  if(first||jump){Object.assign(VCAM,{x:tx,y:ty,gx:tx,gy:ty,vx:0,vy:0,gvx:0,gvy:0,G,th:want.th,vth:0,dm:want.dm,vdm:0,fov:want.fov,vfov:0});dt=0}
+  // the dead zone: small moves of the goal inside it leave the view still
+  {const ox=VCAM.gx,oy=VCAM.gy,dx=tx-ox,dy=ty-oy,d=Math.hypot(dx,dy);if(d>VCAM_K.dead){VCAM.gx=tx-dx/d*VCAM_K.dead;VCAM.gy=ty-dy/d*VCAM_K.dead}
+    if(dt>0){const k=Math.min(1,dt*12);VCAM.gvx+=((VCAM.gx-ox)/dt-VCAM.gvx)*k;VCAM.gvy+=((VCAM.gy-oy)/dt-VCAM.gvy)*k}}
+  if(dt>0){const sp=M.camSpring;sp(VCAM,'x','vx',VCAM.gx,VCAM_K.wPos,dt,VCAM.gvx);sp(VCAM,'y','vy',VCAM.gy,VCAM_K.wPos,dt,VCAM.gvy);
+    const wd=want.w||VCAM_K.wDist;sp(VCAM,'th','vth',want.th,wd,dt);sp(VCAM,'dm','vdm',want.dm,wd,dt);sp(VCAM,'fov','vfov',want.fov,wd,dt)}
+  // shake: hits add trauma (G.shake, up to 12, fading fast); the camera moves by trauma² and rolls a little
+  const sh=M.camShake(G.shake>.05?G.shake/10:0,performance.now()/1000,camCalm()||reduced),ox=sh.x,oy=sh.y,roll=sh.roll;VCAM.zone=want.zone;
+  const s=vxScale()*vxAreaK(vxScale())/VCAM.dm;
+  return M.camFit({cx:VCAM.x+ox,cy:VCAM.y+oy,s,th:VCAM.th,roll,persp:true,fov:VCAM.fov,W,H})}
+/* ---- Ground marks (A5): footprints in sand, snow and mud, scorch after fire, cracks after slams, frost after big icy rings
+   (other rings are hits, heals and buffs, so they leave nothing). Pooled:
+   at most 64 (16 on light voxel), each fading over 12 s (footprints 6 s), drawn on the voxel ground layer. An effect seen
+   twice in one second at the same spot (online snapshots rebuild them) makes one mark. ---- */
+const VX_MARK=[],VX_FXSEEN=new WeakSet(),VX_MARKED=new Map(),VX_MARK_K={life:12,foot:6,max:64,lite:16};
+const VX_SCORCH=new Set(['meteorhit','flamewave','flamepillar','bossult','hgAsh']),VX_CRACK=new Set(['shieldslam','anvilslam','fissure','anvilfall']),VX_ICY=/^#(8fe0ff|bff0ff|8fd6ff|a4eaff|dcfcff)/i;
+function vxMark(k,x,y,r,a){if(vxCuts().marks||reduced&&k==='foot')return;const max=VX_SPD.light?VX_MARK_K.lite:VX_MARK_K.max;while(VX_MARK.length>=max)VX_MARK.shift();VX_MARK.push({k,x,y,r,a:a||0,t:G.t,s:Math.random()*1000|0})}
+function vxMarksScan(){const now=G.t;for(const f of G.fx){if(VX_FXSEEN.has(f))continue;VX_FXSEEN.add(f);if(f.x===undefined)continue;
+    let k=null,r=0;if(VX_SCORCH.has(f.k)){k='scorch';r=Math.min(70,f.r||f.to||40)}else if(VX_CRACK.has(f.k)){k='crack';r=Math.min(90,f.to||f.r||60)}else if(f.k==='ring'&&(f.to||0)>=80&&(f.m||0)>=.3&&VX_ICY.test(f.c||'')){k='frost';r=Math.min(110,f.to*.5)}
+    if(!k)continue;const key=k+(f.x/20|0)+','+(f.y/20|0),t=VX_MARKED.get(key);if(t!==undefined&&now-t<1)continue;VX_MARKED.set(key,now);vxMark(k,f.x,f.y,r)}
+  if(VX_MARKED.size>200)for(const [k,t] of VX_MARKED)if(now-t>2)VX_MARKED.delete(k)}
+/* a footprint on every step on soft ground, left and right: snow when it has settled, mud when wet, else sandy paths */
+function vxFootMark(p){const s=strideOf(p);if(!s.step||!p.moving||p.dashT>0||!G.w||!G.w.ground||(typeof jumpOf==='function'&&jumpOf(p)>=0))return;
+  const tx=p.x/T|0,ty=p.y/T|0,gk=G.w.ground[ty*MW+tx]||0;if(gk===2||gk===3||gk===4||wall(tx,ty))return;const k=WV.snow>.35?'snow':WV.wet>.45?'mud':gk===1?'sand':null;if(!k)return;
+  const a=p.moveA||0;vxMark('foot',p.x+Math.sin(a)*4*s.side,p.y-Math.cos(a)*4*s.side,k==='snow'?1.2:1,a);VX_MARK[VX_MARK.length-1].g=k}
+function vxMarks(){if(!W3.f||!W3.f.iso)return;vxMarksScan();if(!VX_MARK.length)return;const g=W3.uctx,now=G.t;g.save();
+  for(let i=VX_MARK.length-1;i>=0;i--){const m=VX_MARK[i],age=now-m.t,life=m.k==='foot'?VX_MARK_K.foot:VX_MARK_K.life;if(age>life||age<-1){VX_MARK.splice(i,1);continue}
+    const al=Math.min(1,Math.max(0,age)*5)*(1-age/life),R=m.r,sd=m.s;g.globalAlpha=al;
+    if(m.k==='foot'){g.save();g.translate(m.x,m.y);g.rotate(m.a);g.fillStyle=m.g==='snow'?'rgba(88,104,140,.72)':m.g==='mud'?'rgba(24,17,10,.62)':'rgba(62,46,26,.5)';g.beginPath();g.ellipse(0,0,7.5*R,4*R,0,0,TAU);g.fill();g.restore()}
+    else if(m.k==='scorch'){const q=g.createRadialGradient(m.x,m.y,0,m.x,m.y,R);q.addColorStop(0,'rgba(18,12,8,.62)');q.addColorStop(.6,'rgba(30,20,12,.4)');q.addColorStop(1,'rgba(30,20,12,0)');g.fillStyle=q;g.beginPath();
+      for(let k=0;k<14;k++){const a=k/14*TAU,r=R*(.7+.3*Math.sin(sd+k*2.7));k?g.lineTo(m.x+Math.cos(a)*r,m.y+Math.sin(a)*r):g.moveTo(m.x+Math.cos(a)*r,m.y+Math.sin(a)*r)}g.fill()}
+    else{const ice=m.k==='frost';if(ice){const q=g.createRadialGradient(m.x,m.y,0,m.x,m.y,R);q.addColorStop(0,'rgba(225,242,255,.55)');q.addColorStop(1,'rgba(225,242,255,0)');g.fillStyle=q;g.beginPath();g.arc(m.x,m.y,R,0,TAU);g.fill()}
+      g.strokeStyle=ice?'rgba(235,248,255,.7)':'rgba(26,20,16,.62)';g.lineWidth=ice?1.6:2.2;g.beginPath();
+      for(let k=0;k<7;k++){let a=k/7*TAU+sd,x=m.x,y=m.y;g.moveTo(x,y);for(let j=0;j<4;j++){a+=Math.sin(sd+k*3+j*1.7)*.5;const l=R*(.18+.1*Math.sin(sd*j+k));x+=Math.cos(a)*l;y+=Math.sin(a)*l;g.lineTo(x,y)}}g.stroke()}}
+  g.restore()}
+/* Contact shadows (A5): a soft blob under every body on top of the sun's shadow */
+const VX_NOBLOB=new Set(['prop','house','wpn']);
+function vxBlobs(){const g=W3.uctx;if(!g)return;g.save();g.setTransform(W3.base);for(const h of W3.heroes){if(VX_NOBLOB.has(h.kind)||h.x===undefined||h.dead)continue;const r=12*(h.size||1)*(h.z>4?.7:1),q=g.createRadialGradient(h.x,h.y,0,h.x,h.y,r);
+    q.addColorStop(0,'rgba(10,8,6,.34)');q.addColorStop(1,'rgba(10,8,6,0)');g.fillStyle=q;g.fillRect(h.x-r,h.y-r,r*2,r*2)}g.restore()}
+/* Plants push aside (A5): up to 8 pushers for the plant shader, the nearest players first, then blasts while they spread */
+function vxPushers(){const out=[],p=G.p;if(!p||reduced)return out;for(const q of G.players||[p]){if(q.deadT>0||q.respawnT>0)continue;out.push([q.x,q.y,44,1])}
+  for(const f of G.fx){if(f.k!=='ring'||!(f.to>=60)||!(f.m>0))continue;const u=1-f.t/f.m;if(u<0||u>1)continue;out.push([f.x,f.y,f.r+(f.to-f.r)*u+20,1.5*(1-u)])}
+  out.sort((a,b)=>Math.hypot(a[0]-p.x,a[1]-p.y)-Math.hypot(b[0]-p.x,b[1]-p.y));return out.slice(0,8)}
+/* foreground clumps for the follow camera: branches where the trees are thick, tall grass elsewhere (A3) */
+const vxFgKind=()=>W3.f&&W3.f.cam&&W3.f.cam.persp&&!VX_SPD.light&&W3.opts.foreground!==false&&!VX_SPD.noFg&&G.mode!=='title'?(VCAM.dense>.3?'branch':'grass'):null;
 /* HUD markers use the same formula as the classic view, so this keeps their scale */
 function vxHud(x,y,z){const P=vxScreen(x,y,z);return{x:W/2+(P.x-W/2)/hudK,y:H/2+(P.y-H/2)/hudK}}
 /* Labels drawn in 2D sit above someone's feet: find whose, so the label floats above them in the 3D view */
@@ -263,9 +354,17 @@ function vxUpOf(p){let u=VX_UP.get(p);if(!u){u={dead:p.deadT>0,gone:p.respawnT>0
 /* Dust: a puff of ground blocks thrown back by each running step, and by the start and end of a dodge */
 const VX_PUFF=[],VX_DASHED=new WeakMap();
 function vxPuff(x,y,a,n,k){if(reduced)return;if(VX_PUFF.length>60)VX_PUFF.splice(0,10);VX_PUFF.push({x,y,a,n,k,t:G.t,s:Math.random()*9})}
-function vxPuffs(){for(let i=VX_PUFF.length-1;i>=0;i--){const f=VX_PUFF[i],u=(G.t-f.t)/.42;if(!(u>=0)||u>=1){VX_PUFF.splice(i,1);continue}
+/* (named vxDust, not vxPuffs: the prop puffs further down share that name and used to replace this, so the running and
+   dodge dust never showed until 2026-12-08) */
+function vxDust(){for(let i=VX_PUFF.length-1;i>=0;i--){const f=VX_PUFF[i],u=(G.t-f.t)/.42;if(!(u>=0)||u>=1){VX_PUFF.splice(i,1);continue}
   for(let j=0;j<f.n;j++){const a=f.a+Math.sin(j*2.4+f.s)*.9,d=(6+j*2.2)*f.k*Math.sqrt(u)*2;vxB(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d,1+Math.sin(u*3.1)*(5+j%3*3)*f.k,(4.6-j%3)*f.k*(1-u)+.4,j%2?0xd8ccb0:0xb8a888,0)}}}
-function vxPushHero(p){const h=vxHeroOf(p);W3.heroes.push(h);
+/* More dust (A5): when a run starts or stops, on a hard turn, and on landing from a jump */
+const VX_MOVE=new WeakMap();
+function vxMoveDust(p){const m=!!p.moving,a=p.moveA||0,j=typeof jumpOf==='function'?jumpOf(p):-1,o=VX_MOVE.get(p);VX_MOVE.set(p,{m,a,j,sp:!!p.sprint});if(!o||p.dashT>0||p.deadT>0)return;
+  if(m&&!o.m)vxPuff(p.x,p.y,a+Math.PI,5,.9);else if(!m&&o.m&&o.sp)vxPuff(p.x,p.y,o.a,6,1);
+  else if(m&&o.m){let d=Math.abs(a-o.a)%(2*Math.PI);if(d>Math.PI)d=2*Math.PI-d;if(d>1.9)vxPuff(p.x,p.y,o.a,6,1)}
+  if(o.j>=0&&j<0)vxPuff(p.x,p.y,Math.random()*6.283,9,1.25)}
+function vxPushHero(p){const h=vxHeroOf(p);W3.heroes.push(h);vxMoveDust(p);vxFootMark(p);
   // a dodge leaves three fading copies behind it and kicks up dust where it starts and lands
   {const on=p.dashT>0,was=VX_DASHED.get(p);if(on!==!!was){VX_DASHED.set(p,on);const a=Math.atan2(p.dashY||0,p.dashX||0)+Math.PI;if(on||was)vxPuff(p.x,p.y,a,on?9:6,on?1.3:1)}
    if(on&&!reduced&&!wolfForm(p)){const u=1-p.dashT/DASH.t;for(let i=1;i<=3;i++){const ds=i*20*(1-u*.6);W3.heroes.push(vxCopy(h,'ghost'+i,{x:p.x-p.dashX*ds,y:p.y-p.dashY*ds,dash:Math.max(0,u-i*.1),ghost:.42/i}))}
@@ -288,22 +387,26 @@ function vxFacing(p,want,near,snap){let f=VX_FACE.get(p);if(!f){f={a:want,t:G.t}
 const VX_AIM_HOLD=.4,VX_AIM=new WeakMap();
 function vxAiming(p){const busy=vxBusy(p)||(p===G.p&&!touchMode&&!!mouse.left);if(busy){VX_AIM.set(p,G.t);return true}
   const t=VX_AIM.get(p);return t!==undefined&&G.t-t>=0&&G.t-t<VX_AIM_HOLD}
-/* A villain holding its own weapon fights with its own moves (three/moves.js): which one, and how far along it is. null: the heroes'
-   poses (another weapon in hand, or nothing to show). Heroes get undefined: they have no moves of their own. */
+/* A character holding its own weapon fights with its own moves (three/moves.js; heroes since Phase 5.1): which one, and how far
+   along it is. null: the shared poses (another weapon in hand, or nothing to show). A held attack is 'hold'. */
 const VX_ACT=new WeakMap();
-function vxActOf(p,A){if(isHero(p.char)||!SPECS[p.char])return null;let s=VX_ACT.get(p);if(!s){s={at:0,n:0};VX_ACT.set(p,s)}const at=p.atkT||0;if(at>s.at+.01)s.n++;s.at=at;
+function vxActOf(p,A){if(!SPECS[p.char])return null;let s=VX_ACT.get(p);if(!s){s={at:0,n:0};VX_ACT.set(p,s)}const at=p.atkT||0;if(at>s.at+.01)s.n++;s.at=at;
   const mine=!p.weapon||p.weapon===weaponOf(p.char),an=A.anim;let act=null,u=0;
-  if(mine&&!(p.deadT>0)){if(p.stunT>0)act='stun';else if(an==='attack'){const q=A.q||0;act=q<.2?'wind':'hit';u=act==='wind'?.5+q*2.5:(q-.2)/.8*.62}else if(an==='charge'){act='wind';u=clamp(p.chg||0,0,1)}else if(an==='beam'){act='hit';u=.15}else if(an==='cast')act='cast'}
+  if(mine&&!(p.deadT>0)){if(p.stunT>0)act='stun';else if(an==='attack'){const q=A.q||0;act=q<.2?'wind':'hit';u=act==='wind'?.5+q*2.5:(q-.2)/.8*.62}else if(an==='charge'){act='hold';u=clamp(p.chg||0,0,1)}else if(an==='beam'){act='hit';u=.15}else if(an==='cast')act='cast'}
   return{act,u,n:s.n}}
 // movement is free; the body faces the dodge, else the aim while attacking (walking up while aiming down walks
 // backwards), else the way you walk, else (standing) the aim
-function vxHeroOf(p){const walking=p.moving&&p.moveA!==undefined,dodge=p.dashT>0,aim=!dodge&&(!walking||vxAiming(p)),raw=dodge?Math.atan2(p.dashY,p.dashX):aim?p.face:p.moveA;
+/* the Beastmaster's spirit wolf: a block wolf of its own (ghostWolfModel in voxel.js) */
+function vxWolfOf(p){const W=BEAST.wolf,raw=p.lungeT>0?p.lungeA:p.moving&&p.moveA!==undefined?p.moveA:p.face;
+  return{kind:'gwolf',key:'gwolf',uid:'p'+(p.id||1),x:p.x,y:p.y,face:vxFacing(p,raw||0,false,p.lungeT>0),moving:!!p.moving,run:p.lungeT>0||!!p.sprint,charge:p.lungeT>0,bite:p.atkT>0&&p.bite?1-p.atkT/(p.atkDur||.3):-1,
+    hit:p.hitT>0?p.hitT:0,rise:p.rise>0?clamp(1-p.rise/W.rise,0,1):1,blink:p.inv>0&&!(p.rise>0)&&Math.floor(G.t*22)%2===0,size:1.7,jump:-1,walk:p.walk||0,still:reduced}}
+function vxHeroOf(p){if(p.pet==='wolf')return vxWolfOf(p);const walking=p.moving&&p.moveA!==undefined,dodge=p.dashT>0,aim=!dodge&&(!walking||vxAiming(p)),raw=dodge?Math.atan2(p.dashY,p.dashX):aim?p.face:p.moveA;
   // a dodge snaps the body to the dodge direction, so the front flip always rolls the way you dodge
   const near=aim&&p===G.p&&!touchMode&&Math.hypot(mouse.x-p.x,mouse.y-p.y)<VX_DEAD,face=vxFacing(p,raw,near,dodge);
-  const wolf=wolfForm(p),det=p.char==='Detective',sp=SPECS[p.char]||{},kind=wolf?'form':det?'det':'rig',wc=p.weapon===sp.w?sp.wc:undefined,ride=riding(p)||!!p.rideWith,bat=batForm(p),A=vxAnimOf(p),tank=p.tankPool>0&&p.abil&&(p.abil.fx==='aegis'||p.abil.fx==='anvil');
+  const wolf=wolfForm(p),det=p.char==='Detective',sp=SPECS[p.char]||{},kind=wolf?'wolf':det?'det':'rig',wc=p.weapon===sp.w?sp.wc:undefined,ride=riding(p)||!!p.rideWith,bat=batForm(p),A=vxAnimOf(p),tank=p.tankPool>0&&p.abil&&(p.abil.fx==='aegis'||p.abil.fx==='anvil');
   if(bat&&(A.anim==='walk'||A.anim==='run'||A.anim==='idle'||A.anim==='jump'))A.anim='fly';
-  return{kind,key:wolf?'wolf':kind==='rig'?'hero:'+p.char:kind,uid:wolf?undefined:'p'+(p.id||1),name:p.char,spec:sp,art:wolf?vxWolfArt(p):{head:vxHeadArt(p.char)},weapon:wolf?undefined:p.weapon,wc,wart:wolf?undefined:vxWeaponArt(p.weapon,wc,sp.s),offArt:!wolf&&p.weapon==='shield'?vxWeaponArt('glowsword','#d9a22a',sp.s):!wolf&&typeof dualOn==='function'&&dualOn(p)&&p.weapon==='shotgun'?vxWeaponArt('shotgun',wc,sp.s):null,
-    size:wolf?1:1.55*(typeof abilSize==='function'?abilSize(p):1)*(bat?1.12:1),bat,z:(ride?18:bat?batLift(p):0)+(p.dive?Math.sin((1-clamp(p.dive.t/.38,0,1))*Math.PI)*36:0),seated:ride,dome:tank?{r:TANK.r,col:p.abil.fx==='aegis'?0xffe178:0xff963c}:null,x:p.x,y:p.y,face,moving:!!p.moving,sprint:!!p.sprint,atk:p.atkT>0||p.chg>0||!!p.beam,guard:!!p.guard,hit:p.hitT>0?p.hitT:0,dash:p.dashT>0?1-p.dashT/DASH.t:-1,dead:p.deadT>0,still:reduced,
+  return{kind,key:wolf?'wolf':kind==='rig'?'hero:'+p.char:kind,uid:'p'+(p.id||1),name:p.char,spec:sp,art:wolf?{}:{head:vxHeadArt(p.char)},weapon:wolf?undefined:p.weapon,wc,wart:wolf?undefined:vxWeaponArt(p.weapon,wc,sp.s),offArt:!wolf&&p.weapon==='shield'?vxWeaponArt('glowsword','#d9a22a',sp.s):!wolf&&typeof dualOn==='function'&&dualOn(p)&&p.weapon==='shotgun'?vxWeaponArt('shotgun',wc,sp.s):null,
+    size:wolf?1.75:1.55*(typeof abilSize==='function'?abilSize(p):1)*(bat?1.12:1),bat,z:(ride?18:bat?batLift(p):0)+(p.dive?Math.sin((1-clamp(p.dive.t/.38,0,1))*Math.PI)*36:0),seated:ride,dome:tank?{r:TANK.r,col:p.abil.fx==='aegis'?0xffe178:0xff963c}:null,x:p.x,y:p.y,face,moving:!!p.moving,sprint:!!p.sprint,atk:p.atkT>0||p.chg>0||!!p.beam,guard:!!p.guard,hit:p.hitT>0?p.hitT:0,dash:p.dashT>0?1-p.dashT/DASH.t:-1,dead:p.deadT>0,still:reduced,
     jump:jumpOf(p),blink:p.inv>0&&p.dashT<=0&&Math.floor(G.t*22)%2===0,sink:typeof inWater==='function'&&inWater(p),
     ...(reduced?{}:vxUpOf(p)),...A,...vxActOf(p,A),mk:vxMotionKind(p.weapon),walk:p.walk||0,ph:strideOf(p).ph,tier:p.sprint?runTier(p):0,chg:p.chg>0?Math.min(1,p.chg):0,stealth:typeof abilStealth==='function'&&abilStealth(p)}}
 /* Minions and rivals are painted with their bars and markers onto a small picture that stands up as one card */
@@ -315,7 +418,7 @@ const vxScale=()=>FX3.mod.isoScale(zoom)*(W3.az||1)*Math.min(4,Math.max(.5,+W3.o
    DAYRIM_GFX.autoZoom=false keeps it still; reduced motion keeps it still too. */
 const VX_ZOOM={calm:1.16,near:1.08,fight:1,ease:1.6};/* only in the closest camera (V) */
 function vxAutoZoom(){const t=G.t,dt=W3.azT===undefined?0:Math.min(.1,Math.max(0,t-W3.azT));W3.azT=t;
-  if(W3.opts.autoZoom===false||reduced||camMode!==2){W3.az=1;return}const p=G.p;let n=0,boss=false;
+  if(W3.opts.autoZoom===false||reduced||camMode!==2||vxFollow()){W3.az=1;return}const p=G.p;let n=0,boss=false;
   if(p)for(const e of G.enemies){if(e.dead)continue;const d=dist(e,p);if(e.kind==='boss'&&d<760)boss=true;else if(d<380)n++}
   const goal=boss||n>=4?VX_ZOOM.fight:n?VX_ZOOM.near:VX_ZOOM.calm;W3.az=W3.az===undefined?goal:W3.az+(goal-W3.az)*Math.min(1,dt*VX_ZOOM.ease)}
 /* ---- Chibi art for the voxel builder: the game's own chibi drawings, read as pixels (VOXEL_PLAN.md) ----
@@ -333,7 +436,9 @@ const vxE=g=>(cx,cy,rx,ry,c)=>{g.fillStyle=c;for(let y=-ry;y<=ry;y++)for(let x=-
 /* Villains whose hat, horns, fins or wild hair are real blocks in voxel (three/villains.js): the head is drawn without them.
    cut: clear everything above this row (the Swarm Queen's drawn antennae). The 2D sprites and cards are unchanged. */
 const VX_HEAD={'Mirror Jester':{hat:null,hair:'bald'},'Void Empress':{hat:null,hair:'bob'},'Plague Doctor':{hat:null,hair:'bald',s:'#34322a'},Puppeteer:{hat:null},'Demon Knight':{hat:'helm',t2:'#ff8a2a'},'Ash Shaman':{hat:null},'Swarm Queen':{hat:null,cut:8},
-  'Mad Scientist':{hair:'bald'},'Shadow Monarch':{fx:['ears','eyeshade']},'Deep Siren':{hair:'bald'}};
+  'Mad Scientist':{hair:'bald'},'Shadow Monarch':{fx:['ears','eyeshade']},'Deep Siren':{hair:'bald'},
+  // the heroes whose hat is built in blocks (heroes.js): the drawn hat is left off
+  Detective:{hat:null},Firefighter:{hat:null},Illusionist:{hat:null},Druid:{hat:'hood'}};
 function vxHeadArt(name){const key='head|'+name;let a=VXART.get(key);if(a)return a;const vh=VX_HEAD[name],sp=Object.assign({},SPECS[name],vh);
   const view=dir=>vxPixels(64,40,g=>{drawHead(g,vxP(g),vxE(g),sp,dir,32+(dir===2?1:0),8,false);if(vh&&vh.cut)g.clearRect(0,0,64,vh.cut)});
   a={w:64,h:40,front:view(0),side:view(2),back:view(1),cx:32,sx:33,top:31,k:.75};VXART.set(key,a);return a}
@@ -341,15 +446,14 @@ function vxHeadArt(name){const key='head|'+name;let a=VXART.get(key);if(a)return
 function vxWeaponArt(w,wc,skin){if(!w)return null;const id=w==='fists'?'fist':w,key='wpn|'+id+'|'+(wc||'')+'|'+(skin||'');let a=VXART.get(key);if(a)return a;
   const front=vxPixels(48,48,g=>drawWeaponSprite(g,id,24,10,Math.PI/2,wc,skin||'#f0c8a0',false));let any=false;for(let i=3;i<front.length;i+=4)if(front[i]>100){any=true;break}
   a=any?{w:48,h:48,front,ax:24,ay:10,k:.75,z0:-14.3}:null;VXART.set(key,a);return a}
-/* Code-drawn forms: each pose drawn by the game's own function onto a picture (front, side, back) */
+/* Code-drawn forms (the fire truck): each pose drawn by the game's own function onto a picture (front, side, back). The Wolf Form is built in blocks now (FORMS in three/heroes.js) */
 function vxFormArt(kind,p,t,moving){const key=kind+'|'+t.toFixed(3)+'|'+(moving?1:0);let a=VXART.get(key);if(a)return a;
-  const W=kind==='truck'?240:150,H=kind==='truck'?150:140,FY=H-10;
+  const W=240,H=150,FY=H-10;
   const view=ang=>vxPixels(W,H,g=>{const kc=ctx,ks=shadowTo,kt=G.t;ctx=g;shadowTo=VXNUL;G.t=t;
-    try{const q=Object.assign({},p,{x:W/2,y:FY,face:ang,moveA:ang,moving,dashT:0,hitT:0,inv:0});if(kind==='wolf')drawWolf(q);else{drawTruck(q,false);drawTruck(q,true)}}catch(e){}finally{ctx=kc;shadowTo=ks;G.t=kt}});
-  // the werewolf keeps every pixel (its face is small); the truck samples every second pixel
-  a={w:W,h:H,front:view(Math.PI/2),side:view(0),back:view(-Math.PI/2),cx:W/2,sx:W/2,top:FY,k:1,step:kind==='wolf'?1:2};VXART.set(key,a);return a}
+    try{const q=Object.assign({},p,{x:W/2,y:FY,face:ang,moveA:ang,moving,dashT:0,hitT:0,inv:0});drawTruck(q,false);drawTruck(q,true)}catch(e){}finally{ctx=kc;shadowTo=ks;G.t=kt}});
+  // the truck samples every second pixel
+  a={w:W,h:H,front:view(Math.PI/2),side:view(0),back:view(-Math.PI/2),cx:W/2,sx:W/2,top:FY,k:1,step:2};VXART.set(key,a);return a}
 /* Wolf Form flipbook: standing, and four steps of its fast stride (the 2D stride runs at 18 radians a second) */
-function vxWolfArt(p){const mv=!!p.moving;if(!mv)return vxFormArt('wolf',p,0,false);const i=Math.floor(G.t*18/(Math.PI/2))%4;return vxFormArt('wolf',p,i*(Math.PI/2)/18,true)}
 /* NPCs (villagers, scouts, story characters, side-quest givers, lost villagers): the same chibi voxel people, with their
    labels, bubbles and markers on a card above them */
 function vxPerson(o,name,face,moving,hit){const sp=SPECS[name]||SPECS.Tourist||{};return{kind:'rig',key:'npc:'+name,name,spec:sp,art:{head:vxHeadArt(SPECS[name]?name:'Tourist')},wart:vxWeaponArt(sp.w,sp.wc,sp.s),weapon:sp.w,wc:sp.wc,
@@ -448,12 +552,28 @@ function vxPuffs(x,y,r,n,col,glow,speed,rise,size){if(reduced)n=Math.ceil(n/2);f
   vxB(x+Math.cos(a)*R,y+Math.sin(a)*R,2+u*rise,size*(1-u*.6),col,glow)}}
 /* Stage hazards stand up as blocks over their flat 2D area: toxin and spore clouds drift and rise, burning ground
    flickers with flames, pools bubble; they shrink away as the hazard runs out */
-function vxHazard(h){const q=clamp(h.t/1.2,0,1),t=G.t,R=h.r||40;if(q<=0)return;
+/* A black void floor sunk into the ground over a circle: dark tiles with a few violet glints, faded by o (0 to 1) */
+function vxVoidFloor(x,y,R,o){if(R<4||o<=0)return;const sp=clamp(R/8,7,22),n=Math.ceil(R/sp),s=sp*1.08,lift=o*1.2-.2;
+  for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const dx=(i+(j&1)*.5)*sp,dy=j*sp*.87;if(Math.hypot(dx,dy)>R-sp*.45)continue;const v=vxFr(Math.sin(i*12.9+j*78.2)*437.5);vxB(x+dx,y+dy,lift-s,s,v>.9?0x5a2aa8:v>.5?0x0b0614:0x1a0c30,v>.9?1:0)}}
+/* Poison pools (the Toxin Alchemist's flasks and special) and casters' curse zones are a puddle of blocks over the exact circle that
+   hurts (tickHazards: within r of the centre): a rippling surface sunk into the ground, a crusted rim, bubbles and a little fume.
+   They grow in when they land and shrink away as they run out. vxHazard returns true when it has drawn the whole hazard. */
+const VX_POOLS=()=>[KIT.toxic.col,'120,90,200'],VX_BORN=new WeakMap();
+function vxPool(h,q){const t=G.t,col=rgbHex(h.col),sh=(c,k)=>((Math.min(255,((c>>16)&255)*k)|0)<<16)|((Math.min(255,((c>>8)&255)*k)|0)<<8)|(Math.min(255,(c&255)*k)|0),dark=sh(col,.42),deep=sh(col,.62),lite=sh(col,1.35);
+  if(!VX_BORN.has(h))VX_BORN.set(h,t);const grow=clamp((t-VX_BORN.get(h))/.28,0,1),R=(h.r||40)*Math.sqrt(grow)*(.55+.45*q),sp=clamp((h.r||40)/9,8,24),n=Math.ceil(R/sp);
+  for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const x=(i+(j&1)*.5)*sp,y=j*sp*.87,d=Math.hypot(x,y);if(d>R-sp*.45)continue;const v=vxFr(Math.sin(i*12.9+j*78.2+(h.x|0))*437.5),w=reduced?0:Math.sin(t*2.4+x*.06+y*.05)*.5,s=sp*1.08;
+    vxB(h.x+x,h.y+y,1.1+w-s,s,v>.86?lite:v>.45?col:deep,v>.7?1:0)}
+  const m=Math.max(10,Math.round(TAU*R/(sp*.7)));for(let i=0;i<m;i++){const a=i*TAU/m,k=vxFr(i*.618);vxB(h.x+Math.cos(a)*R,h.y+Math.sin(a)*R,-1.5,3.2+k*2.4,i%3?dark:deep,0)}
+  if(reduced)return;const nb=Math.round(clamp(R/9,3,20));for(let i=0;i<nb;i++){const u=vxFr(t*(.6+vxFr(i*.37)*.5)+i/nb),a=i*2.4+(h.x|0),d=R*.8*Math.sqrt(vxFr(i*.618+.3)),x=h.x+Math.cos(a)*d,y=h.y+Math.sin(a)*d;
+    if(u<.8)vxB(x,y,1+u*6,(2+u*3.4)*q,u>.6?lite:col,1);else{const k=(u-.8)/.2;for(let r=0;r<6;r++){const b=r*TAU/6;vxB(x+Math.cos(b)*(3+k*7),y+Math.sin(b)*(3+k*7),1.4,1.8*(1-k)+.3,lite,1)}}}
+  const nf=Math.round(clamp(R/22,2,9));for(let i=0;i<nf;i++){const u=vxFr(t*.3+i/nf),a=i*2.4+t*.2,d=R*.6*Math.sqrt(vxFr(i*.5+.1));vxB(h.x+Math.cos(a)*d,h.y+Math.sin(a)*d,4+u*30,(6+i%3*2)*(1-u*.7)*q,i%2?deep:dark,0)}}
+function vxHazard(h){const q=clamp(h.t/1.2,0,1),t=G.t,R=h.r||40;if(q<=0)return false;
+  if(!h.fire&&VX_POOLS().includes(h.col)){vxPool(h,q);return true}
   if(h.fire){const n=Math.round(clamp(R/4.5,8,30)*(reduced?.5:1));for(let i=0;i<n;i++){const u=vxFr(t*1.4+i*.29),a=i*2.39996,rr=R*.85*Math.sqrt(vxFr(i*.618+.2));
-      vxB(h.x+Math.cos(a)*rr,h.y+Math.sin(a)*rr,u*24,(9-u*6)*q,u<.3?0xffe080:u<.65?0xff8a30:0xc83a1a,1)}return}
+      vxB(h.x+Math.cos(a)*rr,h.y+Math.sin(a)*rr,u*24,(9-u*6)*q,u<.3?0xffe080:u<.65?0xff8a30:0xc83a1a,1)}return false}
   const col=rgbHex(h.col),dark=((((col>>16)&255)*.7)<<16)|((((col>>8)&255)*.7)<<8)|((col&255)*.7|0),n=Math.round(clamp(R/5.5,10,28)*(reduced?.5:1));
   for(let i=0;i<n;i++){const u=vxFr(t*.35+i*.37),a=i*2.39996+t*.3,rr=R*.85*Math.sqrt(vxFr(i*.618+.1)),s=(8+(i%3)*3)*(1-u*.5)*q;
-    vxB(h.x+Math.cos(a)*rr,h.y+Math.sin(a)*rr,3+u*26,s,i%2?col:dark,i%3===0)}}
+    vxB(h.x+Math.cos(a)*rr,h.y+Math.sin(a)*rr,3+u*26,s,i%2?col:dark,i%3===0)}return false}
 /* ---- Phase 4: weapons and basic attacks in blocks ----
    Shots fly at chest height (a shot's y is drawn 23 units above its ground track in 2D, as it leaves the hand), so the
    voxel view puts the ground point back under it and raises the blocks. Each kind has its own block shape; tiers,
@@ -562,13 +682,14 @@ function vxBeamFx(p){const b=p.beam;if(!b||reduced)return;const ca=Math.cos(b.a)
     else if(m==='bee')for(let i=0;i<3;i++){const a=t*8+i*2.1,bx=x+px*Math.cos(a)*15-ca*i*6,by=y+py*Math.cos(a)*15-sa*i*6,bz=z+Math.sin(a)*13;vxB(bx,by,bz-2,4.6,0xf0c82a,0);vxB(bx-ca*3.6,by-sa*3.6,bz-1.6,3.4,0x2a2418,0);vxB(bx,by,bz+3,2.4,0xe8f4ff,1)}
     else if(m==='ice')for(let i=0;i<5;i++){const a=t*5+i*TAU/5;for(let j=0;j<3;j++)vxB(x+px*Math.cos(a)*(11+j*3.4),y+py*Math.cos(a)*(11+j*3.4),z+Math.sin(a)*(11+j*3.4)-1.6,3.8-j,j?c:0xffffff,1)}
     else if(m==='zig')for(let i=0;i<6;i++)vxB(x-ca*i*4+px*(i%2?9:-9),y-sa*i*4+py*(i%2?9:-9),z,3.2,c,1)}}
-function vxShot(s){const own=s.hs&&VX_SHOT[s.hs];if(own){const a=Math.atan2(s.vy,s.vx),lift=thrownLift(s)||0,tier=Math.max(0,Math.min(5,s.tier||0)),o={x:s.x,y:s.y+VX_CHEST,z:VX_HAND+lift*(s.from==='p'?.4:1),dx:Math.cos(a),dy:Math.sin(a),px:-Math.sin(a),py:Math.cos(a),c:HEX(s.col),k:(s.fx==='comet'?1.45:1)*(1+tier*.07),t:G.t+(s.id||0)*.37};
+function vxShot(s){const own=s.fx!=='hellfire'&&s.hs&&VX_SHOT[s.hs];if(own){const a=Math.atan2(s.vy,s.vx),lift=thrownLift(s)||0,tier=Math.max(0,Math.min(5,s.tier||0)),o={x:s.x,y:s.y+VX_CHEST,z:VX_HAND+lift*(s.from==='p'?.4:1),dx:Math.cos(a),dy:Math.sin(a),px:-Math.sin(a),py:Math.cos(a),c:HEX(s.col),k:(s.fx==='comet'?1.45:1)*(1+tier*.07),t:G.t+(s.id||0)*.37};
     ctx.fillStyle='rgba(10,14,20,.22)';ctx.beginPath();ctx.ellipse(o.x,o.y,7,3.4,0,0,TAU);ctx.fill();own(o);
     if(tier){const ac=tier>=5?0xffbe5a:tier>=3?0x9bb4ff:0x82e1ff,n=2+tier*2,r=13+tier*1.6;for(let i=0;i<n;i++){const q=o.t*(4+tier)+i*TAU/n;vxB(o.x+Math.cos(q)*r,o.y+Math.sin(q)*r,o.z-1,1.8+tier*.2,ac,1)}}return}
   const f=s.fx||'bullet',a=Math.atan2(s.vy,s.vx),dx=Math.cos(a),dy=Math.sin(a),lift=thrownLift(s)||0,x=s.x,y=s.y+VX_CHEST,z=VX_HAND+lift,c=HEX(s.col),big=(s.big?1.6:1)*(s.from==='p'?1.25:1),t=G.t;
   // thrown and lobbed shots keep their shadow on the ground track
   if(lift>0||s.hopT||s.lob){ctx.fillStyle='rgba(10,14,20,.28)';ctx.beginPath();ctx.ellipse(x,y,7+lift*.04,3,0,0,TAU);ctx.fill()}
-  if(f==='bullet'||f==='tracer'||f==='pellet'){const n=f==='tracer'?9:f==='pellet'?3:5;vxB(x,y,z-2*big,4*big,0xffffff,1);vxLine(x-dx*4,y-dy*4,z,dx,dy,n+1,4,3.4*big,1.2,c,1)}
+  if(f==='hellfire'){vxB(x,y,z-3,6,0xfff0c0,1);vxLine(x-dx*5,y-dy*5,z,dx,dy,8,4.6,5.6,1.4,k=>k<.3?0xffa030:k<.7?0xe84010:0x8a1008,1);if(!reduced)for(let i=0;i<3;i++){const u=vxFr(t*6+i/3+(s.id||0)*.13);vxB(x-dx*(10+u*26),y-dy*(10+u*26),z+u*8,1.8*(1-u)+.4,0xff7a20,1)}}
+  else if(f==='bullet'||f==='tracer'||f==='pellet'){const n=f==='tracer'?9:f==='pellet'?3:5;vxB(x,y,z-2*big,4*big,0xffffff,1);vxLine(x-dx*4,y-dy*4,z,dx,dy,n+1,4,3.4*big,1.2,c,1)}
   else if(f==='arrow'){vxB(x,y,z-1.4,2.8,0xc8ccd4,0);vxLine(x-dx*3,y-dy*3,z,dx,dy,7,2.4,1.6,1.6,0x8a6a40,0);vxB(x-dx*20,y-dy*20,z-1,2.4,0xeeeae0,0)}
   else if(f==='wind'){for(let i=-2;i<=2;i++){const k=i*.42,r=9*big;vxB(x+Math.cos(a+k)*r-dx*6,y+Math.sin(a+k)*r-dy*6,z-2,3*big,i?c:0xffffff,1)}vxLine(x-dx*10,y-dy*10,z,dx,dy,4,5,2,1,c,1)}
   else if(f==='card'){vxB(x,y,z-2,4,(Math.floor(t*12)%2)?0xeeeae0:0xa01818,0);vxB(x-dx*6,y-dy*6,z-1,2,c,1)}
@@ -589,7 +710,7 @@ function vxAttackFx(p){if(reduced||p.deadT>0)return;vxBeamFx(p);const face=p.fac
   if(p.atkT>0){const q=1-p.atkT/(p.atkDur||.3);
     if(kind==='shoot'&&q<.4){const k=1-q/.4,mx=hx+c*10,my=hy+sn*10;vxB(mx,my,VX_HAND-3*k,6*k+1,0xfffad2,1);for(const o of [-.5,0,.5])vxB(mx+Math.cos(face+o)*9*k,my+Math.sin(face+o)*9*k,VX_HAND-1,2.6*k+.6,0xffbe50,1)}
     else if(kind==='spell'){const col=HEX(spellCol(p.char,'orb')),r=7+4*Math.sin(q*Math.PI);for(let i=0;i<6;i++){const a=G.t*6+i*TAU/6;vxB(hx+Math.cos(a)*r,hy+Math.sin(a)*r,VX_HAND+1+Math.sin(a)*r*.4,1.8,col,1)}}}
-  if(p.swing>0){const q=1-p.swing/.17,arc=p.swingArc||1.1,st=(p.swingA||face)-arc,en=st+2*arc*q,a0=st+Math.max(0,q-.45)*2*arc,R=(p.swingR||60)*.9,vb=p.weapon===weaponOf(p.char)&&VX_BLOW[p.char],col=vb?vb[1]:VX_SWING[p.weapon]||0xe6f0ff,c2=vb?vb[2]:col,n=Math.max(3,Math.round((en-a0)*R/5));
+  if(p.swing>0&&!beastSpear(p)){const q=1-p.swing/.17,arc=p.swingArc||1.1,st=(p.swingA||face)-arc,en=st+2*arc*q,a0=st+Math.max(0,q-.45)*2*arc,R=(p.swingR||60)*.9,vb=p.weapon===weaponOf(p.char)&&VX_BLOW[p.char],col=vb?vb[1]:VX_SWING[p.weapon]||0xe6f0ff,c2=vb?vb[2]:col,n=Math.max(3,Math.round((en-a0)*R/5));
     for(let i=0;i<=n;i++){const a=a0+(en-a0)*i/n,tip=i===n;for(const rr of [R*.95,R*.72]){vxB(p.x+Math.cos(a)*rr,p.y+Math.sin(a)*rr,VX_HAND-5.5+(tip?-1:0),tip?5:3.2*(.5+.5*i/n),tip?0xffffff:rr>R*.8?col:c2,1)}}}
   // Rapid fire: after two seconds of steady shots, a hot glow circles the gun hand and embers fly off it
   if(p.streakOn&&G.t-(p.lastShot||-9)<STREAK.gap){for(let i=0;i<6;i++){const a=G.t*9+i*TAU/6;vxB(hx+Math.cos(a)*9,hy+Math.sin(a)*9,VX_HAND-2+Math.sin(a*2)*4,3.4,i%2?0xffe08a:0xff8a30,1)}vxB(hx,hy,VX_HAND-2,4,0xfff2c0,1);
@@ -721,6 +842,9 @@ function vxFinDraw(q,f,u){const {fx,ab,x,y}=f,c=VXC(ab.col),e=1-(1-u)*(1-u),g=1-
 function vxTimeWall(x,y,R,col){const sp=reduced?0:G.t*.6,n=Math.max(16,Math.round(R/6));for(let i=0;i<n;i++){const an=i*TAU/n+sp;for(let j=0;j<3;j++)vxB(x+Math.cos(an)*R,y+Math.sin(an)*R,j*7+(i%2)*3,2.4,j===2&&i%4===0?0xffffff:col,1)}}
 /* effects with height from the kits and abilities; true when the voxel version replaces the 2D one */
 function vxSigFx(f,q,al){const k=f.k;
+  if(k==='hgHit'){const R=f.b?1.5:1,y=f.y+VX_CHEST;vxB(f.x,y,VX_HAND,(6*(1-q)+1)*R,0xffd080,1);if(!reduced)for(let i=0;i<(f.b?9:6);i++){const sa=f.a+Math.PI+(i-3)*.45,d=4+q*(18+i*3);vxB(f.x+Math.cos(sa)*d,y+Math.sin(sa)*d,VX_HAND+q*14-q*q*20,1.8*(1-q)+.5,i%2?0xffc050:0xff5a1e,1)}return true}
+  if(k==='chestPop'){const up=Math.min(1,q*1.8),z=18+up*26,a2=q<.75?1:clamp((1-q)/.25,0,1);if(a2>.05){if(f.got!=='gun'){vxB(f.x,f.y,z,5*a2,vxHex(LOOT_ICON[f.got]||'#ffe080'),1);vxB(f.x,f.y,z+4,2.4*a2,0xffffff,1)}if(!reduced)for(let i=0;i<10;i++){const sa=i*TAU/10+q*2,d=6+q*30;vxB(f.x+Math.cos(sa)*d,f.y+Math.sin(sa)*d*.6,14+q*24,1.6*a2,f.tier>=4?0xff5aa0:0xffe08c,1)}}return true}
+  if(k==='hgAsh'){if(!reduced)for(let i=0;i<14;i++){const sa=i*2.39,d=4+q*26;vxB(f.x+Math.cos(sa)*d,f.y+Math.sin(sa)*d*.6,VX_HAND+q*24,2.6*(1-q)+.4,i%3?0x46403a:0xff5a1e,i%3?0:1)}return true}
   if(k==='meteor'){const u=q,sh=f.r*(.3+.7*u);ctx.fillStyle='rgba(20,6,0,'+(.25+.35*u).toFixed(2)+')';ctx.beginPath();ctx.ellipse(f.x,f.y,sh,sh*.55,0,0,TAU);ctx.fill();vxRingFlat(f.x,f.y,f.r,'255,120,40',.4+.5*u);
     const mx=f.x-110*(1-u),mz=320*(1-u)+6;vxB(mx,f.y,mz-7,14,0x3a1a10,0);vxB(mx+2,f.y,mz-4,8,0xff8a2a,1);for(let i=1;i<7;i++)vxB(mx-i*7*.36,f.y,mz+i*7,7*(1-i/8),i<3?0xffd060:0xff7020,1);return true}
   if(k==='anvilfall'){const drop=Math.min(1,q*2.4),v=clamp((q-.417)/.583,0,1),g=1-v*v,s=1.45*(v>.6?(1-v)/.4:1);if(drop<1){const R=f.r*(1-drop*.35);for(let i=0;i<34;i++){const a=i*TAU/34+q*3;vxB(f.x+Math.cos(a)*R,f.y+Math.sin(a)*R,.5,i%3?3.4:5,i%3?0xff7a20:0xffe080,1)}ctx.fillStyle='rgba(16,10,8,'+(.1+.3*drop).toFixed(2)+')';ctx.beginPath();ctx.arc(f.x,f.y,26+16*drop,0,TAU);ctx.fill()}
@@ -737,10 +861,27 @@ function vxSigFx(f,q,al){const k=f.k;
   if(k==='judgement'){const R=f.r*Math.min(1,q*2.5);vxRingFlat(f.x,f.y,R,'255,230,140',al);for(let i=0;i<8;i++){const an=i/8*TAU,x=f.x+Math.cos(an)*R*.85,y=f.y+Math.sin(an)*R*.85,h=60*al;for(let z=0;z<h;z+=6)vxB(x,y,z,4*(1-z/(h+1))+1,z<h*.5?0xffe178:0xfff6c8,1)}return true}
   if(k==='flamepillar'){const H=180*Math.min(1,q*3),w=f.r*.55*(1-q*.4);vxRingFlat(f.x,f.y,f.r*(.6+q*.5),'255,140,40',al);for(let z=0;z<H;z+=8){const t=z/H;vxB(f.x+Math.sin(G.t*9+z)*w*.15,f.y,z,w*(1-t*.6),t<.3?0xc83a1a:t<.7?0xff8a30:0xffe080,1)}return true}
   if(k==='pounce'){vxDots(f.x0,f.y0,20,f.x1,f.y1,20,10,2.6,0xffd26e,30);return true}
+  /* the Beastmaster's spear thrust: a streak of light along the spear at hand height, coloured by the charge for the flurry */
+  if(k==='thrust'){const L=f.len*Math.min(1,q*3.5),dx=Math.cos(f.a),dy=Math.sin(f.a),c=HEX(f.c||'255,240,200'),w=3.4*al+1;for(let d=16;d<L;d+=4.5)vxB(f.x+dx*d,f.y+dy*d,VX_HAND-w/2,w*(.45+.55*d/L),(d/4.5|0)%3?c:0xffffff,1);vxB(f.x+dx*(L+4),f.y+dy*(L+4),VX_HAND-2,4*al+.6,0xffffff,1);return true}
+  /* the spirit wolf's bite: two rows of pale teeth closing on the enemy */
+  if(k==='wolfbite'){const u=Math.min(1,q*2.2),gap=12*(1-u)+2,g=1-q*q;for(const s of[-1,1])for(let i=0;i<5;i++){const a=f.a+Math.PI/2+(i-2)*.4;vxB(f.x+Math.cos(a)*(i-2)*3.4,f.y+Math.sin(a)*(i-2)*3.4,24+s*gap,3*g+.5,i%2?0xe8faff:0x9fdcff,1)}return true}
+  /* the spirit wolf rising: a ring on the ground and blue fire spiralling up where it forms */
+  if(k==='wolfcall'){const R=16+40*Math.min(1,q*1.6);vxRingFlat(f.x,f.y,R,'130,210,255',.8*al);if(!reduced)for(let i=0;i<26;i++){const v=(i/26+q*1.3)%1,an=i*2.4+q*7,r=22*(1-v*.7);vxB(f.x+Math.cos(an)*r,f.y+Math.sin(an)*r,v*64,(4.2*(1-v)+.8)*(.4+.6*al),i%4?0x8fd4ff:0xeefaff,1)}return true}
   if(k==='rope'){const u=Math.min(1,q*2),x1=f.x0+(f.x1-f.x0)*u,y1=f.y0+(f.y1-f.y0)*u;vxDots(f.x0,f.y0,26,x1,y1,26,6,1.8,0xc8aa6e,60*u);return true}
   if(k==='raybeam'){const L=f.len*Math.min(1,q*4),w=6*al+2,dx=Math.cos(f.a),dy=Math.sin(f.a);for(let d=0;d<L;d+=5){vxB(f.x+dx*d,f.y+dy*d,VX_HAND-w/2,w,(d/5)%2?0x78ffe6:0xebfffa,1)}return true}
   if(k==='hose'){for(let i=0;i<14;i++){const u=((i*.37)%1)*q*1.4,sp=(i%5-2)*.12,d=30+u*150;vxB(f.x+Math.cos(f.a+sp)*d,f.y+Math.sin(f.a+sp)*d,24*(1-u*.8),4,0x96d7ff,1)}return true}
-  if(k==='voidfield'){const R=f.r*Math.min(1,q*f.m*3);if(!reduced)for(let i=0;i<18;i++){const u=vxFr(G.t*.5+i/18),an=i*2.4+G.t*(1.5+u*2),rr=R*(1-u)*.9;vxB(f.x+Math.cos(an)*rr,f.y+Math.sin(an)*rr,u*50,3*(1-u)+.8,i%3?0x6a3ad8:0xc080ff,1)}return false}
+  /* The void grounds of the Voidwalker and the Void Empress you play (they were flat): a black floor sunk into the ground over the
+     circle the rules use, an edge of light, and motes pulled in. voidarea is the quick attack, voidpop a shot's push, voidbolt a
+     strike of Void Field, voidfield the field that holds enemies. */
+  if(k==='voidarea'){const R=f.r*Math.min(1,.4+q*2),col=VXC(f.tier>=3?'255,90,140':f.tier===2?'200,120,255':'150,110,255');vxVoidFloor(f.x,f.y,R,al);
+    const m=Math.max(16,Math.round(TAU*R/8));for(let i=0;i<m;i++){const a=i*TAU/m;vxB(f.x+Math.cos(a)*R,f.y+Math.sin(a)*R,.4,(i%4?4:5.6)*al+1,i%4?col:0xffffff,1)}
+    for(let i=0;i<12;i++){const a=i/12*TAU+q*4,rr=R*(1-q*.7);vxB(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr,6+Math.sin(q*9+i)*4,2.6*al+.4,0xe6d2ff,1)}return true}
+  if(k==='voidpop'){const R=f.r*(.5+q*.6),m=Math.max(12,Math.round(TAU*R/7));vxVoidFloor(f.x,f.y,R*.5,al);for(let i=0;i<m;i++){const a=i*TAU/m;vxB(f.x+Math.cos(a)*R,f.y+Math.sin(a)*R,.4+q*5,2.6*al+.4,i%3?0xb478ff:0xe6d2ff,1)}return true}
+  if(k==='voidbolt'){const u=Math.min(1,q*1.6),x0=f.x0,y0=f.y0+30,x1=f.x1,y1=f.y1+26,x=x0+(x1-x0)*u,y=y0+(y1-y0)*u,z=52-u*26;vxDots(x0,y0,52,x,y,z,7,2.6*al+.6,0xb478ff);
+    vxB(x,y,z-4,8,0x9a50f8,1);vxB(x,y,z-2,4,0xf4e4ff,1);for(let i=0;i<6;i++){const a=i*TAU/6+G.t*8;vxB(x+Math.cos(a)*6.5,y+Math.sin(a)*6.5,z-1+Math.sin(a)*3,2.6,i%2?0xe0c0ff:0x5a20b0,1)}return true}
+  if(k==='voidfield'){const R=f.r*Math.min(1,q*f.m*3),fade=Math.min(1,f.t*2);vxVoidFloor(f.x,f.y,R,fade);
+    for(let j=0;j<3;j++){const a0=G.t*(1.2+j*.5)+j*2,r=R*(1-j*.12),m=Math.round(TAU*r/9*3.6/TAU);for(let i=0;i<m;i++){const a=a0+3.6*i/m;vxB(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r,.6+j*1.5,(j?3:4)*fade+.4,j?0x9a5af0:0xdcb4ff,1)}}
+    if(!reduced)for(let i=0;i<18;i++){const u=vxFr(G.t*.5+i/18),an=i*2.4+G.t*(1.5+u*2),rr=R*(1-u)*.9;vxB(f.x+Math.cos(an)*rr,f.y+Math.sin(an)*rr,u*50,3*(1-u)+.8,i%3?0x6a3ad8:0xc080ff,1)}return true}
   if(k==='timefield'){const R=f.r*Math.min(1,q*2.5);vxTimeWall(f.x,f.y,R,0x70ddff);return false}
   return false}
 /* rope tying an enemy: three loops around its body at their real heights */
@@ -762,7 +903,7 @@ function vxCombat(inView){const tm=G.t;
       for(const o of G.players)if(o!==q&&!(o.deadT>0)&&dist(o,q)<TANK.r){vxDots(q.x,q.y,30,o.x,o.y,30,9,1.6,col);for(let j=0;j<10;j++){const an=j*TAU/10+tm*2;vxB(o.x+Math.cos(an)*16,o.y+Math.sin(an)*16,8+Math.sin(an*2+tm*4)*6,1.8,col,1)}}}}
   for(const f of G.fx){if(f.t<=0)continue;
     if(f.k==='spark'){const w=1-f.t/f.m,n=f.crit?8:5,R=4+w*(f.crit?22:14),gx=f.x,gy=f.y+24,col=VXC(f.c);for(let i=0;i<n;i++){const an=i*TAU/n+(f.a||0);vxB(gx+Math.cos(an)*R,gy+Math.sin(an)*R,24+Math.sin(an*3)*R*.4,(f.crit?3:2.2)*(1-w)+.5,i%2?col:0xffffff,1)}}
-    else if(f.k==='nova'){const w=1-f.t/f.m,R=10+w*70,col=VXC(f.c||'200,160,255');for(let i=0;i<24;i++){const an=i*TAU/24;vxB(f.x+Math.cos(an)*R,f.y+Math.sin(an)*R,2+w*6,3*(1-w)+.8,col,1)}}}}
+    else if(f.k==='nova'&&!f.kit){const w=1-f.t/f.m,R=10+w*70,col=VXC(f.c||'200,160,255');for(let i=0;i<24;i++){const an=i*TAU/24;vxB(f.x+Math.cos(an)*R,f.y+Math.sin(an)*R,2+w*6,3*(1-w)+.8,col,1)}}}}
 /* ---- Phase 8: around the hero ----
    Loot is built from blocks and floats over a glowing pickup ring (items in their rarity colour stand in a column of
    light, weapons are the weapon itself turning in the air); names stand up on a card. Status shows on the body:
@@ -770,7 +911,20 @@ function vxCombat(inView){const tm=G.t;
    and a carried canister or purifier is held up overhead. A downed hero lies with a pulsing glow and a revive ring that
    fills as a teammate brings them back. */
 const LOOT_SHAPE={gold:'lootGold',potions:'lootPotion',fast:'lootFast',magic:'lootMagic',stamina:'lootStamina'};
-function vxLoot(l){if(!l||!l.kind)return false;const col=l.kind==='item'?RAR[l.item.rar].c:l.kind==='weapon'?'#f0c23c':l.kind==='gold'?'#e8c95c':l.kind==='potions'?'#ff6a7a':l.kind==='fast'?'#6fb4ff':l.kind==='stamina'?'#9be36a':'#c88cff';
+/* Treasure chests and the secret stash's gun in blocks (owner request 2026-12-07): chests are block models whose lid swings
+   back (three/voxel.js chest, chestS); the secret stash shines with a column of light, turning motes and sparkles; light
+   rises from an open chest. The gun lies turning and pulsing in a ring of dark red flame. */
+const vxHex=c=>parseInt(String(c||'#ffffff').slice(1),16);
+function vxStash(l){const t=G.t,pul=reduced?.6:.5+.5*Math.sin(t*4);for(let z=0;z<130;z+=8)vxB(l.x,l.y,z+10,(5*(1-z/140)+1)*(.7+.3*pul),z%16?0xff5aa0:0xffc0e0,1);
+  if(!reduced){for(let i=0;i<8;i++){const a=i*TAU/8+t*.6,r=24+6*pul;vxB(l.x+Math.cos(a)*r,l.y+Math.sin(a)*r,14+Math.sin(t*3+i)*4,2.2,i%2?0xffd070:0xff70b0,1)}for(let i=0;i<5;i++){const u=vxFr(t*.9+i/5);vxB(l.x+Math.sin(i*2.7+t)*16,l.y+Math.cos(i*1.9)*8,16+u*36,2*(1-u)+.5,0xffffff,1)}}}
+function vxChest(l){const k=chestOpenK(l),fd=chestFade(l),sec=!!l.secret,L=CHEST_LOOK[l.tier]||CHEST_LOOK[0];
+  W3.heroes.push(vxPropEntry(l,sec?'chestS':'chest',{key:'prop:chest'+(l.tier|0),cols:sec?undefined:{cb:vxHex(L.b),cd:vxHex(L.d),ct:vxHex(L.t),ch:vxHex(L.h),cg:vxHex(L.g||L.h)},face:l.f||Math.PI/2,size:(sec?1.25:1.1)*(.25+.75*fd),lid:-k*1.9}));
+  if(sec&&!l.o)vxStash(l);if(k>0&&fd>.05&&!reduced)for(let i=0;i<6;i++){const u=vxFr(G.t*1.2+i/6);vxB(l.x+Math.sin(i*2.1)*7,l.y+Math.cos(i*1.7)*4,16+u*24,(3*(1-u)+.6)*k*fd,0xffe8a0,1)}return true}
+function vxHellGun(l){const t=G.t,pul=reduced?.5:.5+.5*Math.sin(t*5);W3.heroes.push({kind:'wpn',key:'wpn:hellfire',wart:vxWeaponArt('hellfire',undefined,'#d9ac83'),x:l.x,y:l.y,z:8,size:1.9*(1+.07*pul)});
+  for(let i=0;i<18;i++){const a=i*TAU/18+t*.8,r=20+pul*4;vxB(l.x+Math.cos(a)*r,l.y+Math.sin(a)*r,.6,2.4,i%3?0x8a1010:0xff4a1a,1)}
+  if(!reduced){for(let i=0;i<18;i++){const u=vxFr(t*1.3+i/18),a=i*TAU/18+t*.8,r=(i%2?20:14)*(1-u*.35);vxB(l.x+Math.cos(a)*r,l.y+Math.sin(a)*r,3+u*46,(i%2?5:6.5)*(1-u)+1,u<.25?0xffc060:u<.6?0xe83c14:0x6a0a0a,1)}for(let i=0;i<5;i++){const u=vxFr(t*.7+i/5);vxB(l.x+Math.sin(i*2.3+t)*8,l.y+Math.cos(i*1.7)*5,30+u*40,4*(1-u)+1,0x2a0c0c,0)}}
+  const near=G.p&&dist(l,G.p)<HELLGUN.reach+40;vxLabel(l,HELLGUN.n+' · '+commas(l.ammo||0)+' rounds'+(near?(touchMode?' · Use: take':' · E: take'):''),62,'#ff7a4a');return true}
+function vxLoot(l){if(!l||!l.kind)return false;if(l.kind==='chest')return vxChest(l);if(l.kind==='hgun')return vxHellGun(l);const col=l.kind==='item'?RAR[l.item.rar].c:l.kind==='weapon'?'#f0c23c':l.kind==='gold'?'#e8c95c':l.kind==='potions'?'#ff6a7a':l.kind==='fast'?'#6fb4ff':l.kind==='stamina'?'#9be36a':'#c88cff';
   const pul=reduced?0:Math.sin(G.t*4+l.x*.01)*.5+.5;ctx.save();ctx.strokeStyle=col;ctx.globalAlpha=.45+.35*pul;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(l.x,l.y,12+pul*3,(12+pul*3)*.55,0,0,TAU);ctx.stroke();ctx.restore();
   if(l.kind==='weapon'){const sp=SPECS[G.p&&G.p.char]||{};W3.heroes.push({kind:'wpn',key:'wpn:'+l.w,wart:vxWeaponArt(l.w==='fists'?'fist':l.w,undefined,'#d9ac83'),x:l.x,y:l.y,z:6,size:1.6});
     if(!G.p.weapons.includes(l.w)){const W=WEAPONS[l.w];vxLabel(l,W.n+' (power '+W.p+')',40,'#f0c23c')}return true}
@@ -839,13 +993,27 @@ function vxShadeSmoke(e){const t=G.t+(e.ph||0),n=reduced?7:20,last=(e.lives||1)=
 function vxKitFx(e,mv){const K=KIT[mv.key],M=K&&K[mv.id];if(!M)return;const q=clamp(mv.t/mv.dur,0,1),c=HEX(K.col),h=M.hits[0],t=G.t,on=q>=h,w=clamp(q/h,0,1),still=reduced;
   if(mv.id==='special'){const R=30+q*18;for(let i=0;i<16;i++){const a=i*TAU/16+(still?0:t*1.4);vxB(e.x+Math.cos(a)*R,e.y+Math.sin(a)*R,.5,i%4?3:4.6,i%4?c:0xffffff,1)}
     if(!still)for(let i=0;i<8;i++){const u=vxFr(t*1.1+i/8),a=i*2.4+t*2;vxB(e.x+Math.cos(a)*20,e.y+Math.sin(a)*20,u*84,4.4*(1-u)+.8,i%3?c:0xffffff,1)}
+    if(mv.key==='void')vxVoidWaves(e,M,q,c,still);
     if(mv.key==='necro'){const s=mv.side||1,far=on?390:390*w,last=M.hits[M.hits.length-1]+.06,f=on?clamp((last-q)/.08,0,1):1;
-      for(let d=24;d<far;d+=22)for(const y of[-44,44])vxB(e.x+s*d,e.y+y,.5,on?2.6:3.4,c,1);
-      if(on&&f>0){for(let i=0;i<24;i++){const d=22+i*15.6,b=(10+Math.sin(t*38+i*1.7)*2)*f;vxB(e.x+s*d,e.y,32-b/2,b,i%2?0xd8ffe8:0xffffff,1);const a=i*.8-(still?0:t*13),r=13+i*.75;vxB(e.x+s*d,e.y+Math.cos(a)*r,32+Math.sin(a)*Math.min(r,24)-2,5.4*f,c,1);vxB(e.x+s*d,e.y-Math.cos(a)*r,32-Math.sin(a)*Math.min(r,24)-2,5.4*f,0x2fae6a,1)}
-        for(let i=0;i<3;i++){const d=40+vxFr(t*1.6+i/3)*330,y=e.y+Math.sin(t*9+i*2)*14,z=32+Math.cos(t*7+i*2)*10;vxB(e.x+s*d,y,z-5*f,10*f,0xe8e2ca,0);for(const k of[-1,1])vxB(e.x+s*(d+5),y+k*2.4,z-1,2.6*f,0x1a6a40,0)}}}}
+      for(let d=16;d<far;d+=22)for(const y of[-50,38])vxB(e.x+s*d,e.y+y,.5,on?2.6:3.4,c,1);/* the edges of band(y+6,44) in game.js */
+      if(on&&f>0){for(let i=0;i<24;i++){const d=22+i*15.6,b=(10+Math.sin(t*38+i*1.7)*2)*f;vxB(e.x+s*d,e.y-6,32-b/2,b,i%2?0xd8ffe8:0xffffff,1);const a=i*.8-(still?0:t*13),r=13+i*.75;vxB(e.x+s*d,e.y-6+Math.cos(a)*r,32+Math.sin(a)*Math.min(r,24)-2,5.4*f,c,1);vxB(e.x+s*d,e.y-6-Math.cos(a)*r,32-Math.sin(a)*Math.min(r,24)-2,5.4*f,0x2fae6a,1)}
+        for(let i=0;i<3;i++){const d=40+vxFr(t*1.6+i/3)*330,y=e.y-6+Math.sin(t*9+i*2)*14,z=32+Math.cos(t*7+i*2)*10;vxB(e.x+s*d,y,z-5*f,10*f,0xe8e2ca,0);for(const k of[-1,1])vxB(e.x+s*(d+5),y+k*2.4,z-1,2.6*f,0x1a6a40,0)}}}}
   else if(mv.id==='moderate'&&mv.key!=='toxic'){const back=mv.key==='necro'?(mv.side||1):0;for(let i=0;i<40;i++){const a=i*TAU/40,x=Math.cos(a)*112,y=Math.sin(a)*112/1.2;if(back&&x*back<-22)continue;if(!on&&i/40>w)break;vxB(e.x+x,e.y+y,.5,on?4.6:3.2,i%5?c:0xffffff,1)}
     for(const hh of M.hits){const k=(q-hh)/.2;if(k<0||k>=1)continue;const f=1-k*k,R=26+k*88;for(let i=0;i<28;i++){const a=i*TAU/28+k*1.2,x=Math.cos(a)*R;if(back&&x*back<-22)continue;vxB(e.x+x,e.y+Math.sin(a)*R/1.2,10+Math.sin(k*3.1)*22-3*f,(mv.key==='void'&&i%2?9:6)*f+.6,mv.key==='void'&&i%2?0x0b0614:i%3?c:0xffffff,mv.key==='void'&&i%2?0:1)}}}
   else{const a0=e.ang||0,n=mv.id==='moderate'?13:9,arc=mv.id==='moderate'?1.5:1.05,R=mv.id==='moderate'?58:44;for(let i=0;i<n;i++){const u=i/(n-1),k=clamp(q*1.8,0,1);if(u>k)break;const a=a0-arc+2*arc*u,b=(3+3*u)*(1-q*.75);vxB(e.x+Math.cos(a)*R,e.y+Math.sin(a)*R,30-b/2,b+.4,i>n-3?0xffffff:c,1)}}}
+/* The Void Empress's special in blocks (it used to be a flat ring): each hit of M.hits reaches 70 + 48 more each time, measured
+   from her feet like strike() in game.js. Before the first, the first edge glows on the ground and dots mark the furthest reach;
+   each hit sends a short wall of void out to its edge and leaves a glowing scar; the next edge lights up just before it lands. */
+function vxVoidWaves(e,M,q,c,still){const H=M.hits,R=i=>VOID_RING.r0+i*VOID_RING.step,far=R(H.length-1),t=G.t;let n=0;while(n<H.length&&q>=H[n])n++;
+  const ring=(r,z,s,col,glow,step,spin)=>{const m=Math.max(10,Math.round(TAU*r/step));for(let i=0;i<m;i++){const a=i*TAU/m+spin;vxB(e.x+Math.cos(a)*r,e.y+Math.sin(a)*r,z,s,typeof col==='function'?col(i):col,glow)}};
+  if(q>.12&&n<H.length){const f=Math.min(1,(q-.12)/.12);ring(far,.4,1.6*f+.3,i=>i%3?c:0x6a3ad8,1,26,still?0:-t*.25)}
+  if(n<H.length){const lead=H[n]-(n?H[n]-H[n-1]:H[0]),k=clamp((q-lead)/(H[n]-lead),0,1),pulse=still?1:.75+.25*Math.sin(t*22);
+    if(k>0)ring(R(n),.4,(2+k*2.4)*pulse,i=>i%4?c:0xffffff,1,13,still?0:t*.6)}
+  for(let i=0;i<n;i++){const w=(q-H[i])/.09,r1=R(i),r0=i?R(i-1):26;
+    if(w<1){const r=r0+(r1-r0)*Math.min(1,w*1.3),f=1-w*w,m=Math.max(16,Math.round(TAU*r/11));
+      for(let j=0;j<m;j++){const a=j*TAU/m+i*.4,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r,h=(9+(j%3)*4)*f;vxB(x,y,0,9*f+1.2,0x0b0614,0);vxB(x,y,8*f,7.5*f+.8,j%2?c:0x6a3ad8,1);vxB(x,y,8*f+h,4.4*f+.5,j%2?0x3a1868:c,j%2?0:1);if(j%2===0)vxB(x+Math.cos(a)*6,y+Math.sin(a)*6,10*f+h*1.4,2.8*f+.4,0xffffff,1)}}
+    else if(i===n-1||w<2.2){const f=i===n-1?1:clamp(2.2-w,0,1);ring(r1,.3,2.2*f+.4,j=>j%5?0x6a3ad8:c,1,17,0)}}
+  if(n&&!still){const r=R(n-1);for(let i=0;i<18;i++){const u=vxFr(t*.7+i/18),a=i*2.4+t*.4,d=r*Math.sqrt(vxFr(i*.618+.2));vxB(e.x+Math.cos(a)*d,e.y+Math.sin(a)*d,u*30,3.4*(1-u)+.6,i%3?0x2a1048:c,i%3?0:1)}}}
 /* A villain's blow in the air, over the ground it covers (the same reach and width as the warning): k runs 0 to 1 over .32 s */
 const VX_BLOW={
  'Blood Reaper':['sweep',0xff3a48,0xc8cdd6],'Shadow Monarch':['sweep',0xa84af0,0x2c2240],'Mirror Jester':['spin',0xe058a0,0xf4fcff],'Demon Knight':['chop',0xff8a2a,0xffe080],'Ash Shaman':['chop',0xff6a20,0xffc050],'Soul Forger':['slam',0xff9a2a,0xffd478],
@@ -874,6 +1042,7 @@ function vxFoeState(e){const bl=e.kind==='rival'&&!e.mob&&vxFoe(e),top=bl?vxFoeT
   if(e.scaredT>0)for(const s of [-1,1]){const j=reduced?0:Math.sin(t*30+s)*1.2,x=e.x+s*5*Math.SQRT1_2+j,y=e.y-s*5*Math.SQRT1_2;for(let i=0;i<4;i++)vxB(x,y,top+6+i*2.8,3.1,0xd8b8ff,1);vxB(x,y,top+.6,3.1,0xd8b8ff,1)}
   if(e.slowT>0&&!(e.tiedT>0)&&!reduced)for(let i=0;i<10;i++){const a=i*TAU/10-t*.8;vxB(e.x+Math.cos(a)*(R+7),e.y+Math.sin(a)*(R+7),.5,2.4,0x78e6ff,1)}
   if(e.voidT>0){const h=top*.5;for(let j=0;j<5;j++){const la=(j-2)*.6,r=(R+13)*Math.cos(la),n=Math.max(6,Math.round(r*.7));for(let i=0;i<n;i++){const a=i*TAU/n+(reduced?0:t*(j%2?1:-1)*.9);vxB(e.x+Math.cos(a)*r,e.y+Math.sin(a)*r,h+Math.sin(la)*h*1.05,2.4,i%3?0x6a3ad8:0xd0a0ff,1)}}}
+  if(e.hbT>0&&!reduced)for(let i=0,n=e.kind==='boss'?14:10;i<n;i++){const u=vxFr(t*2.3+i/n),a=i*2.1+t*2.4;vxB(e.x+Math.cos(a)*R*(1-u*.4),e.y+Math.sin(a)*R*(1-u*.4),top*.12+u*top*.8,5.2*(1-u)+.8,u<.25?0xffe8a0:u<.6?0xf04a14:0x7a0a0a,1)}
   if(e.blazeT>0&&!reduced)for(let i=0;i<9;i++){const u=vxFr(t*1.9+i/9),a=i*2.3+t*2;vxB(e.x+Math.cos(a)*R*(1-u*.5),e.y+Math.sin(a)*R*(1-u*.5),top*.15+u*top*.75,4.6*(1-u)+.8,u<.3?0xfff0aa:u<.7?0xff8c28:0xc83214,1)}}
 /* The shield of a guarding shield bearer: a curved wall of plates held out in front. It shows which side is covered. */
 function vxShield(e){const R=e.r+12,n=9;for(let i=0;i<n;i++){const a=e.ang+(i/(n-1)-.5)*2.1,x=e.x+Math.cos(a)*R,y=e.y+Math.sin(a)*R,rim=i===0||i===n-1;for(let j=0;j<7;j++)vxB(x,y,6+j*6,6.4,rim||j===0||j===6?0x6f95a8:j===3&&i===4?0xf0d070:0x9bc5d5,0)}}

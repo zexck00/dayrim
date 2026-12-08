@@ -4,8 +4,8 @@ Goal: every villain, boss and Shade in **full voxel**, at the same quality as th
 "later round" that [VOXEL_PLAN.md](VOXEL_PLAN.md) set aside. It covers villains as enemies, villains you play, and bosses.
 It also covers two things the owner asked for with it: the missing pixels on the boss pictures, and new final attacks.
 
-Status (2026-12-05): **Phases 0 to 3, 5 and 6 are built.** The owner approved all 20 looks on 2026-12-04 and has not seen them
-move yet. Part of Phase 4 came with Phases 2 and 3, so it is partly done. Phases 7 to 10 are not started.
+Status (2026-12-07): **Phases 0 to 6 are built, and Phase 5.1 (the 20 heroes in card bodies and the Wolf Form in blocks, Z-151).** The rest of Phase 4 was finished on 2026-12-07. The owner approved all 20
+looks on 2026-12-04 and has not seen them move yet. Phases 7 to 10 are not started.
 The voxel view now works the same whether you play a hero or a villain, on all 10 stages. Still flat: the bosses (Phases 7
 and 8) and Story mode. Task rows: Z-135 to Z-145 in [TASKS.md](TASKS.md), one per phase.
 
@@ -99,6 +99,70 @@ With the frame limit on, 20 block villains held 16.65 ms a frame. **Phones are n
 by day, at night and from all three cameras. Not looked at: villains in an online game, the light version on a phone, and
 fire on a villain in dry weather. Nobody has played it.
 
+## What Phase 5.1 built (2026-12-07)
+
+The owner asked for the heroes to get "card accurate" bodies "the same like for villians": face, head pieces, armour, weapons,
+their own walk or float, and their own normal attack, held attack and ability. Later the same day: the Patriot is no longer
+used, so his body follows the Falcon EX card. This turns the plan around for once: the heroes now follow the villains' look.
+
+- **Bodies:** `three/heroes.js` has one look per hero, built like `villains.js` with the shared pieces `KIT3` (torso, mantle,
+  belt, boots, disc, ball and the metal and leather colours) and three helpers of its own: a long open coat with swinging
+  panels, trousers with shoes, and a knot with fluttering tails. The colours follow each hero's record in `rig.js`, so the
+  bodies match the flat sprites. Card weapons are grips (the Detective's pistol, the Vigilante's hook, the Ranger's longbow,
+  the Inventor's ray gun, the Firefighter's axe, the Prodigy's bat on his shoulder, the Sage's open book, the Chronomancer's
+  watch, the Beastmaster's spear, the Exorcist's swinging censer, black holes, flames and a fan of cards). The Guardian and
+  Falcon EX build their whole helm in blocks (`M.ownHead`). The Guardian's sword and the Gunslinger's second gun are their own
+  second-hand items (`M.ownOff`, `M.offOwn`). The drawn hats that are now blocks are left off (`VX_HEAD`).
+- **Falcon EX:** follows `falcon-ex.jpg`, the card the game shows (`CARD_ART` in `build.py`), not the old `patriot.png`.
+- **Moves:** `HERO_MOVES` in `moves.js`, one row per hero: wind-up, hit and follow-through, a held pose for a charged attack
+  (`hold`, with a small tremble), and a cast for the ability. Five walks: stride, prowl, stomp, walk and the new `drift`, in
+  which the Phantom, the Voidwalker and the Gravity Mage float with their legs still. The Detective and the other heroes now go
+  through the same model as the villains, so the moves apply in play, in the character preview and to heroes as enemies.
+- **Checks:** 9 new Pixel 3D checks (all 20 bodies, moves and walks; every pose holds together; wind-up, hit, held pose and cast
+  differ from standing; joined boxes; weapons stay above the ground; floaters float; the second gun shows only during Dual
+  Guns; another weapon replaces the card weapon). The Guardian check now looks for his own shield and sword.
+- **The Wolf Form (later the same day, owner: "fix the not covered part, except the checking part"):** the Detective's werewolf
+  was still drawn from its 2D frames. It is now a look like the heroes' (`FORMS['Wolf Form']` in `heroes.js`): police cap with a
+  gold badge, fur head with a pale snout, teeth and glowing eyes, navy coat over a grey vest and red tie, clawed hands, boots
+  with toe claws and a swaying tail. Its moves are `FORM_MOVES` in `moves.js`: a prowl, a claw swipe, a low crouch for the
+  held pounce, and a howl with both arms up. 11 pieces to draw, 85 boxes. 3 more checks (84 in all).
+- **Pictures:** the moves sheets were taken again next to two still targets, after the last Falcon EX wing change, with the
+  finisher added, so the lasso, the grab and throw, the dive, the phase dash and the pounce show.
+
+## What the rest of Phase 4 built (2026-12-07)
+
+The owner asked for "rest of phase 4 and start phase 5". Phase 5 was already built on 2026-12-05, so its last flat pieces, the
+void grounds, were done with it.
+
+**Pictures:** in [docs/playtests/voxel-villains](playtests/voxel-villains), named `2026-12-07-*`: `void-empress-embers` and
+`void-empress-play`, `void-empress-special` (the waves at eight moments and live), `void-grounds-and-pools` and
+`necromancer-beam` (blocks and the pixel figure at 30, 50 and 80 percent of the move).
+
+- **The Void Empress's special** is waves of void in blocks (`vxVoidWaves` in `effects3d.js`). Each hit of the rules reaches
+  `VOID_RING` in `game.js`: 70, then 48 further each time, from her feet. Before a hit its edge glows on the ground; the hit sends
+  a wall of dark and purple columns from the last edge out to the new one and leaves a glowing scar. Dots mark the furthest reach.
+  The rule effect carries `kit:1`, so the flat ring is not drawn under the blocks, online too.
+- **Poison pools** (`vxPool`): sunk tiles in the pool's colour that grow in over 0.28 s and shrink as the pool ends, a dark rim at
+  the edge that hurts, bubbles that pop and a few fumes. For the Toxin Alchemist's two flasks and its special (radius 215), and
+  for purple pools (`120,90,200`). Fire stays as it was. Online, pools keep their object between updates, so they grow in once.
+- **The void grounds** of the Voidwalker and the Void Empress you play (`vxSigFx` and `vxVoidFloor`): a black floor sunk into
+  the ground over the circle the rules use, with an edge of light and motes pulled in. The quick-attack void area grows to its
+  size and is edged in its tier colour; a void shot's push is a small floor and an expanding ring; the Void Field has three
+  turning arcs; and its small void strikes are glowing orbs with a trail.
+- **The Void Empress's four embers** (owner request 2026-12-07: "change the 4 circle purple arounds her turns into flaming purple
+  ember"): each is a white-hot heart in a purple flame with sparks drifting off, in `three/villains.js`. They still gather and
+  burst as the black holes did. Her card does not change, as the owner asked on 2026-12-03.
+- **The timing check:** each move was compared with `KIT` and `fireMove` in `game.js`. The blocks show the ring of the moderate
+  moves (an oval of 112 that misses the area behind the Necromancer), the beam from the first to the last hit, and the void waves
+  where they hurt. Two things were off and are fixed: the edges of the Necromancer's beam sat 6 units from the band that hurts,
+  and the pixel figure drew the beam from 18 to 60 percent of the move and 240 long, while it hurts from 42 to 90 percent and
+  reaches 390.
+- **Speed (2026-12-07, M3 Mac, Stage 8, limit off):** a held Void Field, a tier 3 void area, a pool of 215, two flask pools,
+  four void strikes and an enemy Void Empress casting her special all at once add about 2,250 loose blocks and no measurable
+  time: 4.9 to 5.0 ms a frame against 5.05 ms without.
+- **Known:** in the voxel view with `vxCast.villains` off, the pixel figure is drawn on a card, so its beam is cut at the card's
+  edge. That was the same before.
+
 ## What Phases 5 and 6 built (2026-12-05)
 
 The owner asked for "full voxel mode when playing villains for all the 10 stages, same as is now on playing heroes". That is
@@ -114,8 +178,8 @@ down. `play-ten-stages-1` and `-2` show all 20 in a fight, two on each stage, by
 - **All 20 abilities** use blocks for the body, the aim, the cast, the landing and what stays behind, and so does every Use. The
   Soul Forger's anvil falls and cracks the ground, and the bat form has beating wings.
 - **Ultimates and charged attacks** finish with a sign of their own in the world, and every villain has their own shot and beam.
-- The void pools, the line between a tank and the ally they protect, and the colour over the screen during an ultimate are
-  drawn flat, **exactly as they are for heroes**.
+- The line between a tank and the ally they protect, and the colour over the screen during an ultimate are drawn flat,
+  **exactly as they are for heroes**. The void grounds were flat too until 2026-12-07 (see below).
 
 **Phase 6, playing a villain**
 
@@ -205,7 +269,7 @@ The head comes from the hero builder. "Details to add" is taken from the cards a
 | Soul Stealer | ragged robe, pouch, drifting ghosts | Soul lantern: swings, a soul inside, with its chain | Soul Chain · Drag Soul |
 | Shadow Monarch | tall collar, red-lined cape that moves, smoke from the free hand | Dark blade: long | Vampire Form · Blood Burst (**bat form**) |
 | Puppeteer | coat tails, two puppets on purple strings | Strings: control bar, strings from both hands | String Grab · Fling |
-| Void Empress | wide gown, feathered shoulders, short brown hair, spiked crown | Black hole: four of them around her | Void Field · Open Void |
+| Void Empress | wide gown, feathered shoulders, short brown hair, spiked crown | Four embers of purple fire around her (owner request 2026-12-07; they were black holes in a ring) | Void Field · Open Void |
 | Plague Doctor | beak that sticks out, shoulder cape, satchel, syringe | Potion flask | Triage · Black Remedy |
 | Mad Scientist | open lab coat, coil backpack with sparks | Blaster: large, wired to the backpack | Tesla Lock · Arc Shock |
 | Demon Knight | heavy armour with lava cracks, burning shoulders | Dark blade: burning | Hellmark · Infernal Leap |
@@ -398,9 +462,10 @@ Stage 1 (same calculation as above). It belongs to the balance pass (C-40), or p
 | **1 Villain bodies** (built 2026-12-03, looks approved 2026-12-04) | Z-136 | Hero-style bodies for all 20 with the details above (`VILLAINS`), the card weapons (`sp.wv`), moving capes, wings and cloth, dark outline and glowing eyes, boxes joined per body part | All 20 beside their cards. **Review stop: the owner checks every look** | L |
 | **2 Villains as enemies** (built 2026-12-05) | Z-137 | Street villains, elites, healers and shield bearers in blocks: facing the way they walk, wind-up held before the hit, elite ring, stun, fear, retreat, life bar and marks at head height | A full Stage 1 and Stage 8 fight with no flat villain, at 16.7 ms | M |
 | **3 Motion and weapons** (built 2026-12-05) | Z-138 | Every weapon motion for villains (scythe sweep, trident thrust, strings, hologram, hourglass), their own walk where it fits (gliding robes, the Siren's tail, stomping machines, skipping Jester), and their shots in 3D | Attack sheets for all 20: wind-up, hit, recover | M |
-| **4 The three kit villains** (partly built 2026-12-05: bodies, move timing, beam, ring and throw in blocks. Left: the Void Empress's special ring and the poison pools are still flat on the ground, and the check against the 2D timing) | Z-139 | Necromancer, Void Empress and Toxin Alchemist with their small, moderate and special moves: skull throw, void blades, lobbed flasks and poison pools, all standing up in the world | Each move matches its 2D timing frame by frame. **Review stop** | M |
+| **4 The three kit villains** (built 2026-12-05 and 2026-12-07: bodies, move timing, beam, ring and throw in 2026-12-05; the Void Empress's special waves, the poison pools and the timing check in 2026-12-07) | Z-139 | Necromancer, Void Empress and Toxin Alchemist with their small, moderate and special moves: skull throw, void blades, lobbed flasks and poison pools, all standing up in the world | Each move matches its 2D timing frame by frame. **Review stop** | M |
 | **5 Abilities and forms** (built 2026-12-05) | Z-140 | All 20 abilities and their Use, aim shapes included. Biggest pieces: the **bat form** with beating wings, Titan size for the Mecha Tyrant, Soul Anvil, souls and swarms, the Void Empress's wide void, mirror copies | Ability sheets for all 20: aim, cast, use, end | L |
 | **6 Playing a villain in voxel** (built 2026-12-05; the review stop is open: the owner has not played it) | Z-141 | `vxAllowed` opens for villains: your own villain, online players and AI teammates, ultimates, quick attack tiers, reactions, revive and downed, the character preview, plus **heroes as enemies** and the Shade as a dark block double with smoke and its three life gems | A villain run on Stage 1 with a friend, all voxel. **Review stop: the owner plays it** | L |
+| **5.1 Heroes in card bodies** (built 2026-12-07, owner request; the review stop is open) | Z-151 | All 20 heroes rebuilt from their cards like the villains (`three/heroes.js`), Falcon EX from his own card, their own walk or float, and their own wind-up, hit, held charge and cast (`HERO_MOVES`); the Detective's Wolf Form in blocks too (`FORMS`, `FORM_MOVES`) | All 20 beside their cards, the werewolf, and moves sheets played next to two targets. **Review stop: the owner checks every look** | L |
 | **7 Boss bodies, Stages 1 to 5** | Z-142 | A small boss skeleton builder (body, legs in waves, tentacles, cloth), faces shaped into the head, and the first five bosses with walk, rise, hit, guard break and death in blocks. Includes the parts their final attacks need: launching crystals, blinking eyes, an opening jaw, removable plates, bursting mushrooms | Each boss from all three views beside its repaired picture; speed measured. **Review stop: the first five** | L |
 | **8 Boss bodies, Stages 6 to 10** | Z-143 | The other five, including the Amalgam's split and stretching arms, the Ghoul's broken plates and long sword, the Dread's tail you can cut, the Weaver's four arms and star, and the King's cloak of eyes | Same as Phase 7. **Review stop: all 10 bosses** | L |
 | **9A Final attack rules** | Z-144 | The 10 new final attacks as rules in `game.js`, for solo, party and online, with warnings in every graphics mode. The server decides every hit. Plain shapes are enough here | Rule tests for every beat (who is hit, the share of life, blocking, solo and party answers, the worn-out time), a networking test, and a playtest of each boss with the results written here | L |

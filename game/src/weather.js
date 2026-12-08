@@ -75,7 +75,8 @@ function wxGround(l,t,r,b){const v=WV;if(v.snow<.04&&v.wet<.04)return;const {map
 /* ---- sound ----
    Every weather is a mix of loops that keep playing for as long as it lasts, so any two can be heard together: rain at
    night is the rain loop and the night loop, a storm is heavy rain and wind with thunder on top. */
-const AMB_LEVEL={ambB:.25,ambA:4.6,wx_wind:.5,wx_night:.45,wx_rain_low:.45,wx_rain_medium:.55,wx_rain_high:.65,wx_snow:.5};
+/* ambA, the birds: 3.5 since 2026-12-08 (owner: "reduce a bit the sound of the bird"; was 4.6, about 2.4 dB louder) */
+const AMB_LEVEL={ambB:.25,ambA:3.5,wx_wind:.5,wx_night:.45,wx_rain_low:.45,wx_rain_medium:.55,wx_rain_high:.65,wx_snow:.5};
 function ambWant(){const w=G.wx||{k:'sun',lv:1},n=nightness(G.hour),day=1-n,o={ambB:1,ambA:day,wx_night:n};
   if(w.k==='breeze'){o.wx_wind=1;o.ambA*=.75;o.wx_night*=.7}
   else if(w.k==='rain'){o['wx_rain_'+(['','low','medium','high'][w.lv]||'medium')]=1;o.ambA*=[0,.5,.28,.12][w.lv]||.28;o.wx_night*=[0,.9,.75,.55][w.lv]||.75;if(w.lv===3)o.wx_wind=.35}
@@ -90,9 +91,12 @@ function loopBlend(s,b){let q=BLENDED.get(b);if(!q){const off=loopTrim(s,b),i=Ma
     for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let t=0;t<n;t++){const k=(t+1)/n*Math.PI/2;d[j-n+t]=d[j-n+t]*Math.cos(k)+d[i+t]*Math.sin(k)}}
     BLENDED.set(b,q={a:(i+n)/b.sampleRate,z:j/b.sampleRate,off})}
   s.loop=true;s.loopStart=q.a;s.loopEnd=q.z;return q.off}
-function gameAmbience(){const want=!muted&&!!ac&&!!G&&G.mode!=='title'&&!G.boss&&!victoryOn(),now=ac?ac.currentTime:0;
+/* Under the victory music the ambience comes back softly (AMB_UNDER), then rises to full when the music ends (2026-12-08) */
+const AMB_UNDER=.35;
+function gameAmbience(){const want=!muted&&!!ac&&!!G&&G.mode!=='title'&&!G.boss,now=ac?ac.currentTime:0,lvl=victoryOn()?AMB_UNDER:1;
   if(!want){if(!ambGain)return;const m=ambGain,ss=Object.values(ambGains);ambGain=null;ambGains={};try{m.gain.cancelScheduledValues(now);m.gain.setValueAtTime(m.gain.value,now);m.gain.linearRampToValueAtTime(0,now+1);ss.forEach(g=>g.src.stop(now+1.05))}catch(e){}return}
-  try{if(!ambGain){ambGain=ac.createGain();ambGain.gain.setValueAtTime(0,now);ambGain.gain.linearRampToValueAtTime(1,now+2.5);ambGain.connect(ac.destination)}
+  try{if(!ambGain){ambGain=ac.createGain();ambGain.gain.setValueAtTime(0,now);ambGain.gain.linearRampToValueAtTime(lvl,now+2.5);ambGain.lvl=lvl;ambGain.connect(ac.destination)}
+    else if(ambGain.lvl!==lvl){ambGain.lvl=lvl;ambGain.gain.cancelScheduledValues(now);ambGain.gain.setValueAtTime(ambGain.gain.value,now);ambGain.gain.linearRampToValueAtTime(lvl,now+2.5)}
     const mix=ambWant();for(const k in AMB_LEVEL){const on=(mix[k]||0)*AMB_LEVEL[k]*(k==='ambA'&&songStage()?SONG.birds:1);let g=ambGains[k];
       if(!g){if(on<.004||!SOUND_BUF[k])continue;const s=ac.createBufferSource();g=ac.createGain();s.buffer=SOUND_BUF[k];const off=loopBlend(s,SOUND_BUF[k]);g.gain.value=0;g.src=s;g.want=-1;s.connect(g).connect(ambGain);s.start(now,off);ambGains[k]=g}
       if(on<.004){g.idle=g.idle||now;if(now-g.idle>9){try{g.src.stop()}catch(e){}g.disconnect();delete ambGains[k];continue}}else g.idle=0;

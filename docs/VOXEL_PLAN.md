@@ -44,7 +44,7 @@ Each line below must have a voxel version before the round is done. The phase th
 | Phantom | green spirit hood, glowing face | Magic Orb | shared tiers | Phase Run · Phase Dash |
 | Pyromancer | dark hood, ember robe, glowing face | Magic Orb | own kit: Flame Wave, Fire Wall, Flame Pillar; burning | Meteor Storm · Call Meteors |
 | Chronomancer | goggles, dark coat | Magic Orb | own kit: time tiers | Time Field · Time Stop |
-| Beastmaster | long hair, open vest, tanned skin | Spear | shared tiers | Stalk · Pounce (leap) |
+| Beastmaster | long hair, open vest, tanned skin | Spear | Spear Flurry (since 2026-12-07) | Spirit Wolf, a block ghost wolf (since 2026-12-07; was Stalk · Pounce) |
 | Voidwalker | void hood, violet robe, glowing face | Magic Orb | own kit: pushing void shots, void area, scare | Void Field · Open Void |
 | Exorcist | grey hair, white-trimmed robe | Censer (staff look) | shared tiers | Triage · Sacred Mend (heal) |
 | Gravity Mage | purple cape, belt | Magic Orb | shared tiers | Singularity · Collapse |
@@ -206,7 +206,7 @@ per-hero extras, and hold their current weapon. Agent review of the lineup only;
 - **Limits.** Enemy swings and minion attacks keep their 2D look until the villain round. Checked by the agent in the browser only.
 
 **Phase 5, quick attacks (2026-11-29, Z-102).**
-- **Same rules as 2D.** `vxChargeFx` reads `p.chg` and `p.chgTier`, so the thresholds and timing are the 2D ones (`CHARGE`: ready at 60%; `CHARGE_TIER`: green after 3 s, red after 6 s; colours `TIER_COL`).
+- **Same rules as 2D.** `vxChargeFx` reads `p.chg` and `p.chgTier`, so the thresholds and timing are the 2D ones (`CHARGE`: ready at 60%; `CHARGE_TIER`: green after 2 s, red after 4 s since 2026-12-07 (3 s and 6 s before); colours `TIER_COL`).
 - **Tier ring.** A ring of blocks at the feet in the tier's colour. It pulses and turns, and at green and red, sparks rise from it.
 - **Marksmen** (shot users): the fan of the coming charged shot is drawn as marching dots at chest height, dim until ready and bright after. A ring turns at the hand once the shot is ready.
 - **Everyone else:** a white and coloured core grows at the hand, a ring turns around it once ready, and sparks are drawn in.

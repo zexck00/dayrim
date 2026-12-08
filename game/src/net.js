@@ -78,7 +78,7 @@ function netSnapshot(m){
   if(applyList(m.pr,E.pr,'pr'))G.props=[...E.pr.values()];
   const g=m.g;if(g){if(g.hour!==undefined)G.hour=g.hour;if(g.wx!==undefined)G.wx=wxRead(g.wx);if(g.kills!==undefined)G.killsStage=g.kills;if(g.hope!==undefined)G.hope=g.hope;if(g.hopeSpent!==undefined)G.hopeSpent=g.hopeSpent;if(g.obj!==undefined){try{const o=JSON.parse(g.obj);G.obj={i:o.i,done:!!o.d,steps:[],cur:{have:o.h,need:o.n,label:o.l},tg:o.tg||[],holdNeed:o.hn||0}}catch(e){}}if(g.sd!==undefined){try{G.side=JSON.parse(g.sd).map(a=>({id:a[0],st:a[1],have:a[2],need:a[3],tg:a[4],kind:(sideDef(a[0])||{}).kind}))}catch(e){}}if(g.maxHope!==undefined)G.hopeMax=g.maxHope;if(g.gate!==undefined)G.gate.open=!!g.gate;if(g.td!==undefined)G.tide=g.td;if(g.sw!==undefined){try{const o=g.sw?JSON.parse(g.sw):null;G.swarm=o?{wave:o.w,left:o.l,breakT:o.b,over:!!o.o}:null}catch(e){}}if(g.time!==undefined&&Math.abs(G.t-g.time)>4)G.t=g.time;if(g.ch!==undefined){if(!G.chain)G.chain={n:0,t:0,tier:null};G.chain.n=g.ch}if(g.ct!==undefined){if(!G.chain)G.chain={n:0,t:0,tier:null};G.chain.t=g.ct}if(g.lk!==undefined){try{const L=g.lk?JSON.parse(g.lk):null;G.link=L?{n:L.n,t:L.t,dmg:(linkTier(L.n)||[0,0])[1],name:'',ids:L.in?[G.p.id]:[]}:null}catch(e){}}
     if(g.ban!==undefined){if(g.ban){const b=JSON.parse(g.ban);G.banner={a:b.a,b:b.b,t:b.t}}else G.banner=null}
-    if(g.boss!==undefined)net.bossId=g.boss}
+    if(g.boss!==undefined)net.bossId=g.boss;if(g.bd!==undefined)G.bossDown=g.bd}
   G.boss=net.bossId?E.e.get(net.bossId)||null:null;
   if(m.v)for(const v of m.v)netEvent(v);
   // Your own position: trust the server, add back the moves it has not seen yet, and ease toward that
@@ -86,7 +86,7 @@ function netSnapshot(m){
   else if(me.tx!==undefined){const a=m.a;while(net.pending.length&&net.pending[0].s<=a)net.pending.shift();let x=me.tx,y=me.ty;for(const q of net.pending){x+=q.dx;y+=q.dy}const ex=x-me.x,ey=y-me.y,err=Math.hypot(ex,ey);if(err>110){me.x=x;me.y=y;G.cam.x=x;G.cam.y=y;net.down=false}else{me.x+=ex*.22;me.y+=ey*.22}}
 }
 function netEvent(v){switch(v[0]){
-  case's':sfx(v[1]);break;case'v':voice(v[1]);break;case't':tone(v[1],v[2],v[3],v[4],v[5],v[6]);break;case'o':noiseHit(v[1],v[2]);break;case'g':stinger(v[1]);break;case'k':(v[2]?quake:shake)(v[1]);break;
+  case's':sfx(v[1]);break;case'v':voice(v[1]);break;case't':tone(v[1],v[2],v[3],v[4],v[5],v[6]);break;case'o':noiseHit(v[1],v[2]);break;case'g':stinger(v[1]);break;case'k':(v[2]===2?gunKick:v[2]?quake:shake)(v[1]);break;
   case'l':addLog(v[1]);break;case'x':text(v[1],v[2],v[3],v[4],!!v[5]);break;case'b':burst(v[1],v[2],v[3],v[4],v[5]);break;case'w':glowP(v[1],v[2],v[3],v[4],v[5],v[6],v[7]);break;
   case'e':bleed(v[1],v[2],v[3],v[4],v[5]);break;case'd':addDecal(v[1],v[2],v[3],!!v[4],v[5]||undefined);break;case'f':G.fx.push(v[1]);break;
   case'achievement':showAchievement(v[1]);break;case'clear':if(G.mode==='play'||G.mode==='talk'||G.mode==='menu'||G.mode==='pause')setMode('clear');break;case'clearDone':if(G.mode==='clear')setMode('play');break}}
@@ -161,7 +161,7 @@ function paintRooms(){const el=$('rl');if(!el)return;
   el.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{const nm=$('nm');net.name=nm?nm.value.slice(0,16):net.name;store.set('dayrim-name',net.name);net.err='';netConnect(()=>{netSend({t:'name',name:net.name});netSend({t:'join',code:b.dataset.room,char:chosen})})})}
 /* Party list, room code and the respawn message, drawn over the game */
 function netHud(small,portrait=false,landscape=false){
-  const me=G.p,x=12;let y=(landscape?108:portrait?(G.boss?182:132):touchMode?(H<500?220:195):(small?116:70))+PARTY_H;ctx.textAlign='left';
+  const me=G.p,x=12;let y=(landscape?108:portrait?(G.boss?182:132):touchMode?(H<500?220:195):(small?116:70))+PARTY_H+QLIST_H;ctx.textAlign='left';
   if(portrait){mobilePanel(6,y-14,148,23);ctx.font='600 12px Barlow,sans-serif';ctx.fillStyle='#f0c23c';ctx.fillText('Hope '+(G.hope??0)+'/'+(G.hopeMax??0)+' · Difficulty ×'+partyScale().difficulty,x,y,136);y+=18}else{
   ctx.fillStyle='rgba(5,10,20,.62)';ctx.fillRect(6,y-14,small?180:225,52);
   ctx.font='500 11px "IBM Plex Mono",monospace';ctx.fillStyle='#f0c23c';ctx.fillText('Room '+net.code+' · Hope '+(G.hope??0)+'/'+(G.hopeMax??0),x,y);y+=15;{const chg=net.scaleNotice>performance.now();ctx.fillStyle=chg?'#8fe6ff':'#f0c23c';ctx.fillText((chg?'Difficulty changed ×':'Difficulty ×')+partyScale().difficulty+' · Spent '+(G.hopeSpent||0),x,y,small?168:210)}y+=15;ctx.fillStyle='#f0c23c';ctx.fillText('Retry: '+(G.gate&&G.gate.open?'boss gate':'objective checkpoint'),x,y,small?168:210);y+=16;}

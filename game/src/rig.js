@@ -99,7 +99,7 @@ Carpenter:C({h:'#7a4a28',o:'stripes',t:'#a02a2a',t2:'#30323c',b:'#3a4a5a'}),Sing
 Fisher:C({hat:'ranger',hc:'#7a7a4a',o:'vest',t:'#4a6a4a',t2:'#7a7a50',b:'#5a5a48'}),Oldman:C({hat:'flat',hc:'#5a5a38',h:'#c8c8c8',o:'coat',t:'#6a5a38',t2:'#3a3a30',b:'#4a4438'})
 };
 const NPC_NAMES=['Clerk','Busker','Sweeper','Mail','Tourist','Patron','Gardener','Builder','Shopper','Plumber','Commuter','Barista','Elder','Janitor','Chef','Guard','Carpenter','Singer','Fisher','Oldman'];
-const RANGED_W=new Set(['pistol','shotgun','tommy','blaster','camera','book','flask','orb','candle','torch','medkit','money','bow','cards','herb','censer','staff']);
+const RANGED_W=new Set(['pistol','shotgun','tommy','hellfire','blaster','camera','book','flask','orb','candle','torch','medkit','money','bow','cards','herb','censer','staff']);
 /* Frames are 64 px: full chibi bodies, about 2.5 heads tall, so faces have room for brows and details. */
 const FS=64;
 /* Long weapons are held upright between attacks, so the chibi silhouette reads clearly. */
@@ -120,6 +120,15 @@ function drawWeaponSprite(g,id,hx,hy,a,wc,skin,atk){
   case'wrench':{const e=H(hx,hy,a,14,3,'#b8c0c8','#e0e6ec');L(e[0],e[1],a+.7,4,3,'#b8c0c8');L(e[0],e[1],a-.7,4,3,'#b8c0c8')}break;
   case'pistol':{const b=at([hx,hy],1,pa+Math.PI);H(b[0],b[1],a,11,4,'#3a3e48','#6a7080');C(hx+Math.cos(a)*3,hy+Math.sin(a)*3,3,'#4a4e58');P(hx+Math.cos(a)*3,hy+Math.sin(a)*3,1,1,'#14141c');const gp=at([hx,hy],3,pa);L(hx,hy,pa,5,4,'#6a4426');P(gp[0],gp[1],1,2,'#8a5a36')}break;
   case'shotgun':{const b=at([hx,hy],1,pa+Math.PI);H(b[0],b[1],a,10,3,'#3a3e48','#7a8090');const b2=at(b,2.6,pa);H(b2[0],b2[1],a,10,3,'#30343c','#5a6070');const m=at(b,10,a);P(m[0]-1,m[1]-1,3,3,'#20222a');L(hx,hy,a+Math.PI,5,5,'#6a4426');L(hx,hy,pa,5,4,'#7a5030');const gp=at([hx,hy],4,pa);P(gp[0],gp[1],1,2,'#9a6a40');P(hx+Math.cos(a)*2,hy+Math.sin(a)*2,2,2,'#b8963a')}break;
+  /* Arma pesada incendiaria especial: a medieval hand-cranked volley gun. Oak stock, a dark iron breech with a red-hot vent,
+     three iron barrels bound in brass, a brass crank on the side and a glowing ember at the muzzle. */
+  case'hellfire':{const b=at([hx,hy],1,pa+Math.PI);H(hx,hy,a+Math.PI,8,5,'#5a3420','#7a4a2a');const bt=at([hx,hy],8,a+Math.PI);L(bt[0],bt[1],pa,3,3,'#2a170c');L(bt[0],bt[1],pa+Math.PI,3,3,'#2a170c');
+   H(b[0],b[1],a,9,8,'#1e1e24','#3a3a44');for(const d of [3,6]){const v=at(b,d,a);L(v[0]-Math.cos(pa)*2,v[1]-Math.sin(pa)*2,pa,4,1,'#ff3c10')}
+   const s0=at(b,8,a);for(const o of [-2.2,0,2.2]){const q=at(s0,o,pa);H(q[0],q[1],a,13,2,o?'#2e2e36':'#26262e',o<0?'#55555f':undefined)}
+   for(const d of [11,17]){const q=at(b,d,a);L(q[0]-Math.cos(pa)*3.5,q[1]-Math.sin(pa)*3.5,pa,7,1,'#a07828')}
+   const m=at(b,21,a);L(m[0]-Math.cos(pa)*4,m[1]-Math.sin(pa)*4,pa,8,2,'#14141a');C(m[0],m[1],1,'#ff4a1a');
+   const ck=at(b,-5,pa),kn=at(ck,3,a+Math.PI);L(ck[0],ck[1],a+Math.PI,3,1,'#8a6a30');P(kn[0]-1,kn[1]-1,2,2,'#c89a3a');L(hx,hy,pa,4,3,'#4a2a18');
+   if(atk){const f=at(m,3,a);C(f[0],f[1],2,'#ffb030');P(f[0],f[1],1,1,'#fff4c0')}}break;
   case'tommy':{H(hx,hy,a,17,4,'#30323c','#55586a');L(hx,hy,a+Math.PI,7,4,'#7a5230');C(hx+Math.cos(a)*6+Math.cos(pa)*4,hy+Math.sin(a)*6+Math.sin(pa)*4,3,'#20222c')}break;
   case'blaster':{const e=H(hx,hy,a,13,6,'#9aa4ae','#d8e0e8');for(let i=3;i<12;i+=3){const p=at([hx,hy],i,a);P(p[0]-1,p[1]-1,2,2,'#e8c02a')}const m=at(e,2,a);C(m[0],m[1],2,'#6fd6ff');P(m[0],m[1],1,1,'#ffffff')}break;
   case'knife':{L(hx,hy,a+Math.PI,3,3,'#3a2a20');L(hx,hy,pa,3,2,'#c8a030');L(hx,hy,pa+Math.PI,3,2,'#c8a030');H(hx,hy,a,12,3,'#d8e0e8','#ffffff')}break;
@@ -433,7 +442,7 @@ const RED=new WeakMap();
 const SHADE_FR=new WeakMap();
 function darkFrame(im){let r=SHADE_FR.get(im);if(!r){r=document.createElement('canvas');r.width=im.width;r.height=im.height;const g=r.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(14,6,22,.8)';g.fillRect(0,0,r.width,r.height);g.globalCompositeOperation='lighter';g.globalAlpha=.18;g.drawImage(im,0,-1);g.globalAlpha=1;SHADE_FR.set(im,r)}return r}
 function redFrame(im){let r=RED.get(im);if(!r){r=document.createElement('canvas');r.width=im.width;r.height=im.height;const g=r.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,46,46,.85)';g.fillRect(0,0,r.width,r.height);RED.set(im,r)}return r}
-function frame(name,dir,anim,f,wpn){const k=name+'|'+dir+'|'+anim+'|'+f+'|'+(wpn||'');let c=FRAMES.get(k);if(!c){let sp=SPECS[name]||SPECS.Tourist;if(wpn){const rw=wpn==='fists'?'fist':wpn;sp=Object.assign({},sp,{w:rw,wc:sp.w===rw?sp.wc:undefined})}c=buildFrame(sp,dir,anim,f);FRAMES.set(k,c)}return c}
+function frame(name,dir,anim,f,wpn){const k=name+'|'+dir+'|'+anim+'|'+f+'|'+(wpn||'');let c=FRAMES.get(k);if(!c){let sp=SPECS[name]||SPECS.Tourist;if(wpn){const rw=wpn==='fists'?'fist':wpn;sp=Object.assign({},sp,{w:rw,wc:sp.w===rw?sp.wc:undefined},rw==='hellfire'?{wv:undefined}:{})}c=buildFrame(sp,dir,anim,f);FRAMES.set(k,c)}return c}
 const dirOf=a=>{const c=Math.cos(a),s=Math.sin(a);return Math.abs(c)>=Math.abs(s)*.9?2:(s<0?1:0)};
 /* 64 px frames drawn 1.2x keep the same on-screen size as the old 48 px frames drawn 1.6x */
 const PS=1.2;

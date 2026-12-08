@@ -7,7 +7,8 @@ import {WALL_LOOK,landShape,buildLand} from '../three/land.js';
 import {STAGE_THEMES,THEME_KEYS,themeFor} from '../three/stages.js';
 import {TREE_KINDS,EXTRA_KINDS,scatterExtras,createScatter,waterBorders} from '../three/vegetation.js';
 import {WEATHER} from '../three/vfx.js';
-import {isoMatrix,isoProject,isoUnproject,isoScale,isoSpan,isoInView,ISO_TURN,ISO_ELEV,hullVoxels,PROP_SHAPES,HOUSE,VX_ATTACK} from '../three/voxel.js';
+import {CAM_ZONES,CAM_FLY,camZone,camSpring,camShake,camForeground} from '../three/camera.js';
+import {isoMatrix,isoProject,isoUnproject,isoScale,isoSpan,isoInView,ISO_TURN,ISO_ELEV,hullVoxels,PROP_SHAPES,HOUSE,VX_ATTACK,camFit,camMatrix,camProject,camUnproject,camInView,camArea,camSpan,camDepth,CAM_FOV} from '../three/voxel.js';
 let n=0;const ok=(c,m)=>{assert.ok(c,m);n++;console.log('  ok  '+m)};
 
 ok(DAYRIM64.length===64&&new Set(DAYRIM64).size===64,'DAYRIM-64 has 64 different colours');
@@ -41,6 +42,47 @@ ok(worst<1,'ground points land on the same screen pixel as in 2D (within '+worst
  ok(mul(im,cx-30,cy-30,0)[2]>mul(im,cx+30,cy+30,0)[2]&&mul(im,cx,cy,40)[2]<mul(im,cx,cy,0)[2],'in the voxel view, things up the screen are farther and tall things are nearer');
  const span=isoSpan(W,H,s);let cover=true;for(const [px,py] of [[0,0],[W,0],[0,H],[W,H]]){const q=isoUnproject(px,py,cx,cy,W,H,s,0);if(Math.abs(q.x-cx)>span+1e-6||Math.abs(q.y-cy)>span+1e-6)cover=false}
  ok(cover&&isoInView(cx,cy,cx,cy,W,H,s)&&!isoInView(cx+span*2,cy,cx,cy,W,H,s),'the voxel ground layer covers every screen corner, and far things are culled')}
+
+// Follow camera (VOXEL_CAMERA_PLAN.md A1): one camera object draws both views, and the perspective one must agree with its own aim maths
+{const s=isoScale(zoom),iso=camFit({cx,cy,s,th:ISO_ELEV,W,H}),im=isoMatrix(cx,cy,W,H,s),cm=camMatrix(iso),pts=[[cx,cy,0],[cx-300,cy+120,0],[cx+250,cy-160,30],[cx+10,cy+170,60]];
+ ok(im.every((v,i)=>Math.abs(v-cm[i])<1e-12)&&pts.every(([x,y,z])=>{const a=camProject(iso,x,y,z),b=isoProject(x,y,z,cx,cy,W,H,s);return Math.hypot(a.x-b.x,a.y-b.y)<1e-9}),'the camera object at 40° is exactly the isometric camera');
+ const mulW=(m,x,y,z)=>{const c=mul(m,x,y,z),w=m[12]*x+m[13]*y+m[14]*z+m[15];return[c[0]/w,c[1]/w,c[2]/w,w]};
+ const kA=Math.sqrt(camArea(camFit({cx,cy,s,th:ISO_ELEV,W,H,persp:true}))/camArea(iso)),P=camFit({cx,cy,s:s*kA,th:ISO_ELEV,W,H,persp:true,fov:CAM_FOV});
+ ok(Math.abs(camArea(P)-camArea(iso))/camArea(iso)<1e-9&&Math.abs(camArea(iso)-vw*vh)/(vw*vh)<1e-9,'the follow camera shows the same ground area as the isometric view ('+kA.toFixed(3)+'× its scale)');
+ let bad=0,back=0;for(const th of [ISO_ELEV,34*Math.PI/180,52*Math.PI/180])for(const roll of [0,.02]){const c=camFit({cx,cy,s:s*kA,th,roll,W,H,persp:true}),M=camMatrix(c);
+   for(const [x,y,z] of pts){const q=mulW(M,x,y,z),p=camProject(c,x,y,z);bad=Math.max(bad,Math.hypot((q[0]+1)/2*W-p.x,(1-q[1])/2*H-p.y))}
+   for(const [x,y,h] of [[cx+90,cy-40,0],[cx-200,cy+150,18],[cx+5,cy+5,40],[cx-260,cy-220,18]]){const p=camProject(c,x,y,h),r=camUnproject(c,p.x,p.y,h);back=Math.max(back,Math.hypot(r.x-x,r.y-y))}}
+ ok(bad<1e-6,'the follow camera draws points where its own screen maths says, at every pitch and with roll ('+bad.toExponential(1)+' px)');
+ ok(back<1e-6,'follow camera aim: a ground point to the screen and back lands within 1e-6 ('+back.toExponential(1)+')');
+ const M=camMatrix(P),z=(x,y,h)=>mulW(M,x,y,h)[2];
+ ok(z(cx-30,cy-30,0)>z(cx+30,cy+30,0)&&z(cx,cy,40)<z(cx,cy,0)&&z(cx,cy,0)>-1&&z(cx,cy,0)<1,'in the follow view, things up the screen are farther, tall things are nearer, and the hero is inside the depth range');
+ const dirOn=(x,y)=>{const a=camProject(P,cx,cy,0),b=camProject(P,cx+x*5,cy+y*5,0);return Math.atan2(b.y-a.y,b.x-a.x)},t=(x,y)=>{const c=Math.cos(ISO_TURN),sn=Math.sin(ISO_TURN);return[x*c-y*sn,x*sn+y*c]};
+ ok(Math.abs(dirOn(...t(0,-1))+Math.PI/2)<1e-9&&Math.abs(dirOn(...t(1,0)))<1e-9&&Math.abs(dirOn(...t(0,1))-Math.PI/2)<1e-9,'with the follow camera, W, D and S still move up, right and down on screen');
+ const span=camSpan(P);let cover=true;for(const [px,py] of [[0,0],[W,0],[0,H],[W,H]]){const q=camUnproject(P,px,py,0);if(Math.abs(q.x-cx)>span+1e-6||Math.abs(q.y-cy)>span+1e-6)cover=false}
+ const eye=[cx-P.D*P.F[0],cy-P.D*P.F[1]],far=camProject(P,cx,cy-1,0).y<camProject(P,cx,cy,0).y;
+ ok(cover&&camInView(P,cx,cy)&&!camInView(P,cx+span*3,cy+span*3)&&!camInView(P,eye[0]-(cx-eye[0]),eye[1]-(cy-eye[1]))&&far,'the follow camera ground layer covers every screen corner, and far things and things behind the camera are culled');
+ ok(camDepth(P,cx-50,cy-50)>0&&camDepth(P,cx+50,cy+50)<0,'follow camera depth grows away from the camera')}
+
+// Camera zones (A2): every switch blends with no jump, the fly-in lands on the play view, shake dies away, and Reduced turns it all off
+{const dt=1/60,o={th:CAM_ZONES.open.th,vth:0,dm:1.1,vdm:0},seq=[{dense:0},{dense:.9},{talk:1},{boss:{d:500}},{foes:{n:4,d:260}},{haven:1,jump:1},{dense:0}];let jump=0,worst=0,settled=true;
+ for(const s of seq){const z=camZone(s);for(let i=0;i<150;i++){const a=o.th,b=o.dm;camSpring(o,'th','vth',z.th,z.w,dt);camSpring(o,'dm','vdm',z.dm,z.w,dt);jump=Math.max(jump,Math.abs(o.th-a)*180/Math.PI,Math.abs(o.dm-b)*10)}
+   worst=Math.max(worst,Math.abs(o.th-z.th));if(Math.abs(o.th-z.th)>.2*Math.PI/180)settled=false}
+ ok(jump<1.2&&settled,'camera zones blend with no jump (at most '+jump.toFixed(2)+'° a frame) and settle within 2.5 s');
+ const z=['open','forest','haven','fight','boss','talk'].map(k=>CAM_ZONES[k].th*180/Math.PI);ok(camZone({dense:0}).zone==='open'&&camZone({dense:.8}).zone==='forest'&&camZone({foes:{n:3,d:900}}).dm===1.25&&camZone({foes:{n:2,d:200}}).zone!=='fight'&&camZone({talk:1,boss:{d:300}}).zone==='talk',
+   'zones: open ground, forest, a fight of 3 or more (widening up to 1.25), and talk wins over the boss ('+z.map(Math.round).join('°, ')+'°)');
+ const f0=camZone({fly:0,dense:0}),fe=camZone({fly:CAM_FLY,dense:0});ok(Math.abs(f0.th-70*Math.PI/180)<1e-9&&f0.dm===2&&fe.zone==='open','the stage fly-in starts at 70° and twice as far, and ends on the play view');
+ let peak=0,tr=1,last=null;for(let i=0;i<120;i++){const k=camShake(tr,i*dt,false);peak=Math.max(peak,Math.abs(k.roll));tr*=Math.pow(.002,dt);last=k}
+ ok(peak<=1.5*Math.PI/180+1e-12&&Math.hypot(last.x,last.y)<.05&&Math.abs(last.roll)<1e-4,'camera shake rolls at most 1.5° and fades to nothing within 2 s');
+ {const P=camFit({cx:1200,cy:900,s:1.6,th:34*Math.PI/180,W:1600,H:900,persp:true}),sp=camForeground(P,3);let good=sp.length>0&&sp.length<=6;
+  for(const q of sp){const g=camProject(P,q.x,q.y,0),t=camProject(P,q.x,q.y,q.h);if(!(g.y>P.H&&t.y<P.H&&t.y>P.H*.8))good=false}
+  ok(good&&camForeground(camFit({cx:0,cy:0,s:1.6,th:ISO_ELEV,W:1600,H:900}),3).length===0,'foreground clumps: at most 6, standing below the bottom edge and rising a little way into the frame, follow camera only ('+sp.length+')')}
+ const c=camZone({calm:1,talk:1,boss:{d:400},fly:0,jump:1}),r=camShake(1,.3,true);ok(c.zone==='calm'&&Math.abs(c.th-40*Math.PI/180)<1e-9&&c.dm===1&&r.x===0&&r.roll===0,'"Camera motion: Reduced" turns off zones, the fly-in, shake and roll')}
+
+// Ground marks, contact shadows, dust and plants pushing aside (A5)
+{const fs=await import('node:fs'),fx=fs.readFileSync(new URL('../src/effects3d.js',import.meta.url),'utf8'),rd=fs.readFileSync(new URL('../src/render.js',import.meta.url),'utf8'),{WXU}=await import('../three/weather.js');
+ ok(/VX_MARK_K=\{life:12,foot:6,max:64,lite:16\}/.test(fx)&&/while\(VX_MARK\.length>=max\)VX_MARK\.shift\(\)/.test(fx)&&/drawDecals\(inView\);if\(VX\)vxMarks\(\)/.test(rd)&&/marks/.test(fx.match(/VX_CUTS=\[[^\]]*\]/)[0]),'ground marks are pooled at 64 (16 on light voxel), fade over 12 s, are drawn on the voxel ground, and the speed check can turn them off');
+ ok((fx.match(/function vxPuffs\(/g)||[]).length===1&&/function vxDust\(/.test(fx)&&/vxDust\(\);vxBlobs\(\)/.test(fx),'running and dodge dust draws (no other function shares its name), and every body gets a contact shadow');
+ ok(WXU.push.value.length===8&&WXU.push.value.every(v=>v.w===0)&&/slice\(0,8\)/.test(fx),'plants are pushed aside by at most 8 pushers, none when nobody is near')}
 
 // Chibi art to voxels: a 4×4 square seen from the front (red) and side (green) becomes a 4×4×4 block, front red
 {const w=8,h=8,img=(r,g,b)=>{const d=new Uint8ClampedArray(w*h*4);for(let y=2;y<6;y++)for(let x=2;x<6;x++){const i=(y*w+x)*4;d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255}return d};
@@ -100,8 +142,10 @@ ok(['lootGold','lootPotion','lootFast','lootMagic','lootStamina','lootGem'].ever
   ok(a[a.length-1].arm<-1,'a shooting hero raises the gun arm');
   {const M=P.detectiveModel({}),tilt=u=>{P.poseHero(M,rec(10,{anim:'dodge',dash:u}),10);return M.body.rotation.y};
     ok(Math.abs(tilt(0))<1e-9&&tilt(.5)>Math.PI&&tilt(.5)<2*Math.PI&&Math.abs(tilt(1)-2*Math.PI)<1e-9&&tilt(.25)>0&&tilt(.75)>tilt(.5),'a dodge is one full front flip that starts fast and eases out (0 to 360 degrees)')}
-  {const M=P.rigModel({w:'shield'},'Guardian',{}),px={w:1,h:1,front:[200,200,200,255],ax:0,ay:0,k:.75,z0:0};P.poseHero(M,rec(10,{kind:'rig',weapon:'shield',mk:'guardsword',offArt:px,atk:true,anim:'attack',q:.1}),10);const up=M.armR.rotation.y;P.poseHero(M,rec(10,{kind:'rig',weapon:'shield',mk:'guardsword',offArt:px,atk:true,anim:'attack',q:.7}),10);
-    ok(M.offG&&M.offG.parent===M.armR&&M.wpnG&&M.wpnG.parent===M.armL&&M.armR.rotation.y-up>2,'the Guardian holds the shield on the left arm and swings a sword with the right')}
+  // since Phase 5.1 the Guardian's shield and gold sword are part of his own body (heroes.js), held in the left and right hands
+  {const M=P.rigModel({w:'shield'},'Guardian',{}),px={w:1,h:1,front:[200,200,200,255],ax:0,ay:0,k:.75,z0:0},at=q=>{for(let i=0;i<8;i++)P.poseHero(M,rec(10+i*.05,{kind:'rig',name:'Guardian',weapon:'shield',mk:'guardsword',offArt:px,atk:true,anim:'attack',moving:false,q}),10+i*.05);return M.armR.quaternion.clone()};
+    const up=at(.1),hit=at(.5),sh=M.grips.find(q=>q.a===M.armL),sw=M.grips.find(q=>q.a===M.armR);
+    ok(sh&&sw&&sh.G.visible&&sw.G.visible&&!M.wpnG&&!M.offG&&up.angleTo(hit)>1.5,'the Guardian holds his own shield on the left arm and swings his own sword with the right ('+up.angleTo(hit).toFixed(2)+' rad)')}
   const L=P.weaponModel(null),l=[];for(const t of [1,2])P.poseHero(L,{x:0,y:0,size:1.6},t),l.push(L.root.rotation.z);
   ok(l[1]!==l[0],'weapon loot still floats and turns')}
 // Voxel villains, phases 0 and 1 (VOXEL_VILLAINS_PLAN). The hall of the character preview was lost once (2026-12-02: blocks() had been removed)
@@ -152,6 +196,84 @@ ok(['lootGold','lootPotion','lootFast','lootMagic','lootStamina','lootGem'].ever
   {const o=new Array(MOVE_ROW).fill(0);ok(movePose(MOVES.Puppeteer,null,0,1,o)===0&&movePose(MOVES.Puppeteer,'hit',.9,1,o)===0&&movePose(MOVES.Puppeteer,'wind',1,1,o)===1,'a villain goes back to its normal stance after a hit')}
   {const k=(t,n)=>{const i=fx.indexOf(t);return i>=0&&new RegExp("\\n? ?(?:'"+n+"'|"+n.replace(/ /g,'\\ ')+")[(:]").test(fx.slice(i,fx.indexOf('\n};',i)>0?fx.indexOf('\n};',i):i+14000))},far=['Necromancer','Toxin Alchemist','Soul Stealer','Puppeteer','Void Empress','Mad Scientist','Gravity Weaver','Chrono Thief','Swarm Queen','Ice Archmage'],bl=fx.slice(fx.indexOf('const VX_BLOW={'),fx.indexOf('function vxFoeBlow'));
     ok(far.every(n=>k('const VX_SHOT={',n))&&names.filter(n=>!far.includes(n)).every(n=>bl.includes("'"+n+"':")),'the 10 villains who shoot or cast have a shot of their own in 3D, and the other 10 a blow of their own')}}
+// Phase 5.1: the 20 heroes in blocks, built from their cards the way the villains are (heroes.js), with their own moves and walks
+{const {VX_POSE_TEST:P}=await import('../three/voxel.js'),{HEROES}=await import('../three/heroes.js'),{HERO_MOVES,GAITS,HIT}=await import('../three/moves.js'),fs=await import('node:fs'),g=fs.readFileSync(new URL('../src/game.js',import.meta.url),'utf8');
+  const names=[...g.match(/hero:\{([^}]*)\}/)[1].matchAll(/(?:'([^']+)'|(\w+)):'/g)].map(m=>m[1]||m[2]);
+  ok(names.length===20&&names.every(n=>HEROES[n]&&HERO_MOVES[n]&&GAITS[HERO_MOVES[n].gait])&&Object.keys(HEROES).length===20&&Object.keys(HERO_MOVES).length===20,'every one of the 20 heroes has its own block body, moves and walk');
+  ok(new Set(names.map(n=>HERO_MOVES[n].gait)).size>=5&&names.every(n=>HERO_MOVES[n].hold&&HERO_MOVES[n].cast),'the heroes walk in '+new Set(names.map(n=>HERO_MOVES[n].gait)).size+' ways, and each has a held (charged) pose and a cast of its own');
+  const w=64,h=64,img=(r,q,b)=>{const d=new Uint8ClampedArray(w*h*4);for(let y=10;y<34;y++)for(let x=20;x<44;x++){const i=(y*w+x)*4;d[i]=r;d[i+1]=q;d[i+2]=b;d[i+3]=255}return d},head={w,h,front:img(90,60,40),side:img(60,90,40),back:img(40,40,90),cx:32,sx:32,top:34,k:.75,face:4};
+  const build=n=>P.rigModel({w:'own'},n,{head}),dif=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+  let most=0,boxes=0,off='',still=[],deep=[],sink=[];
+  for(const n of names){const M=build(n);let t=10,meshes=0;M.root.traverse(o=>{if(o.isMesh)meshes++});most=Math.max(most,meshes);boxes+=M.boxes;
+    const tip=()=>{let z=1e9;for(const q of M.grips)if(q.G.visible&&q.o.reach){const e=q.G.matrixWorld.elements,k=q.o.strike==='blade'?-1:1;z=Math.min(z,e[14]+e[10]*k*q.o.reach)}return z};
+    const hold=(x,k=14)=>{for(let i=0;i<k;i++)P.poseHero(M,{name:n,spec:{},art:{head},weapon:'own',size:1,x:0,y:0,face:0,hit:0,dash:-1,getup:1,rise:1,uid:1,anim:'idle',...x},t+=.05);M.root.updateMatrixWorld(true);M.root.traverse(o=>{if(!o.matrixWorld.elements.every(Number.isFinite))off=off||n+' '+(x.act||x.anim)});return[...M.armR.quaternion.toArray(),...M.armL.quaternion.toArray(),...M.body.quaternion.toArray()]};
+    const rest=hold({}),wind=hold({act:'wind',u:.95,atk:true,anim:'attack'}),hit=hold({act:'hit',u:HIT.land,atk:true,anim:'attack'}),held=hold({act:'hold',u:1,anim:'charge'}),cast=hold({act:'cast',u:.5,anim:'cast'});
+    if(dif(rest,wind)<.35||dif(wind,hit)<.2||dif(rest,held)<.3||dif(rest,cast)<.3)still.push(n);
+    for(const x of [{act:'wind',u:.95,atk:true,anim:'attack'},{act:'hit',u:HIT.land,atk:true,anim:'attack'},{act:'hold',u:1,anim:'charge'},{anim:'walk',moving:true,ph:1},{anim:'run',moving:true,sprint:true,ph:4}]){hold(x,6);if(tip()<-3)deep.push(n+' '+(x.act||x.anim))}
+    hold({anim:'walk',moving:true,walk:22});sink.push([n,M.body.position.z])}
+  {const base=sink.find(o=>o[0]==='Detective')[1];sink=sink.filter(([n,z])=>HERO_MOVES[n].gait==='drift'?z<base+2:Math.abs(z-base)>2).map(([n,z])=>n+' '+(z-base).toFixed(1))}
+  ok(!off,'all 20 heroes hold together in their own moves, held poses, casts and walks'+(off?' ('+off+')':''));
+  ok(!still.length,'a hero\'s wind-up differs from standing, the hit from the wind-up, and the held pose and the cast from standing'+(still.length?' ('+still.join(', ')+')':''));
+  ok(most<=50&&boxes>names.length*120,'their boxes are joined: at most '+most+' pieces to draw a hero, for '+Math.round(boxes/20)+' boxes on average');
+  ok(!deep.length,'no hero weapon goes into the ground'+(deep.length?' ('+deep.slice(0,4).join(', ')+')':''));
+  ok(!sink.length,'the Phantom, the Voidwalker and the Gravity Mage float as they move, and the others walk on the ground'+(sink.length?' ('+sink.join(', ')+')':''));
+  {const M=build('Gunslinger'),px={w:1,h:1,front:[200,200,200,255],ax:0,ay:0,k:.75,z0:0},pose=o=>P.poseHero(M,{name:'Gunslinger',spec:{},art:{head},weapon:'own',size:1,x:0,y:0,face:0,hit:0,dash:-1,anim:'idle',getup:1,rise:1,...o},10);pose({});const a=!M.offOwn.visible&&!M.offG;pose({offArt:px});const b=M.offOwn.visible&&!M.offG;
+    ok(a&&b,'the Gunslinger\'s second gun shows only while Dual Guns is on')}
+  {const M=build('Detective'),pose=weapon=>P.poseHero(M,{name:'Detective',spec:{},art:{head},weapon,size:1,x:0,y:0,face:0,hit:0,dash:-1,anim:'idle',getup:1,rise:1},10),own=()=>M.grips.every(q=>q.G.visible);pose('own');const a=own()&&!M.wpnG;pose('sword');const b=!M.grips.some(q=>q.G.visible)&&!!M.wpnG;
+    ok(a&&b,'a hero shows the weapon from the card, and any other weapon when it holds one')}}
+// Weight and life on all 40 block bodies (VOXEL_CAMERA_PLAN A6): lean into turns, tilt when speeding up, squash on landing,
+// cloth that swings past and settles, breathing and looking round. Each body runs, turns, stops, stands and jumps.
+{const {VX_POSE_TEST:P,LIFE}=await import('../three/voxel.js'),{HEROES}=await import('../three/heroes.js'),{VILLAINS}=await import('../three/villains.js');
+  const w=64,h=64,img=(r,q,b)=>{const d=new Uint8ClampedArray(w*h*4);for(let y=10;y<34;y++)for(let x=20;x<44;x++){const i=(y*w+x)*4;d[i]=r;d[i+1]=q;d[i+2]=b;d[i+3]=255}return d},head={w,h,front:img(90,60,40),side:img(60,90,40),back:img(40,40,90),cx:32,sx:32,top:34,k:.75,face:4};
+  const names=[...Object.keys(HEROES),...Object.keys(VILLAINS)],bad={tilt:[],roll:[],settle:[],land:[],look:[],flow:[],off:[],jump:[],still:[]};
+  for(const n of names){const M=P.rigModel(HEROES[n]?{w:'own'}:{w:'sword',wv:'sword'},n,{head});let t=5,x=0,y=0,face=0;const dt=1/60;
+    const step=(o,k)=>{for(let i=0;i<k;i++){t+=dt;if(o.vx||o.vy){x+=o.vx*dt;y+=o.vy*dt}if(o.turn!==undefined){const d=Math.atan2(Math.sin(o.turn-face),Math.cos(o.turn-face));face+=Math.max(-14*dt,Math.min(14*dt,d))}
+      P.poseHero(M,{name:n,spec:{},art:{head},weapon:HEROES[n]?'own':'sword',size:1,x,y,face,hit:0,dash:-1,getup:1,rise:1,uid:1,anim:'idle',jump:-1,...o.h},t);if(o.each)o.each()}};
+    const run={anim:'run',moving:true,sprint:true};
+    step({h:{}},60);let tilt=0,flowMax=0;step({vx:260,vy:0,h:run,each:()=>{tilt=Math.max(tilt,M.life.f);flowMax=Math.max(flowMax,M.flow||0)}},40);if(!(tilt>.2))bad.tilt.push(n);
+    step({vx:260,vy:0,h:run},120);if(Math.abs(M.life.f)>.05||Math.abs(M.life.s)>.05||Math.abs(M.body.rotation.x)>.01)bad.settle.push(n);
+    if(M.flow!==undefined&&(!(flowMax>1.03)||Math.abs(M.flow-1)>.05))bad.flow.push(n+' '+flowMax.toFixed(2)+'/'+M.flow.toFixed(2));
+    // a quarter turn toward +y: the body leans toward +y (rotation about x below zero) and the cloth swings out
+    let roll=0;for(let i=0;i<24;i++){const a=Math.min(Math.PI/2,i/24*Math.PI/2*1.3);step({vx:260*Math.cos(a),vy:260*Math.sin(a),turn:a,h:run,each:()=>{roll=Math.min(roll,M.body.rotation.x)}},1)}if(!(roll<-.03))bad.roll.push(n+' '+roll.toFixed(3));
+    step({vx:0,vy:260,turn:Math.PI/2,h:run},40);
+    // stop and stand: after a while it looks round, and it keeps breathing
+    let look=0;step({h:{}},60*8);for(let i=0;i<60*6;i++){step({h:{}},1);look=Math.max(look,Math.abs(M.life.look))}if(!(look>.1&&look<=LIFE.look*1.15))bad.look.push(n+' '+look.toFixed(2));
+    // a water-border jump and the landing
+    for(let i=0;i<=30;i++)step({h:{anim:'jump',jump:i/30}},1);let sq=1;step({h:{},each:()=>{sq=Math.min(sq,M.body.scale.z)}},8);if(!(sq<.95))bad.land.push(n+' '+sq.toFixed(3));
+    // a jump in place (respawn, new stage) is not a run
+    x+=1500;step({h:{}},1);if(Math.abs(M.life.f)>.001||Math.abs(M.life.s)>.001)bad.jump.push(n);
+    // Reduced motion (still): none of it
+    step({vx:260,vy:0,h:{...run,still:true}},10);if(M.body.rotation.x!==0||M.swF!==0)bad.still.push(n);
+    step({vx:-260,vy:0,turn:Math.PI,h:run},30);LIFE.off=true;step({vx:260,vy:200,turn:.6,h:run},10);if(M.body.rotation.x!==0||M.swF!==0)bad.still.push(n+' (Camera motion: Reduced)');LIFE.off=false;
+    M.root.updateMatrixWorld(true);M.root.traverse(o=>{if(!o.matrixWorld.elements.every(Number.isFinite))bad.off.push(n)})}
+  const why=k=>bad[k].length?' ('+[...new Set(bad[k])].slice(0,4).join(', ')+')':'';
+  ok(names.length===40&&!bad.off.length,'all 40 block bodies keep together with weight and life on'+why('off'));
+  ok(!bad.tilt.length&&!bad.settle.length,'every body tilts forward when a run starts and stands straight again once the speed is steady'+why('tilt')+why('settle'));
+  ok(!bad.roll.length,'every body leans into a turn, toward the inside'+why('roll'));
+  ok(!bad.flow.length,'cloth lifts a little past its running height and settles back'+why('flow'));
+  ok(!bad.land.length,'every body squashes a little on landing from a jump'+why('land'));
+  ok(!bad.look.length,'every body looks round after standing still, never more than '+LIFE.look+' each way'+why('look'));
+  ok(!bad.jump.length&&!bad.still.length,'a jump in place gives no lean, and with Reduced motion (the system\'s or the camera setting) there is none at all'+why('jump')+why('still'))}
+
+// The Detective's Wolf Form is built in blocks too (FORMS in heroes.js), with claw moves of its own (FORM_MOVES in moves.js)
+{const {VX_POSE_TEST:P,createHeroes}=await import('../three/voxel.js'),{FORMS}=await import('../three/heroes.js'),{FORM_MOVES,GAITS,HIT}=await import('../three/moves.js'),{Group}=await import('../vendor/three.module.js'),fs=await import('node:fs'),fx=fs.readFileSync(new URL('../src/effects3d.js',import.meta.url),'utf8');
+  const M=P.wolfModel(),F=FORM_MOVES['Wolf Form'];let meshes=0,off=false,t=10;M.root.traverse(o=>{if(o.isMesh)meshes++});
+  ok(FORMS['Wolf Form']&&F&&GAITS[F.gait]&&F.hold&&F.cast&&M.ownHead&&M.own&&M.own.includes('claws')&&meshes<=50&&M.boxes>60,'the Wolf Form is a joined block body ('+meshes+' pieces, '+M.boxes+' boxes) with its own head, claws, walk, held pose and howl');
+  const hold=x=>{for(let i=0;i<14;i++)P.poseHero(M,{name:'Wolf Form',spec:{},art:{},size:1,x:0,y:0,face:0,hit:0,dash:-1,getup:1,rise:1,uid:1,anim:'idle',...x},t+=.05);M.root.updateMatrixWorld(true);M.root.traverse(o=>{if(!o.matrixWorld.elements.every(Number.isFinite))off=true});return[...M.armR.quaternion.toArray(),...M.armL.quaternion.toArray(),...M.body.quaternion.toArray()]},dif=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+  const rest=hold({}),wind=hold({act:'wind',u:.95,atk:true,anim:'attack'}),hit=hold({act:'hit',u:HIT.land,atk:true,anim:'attack'}),held=hold({act:'hold',u:1,anim:'charge'}),cast=hold({act:'cast',u:.5,anim:'cast'});hold({anim:'run',moving:true,sprint:true,ph:3});
+  ok(!off&&dif(rest,wind)>=.35&&dif(wind,hit)>=.2&&dif(rest,held)>=.3&&dif(rest,cast)>=.3,'the werewolf holds together, and swipes, crouches to pounce and howls in poses of its own');
+  const root=new Group(),H=createHeroes(root);H.update([{kind:'wolf',key:'wolf',uid:'p1',name:'Detective',spec:{},art:{},size:1.75,x:0,y:0,face:0,hit:0,dash:-1,getup:1,rise:1,anim:'idle'}],1);
+  ok(/kind=wolf\?'wolf'/.test(fx)&&/art:wolf\?\{\}/.test(fx)&&!/drawWolf/.test(fx)&&(()=>{const v=root.children.filter(o=>o.visible);let k=0;v.forEach(o=>o.traverse(q=>{if(q.isMesh&&!q.userData.xr)k++}));return v.length===1&&k===meshes})(),'a player in Wolf Form is drawn as the block werewolf, not from the 2D frames')}
+// The Beastmaster's spirit wolf is a see-through blue block wolf (ghostWolfModel in voxel.js) that trots, gallops, bites and rises
+{const {VX_POSE_TEST:P,createHeroes}=await import('../three/voxel.js'),{Group}=await import('../vendor/three.module.js'),fs=await import('node:fs'),fx=fs.readFileSync(new URL('../src/effects3d.js',import.meta.url),'utf8');
+  const M=P.ghostWolfModel();let meshes=0,off=false;M.root.traverse(o=>{if(o.isMesh)meshes++});
+  const pose=(h,t)=>{P.poseHero(M,{x:0,y:0,face:0,size:1.7,hit:0,...h},t);M.root.updateMatrixWorld(true);M.root.traverse(o=>{if(!o.matrixWorld.elements.every(Number.isFinite))off=true});return M.legs.map(L=>L.g.rotation.y)};
+  const a=pose({moving:true,walk:3},10),b=pose({moving:true,walk:4},10.2),still=pose({},10),c=pose({moving:true,run:true,charge:true,walk:5},10.3);
+  const jaw0=(pose({},10),M.jaw.rotation.y),jaw1=(pose({bite:.5},10),M.jaw.rotation.y),solid=(pose({},10),M.alpha),faint=(pose({rise:.3},10),M.alpha);
+  ok(M.legs.length===4&&M.head&&M.jaw&&M.tail&&meshes<=50,'the spirit wolf is one block body ('+meshes+' pieces) with four legs, a head, a jaw and a tail');
+  ok(!off&&Math.hypot(...a.map((v,i)=>v-b[i]))>.1&&still.every(v=>Math.abs(v)<.01)&&Math.abs(jaw1-jaw0)>.2&&solid<1&&faint<solid*.6,'it holds together, moves its legs as it runs, opens its jaw to bite, is see-through, and fades in as it rises');
+  const root=new Group(),H=createHeroes(root);H.update([{kind:'gwolf',key:'gwolf',uid:'w1',x:0,y:0,face:0,size:1.7,hit:0,rise:0,jump:-1}],1);
+  ok(/if\(p\.pet==='wolf'\)return vxWolfOf\(p\)/.test(fx)&&(()=>{const v=root.children.filter(o=>o.visible);let k=0;v.forEach(o=>o.traverse(q=>{if(q.isMesh&&!q.userData.xr)k++}));return v.length===1&&k===meshes})(),'the spirit wolf is drawn in blocks in voxel mode')}
 // The drawn house and the haven's solid walls in the rules must be the same size, with the same door
 {const fs=await import('node:fs');const g=fs.readFileSync(new URL('../src/game.js',import.meta.url),'utf8'),m=g.match(/const HAVEN=\{w:(\d+),d:(\d+),t:(\d+),door:(\d+)\}/);
   ok(m&&+m[1]===HOUSE.w&&+m[2]===HOUSE.d&&+m[4]===HOUSE.doorW,'the voxel house matches the haven walls in the rules (size and door)');
@@ -172,4 +294,11 @@ ok(['lootGold','lootPotion','lootFast','lootMagic','lootStamina','lootGem'].ever
   ok(!h.includes('id="voxbtn"')&&/const GFX_MODES=\['classic','pixel3d','voxel'\]/.test(h)&&h.includes("VX={on:false,end:Infinity,starting:false,want:gfxMode()==='voxel'}"),'voxel is the third Graphics choice and the old voxel button is gone')}
 ok(STAGE_THEMES.every(t=>WEATHER[t.weather]),'every stage has a weather recipe');
 ok(new Set(STAGE_THEMES.map(t=>t.weather)).size===10,'each stage has its own weather');
+/* treasure chests (owner request 2026-12-07): block models whose lid swings back on its rear edge; the secret stash has horns */
+{const {createHeroes}=await import('../three/voxel.js'),{Group,Box3}=await import('../vendor/three.module.js');
+  ok(['chest','chestS'].every(k=>(PROP_SHAPES[k]||[]).length&&PROP_SHAPES[k].every(b=>b.length>=7&&b[0]>0&&b[1]>0&&b[2]>0))&&PROP_SHAPES.chest.some(b=>b[7]==='lid')&&PROP_SHAPES.chestS.some(b=>b[7]==='lid'),'both chests have a block model with a lid');
+  const box=(prop,lid,cols)=>{const root=new Group(),H=createHeroes(root);H.update([{kind:'prop',key:'prop:'+prop+lid,prop,cols,x:0,y:0,face:0,size:1,lid}],1);root.updateMatrixWorld(true);return new Box3().setFromObject(root)};
+  const cols={cb:0x283a8c,cd:0x18225a,ct:0xe8b830,ch:0xfff0a0,cg:0xa040e8},shut=box('chest',0,cols),open=box('chest',-1.9,cols),sec=box('chestS',0);
+  ok(open.max.z>shut.max.z+5&&open.min.x<shut.min.x+.01,'the lid swings up and back to open ('+shut.max.z.toFixed(1)+' to '+open.max.z.toFixed(1)+' high)');
+  ok(sec.max.y-sec.min.y>shut.max.y-shut.min.y+4,'the secret stash is wider for its horns')}
 console.log('\n'+n+' checks passed');
