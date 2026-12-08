@@ -2,6 +2,7 @@
    stage, and short bursts (sparks, embers, dust) that combat asks for. Particles are square pixels in the
    low-resolution frame, so they stay crisp through the palette and dither pass. */
 import {BufferGeometry,Float32BufferAttribute,Points,ShaderMaterial,Color,CustomBlending,AddEquation,SrcAlphaFactor,OneFactor,OneMinusSrcAlphaFactor,ZeroFactor} from '../vendor/three.module.js';
+import {GROUND} from './weather.js';
 
 const VERT=`attribute vec3 color;attribute float size,alpha;varying vec3 vC;varying float vA,vS;
 void main(){vC=color;vA=alpha;vS=size;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=size;}`;
@@ -44,7 +45,7 @@ export function createVfx(scene){
     /* sparks, embers or dust at a point; dir (radians) biases them, power scales count and speed */
     burst(x,y,z,c,{n=14,power=1,dir,up=60,life=.45,size=2,glow:g=true,grav=220}={}){
       for(let i=0;i<n*power&&bursts.length<BURST_MAX;i++){const a=dir===undefined?rnd(0,Math.PI*2):dir+rnd(-.9,.9),sp=rnd(40,150)*power;
-        bursts.push({x,y,z,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.7,vz:rnd(up*.4,up)*power,t:life*rnd(.6,1.2),m:life,c:Array.isArray(c)?c[i%c.length]:c,s:Math.round(rnd(size*.6,size+.5)),g,grav})}
+        bursts.push({x,y,z,fl:Math.min(z,GROUND.wet(x,y)?GROUND.water:GROUND.stand(x,y)),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.7,vz:rnd(up*.4,up)*power,t:life*rnd(.6,1.2),m:life,c:Array.isArray(c)?c[i%c.length]:c,s:Math.round(rnd(size*.6,size+.5)),g,grav})}
     },
     update(dt,f){
       const vw=f.vw,vh=f.vh,cx=f.cx,cy=f.cy,tm=f.time,night=f.night||0,reduced=f.reduced;
@@ -64,7 +65,7 @@ export function createVfx(scene){
       }
       // bursts fly, fall and fade
       bursts=bursts.filter(b=>(b.t-=dt)>0);
-      for(const b of bursts){b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.vz-=b.grav*dt;if(b.z<0){b.z=0;b.vz*=-.3;b.vx*=.6;b.vy*=.6}
+      for(const b of bursts){b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.vz-=b.grav*dt;if(b.z<(b.fl||0)){b.z=b.fl||0;b.vz*=-.3;b.vx*=.6;b.vy*=.6}
         const a=Math.min(1,b.t/b.m*1.5);if(b.g)put(glow,gi++,b.x,b.y,b.z,b.c,b.s,a);else put(soft,si++,b.x,b.y,b.z,b.c,b.s,a)}
       for(const [pts,n] of [[soft,si],[glow,gi]]){const g=pts.geometry;g.setDrawRange(0,n);for(const k of ['position','color','size','alpha'])g.attributes[k].needsUpdate=true}
     },

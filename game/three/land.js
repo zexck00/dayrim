@@ -3,7 +3,7 @@
    weathered rock, per stage), and instanced plants, rocks, cobbles, bridges and water borders.
    Drawing only: the map and its collisions are the game's own, so walls still stand exactly where they block. */
 import {scatterExtras,createScatter,waterBorders,setKitDetail} from './vegetation.js';
-import {landMaterial} from './weather.js';
+import {landMaterial,GROUND} from './weather.js';
 import {Group,Mesh,PlaneGeometry,BufferGeometry,Float32BufferAttribute,Uint32BufferAttribute,MeshLambertMaterial,MeshBasicMaterial,CanvasTexture,LinearFilter,LinearMipmapLinearFilter,NoColorSpace,Color} from '../vendor/three.module.js';
 
 const hash=(x,y)=>{let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
@@ -48,7 +48,8 @@ function groundPicture(st,th,light,shape){
   const src=st.chunks.map(c=>({c,w:c.canvas.width,h:c.canvas.height,d:c.canvas.getContext('2d').getImageData(0,0,c.canvas.width,c.canvas.height).data,s:c.canvas.width/((c.tx1-c.tx0)*T)}));
   const art=(x,y)=>{const tx=x/T,ty=y/T;for(const o of src)if(tx>=o.c.tx0&&tx<o.c.tx1&&ty>=o.c.ty0&&ty<o.c.ty1){const i=(Math.min(o.h-1,Math.floor((y-o.c.ty0*T)*o.s))*o.w+Math.min(o.w-1,Math.floor((x-o.c.tx0*T)*o.s)))*4;return[o.d[i]/255,o.d[i+1]/255,o.d[i+2]/255]}return[.4,.45,.35]};
   const sum={};for(let i=0,s=0;i<cls.length;i+=7){if(map[i])continue;const k=cls[i],q=sum[k]||(sum[k]=[0,0,0,0]);if(q[3]>900)continue;for(let a=0;a<3;a++){const c=art((i%MW+.2+.6*hash(i,a))*T,((i/MW|0)+.2+.6*hash(a,i))*T);q[0]+=c[0];q[1]+=c[1];q[2]+=c[2];q[3]++}}
-  const avg=(k,f)=>{const q=sum[k];return q&&q[3]?[q[0]/q[3],q[1]/q[3],q[2]/q[3]]:f},G0=avg(0,C(th.gnd)),D0=avg(1,mix(C(th.gnd),C('#8a6a46'),.5)),S0=avg(2,C('#a89a7c')),G1=mix(G0,C(th.grass[1]),.34),G2=mix(G0,C(th.grass[2]),.24),G3=mix(G0,C(th.grass[0]),.4).map(v=>v*.84),
+  const avg=(k,f)=>{const q=sum[k];return q&&q[3]?[q[0]/q[3],q[1]/q[3],q[2]/q[3]]:f},G0=avg(0,C(th.gnd)),D0=avg(1,mix(C(th.gnd),C('#8a6a46'),.5)),S0=avg(2,C('#a89a7c')),G1=G0.map(v=>Math.min(1,v*1.08)),G2=mix(G0,D0,.28),G3=G0.map(v=>v*.84),// the ground keeps its own colour: grass tufts are lighter, trees darker (2026-12-08)
+
     lava=th.tree==='spire',BANK=lava?C('#241a22'):mix(C(th.gnd),C('#4e3c28'),.6),SAND=lava?C('#3a2a30'):mix(D0,C('#c8b48a'),.45),D1=D0.map(v=>v*.8),D2=mix(D0,C('#d8c8a0'),.28),BED=C(th.water.deep).map(v=>v*.7),SJ=S0.map(v=>v*.66);
   const w=new Float32Array(8);
   for(let py=0;py<ch;py++){const Y=(py+.5)/P-.5,yi=Math.floor(Y),fy=Y-yi,y0=Math.max(0,yi),y1=Math.min(MH-1,yi+1),wy=(py+.5)/P*T;
@@ -72,6 +73,49 @@ function groundPicture(st,th,light,shape){
 
 /* The solid land as one surface, in pieces of CHUNK units so what is off screen is skipped */
 const CHUNK=640;
+/* Gentle hills and hollows on the open ground, and basins for the water (owner, 2026-12-08: "hills 20%, depressed lands
+   20% ... 20% means elevated or depressed, so it does not make significant changes for the current landscape layout"; "for
+   pool or current waters in game, make it 20% depressed by default, for all the stages"). About a fifth of the open ground
+   rises and a fifth sinks, by about a fifth of a cliff's height, with small rolls everywhere between; the water lies a
+   fifth of a cliff below the ground, in basins with banks. Paving, houses, bridges' ends and the foot of cliffs stay level.
+   Drawing only: the map, paths and water are the game's own, so nothing moves and the rules never see it.
+   Returns {z(x,y) the ground, stand(x,y) where feet go, wet(x,y), water (the surface's height), H, nx, ny, sx, sy}. */
+export const RELIEF={hill:.2,hollow:.2,water:.2,share:.2,scale:420};
+export function groundField(st,th,shape,light){
+  const {map,ground,MW,MH,T}=st,bld=st.bld,k3=shape.k3,Lh=shape.L.h,nx=Math.ceil(MW*(light?1.5:3)),ny=Math.ceil(MH*(light?1.5:3)),sx=MW*T/nx,sy=MH*T/ny;
+  const WZ=-RELIEF.water*Lh*k3,HILL=RELIEF.hill*Lh*k3,HOL=RELIEF.hollow*Lh*k3,BED=WZ-4*k3,N=MW*MH;
+  const Wm=new Uint8Array(N),Bm=new Uint8Array(N),Fm=new Uint8Array(N);
+  for(let i=0;i<N;i++){if(map[i])continue;const g=ground?ground[i]:0;Wm[i]=g===3||g===4?1:0;Bm[i]=g===4?1:0;Fm[i]=g===2||(bld&&bld[i])?1:0}
+  const bil=(A,x,y)=>{const X=x/T-.5,Y=y/T-.5,xi=Math.floor(X),yi=Math.floor(Y),fx=X-xi,fy=Y-yi,g=(i,j)=>i<0||j<0||i>=MW||j>=MH?0:A[j*MW+i];return(g(xi,yi)*(1-fx)+g(xi+1,yi)*fx)*(1-fy)+(g(xi,yi+1)*(1-fx)+g(xi+1,yi+1)*fx)*fy};
+  const tile=(A,x,y)=>{const i=x/T|0,j=y/T|0;return i>=0&&j>=0&&i<MW&&j<MH&&A[j*MW+i]===1};
+  // where the rises and dips go: big soft noise, cut so about a fifth of the open ground is above hi and a fifth below lo
+  const S=RELIEF.scale,big=(x,y)=>noise(x/S+13.7,y/S+5.1)*.62+noise(x/(S*.45)+3.3,y/(S*.45)+71.9)*.38,vals=[];
+  for(let k=0;k<4000;k++){const i=Math.floor(hash(k,77)*N);if(!map[i]&&!Wm[i])vals.push(big((i%MW+.5)*T,((i/MW|0)+.5)*T))}vals.sort((a,b)=>a-b);
+  const lo=vals.length?vals[Math.floor(vals.length*RELIEF.share)]:.4,hi=vals.length?vals[Math.floor(vals.length*(1-RELIEF.share))]:.6;
+  const at=(x,y)=>{const m=shape.mass(x,y),wf=bil(Wm,x,y),ff=bil(Fm,x,y),n=big(x,y);
+    let r=HILL*smooth(hi-.012,hi+.045,n)-HOL*smooth(lo+.012,lo-.045,n)+(noise(x/95+8,y/95+2)-.5)*1.8*k3;
+    r*=(1-smooth(.04,.3,m))*(1-smooth(0,.3,wf))*(1-smooth(.1,.45,ff));
+    let b=0;if(wf>.12){b=wf<.42?(WZ+.4)*smooth(.12,.42,wf):wf<.58?WZ+.4-.8*(wf-.42)/.16:WZ-.4+(BED-WZ+.4)*smooth(.58,.85,wf);
+      // the land at a bridge's end stays level with the deck
+      if(!tile(Wm,x,y)){const bf=bil(Bm,x,y);if(bf>.04)b*=1-smooth(.04,.3,bf)}}
+    return r+b};
+  const H=new Float32Array((nx+1)*(ny+1));for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)H[j*(nx+1)+i]=at(i*sx,j*sy);
+  const z=(x,y)=>{const X=Math.max(0,Math.min(nx-1e-6,x/sx)),Y=Math.max(0,Math.min(ny-1e-6,y/sy)),i=Math.floor(X),j=Math.floor(Y),fx=X-i,fy=Y-j,k=j*(nx+1)+i;
+    return(H[k]*(1-fx)+H[k+1]*fx)*(1-fy)+(H[k+nx+1]*(1-fx)+H[k+nx+2]*fx)*fy};
+  const wet=(x,y)=>tile(Wm,x,y)&&!tile(Bm,x,y);
+  return{z,wet,stand:(x,y)=>tile(Bm,x,y)?0:wet(x,y)?WZ:z(x,y),water:WZ,H,nx,ny,sx,sy,lo,hi}}
+/* The ground as a mesh that follows the field: the ground picture stretched over it, normals from its slope. Quads deep
+   inside the solid land (always covered by it) are left out. */
+function groundMesh(st,f,shape,mat){const {MW,MH,T}=st,{H,nx,ny,sx,sy}=f,pos=new Float32Array((nx+1)*(ny+1)*3),nor=new Float32Array(pos.length),uv=new Float32Array((nx+1)*(ny+1)*2),idx=[];
+  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const k=j*(nx+1)+i,h=H[k],hx=(H[j*(nx+1)+Math.min(nx,i+1)]-H[j*(nx+1)+Math.max(0,i-1)])/(2*sx),hy=(H[Math.min(ny,j+1)*(nx+1)+i]-H[Math.max(0,j-1)*(nx+1)+i])/(2*sy),SH=3.2,l=Math.hypot(hx*SH,hy*SH,1);
+    // shaded as if three times as steep (a map's hill shading), so a gentle rise still reads from the camera
+    pos.set([i*sx,j*sy,h],k*3);nor.set([-hx*SH/l,-hy*SH/l,1/l],k*3);uv.set([i/nx,1-j/ny],k*2)}
+  const deep=(i,j)=>shape.mass(i*sx,j*sy)>.92;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){if(deep(i,j)&&deep(i+1,j)&&deep(i,j+1)&&deep(i+1,j+1))continue;const a=j*(nx+1)+i,b=a+nx+1,c=b+1,d=a+1;idx.push(a,b,d,b,c,d)}
+  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(pos,3));g.setAttribute('normal',new Float32BufferAttribute(nor,3));g.setAttribute('uv',new Float32BufferAttribute(uv,2));g.setIndex(new Uint32BufferAttribute(idx,1));g.computeBoundingSphere();
+  // drawn after the player's see-through outline (voxel.js XRAY_MAT, render order 5), so standing down a bank or in water
+  // does not count as being hidden; trees and cliffs still do
+  const m=new Mesh(g,mat);m.receiveShadow=true;m.renderOrder=6;return m}
 function landMass(st,th,light,shape,mat){
   const {MW,MH,T}=st,{mass,height,L}=shape,S=light?T/3:T/5,nx=Math.round(MW*T/S),ny=Math.round(MH*T/S),H=new Float32Array((nx+1)*(ny+1)),M=new Float32Array((nx+1)*(ny+1)),g=new Group();let quads=0;
   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=i*S,y=j*S,m=mass(x,y),k=j*(nx+1)+i;M[k]=m;H[k]=height(x,y,m)}
@@ -100,36 +144,60 @@ function tidePlane(st){const {map,ground,isle,MW,MH,T}=st;if(!isle)return null;c
    cobbles, tufts of grass, pebbles and fallen logs */
 function landItems(st,th,light,shape){
   const {map,MW,MH,T}=st,gnd=st.ground||[],out=[],open=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&!map[y*MW+x],kind=(x,y)=>open(x,y)?gnd[y*MW+x]||0:-1,G=(st.avoid||[]),clear=(x,y)=>G.every(a=>Math.hypot(a.x-x,a.y-y)>a.r*.8);
-  const z=(x,y)=>{const h=shape.height(x,y);return h>1?h-1.5:0},put=(t,x,y,v,o)=>out.push(Object.assign({t,x,y,v,z:z(x,y)},o));
-  for(const p of st.props)if(p.t!=='lamp')put(p.t,p.x,p.y,p.v);
+  const gf=shape.field,WZ=gf?gf.water:0,gz=gf?gf.z:()=>0,z=(x,y)=>{const h=shape.height(x,y);return h>1?h-1.5:gz(x,y)},put=(t,x,y,v,o)=>out.push(Object.assign({t,x,y,v,z:t==='lily'?WZ+.3:t==='reed'?Math.max(gz(x,y),WZ-2.5):z(x,y)},o));
+  // trees: 5 or 6 kinds a stage (th.trees, weighted), in stands of one kind with others mixed in, the way woods grow
+  const TK=th.trees||[[th.tree,1]],TW=TK.reduce((a,b)=>a+b[1],0),kindAt=(x,y)=>{let u=(noise(x/260+31,y/260+7)*.7+hash(x|0,y|0)*.3)*TW*.999;for(const [k,w] of TK){if((u-=w)<0)return k}return TK[0][0]};
+  for(const p of st.props)if(p.t!=='lamp')put(p.t,p.x,p.y,p.v,p.t==='tree'?{k:kindAt(p.x,p.y)}:undefined);
   for(const e of scatterExtras(th,st,G))put(e.t,e.x,e.y,e.v);
-  for(const b of waterBorders(st))out.push(b);
+  // shore stones sit at the water's edge, down the bank; bridges and their rails stay at the deck
+  for(const b of waterBorders(st)){if(b.t==='shore')b.z=Math.max(WZ-.4,gz(b.x,b.y));out.push(b)}
   for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const h=hash(tx*7,ty*13),h2=hash(ty*5+3,tx*11),x0=tx*T,y0=ty*T,v=(h2*3)|0;
     if(map[ty*MW+tx]){// along the rim of the solid land: bushes, rocks, crystals
       if(shape.L.leaf&&h<(light?.12:.86))put('bush',x0+T*(.3+.4*h2),y0+T*(.3+.4*hash(tx,ty+9)),v,{sc:.8+.45*h2});
       if(!shape.L.leaf&&h<(light?.1:.5))put('crag',x0+T*(.3+.4*h2),y0+T*(.3+.4*hash(tx,ty+9)),v,{sc:.7+.6*hash(tx+5,ty)});
       if(light&&h>.5)continue;if(!(open(tx+1,ty)||open(tx-1,ty)||open(tx,ty+1)||open(tx,ty-1)))continue;let c=h;for(const [t,q] of shape.L.dot){if(c<q){put(t,x0+T*(.3+.4*h2),y0+T*(.3+.4*hash(tx,ty)),v,{sc:.7+.4*h2});break}c-=q}continue}
     const gt=gnd[ty*MW+tx]||0;
-    if(gt===0){if(light)continue;const n=1+(h*3|0);for(let k=0;k<n;k++){const a=hash(tx*31+k,ty*17-k),b=hash(ty*29+k,tx*19+k);if(noise((x0+a*T)*.011+5,(y0+b*T)*.011)<.34&&k)continue;put('grass',x0+a*T,y0+b*T,(a*97|0)%3,{sc:.5+.45*b,z:0})}
-      if(h2>.965)put('flower',x0+T*.5,y0+T*.4,v,{sc:.8,z:0});if(h<.008&&clear(x0,y0))put('log',x0+T/2,y0+T/2,v,{z:0})}
-    else if(gt===1){if(light)continue;if(h<.3)put('rock',x0+T*(.15+.7*h2),y0+T*(.15+.7*hash(tx+3,ty)),v,{sc:.14+.16*h2,z:0});
+    if(gt===0){if(light)continue;const n=1+(h*3|0);for(let k=0;k<n;k++){const a=hash(tx*31+k,ty*17-k),b=hash(ty*29+k,tx*19+k);if(noise((x0+a*T)*.011+5,(y0+b*T)*.011)<.34&&k)continue;put('grass',x0+a*T,y0+b*T,(a*97|0)%3,{sc:.5+.45*b})}
+      if(h2>.965)put('flower',x0+T*.5,y0+T*.4,v,{sc:.8});if(h<.008&&clear(x0,y0))put('log',x0+T/2,y0+T/2,v)}
+    else if(gt===1){if(light)continue;if(h<.3)put('rock',x0+T*(.15+.7*h2),y0+T*(.15+.7*hash(tx+3,ty)),v,{sc:.14+.16*h2});
       // grass leans over the edge of the path
-      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(kind(tx+dx,ty+dy)===0&&hash(tx*3+dx,ty*3+dy)<.7)put('grass',x0+T*(.5+dx*.47+(dy?hash(tx,ty+dx)-.5:0)),y0+T*(.5+dy*.47+(dx?hash(ty,tx+dy)-.5:0)),v,{sc:.55+.3*h2,z:0})}
-    else if(gt===2){put('cobble',x0+T/2,y0+T/2,v,{z:0,sc:T/40,rot:((h*4)|0)*Math.PI/2})}}
-  return out}
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(kind(tx+dx,ty+dy)===0&&hash(tx*3+dx,ty*3+dy)<.7)put('grass',x0+T*(.5+dx*.47+(dy?hash(tx,ty+dx)-.5:0)),y0+T*(.5+dy*.47+(dx?hash(ty,tx+dy)-.5:0)),v,{sc:.55+.3*h2})}
+    else if(gt===2){put('cobble',x0+T/2,y0+T/2,v,{sc:T/40,rot:((h*4)|0)*Math.PI/2})}}
+  return declutter(out,th)}
+/* Each plant gets its own room (owner, 2026-12-08: "make a clear distinction between trees, lands, grass, mix it up but
+   don't overlap"). The map puts trees, bushes and grass tile by tile, so crowns ran into each other and grass grew through
+   trunks and rocks. Big things are placed first and anything that would run into one already placed is left out: trees keep
+   most of a crown's width apart, bushes and rocks stay off trunks and each other, and grass, ferns and flowers keep out from
+   under the thick of a crown and off bushes and rocks. Drawing only: the rules never read these. r: the footprint radius. */
+const TREE_R={oak:22,pine:18,willow:24,dead:17,shroom:24,cypress:12,maple:22,root:22,thorn:16,spire:15,birch:14,bloom:20,poplar:11,sapling:10,fir:14,twist:20,mangrove:21,stalk:13,crystal:15,ashen:15};
+const FOOT={shrub:11,bush:12,thicket:15,crag:12,rock:7,thornbush:10,stone:8,stump:8,mound:12,flowerbed:9,fernbed:12,leafpile:10,column:9,rubble:9,ivy:8,
+  glowshroom:6,crystal:7,burrow:10,voidpool:13,lava:13,spike:7,bones:7,web:9,gear:7,mush:5,fern:6,flower:5,grass:4,ruin:12};
+const KEEP=new Set(['deck','rail','shore','cobble','log','reed','lily']),SMALLP=new Set(['grass','fern','flower','mush']);
+export const LAND_ROOM={tree:.8,bush:.85,small:.9,under:.6};
+export function declutter(items,th){const CELL=48,grid=new Map(),out=[],rad=p=>p.t==='tree'?(TREE_R[p.k]||TREE_R[th.tree]||20)*(p.sc||1):(FOOT[p.t]||7)*(p.sc&&p.t!=='grass'?Math.max(.6,p.sc):1);
+  const rank=p=>p.t==='tree'?0:SMALLP.has(p.t)?2:1,list=items.filter(p=>!KEEP.has(p.t)).map(p=>({p,r:rad(p),k:rank(p)})).sort((a,b)=>a.k-b.k||b.r-a.r);
+  const near=(x,y,f)=>{const i0=Math.floor((x-90)/CELL),i1=Math.floor((x+90)/CELL),j0=Math.floor((y-90)/CELL),j1=Math.floor((y+90)/CELL);for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const l=grid.get(i+','+j);if(l)for(const o of l)if(f(o))return true}return false};
+  for(const q of list){const {p,r,k}=q,x=p.x,y=p.y;
+    const hit=near(x,y,o=>{const d=Math.hypot(o.p.x-x,o.p.y-y);
+      if(k===0)return o.k===0&&d<(r+o.r)*LAND_ROOM.tree;// trees keep most of a crown apart
+      if(k===1)return d<(o.k===0?o.r*LAND_ROOM.under+r*.5:(r+o.r)*LAND_ROOM.bush);// bushes and rocks: off trunks and each other
+      return d<(o.k===0?o.r*LAND_ROOM.under:o.k===1?(r+o.r)*LAND_ROOM.small:(r+o.r)*.5)});// grass, ferns, flowers: out from under crowns, off bushes
+    if(hit)continue;q.x=x;const key=Math.floor(x/CELL)+','+Math.floor(y/CELL);let l=grid.get(key);if(!l)grid.set(key,l=[]);l.push(q);out.push(p)}
+  for(const p of items)if(KEEP.has(p.t))out.push(p);return out}
 
 /* light: fewer pieces, for phones; pixel: the Pixel 3D view, whose camera lets a hill hide what is behind it, so hills are lower */
 export function buildLand(st,th,light=false,pixel=false){
   // story houses block like walls but stand on flat ground: their tiles are no hill (the house itself is a picture)
   if(st.bld&&st.bld.some(v=>v))st=Object.assign({},st,{map:st.map.map((v,i)=>v&&!st.bld[i]?1:0)});
-  const {MW,MH,T}=st,root=new Group(),shape=landShape(st,th,pixel?.66:1);setKitDetail(light);
+  const {MW,MH,T}=st,root=new Group(),shape=landShape(st,th,pixel?.66:1);setKitDetail(light);shape.field=groundField(st,th,shape,light);
+  Object.assign(GROUND,{z:shape.field.z,stand:shape.field.stand,water:shape.field.water,wet:shape.field.wet});
   const tex=new CanvasTexture(groundPicture(st,th,light,shape));tex.magFilter=LinearFilter;tex.minFilter=LinearMipmapLinearFilter;tex.anisotropy=4;tex.colorSpace=NoColorSpace;
-  const gm=landMaterial(new MeshLambertMaterial({map:tex}),{ground:true}),gg=new PlaneGeometry(MW*T,MH*T).scale(1,-1,1),ground=new Mesh(gg,gm);ground.position.set(MW*T/2,MH*T/2,0);ground.receiveShadow=true;root.add(ground);
+  const gm=landMaterial(new MeshLambertMaterial({map:tex}),{ground:true}),ground=groundMesh(st,shape.field,shape,gm),gg=ground.geometry;root.add(ground);
   // beyond the map: the same solid land colour, so the edge of the world is not a hard line
-  const em=new MeshBasicMaterial({color:new Color((WALL_LOOK[th.tree]||WALL_LOOK.oak).side[0]).multiplyScalar(.34)}),eg=new PlaneGeometry(MW*T*3,MH*T*3).scale(1,-1,1),edge=new Mesh(eg,em);edge.position.set(MW*T/2,MH*T/2,-4);root.add(edge);
+  const em=new MeshBasicMaterial({color:new Color((WALL_LOOK[th.tree]||WALL_LOOK.oak).side[0]).multiplyScalar(.34)}),eg=new PlaneGeometry(MW*T*3,MH*T*3).scale(1,-1,1),edge=new Mesh(eg,em);edge.position.set(MW*T/2,MH*T/2,shape.field.water*2-8);// under the water's bedsroot.add(edge);
   const wm=landMaterial(new MeshLambertMaterial({vertexColors:true}),{fade:true,grain:true}),land=landMass(st,th,light,shape,wm);root.add(land);
   const solid=landMaterial(new MeshLambertMaterial({vertexColors:true}),{sway:true,fade:true}),glow=landMaterial(new MeshBasicMaterial({vertexColors:true}),{sway:true,fade:true,lit:false});
   const items=createScatter(Object.assign({},th,{crag:shape.L.top||shape.L.side}),landItems(st,th,light,shape),{solid,glow},{small:new Set(['grass','flower','lily','cobble','deck'])});root.add(items);setKitDetail(false);
   const tide=tidePlane(st);if(tide)root.add(tide);root.userData.tide=k=>{if(tide)tide.userData.set(k)};root.userData.pixel=!!pixel;root.userData.light=!!light;root.userData.blocks=items.userData.count+land.userData.quads;root.userData.glows=items.userData.glows;root.userData.info=items.userData.info;root.userData.update=items.userData.update;
-  root.userData.dispose=()=>{land.userData.dispose();items.userData.dispose();if(tide)tide.userData.dispose();for(const o of [gg,gm,tex,eg,em,wm,solid,glow])o.dispose()};
+  root.userData.ground=shape.field;root.userData.dispose=()=>{if(GROUND.z===shape.field.z)Object.assign(GROUND,{z:()=>0,stand:()=>0,water:0,wet:()=>false});land.userData.dispose();items.userData.dispose();if(tide)tide.userData.dispose();for(const o of [gg,gm,tex,eg,em,wm,solid,glow])o.dispose()};
   return root}

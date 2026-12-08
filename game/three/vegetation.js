@@ -10,12 +10,14 @@ import {landMaterial} from './weather.js';
 
 /* y-up → game axes: swap y and z (a mirror, which also matches the camera's mirrored screen) */
 const TO_GAME=new Matrix4().set(1,0,0,0, 0,0,1,0, 0,1,0,0, 0,0,0,1);
-const tmpC=new Color();
+const tmpC=new Color(),mc1=new Color(),mc2=new Color();
+/* a colour between two (a kit's own shade made from the stage's colours) */
+const mixc=(a,b,k)=>'#'+mc1.set(a).lerp(mc2.set(b),k).getHexString();
 /* one part: a primitive, a colour, a place, optional rotation/scale; glow parts skip lighting */
 const P=(geo,col,x=0,y=0,z=0,o={})=>{
   if(o.sx||o.sy||o.sz)geo.scale(o.sx||1,o.sy||1,o.sz||1);
   if(o.rx||o.ry||o.rz)geo.applyMatrix4(new Matrix4().makeRotationFromEuler(new Euler(o.rx||0,o.ry||0,o.rz||0)));
-  geo.translate(x,y,z);return{geo,col,glow:!!o.glow,sway:o.sway!==undefined?o.sway:1,soft:!!geo.userData.soft,lit:o.lit||0,round:o.round?1:0};
+  geo.translate(x,y,z);return{geo,col,glow:!!o.glow,sway:(o.sway!==undefined?o.sway:1)+(o.short?4:0),soft:!!geo.userData.soft,lit:o.lit||0,round:o.round?1:0};
 };
 const cyl=(r1,r2,h,s=5)=>new CylinderGeometry(r1,r2,h,s,1),cone=(r,h,s=6)=>new ConeGeometry(r,h,s,1),ico=(r,d=0)=>new IcosahedronGeometry(r,d),box=(x,y,z)=>new BoxGeometry(x,y,z);
 
@@ -88,30 +90,71 @@ const TREES={
     for(let i=0;i<4;i++)p.push(P(blob(2,i,0,1),t.glow,Math.cos(i*1.7+v)*11,41-i*1.2,Math.sin(i*1.7+v)*11,{glow:true,sway:.3}));return p},
   thorn:(t,v)=>{const p=[P(trunkGeo(4.6,2.6,28,{bend:9,seed:v}),t.trunk,0,0,0,{sway:0})],a=hs(v,5)*6.28,X=Math.cos(a)*9,Z=Math.sin(a)*9;p.push(P(trunkGeo(2.6,1,30,{bend:-12,seed:v,flare:0}),t.trunk,X,27,Z,{sway:.3}),limb(1.9,.6,22,t.trunk,X*.6,20,Z*.6,.9),limb(1.7,.5,20,t.trunk,X*.5,18,Z*.5,-.8,.6));
     for(let i=0;i<16;i++){const b=i*2.4,y=8+i*3,k=Math.min(1,y/28)**2;p.push(P(cone(1.3,8+4*hs(i,v),5),t.canopy[(v+i)%3],X*k*(y>28?1-(y-28)/40:1)+Math.cos(b)*4,y,Z*k*(y>28?1-(y-28)/40:1)+Math.sin(b)*4,{rz:-Math.cos(b)*1.25,rx:Math.sin(b)*1.25,sway:.2}))}return p},
+  /* More kinds (owner, 2026-12-08: "variate and re-draw the trees, it looks common now"): every stage mixes 5 or 6 of these
+     (STAGE_THEMES trees), each with three variants, so a wood is never one tree repeated. */
+  // birch: a slim white trunk with dark bark marks and small airy clusters of light leaves
+  birch:(t,v)=>{const W='#e8e4d0',L=[mixc(t.canopy[2],t.grass[0],.45),mixc(t.canopy[1],t.grass[0],.3),t.canopy[2]],p=[P(trunkGeo(2.6,1.3,50,{bend:2.5,seed:v+7,flare:.4}),W,0,0,0,{sway:0})];
+    for(let i=0;i<8;i++){const y=4+i*5.6,r=2.6-1.3*y/50+.15,a=i*2.1+v;p.push(P(box(1.9,.6,.5),'#2a2438',Math.cos(a)*r,y,Math.sin(a)*r,{ry:-a+Math.PI/2,sway:0}))}
+    p.push(limb(1,.5,14,W,0,30,0,.7,.2,{seed:v}),limb(.9,.4,12,W,0,34,0,-.8,-.3,{seed:v+1}));
+    return p.concat(crown(Object.assign({},t,{canopy:L}),v,[[9,1,52,0],[7,-8,44,4],[7,8,46,-3],[6,2,40,-8],[6.5,-3,59,2]],{sy:.95,n:10,wob:.2,sway:1.1}))},
+  // bloom: a round crown of blossom on a short dark trunk, a few petals fallen round its foot
+  bloom:(t,v)=>{const F=[t.flower[1],'#f8f4e4',t.flower[0]],L=[F[v%3],mixc(F[v%3],'#f8f4e4',.45),F[(v+1)%3]],B='#4a3524';
+    return[P(trunkGeo(4,2.4,26,{bend:5,seed:v+3}),B,0,0,0,{sway:0}),limb(1.8,.8,15,B,0,17,0,.9),limb(1.6,.7,14,B,0,19,0,-.9,.5),
+      ...crown(Object.assign({},t,{canopy:L}),v,[[14,0,36,0],[10,-11,31,4],[10,10,32,-4],[9,2,29,10],[8.5,0,46,0]],{wob:.18,n:18}),
+      ...Array.from({length:6},(_,i)=>P(blob(1.3,i,0,1),L[i%3],Math.cos(i*2.3+v)*(11+i),.6,Math.sin(i*2.3+v)*(9+i),{sy:.22,sway:0}))]},
+  // poplar: a tall narrow column of leaves
+  poplar:(t,v)=>{const p=[P(trunkGeo(3,1.6,22,{bend:1,seed:v+5}),t.trunk,0,0,0,{sway:0})];
+    for(let i=0;i<5;i++){const y=20+i*10.5,r=7.6-Math.abs(i-1.6)*1.25,sw=.25+i*.18;p.push(P(blob(r,v*4+i,.16),t.canopy[(v+i)%3],Math.sin(i+v)*.8,y,Math.cos(i*1.3+v)*.8,{sy:1.5,sway:sw,round:1}),...tufts(8,r,0,y,0,t.canopy,v+i*3,{flat:1.5,size:2,sway:sw}))}return p},
+  // sapling: a young tree, thin and short, that bends further in the wind
+  sapling:(t,v)=>{const L=[mixc(t.canopy[1],t.grass[0],.5),t.canopy[2],mixc(t.canopy[0],t.grass[1],.4)];
+    return[P(trunkGeo(1.6,.8,22,{bend:3,seed:v+9,flare:.3}),t.trunk,0,0,0,{sway:.15}),limb(.6,.3,8,t.trunk,0,14,0,.8,0,{sway:.4}),
+      ...crown(Object.assign({},t,{canopy:L}),v,[[7,0,26,0],[5,-5,22,3],[5,5,23,-2]],{sway:1.2,n:8})]},
+  // fir: tall and narrow, stiff tiers of needles and a spike at the top
+  fir:(t,v)=>{const p=[P(trunkGeo(3,1,66,{bend:.8,seed:v+2}),t.trunk,0,0,0,{sway:0})];
+    for(let i=0;i<8;i++){const u=i/7;p.push(P(skirtGeo(13-u*10,12-u*3,v*7+i),t.canopy[(v+i)%3],0,8+i*7.6,0,{sway:.3+u*.6,ry:i*1.1,lit:-.1+u*.16}))}
+    p.push(P(cone(1.6,9,5),t.canopy[v],0,71,0,{sway:1}));return p},
+  // twist: windswept, its trunk bent hard to one side, flat pads of leaves
+  twist:(t,v)=>{const a=hs(v+11,5)*6.28,c=Math.cos(a),s=Math.sin(a);
+    return[P(trunkGeo(4.4,2,30,{bend:14,seed:v+11}),t.trunk,0,0,0,{sway:0}),limb(2,.9,20,t.trunk,c*8,22,s*8,-c*1.1,s*1.1,{bend:5,seed:v}),limb(1.6,.7,14,t.trunk,c*4,18,s*4,c*1.2,-s*1.2,{bend:3,seed:v+2}),
+      ...crown(t,v,[[12,c*20,33,s*20],[9,c*6,40,s*6],[8,-c*10,29,-s*10],[7,c*30,29,s*30]],{sy:.42,wob:.2,n:12})]},
+  // mangrove: a crown held up on arched stilt roots
+  mangrove:(t,v)=>{const p=[P(trunkGeo(3.4,2.2,26,{bend:2,seed:v,flare:0}),t.trunk,0,8,0,{sway:0})];
+    for(let i=0;i<7;i++){const a=i/7*6.283+hs(v)*2,R=8+3*hs(i,v);p.push(P(new TorusGeometry(R,1.1,4,Math.max(4,7-QL*3),Math.PI/2),t.trunk,0,0,0,{rz:Math.PI/2,ry:a,sway:0}))}
+    return p.concat(crown(t,v,[[15,0,40,0],[10,-11,35,5],[10,11,36,-5],[9,2,46,-6]],{sy:.7,wob:.16}))},
+  // stalk: a tall thin fungus with stacked caps and glowing gills
+  stalk:(t,v)=>{const a=hs(v+4,5)*6.28,p=[P(trunkGeo(2.6,1.8,48,{bend:6,seed:v+4,flare:.6}),t.trunk,0,0,0,{sway:.1})];
+    for(let i=0;i<3;i++){const y=22+i*12,b=6*(y/48)**2,r=12-i*3.2,sw=.2+i*.15;p.push(P(capGeo(r,r*.55,v+i),t.canopy[(v+i)%3],Math.cos(a)*b,y,Math.sin(a)*b,{sway:sw,round:1}),P(cyl(r*.85,r*.6,1.2,10),t.glow,Math.cos(a)*b,y-.4,Math.sin(a)*b,{glow:true,sway:sw}))}return p},
+  // crystal: a bare dark trunk that grows glowing shards instead of leaves
+  crystal:(t,v)=>{const p=[P(trunkGeo(4,1.8,34,{bend:5,seed:v+6}),t.trunk,0,0,0,{sway:0}),limb(1.6,.6,16,t.trunk,0,22,0,.9,.3,{seed:v}),limb(1.5,.6,15,t.trunk,0,25,0,-.85,-.4,{seed:v+1})];
+    for(let i=0;i<9;i++){const a=i*2.4+v,R=4+7*hs(i,v),y=26+12*hs(v,i),k=2+2.5*hs(i+3,v);p.push(P(cyl(0,k*.6,k*2.6,5),i%3?t.glow:'#a8dce4',Math.cos(a)*R,y,Math.sin(a)*R,{rz:-Math.cos(a)*.5,rx:Math.sin(a)*.5,glow:true,sway:.15}))}return p},
+  // ashen: a burnt trunk, black and split, embers glowing in its cracks and at its foot
+  ashen:(t,v)=>{const p=[P(trunkGeo(5,2.2,36,{bend:4,seed:v+8}),'#1a1626',0,0,0,{sway:0}),limb(1.8,.5,18,'#2a2438',0,20,0,.9,0,{seed:v}),limb(1.6,.5,15,'#2a2438',0,26,0,-1,.5,{seed:v+3}),limb(1.2,.4,10,'#1a1626',0,31,0,.3,-.9,{seed:v+5})];
+    for(let i=0;i<6;i++){const a=i*2.1+v,y=4+i*5,r=4.6-i*.4;p.push(P(box(.9,2.6,.6),i%2?'#ff6a5f':'#f0a040',Math.cos(a)*r,y,Math.sin(a)*r,{ry:-a,glow:true,sway:0}))}
+    for(let i=0;i<3;i++)p.push(P(blob(1.2,i,.3,1),'#ff6a5f',Math.cos(i*2+v)*12,1,Math.sin(i*2+v)*10,{sy:.4,glow:true,sway:0}));return p},
   spire:(t,v)=>{const sp=(r,h,x,z,tilt,c,s)=>{const g=new ConeGeometry(r,h,7,4),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),u=y/h+.5,k=1+.22*(hs(Math.round(y),Math.round(Math.atan2(p.getZ(i),p.getX(i))*3)+s)-.5)*(1-u);p.setX(i,p.getX(i)*k+Math.sin(u*3+s)*r*.2);p.setZ(i,p.getZ(i)*k)}return P(g,c,x,h/2,z,{rz:tilt,sway:0})};
     return[sp(11,76,0,0,.03,t.canopy[v],v),sp(7.5,44,11,4,-.16,t.canopy[(v+1)%3],v+3),sp(6,30,-10,6,.2,t.canopy[(v+2)%3],v+5),P(blob(2,1,.3,1),t.glow,-3,24,8.4,{sy:5.5,sx:.5,sz:.5,glow:true,sway:0,rz:.08}),P(blob(1.6,2,.3,1),t.glow,5,15,9,{sy:4,sx:.5,sz:.5,glow:true,sway:0,rz:-.2})]}
 };
-const petals=(n,r,col,x,y,z,w=2.6)=>Array.from({length:n},(_,i)=>{const a=i/n*6.283;return P(blob(w*.62,i,0,1),col,x+Math.cos(a)*r,y,z+Math.sin(a)*r,{sy:.4,sx:1.25,ry:-a})});
-const bladesAt=(t,v,n,R,h,w,x=0,z=0)=>Array.from({length:n},(_,i)=>{const a=i*2.39996+v,q=R*Math.sqrt((i+.4)/n),k=.65+.6*hs(i,v+n);return P(bladeGeo(w,h*k,h*.45*hs(v+3,i),a),t.grass[(v+i)%3],x+Math.cos(a)*q,0,z+Math.sin(a)*q,{lit:.05*(i%3)})});
+const petals=(n,r,col,x,y,z,w=2.6,short=0)=>Array.from({length:n},(_,i)=>{const a=i/n*6.283;return P(blob(w*.62,i,0,1),col,x+Math.cos(a)*r,y,z+Math.sin(a)*r,{sy:.4,sx:1.25,ry:-a,short})});
+const bladesAt=(t,v,n,R,h,w,x=0,z=0)=>Array.from({length:n},(_,i)=>{const a=i*2.39996+v,q=R*Math.sqrt((i+.4)/n),k=.65+.6*hs(i,v+n);return P(bladeGeo(w,h*k,h*.45*hs(v+3,i),a),t.grass[(v+i)%3],x+Math.cos(a)*q,0,z+Math.sin(a)*q,{lit:.05*(i%3),short:1})});
 const SMALL={
   shrub:(t,v)=>[...[[8.5,0,7,0],[7,-7,5.5,3],[6.6,7,6,-2],[5.6,1,5,7]].flatMap(([r,x,y,z],i)=>[P(blob(r,v*5+i,.15),t.shrub[(v+i)%3],x,y,z,{sy:.86,sway:.4,round:1}),...tufts(8,r,x,y,z,t.shrub,v+i,{flat:.86,size:1.9,sway:.4})]),...(v===1?[0,1,2,3,4].map(i=>P(blob(1.1,i,0,1),t.flower[i%3],Math.cos(i*2.4)*7,9+i%3*2,Math.sin(i*2.4)*6,{sway:.4})):[])],
   thicket:(t,v)=>{const p=[];for(let i=0;i<13;i++){const a=i*2.4+v,R=14*Math.sqrt((i+.5)/13),h=28+hs(i,v)*16;p.push(P(bladeGeo(4.4,h,5+7*hs(v,i),a,.55),t.canopy[(i+v)%3],Math.cos(a)*R,0,Math.sin(a)*R*.7,{sway:1.1}))}return p.concat(bladesAt(t,v,7,13,14,2.4))},
   grass:(t,v)=>bladesAt(t,v,9,5,11,1.9),
-  fern:(t,v)=>Array.from({length:8},(_,i)=>{const a=i/8*6.283+v*.4,h=9+3*hs(i,v);return P(bladeGeo(4.2,h,10+2*hs(v,i),a),t.grass[(v+i)%2],0,0,0,{lit:.04*(i%3)})}),
-  flower:(t,v)=>[0,1,2].flatMap(k=>{const a=k*2.1+v,x=Math.cos(a)*3.6,z=Math.sin(a)*3.6,y=7+k*1.6;return[P(cyl(.4,.5,y,4),t.grass[0],x,y/2,z),P(bladeGeo(1.8,5,3.4,a),t.grass[1],x,0,z),...petals(5,1.9,t.flower[(v+k)%3],x,y,z,2.3),P(blob(1.05,k,0,1),t.flower[(v+k+1)%3],x,y+.4,z,{sy:.7})]}),
+  fern:(t,v)=>Array.from({length:8},(_,i)=>{const a=i/8*6.283+v*.4,h=9+3*hs(i,v);return P(bladeGeo(4.2,h,10+2*hs(v,i),a),t.grass[(v+i)%2],0,0,0,{lit:.04*(i%3),short:1})}),
+  flower:(t,v)=>[0,1,2].flatMap(k=>{const a=k*2.1+v,x=Math.cos(a)*3.6,z=Math.sin(a)*3.6,y=7+k*1.6;return[P(cyl(.4,.5,y,4),t.grass[0],x,y/2,z,{short:1}),P(bladeGeo(1.8,5,3.4,a),t.grass[1],x,0,z,{short:1}),...petals(5,1.9,t.flower[(v+k)%3],x,y,z,2.3,1),P(blob(1.05,k,0,1),t.flower[(v+k+1)%3],x,y+.4,z,{sy:.7,short:1})]}),
   mush:(t,v)=>{const c=['#a8302a','#c88a30','#6a4c9a'][v];return[P(trunkGeo(1.7,1.1,5.5,{bend:.6,flare:.3}),'#e8e4d0',0,0,0,{sway:0}),P(capGeo(5.2,4.2,v),c,0,5,0,{sway:0}),P(trunkGeo(1.1,.8,3.4,{bend:.4,flare:.3}),'#e8e4d0',5,0,2.5,{sway:0}),P(capGeo(3.1,2.6,v+1),c,5,3,2.5,{sway:0}),...[0,1,2,3].map(i=>P(blob(.75,i,0,1),'#f8f4e4',Math.cos(i*1.7)*2.6,8.1-i*.3,Math.sin(i*1.7)*2.6,{sy:.5,sway:0}))]},
   rock:(t,v)=>{const c=['#7c7886','#928e80','#625e6e'][v];return[P(rockGeo(9,v+1,.2),c,0,2.6,0,{sy:.68,sz:.86,sway:0}),P(rockGeo(4.6,v+4,.2),c,8.5,1.2,4,{sy:.7,sway:0,lit:.06}),P(rockGeo(3,v+7,.2),c,-8,.8,5,{sy:.7,sway:0,lit:-.05}),P(blob(5,v,.2,1),t.grass[0],-2,7.6,-1,{sy:.22,sway:0})]},
-  reed:(t,v)=>[...Array.from({length:6},(_,i)=>{const a=i*2.4+v;return P(bladeGeo(2,20+8*hs(i,v),5*hs(v,i)+1,a,.5),t.grass[(v+i)%3],Math.cos(a)*3.4,0,Math.sin(a)*3.4)}),...[0,1].flatMap(i=>[P(cyl(.45,.55,23+i*4,4),t.grass[(v+1)%3],i*4-2,11.5+i*2,i*2-1),P(blob(1.5,i,0,1),'#6a4c34',i*4-2,24+i*4,i*2-1,{sy:2})])],
+  reed:(t,v)=>[...Array.from({length:6},(_,i)=>{const a=i*2.4+v;return P(bladeGeo(2,20+8*hs(i,v),5*hs(v,i)+1,a,.5),t.grass[(v+i)%3],Math.cos(a)*3.4,0,Math.sin(a)*3.4,{short:1})}),...[0,1].flatMap(i=>[P(cyl(.45,.55,23+i*4,4),t.grass[(v+1)%3],i*4-2,11.5+i*2,i*2-1),P(blob(1.5,i,0,1),'#6a4c34',i*4-2,24+i*4,i*2-1,{sy:2})])],
   lily:(t,v)=>[...[[6,0,0],[4.2,7.5,3],[3.4,-5,6]].map(([r,x,z],i)=>P(new CylinderGeometry(r,r*.9,.7,12,1,false,.35+i,5.8),t.grass[(v+i)%3],x,.6,z,{sway:0,lit:.05})),...petals(6,1.9,t.flower[v],1,1.9,.5,2.4),...petals(4,.9,t.flower[v],1,2.8,.5,1.9),P(blob(.9,1,0,1),'#f0e070',1,3.2,.5)],
   house:null
 };
 const WOOD='#a67c4e',WOOD_L='#c69c66',WOOD_D='#7c5836';
 const EXTRAS={
   stone:(t,v)=>[P(rockGeo(7.5,v+2,.16,2),['#7c7886','#8f8b7e','#625e6e'][v],0,11,0,{sy:2.1+v*.3,sz:.62,rz:(v-1)*.09,sway:0}),P(blob(4.6,v,.2,1),t.grass[0],2,1,4,{sy:.4,sway:0}),P(rockGeo(3.2,v+5,.2),'#6e6a78',8,1,2,{sy:.7,sway:0})],
-  flowerbed:(t,v)=>[0,1,2,3,4,5,6].flatMap(i=>{const a=i*2.4,R=2.6*Math.sqrt(i)+1,x=Math.cos(a)*R*1.5,z=Math.sin(a)*R*1.3,y=5+3*hs(i,v);return[P(cyl(.35,.45,y,3),t.grass[0],x,y/2,z),...petals(5,1.6,t.flower[(v+i)%3],x,y,z,2),P(blob(.9,i,0,1),'#f0e070',x,y+.3,z,{sy:.7})]}).concat(bladesAt(t,v,8,10,7,1.6)),
+  flowerbed:(t,v)=>[0,1,2,3,4,5,6].flatMap(i=>{const a=i*2.4,R=2.6*Math.sqrt(i)+1,x=Math.cos(a)*R*1.5,z=Math.sin(a)*R*1.3,y=5+3*hs(i,v);return[P(cyl(.35,.45,y,3),t.grass[0],x,y/2,z,{short:1}),...petals(5,1.6,t.flower[(v+i)%3],x,y,z,2,1),P(blob(.9,i,0,1),'#f0e070',x,y+.3,z,{sy:.7,short:1})]}).concat(bladesAt(t,v,8,10,7,1.6)),
   stump:(t,v)=>[P(trunkGeo(7.6,6.2,9,{seed:v,flare:.45,seg:12}),t.trunk,0,0,0,{sway:0}),P(cyl(6.1,6.1,.5,14),'#d09a50',0,9.1,0,{sway:0}),P(cyl(3.9,3.9,.5,12),'#b8803c',0,9.3,0,{sway:0}),P(cyl(1.6,1.6,.5,9),'#d8a860',0,9.5,0,{sway:0}),...(v?[P(capGeo(3,1.6,v),'#e0a050',7,4,2,{sway:0})]:[])],
   log:(t,v)=>[P(cyl(4.6,5,34,12),t.trunk,0,4.2,0,{rz:Math.PI/2,sway:0}),P(cyl(4,4,.6,12),'#d09a50',17.2,4.2,0,{rz:Math.PI/2,sway:0}),P(cyl(4.3,4.3,.6,12),'#d09a50',-17.2,4.2,0,{rz:Math.PI/2,sway:0}),limb(1.6,.9,7,t.trunk,4,7,0,-.5,.4,{sway:0}),P(blob(5,v,.2,1),t.grass[0],-6,8,0,{sy:.25,sx:1.4,sway:0})],
-  fernbed:(t,v)=>[-8,0,8].flatMap((x,j)=>Array.from({length:6},(_,i)=>{const a=i/6*6.283+j;return P(bladeGeo(3.6,8,9,a),t.grass[(v+i)%3],x,0,j*5-5)})),
+  fernbed:(t,v)=>[-8,0,8].flatMap((x,j)=>Array.from({length:6},(_,i)=>{const a=i/6*6.283+j;return P(bladeGeo(3.6,8,9,a),t.grass[(v+i)%3],x,0,j*5-5,{short:1})})),
   mound:(t,v)=>[P(capGeo(27,10,v,.08),t.gnd,0,0,0,{sway:0,round:1}),P(rockGeo(4.4,v,.2),'#7c7886',4,13,0,{sy:1.7,sway:0}),...bladesAt(t,v,8,20,9,1.8)],
   web:(t,v)=>[P(trunkGeo(1.5,.9,25,{bend:3,seed:v}),'#4a3524',-13,0,0,{sway:0}),P(trunkGeo(1.5,.9,25,{bend:3,seed:v+2}),'#4a3524',13,0,0,{sway:0}),...[0,1,2,3].map(i=>P(cyl(.3,.3,27,4),'#e8e4d0',0,15,0,{rz:Math.PI/2+i*Math.PI/4,sway:.2})),...[4,7.5,11].map(r=>P(new TorusGeometry(r,.28,4,10),'#e8e4d0',0,15,0,{sway:.2}))],
   bones:(t,v)=>[P(blob(3.6,v,.08,2),'#ece6d4',0,3,0,{sway:0}),P(blob(.9,1,0,1),'#2a2430',1.3,3.2,3,{sway:0}),P(blob(.9,1,0,1),'#2a2430',-1.3,3.2,3,{sway:0}),...[[6,2,.5+v,9],[-5,-2,-.4,7]].flatMap(([x,z,r,L])=>[P(cyl(.7,.7,L,6),'#d4cebc',x,1,z,{rz:Math.PI/2,ry:r,sway:0}),P(blob(1.2,1,0,1),'#d4cebc',x+Math.cos(r)*L/2,1,z-Math.sin(r)*L/2,{sway:0}),P(blob(1.2,1,0,1),'#d4cebc',x-Math.cos(r)*L/2,1,z+Math.sin(r)*L/2,{sway:0})])],
@@ -142,31 +185,35 @@ EXTRAS.cobble=(t,v)=>{const p=[],g=new Color(t.gnd).lerp(new Color('#9a958a'),.6
 /* a bridge tile (40 × 40): five rounded planks across the way it runs (along x), on two beams */
 EXTRAS.deck=(t,v)=>[-13,13].map(z=>P(cyl(2,2,40,7),WOOD_D,0,.4,z,{rz:Math.PI/2,sway:0})).concat([0,1,2,3,4].map(i=>{const g=new CylinderGeometry(3.7,3.7,40.6+hs(i,v)*1.6,8,1);g.scale(1,1,.36);return P(g,[WOOD,WOOD_L,'#b48a58','#9a7044'][(i+v*2)%4],-16+i*8,2.5+hs(v,i)*.5,0,{rx:Math.PI/2,ry:0,sway:0})}));
 /* The same model as merged geometry (game axes, vertex colours), for tests and tools.
-   kind: a 2D prop kind (tree uses the stage's tree), an extra, or 'ruin' (a broken column). */
-export function kitGeometry(kind,th,v){const b=builderOf(th,kind,v);
+   kind: a 2D prop kind (tree uses the stage's tree, or k when given), an extra, or 'ruin' (a broken column). */
+export function kitGeometry(kind,th,v,k){const b=builderOf(th,kind,v,k);
   if(!b)return null;const parts=b();return{solid:merge(parts.filter(p=>!p.glow)),glow:merge(parts.filter(p=>p.glow))}}
 /* Which 2D prop kinds become 3D (everything else stays a card) */
 export const VEG_KINDS=['tree','shrub','thicket','grass','fern','flower','mush','rock','reed','lily'];
 export const EXTRA_KINDS=[...Object.keys(EXTRAS),'reed','lily'];
 export const TREE_KINDS=Object.keys(TREES);
+const GLOW_TREES=new Set(['shroom','root','spire','stalk','crystal','ashen']);
+/* Only these hide the player enough to show the see-through outline (voxel.js XRAY_MAT, render order 5); low things (grass,
+   stones, shore stones, bridges, reeds) draw after it, so walking through grass or into water does not flash the outline. */
+const XR_BIG=new Set(['tree','bush','thicket','crag','shrub','column','mound','stone','thornbush','web']);
 
 const hash=(x,y,k)=>{let h=(x*374761393+y*668265263+k*2246822519)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
 
 /* Phones use simpler shapes (1) than computers (0); the next build takes the new level */
 export const setKitDetail=q=>{QL=q?1:0};
-const builderOf=(th,t,v)=>t==='tree'?()=>TREES[th.tree](th,v):t==='ruin'?()=>EXTRAS.column(th,v):SMALL[t]?()=>SMALL[t](th,v):EXTRAS[t]?()=>EXTRAS[t](th,v):null;
+const builderOf=(th,t,v,k)=>t==='tree'?()=>TREES[TREES[k]?k:th.tree](th,v):t==='ruin'?()=>EXTRAS.column(th,v):SMALL[t]?()=>SMALL[t](th,v):EXTRAS[t]?()=>EXTRAS[t](th,v):null;
 /* Many copies of the kits, of which only those near the view are drawn. items: [{t,x,y,v,z,rot,sc}] (rot and sc are picked
    from the spot when left out). mats: {solid,glow}. update(inView) refills the visible copies; call it when the view moves. */
 export function createScatter(th,items,mats,{small=new Set(['grass','flower','lily']),tint=.1}={}){
   const g=new Group(),buckets=new Map(),glows=[],m=new Matrix4(),q=new Quaternion(),s=new Vector3(),pos=new Vector3(),zAxis=new Vector3(0,0,1);let tris=0,count=0;
-  for(const p of items){const v=((p.v|0)%3+3)%3,k=p.t+'|'+v;let b=buckets.get(k);if(!b){const build=builderOf(th,p.t,v);if(!build)continue;b={kind:p.t,v,build,list:[]};buckets.set(k,b)}b.list.push(p)}
+  for(const p of items){const v=((p.v|0)%3+3)%3,tk=p.t==='tree'?(TREES[p.k]?p.k:th.tree):'',k=p.t+'|'+v+'|'+tk;let b=buckets.get(k);if(!b){const build=builderOf(th,p.t,v,tk);if(!build)continue;b={kind:p.t,tk,v,build,list:[]};buckets.set(k,b)}b.list.push(p)}
   for(const b of buckets.values()){const n=b.list.length,parts=b.build(),geos=[[merge(parts.filter(p=>!p.glow)),mats.solid],[merge(parts.filter(p=>p.glow)),mats.glow]].filter(x=>x[0]);
     b.mat=new Float32Array(n*16);b.xy=new Float32Array(n*2);b.col=new Float32Array(n*3);count+=n;
     b.list.forEach((p,i)=>{const h=hash(p.x|0,p.y|0,7),sc=p.sc||(.85+hash(p.x|0,p.y|0,3)*.3),c=p.rot===undefined?1+(hash(p.x|0,p.y|0,5)-.5)*2*tint:1+(hash(p.x|0,p.y|0,5)-.5)*tint;
       q.setFromAxisAngle(zAxis,p.rot===undefined?h*Math.PI*2:p.rot);s.set(sc,sc,sc);pos.set(p.x,p.y,p.z||0);m.compose(pos,q,s);b.mat.set(m.elements,i*16);b.xy[i*2]=p.x;b.xy[i*2+1]=p.y;b.col[i*3]=c*(1+(h-.5)*tint*.6);b.col[i*3+1]=c;b.col[i*3+2]=c*(1-(h-.5)*tint*.6);
-      if(b.kind==='tree'&&(th.tree==='shroom'||th.tree==='root'||th.tree==='spire'))glows.push({x:p.x,y:p.y,z:30+(p.z||0),col:th.glow});
+      if(b.kind==='tree'&&GLOW_TREES.has(b.tk))glows.push({x:p.x,y:p.y,z:30+(p.z||0),col:b.tk==='ashen'?'#ff6a5f':th.glow});
       else if((b.kind==='glowshroom'||b.kind==='crystal'||b.kind==='voidpool'||b.kind==='lava')&&i%2===0)glows.push({x:p.x,y:p.y,z:12,col:th.glow})});
-    b.list=null;b.ims=geos.map(([geo,mat])=>{const im=new InstancedMesh(geo,mat,n);im.castShadow=mat===mats.solid&&!small.has(b.kind);im.receiveShadow=mat===mats.solid;im.frustumCulled=false;im.count=0;im.setColorAt(0,tmpC.set('#fff'));tris+=n*geo.attributes.position.count/3;g.add(im);return im})}
+    b.list=null;b.ims=geos.map(([geo,mat])=>{const im=new InstancedMesh(geo,mat,n);im.castShadow=mat===mats.solid&&!small.has(b.kind);im.receiveShadow=mat===mats.solid;if(!XR_BIG.has(b.kind))im.renderOrder=6;im.frustumCulled=false;im.count=0;im.setColorAt(0,tmpC.set('#fff'));tris+=n*geo.attributes.position.count/3;g.add(im);return im})}
   let seen=0;
   g.userData.update=inView=>{seen=0;for(const b of buckets.values()){const n=b.xy.length/2,[a]=b.ims;let k=0;const M=a.instanceMatrix.array,C=a.instanceColor.array;
       for(let i=0;i<n;i++){if(!inView(b.xy[i*2],b.xy[i*2+1]))continue;M.set(b.mat.subarray(i*16,i*16+16),k*16);C.set(b.col.subarray(i*3,i*3+3),k*3);k++}

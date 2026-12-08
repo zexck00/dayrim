@@ -5,12 +5,17 @@
 const WXN={sun:['Sunny','☀'],breeze:['Breezy','≋'],rain:['Rain','☂'],snow:['Snow','❄'],storm:['Storm','⚡']},WXR=['','Light rain','Steady rain','Heavy rain'];
 function wxLabel(){const w=G.wx||{k:'sun',lv:1},n=WXN[w.k]||WXN.sun,night=wxNight(G.hour);return{icon:w.k==='sun'&&night?'☾':n[1],name:w.k==='rain'?WXR[w.lv]||WXR[2]:w.k==='sun'&&night?'Clear night':n[0]}}
 /* Eased strengths, 0 to 1. A change of weather takes a few seconds to arrive; snow and wet ground take longer to go. */
-const WV={snow:0,wet:0,rain:0,wind:.3,gloom:0,sun:0,breeze:0,storm:0,flake:0,night:0,flash:0,bolt:null,next:6,at:0,w:null};
+const WV={snow:0,wet:0,rain:0,wind:.3,gloom:0,sun:0,breeze:0,storm:0,flake:0,night:0,flash:0,bolt:null,next:6,at:0,w:null,dir:1,drift:0};
+/* The wind blows one way for everything (2026-12-08): rain, snow, the breeze's lines and leaves, and the plants in the 3D
+   views. dir 1 blows toward the left of the screen, -1 toward the right; it is picked from the stage and the weather (the
+   same for every player) and turns over 2 s when the weather changes. drift is how far the wind has carried things. */
+const wxDirOf=w=>(((G&&G.stage)||1)*7+w.k.length*3+(w.lv||1))%2?1:-1;
 const WXT={sun:{wind:.3,sun:1},breeze:{wind:1,breeze:1,sun:.45,gloom:.04},rain:{rain:1,wet:1,gloom:1,wind:.45},snow:{snow:1,flake:1,gloom:.35,wind:.35},storm:{rain:1,wet:1,gloom:1.5,wind:1.25,storm:1,breeze:.4}};
 function wxView(){const now=performance.now(),first=WV.w!==G.w;let dt=Math.min(.25,(now-WV.at)/1000);WV.at=now;const w=G.wx||{k:'sun',lv:1},T0=WXT[w.k]||WXT.sun,lv=w.k==='rain'?[0,.34,.66,1][w.lv]||.66:1;
   const want={snow:0,wet:0,rain:0,wind:.3,gloom:0,sun:0,breeze:0,storm:0,flake:0,...T0};want.rain*=lv;want.wet*=.45+.55*lv;if(w.k==='rain'){want.gloom*=.35+.65*lv;want.wind+=.25*lv}want.night=nightness(G.hour);
   // arriving on a stage shows its weather at once
-  if(first){Object.assign(WV,want);WV.w=G.w;WV.flash=0;WV.bolt=null;WV.next=5+Math.random()*6;return WV}
+  if(first){Object.assign(WV,want);WV.w=G.w;WV.flash=0;WV.bolt=null;WV.next=5+Math.random()*6;WV.dir=wxDirOf(w);return WV}
+  WV.dir+=(wxDirOf(w)-WV.dir)*(1-Math.exp(-dt*1.6));WV.drift+=dt*WV.dir;
   for(const k in want){const sp=k==='snow'?(want[k]>WV[k]?.16:.07):k==='wet'?(want[k]>WV[k]?.3:.06):k==='night'?2:.55;WV[k]+=(want[k]-WV[k])*(1-Math.exp(-dt*sp*1.6))}
   // lightning: a double flicker, and thunder after it, sooner when the strike is near
   WV.flash=Math.max(0,WV.flash-dt*(WV.flash>.5?2.6:1.5));if(WV.bolt&&(WV.bolt.t-=dt)<=0)WV.bolt=null;
@@ -57,16 +62,16 @@ let wxTF={};function wxTintF(col){let cv=wxTF[col];if(cv)return cv;cv=document.c
 /* Rain in three depths, slanting with the wind, and a splash where drops land */
 function wxRain(c,t,ox,oy,q){const v=WV,r=v.rain,sl=.1+.34*Math.max(0,v.wind-.4)+.26*v.storm,N=Math.round((50+230*r+130*v.storm)*q);c.lineCap='round';
   for(let L=0;L<3;L++){const sp=[900,1180,1500][L]*(.85+.25*r),len=[13,21,32][L]*(.75+.5*r),k=[1,1.05,1.2][L],m=Math.round(N*[.46,.34,.2][L]),bw=W+260,bh=H+80;c.strokeStyle=['rgba(168,196,226,.34)','rgba(186,212,238,.44)','rgba(214,232,250,.5)'][L];c.lineWidth=[1,1.3,1.8][L];c.beginPath();
-    for(let i=0;i<m;i++){const u=i+L*977,s=sp*(.85+.3*wxH(u,1)),y=wxMod(wxH(u,2)*bh+oy*k+t*s,bh)-40,x=wxMod(wxH(u,3)*bw+ox*k-t*s*sl,bw)-130;c.moveTo(x,y);c.lineTo(x+len*sl,y-len)}c.stroke()}
+    for(let i=0;i<m;i++){const u=i+L*977,s=sp*(.85+.3*wxH(u,1)),y=wxMod(wxH(u,2)*bh+oy*k+t*s,bh)-40,x=wxMod(wxH(u,3)*bw+ox*k-WV.drift*s*sl,bw)-130;c.moveTo(x,y);c.lineTo(x+len*sl*WV.dir,y-len)}c.stroke()}
   // each splash stays on its spot of ground for its short life
   const M=Math.round((16+90*r)*q);c.strokeStyle='rgba(214,232,248,.6)';c.fillStyle='rgba(226,240,252,.75)';c.lineWidth=1.1;for(let i=0;i<M;i++){const T1=.42+.2*wxH(i,31),z=t/T1+wxH(i,32),cy=Math.floor(z),f=z-cy,x=wxMod(wxH(i*13+cy*7,33)*W+ox,W),y=wxMod(wxH(i*17+cy*11,34)*H+oy,H);c.globalAlpha=(1-f)*(.35+.4*r);c.beginPath();c.ellipse(x,y,1.5+7*f,.8+3.4*f,0,0,TAU);c.stroke();if(f<.6){const h=Math.sin(f/.6*Math.PI)*6;c.fillRect(x-3-4*f,y-h,1.6,1.6);c.fillRect(x+2+4*f,y-h*.8,1.6,1.6)}}c.globalAlpha=1}
 /* Snow: small far flakes and big soft near ones, swaying down */
-function wxSnow(c,t,ox,oy,q){const a=WV.flake,N=Math.round(230*q*a),w=20+70*Math.max(0,WV.wind-.3);for(let i=0;i<N;i++){const L=wxH(i,41),near=L>.9,k=.96+.3*L*L,s=near?9+7*wxH(i,42):2.4+4*L,bw=W+40,bh=H+40,x=wxMod(wxH(i,43)*bw+ox*k-t*w*(.5+L)+Math.sin(t*(.5+.6*wxH(i,45))+i)*(8+16*L),bw)-20,y=wxMod(wxH(i,44)*bh+oy*k+t*(30+64*L),bh)-20;c.globalAlpha=a*(near?.42:.62+.3*L);c.drawImage(wxFlake,x,y,s,s)}c.globalAlpha=1}
+function wxSnow(c,t,ox,oy,q){const a=WV.flake,N=Math.round(230*q*a),w=20+70*Math.max(0,WV.wind-.3);for(let i=0;i<N;i++){const L=wxH(i,41),near=L>.9,k=.96+.3*L*L,s=near?9+7*wxH(i,42):2.4+4*L,bw=W+40,bh=H+40,x=wxMod(wxH(i,43)*bw+ox*k-WV.drift*w*(.5+L)+Math.sin(t*(.5+.6*wxH(i,45))+i)*(8+16*L),bw)-20,y=wxMod(wxH(i,44)*bh+oy*k+t*(30+64*L),bh)-20;c.globalAlpha=a*(near?.42:.62+.3*L);c.drawImage(wxFlake,x,y,s,s)}c.globalAlpha=1}
 /* Breeze: the wind itself as thin curling lines, and the stage's own leaves carried along it */
 function wxBreeze(c,t,ox,oy,q){const a=WV.breeze,bw=W+420,bh=H+60;c.lineCap='round';
   for(let i=0;i<9*q;i++){const T1=2.2+1.4*wxH(i,51),z=t/T1+wxH(i,52),cy=Math.floor(z),f=z-cy,x0=wxMod(wxH(i*7+cy,53)*bw+ox,bw)-320,y0=wxMod(wxH(i*5+cy,54)*bh+oy,bh)-30,len=150+170*wxH(i+cy,55),A=8+10*wxH(i,56),e=f*1.5,s=Math.max(0,e-.5),k=Math.min(1,e);if(k<=s)continue;const curl=wxH(i+cy,57)>.55;
-    c.strokeStyle='rgba(244,250,255,'+(.34*a*Math.sin(Math.min(1,f)*Math.PI)).toFixed(3)+')';c.lineWidth=1.6;c.beginPath();const n=18;for(let j=0;j<=n;j++){const u=s+(k-s)*j/n;let x=x0+u*len,y=y0+Math.sin(u*5+i)*A+u*18;if(curl&&u>.72){const g=(u-.72)/.28,R=13*(1-.5*g),h=g*5.4;x=x0+.72*len+Math.sin(h)*R;y=y0+Math.sin(3.6+i)*A+R*(Math.cos(h)-1)}j?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
-  const L=G.w.biome.leaf||['#7a9a4a'],N=Math.round(34*q*a);for(let i=0;i<N;i++){const sp=120+130*wxH(i,61),k=1+.12*wxH(i,62),x=wxMod(wxH(i,63)*(W+80)+ox*k+t*sp,W+80)-40,y=wxMod(wxH(i,64)*(H+80)+oy*k+t*sp*.2+Math.sin(t*1.7+i)*18,H+80)-40,r=t*(2+3*wxH(i,65))+i,s=3+3*wxH(i,66);c.save();c.translate(x,y);c.rotate(r);c.scale(1,.35+.65*Math.abs(Math.sin(r*1.3)));c.globalAlpha=.9*a;c.fillStyle=L[i%L.length];c.beginPath();c.moveTo(-s*1.5,0);c.quadraticCurveTo(0,-s,s*1.5,0);c.quadraticCurveTo(0,s,-s*1.5,0);c.fill();c.restore()}c.globalAlpha=1}
+    c.strokeStyle='rgba(244,250,255,'+(.34*a*Math.sin(Math.min(1,f)*Math.PI)).toFixed(3)+')';c.lineWidth=1.6;c.beginPath();const n=18;for(let j=0;j<=n;j++){const u=s+(k-s)*j/n;let x=x0-WV.dir*u*len,y=y0+Math.sin(u*5+i)*A+u*18;if(curl&&u>.72){const g=(u-.72)/.28,R=13*(1-.5*g),h=g*5.4;x=x0-WV.dir*(.72*len+Math.sin(h)*R);y=y0+Math.sin(3.6+i)*A+R*(Math.cos(h)-1)}j?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+  const L=G.w.biome.leaf||['#7a9a4a'],N=Math.round(34*q*a);for(let i=0;i<N;i++){const sp=120+130*wxH(i,61),k=1+.12*wxH(i,62),x=wxMod(wxH(i,63)*(W+80)+ox*k-WV.drift*sp,W+80)-40,y=wxMod(wxH(i,64)*(H+80)+oy*k+t*sp*.2+Math.sin(t*1.7+i)*18,H+80)-40,r=t*(2+3*wxH(i,65))+i,s=3+3*wxH(i,66);c.save();c.translate(x,y);c.rotate(r);c.scale(1,.35+.65*Math.abs(Math.sin(r*1.3)));c.globalAlpha=.9*a;c.fillStyle=L[i%L.length];c.beginPath();c.moveTo(-s*1.5,0);c.quadraticCurveTo(0,-s,s*1.5,0);c.quadraticCurveTo(0,s,-s*1.5,0);c.fill();c.restore()}c.globalAlpha=1}
 /* Classic view: snow lies on the land and rain leaves it dark with puddles (the 3D views do this in their own light) */
 function wxGround(l,t,r,b){const v=WV;if(v.snow<.04&&v.wet<.04)return;const {map,ground,deco}=G.w;for(let y=Math.max(0,t);y<=Math.min(MH-1,b);y++)for(let x=Math.max(0,l);x<=Math.min(MW-1,r);x++){const i=y*MW+x,g=ground[i],px=x*T,py=y*T,d=deco[i],water=!map[i]&&g===3;if(water)continue;
     if(v.wet>.04){ctx.fillStyle='rgba(20,30,48,'+(.2*v.wet).toFixed(3)+')';ctx.fillRect(px,py,T+.5,T+.5);if(!map[i]&&g<3&&d%6===0){ctx.fillStyle='rgba(150,180,210,'+(.34*v.wet).toFixed(3)+')';ctx.beginPath();ctx.ellipse(px+20,py+22,8+d%9,4+d%4,0,0,TAU);ctx.fill()}}

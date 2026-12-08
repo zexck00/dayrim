@@ -3,10 +3,10 @@
    rain lands, and choppier waves in wind. Colours come from the stage theme (the Last Night's "water" is lava, so it
    glows instead of taking the light). */
 import {BufferGeometry,Float32BufferAttribute,Mesh,ShaderMaterial,Color,Vector2,Vector3,Uniform,DataTexture,RedFormat,UnsignedByteType,LinearFilter,ClampToEdgeWrapping} from '../vendor/three.module.js';
-import {WXU,NOISE_GLSL} from './weather.js';
+import {WXU,NOISE_GLSL,GROUND} from './weather.js';
 
 const VERT=`varying vec2 vW;void main(){vW=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-const FRAG=`uniform vec3 deep,shallow,foam,hi;uniform float t,light,glow,px,wind,rain,snow;uniform vec2 size;uniform sampler2D field;varying vec2 vW;
+const FRAG=`uniform vec3 deep,shallow,foam,hi;uniform float t,light,glow,px,wind,rain,snow;uniform vec2 size;uniform sampler2D field;uniform vec4 wade[8];varying vec2 vW;
 ${NOISE_GLSL}
 void main(){
   vec2 w=px>0.?floor(vW/px)*px:vW;
@@ -28,6 +28,10 @@ void main(){
   // rings where rain lands
   if(rain>.01){for(int k=0;k<2;k++){vec2 g=w/(17.+float(k)*9.)+float(k)*5.3,i=floor(g),q=fract(g)-.5-.4*(vec2(wxh(i),wxh(i+7.))-.5);float ph=fract(t*(1.1+.3*float(k))+wxh(i+3.)),rr=length(q);
     c+=foam*smoothstep(.05,.0,abs(rr-ph*.4))*(1.-ph)*rain*.5;}}
+  // anyone wading: a collar of foam round the body and rings spreading from it, bigger while it moves and just after it lands
+  for(int k=0;k<8;k++){vec4 q=wade[k];if(q.z<=0.)continue;float dd=length(vW-q.xy);if(dd>60.)continue;
+    c=mix(c,foam,smoothstep(2.2,0.,abs(dd-8.5-sin(t*5.+q.x)*.8))*.55*min(1.,q.z));
+    for(int j=0;j<2;j++){float ph=fract(t*(.9+.4*q.z)+float(j)*.5+q.x*.013),r=9.+ph*(22.+18.*q.w);c=mix(c,foam,smoothstep(1.8,0.,abs(dd-r))*(1.-ph)*.5*min(1.,q.z+q.w));}}
   // ice creeping in from the shore in snow
   c=mix(c,vec3(.8,.89,.95),snow*(1.-glow)*(1.-smoothstep(.05,.2+.1*n,e))*.7);
   gl_FragColor=vec4(c*mix(light,1.,glow),1.);
@@ -46,9 +50,10 @@ export function buildWater(st,th,px){
   const tex=new DataTexture(F,MW,MH,RedFormat,UnsignedByteType);tex.minFilter=tex.magFilter=LinearFilter;tex.wrapS=tex.wrapT=ClampToEdgeWrapping;tex.unpackAlignment=1;tex.needsUpdate=true;
   const c=h=>new Vector3(...new Color(h).toArray()),lava=th.tree==='spire';
   const mat=new ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,uniforms:{deep:new Uniform(c(th.water.deep)),shallow:new Uniform(c(th.water.shallow)),foam:new Uniform(c(th.water.foam)),hi:new Uniform(c(th.water.hi)),
-    t:new Uniform(0),light:new Uniform(1),glow:new Uniform(lava?1:0),px:new Uniform(px||0),size:new Uniform(new Vector2(MW*T,MH*T)),field:new Uniform(tex),wind:WXU.wind,rain:WXU.rain,snow:WXU.snow}});
-  const m=new Mesh(g,mat);m.frustumCulled=false;m.receiveShadow=false;m.renderOrder=0;
-  m.userData.update=(time,light,iso)=>{mat.uniforms.t.value=time;mat.uniforms.light.value=light;mat.uniforms.px.value=iso?0:(px||0)};
+    t:new Uniform(0),light:new Uniform(1),glow:new Uniform(lava?1:0),wade:WXU.wade,px:new Uniform(px||0),size:new Uniform(new Vector2(MW*T,MH*T)),field:new Uniform(tex),wind:WXU.wind,rain:WXU.rain,snow:WXU.snow}});
+  const m=new Mesh(g,mat);m.frustumCulled=false;m.receiveShadow=false;m.renderOrder=6;// after the see-through outline (5): a wader is not hidden
+  m.userData.update=(time,light,iso)=>{m.position.z=GROUND.water<0?GROUND.water-.8:0;// the water lies below the ground (land.js groundField)
+    mat.uniforms.t.value=time;mat.uniforms.light.value=light;mat.uniforms.px.value=iso?0:(px||0)};
   m.userData.dispose=()=>{g.dispose();mat.dispose();tex.dispose()};
   return m;
 }

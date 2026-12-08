@@ -142,7 +142,7 @@ function w3End(lt){
   // back to the screen with the usual world transform, for damage numbers and callouts
   ctx.setTransform(zoom*dpr,0,0,zoom*dpr,(W/2-W3.f.cx*zoom)*dpr,(H/2-W3.f.cy*zoom)*dpr);
   if(W3.f.iso){vxDust();vxBlobs()}
-  W3.frame=Object.assign({W,H,dpr,cards:W3.cards,opts:W3.f.iso?{pal:false,ink:false,dither:false}:W3.opts,heroes:W3.heroes,blocks:W3.blocks,hero:W3.f.iso&&G.p&&!(G.p.deadT>0)?{x:G.p.x,y:G.p.y}:null,fade:W3.opts.wallFade!==false,tide:G.tide||0,wx:{snow:WV.snow,wet:WV.wet,rain:WV.rain,wind:WV.wind,gloom:Math.min(1,WV.gloom)}},W3.f,lt,W3.f.iso?{dark:lt.night,lamp:vxLamp(),outline:W3.opts.outline!==false,xray:W3.opts.xray!==false,fg:vxFgKind(),still:camCalm()||reduced,fgSeed:G.stage||1,hour:G.hour,stage:G.stage,cut:vxCuts(),push:vxPushers()}:{});
+  W3.frame=Object.assign({W,H,dpr,cards:W3.cards,opts:W3.f.iso?{pal:false,ink:false,dither:false}:W3.opts,heroes:W3.heroes,blocks:W3.blocks,hero:W3.f.iso&&G.p&&!(G.p.deadT>0)?{x:G.p.x,y:G.p.y}:null,fade:W3.opts.wallFade!==false,tide:G.tide||0,wx:{snow:WV.snow,wet:WV.wet,rain:WV.rain,wind:WV.wind,dir:WV.dir,gloom:Math.min(1,WV.gloom)}},W3.f,lt,W3.f.iso?{dark:lt.night,lamp:vxLamp(),outline:W3.opts.outline!==false,xray:W3.opts.xray!==false,fg:vxFgKind(),still:camCalm()||reduced,fgSeed:G.stage||1,hour:G.hour,stage:G.stage,cut:vxCuts(),push:vxPushers()}:{});
   // text held back from the pixel layer is drawn here at full screen resolution
   const o=FX3.layer.overCtx,S=ctx.getTransform(),list=W3.f.iso?(FX3.layer.underCtx.__txt||[]):(o.__txt||[]);ctx.save();
   for(const t of list){if(W3.f.iso){const m=W3.baseInv.multiply(t.m),p=m.transformPoint(new DOMPoint(t.x,t.y)),a=vxAnchor(p.x,p.y),P=vxScreen(a.x,a.y,a.z),k=W3.f.s;
@@ -235,7 +235,8 @@ Object.defineProperty(W3.opts,'vx',{get:()=>({on:VX.on,light:VX_SPD.light,ms:+VX
 // the checks run only while playing: menus, pause and dialogue (the haven's stations open menus) keep the voxel view
 setInterval(()=>{if(G&&G.mode==='play'){if(VX.on){if(!vxAllowed())vxStop('');else if(!vxOn()&&!VX.starting&&!FX3.loading)vxStop('')}else if(VX.want&&!VX.starting&&!FX3.failed&&vxAllowed())vxStart()}vxButton()},250);
 /* view helpers for the voxel camera (CSS pixels on screen) */
-function vxScreen(x,y,z){const f=W3.f;if(f&&f.cam)return FX3.mod.camProject(f.cam,x,y,z||0);const g=f||{cx:G.cam.x,cy:G.cam.y,s:vxScale()};return FX3.mod.isoProject(x,y,z||0,g.cx,g.cy,W,H,g.s)}
+/* z is above the ground where it rises and dips, or the water's surface (three/land.js groundField) */
+function vxScreen(x,y,z){const f=W3.f,gs=FX3.mod&&FX3.mod.GROUND,zz=(z||0)+(gs?gs.stand(x,y):0);if(f&&f.cam)return FX3.mod.camProject(f.cam,x,y,zz);const g=f||{cx:G.cam.x,cy:G.cam.y,s:vxScale()};return FX3.mod.isoProject(x,y,zz,g.cx,g.cy,W,H,g.s)}
 /* aim: the follow camera casts a ray through the cursor to hand height; the isometric view keeps its own maths */
 function vxUnproject(sx,sy){const c=W3.f&&W3.f.cam;if(c&&c.persp)return FX3.mod.camUnproject(c,sx,sy,18);return FX3.mod.isoUnproject(sx,sy,G.cam.x,G.cam.y,W,H,vxScale(),18)}
 function vxInView(o){const f=W3.f;return f.cam?FX3.mod.camInView(f.cam,o.x,o.y,90):FX3.mod.isoInView(o.x,o.y,f.cx,f.cy,W,H,f.s,90)}

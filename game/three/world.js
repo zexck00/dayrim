@@ -7,7 +7,7 @@ import {createPost} from './post.js';
 import {createLighting} from './lighting.js';
 import {createCards} from './characters.js';
 import {VEG_KINDS} from './vegetation.js';
-import {WXU,VX_FADE} from './weather.js';
+import {WXU,VX_FADE,GROUND,landMaterial} from './weather.js';
 import {buildLand} from './land.js';
 import {buildWater} from './water.js';
 import {createVfx} from './vfx.js';
@@ -17,8 +17,9 @@ import {DAYRIM64,hexToRgb,nearest} from './palette.js';
 import {createHeroes,createDynBlocks,isoMatrix,isoDepth,isoInView,BILL_V,ISO_R,camMatrix,camDepth,camInView,CAM_NEAR,LIFE} from './voxel.js';
 export {ISO_R,ISO_U,isoProject,isoUnproject,isoScale,isoSpan,isoInView,isoDepth,ISO_TURN,ISO_ELEV,HOUSE,createPreview,CAM_FOV,camFit,camMatrix,camDepth,camProject,camUnproject,camInView,camCorners,camArea,camSpan} from './voxel.js';
 export {CAM_ZONES,CAM_FLY,camZone,camSpring,camShake,camForeground} from './camera.js';
+export {GROUND} from './weather.js';
 import {camForeground} from './camera.js';
-import {Group} from '../vendor/three.module.js';
+import {Group,MeshLambertMaterial} from '../vendor/three.module.js';
 export {DAYRIM64,buildLut,nearest,lutLookup} from './palette.js';
 export {STAGE_THEMES,themeFor,THEME_KEYS} from './stages.js';
 export {VEG_KINDS,EXTRA_KINDS,TREE_KINDS,scatterExtras} from './vegetation.js';
@@ -53,14 +54,18 @@ export function createWorld(canvas){
   // voxel preview: block stage built on demand, block heroes
   const heroRoot=new Group();scene.add(heroRoot);const heroes=createHeroes(heroRoot),dyn=createDynBlocks(heroRoot);
   // foreground clumps (follow camera only, A3): branches in forests, tall grass elsewhere, standing just below the bottom edge
-  const fg=new Group();scene.add(fg);const fgBox=new BoxGeometry(1,1,1),fgLeaf=new MeshBasicMaterial({color:0x1a2a18,side:2}),fgLeaf2=new MeshBasicMaterial({color:0x22341e,side:2}),fgGrass=new MeshBasicMaterial({color:0x3a5a2a,side:2}),fgGrass2=new MeshBasicMaterial({color:0x4a6a32,side:2}),fgStem=new MeshBasicMaterial({color:0x1c1610,side:2}),fgSlots=[];
+  const wetSeen=new Map(),splashAt=new Map();
+  const fg=new Group();scene.add(fg);const fgBox=new BoxGeometry(1,1,1),fgLeaf=new MeshLambertMaterial({color:0x1a2a18,side:2}),fgLeaf2=new MeshLambertMaterial({color:0x22341e,side:2}),fgLeaf3=new MeshLambertMaterial({color:0x2a4024,side:2}),fgGrass=new MeshLambertMaterial({color:0x3a5a2a,side:2}),fgGrass2=new MeshLambertMaterial({color:0x4a6a32,side:2}),fgStem=new MeshLambertMaterial({color:0x1c1610,side:2}),fgSlots=[];
   for(let i=0;i<6;i++){const g=new Group(),br=new Group(),gr=new Group(),bx=(m,x,y,z,w,d,h,p)=>{const o=new Mesh(fgBox,m);o.position.set(x,y,z);o.scale.set(w,d,h);o.frustumCulled=false;p.add(o)};
     // a branch: a trunk that stretches to the height, and a crown of leaf blocks that keeps its size
     const trunk=new Mesh(fgBox,fgStem),crown=new Group();trunk.frustumCulled=false;trunk.scale.set(.1,.1,1);br.add(trunk,crown);
-    for(let k=0;k<11;k++){const a=k*2.39+i,r=.12+.3*((k*7+i*3)%5)/5;bx(k%3?fgLeaf:fgLeaf2,Math.cos(a)*r,Math.sin(a)*r,-.12+.24*((k*5+i)%4)/4,.22+.1*(k%2),.22+.1*((k+1)%2),.14,crown)}
+    // lit like the land, so it darkens at night; many small leaf blocks in a dome rather than a few big slabs (2026-12-08)
+    for(let k=0;k<26;k++){const a=k*2.39+i,r=.44*Math.sqrt((k+.5)/26),j=((k*7+i*3)%5)/5;bx([fgLeaf,fgLeaf2,fgLeaf3][(k+i)%3],Math.cos(a)*r,Math.sin(a)*r,.12*(1-r/.44)-.06+.08*j,.1+.07*j,.1+.07*((k*3+i)%4)/4,.07+.04*((k+i)%3)/2,crown)}
     for(let k=0;k<14;k++){const a=k*2.4+i,r=.1+.4*((k*37+i*11)%10)/10,ht=.45+.55*((k*13+i)%7)/7,o=new Mesh(fgBox,k%3?fgGrass:fgGrass2);o.position.set(Math.cos(a)*r,Math.sin(a)*r,ht/2);o.scale.set(.035,.035,ht);o.rotation.set(Math.sin(a)*.3,Math.cos(a)*.3,0);o.frustumCulled=false;gr.add(o)}
     g.add(br,gr);g.visible=false;fg.add(g);fgSlots.push({g,br,gr,trunk,crown})}
-  const fgTint=th=>{const d=(h,k)=>tc.set(h).multiplyScalar(k).getHex();fgLeaf.color.setHex(d((th.canopy&&th.canopy[0])||'#2a4a2a',.3));fgLeaf2.color.setHex(d((th.canopy&&th.canopy[1])||(th.canopy&&th.canopy[0])||'#2a4a2a',.42));fgStem.color.setHex(d(th.trunk||'#3a2a1a',.4));fgGrass.color.setHex(d((th.grass&&th.grass[0])||'#4a7a3a',.55));fgGrass2.color.setHex(d((th.grass&&th.grass[1])||'#5a8a42',.66))};
+  // lit like the trees behind them: darker when wet, and snow on any face that looks up (2026-12-08)
+  for(const m of [fgLeaf,fgLeaf2,fgLeaf3,fgGrass,fgGrass2])landMaterial(m);
+  const fgTint=th=>{const d=(h,k)=>tc.set(h).multiplyScalar(k).getHex();const L=th.canopy||['#2a4a2a'];fgLeaf.color.setHex(d(L[0],.62));fgLeaf2.color.setHex(d(L[1]||L[0],.72));fgLeaf3.color.setHex(d(L[2]||L[0],.8));fgStem.color.setHex(d(th.trunk||'#3a2a1a',.7));fgGrass.color.setHex(d((th.grass&&th.grass[0])||'#4a7a3a',.7));fgGrass2.color.setHex(d((th.grass&&th.grass[1])||'#5a8a42',.8))};
   // the rounded landscape (land.js), built for the view that shows it: voxel, or Pixel 3D with lower hills
   const showVox=()=>{if(vox&&(!!vox.userData.light!==voxLight||vox.userData.pixel===voxOn)){scene.remove(vox);vox.userData.dispose();vox=null}if(!vox&&lastSt){vox=buildLand(lastSt,theme,voxLight,!voxOn);vegAt=null;scene.add(vox)}heroRoot.visible=voxOn};const M=new Matrix4(),clear=new Color(),tc=new Color(),tc2=new Color();
   const mixHex=(a,b,k)=>'#'+tc.set(a).lerp(tc2.set(b),k).getHexString();
@@ -68,7 +73,7 @@ export function createWorld(canvas){
      small glow. f.cut lists what the speed check has turned off; light voxel (phones) keeps fog and the grade only. */
   const DEG=Math.PI/180,AIR_FOREST=new Set(['oak','pine','maple','willow','cypress','dead']);
   function air(C,f,u){const on=!!C,cut=f.cut||{},wx=f.wx||{},night=f.night||0,hr=f.hour===undefined?12:f.hour,rain=wx.rain||0,snow=wx.snow||0,gloom=wx.gloom||0,lt=!!voxLight;
-    if(C)u.cam.value.set(C.persp?1:0,CAM_NEAR,C.far||4000,C.D||0);u.depthR.value=DEPTH_R;
+    if(C)u.cam.value.set(C.persp?1:0,CAM_NEAR,C.far||4000,C.Dw||0);u.depthR.value=DEPTH_R;
     // fog: thicker in rain, snow and gloom, a little at night, and mist on Stage 8
     const amt=on&&!cut.fog?Math.min(.72,.16+.28*rain+.2*snow+.14*gloom+.03*night+(f.stage===8?.24:0)):0;
     if(amt){tc.set(theme.sky).lerp(tc2.set('#8e99a8'),Math.min(1,rain+gloom*.6)).lerp(tc2.set('#e8eef6'),snow*.5).lerp(tc2.set('#33405a'),night*.6);u.fogCol.value.set(tc.r,tc.g,tc.b)}
@@ -122,15 +127,21 @@ export function createWorld(canvas){
       light.update({cx:f.cx,cy:f.cy,vw:f.vw,vh:f.vh,sun:{dir:f.sun.dir,col:mixHex(f.sun.col,theme.sun,.35),i:f.sun.i},amb:{sky:mixHex(f.amb.sky,theme.sky,.25),ground:mixHex(f.amb.ground,theme.gnd,.5),i:f.amb.i},lights:f.lights.concat(glows,fight)});
       {const P=iso&&f.push||[],U=WXU.push.value;for(let i=0;i<8;i++){const q=P[i];if(q)U[i].set(q[0],q[1],q[2],q[3]);else U[i].w=0}}
       const wx=f.wx||{};WXU.time.value=f.time||0;WXU.snow.value=wx.snow||0;WXU.wet.value=wx.wet||0;WXU.rain.value=wx.rain||0;WXU.wind.value=f.reduced?.1:wx.wind===undefined?.3:wx.wind;
+      // the wind blows toward the left of the screen when dir is 1 (src/weather.js), so plants bend the way the rain falls
+      {const d=wx.dir===undefined?1:wx.dir,h=Math.SQRT1_2;if(iso)WXU.wdir.value.set(-h*d,h*d);else WXU.wdir.value.set(-d,0)}
       if(water)water.userData.update(f.time||0,(f.dayLight===undefined?1:f.dayLight)*(1-.22*(wx.gloom||0)),iso);
       // plants and scenery: only what is near the view is drawn; the list is refreshed when the view has moved a little
       {const S=vox,key=(iso?'v':'p')+Math.round(f.vw/40)+(C&&C.persp?'f'+Math.round(C.th*20):'');if(S&&S.userData.update&&(!vegAt||vegAt.S!==S||vegAt.key!==key||Math.hypot(vegAt.x-f.cx,vegAt.y-f.cy)>90)){vegAt={S,key,x:f.cx,y:f.cy};
         S.userData.update(C?(x,y)=>camInView(C,x,y,(90+70)*f.s):iso?(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,(90+70)*f.s):(x,y)=>Math.abs(x-f.cx)<f.vw/2+170&&y>f.cy-f.vh/2-130&&y<f.cy+f.vh/2+210)}}
       under.position.set(f.cx,f.cy,2);under.scale.set(f.vw,f.vh,1);under.updateMatrix();underTex.needsUpdate=true;
       if(vox)vox.userData.tide(f.tide||0);if(!iso)VX_FADE.on.value=0;
+      // bodies in water stir it (water.js); a splash as one hops in or out (GROUND, land.js)
+      {const U=WXU.wade.value,L=f.heroes||[],tm=f.time||0;let n=0;for(const h of L){const w=GROUND.wet(h.x,h.y),k=h.key||h,was=wetSeen.get(k);wetSeen.set(k,w);
+        if(was!==undefined&&was!==w&&vfx&&!f.reduced)vfx.burst(h.x,h.y,GROUND.water+1,['#e8f4f8',theme.water.hi,theme.water.foam],{n:16,power:1,up:70,life:.5,size:2,glow:false});
+        if(w&&n<8){if(was===false)splashAt.set(k,tm);const s=splashAt.get(k),q=s===undefined?0:Math.max(0,1-(tm-s)/.8);U[n++].set(h.x,h.y,h.moving?1:.55,q)}}for(;n<8;n++)U[n].z=0}
       if(iso){LIFE.off=!!f.still;heroes.update(f.heroes||[],f.time||0);heroes.xray(f.xray!==false);dyn.update(f.blocks||[]);VX_FADE.on.value=f.fade===false?0:1;if(C){VX_FADE.se.value=Math.sin(C.th);VX_FADE.ce.value=Math.cos(C.th)}if(f.hero)VX_FADE.hero.value.set(f.hero.x,f.hero.y);else VX_FADE.hero.value.set(-1e6,-1e6)}
       // the follow camera: cards face it and take a perspective depth from their feet (pz: on, A, B, distance)
-      cards.begin(f.cy,DEPTH_R,f.cardLight,C?{cx:C.cx,cy:C.cy,R:C.R0,V:C.V,depth:(x,y)=>camDepth(C,x,y,0),pz:C.persp?[1,(C.far+CAM_NEAR)/(C.far-CAM_NEAR),-2*C.far*CAM_NEAR/(C.far-CAM_NEAR),C.D]:null}:iso?{cx:f.cx,cy:f.cy,R:ISO_R,V:BILL_V,depth:isoDepth}:null);for(const c of f.cards)cards.add(c.canvas,c.q,c.footY,c.dynamic,c.sink);cards.end();
+      cards.begin(f.cy,DEPTH_R,f.cardLight,C?{cx:C.cx,cy:C.cy,R:C.R0,V:C.V,depth:(x,y)=>camDepth(C,x,y,0),pz:C.persp?[1,(C.far+CAM_NEAR)/(C.far-CAM_NEAR),-2*C.far*CAM_NEAR/(C.far-CAM_NEAR),C.Dw]:null}:iso?{cx:f.cx,cy:f.cy,R:ISO_R,V:BILL_V,depth:isoDepth}:null);for(const c of f.cards)cards.add(c.canvas,c.q,c.footY,c.dynamic,c.sink);cards.end();
       const u=post.uniforms;u.tint.value.set(f.tint[0],f.tint[1],f.tint[2],f.tint[3]);
       // ink edge: a jump of about 14 world rows in depth
       u.edge.value=14*.5/DEPTH_R;
@@ -138,13 +149,15 @@ export function createWorld(canvas){
       u.charInk.value=iso&&f.outline!==false?Math.max(1,Math.round(f.rw/f.W*1.2)):0;u.dark.value=iso?(f.dark||0):0;
       {const l=iso&&f.lamp;u.lampOn.value=l?l.on:0;if(l){u.lamp.value.set(l.u,l.v,l.ax,l.ay);u.lampS.value.set(l.sx,l.sy)}}
       air(C,f,u);
-      {const sp=C&&C.persp&&f.fg?camForeground(C,f.fgSeed||1):[];for(let i=0;i<fgSlots.length;i++){const o=fgSlots[i],q=sp[i];o.g.visible=!!q;if(!q)continue;const br=f.fg==='branch',w=br?150+90*q.r:90+50*q.r;
-        o.br.visible=br;o.gr.visible=!br;o.g.position.set(q.x,q.y,0);o.g.rotation.z=q.r*6.283;
+      {const sp=C&&C.persp&&f.fg?camForeground(C,f.fgSeed||1):[];for(let i=0;i<fgSlots.length;i++){const o=fgSlots[i],q=sp[i];o.g.visible=!!q;if(!q)continue;const br=f.fg==='branch',w=br?85+45*q.r:90+50*q.r;
+        // it leans with the wind like the plants behind it (three/weather.js)
+        const wd=WXU.wdir.value,wn=WXU.wind.value,tm=f.time||0,ta=wn*(.02+.018*Math.sin(tm*(1.2+wn)+i*1.7))+.006*Math.sin(tm*1.9+i);
+        o.br.visible=br;o.gr.visible=!br;o.g.position.set(q.x,q.y,0);o.g.rotation.set(-wd.y*ta,wd.x*ta,q.r*6.283);
         if(br){o.g.scale.set(w,w,w);o.trunk.scale.z=q.h/w;o.trunk.position.z=q.h/w/2;o.crown.position.z=q.h/w}else o.g.scale.set(w,w,q.h)}}
       renderer.setRenderTarget(post.rt);renderer.setClearColor(clear,1);renderer.clear();renderer.render(scene,cam);
       post.render();
     },
     stats:()=>vfx.counts(),
-    dispose(){fgBox.dispose();fgLeaf.dispose();fgLeaf2.dispose();fgGrass.dispose();fgGrass2.dispose();fgStem.dispose();for(const o of [water,vox])if(o)o.userData.dispose();heroes.dispose();dyn.dispose();vfx.dispose();combat.dispose();post.dispose();light.dispose();cards.dispose();underGeo.dispose();underMat.dispose();underTex.dispose();renderer.dispose()}
+    dispose(){fgBox.dispose();fgLeaf.dispose();fgLeaf2.dispose();fgLeaf3.dispose();fgGrass.dispose();fgGrass2.dispose();fgStem.dispose();for(const o of [water,vox])if(o)o.userData.dispose();heroes.dispose();dyn.dispose();vfx.dispose();combat.dispose();post.dispose();light.dispose();cards.dispose();underGeo.dispose();underMat.dispose();underTex.dispose();renderer.dispose()}
   };
 }

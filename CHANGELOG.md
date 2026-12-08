@@ -23,6 +23,14 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 - A secret stash, 1 chest in 100, shines and holds the Arma pesada incendiaria especial, a medieval volley gun in a dark red flaming aura. Press E (Use on a phone) to take it or drop it.
 - Hold attack with the gun to fire 10 burning rounds a second. Every round sets its target on fire for 3 seconds, bosses too. It has 10,000 rounds that never refill, then it crumbles. Falling or leaving drops it for others. It is not saved.
 - Chests, the secret stash and the gun have their own sounds: wood and coins, a chime for rare prizes, a boom and a choir for the stash, and the gun's crackling fire.
+- In the voxel view, trees stand straight up. Before, they leaned outward and looked stretched toward the edges of the screen.
+- Trees, bushes and grass no longer grow into each other, and each stands apart from the ground: trees are darker, bushes a different shade, and grass lighter.
+- The wind blows one way for everything: rain, snow, drifting leaves and the plants. Trees and bushes lean and sway with the gusts, leaves flutter more as the wind rises, and grass and flowers bend. On calm days they only rock gently.
+- Every stage has 5 or 6 kinds of tree, 20 kinds in all, among them birches, blossom trees, poplars, firs, windswept trees, mangroves on stilt roots, tall fungi, crystal trees and burnt trees with glowing embers.
+- In the voxel and Pixel 3D views the open ground rises into low hills and dips into hollows, and rain gathers in the hollows. Paths, walls and water stay exactly where they were.
+- Ponds and rivers lie a little below the ground, between banks lined with stones. Every hero and villain hops down into the water and up out of it with a splash, wades with their legs under the water and their arms held up, and leaves ripples as they go.
+- The leafy clumps at the bottom of the screen in forests are smaller and leafier, darken at night and in rain, and sway in the wind.
+- Walking through grass or into water no longer shows the gold outline. Only trees, bushes and cliffs do.
 
 ### 7 December 2026
 

@@ -5,6 +5,7 @@ import {Group,Box3,InstancedMesh,IcosahedronGeometry,MeshLambertMaterial,MeshBas
   WebGLRenderer,Scene,Camera,DirectionalLight,HemisphereLight,PointLight,ColorManagement,LinearSRGBColorSpace,BasicShadowMap,
   GreaterDepth,CustomBlending,AddEquation,SrcAlphaFactor,OneMinusSrcAlphaFactor,ZeroFactor,OneFactor} from '../vendor/three.module.js';
 import {flipBox,markChar,joinRig,setFoe} from './joined.js';
+import {GROUND} from './weather.js';
 import {VILLAINS} from './villains.js';
 import {HEROES,FORMS} from './heroes.js';
 
@@ -43,24 +44,36 @@ export const XRAY_MAT=new MeshBasicMaterial({color:0xffd25a,transparent:false,op
 export function camFit(c){const se=Math.sin(c.th),ce=Math.cos(c.th),r=c.roll||0,cr=Math.cos(r),sr=Math.sin(r);
   const R0=[ISO_R[0],ISO_R[1],0],U0=[ISO_U[0]*se,ISO_U[1]*se,ce];
   c.R=[R0[0]*cr+U0[0]*sr,R0[1]*cr+U0[1]*sr,U0[2]*sr];c.U=[U0[0]*cr-R0[0]*sr,U0[1]*cr-R0[1]*sr,U0[2]*cr];c.F=[ISO_U[0]*ce,ISO_U[1]*ce,-se];
-  c.V=U0;c.R0=R0;c.D=c.persp?c.H/(2*c.s*Math.tan((c.fov||CAM_FOV)/2)):0;c.far=c.D+6000;return c}
+  c.V=U0;c.R0=R0;c.D=c.persp?c.H/(2*c.s*Math.tan((c.fov||CAM_FOV)/2)):0;c.far=c.D+6000;
+  /* The follow camera keeps upright lines upright (owner, 2026-12-08: "the trees appear stretch, all the trees is oblique"):
+     a camera looking down at an angle makes every tree lean out toward the screen edges and stretch there. So the picture
+     is taken as by a level camera at the same eye point, shifted down to the same centre (a shift lens): depth is the
+     level distance w, heights go straight up the screen, and the up scale is cos(th) of the across scale, so at the centre
+     heights, depth and width are exactly as in the old tilted view. cr, sr: the shake's roll. */
+  if(c.persp){c.Fh=[ISO_U[0],ISO_U[1],0];c.E=[c.cx-c.D*c.F[0],c.cy-c.D*c.F[1],-c.D*c.F[2]];c.Dw=c.D*ce;c.fx=c.s*c.Dw;c.fy=c.fx*ce;c.tn=se/ce;c.cr=cr;c.sr=sr}
+  return c}
 const cdot=(a,x,y,z)=>a[0]*x+a[1]*y+a[2]*z;
 /* World (x,y,z) → clip space; depthR is the isometric depth range */
 export function camMatrix(c,depthR=4000){const{R,U,F,cx,cy}=c,rt=R[0]*cx+R[1]*cy,ut=U[0]*cx+U[1]*cy,ft=F[0]*cx+F[1]*cy;
   if(!c.persp){const k1=2*c.s/c.W,k2=2*c.s/c.H;return[k1*R[0],k1*R[1],k1*R[2],-k1*rt, k2*U[0],k2*U[1],k2*U[2],-k2*ut, F[0]/depthR,F[1]/depthR,F[2]/depthR,-ft/depthR, 0,0,0,1]}
-  const kx=2*c.s*c.D/c.W,ky=2*c.s*c.D/c.H,n=CAM_NEAR,f=c.far,A=(f+n)/(f-n),B=-2*f*n/(f-n),w0=c.D-ft;
-  return[kx*R[0],kx*R[1],kx*R[2],-kx*rt, ky*U[0],ky*U[1],ky*U[2],-ky*ut, A*F[0],A*F[1],A*F[2],A*w0+B, F[0],F[1],F[2],w0]}
-/* Depth along the view from the centre point (larger is farther); add c.D for the distance from the eye */
-export function camDepth(c,x,y,z=0){return cdot(c.F,x-c.cx,y-c.cy,z)}
+  const{R0,Fh,E,fx,fy,tn,cr,sr}=c,n=CAM_NEAR,f=c.far,A=(f+n)/(f-n),B=-2*f*n/(f-n),fe=Fh[0]*E[0]+Fh[1]*E[1];
+  // across (fx·a), up (fy·(z + tn·w)) and the level distance w, each a row in world units; then the roll, in pixels
+  const a=[fx*R0[0],fx*R0[1],0,-fx*(R0[0]*E[0]+R0[1]*E[1])],b=[fy*tn*Fh[0],fy*tn*Fh[1],fy,-fy*(E[2]+tn*fe)],w=[Fh[0],Fh[1],0,-fe],X=2/c.W,Y=2/c.H;
+  return[...[0,1,2,3].map(i=>X*(cr*a[i]+sr*b[i])),...[0,1,2,3].map(i=>Y*(cr*b[i]-sr*a[i])),A*w[0],A*w[1],0,A*w[3]+B,...w]}
+/* Depth along the view from the centre point (larger is farther); add c.D (follow camera: c.Dw, a level distance) for the
+   distance from the eye */
+export function camDepth(c,x,y,z=0){return c.persp?c.Fh[0]*(x-c.cx)+c.Fh[1]*(y-c.cy):cdot(c.F,x-c.cx,y-c.cy,z)}
 /* Where a world point lands on screen (CSS pixels); k is pixels per world unit at that depth */
-export function camProject(c,x,y,z=0){const dx=x-c.cx,dy=y-c.cy,a=cdot(c.R,dx,dy,z),b=cdot(c.U,dx,dy,z);
-  let k=c.s,w=1;if(c.persp){w=cdot(c.F,dx,dy,z)+c.D;k=c.s*c.D/Math.max(w,CAM_NEAR)}return{x:c.W/2+k*a,y:c.H/2-k*b,k,w}}
+export function camProject(c,x,y,z=0){
+  if(c.persp){const{R0,Fh,E}=c,dx=x-E[0],dy=y-E[1],w=Fh[0]*dx+Fh[1]*dy,q=Math.max(w,CAM_NEAR),X=c.fx*(R0[0]*dx+R0[1]*dy)/q,Y=c.fy*((z-E[2])/q+c.tn);
+    return{x:c.W/2+c.cr*X+c.sr*Y,y:c.H/2-(c.cr*Y-c.sr*X),k:c.fx/q,w}}
+  const dx=x-c.cx,dy=y-c.cy,a=cdot(c.R,dx,dy,z),b=cdot(c.U,dx,dy,z);return{x:c.W/2+c.s*a,y:c.H/2-c.s*b,k:c.s,w:1}}
 /* The point at height h under a screen point: a ray from the camera through the pixel meets the plane z=h */
 export function camUnproject(c,sx,sy,h=0){const a=(sx-c.W/2)/c.s,b=(c.H/2-sy)/c.s,{R,U,F}=c;
   if(!c.persp){const p=[c.cx+a*R[0]+b*U[0],c.cy+a*R[1]+b*U[1],a*R[2]+b*U[2]],l=(h-p[2])/F[2];return{x:p[0]+l*F[0],y:p[1]+l*F[1]}}
-  const D=c.D,e=[c.cx-D*F[0],c.cy-D*F[1],-D*F[2]],d=[F[0]+a/D*R[0]+b/D*U[0],F[1]+a/D*R[1]+b/D*U[1],F[2]+a/D*R[2]+b/D*U[2]];
-  // at or above the horizon the ray never meets the ground: take a far point along it
-  const l=d[2]<-1e-4?(h-e[2])/d[2]:c.far;return{x:e[0]+l*d[0],y:e[1]+l*d[1]}}
+  const{R0,Fh,E,cr,sr}=c,X1=sx-c.W/2,Y1=c.H/2-sy,u=(cr*X1-sr*Y1)/c.fx,v=(sr*X1+cr*Y1)/c.fy-c.tn;
+  // the ray E + w·(Fh + u·R0 + v·up); at or above the horizon it never meets the ground: take a far point along it
+  const l=v<-1e-4?(h-E[2])/v:c.far;return{x:E[0]+l*(Fh[0]+u*R0[0]),y:E[1]+l*(Fh[1]+u*R0[1])}}
 /* Is a ground point (with its scenery) near enough to the view to draw? m is a margin in world units */
 export function camInView(c,x,y,m=60){const P=camProject(c,x,y,0);if(c.persp&&P.w<CAM_NEAR)return false;const k=P.k*m;return P.x>-k&&P.x<c.W+k&&P.y>-k&&P.y<c.H+k+120*P.k}
 /* The corners of the screen on the ground, top-left first */
@@ -369,7 +382,7 @@ function poseSheep(M,h,t){const dt=M.lastT===null?0:Math.min(.1,Math.max(0,t-M.l
   const sp=M.last?Math.hypot(h.x-M.last.x,h.y-M.last.y)/Math.max(dt,1e-3):0;M.last={x:h.x,y:h.y};const moving=h.moving&&sp>2;
   // turn smoothly toward the way it walks
   const want=h.face||0;if(M.face===null)M.face=want;let d=want-M.face;d=Math.atan2(Math.sin(d),Math.cos(d));M.face+=d*Math.min(1,dt*8);
-  M.root.position.set(h.x,h.y,h.z||0);M.root.rotation.z=M.face;M.root.scale.setScalar(h.size||1);
+  M.root.position.set(h.x,h.y,(h.z||0)+footZ(h,M,t));M.root.rotation.z=M.face;M.root.scale.setScalar(h.size||1);
   M.ph+=dt*(moving?Math.min(16,4+sp*.12):0);const ph=M.ph,sw=moving?Math.sin(ph):0;
   for(const L of M.legs)L.g.rotation.y=moving?Math.sin(ph+L.ph)*.75:0;
   M.wool.position.z=moving?Math.abs(Math.sin(ph))*1.4:Math.sin(t*2.2)*.25;M.wool.rotation.x=moving?Math.sin(ph)*.04:0;
@@ -398,7 +411,7 @@ function ghostWolfModel(){const M=rigBase(),{part,inner}=M;M.gwolf=1;M.inner.pos
   M.wisps=[];for(let i=0;i<6;i++)M.wisps.push(part(t,1.6,1.6,1.6,i%2?GW.wh:GW.lt,0,0,0,1));
   return M}
 function poseGhostWolf(M,h,t){const dt=M.lastT===undefined?0:Math.min(.1,Math.max(0,t-M.lastT));M.lastT=t;const rise=h.rise===undefined?1:h.rise,mv=!!h.moving,run=!!h.run,k=h.hit>0?Math.min(1,h.hit*5):0;
-  M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+jumpZ(h)-(1-rise)*12);M.root.rotation.z=h.face||0;M.root.scale.setScalar((h.size||1.7)*(.55+.45*rise));
+  M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+footZ(h,M,t)+jumpZ(h)-(1-rise)*12);M.root.rotation.z=h.face||0;M.root.scale.setScalar((h.size||1.7)*(.55+.45*rise));
   const ph=(h.walk||0)*(run?1.6:1.15);
   // trot: diagonal legs together; gallop: the front pair, then the hind pair, a little apart
   for(const L of M.legs){const p=run?L.ph:(L.front?0:Math.PI)+(L.g.position.y>0?0:Math.PI);L.g.rotation.y=mv?Math.sin(ph+p)*(run?.95:.6):0}
@@ -420,7 +433,7 @@ function propModel(name,cols){if(name==='sheep')return sheepModel();const M=rigB
     if(b[7]==='swing'){if(!M.swing){M.swing=new Group();M.swing.position.z=BELL_BEAM;M.inner.add(M.swing)}M.part(M.swing,b[0],b[1],b[2],c,b[4],b[5],b[6]+b[2]/2-BELL_BEAM,b[8]);continue}
     const m=M.part(M.inner,b[0],b[1],b[2],c,b[4],b[5],b[6]+b[2]/2,b[8]);if(b[7])anims.push([m,b[7],m.position.z,m.rotation.z])}
   M.anims=anims;return M}
-function poseProp(M,h,t){if(M.sheep){poseSheep(M,h,t);return}M.root.position.set(h.x,h.y,h.z||0);M.root.rotation.z=h.face||0;M.root.scale.setScalar(h.size||1);
+function poseProp(M,h,t){if(M.sheep){poseSheep(M,h,t);return}M.root.position.set(h.x,h.y,(h.z||0)+footZ(h,M,t));M.root.rotation.z=h.face||0;M.root.scale.setScalar(h.size||1);
   if(M.swing)M.swing.rotation.y=h.swing||0;if(M.lid)M.lid.rotation.y=h.lid||0;
   for(const [m,a,z0] of M.anims){if(a==='bob'){m.position.z=z0+Math.sin(t*3+h.x)*2.5;m.rotation.z=t*1.6}else if(a==='flame'){m.scale.set(1,1,.8+.35*Math.abs(Math.sin(t*14+h.x)))}else if(a==='glow'){const k=.85+.15*Math.sin(t*4);m.scale.set(k,k,k)}
     else if(a==='walk'||a==='walk2'){m.rotation.y=h.moving?Math.sin(t*12)*(a==='walk'?.6:-.6):0}}}
@@ -528,6 +541,14 @@ function setAlpha(M,a){if(M.alpha===a)return;M.alpha=a;const on=a<.99;M.root.tra
 const vxRoll=u=>{const q=Math.max(0,Math.min(1,u)),e=1-Math.pow(1-q,2.1);return{tilt:Math.PI*2*e,lift:Math.sin(Math.min(1,q*1.15)*Math.PI)*9,tuck:Math.min(1,Math.sin(q*Math.PI)*1.5)}};
 /* height over a water border while jumping it (h.jump 0 to 1), the same for every body: heroes, minions, people, forms */
 const JUMP_H=24,jumpZ=h=>h.jump>=0?Math.sin(Math.min(1,h.jump)*Math.PI)*JUMP_H:0;
+/* Where a body's feet go (GROUND, set by land.js): on the ground as it rises and dips, on a bridge's deck, and in water
+   down at the surface (which lies a fifth of a cliff below the ground, owner 2026-12-08) and sunk to wading depth (sink,
+   only while h.sink says the rules make it wade). Across a shore jump, and for a moment after, it eases from one height to
+   the other under the jump's arc, so a body hops down into a pool and up out of it. h.z still adds on top. */
+export function footZ(h,M,t,sink=6){if(M.fzT===t&&M.fz!==undefined)return M.fz;const wet=GROUND.wet(h.x,h.y),air=h.jump>=0,goal=wet?GROUND.water-(h.sink?sink:0):GROUND.stand(h.x,h.y);
+  const dt=M.fzT===undefined?0:Math.min(.1,Math.max(0,t-M.fzT));M.fzT=t;
+  if(air||wet||M.fzE>0){M.fz=M.fz===undefined?goal:M.fz+(goal-M.fz)*(1-Math.exp(-dt*14));M.fzE=air||wet?.3:M.fzE-dt}else M.fz=goal;
+  M.wading=wet&&!air&&!!h.sink;return M.fz}
 function poseAnim(M,h,t){
   const an=h.anim,sz=h.size||HERO_SIZE,ph=h.ph!==undefined?h.ph:(h.walk||0)/4*Math.PI*2,run=an==='run';
   let tilt=0,z=-24,aR=0,aL=0,lL=0,lR=0,headY=M.headTilt||0,bodyZ=24,reach=0,shake=0,tw=0,sway=0,upL=0,upR=0,out=0,sq=1;
@@ -559,11 +580,15 @@ function poseAnim(M,h,t){
   // getting up after a revive, or rising out of the ground on respawn
   if(h.getup>0&&h.getup<1){const k=h.getup;tilt=-HP*(1-k)*(1-k);bodyZ=7+17*k}
   if(h.offArt&&h.weapon!=='shield'&&!h.dead&&h.atk)aL=aR;// two guns: both arms aim
+  // wading (owner, 2026-12-08: "character changes ... whenever they are in the pool"): short steps under the water, the
+  // arms held up and out of it unless they are busy, leaning into the push when moving, and a slow bob with the swell
+  if(footZ(h,M,t,12)!==undefined&&M.wading&&!h.dead&&!(h.dash>=0)){const b=Math.sin(t*2.1+(M.phase||0)*3),busy=an==='attack'||an==='charge'||an==='beam'||an==='cast'||an==='guard';
+    lL*=.55;lR*=.55;upL*=.4;upR*=.4;z+=b*.9-(h.moving?.6:0);sway+=b*.02;if(h.moving)tilt+=.09;if(!busy){out=Math.max(out,.42);aL=aL*.5-.5;aR=aR*.5-.42}}
   M.inner.position.z=z;M.inner.rotation.set(sway,0,tw);M.body.position.z=bodyZ;M.body.rotation.y=tilt;M.body.scale.set(1+(1-sq)*.6,1+(1-sq)*.6,sq);
   if(M.legZ===undefined)M.legZ=M.legL.position.z;M.legL.position.z=M.legZ+upL;M.legR.position.z=M.legZ+upR;
   M.legL.rotation.y=lL;M.legR.rotation.y=lR;M.armL.rotation.set(out,aL,0);M.armR.rotation.set(-out,aR,0);M.armR.position.x=reach;M.head.rotation.set(0,headY,-tw);
   if(h.seated){M.legL.rotation.y=-1.4;M.legR.rotation.y=-1.4}
-  M.root.position.z=(h.z||0)+jumpZ(h)+(h.sink?-12:0)-(h.rise!==undefined&&h.rise<1?(1-h.rise)*60:0);
+  M.root.position.z=(h.z||0)+footZ(h,M,t,12)+jumpZ(h)-(h.rise!==undefined&&h.rise<1?(1-h.rise)*60:0);
   // invulnerable flashing: half see-through on alternate frames, as the 2D sprite does (never hidden outright)
   M.root.visible=true;setAlpha(M,h.ghost||((h.blink?.5:1)*(h.stealth?.3:1)));
 }
@@ -608,10 +633,10 @@ function poseHero(M,h,t){
   // weapon loot only (M.lootWpn); M.wpn is the held weapon's name set by setWeapon, never test it here
   if(M.lootWpn){M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+Math.sin(t*3+h.x)*2);M.root.rotation.z=t*1.6;M.root.scale.setScalar(h.size||1.6);return}
   if(M.prop){poseProp(M,h,t);return}
-  if(M.form){M.root.visible=!h.blink;M.root.position.set(h.x,h.y,(h.z||0)+jumpZ(h)+(h.sink?-6:0));M.root.rotation.z=h.face;M.root.scale.setScalar(h.size||1);
+  if(M.form){M.root.visible=!h.blink;M.root.position.set(h.x,h.y,(h.z||0)+footZ(h,M,t)+jumpZ(h));M.root.rotation.z=h.face;M.root.scale.setScalar(h.size||1);
     const show=h.art&&formFrame(M,h.art);M.frames.forEach(m=>{m.visible=m===show});
     const f=h.hit>0?Math.min(.9,h.hit*4):0;M.vmats.forEach(m=>{m.userData.flash.value=f});return}
-  M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+jumpZ(h)+(h.sink?-6:0)-(h.rise!==undefined&&h.rise<1?(1-h.rise)*60:0));if(h.weapon!==undefined&&M.armR){// a villain's own weapon is built into its look; any other weapon is the chibi one, as for heroes
+  M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+footZ(h,M,t,h.anim&&M.armR?12:6)+jumpZ(h)-(h.rise!==undefined&&h.rise<1?(1-h.rise)*60:0));if(h.weapon!==undefined&&M.armR){// a villain's own weapon is built into its look; any other weapon is the chibi one, as for heroes
     const mine=M.own&&(!h.weapon||M.own.includes(h.weapon));M.mine=mine;if(M.own)M.grips.forEach(q=>{q.G.visible=mine&&!(q.G===M.offOwn&&!h.offArt)});setWeapon(M,mine?null:h.weapon,mine?undefined:h.wc,mine?undefined:h.wart)}
   // a look that carries its own second weapon (the Guardian's sword, the Gunslinger's second gun) shows it instead of the chibi one
   if(M.armL)setOff(M,M.mine&&M.ownOff?null:h.offArt||null);if(h.shade)darken(M);

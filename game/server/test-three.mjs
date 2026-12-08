@@ -3,12 +3,13 @@
 import assert from 'node:assert';
 import {DAYRIM64,buildLut,lutLookup,nearest,hexToRgb} from '../three/palette.js';
 import {obliqueMatrix,project,SHEAR} from '../three/world.js';
-import {WALL_LOOK,landShape,buildLand} from '../three/land.js';
+import {WALL_LOOK,landShape,buildLand,groundField,RELIEF} from '../three/land.js';
 import {STAGE_THEMES,THEME_KEYS,themeFor} from '../three/stages.js';
-import {TREE_KINDS,EXTRA_KINDS,scatterExtras,createScatter,waterBorders} from '../three/vegetation.js';
+import {TREE_KINDS,EXTRA_KINDS,scatterExtras,createScatter,waterBorders,kitGeometry} from '../three/vegetation.js';
 import {WEATHER} from '../three/vfx.js';
 import {CAM_ZONES,CAM_FLY,camZone,camSpring,camShake,camForeground} from '../three/camera.js';
-import {isoMatrix,isoProject,isoUnproject,isoScale,isoSpan,isoInView,ISO_TURN,ISO_ELEV,hullVoxels,PROP_SHAPES,HOUSE,VX_ATTACK,camFit,camMatrix,camProject,camUnproject,camInView,camArea,camSpan,camDepth,CAM_FOV} from '../three/voxel.js';
+import {isoMatrix,isoProject,isoUnproject,isoScale,isoSpan,isoInView,ISO_TURN,ISO_ELEV,ISO_R,ISO_U,hullVoxels,PROP_SHAPES,HOUSE,VX_ATTACK,camFit,camMatrix,camProject,camUnproject,camInView,camArea,camSpan,camDepth,CAM_FOV,footZ} from '../three/voxel.js';
+import {GROUND} from '../three/weather.js';
 let n=0;const ok=(c,m)=>{assert.ok(c,m);n++;console.log('  ok  '+m)};
 
 ok(DAYRIM64.length===64&&new Set(DAYRIM64).size===64,'DAYRIM-64 has 64 different colours');
@@ -55,7 +56,12 @@ ok(worst<1,'ground points land on the same screen pixel as in 2D (within '+worst
  ok(bad<1e-6,'the follow camera draws points where its own screen maths says, at every pitch and with roll ('+bad.toExponential(1)+' px)');
  ok(back<1e-6,'follow camera aim: a ground point to the screen and back lands within 1e-6 ('+back.toExponential(1)+')');
  const M=camMatrix(P),z=(x,y,h)=>mulW(M,x,y,h)[2];
- ok(z(cx-30,cy-30,0)>z(cx+30,cy+30,0)&&z(cx,cy,40)<z(cx,cy,0)&&z(cx,cy,0)>-1&&z(cx,cy,0)<1,'in the follow view, things up the screen are farther, tall things are nearer, and the hero is inside the depth range');
+ ok(z(cx-30,cy-30,0)>z(cx+30,cy+30,0)&&Math.abs(z(cx,cy,40)-z(cx,cy,0))<1e-12&&z(cx,cy,0)>-1&&z(cx,cy,0)<1,'in the follow view, things up the screen are farther, a spot is as far at any height (a level camera), and the hero is inside the depth range');
+ // upright lines stay upright anywhere on screen (owner 2026-12-08: the trees leaned out and stretched at the edges), and at the centre a
+ // height, a step away and a step across look exactly as in the old tilted view
+ {let lean=0;for(const th of [28,34,40,46,52,70].map(d=>d*Math.PI/180)){const c=camFit({cx,cy,s:s*kA,th,W,H,persp:true});for(const [u,v] of [[0,0],[.02,.02],[W*.98,.02],[0,H*.98],[W,H],[W*.5,H*.1]]){const g=camUnproject(c,u,v,0),a=camProject(c,g.x,g.y,0),b=camProject(c,g.x,g.y,80);lean=Math.max(lean,Math.abs(a.x-b.x)/Math.abs(a.y-b.y))}}
+  const c=camFit({cx,cy,s,th:ISO_ELEV,W,H,persp:true}),e=1e-3,o=camProject(c,cx,cy,0),up=(camProject(c,cx,cy,e).y-o.y)/e,dep=(camProject(c,cx+e*ISO_U[0],cy+e*ISO_U[1],0).y-o.y)/e,acr=(camProject(c,cx+e*ISO_R[0],cy+e*ISO_R[1],0).x-o.x)/e;
+  ok(lean<1e-9&&Math.abs(up+s*Math.cos(ISO_ELEV))<1e-4&&Math.abs(dep+s*Math.sin(ISO_ELEV))<1e-4&&Math.abs(acr-s)<1e-4,'the follow camera keeps trees and walls upright on every part of the screen at every pitch, and at the centre shows heights, depth and width as the old view did')}
  const dirOn=(x,y)=>{const a=camProject(P,cx,cy,0),b=camProject(P,cx+x*5,cy+y*5,0);return Math.atan2(b.y-a.y,b.x-a.x)},t=(x,y)=>{const c=Math.cos(ISO_TURN),sn=Math.sin(ISO_TURN);return[x*c-y*sn,x*sn+y*c]};
  ok(Math.abs(dirOn(...t(0,-1))+Math.PI/2)<1e-9&&Math.abs(dirOn(...t(1,0)))<1e-9&&Math.abs(dirOn(...t(0,1))-Math.PI/2)<1e-9,'with the follow camera, W, D and S still move up, right and down on screen');
  const span=camSpan(P);let cover=true;for(const [px,py] of [[0,0],[W,0],[0,H],[W,H]]){const q=camUnproject(P,px,py,0);if(Math.abs(q.x-cx)>span+1e-6||Math.abs(q.y-cy)>span+1e-6)cover=false}
@@ -301,4 +307,30 @@ ok(new Set(STAGE_THEMES.map(t=>t.weather)).size===10,'each stage has its own wea
   const cols={cb:0x283a8c,cd:0x18225a,ct:0xe8b830,ch:0xfff0a0,cg:0xa040e8},shut=box('chest',0,cols),open=box('chest',-1.9,cols),sec=box('chestS',0);
   ok(open.max.z>shut.max.z+5&&open.min.x<shut.min.x+.01,'the lid swings up and back to open ('+shut.max.z.toFixed(1)+' to '+open.max.z.toFixed(1)+' high)');
   ok(sec.max.y-sec.min.y>shut.max.y-shut.min.y+4,'the secret stash is wider for its horns')}
+// Trees, hills, hollows and sunken water (owner, 2026-12-08)
+{ok(STAGE_THEMES.every(t=>t.trees.length>=5&&t.trees.length<=6&&t.trees[0][0]===t.tree&&t.trees.every(([k,w])=>TREE_KINDS.includes(k)&&w>0)),'every stage mixes 5 or 6 kinds of tree, led by its own');
+  let built=0,bad=[];for(const th of STAGE_THEMES)for(const [k] of th.trees)for(let v=0;v<3;v++){const g=kitGeometry('tree',th,v,k);if(g&&g.solid&&g.solid.attributes.position.count>30)built++;else bad.push(th.n+' '+k+' '+v)}
+  ok(!bad.length,'every tree kind builds on every stage that uses it, in all three variants ('+built+' models)'+(bad.length?' bad: '+bad.join(', '):''));
+  const kinds=new Set(STAGE_THEMES.flatMap(t=>t.trees.map(x=>x[0])));ok(kinds.size>=18,'the 10 stages use '+kinds.size+' kinds of tree between them');
+  // a map: walls round the edge, a pond (3) with a bridge (4) across it, and a paved square (2)
+  const MW=60,MH=50,T=40,map=new Uint8Array(MW*MH),ground=new Uint8Array(MW*MH);
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=y*MW+x;if(x<2||y<2||x>=MW-2||y>=MH-2)map[i]=1;else if((x-40)**2/36+(y-25)**2/25<1)ground[i]=y===25?4:3;else if(x>8&&x<14&&y>8&&y<14)ground[i]=2}
+  const st={map,ground,MW,MH,T},th=STAGE_THEMES[0],shape=landShape(st,th),f=groundField(st,th,shape,false),Lh=WALL_LOOK[th.tree].h;
+  ok(Math.abs(f.water+RELIEF.water*Lh)<1e-9&&Math.abs(f.water/Lh+.2)<1e-9,'the water lies a fifth of a cliff below the ground ('+f.water.toFixed(1)+' of '+Lh+')');
+  let up=0,down=0,dry=0,flat=0,pav=0;for(let y=4;y<MH-4;y++)for(let x=4;x<MW-4;x++){const i=y*MW+x,cx=(x+.5)*T,cy=(y+.5)*T,z=f.z(cx,cy);if(ground[i]===2){pav++;if(Math.abs(z)<.6)flat++;continue}
+    if(ground[i]||Math.hypot(x-40,y-25)<10)continue;dry++;if(z>RELIEF.hill*Lh*.4)up++;if(z<-RELIEF.hollow*Lh*.4)down++}
+  ok(up/dry>.1&&up/dry<.3&&down/dry>.1&&down/dry<.3,'about a fifth of the open ground rises and a fifth dips ('+Math.round(up/dry*100)+'% and '+Math.round(down/dry*100)+'%)');
+  let top=-9,bot=9;for(let y=4;y<MH-4;y++)for(let x=4;x<MW-4;x++)if(!ground[y*MW+x]&&Math.hypot(x-40,y-25)>10){const z=f.z((x+.5)*T,(y+.5)*T);top=Math.max(top,z);bot=Math.min(bot,z)}
+  ok(top<=Lh*.3&&bot>=-Lh*.3,'hills and hollows stay gentle, within about a fifth of a cliff ('+bot.toFixed(1)+' to '+top.toFixed(1)+')');
+  ok(flat===pav,'paving stays level');
+  const pond=(40.5)*T,mid=(25.5)*T;ok(f.wet(pond,(23.5)*T)&&f.stand(pond,(23.5)*T)===f.water&&f.z(pond,(23.5)*T)<f.water-1,'in the pond, feet go to the surface and the bed lies below it');
+  ok(!f.wet(pond,mid)&&f.stand(pond,mid)===0,'a bridge stands at ground level over the water');
+  ok(Math.abs(f.z((40.5-7)*T,(25.5)*T))<.5,'the land at a bridge\'s end stays level with the deck');
+  // feet: the ground, then a hop down into the water and wading depth, then back out
+  const keep=Object.assign({},GROUND);Object.assign(GROUND,{z:f.z,stand:f.stand,water:f.water,wet:f.wet});
+  try{const M={},h={x:20.5*T,y:30.5*T,jump:-1};const z0=footZ(h,M,0);ok(Math.abs(z0-f.z(h.x,h.y))<1e-9,'on land a body stands on the ground as it rises and dips');
+    h.x=pond;h.y=23.5*T;h.jump=.5;let z=footZ(h,M,.05);ok(z<z0&&z>f.water,'jumping into the water it eases down under the arc ('+z.toFixed(1)+')');
+    h.jump=-1;h.sink=true;for(let k=2;k<40;k++)z=footZ(h,M,k*.05);ok(Math.abs(z-(f.water-6))<.05&&M.wading,'in the water it wades, sunk below the surface ('+z.toFixed(1)+')');
+    h.sink=false;h.x=20.5*T;h.y=30.5*T;h.jump=.6;z=footZ(h,M,2.05);ok(z<f.z(h.x,h.y),'jumping out it rises from the water rather than snapping up');
+    h.jump=-1;for(let k=42;k<60;k++)z=footZ(h,M,k*.05);ok(Math.abs(z-f.z(h.x,h.y))<1e-6&&!M.wading,'and is back on the ground soon after landing')}finally{Object.assign(GROUND,keep)}}
 console.log('\n'+n+' checks passed');
