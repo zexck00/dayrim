@@ -21,7 +21,7 @@ The split below assumes these strengths. I don't know each person's skills, so s
 
 ## Progress snapshot — 2026-12-08, trees and land
 
-Work on `feature/owner-requests-2026-12-02`, on top of `69496d9` (the camera snapshot below). Not pushed.
+Work on `feature/owner-requests-2026-12-02`, on top of `69496d9` (the camera snapshot below). Committed as `d09e0ab` and pushed to the branch and to `dev` on 2026-12-08: GitHub CI and the release passed, and dayrim-dev serves it (all 156 linked asset files load; the docs commit that records this changes no game file).
 
 **Landed (2026-12-08, owner: "fix the vegetations ... the trees appear stretch, all the trees is oblique ... make the leaves, or the branch appear moved, by the wind direction"; then "variate and re-draw the trees ... hills 20%, depressed lands 20%, pool 20% ... 5/6 different types of trees"; "20% means eleveted, or depressed, so It does not make significant chagnes for the current landscape layout"; "for pool..or current waters in game, make it 20% depressed by default ... when character jumping out/in ... for all the 40 characters"):**
 
@@ -36,7 +36,7 @@ Work on `feature/owner-requests-2026-12-02`, on top of `69496d9` (the camera sna
 
 ## Progress snapshot — 2026-12-08
 
-Work on `feature/owner-requests-2026-12-02`, on top of `d2645c8`. Committed on this branch on 2026-12-08 together with everything in the 2026-12-07 snapshot below (Z-139, Z-140, Z-150 to Z-156, Z-160). Not pushed.
+Work on `feature/owner-requests-2026-12-02`, on top of `d2645c8`. Committed on this branch on 2026-12-08 together with everything in the 2026-12-07 snapshot below (Z-139, Z-140, Z-150 to Z-156, Z-160). Pushed to `dev` with the trees and land work above on 2026-12-08.
 
 **Landed (2026-12-08, owner: "do phase 0 until phase 5 for this voxel camera view"):** Phases 0 to 5 of [VOXEL_CAMERA_PLAN.md](VOXEL_CAMERA_PLAN.md) in one go, without the review stops between them. Details are in the plan's "What is built" section.
 
