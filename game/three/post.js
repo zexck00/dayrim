@@ -24,23 +24,26 @@ float depthAt(vec2 uv){return texture2D(tDepth,uv).x;}
 float relDepth(vec2 uv){float z=texture2D(tDepth,uv).x*2.-1.;if(cam.x>.5){float n=cam.y,f=cam.z;return 2.*f*n/((f+n)-z*(f-n))-cam.w;}return z*depthR;}
 float h1(float x){return fract(sin(x*127.1)*43758.5453);}
 float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
+// the ray loops read at an explicit level (these targets have no mipmaps, so it is the same texel) so drivers can keep their branches real
+float rayZ(vec2 uv){float z=textureLod(tDepth,uv,0.).x*2.-1.;if(cam.x>.5){float n=cam.y,f=cam.z;return 2.*f*n/((f+n)-z*(f-n))-cam.w;}return z*depthR;}
 float rayAo(vec2 uv,float z){
   vec2 px=1./res;float hit=0.;
-  for(int i=0;i<8;i++){float a=float(i)*.7854,step=i<4?2.5:5.;vec2 d=vec2(cos(a),sin(a))*px*step;float dd=z-relDepth(uv+d);
+  for(int i=0;i<8;i++){float a=float(i)*.7854,step=i<4?2.5:5.;vec2 d=vec2(cos(a),sin(a))*px*step;float dd=z-rayZ(uv+d);
     hit+=smoothstep(3.,14.,dd)*(1.-smoothstep(70.,170.,dd));}
   return hit/8.;
 }
 float rayShadow(vec2 uv,float z){
   vec2 dir=normalize(raySun.xy),px=1./res;float hit=0.;
-  for(int i=0;i<8;i++){float k=float(i+1),step=k*k*.55;float dd=z-relDepth(uv+dir*px*step);
+  for(int i=0;i<8;i++){float k=float(i+1),step=k*k*.55;float dd=z-rayZ(uv+dir*px*step);
     hit+=smoothstep(5.,18.,dd)*(1.-smoothstep(120.,360.,dd))*(1.-hit);}
   return hit;
 }
+// the first sample nearer than the water and not water itself is the reflection; the colour is read only for samples that pass the depth test
 vec3 rayReflect(vec2 uv,float z,vec3 base){
-  vec2 px=1./res;vec3 outc=base;float hit=0.;
-  for(int i=0;i<18;i++){float k=float(i+1),side=sin(uv.y*70.+k*.7)*.45*k;vec2 q=uv+vec2(side*px.x,k*2.5*px.y);float rz=relDepth(q);vec4 s=texture2D(tScene,q);
-    if(hit<.5&&rz<z-8.&&abs(s.a-.34)>.03){outc=s.rgb;hit=1.;}}
-  return mix(base,outc,hit*.2);
+  vec2 px=1./res;
+  for(int i=0;i<18;i++){float k=float(i+1),side=sin(uv.y*70.+k*.7)*.45*k;vec2 q=uv+vec2(side*px.x,k*2.5*px.y);
+    if(rayZ(q)<z-8.){vec4 s=textureLod(tScene,q,0.);if(abs(s.a-.34)>.03)return mix(base,s.rgb,.2);}}
+  return base;
 }
 void main(){
   vec4 s=texture2D(tScene,vUv);vec4 o=texture2D(tOver,vUv);
@@ -61,7 +64,8 @@ void main(){
     col+=shaftCol*beam*shaft.x*(.35+.65*vUv.y)*(1.-smoothstep(200.,900.,rd));}
   // Hybrid ray pass: depth-buffer rays darken the contact pockets and surfaces turned away from the sun. Water
   // gets short screen-space reflection rays; the rest of the scene keeps the same camera and geometry.
-  if(ray>0.&&!card){if(water)col=rayReflect(vUv,rd,col);else{float ao=rayAo(vUv,rd),sh=rayShadow(vUv,rd)*raySun.z;col*=1.-ao*.18-sh*.22;}}
+  // (the uniform test stands alone so Voxel without rays skips the whole block)
+  if(ray>0.){if(!card){if(water)col=rayReflect(vUv,rd,col);else{float ao=rayAo(vUv,rd),sh=rayShadow(vUv,rd)*raySun.z;col*=1.-ao*.18-sh*.22;}}}
   // Ink: this pixel sits just outside something nearer (and not a sprite, which brings its own outline)
   if(useInk>.5&&!card){
     vec2 px=1./res;float d=depthAt(vUv),hit=0.;

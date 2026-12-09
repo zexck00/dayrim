@@ -6,7 +6,8 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ### 9 December 2026
 
-- A desktop-only **Graphics: Hybrid rays** option joins Classic, Pixel 3D and Voxel. It ray-marches the depth buffer for softer contact shadows and ambient occlusion, and depth-tests short reflection rays on water. Phones keep the three earlier choices. If average frames stay too slow, it turns itself off and keeps the normal Voxel view.
+- An FPS meter shows in the Voxel view only, under the Track button: frames a second, the slowest frame and Standard or Enhanced.
+- A desktop-only **Voxel: Standard / Enhanced** setting in the Settings tab. Enhanced ray-marches the depth buffer for softer contact shadows and ambient occlusion, and depth-tests short reflection rays on water. It needs a stronger graphics card. Phones keep Standard. The game never turns Enhanced off by itself; if frames stay slow it shows a tip once.
 - Void Weaver now cuts the arena with snapping threads and fires slow homing Void Orbs. At 60%, 2-player parties become Tethered Pairs, odd parties tether the extra player to an anchor, and solo uses one fixed anchor.
 - Tethered players must stay 120 to 280 units from their partner or anchor. Crossing a Void Thread with the tether cuts it, opens the boss guard for 3 seconds and adds a large guard hit. At 25%, Unmake shrinks the arena while the tethers stay active.
 - Blightmoor now spreads purple corruption across the ground. It slows players by 22%, Corruptors heal inside it, and a dead Corruptor leaves another patch. Three shrines burn all corruption when held together.

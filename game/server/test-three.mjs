@@ -297,10 +297,17 @@ ok(['lootGold','lootPotion','lootFast','lootMagic','lootStamina','lootGem'].ever
     ok(b>0&&b<a*.5&&lite.userData.light&&!full.userData.light,'the phone landscape uses under half the pieces ('+b+' of '+a+')')}finally{globalThis.document=keep}}
 // Phase 10: voxel is a saved graphics choice (Classic 2D, Pixel 3D, Voxel); the old separate voxel button is gone
 {const fs=await import('node:fs');const h=fs.readFileSync(new URL('../dayrim.html',import.meta.url),'utf8');
-  ok(!h.includes('id="voxbtn"')&&/const GFX_MODES=\['classic','pixel3d','voxel','hybrid'\]/.test(h)&&h.includes("VX={on:false,end:Infinity,starting:false,want:gfxMode()==='voxel'||gfxMode()==='hybrid'}"),'hybrid rays are a fourth desktop Graphics choice and the old voxel button is gone')}
+  ok(!h.includes('id="voxbtn"')&&/const GFX_MODES=\['classic','pixel3d','voxel'\]/.test(h)&&h.includes("VX={on:false,end:Infinity,starting:false,want:gfxMode()==='voxel'}"),'voxel is the third Graphics choice and the old voxel button is gone');
+  // D-34 (owner request 2026-12-09): Hybrid rays are a desktop Voxel: Standard / Enhanced setting, not a fourth Graphics choice
+  ok(/const voxFx=\(\)=>voxFxSaved&&!coarsePointer\(\)\?'enhanced':'standard'/.test(h)&&/const hybridRays=\(\)=>W3\.opts\.ray!==undefined\?!!W3\.opts\.ray:voxFx\(\)==='enhanced'/.test(h)&&/data-setting="voxfx"/.test(h)&&/if\(store\.get\('dayrim-gfx'\)==='hybrid'\)\{store\.set\('dayrim-gfx','voxel'\);setVoxFx\('enhanced'\)\}/.test(h),'Enhanced is a desktop Voxel setting in the Settings tab, and a saved hybrid choice becomes Voxel with Enhanced')}
 {const fs=await import('node:fs'),post=fs.readFileSync(new URL('../three/post.js',import.meta.url),'utf8'),water=fs.readFileSync(new URL('../three/water.js',import.meta.url),'utf8'),world=fs.readFileSync(new URL('../three/world.js',import.meta.url),'utf8');
   ok(/uniform .*raySun/.test(post)&&/rayAo\(/.test(post)&&/rayShadow\(/.test(post)&&/rayReflect\(/.test(post),'the hybrid post pass ray-marches ambient occlusion, sun shadows and water reflections from the depth buffer');
-  ok(/gl_FragColor=vec4\(c\*mix\(light,1\.,glow\),\.34\)/.test(water)&&/u\.ray\.value=!!f\.ray/.test(world),'water is marked for the reflection ray and the world enables it only in hybrid frames')}
+  ok(/gl_FragColor=vec4\(c\*mix\(light,1\.,glow\),\.34\)/.test(water)&&/u\.ray\.value=!!f\.ray/.test(world),'water is marked for the reflection ray and the world enables it only in hybrid frames');
+  ok(/if\(ray>0\.\)\{if\(!card\)/.test(post)&&!/texture2D\(t(Depth|Scene)/.test(post.slice(post.indexOf('float rayZ'),post.indexOf('void main'))),'the ray block sits behind its own uniform test and its loops read at an explicit level');
+  const h=fs.readFileSync(new URL('../dayrim.html',import.meta.url),'utf8');
+  ok(/function vxStepDown\(\)\{\s*if\(hybridRays\(\)\)\{vxSpeedReset\(\);if\(!VX_SPD\.rayTip&&G&&G\.mode==='play'\)\{VX_SPD\.rayTip=true;G\.banner=\{[^}]*\}\}return\}/.test(h)&&!/store\.set\('dayrim-voxfx'/.test(h.slice(h.indexOf('function vxStepDown'),h.indexOf('function vxButton'))),'the speed check never turns Enhanced off or cuts other voxel extras under it; it shows a tip once');
+  // FPS meter (owner request 2026-12-09): hidden by default, fed only by voxel frames, hidden again when the voxel view stops
+  ok(/<div class="fpsm" id="fpsm" aria-hidden="true" hidden><\/div>/.test(h)&&/if\(!show\)\{fpsTick\(0,false\);/.test(h)&&/fpsTick\(t0,!!W3\.frame\.iso\)/.test(h)&&/if\(!on\)\{[^}]*fpsEl\.hidden=true/.test(h),'the FPS meter shows only while the voxel view draws')}
 ok(STAGE_THEMES.every(t=>WEATHER[t.weather]),'every stage has a weather recipe');
 ok(new Set(STAGE_THEMES.map(t=>t.weather)).size===10,'each stage has its own weather');
 /* treasure chests (owner request 2026-12-07): block models whose lid swings back on its rear edge; the secret stash has horns */
