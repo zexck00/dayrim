@@ -19,6 +19,21 @@ The split below assumes these strengths. I don't know each person's skills, so s
 - Follow the rules in [AGENTS.md](../AGENTS.md). Rules go in `game/src/game.js`, and anything a player does online must be checked on the server.
 - Sizes are rough effort: **S** is up to a day, **M** is 2 to 4 days, **L** is a week or more. Dates depend on how many hours each person has.
 
+## Progress snapshot — 2026-12-09, C-53 Void Weaver
+
+Work on `feature/c53-void-weaver`, on top of C-52 at `1871b6d`.
+
+**Landed (2026-12-09):**
+
+- **C-53, attacks:** Void Weaver now owns Thread Cut and a homing Void Orb instead of the shared boss attacks. Thread Cut telegraphs two arena-long lines for 1.1 seconds; uncaught players on a snapping line take 90% boss damage. Void Orb follows one threat target for up to 7 seconds.
+- **C-53, Tethered Pairs:** at 60% human players form reciprocal pairs. A 3-player party anchors the extra player; solo gets one fixed arena anchor. The safe range is 120 to 280 units, and strain outside it costs 4% maximum life every 0.65 seconds.
+- **C-53, guard:** normal guard gain is ignored by the Void Weaver. A tether crossing a live thread cuts it, opens guard for 3 seconds and adds 34 guard; the other thread still snaps unless it is cut too.
+- **C-53, Unmake:** at 25%, the arena shrinks from 430 to 230 units over 18 seconds, while tethers remain. Players outside are pushed inward and lose 4% maximum life on the same strain cadence. Arena radius and pair/anchor data sync online.
+
+**Verification (2026-12-09):** `npm test` passed **1339 rule checks, 1014 story checks, 130 Pixel 3D checks and 55 networking checks**. The 14 new checks cover reciprocal/odd/solo tether assignment, near/far strain, guard lock, thread cutting, Void Orb targeting and wire sync, 60% pairing, 25% Unmake and arena-radius sync. Chromium at 1280×720 showed the pair tether, cut/uncut threads, orb and 300-unit shrinking ring in Classic and voxel with no update or drawing error. A 2-seed, 300 s full-stage run reached the boss but not 60% at 1, 2 or 4 players; the mechanics are therefore rule-tested, not balance signed off.
+
+**Next work:** human 2, 3 and 4 player playtests at the safe tether distance, especially thread cutting and missile/orb dodging during 25% Unmake. Then C-54 builds Stage 10's three trials. Z reviews the tether strain, range, guard window and arena pace.
+
 ## Progress snapshot — 2026-12-09, C-52 Blightmoor
 
 Work on `feature/c52-blightmoor`, on top of C-51 at `6dd556a`.
@@ -727,7 +742,7 @@ Work that was built before it had a task row. Owners are who built it; Z approve
 | C-50 | C | L | Stage 8 Midnight Warrens: darkness, lanterns, Lightbreaker | Prototype (2026-12-09): 200-unit lantern light works in all views, carried and dropped lights sync online, two lanterns lead to a 5 s exit hold (2 humans in a party, 1 solo), and Lightbreakers target carriers unless Taunted. 17 focused checks pass and the bot finishes the objective. Human play and Z review of light, hold and enemy numbers remain; final art is still placeholder. | C-18 |
 | C-51 | C | L | Boss: Cyber Dread (Hack Terminals) | Prototype (2026-12-09): Laser Grid, Missile Lock, linked Shield Drones and simultaneous terminals work solo and in parties; 30% Overheat removes 3D lights and speeds attacks. 13 focused checks and online missile/terminal snapshots pass. Human 2/3 player playtest and Z review of hold, grid and missile numbers remain; Overload Protocol and ×3.5 boss life stay. | C-17 |
 | C-52 | C | L | Stage 9 Blightmoor: corruption, shrines, Corruptor | Prototype (2026-12-09): 3 growing corruption patches slow players and heal Corruptors, Corruptor deaths spread more, and 3 distinct holders burn all corruption at the shrines. 1/2 humans use the 8 s sequential fallback. 12 focused checks and online patch sync pass; human play, Z balance review and final art remain. | C-18 |
-| C-53 | C | L | Boss: Void Weaver (Tethered Pairs) | As above. Open: uses the shared boss kit with The Unmaking final attack and ×4 life; Tethered Pairs is not built. | C-17 |
+| C-53 | C | L | Boss: Void Weaver (Tethered Pairs) | Prototype (2026-12-09): Thread Cut, homing Void Orbs, pair/odd/solo tethers, tether-only guard opening and 25% Unmake are built solo-safe and online. 14 focused checks pass, including arena/tether/orb sync. Human 2/3/4 player play and Z review of range, strain, guard and shrink pace remain; The Unmaking and ×4 life stay. | C-17 |
 | C-54 | C | L | Stage 10 The Last Night: 3 trials | Done. Open: the objective is a single 24-kill step; the three trials that repeat earlier stage rules are not built. | C-30 to C-52 |
 | C-55 | C | L | Boss: Nameless King, 4 phases, boss echoes and Final Toll | Beaten by a real party, and by one solo tester. Open: uses the shared boss kit with The Last Night final attack, ×10 life and 45% dodge; the four phases, boss echoes and Final Toll are not built. | C-16, C-35 to C-53 |
 | C-56 | C | M | **Difficulty tiers** and elite modifiers (section 9) | Veteran and Nightmare work on every stage | C-39 |

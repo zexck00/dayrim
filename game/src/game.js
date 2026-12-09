@@ -710,7 +710,7 @@ function shareXp(x){const me=G.p;for(const q of G.players){if(q.ai)continue;G.p=
 function playerDown(p,wind=false){if(hellOn(p))gunDrop(p,true);sfx('downed');p.beam=null;p.burst=null;p.flurry=null;p.lungeT=0;p.chg=0;p.holdT=0;if(p.carry&&(p.carry.kind==='canister'||p.carry.kind==='lantern')){p.carry.by=0;p.carry=null}p.windDown=wind;p.downCount=G.t-p.lastDown<=60?p.downCount+1:0;p.lastDown=G.t;p.deadT=wind?3:Math.max(8,20-p.downCount*5);p.respawnT=0;p.ult=null;p.mv=null;p.guard=false;p.combo=0;p.comboT=0;p.comboTier=null;p.dashT=0;p.reviveHold=0;p.reviveTarget=0;p.reviveProgress=0;p.breakReady=0;p.tauntGuard=0;p.mendT=0;p.moving=false;bleed(p.x,p.y-20,rnd(-1,1),rnd(-1,1),wind?8:16);burst(p.x,p.y-20,'#f0805c',wind?10:24,200);addLog(wind?'Second Wind: getting up in 3 seconds.':'You are down. An ally can revive you.')}
 function revive(p){sfx('revive_done');p.deadT=0;p.respawnT=0;p.hp=p.s.maxHp*.35;p.inv=1.5;p.moving=false;burst(p.x,p.y-20,'#6fdca0',18,120)}
 function respawn(p){p.deadT=0;p.respawnT=0;{const to=homeSpot(p);p.x=to.x;p.y=to.y}fillUp(p);p.inv=2;p.fastT=p.magicT=0}
-function restartCheckpoint(){if(G.swarm){endSwarm();return}const gate=G.gate.open;G.shadeUp=false;G.enemies=[];G.shots=[];G.hazards=[];G.fx=[];G.boss=null;G.arena=null;G.flesh=null;clearBells();clearBossEggs();clearSporeBoss();clearGhoul();clearCyber();clearVale();clearScrap();if(G.stage===9&&!G.blightBurned)blightInit();for(const q of G.players)clearEncounterStatus(q);G.clearPending=0;G.spawnT=3;G.villT=60;G.hopeSpent=0;G.hope=G.hopeMax;if(!gate)G.killsStage=0;for(const [i,p] of G.players.entries()){p.deadT=0;p.respawnT=0;p.windDown=false;fillUp(p);p.inv=3;p.dashT=0;p.ult=null;p.mv=null;p.guard=false;p.reviveHold=0;p.reviveTarget=0;p.reviveProgress=0;p.downCount=0;p.lastDown=-100;p.fastT=0;p.magicT=0;p.x=gate?G.gate.x+(i-1.5)*28:G.safe.x+60-i*30;p.y=gate?G.gate.y+100:G.safe.y+30}resetStepState();G.banner={t:4,a:'Party wiped',b:gate?'Retry from the boss gate':'Retry from the latest objective checkpoint'};writeSave()}
+function restartCheckpoint(){if(G.swarm){endSwarm();return}const gate=G.gate.open;G.shadeUp=false;G.enemies=[];G.shots=[];G.hazards=[];G.fx=[];G.boss=null;G.arena=null;G.flesh=null;clearBells();clearBossEggs();clearSporeBoss();clearGhoul();clearCyber();clearWeaver();clearVale();clearScrap();if(G.stage===9&&!G.blightBurned)blightInit();for(const q of G.players)clearEncounterStatus(q);G.clearPending=0;G.spawnT=3;G.villT=60;G.hopeSpent=0;G.hope=G.hopeMax;if(!gate)G.killsStage=0;for(const [i,p] of G.players.entries()){p.deadT=0;p.respawnT=0;p.windDown=false;fillUp(p);p.inv=3;p.dashT=0;p.ult=null;p.mv=null;p.guard=false;p.reviveHold=0;p.reviveTarget=0;p.reviveProgress=0;p.downCount=0;p.lastDown=-100;p.fastT=0;p.magicT=0;p.x=gate?G.gate.x+(i-1.5)*28:G.safe.x+60-i*30;p.y=gate?G.gate.y+100:G.safe.y+30}resetStepState();G.banner={t:4,a:'Party wiped',b:gate?'Retry from the boss gate':'Retry from the latest objective checkpoint'};writeSave()}
 function bleedOut(p){p.deadT=0;p.respawnT=8;p.gold=Math.floor(p.gold*.8);p.moving=false;const wipe=G.mp&&!G.clearPending&&G.hope<=0&&!G.players.some(q=>q!==p&&q.deadT<=0&&q.respawnT<=0);if(G.mp&&G.hope>0){G.hopeSpent++;G.hope--;}addLog('You bled out and lost 20% of your gold.');if(wipe)restartCheckpoint();writeSave()}
 /* Hold to revive. A downed ally comes first; with none in reach, the same key picks a wounded NPC back up. */
 function updateRevive(p,dt){
@@ -781,9 +781,9 @@ function spawnNpc(){const o=randomOpen(0,5000);if(!o)return;const hp=26*stageSca
    Every boss shares a guard bar, a stagger, an enrage clock, phase changes and a telegraph on every big
    attack. The numbers live here so one balance pass moves all ten bosses. */
 const BOSS_GUARD_MAX=100,BOSS_STAGGER=5,BOSS_TELEGRAPH=.6,BOSS_ENRAGE_BASE=240,BOSS_ENRAGE_STEP=30,BOSS_ENRAGE_RATE=.66,BOSS_STAGGER_DMG=1.5;
-const BOSS_PHASES={1:[.5],2:[.6,.25],3:[.5],4:[.6,.3],5:[.6,.3],6:[.66],7:[.5,.2],8:[.6,.3]};
+const BOSS_PHASES={1:[.5],2:[.6,.25],3:[.5],4:[.6,.3],5:[.6,.3],6:[.66],7:[.5,.2],8:[.6,.3],9:[.6,.25]};
 const BOSS_GUARD_GAIN={break:34,reaction:22,special:10,eye:30};
-function bossGuard(e,amt){if(!e||e.kind!=='boss'||e.staggerT>0)return;e.guard=Math.min(e.guardMax||BOSS_GUARD_MAX,(e.guard||0)+amt);if(e.guard>=(e.guardMax||BOSS_GUARD_MAX)){e.guard=0;e.staggerT=BOSS_STAGGER;sfx('boss_stagger');e.tel=null;e.act='walk';e.actT=BOSS_STAGGER;text(e.x,e.y-e.ah*.8,'STAGGERED','#ffd860',true);quake(8);sfx('boom');addLog('The boss is staggered.')}}
+function bossGuard(e,amt){if(!e||e.kind!=='boss'||e.staggerT>0)return;if((e.kit||G.stage)===9&&!(e.guardOpen>0))return;e.guard=Math.min(e.guardMax||BOSS_GUARD_MAX,(e.guard||0)+amt);if(e.guard>=(e.guardMax||BOSS_GUARD_MAX)){e.guard=0;e.staggerT=BOSS_STAGGER;sfx('boss_stagger');e.tel=null;e.act='walk';e.actT=BOSS_STAGGER;text(e.x,e.y-e.ah*.8,'STAGGERED','#ffd860',true);quake(8);sfx('boom');addLog('The boss is staggered.')}}
 /* Enemy voices (tools/make_audio.py): weak and strong voices for minions and role enemies (brutes, guards and elites
    sound strong), and creature voices for Stalkers, Lurkers and art monsters. Bosses and the three kit villains have their own. */
 const mobVoice=e=>e.kind==='boss'||e.vill?null:(e.role==='stalker'||e.role==='lurker'||(e.art&&!e.mob))?'beast':(e.mob==='strong'||e.elite||e.role==='brute'||e.role==='guard'||e.scrapGolem||e.shieldbearer)?'strong':'weak';
@@ -792,7 +792,7 @@ function enemySfx(e,ev){const v=mobVoice(e);if(v)sfx(v+'_'+ev)}
 function enemyVoiceWatch(e){if(e.dead)return;if(e.aware&&!e.spoke){e.spoke=1;enemySfx(e,'spot')}
   const busy=(e.wind||0)>0||(e.atkShow||0)>0||(e.castT||0)>0||(e.aimT||0)>0||(e.pounceT||0)>0;if(busy&&!e.attacking)enemySfx(e,'attack');e.attacking=busy}
 function bossTelegraph(e,kind,r,dur){sfx('boss_warn');e.tel={k:kind,r,r2:r,dur:Math.max(BOSS_TELEGRAPH,dur)};e.actT=e.tel.dur;return e.tel}
-function bossPhaseCheck(e){if(e.kind!=='boss')return;if(e.fleshSplit){fleshAfterDamage(e);return}const th=BOSS_PHASES[e.kit||G.stage]||[];const frac=e.hp/e.maxHp;while((e.phase||0)<th.length&&frac<=th[e.phase]){e.phase=(e.phase||0)+1;sfx('boss_phase');G.shots=G.shots.filter(s=>s.from!=='e');const fx=BOSS_PHASE_FX[e.kit||G.stage];if(fx)fx(e);e.breatherT=2;e.act='walk';e.actT=2;e.tel=null;G.banner=(e.kit||G.stage)===8?(e.phase===1?{t:3,a:'Shield Drones',b:soloPlay()?'Hold one terminal for '+CYBER.soloHack+' seconds':'Two players hold both terminals'}:{t:3,a:'Overheat',b:'The grid and missiles fire faster'}):(e.kit||G.stage)===7?(e.phase===1?{t:3,a:'Rust Field',b:'Shock it with the charged coil'}:{t:3,a:'Last Stand',b:'Watch the faster combo'}):(e.kit||G.stage)===6&&e.phase===1?{t:3,a:'Keep them apart',b:'Separate the bodies or they heal'}:{t:2.4,a:'Phase '+(e.phase+1),b:'It changes its attack'};quake(6);sfx('boom');burst(e.x,e.y-30,'#ffd8a0',40,240)}}
+function bossPhaseCheck(e){if(e.kind!=='boss')return;if(e.fleshSplit){fleshAfterDamage(e);return}const th=BOSS_PHASES[e.kit||G.stage]||[];const frac=e.hp/e.maxHp;while((e.phase||0)<th.length&&frac<=th[e.phase]){e.phase=(e.phase||0)+1;sfx('boss_phase');G.shots=G.shots.filter(s=>s.from!=='e');const fx=BOSS_PHASE_FX[e.kit||G.stage];if(fx)fx(e);e.breatherT=2;e.act='walk';e.actT=2;e.tel=null;G.banner=(e.kit||G.stage)===9?(e.phase===1?{t:3,a:'Tethered Pairs',b:'Keep the safe distance. Cut threads together'}:{t:3,a:'Unmake',b:'The arena is shrinking'}):(e.kit||G.stage)===8?(e.phase===1?{t:3,a:'Shield Drones',b:soloPlay()?'Hold one terminal for '+CYBER.soloHack+' seconds':'Two players hold both terminals'}:{t:3,a:'Overheat',b:'The grid and missiles fire faster'}):(e.kit||G.stage)===7?(e.phase===1?{t:3,a:'Rust Field',b:'Shock it with the charged coil'}:{t:3,a:'Last Stand',b:'Watch the faster combo'}):(e.kit||G.stage)===6&&e.phase===1?{t:3,a:'Keep them apart',b:'Separate the bodies or they heal'}:{t:2.4,a:'Phase '+(e.phase+1),b:'It changes its attack'};quake(6);sfx('boom');burst(e.x,e.y-30,'#ffd8a0',40,240)}}
 function bossEnrage(e,dt){if(e.enrageT===undefined)e.enrageT=BOSS_ENRAGE_BASE+BOSS_ENRAGE_STEP*G.stage;e.enrageT-=dt;if(e.enrageT<=0&&!e.enraged){e.enraged=true;e.cd*=.7;G.banner={t:3,a:'Enraged',b:'Its attacks come faster'};sfx('level');addLog('The boss is enraged.')}}
 const bossCd=e=>e.enraged?BOSS_ENRAGE_RATE:1;
 /* ---------- Stage 1: Crystal Scurrier ----------
@@ -860,7 +860,7 @@ function arenaBell(b,p){b.done=true;b.cool=BANSHEE.bellT;bellRing(b,BELL.stunR);
   const e=G.boss;if(!e||e.dead||(e.kit||G.stage)!==3||e.act==='rise'||e.breatherT>0)return true;
   const fin=e.act==='final';e.tel=null;e.ghostT=0;e.wailR=0;e.finalAim=null;e.finPh=0;e.act='walk';e.actT=.6;if(fin)G.banner={t:2.6,a:'Death Wail broken',b:'She is dazed. Attack'};
   bossGuard(e,BANSHEE.bellGuard);if(!(e.staggerT>0)){e.staggerT=fin?BANSHEE.dazeFinal:BANSHEE.daze;text(e.x,e.y-e.ah*.8,'DAZED','#ffe2a0',true)}return true}
-function clearEncounterStatus(p){p.grabT=p.stunT=p.blindT=p.possT=p.webT=p.toxin=p.toxinTick=p.toxicLoad=p.loadMark=p.fallT=p.rust=p.fieldRust=0}
+function clearEncounterStatus(p){p.grabT=p.stunT=p.blindT=p.possT=p.webT=p.toxin=p.toxinTick=p.toxicLoad=p.loadMark=p.fallT=p.rust=p.fieldRust=p.voidMate=p.voidAx=p.voidAy=p.voidPain=0}
 /* Stage 4: the shell protects the front until the molt. */
 const CHITIN={sacT:10,chargeT:1.6,chargeSp:480,stumble:3};
 function shellBlock(e,p){return e.kind==='boss'&&(e.kit||G.stage)===4&&(e.phase||0)<2&&angGap(Math.atan2(p.y-e.y,p.x-e.x),e.ang)<Math.PI/2?.1:1}
@@ -921,8 +921,33 @@ function cyberTick(dt){const e=G.boss;if(!e||(e.kit||G.stage)!==8||!e.cyberShiel
   const terms=G.props.filter(o=>o.kind==='terminal'&&!o.done),need=soloPlay()?CYBER.soloHack:CYBER.partyHack,holders=terms.map(o=>alivePlayers().filter(p=>dist(p,o)<=o.r).sort((a,b)=>dist(a,o)-dist(b,o))[0]),used=new Set(holders.filter(Boolean).map(p=>p.id||1));
   const all=terms.length&&holders.every(Boolean)&&used.size===holders.length;e.hackT=all?Math.min(need,(e.hackT||0)+dt):0;terms.forEach((o,i)=>{o.by=holders[i]?(holders[i].id||1):0;o.t=e.hackT/need});
   if(e.hackT<need)return;e.cyberShield=0;e.hackT=0;terms.forEach(o=>{o.done=true;o.t=1});for(const d of G.enemies)if(d.cyberDrone){d.dead=true;burst(d.x,d.y-20,'#8fe6ff',12,120)}G.fx.push({k:'ring',x:e.x,y:e.y-30,r:20,to:160,t:.5,m:.5,c:'#8fe6ff'});G.banner={t:3,a:'Shield down',b:'The Cyber Dread is vulnerable'};sfx('bolt')}
+/* Stage 9: tether pairs stay inside a safe distance band. Crossing an active Void Thread with a tether cuts it,
+   opens the boss's guard and adds a large guard hit; normal Break, reactions and specials cannot open it. */
+const WEAVER={threadTel:1.1,threadW:18,threadCount:2,threadHit:.9,threadGuard:34,open:3,orbTel:.9,orbSpeed:85,orbTurn:1.8,orbLife:7,orbDmg:.55,min:120,max:280,pain:.04,painCd:.65,anchor:220,shrinkT:18,shrinkMin:230,outHurt:.04};
+const segmentCross=(a,b,c,d)=>{const cr=(p,q,r)=>(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x),ab1=cr(a,b,c),ab2=cr(a,b,d),cd1=cr(c,d,a),cd2=cr(c,d,b);return ((ab1>0&&ab2<0)||(ab1<0&&ab2>0))&&((cd1>0&&cd2<0)||(cd1<0&&cd2>0))};
+const pointOnLine=(p,a,b,w)=>{const dx=b.x-a.x,dy=b.y-a.y,k=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy),0,1);return Math.hypot(p.x-a.x-dx*k,p.y-a.y-dy*k)<=w};
+function clearWeaver(){for(const p of G.players){p.voidMate=0;p.voidAx=0;p.voidAy=0;p.voidPain=0}if(G.boss){G.boss.threads=[];G.boss.guardOpen=0;G.boss.tethers=false}if(G.arena)G.arena.r=430}
+function tetherTarget(p){if(!(p.voidMate||p.voidAx||p.voidAy))return null;const q=G.players.find(o=>(o.id||1)===p.voidMate);return q||((p.voidAx||p.voidAy)?{x:p.voidAx,y:p.voidAy}:null)}
+function pairTethers(e){clearWeaver();const live=humans().filter(p=>!(p.deadT>0||p.respawnT>0)),solo=live.length<=1,ps=solo?live.slice(0,1):live;
+  if(!ps.length)return;
+  if(solo){const p=ps[0],a=G.arena||e,ang=Math.atan2(G.safe.y-a.y,G.safe.x-a.x);p.voidMate=0;p.voidAx=a.x+Math.cos(ang)*WEAVER.anchor;p.voidAy=a.y+Math.sin(ang)*WEAVER.anchor}
+  else{for(let i=0;i<ps.length;i++){const q=ps[(i&1)?i-1:(i+1<ps.length?i+1:i)];if(q===ps[i]){const a=G.arena||e,ang=Math.atan2(ps[i].y-a.y,ps[i].x-a.x);ps[i].voidAx=a.x+Math.cos(ang)*WEAVER.anchor;ps[i].voidAy=a.y+Math.sin(ang)*WEAVER.anchor;ps[i].voidMate=0}else ps[i].voidMate=q.id||1}}
+  e.tethers=true;G.banner={t:3,a:'Tethered Pairs',b:solo?'Stay the right distance from the anchor':'Keep inside the safe distance. Your tether cuts threads'}}
+function weaveThreads(e){const ar=G.arena||e,threads=[];for(let i=0;i<WEAVER.threadCount;i++){const a=rnd(TAU),L=ar.r*1.9;threads.push({x1:ar.x-Math.cos(a)*L/2,y1:ar.y-Math.sin(a)*L/2,x2:ar.x+Math.cos(a)*L/2,y2:ar.y+Math.sin(a)*L/2,cut:false,hit:false})}e.threads=threads;e.act='threadCut';bossTelegraph(e,'threads',0,WEAVER.threadTel);e.tel.threads=threads}
+function cutThread(e,t){if(t.cut)return;t.cut=true;e.guardOpen=WEAVER.open;bossGuard(e,WEAVER.threadGuard);G.fx.push({k:'threadCut',x:(t.x1+t.x2)/2,y:(t.y1+t.y2)/2,t:.5,m:.5});text(e.x,e.y-e.ah,'THREAD CUT','#caa8ff',true);sfx('pull')}
+function startVoidOrb(e){const p=topThreatPlayer(e)||G.p;e.act='voidOrb';bossTelegraph(e,'voidOrb',0,WEAVER.orbTel);e.orbTarget=p.id||1}
+function launchVoidOrb(e){const p=G.players.find(q=>(q.id||1)===e.orbTarget)||G.p,a=Math.atan2(p.y-e.y,p.x-e.x);G.shots.push({x:e.x,y:e.y-28,vx:Math.cos(a)*WEAVER.orbSpeed,vy:Math.sin(a)*WEAVER.orbSpeed,r:12,from:'e',life:WEAVER.orbLife,dmg:e.dmg*WEAVER.orbDmg,fx:'orb',col:'150,90,230',a,voidOrb:1,target:e.orbTarget})}
+function pickWeaver(e){if(Math.random()<.57)weaveThreads(e);else startVoidOrb(e)}
+function unmake(e){e.unmakeT=0;e.guardOpen=0;G.banner={t:3,a:'Unmake',b:'The arena is closing in'}}
+function weaverTick(dt){const e=G.boss;if(!e||(e.kit||G.stage)!==9)return;
+ e.guardOpen=Math.max(0,(e.guardOpen||0)-dt);
+ if(e.tethers)for(const p of humans()){const t=tetherTarget(p);if(!t||p.deadT>0||p.respawnT>0)continue;const d=dist(p,t),bad=d<WEAVER.min||d>WEAVER.max;p.voidPain=Math.max(0,(p.voidPain||0)-dt);if(bad&&p.voidPain<=0){p.voidPain=WEAVER.painCd;const me=G.p;G.p=p;hurtPlayer(p.s.maxHp*WEAVER.pain);G.p=me}}
+ if(e.act==='threadCut')for(const t of e.threads||[])if(!t.cut)for(const p of humans()){const q=tetherTarget(p);if(q&&segmentCross(p,q,{x:t.x1,y:t.y1},{x:t.x2,y:t.y2})){cutThread(e,t);break}}
+  if((e.phase||0)>=2&&G.arena){e.unmakeT=(e.unmakeT||0)+dt;G.arena.r=430-(430-WEAVER.shrinkMin)*clamp(e.unmakeT/WEAVER.shrinkT,0,1);for(const p of alivePlayers()){if(dist(p,G.arena)>G.arena.r-p.r){const a=Math.atan2(p.y-G.arena.y,p.x-G.arena.x),d=Math.max(0,dist(p,G.arena)-(G.arena.r-p.r));move(p,-Math.cos(a)*Math.min(d,220*dt),-Math.sin(a)*Math.min(d,220*dt));p.voidPain=Math.max(0,(p.voidPain||0)-dt);if(p.voidPain<=0){p.voidPain=WEAVER.painCd;const me=G.p;G.p=p;hurtPlayer(p.s.maxHp*WEAVER.outHurt);G.p=me}}}}}
 /* Stage 2 and 3 boss acts. Returns true when it handled this frame. */
 function bossActStage(e,dt,d,seen,p,n){const a=e.act;
+ if(a==='threadCut'){e.moving=false;if(e.actT<=0){for(const t of e.threads||[])if(!t.cut){for(const q of alivePlayers())if(pointOnLine(q,{x:t.x1,y:t.y1},{x:t.x2,y:t.y2},WEAVER.threadW+q.r)){const me=G.p;G.p=q;hurtPlayer(e.dmg*WEAVER.threadHit);G.p=me}}e.tel=null;e.threads=[];e.act='walk';e.actT=1.1;quake(4);sfx('slash')}return true}
+ if(a==='voidOrb'){e.moving=false;if(e.actT<=0){launchVoidOrb(e);e.tel=null;e.act='walk';e.actT=1.2;sfx('bolt')}return true}
  if(a==='cyberGrid'){e.moving=false;if(e.actT<=0){for(const q of alivePlayers())if(cyberLineHit(e,q)){G.p=q;hurtPlayer(e.dmg*(e.overheat?1.1:.9))}G.fx.push({k:'cyberGrid',x:e.tel.x,y:e.tel.y,a:e.gridA,t:.45,m:.45});G.p=p;e.tel=null;e.act='walk';e.actT=e.overheat?.6:1;quake(5);sfx('boom')}return true}
  if(a==='missileLock'){e.moving=false;if(e.actT<=0){const t=G.players.find(q=>(q.id||1)===(e.lockId||0))||p,a=Math.atan2(t.y-e.y,t.x-e.x);for(let i=0;i<CYBER.missileCount;i++){const b=a+(i-(CYBER.missileCount-1)/2)*.22;G.shots.push({x:e.x+Math.cos(b)*e.r,y:e.y-26+Math.sin(b)*e.r,vx:Math.cos(b)*CYBER.missileSpeed,vy:Math.sin(b)*CYBER.missileSpeed,r:7,from:'e',life:CYBER.missileLife,dmg:e.dmg*.62,fx:'orb',col:'255,100,110',a:b,missile:1,target:e.lockId})}e.tel=null;e.act='walk';e.actT=e.overheat?.7:1.15;sfx('bolt')}return true}
   if(a==='ghoulHook'){const q=G.players.find(q=>(q.id||1)===e.hookId);if(q&&e.actT>.2)e.ang=Math.atan2(q.y-e.y,q.x-e.x);if(e.actT<=0){e.tel=null;if(q&&!(q.deadT>0||q.respawnT>0||q.inv>0)&&los(e,q)){const L=dist(q,e)||1,step=Math.min(GHOUL.hookPull,Math.max(0,L-e.r-q.r)),dx=(e.x-q.x)/L,dy=(e.y-q.y)/L;for(let left=step;left>0;){const n=Math.min(12,left);if(move(q,dx*n,dy*n))break;left-=n}const me=G.p;G.p=q;hurtPlayer(e.dmg);G.p=me}e.act='walk';e.actT=1.3;e.cd=1.3}return true}
@@ -949,11 +974,11 @@ function bossActStage(e,dt,d,seen,p,n){const a=e.act;
   return false}
 /* Attack choice per boss; stages 1 to 3 have their own kits, the rest keep the shared one. */
 function bossPick(e,n,low){const r=Math.random();
-  if(n===8)return pickCyber(e);if(n===7)return pickGhoul(e);if(n===6)return pickFlesh(e);if(n===5)return pickSpore(e);if(n===4)return pickChitin(e);if(n===2)return pickGloom(e);if(n===3)return pickBanshee(e);
+  if(n===9)return pickWeaver(e);if(n===8)return pickCyber(e);if(n===7)return pickGhoul(e);if(n===6)return pickFlesh(e);if(n===5)return pickSpore(e);if(n===4)return pickChitin(e);if(n===2)return pickGloom(e);if(n===3)return pickBanshee(e);
   if(n===1){if((e.phase||0)>=1&&r<.22){startBurrow(e);return}
     if(r<.6){e.act='aim';bossTelegraph(e,'line',e.r+230,.62)}else startSpray(e);return}
   if(r<.42){e.act='aim';bossTelegraph(e,'line',e.r+230,Math.max(.45,.8-n*.03))}else if(r<.8){e.act='nova';bossTelegraph(e,'circle',150,.6)}else{e.act='call';e.actT=.5}}
-const BOSS_PHASE_FX={1:()=>spawnPillars(2),5:e=>{if(e.phase===1)spawnMushrooms(e)},7:e=>{if(e.phase===1)e.rustField=true},8:e=>e.phase===1?spawnCyberArena(e):cyberOverheat(e),6:e=>{if(e.phase===1)splitFlesh(e)},4:e=>{if(e.phase===1)spawnBossEggs(e);else {text(e.x,e.y-e.ah,'MOLTED','#ffd860',true)}}};
+const BOSS_PHASE_FX={1:()=>spawnPillars(2),5:e=>{if(e.phase===1)spawnMushrooms(e)},7:e=>{if(e.phase===1)e.rustField=true},8:e=>e.phase===1?spawnCyberArena(e):cyberOverheat(e),9:e=>e.phase===1?pairTethers(e):unmake(e),6:e=>{if(e.phase===1)splitFlesh(e)},4:e=>{if(e.phase===1)spawnBossEggs(e);else {text(e.x,e.y-e.ah,'MOLTED','#ffd860',true)}}};
 /* ---------- Late stages: bosses scale up from stage 5, and bosses, shades and minions dodge ----------
    Only plain hits can be dodged (no charged hits, beams, abilities or ultimates), so skill still pays. */
 const BOSS_MULT={5:2,6:2.5,7:3,8:3.5,9:4,10:10},bossMult=n=>BOSS_MULT[n]||1;
@@ -1095,7 +1120,7 @@ function summonBoss(kit,at){
   partyToughen(e);G.enemies.push(e);G.boss=e;G.arena=at?null:{x:G.gate.x,y:G.gate.y-40,r:430};quake(10);sfx('boom');
   if(k===3)spawnArenaBells();if(k===5)spawnSporeArena();if(k===7)spawnGhoulArena();
   sfx('boss_roar');const rec=recLevel(n),lv=G.p.lvl;
-  G.banner={t:3.2,a:e.name,b:k===8?'Dodge the grid. Missile locks follow one player.':k===3?'Ring a bell to stop her attack and daze her.':k===7?(soloPlay()?'The coil charges itself. Lure the boss onto it.':'Hold F / Revive at the generator; lure it onto the coil.'):k===6?'Keep the two bodies apart.':k===5?(soloPlay()?'Clean Toxic Load at the vents.':'Share Toxic Load or carry the purifier to clean it.'):k===4?'Crack the shell: attack its green back':lv<rec?'Recommended level '+rec+'. You are level '+lv+'. Train more if you fall.':'Final boss of stage '+n};
+  G.banner={t:3.2,a:e.name,b:k===9?'Cut the Void Threads with your tether.':k===8?'Dodge the grid. Missile locks follow one player.':k===3?'Ring a bell to stop her attack and daze her.':k===7?(soloPlay()?'The coil charges itself. Lure the boss onto it.':'Hold F / Revive at the generator; lure it onto the coil.'):k===6?'Keep the two bodies apart.':k===5?(soloPlay()?'Clean Toxic Load at the vents.':'Share Toxic Load or carry the purifier to clean it.'):k===4?'Crack the shell: attack its green back':lv<rec?'Recommended level '+rec+'. You are level '+lv+'. Train more if you fall.':'Final boss of stage '+n};
 }
 
 /* ---------- Combat ---------- */
@@ -1124,7 +1149,7 @@ REACT_NAME.resonance='RESONANCE';
 /* One reaction per target every REACT_CD seconds, so fast weapons cannot turn every second hit into rage and boss guard. */
 const REACTION_RAGE=12,REACT_SAME=1.1,REACT_CD=2;
 /* Splash damage from a reaction. Kept apart from hitEnemy so a reaction can never trigger another reaction. */
-function reactHit(o,dmg,col){if(!o||o.dead||o.fleshDown||o.scrapDown||!(dmg>0)||bossWarded(o))return;o.hp-=dmg*shellBlock(o,G.p);if([6,7,8].includes(o.kit||G.stage)&&o.kind==='boss')bossPhaseCheck(o);o.flash=Math.max(o.flash||0,.11);o.aware=true;burst(o.x,o.y-20,col||'#ffffff',3);if(o.hp<=0)killEnemy(o)}
+function reactHit(o,dmg,col){if(!o||o.dead||o.fleshDown||o.scrapDown||!(dmg>0)||bossWarded(o))return;o.hp-=dmg*shellBlock(o,G.p);if([6,7,8,9].includes(o.kit||G.stage)&&o.kind==='boss')bossPhaseCheck(o);o.flash=Math.max(o.flash||0,.11);o.aware=true;burst(o.x,o.y-20,col||'#ffffff',3);if(o.hp<=0)killEnemy(o)}
 function reactSplash(e,dmg,r,col){for(const o of G.enemies.slice()){if(o.dead||o===e)continue;if(dist(o,e)<=r+o.r)reactHit(o,dmg,col)}}
 function reactChain(e,dmg,r,n){let c=0;for(const o of G.enemies.slice()){if(o.dead||o===e||c>=n)continue;if(dist(o,e)<=r+o.r){reactHit(o,dmg,'#8fe6ff');c++}}}
 /* Implemented effects. An id missing here does not fire at all, so a half-built reaction never fakes one. Each returns its damage multiplier. */
@@ -1187,7 +1212,7 @@ function killEnemy(e){const own=G.p&&G.p.pet?G.players.find(o=>!o.pet&&(o.id||1)
   /* Necromancer passive, Grave Harvest */
   if(p&&p.char==='Necromancer'&&p.s){p.hp=Math.min(p.s.maxHp,p.hp+p.s.maxHp*.03);p.mana=Math.min(p.s.maxMana,p.mana+6)}
   dropLoot(e,P.gold);shareXp(e.xp*P.xp);
-  if(boss){G.flesh=null;clearBossEggs();clearSporeBoss();clearGhoul();clearCyber();quake(12);sfx('boom');G.bossDown=(G.bossDown||0)+1;G.boss=null;G.arena=null;clearBells();G.players.forEach(q=>{q.sp+=2;q.possT=0});G.enemies.forEach(o=>{if(o.minion)o.dead=true});if(!G.swarm)stageCleared()}
+  if(boss){G.flesh=null;clearBossEggs();clearSporeBoss();clearGhoul();clearCyber();clearWeaver();quake(12);sfx('boom');G.bossDown=(G.bossDown||0)+1;G.boss=null;G.arena=null;clearBells();G.players.forEach(q=>{q.sp+=2;q.possT=0});G.enemies.forEach(o=>{if(o.minion)o.dead=true});if(!G.swarm)stageCleared()}
   dirty();
 }
 function dropLoot(e,night){
@@ -2297,13 +2322,14 @@ function update(dt){
   if(useMobs()&&!G.clearPending&&!G.swarm&&!G.story){G.villT-=dt;if(G.villT<=0){G.villT=60;spawnVillainPair()}}
   updateNpcs(dt);tickHazards(dt);G.p=G.players[0];
   for(const c of G.w.cars){if(c.v){c.y+=c.s*dt;if(c.y<-60)c.y=MH*T+60;if(c.y>MH*T+60)c.y=-60}else{c.x+=c.s*dt;if(c.x<-60)c.x=MW*T+60;if(c.x>MW*T+60)c.x=-60}}
-  tideTick(dt);bellTick(dt);sporeBossTick(dt);scrapTick(dt);blightTick(dt);for(const q of G.players){playerStatus(q,dt);toxinStep(q,dt);rustStep(q,dt)}ghoulTick(dt);cyberTick(dt)
+  tideTick(dt);bellTick(dt);sporeBossTick(dt);scrapTick(dt);blightTick(dt);for(const q of G.players){playerStatus(q,dt);toxinStep(q,dt);rustStep(q,dt)}ghoulTick(dt);cyberTick(dt);weaverTick(dt)
   for(const q of G.players){if(q.lx!==undefined&&dt>0){q.vx=(q.x-q.lx)/dt;q.vy=(q.y-q.ly)/dt}q.lx=q.x;q.ly=q.y}
   for(const e of G.enemies){G.p=threatTarget(e);e.targetId=G.p?(G.p.id||0):0;const a0=e.ang;updateEnemy(e,dt);enemyVoiceWatch(e);if(e.method==='shield'&&!e.dead)e.ang=turnTo(a0||0,e.ang||0,AI.guardTurn*dt);goreTrail(e,dt)}
   for(let i=0;i<G.enemies.length;i++){const a=G.enemies[i];if(a.dead||a.fleshDown||a.scrapDown||!a.aware)continue;for(let j=i+1;j<G.enemies.length;j++){const b=G.enemies[j];if(b.dead||b.fleshDown||b.scrapDown)continue;const dx=b.x-a.x,dy=b.y-a.y,m=a.r+b.r,d2=dx*dx+dy*dy;if(d2<m*m&&d2>.01){const d=Math.sqrt(d2),o=(m-d)*.5,ox=dx/d*o,oy=dy/d*o;if(a.kind!=='boss')move(a,-ox,-oy);if(b.kind!=='boss')move(b,ox,oy)}}}
   for(const e of G.enemies)if(e.redT>0)e.redT=Math.max(0,e.redT-dt);if(G.flashT>0)G.flashT=Math.max(0,G.flashT-dt);
   G.enemies=G.enemies.filter(e=>!e.dead);
   for(const s of G.shots){s.life-=dt;
+    if(s.from==='e'&&s.voidOrb){const t=G.players.find(q=>(q.id||1)===s.target&&!(q.deadT>0||q.respawnT>0));if(t){const cur=Math.atan2(s.vy,s.vx),want=Math.atan2(t.y-22-s.y,t.x-s.x),da=((want-cur+Math.PI)%TAU+TAU)%TAU-Math.PI,a=cur+clamp(da,-WEAVER.orbTurn*dt,WEAVER.orbTurn*dt);s.vx=Math.cos(a)*WEAVER.orbSpeed;s.vy=Math.sin(a)*WEAVER.orbSpeed;s.a=a}}
     if(s.from==='e'&&s.missile){const t=G.players.find(q=>(q.id||1)===s.target&&!(q.deadT>0||q.respawnT>0));if(t){const cur=Math.atan2(s.vy,s.vx),want=Math.atan2(t.y-22-s.y,t.x-s.x),da=((want-cur+Math.PI)%TAU+TAU)%TAU-Math.PI,a=cur+clamp(da,-CYBER.missileTurn*dt,CYBER.missileTurn*dt);s.vx=Math.cos(a)*CYBER.missileSpeed;s.vy=Math.sin(a)*CYBER.missileSpeed;s.a=a}}
     /* homing skulls turn toward the nearest enemy */
     if(s.home&&s.from==='p'){let t=null,bd=440;for(const e of G.enemies){if(!foeAlive(e))continue;const d=Math.hypot(e.x-s.x,e.y-22-s.y);if(d<bd){bd=d;t=e}}if(t){const cur=Math.atan2(s.vy,s.vx),sp=Math.min(520,Math.hypot(s.vx,s.vy)*1.02),da=((Math.atan2(t.y-22-s.y,t.x-s.x)-cur+Math.PI)%TAU+TAU)%TAU-Math.PI,na=cur+clamp(da,-6*dt,6*dt);s.vx=Math.cos(na)*sp;s.vy=Math.sin(na)*sp;s.a=na}}
@@ -2396,7 +2422,7 @@ function waveCleared(){const S=G.swarm;S.breakT=SWARM.breakT;if(G.mp){G.hopeSpen
   for(const q of G.players){q.swarmBest=Math.max(q.swarmBest||0,S.wave);achievementCheck(q);if(q.deadT>0){const me=G.p;G.p=q;revive(q);G.p=me}if(q.respawnT>0){q.respawnT=0;respawn(q)}if(q.s)q.hp=Math.min(q.s.maxHp,q.hp+q.s.maxHp*.3);q.potions=Math.max(q.potions||0,Math.min(5,(q.potions||0)+1))}
   if(!G.mp)try{const b=JSON.parse(localStorage.getItem('dayrim-swarm-best')||'{}');b[G.p.char]=Math.max(b[G.p.char]||0,S.wave);localStorage.setItem('dayrim-swarm-best',JSON.stringify(b))}catch(e){}
   G.banner={t:3,a:'Wave '+S.wave+' cleared',b:'Next wave in '+SWARM.breakT+'s. The safehouse shop is open'};sfx('level')}
-function endSwarm(){const S=G.swarm;if(!S||S.over)return;S.over=true;S.overT=SWARM.overT;G.enemies=[];G.boss=null;G.flesh=null;G.shots=[];G.hazards=[];G.arena=null;clearBells();clearGhoul();clearCyber();clearScrap();
+function endSwarm(){const S=G.swarm;if(!S||S.over)return;S.over=true;S.overT=SWARM.overT;G.enemies=[];G.boss=null;G.flesh=null;G.shots=[];G.hazards=[];G.arena=null;clearBells();clearGhoul();clearCyber();clearWeaver();clearScrap();
   const best=Math.max(0,...G.players.map(q=>q.swarmBest||0));G.banner={t:SWARM.overT,a:'The swarm wins',b:'You held out to wave '+S.wave+(best?'. Best: wave '+best:'')+'. A new run starts soon'};addLog('The swarm reached wave '+S.wave+'.')}
 function restartSwarm(){for(const q of G.players){if(q.swarmSave)Object.assign(q,JSON.parse(JSON.stringify(q.swarmSave)));q.carry=null;q.secondWind=false;q.windDown=false;clearEncounterStatus(q);for(const k of ['deadT','respawnT','downCount','fastT','magicT','dashT','combo','comboT','comboPop','weaponHealCd','teamCd','breakReady','tauntGuard','mendT','reviveHold','reviveTarget','reviveProgress','killerT','specT','healFx','pillT','swing','atkT','pickT','hitT','castT'])q[k]=0;for(const k in q.cd)q.cd[k]=0;q.lastDown=-100;q.ult=q.mv=q.comboTier=null;q.guard=q.moving=false;q.inv=2;q.x=G.safe.x+60-G.players.indexOf(q)*30;q.y=G.safe.y+30;const me=G.p;G.p=q;recalc();fillUp(q);G.p=me}
   if(G.mp){G.hopeSpent=0;G.hope=G.hopeMax}startSwarm()}
@@ -2473,7 +2499,7 @@ function stalkerAct(e,dt,d,seen){const p=G.p;
 function updateEnemy(e,dt){chronoTrack(e,dt);if(e.kind==='boss'||e.shade)escapeCheck(e);if(e.shade&&e.lives===1&&G.t-(e.lastHit||0)>SHADE.regenWait)e.hp=Math.min(e.maxHp,e.hp+e.maxHp*SHADE.regen*dt);
   if(e.dead||e.fleshDown||e.scrapDown)return;threatDecay(e,dt);const p=G.p;e.tauntT=Math.max(0,(e.tauntT||0)-dt);e.markT=Math.max(0,(e.markT||0)-dt);e.brokenT=Math.max(0,(e.brokenT||0)-dt);e.exposedT=Math.max(0,(e.exposedT||0)-dt);e.statusT=Math.max(0,(e.statusT||0)-dt);e.shatterT=Math.max(0,(e.shatterT||0)-dt);e.slowT=Math.max(0,(e.slowT||0)-dt);
   if(e.role==='corruptor'&&inCorruption(e))e.hp=Math.min(e.maxHp,e.hp+e.maxHp*BLIGHT.heal*dt);
-  if(e.rotT>0&&!bossWarded(e)){e.rotT=Math.max(0,e.rotT-dt);const rotBy=G.players.find(x=>(x.id||0)===(e.rotBy||0)),was=G.p;if(rotBy)G.p=rotBy;e.hp-=e.rotRate*dt;if(e.kind==='boss'&&[6,7,8].includes(e.kit||G.stage))bossPhaseCheck(e);e.flash=Math.max(e.flash||0,.05);if(e.hp<=0){killEnemy(e);G.p=was;return}G.p=was}
+  if(e.rotT>0&&!bossWarded(e)){e.rotT=Math.max(0,e.rotT-dt);const rotBy=G.players.find(x=>(x.id||0)===(e.rotBy||0)),was=G.p;if(rotBy)G.p=rotBy;e.hp-=e.rotRate*dt;if(e.kind==='boss'&&[6,7,8,9].includes(e.kit||G.stage))bossPhaseCheck(e);e.flash=Math.max(e.flash||0,.05);if(e.hp<=0){killEnemy(e);G.p=was;return}G.p=was}
   if(e.frozenT>0){e.frozenT=Math.max(0,e.frozenT-dt);e.moving=false;return}
   if(e.scaredT>0)e.scaredT=Math.max(0,e.scaredT-dt);
   if(e.voidT>0){e.voidT=Math.max(0,e.voidT-dt);e.moving=false;return}

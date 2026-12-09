@@ -6,6 +6,8 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ### 9 December 2026
 
+- Void Weaver now cuts the arena with snapping threads and fires slow homing Void Orbs. At 60%, 2-player parties become Tethered Pairs, odd parties tether the extra player to an anchor, and solo uses one fixed anchor.
+- Tethered players must stay 120 to 280 units from their partner or anchor. Crossing a Void Thread with the tether cuts it, opens the boss guard for 3 seconds and adds a large guard hit. At 25%, Unmake shrinks the arena while the tethers stay active.
 - Blightmoor now spreads purple corruption across the ground. It slows players by 22%, Corruptors heal inside it, and a dead Corruptor leaves another patch. Three shrines burn all corruption when held together.
 - Stage 9's shrines use the solo/two-player fallback: with fewer than 3 humans, light one shrine at a time for 8 seconds. With 3 or 4 humans, three distinct players must hold all three shrines together for 4 seconds.
 - Cyber Dread now uses moving Laser Grid lines and homing Missile Lock volleys. At 60% it becomes shielded by two terminal-linked Shield Drones; two players must hold the terminals together for 4 seconds to drop the shield. Solo uses one terminal held for 8 seconds.

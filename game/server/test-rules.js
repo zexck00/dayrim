@@ -657,6 +657,25 @@ const adv=r=>{G().killsStage=T.quota(G().stage);s.step(r,1/30);r.ev.length=0};
  {const {rr,p,q,G}=go(['Detective','Firefighter']);G.killsStage=T.quota(9);T.objStep(0);const st=G.obj.steps[G.obj.i],zs=G.obj.zones;p.x=zs[0].x;p.y=zs[0].y;T.holdStep(st,T.HOLD_ALONE_T);ok(st.have===1&&zs[0].done&&!G.blightBurned,'a 2-human party falls back to one shrine at a time');
   p.x=zs[1].x;p.y=zs[1].y;T.holdStep(st,T.HOLD_ALONE_T);p.x=zs[2].x;p.y=zs[2].y;T.holdStep(st,T.HOLD_ALONE_T);ok(st.met&&G.blightBurned,'the solo fallback burns all three shrines in turn')}
 }
+// C-53: Void Weaver threads, pairs, guard exposure and the shrinking arena.
+{
+ const go=(chars=['Detective'])=>{const rr=mk(),list=[s.createRoom(rr,chars[0],null,'V'+chars.length)];
+  for(let i=1;i<chars.length;i++)list.push(s.addPlayer(rr,chars[i],null,'V'+chars.length+i));
+  T.enter(rr);const p=list[0];p.maxStage=10;p.nearSafe=true;s.hostAction(rr,p,'travel','9');T.enter(rr);T.G.enemies=[];T.G.spawnT=1e9;T.summonBoss();const e=T.G.boss;e.act='walk';e.actT=99;e.cd=99;for(const q of list){q.inv=1e9;q.hp=q.s.maxHp}return{rr,list,p,q:list[1],r:list[2],e,G:T.G}};
+ {const {rr,p,q,e,G}=go(['Detective','Firefighter']);p.x=G.arena.x-100;p.y=G.arena.y;q.x=G.arena.x+100;q.y=G.arena.y;T.pairTethers(e);
+  ok(p.voidMate===q.id&&q.voidMate===p.id,'two players receive distinct reciprocal tethers');
+  p.inv=q.inv=0;const hp=p.hp, hq=q.hp;p.x=q.x=p.x+20;p.y=q.y=q.y;T.weaverTick(T.WEAVER.painCd);ok(p.hp<hp&&q.hp<hq,'standing too close hurts both tethered players');
+  p.inv=q.inv=0;p.deadT=q.deadT=0;p.respawnT=q.respawnT=0;p.hp=p.s.maxHp;q.hp=q.s.maxHp;p.voidPain=q.voidPain=0;p.x=G.arena.x-200;q.x=G.arena.x+200;p.y=q.y=G.arena.y;const hp2=p.hp,hq2=q.hp;T.weaverTick(T.WEAVER.painCd);ok(p.hp<hp2&&q.hp<hq2,'standing too far apart hurts both tethered players');
+  p.x=G.arena.x-90;p.y=G.arena.y;q.x=G.arena.x+90;q.y=G.arena.y;e.guard=0;T.bossGuard(e,T.WEAVER.threadGuard);ok(e.guard===0,'Void Weaver guard cannot fill without a thread cut');
+  const t={x1:G.arena.x,y1:G.arena.y-300,x2:G.arena.x,y2:G.arena.y+300,cut:false};e.threads=[t];e.act='threadCut';T.weaverTick(1/30);ok(t.cut&&e.guardOpen>0&&e.guard===T.WEAVER.threadGuard,'a crossing tether cuts a thread and opens guard');
+  const sync=require('./sync'),snap=sync.snapshot(rr,q,sync.newClient(),1),row=snap.p[0].find(o=>o.id===p.id);ok(row&&row.voidMate===q.id,'the partner id reaches the other player')}
+ {const {rr,p,e,G}=go();T.pairTethers(e);const target=T.tetherTarget(p);ok(!p.voidMate&&target.x&&target.y,'solo is tethered to a fixed arena anchor');ok(Math.abs(Math.hypot(target.x-G.arena.x,target.y-G.arena.y)-T.WEAVER.anchor)<.01,'the solo anchor sits on the arena edge')}
+ {const {rr,list,p,q,r,e,G}=go(['Detective','Firefighter','Prodigy']);T.pairTethers(e);ok(list.filter(x=>x.voidAx||x.voidAy).length===1&&list.filter(x=>x.voidMate).length===2,'an odd party tethers two players and anchors the third')}
+ {const {rr,p,e,G}=go();e.finalDone=true;p.x=e.x+100;p.y=e.y;T.startVoidOrb(e);const target=e.orbTarget;e.actT=0;T.updateBoss(e,1/30,100,true);const orb=G.shots.find(s=>s.voidOrb);ok(orb&&orb.target===target,'Void Orb follows one targeted player');
+  const sync=require('./sync'),snap=sync.snapshot(rr,p,sync.newClient(),1),wire=snap.h&&snap.h[0].find(s=>s.voidOrb);ok(wire&&wire.target===target,'the Void Orb target reaches the client')}
+ {const {rr,p,e,G}=go();e.hp=e.maxHp*.59;T.bossPhaseCheck(e);ok(e.tethers&&e.phase===1,'the 60% phase creates tethers');e.hp=e.maxHp*.24;T.bossPhaseCheck(e);T.weaverTick(T.WEAVER.shrinkT);ok(e.phase===2&&G.arena.r<T.WEAVER.shrinkMin+1,'at 25% Unmake shrinks the arena');
+  const sync=require('./sync'),snap=sync.snapshot(rr,p,sync.newClient(),1);ok(JSON.parse(snap.g.ar).r===Math.round(G.arena.r),'shrinking arena radius reaches the client')}
+}
 // An online client cannot see the objective's rules or far props, so the snapshot carries where to point.
 {const {snapshot,newClient}=require('./sync');const rr=mk(),p=s.createRoom(rr,'Detective',null,'Wire');T.enter(rr);p.maxStage=10;p.nearSafe=true;s.hostAction(rr,p,'travel','1');T.enter(rr);T.G.enemies=[];T.G.killsStage=999;T.G.spawnT=1e9;p.inv=1e9;s.step(rr,1/30);rr.ev.length=0;T.enter(rr);
  const scout=T.G.npcs.find(c=>c.wounded);scout.x=p.x+5000;scout.y=p.y;s.step(rr,1/30);rr.ev.length=0;T.enter(rr);

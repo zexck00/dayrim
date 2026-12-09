@@ -315,6 +315,8 @@ Life thresholds below are the percent of life left when the phase begins. "Team 
 
 **Team mechanic: Tethered Pairs.** Tethered players must keep the right distance while dodging. Tethers can be used to cut Void Threads, which is the only way to make its guard vulnerable. Solo: player is tethered to a fixed anchor.
 
+**Implementation (2026-12-09 prototype):** at 60%, two players are paired; an odd extra player and solo use a fixed anchor 220 units from the arena center. The safe tether band is 120 to 280 units. Leaving it damages both ends for 4% of maximum life every 0.65 seconds. Thread Cut telegraphs two lines for 1.1 seconds; crossing one with a tether cuts it, opens guard for 3 seconds and adds 34 guard. Void Orb sends one slow homing projectile with a 7-second life. At 25%, the arena shrinks from 430 to 230 over 18 seconds while tethers remain active; players outside are pushed inward and lose 4% of maximum life at the same cadence. Values live in `WEAVER` and await human playtest.
+
 ### Stage 10: Nameless King (final boss, shown as ???)
 
 | Phase | Attacks |
