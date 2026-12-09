@@ -12,7 +12,7 @@ uniform float charInk,dark,lampOn;uniform vec4 lamp;uniform vec2 lampS;
 // voxel light and air (VOXEL_CAMERA_PLAN.md A4): the camera's depth (cam: perspective on, near, far, distance; depthR the
 // isometric range), fog (fogCol, fog: amount, start, end beyond the hero), depth of field (dof: amount, sharp half-width, ramp,
 // radius in pixels), light shafts (shaft: amount, screen direction, time), a grade for weather and hour, and a small glow
-uniform vec4 cam,fog,dof,shaft;uniform vec3 fogCol,grade2,lift2,shaftCol;uniform float depthR,bloom;
+uniform vec4 cam,fog,dof,shaft;uniform vec3 fogCol,grade2,lift2,shaftCol,raySun;uniform float depthR,bloom,ray;
 varying vec2 vUv;
 // 4x4 Bayer threshold built from the 2x2 one: b2(0,0)=0, (1,0)=2, (0,1)=3, (1,1)=1
 float b2(vec2 p){return mod(2.*p.x+3.*p.y,4.);}
@@ -24,11 +24,29 @@ float depthAt(vec2 uv){return texture2D(tDepth,uv).x;}
 float relDepth(vec2 uv){float z=texture2D(tDepth,uv).x*2.-1.;if(cam.x>.5){float n=cam.y,f=cam.z;return 2.*f*n/((f+n)-z*(f-n))-cam.w;}return z*depthR;}
 float h1(float x){return fract(sin(x*127.1)*43758.5453);}
 float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
+float rayAo(vec2 uv,float z){
+  vec2 px=1./res;float hit=0.;
+  for(int i=0;i<8;i++){float a=float(i)*.7854,step=i<4?2.5:5.;vec2 d=vec2(cos(a),sin(a))*px*step;float dd=z-relDepth(uv+d);
+    hit+=smoothstep(3.,14.,dd)*(1.-smoothstep(70.,170.,dd));}
+  return hit/8.;
+}
+float rayShadow(vec2 uv,float z){
+  vec2 dir=normalize(raySun.xy),px=1./res;float hit=0.;
+  for(int i=0;i<8;i++){float k=float(i+1),step=k*k*.55;float dd=z-relDepth(uv+dir*px*step);
+    hit+=smoothstep(5.,18.,dd)*(1.-smoothstep(120.,360.,dd))*(1.-hit);}
+  return hit;
+}
+vec3 rayReflect(vec2 uv,float z,vec3 base){
+  vec2 px=1./res;vec3 outc=base;float hit=0.;
+  for(int i=0;i<18;i++){float k=float(i+1),side=sin(uv.y*70.+k*.7)*.45*k;vec2 q=uv+vec2(side*px.x,k*2.5*px.y);float rz=relDepth(q);vec4 s=texture2D(tScene,q);
+    if(hit<.5&&rz<z-8.&&abs(s.a-.34)>.03){outc=s.rgb;hit=1.;}}
+  return mix(base,outc,hit*.2);
+}
 void main(){
   vec4 s=texture2D(tScene,vUv);vec4 o=texture2D(tOver,vUv);
-  bool card=abs(s.a-.5)<.2;
+  bool water=abs(s.a-.34)<.03,card=abs(s.a-.5)<.2&&!water;
   vec3 col=s.rgb;
-  float rd=(fog.x>0.||dof.x>0.)?relDepth(vUv):0.;
+  float rd=(fog.x>0.||dof.x>0.||ray>0.)?relDepth(vUv):0.;
   // depth of field: sharp round the hero's depth, softer far up the view and near the bottom
   if(dof.x>0.){float b=dof.x*smoothstep(dof.y,dof.y+dof.z,abs(rd));if(b>.03){vec2 px=b*dof.w/res;vec3 acc=col;
     for(int k=0;k<8;k++){float a=float(k)*.7854+.39;acc+=texture2D(tScene,vUv+vec2(cos(a),sin(a))*px*(k<4?1.:.55)).rgb;}col=acc/9.;}}
@@ -41,6 +59,9 @@ void main(){
   // light shafts: soft slanting beams by day on forest and ruin stages, drifting slowly
   if(shaft.x>0.){vec2 p=vUv*vec2(res.x/res.y,1.);float a=dot(p,vec2(-shaft.z,shaft.y)),beam=smoothstep(.55,1.,n1(a*7.+shaft.w*.06))*smoothstep(.35,1.,n1(a*2.3-shaft.w*.03+5.));
     col+=shaftCol*beam*shaft.x*(.35+.65*vUv.y)*(1.-smoothstep(200.,900.,rd));}
+  // Hybrid ray pass: depth-buffer rays darken the contact pockets and surfaces turned away from the sun. Water
+  // gets short screen-space reflection rays; the rest of the scene keeps the same camera and geometry.
+  if(ray>0.&&!card){if(water)col=rayReflect(vUv,rd,col);else{float ao=rayAo(vUv,rd),sh=rayShadow(vUv,rd)*raySun.z;col*=1.-ao*.18-sh*.22;}}
   // Ink: this pixel sits just outside something nearer (and not a sprite, which brings its own outline)
   if(useInk>.5&&!card){
     vec2 px=1./res;float d=depthAt(vUv),hit=0.;
@@ -88,7 +109,7 @@ export function createPost(renderer){
     grade:{value:new Vector3(1,1,1)},lift:{value:new Vector3(0,0,0)},sat:{value:1},
     charInk:{value:0},dark:{value:0},lampOn:{value:0},lamp:{value:new Vector4(0,0,1,0)},lampS:{value:new Vector2(1,1)},
     cam:{value:new Vector4(0,10,4000,0)},fog:{value:new Vector4(0,300,1200,0)},dof:{value:new Vector4(0,160,260,3)},shaft:{value:new Vector4(0,.6,.8,0)},
-    fogCol:{value:new Vector3(.7,.75,.8)},grade2:{value:new Vector3(1,1,1)},lift2:{value:new Vector3(0,0,0)},shaftCol:{value:new Vector3(1,.92,.7)},depthR:{value:4000},bloom:{value:0}}});
+    fogCol:{value:new Vector3(.7,.75,.8)},grade2:{value:new Vector3(1,1,1)},lift2:{value:new Vector3(0,0,0)},shaftCol:{value:new Vector3(1,.92,.7)},depthR:{value:4000},bloom:{value:0},ray:{value:0},raySun:{value:new Vector3(0,1,0)}}});
   const quad=new Mesh(new PlaneGeometry(2,2),mat);quad.frustumCulled=false;
   const scene=new Scene();scene.add(quad);const cam=new OrthographicCamera(-1,1,1,-1,0,1);
   let w=0,h=0;

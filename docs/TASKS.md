@@ -19,6 +19,20 @@ The split below assumes these strengths. I don't know each person's skills, so s
 - Follow the rules in [AGENTS.md](../AGENTS.md). Rules go in `game/src/game.js`, and anything a player does online must be checked on the server.
 - Sizes are rough effort: **S** is up to a day, **M** is 2 to 4 days, **L** is a week or more. Dates depend on how many hours each person has.
 
+## Progress snapshot — 2026-12-09, desktop hybrid rays
+
+Work on `feature/hybrid-ray-lighting`, on top of C-53 at `1d35aae`.
+
+**Landed (2026-12-09, owner request: try ray-traced elements without targeting phones):**
+
+- **D-34, Hybrid rays:** a fourth desktop Graphics choice runs the Voxel view through a depth-buffer ray post pass. Eight short samples make ambient occlusion round close scenery, eight deeper samples form a soft directional shadow, and short upward/depth-tested rays add reflections to water. The existing normal, depth and overlay passes remain in place; no gameplay rule or network field changed.
+- **Desktop-only and fallback:** a coarse pointer cannot select or load Hybrid rays. The speed guard keeps the mode only while average frames remain at or below 22 ms; otherwise it saves normal Voxel and leaves the scene running.
+- **Visual:** Chromium at 1600×900 compiled the hybrid shader and showed a Stage 3 water scene in normal Voxel and Hybrid rays with no page error. The hybrid frame has darker contact pockets, a sun-shadow bias and depth-tested surface reflections.
+
+**Verification (2026-12-09):** `npm test` passed **1339 rule checks, 1014 story checks, 132 Pixel 3D checks and 55 networking checks**. Two new source checks cover the fourth Graphics mode and the depth-ray/water-marker wiring. The available Chromium environment uses software WebGL: at 960×540, warmed 10-frame samples varied from 0.5 to 0.7 FPS and reversed with run order (normal 2017 ms, Hybrid rays 1733 ms, normal again 1432 ms), so the result is not a hardware FPS comparison. GPU-machine profiling is the remaining acceptance test.
+
+**Next work:** measure normal Voxel and Hybrid rays on an actual desktop GPU at 720p, 900p and 1080p; compare calm and 8-actor fights. Tune AO/shadow steps, reflection distance and the 22 ms fallback. Z then reviews whether the lighting is worth enabling by default on capable desktops. It stays opt-in.
+
 ## Progress snapshot — 2026-12-09, C-53 Void Weaver
 
 Work on `feature/c53-void-weaver`, on top of C-52 at `1871b6d`.
@@ -717,6 +731,7 @@ Work that was built before it had a task row. Owners are who built it; Z approve
 | D-23 | D | M | Server dashboard: rooms, players, errors, slow frames | Team can see problems | D-01 |
 | D-24 | D | S | Room moderation: host can remove a player; protection from griefing | Tested | D-14 |
 | D-25 | D | M | Performance: draw test with 4 players, 50 enemies and all effects on a mid-range phone and laptop | Holds 30 FPS or better, or issues listed for fixing | D-18 |
+| D-34 | D | L | **Desktop Hybrid rays:** depth-buffer ray marching for Voxel AO, sun shadows and water reflections, with automatic Voxel fallback | Prototype (2026-12-09): fourth Graphics choice, desktop-only; shader compiles and the Stage 3 visual check passes. Software WebGL timing is unusable, so real GPU calm/fight measurements and Z's visual sign-off remain. | D-25 |
 | Z-20 | Z | L | **Second art batch:** remaining heroes (15) | Delivered to spec | Z-10 |
 | Z-21 | Z | L | Boss art: Chitin Horror, Spore Brute, Flesh Amalgam, Rusted Ghoul | Delivered to spec | Z-11 |
 | Z-22 | Z | M | Art for Hero Recruit minions, Webber, Bloater, Shieldbearer, Scrap Golem | Delivered to spec | Z-12 |

@@ -34,7 +34,7 @@ void main(){
     for(int j=0;j<2;j++){float ph=fract(t*(.9+.4*q.z)+float(j)*.5+q.x*.013),r=9.+ph*(22.+18.*q.w);c=mix(c,foam,smoothstep(1.8,0.,abs(dd-r))*(1.-ph)*.5*min(1.,q.z+q.w));}}
   // ice creeping in from the shore in snow
   c=mix(c,vec3(.8,.89,.95),snow*(1.-glow)*(1.-smoothstep(.05,.2+.1*n,e))*.7);
-  gl_FragColor=vec4(c*mix(light,1.,glow),1.);
+  gl_FragColor=vec4(c*mix(light,1.,glow),.34);
 }`;
 
 /* One byte a tile: 255 where there is water (bridges have water under them). Row 0 is the north edge. */

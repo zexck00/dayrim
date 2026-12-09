@@ -5,7 +5,7 @@ const FX3={enabled:false,layer:null,loading:false,failed:false,mod:null};
 const fx3Canvas=$('fx3'),fx3Button=$('fx3btn');
 const W3={seen:new WeakSet(),d3:false,uctx:null,octx:null,base:null,baseInv:null,cards:[],w:null,props:new Map(),bossCv:new WeakMap(),baking:false,slow:0,slowT:0,
   opts:{pal:true,ink:true,dither:true}};
-/* Graphics (Phase 10, 2026-12-01): one saved setting with three choices, dayrim-gfx = classic, pixel3d or voxel. Voxel draws
+/* Graphics: one saved setting, dayrim-gfx = classic, pixel3d, voxel or desktop-only hybrid. Voxel draws
    heroes outside Story mode in the voxel view and everything else in Pixel 3D; the old separate voxel button (dayrim-vox)
    is gone and a saved 'on' becomes the voxel choice. */
 /* Villains in voxel (VOXEL_VILLAINS_PLAN): one switch per group, off until that group's phase is finished. villains: street villains,
@@ -14,12 +14,14 @@ const W3={seen:new WeakSet(),d3:false,uctx:null,octx:null,base:null,baseInv:null
 W3.opts.vxCast={villains:true,kits:true,shade:true,bosses:false,me:true};
 const vxCast=k=>!!(W3.opts.vxCast&&W3.opts.vxCast[k]);
 const vxGroupOf=e=>e.kind==='boss'?'bosses':e.kind!=='rival'||e.mob?null:e.shade||isHero(e.name)?'shade':e.vill?'kits':'villains';
-const GFX_MODES=['classic','pixel3d','voxel'];
-const gfxMode=()=>{const g=store.get('dayrim-gfx');return GFX_MODES.includes(g)?g:'pixel3d'};
-const gfxLabel=()=>FX3.failed?'Graphics: Classic 2D (3D unavailable)':!FX3.enabled?'Graphics: Classic 2D':gfxMode()==='voxel'?'Graphics: Voxel':'Graphics: Pixel 3D';
-async function setGfx(m){if(!GFX_MODES.includes(m))m='pixel3d';store.set('dayrim-gfx',m);VX.want=m==='voxel';if(!VX.want&&VX.on)vxStop('');await setFx3(m!=='classic');fx3Button.textContent=gfxLabel()}
-/* the Graphics button and the menu's Settings tab step through the three choices; without WebGL only Classic 2D is left */
-const gfxNext=()=>setGfx(FX3.failed?'classic':GFX_MODES[(GFX_MODES.indexOf(FX3.enabled?gfxMode():'classic')+1)%3]);
+const GFX_MODES=['classic','pixel3d','voxel','hybrid'];
+const coarsePointer=()=>!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),gfxChoices=()=>coarsePointer()?GFX_MODES.slice(0,3):GFX_MODES;
+const gfxMode=()=>{const g=store.get('dayrim-gfx');if(g==='hybrid'&&coarsePointer())return'voxel';return GFX_MODES.includes(g)?g:'pixel3d'};
+const hybridRays=()=>W3.opts.ray!==undefined?!!W3.opts.ray:gfxMode()==='hybrid';
+const gfxLabel=()=>FX3.failed?'Graphics: Classic 2D (3D unavailable)':!FX3.enabled?'Graphics: Classic 2D':gfxMode()==='hybrid'?'Graphics: Hybrid rays':gfxMode()==='voxel'?'Graphics: Voxel':'Graphics: Pixel 3D';
+async function setGfx(m){if(!GFX_MODES.includes(m))m='pixel3d';if(m==='hybrid'&&coarsePointer())m='voxel';store.set('dayrim-gfx',m);VX.want=m==='voxel'||m==='hybrid';if(!VX.want&&VX.on)vxStop('');await setFx3(m!=='classic');fx3Button.textContent=gfxLabel()}
+/* the Graphics button and the menu's Settings tab step through the available choices; without WebGL only Classic 2D is left */
+const gfxNext=()=>{const modes=gfxChoices(),from=FX3.enabled?gfxMode():'classic';return setGfx(FX3.failed?'classic':modes[(modes.indexOf(from)+1)%modes.length])};
 async function setFx3(on){
   FX3.enabled=on;fx3Button.textContent=gfxLabel();fx3Button.setAttribute('aria-pressed',String(on));
   if(!on){fx3Canvas.hidden=true;return}if(FX3.layer||FX3.loading)return;FX3.loading=true;
@@ -145,7 +147,7 @@ function w3End(lt){
   // back to the screen with the usual world transform, for damage numbers and callouts
   ctx.setTransform(zoom*dpr,0,0,zoom*dpr,(W/2-W3.f.cx*zoom)*dpr,(H/2-W3.f.cy*zoom)*dpr);
   if(W3.f.iso){vxDust();vxBlobs()}
-  W3.frame=Object.assign({W,H,dpr,cards:W3.cards,opts:W3.f.iso?{pal:false,ink:false,dither:false}:W3.opts,heroes:W3.heroes,blocks:W3.blocks,hero:W3.f.iso&&G.p&&!(G.p.deadT>0)?{x:G.p.x,y:G.p.y}:null,fade:W3.opts.wallFade!==false,tide:G.tide||0,wx:{snow:WV.snow,wet:WV.wet,rain:WV.rain,wind:WV.wind,dir:WV.dir,gloom:Math.min(1,WV.gloom)}},W3.f,lt,W3.f.iso?{dark:lt.night,lamp:vxLamp(),outline:W3.opts.outline!==false,xray:W3.opts.xray!==false,fg:vxFgKind(),still:camCalm()||reduced,fgSeed:G.stage||1,hour:G.hour,stage:G.stage,cut:vxCuts(),push:vxPushers()}:{});
+  W3.frame=Object.assign({W,H,dpr,cards:W3.cards,opts:W3.f.iso?{pal:false,ink:false,dither:false}:W3.opts,heroes:W3.heroes,blocks:W3.blocks,hero:W3.f.iso&&G.p&&!(G.p.deadT>0)?{x:G.p.x,y:G.p.y}:null,fade:W3.opts.wallFade!==false,tide:G.tide||0,wx:{snow:WV.snow,wet:WV.wet,rain:WV.rain,wind:WV.wind,dir:WV.dir,gloom:Math.min(1,WV.gloom)}},W3.f,lt,W3.f.iso?{ray:hybridRays(),dark:lt.night,lamp:vxLamp(),outline:W3.opts.outline!==false,xray:W3.opts.xray!==false,fg:vxFgKind(),still:camCalm()||reduced,fgSeed:G.stage||1,hour:G.hour,stage:G.stage,cut:vxCuts(),push:vxPushers()}:{});
   // text held back from the pixel layer is drawn here at full screen resolution
   const o=FX3.layer.overCtx,S=ctx.getTransform(),list=W3.f.iso?(FX3.layer.underCtx.__txt||[]):(o.__txt||[]);ctx.save();
   for(const t of list){if(W3.f.iso){const m=W3.baseInv.multiply(t.m),p=m.transformPoint(new DOMPoint(t.x,t.y)),a=vxAnchor(p.x,p.y),P=vxScreen(a.x,a.y,a.z),k=W3.f.s;
@@ -166,7 +168,7 @@ function drawFx3(now){
   W3.frame=null;
   // a device that keeps missing frames gets the classic view
   const dt=performance.now()-t0;W3.slowT+=1;W3.slow=W3.slow*.97+dt*.03;
-  if(W3.slowT>180&&W3.slow>22){if(vxOn()){W3.slowT=0;W3.slow=0;vxStepDown();return}store.set('dayrim-gfx','classic');fx3Off('too slow ('+W3.slow.toFixed(1)+' ms)')}
+  if(W3.slowT>180&&W3.slow>22){if(gfxMode()==='hybrid'&&W3.opts.ray===undefined){store.set('dayrim-gfx','voxel');W3.slowT=0;W3.slow=0;if(G&&G.mode==='play')G.banner={t:3,a:'Hybrid rays off',b:'Voxel view kept for speed'};return}if(vxOn()){W3.slowT=0;W3.slow=0;vxStepDown();return}store.set('dayrim-gfx','classic');fx3Off('too slow ('+W3.slow.toFixed(1)+' ms)')}
 }
 {if(store.get('dayrim-vox')==='1'&&store.get('dayrim-gfx')!=='classic')store.set('dayrim-gfx','voxel');store.set('dayrim-vox','');fx3Button.textContent=gfxLabel();if(gfxMode()!=='classic')setFx3(true)}
 
@@ -175,7 +177,7 @@ function drawFx3(now){
    point and movement still sends a world direction, so the rules see the same game. It is the Graphics choice 'voxel'
    (VX.want): menus, pause, the title, a new run or a new stage never turn it off, and it starts by itself whenever the
    player is a hero outside Story mode. */
-const VX={on:false,end:Infinity,starting:false,want:gfxMode()==='voxel'};
+const VX={on:false,end:Infinity,starting:false,want:gfxMode()==='voxel'||gfxMode()==='hybrid'};
 /* Phase 9, phones: the light voxel view (fewer, larger blocks, VX_LITE.res of the screen resolution) is the default on touch
    screens and on any device the speed check has stepped down (dayrim-voxlite). DAYRIM_GFX.vxLight=true/false forces it.
    The speed check (vxSpeed) watches the time between voxel frames: after VX_LITE.warm frames averaging over VX_LITE.ms it

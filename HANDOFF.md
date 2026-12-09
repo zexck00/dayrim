@@ -1,6 +1,6 @@
 # Handoff
 
-For the next person or agent working on Dayrim. State as of 2026-12-09: unreleased C-53 work on `feature/c53-void-weaver`, on top of C-52, C-51, C-50, C-40 and `dev` at `e1c8a84` (live at dayrim-dev). `main` is at PR #28 (2026-11-13: chibi characters, Story mode, abilities). `dev` adds the Pixel 3D world, side quests, boss final attacks, harder late stages, the Shade, 16 character kits, AI teammates, the party panel with Teleport, new music and a 25% enemy boost. Story mode and Warzone are greyed out on the modes screen for now.
+For the next person or agent working on Dayrim. State as of 2026-12-09: unreleased D-34 Hybrid rays on `feature/hybrid-ray-lighting`, on top of C-53 and `dev` at `e1c8a84` (live at dayrim-dev). `main` is at PR #28 (2026-11-13: chibi characters, Story mode, abilities). `dev` adds the Pixel 3D world, side quests, boss final attacks, harder late stages, the Shade, 16 character kits, AI teammates, the party panel with Teleport, new music and a 25% enemy boost. Story mode and Warzone are greyed out on the modes screen for now.
 
 ## Where things stand
 
@@ -8,7 +8,7 @@ Solo play and local-network multiplayer are playable prototypes. The server has 
 
 | Area | Status |
 |---|---|
-| Latest full suite | `npm test` on 2026-12-09 (branch `feature/c53-void-weaver`): 1339 rule checks, 1014 story checks, 130 Pixel 3D checks and 55 networking checks passed |
+| Latest full suite | `npm test` on 2026-12-09 (branch `feature/hybrid-ray-lighting`): 1339 rule checks, 1014 story checks, 132 Pixel 3D checks and 55 networking checks passed |
 | Weather, water borders, scenery, quest talk, shake (Z-130 to Z-134) | Rule tests and agent browser checks, online included (one scripted teammate). Nobody has played them or listened to the weather sounds. |
 | Owner requests of 2026-12-02 (Z-124 to Z-129) | Rule tests and agent browser checks only. Nobody has played them. The co-op freeze as the wolf was never reproduced. |
 | Stamina and running (Z-114) | Rule tests and an agent browser check only. The faster walk and runs are not balance-tested. Stamina grows with level and character since 2026-12-05 (Z-149) |
@@ -34,6 +34,7 @@ Solo play and local-network multiplayer are playable prototypes. The server has 
 | Docker image, Compose | **Never run.** Docker wasn't available. The server was run from the same file list. |
 | systemd, Caddy, nginx samples | **Never run** |
 | Touch controls, phones | Emulated portrait and landscape touch gestures checked in Chromium; no real-phone playtest yet |
+| Desktop Hybrid rays (D-34) | Prototype: fourth Graphics choice, depth-ray AO and sun shadows, depth-tested short water reflections, desktop-only, auto-falls back to Voxel above the 22 ms frame guard. Chromium 1600×900 compiled and rendered the visual check. Software WebGL timing was too slow and variable for an FPS claim; real GPU profiling remains. |
 | Voice lines | Decoded and triggered by code. **Nobody has listened to them.** |
 | The Swarm | Bots only: a perfect-dodging bot reached wave 28 alone, others waves 19–24, and none wiped in 25 minutes. Nobody has played it, so the growth curve is a guess. |
 | Late-stage difficulty (`BOSS_MULT`, `DODGE`, `SHADE`) | C-40 on 2026-12-09 recorded 4-seed, 300-s runs and 2-seed, 600-s follow-ups for Stages 4 to 7; see `docs/TASKS.md`. There is no approved scale change. The Shade now starts at Stage 5, matching Z-77 and the design. |
@@ -71,6 +72,7 @@ Nothing here is promised, and the owner sets priorities.
 - **Cyber Dread (C-51, prototype):** test terminal visibility and holding with 2 and 3 humans, whether one player can draw the missiles while two hack, the Laser Grid width/sweep, and Overheat. Review `CYBER` with Z; Shield Drones still use minion art. Then C-52.
 - **Blightmoor (C-52, prototype):** play Stage 9 with 1, 2 and 3 humans; judge 22% slowdown, patch readability/growth, Corruptor healing, shrine spacing and 4 s/8 s holds. Review `BLIGHT` with Z and replace the minion-body Corruptor when final art lands. Then C-53.
 - **Void Weaver (C-53, prototype):** play 2, 3 and 4-human pairs through 60% and 25%; judge 120 to 280 spacing, 4% tether strain, thread readability/cutting, 3 s guard opening, orb chasing and the 18 s Unmake shrink. Review `WEAVER` with Z. Then C-54.
+- **Hybrid rays (D-34, prototype):** profile Hybrid rays against Voxel on a real desktop GPU at 720p, 900p and 1080p, calm and with 8 actors. Judge water reflections, contact shadows and AO; tune shader steps and the 22 ms fallback. The code is drawing-only and stays disabled on coarse-pointer devices.
 - **Sage kit (Z-120):** played by the owner on 2026-12-01 (OK); Raise Dead now lasts 15 s. Every number is in `SAGE` in game.js, and the owner may change the open choices listed in the TASKS row.
 - **Gunslinger (Z-122):** play him (combo, Dual Guns, Bullet Storm), online and as an AI teammate; every number is in `SLINGER` in game.js. The rule checks that failed by chance (Detective red roll, truck ride and ram, AI teammates, ultimate) were fixed on 2026-12-03.
 - **Voxel Phase 9 (Z-107):** try the light voxel view on a real phone, and two online players in voxel together. Next is Phase 10, release (Z-108).
@@ -152,6 +154,7 @@ So anything belonging to one player goes on the player object (`p.combo`, `p.ult
 
 ## Current prototypes
 
+- Desktop Hybrid rays (D-34): `GFX_MODES` in `effects3d.js` adds `hybrid`, available only when the primary pointer is not coarse. It still runs the Voxel scene and sets `W3.frame.ray`; `three/post.js` ray-marches `tDepth` for 8 AO and 8 directional shadow samples, then follows 18 short upward/depth-tested reflection rays on pixels marked by `water.js`'s alpha 0.34. `world.js` projects the sun through the current camera into the post shader. At the existing 180-frame speed guard, `Graphics: Hybrid rays` saves `voxel` and keeps Voxel running rather than disabling 3D. This is screen-space hybrid lighting, not hardware path tracing.
 - Void Weaver (C-53): `WEAVER` in `game.js` owns thread geometry, orb homing, 120 to 280 safe distance, 4% strain every 0.65 s, 34 guard and the 18 s arena shrink. `pairTethers` assigns reciprocal human pairs and a fixed solo/odd anchor; `weaverTick` checks distance and line crossings, `cutThread` opens guard for 3 s, `weaveThreads` and `startVoidOrb` run the attacks, and `unmake` leaves tethers active while shrinking the arena. `voidMate`/anchor fields, orb targets and `ar` radius sync through `sync.js`; `drawBoss` draws tethers, threads, orb lock and arena, and `netUpdate` runs the same slow homing turn.
 - Blightmoor (C-52): `BLIGHT` in `game.js` owns 3 initial patches, 10-patch cap, 55 to 190 growth, 22% slowdown, 1.8% healing, Corruptor tuning and 70-unit death spread. `blightInit` runs when Stage 9 starts; `blightTick` grows server patches, `inCorruption` feeds player prediction through `envSpeed`, `corruptorDue` keeps the new enemy in play, and `killEnemy` leaves a patch. `holdStep` now assigns distinct human holders to simultaneous zones, and the Stage 9 completion calls `burnBlight`. Hazard snapshots include `k` and `age`; `drawHazard`/`vxHazard` draw the purple ground, and Stage 9 zones use the shrine voxel model.
 - Cyber Dread (C-51): `CYBER` in `game.js` holds the two terminals, 4 s/8 s hacks, laser geometry and homing missile numbers. `spawnCyberArena` creates `terminal` props and invulnerable `cyberDrone` minions at 60%; `cyberTick` only advances while every terminal has a distinct living holder. `bossWarded` blocks direct, reaction, dot and link damage while the shield or a linked drone is active. `pickCyber`, `startCyberGrid`, `startMissileLock`, `cyberLineHit` and the missile turn in `update`/`netUpdate` run the attacks. Terminal and missile target fields go through `sync.js`; `drawBoss`/`drawFxTop`, `vxProp` and `PROP_SHAPES.terminal` draw the phase. `BOSS_PHASE_FX[8]` starts the shield at 60% and Overheat at 30%.

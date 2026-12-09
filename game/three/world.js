@@ -14,7 +14,7 @@ import {createVfx} from './vfx.js';
 import {createCombat} from './combat.js';
 import {themeFor,STAGE_THEMES} from './stages.js';
 import {DAYRIM64,hexToRgb,nearest} from './palette.js';
-import {createHeroes,createDynBlocks,isoMatrix,isoDepth,isoInView,BILL_V,ISO_R,camMatrix,camDepth,camInView,CAM_NEAR,LIFE} from './voxel.js';
+import {createHeroes,createDynBlocks,isoMatrix,isoDepth,isoInView,BILL_V,ISO_R,ISO_U,camMatrix,camDepth,camInView,CAM_NEAR,LIFE} from './voxel.js';
 export {ISO_R,ISO_U,isoProject,isoUnproject,isoScale,isoSpan,isoInView,isoDepth,ISO_TURN,ISO_ELEV,HOUSE,createPreview,CAM_FOV,camFit,camMatrix,camDepth,camProject,camUnproject,camInView,camCorners,camArea,camSpan} from './voxel.js';
 export {CAM_ZONES,CAM_FLY,camZone,camSpring,camShake,camForeground} from './camera.js';
 export {GROUND} from './weather.js';
@@ -89,7 +89,8 @@ export function createWorld(canvas){
     const mul=(r,gg,b,k)=>{g[0]*=1+(r-1)*k;g[1]*=1+(gg-1)*k;g[2]*=1+(b-1)*k};
     if(on){mul(.95,.99,1.06,Math.min(1,rain+gloom*.5));mul(.99,1.01,1.05,snow*.6);mul(1.07,.98,.89,dusk);mul(1.04,.98,.95,dawn);mul(.96,.99,1.05,night)}
     u.grade2.value.set(g[0],g[1],g[2]);u.lift2.value.set(0,0,on?.006*night:0);
-    u.bloom.value=on&&!lt&&!cut.dof?.6:0}
+    u.bloom.value=on&&!lt&&!cut.dof?.6:0;u.ray.value=!!f.ray&&!lt;
+    if(f.ray&&!lt&&f.sun){const R=C?C.R:ISO_R,U=C?C.U:ISO_U,d=f.sun.dir,x=d[0]*R[0]+d[1]*R[1]+d[2]*(R[2]||0),y=d[0]*U[0]+d[1]*U[1]+d[2]*(U[2]||0),l=Math.hypot(x,y)||1;u.raySun.value.set(x/l,y/l,Math.max(0,1-night));}}
   return{
     underCanvas,underCtx:underCanvas.getContext('2d'),overCanvas:post.overCanvas,overCtx:post.overCtx,post,vegKinds:VEG_KINDS,
     /* stage: {map,ground,isle,bld,deckEW,MW,MH,T,chunks (the 2D ground art),edge,stage,story,ci,props,avoid} */
