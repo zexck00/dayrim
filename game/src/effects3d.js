@@ -115,6 +115,7 @@ function w3Light(n,tint,inView){
   const h=((G.hour%24)+24)%24,day=1-n,warm=(h>=5&&h<8)||(h>=16&&h<20);
   const lights=[];
   G.w.lamps.forEach(o=>{if(inView(o))lights.push({x:o.x,y:o.y,z:34,col:'#ffc070',r:200,i:.25+n})});
+  if(G.stage===8)lanternLights().forEach(o=>lights.push({x:o.x,y:o.y,z:32,col:'#ffe09a',r:WARREN.light,i:1.1}));
   G.shots.forEach(s=>{if(inView(s))lights.push({x:s.x,y:s.y,z:20,col:'rgb('+(s.col||'255,200,120')+')',r:110,i:.3+.5*n})});
   if(n>.2&&G.p)lights.push({x:G.p.x,y:G.p.y,z:40,col:'#aabce6',r:170,i:.4*n});
   if(n>.2&&G.safe)lights.push({x:G.safe.x,y:G.safe.y,z:20,col:'#6fdca0',r:150,i:.5*n});
@@ -486,6 +487,7 @@ function vxProp(o,src){src=src||o;const k=o.k,t=G.t,d=k.startsWith('sq_')?sideDe
   if(k==='sq_parcel'){shadow(o.x,o.y,8);W3.heroes.push(vxPropEntry(o,'parcel',{size:1}));return true}
   if(k==='sq_drop'){vxRing(o,'rgba(232,200,142,'+(.5+.3*Math.sin(t*3)).toFixed(2)+')',null,0);W3.heroes.push(vxPropEntry(o,'flag',{size:1}));return true}
   if(k==='sq_shrine'){vxRing(o,'rgba(240,194,60,.55)',[10,8],clamp((o.t||0)/((sideOf(o.q)||{}).need||20),0,1),'#f0c23c');shadow(o.x,o.y,16);W3.heroes.push(vxPropEntry(o,'shrine',{size:1}));return true}
+  if(k==='lantern'){shadow(o.x,o.y,o.r||8);W3.heroes.push(vxPropEntry(o,'lantern',{z:o.by?4:0,size:1}));if(o.d)vxRing(o,'rgba(255,226,160,.35)',[6,6],0);return true}
   if(k==='canister'){if(o.d)return true;shadow(o.x,o.y,o.r||8);W3.heroes.push(vxPropEntry(o,'canister',{z:o.by?4:0,size:1}));return true}
   if(k==='purifier'){W3.heroes.push(vxPropEntry(o,'purifier',{size:1}));return true}
   if(k==='generator'){W3.heroes.push(vxPropEntry(o,'generator',{key:'prop:gen'+(o.d?2:o.by?1:0),cols:{gen:o.d?0x72c995:0x8c826c,genlight:o.d?0xb9ffca:o.by?0xffd080:0x5a4940},size:1}));return true}
@@ -937,7 +939,7 @@ function vxStatus(p){if(p.deadT>0||p.respawnT>0)return;const tm=G.t,sz=(typeof a
   if((p.rust||0)+(p.fieldRust||0)>0&&!reduced)for(let i=0;i<5;i++){const u=vxFr(tm*.8+i/5),a=i*2.4;vxB(p.x+Math.cos(a)*10,p.y+Math.sin(a)*10,20+u*30,2*(1-u)+.6,0xd2823c,0)}
   if(p.fastT>0&&!reduced)for(let i=0;i<3;i++){const u=vxFr(tm*2+i/3);vxB(p.x-Math.cos(p.moveA||0)*u*20,p.y-Math.sin(p.moveA||0)*u*20,8+i*10,2*(1-u)+.5,0x6fb4ff,1)}
   if(p.magicT>0&&!reduced)for(let i=0;i<4;i++){const a=i*TAU/4+tm*3;vxB(p.x+Math.cos(a)*16,p.y+Math.sin(a)*16,26+Math.sin(tm*4+i)*4,2,0xc88cff,1)}
-  if(p.carry&&(p.carry.kind==='canister'||p.carry.kind==='purifier'))W3.heroes.push(vxPropEntry(p,p.carry.kind,{key:'carry:'+(p.id||1),z:top+4,size:.9,face:0}))}
+  if(p.carry&&(p.carry.kind==='canister'||p.carry.kind==='purifier'||p.carry.kind==='lantern'))W3.heroes.push(vxPropEntry(p,p.carry.kind,{key:'carry:'+(p.id||1),z:top+4,size:.9,face:0}))}
 function vxDowned(p){const tm=G.t,r=G.players.find(q=>q.reviveTarget===p.id&&q.reviveProgress>0),k=r?clamp(r.reviveProgress,0,1):0,n=28;
   for(let i=0;i<n;i++){const a=-Math.PI/2+i*TAU/n,on=i/n<k;vxB(p.x+Math.cos(a)*26,p.y+Math.sin(a)*26,.5,on?3:1.8,on?0xffcf65:0x6a5a3a,on?1:0)}
   if(!reduced){const pul=.5+.5*Math.sin(tm*5);for(let i=0;i<6;i++){const a=i*TAU/6+tm;vxB(p.x+Math.cos(a)*14,p.y+Math.sin(a)*14,4+pul*6,2.4*pul+.6,0xff5040,1)}}}

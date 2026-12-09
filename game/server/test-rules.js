@@ -598,6 +598,27 @@ const adv=r=>{G().killsStage=T.quota(G().stage);s.step(r,1/30);r.ev.length=0};
   ok(st.kind==='bells'&&T.objTargets().length===3&&T.objTargets().every(t=>t.label==='Bell'),'a bell step points at every bell still to ring')}
  {const {rr,p}=go(2,['Detective']);const o=T.G.obj,st=o.steps[o.i];
   ok(T.objTargets().length>=1,'a beacon step points at the beacons that are still dark')}}
+// C-50: Midnight Warrens keeps its lanterns, light radius, carrier targeting and exit hold on the shared rules.
+{
+ const go=(chars=['Detective'])=>{const rr=mk(),list=[s.createRoom(rr,chars[0],null,'W'+chars.length)];
+  for(let i=1;i<chars.length;i++)list.push(s.addPlayer(rr,chars[i],null,'W'+chars.length+i));
+  T.enter(rr);const p=list[0];p.maxStage=10;p.nearSafe=true;s.hostAction(rr,p,'travel','8');T.enter(rr);T.G.enemies=[];T.G.spawnT=1e9;T.G.killsStage=999;for(const q of list)q.inv=1e9;s.step(rr,1/30);rr.ev.length=0;T.enter(rr);return{rr,list,p,q:list[1],step:k=>{for(let i=0;i<(k||1);i++){s.step(rr,1/30);rr.ev.length=0}T.enter(rr)}}};
+ {const {rr,p}=go(),o=T.G.obj,st=o.steps[o.i],ls=o.items||[],c=ls[0];
+  ok(st.kind==='carry'&&ls.length===2&&ls.every(x=>x.kind==='lantern'),'Stage 8 brings two lanterns before the carry step');
+  ok(T.objTargets().length===2&&T.objTargets().every(t=>t.label==='Lantern'),'both lanterns are objective targets');
+  T.G.props=[c];p.x=c.x+T.WARREN.light-1;p.y=c.y;ok(T.inLanternLight(p),'a lantern clears the view inside 200 units');p.x+=2;ok(!T.inLanternLight(p),'the view returns to darkness outside 200 units');
+  T.G.p=p;p.carry=c;c.by=p.id||1;const e=T.spawnLightbreaker();e.x=p.x+500;e.y=p.y;ok(T.threatTarget(e)===p,'a Lightbreaker crosses other threats to target the lantern carrier');
+  T.playerDown(p);ok(!p.carry&&!c.by&&!T.lanternCarrier(p),'a fallen carrier drops the light where it is');
+  ok(T.inLanternLight({x:c.x,y:c.y}),'a dropped lantern keeps lighting its radius')}
+ {const {rr,p,q,step}=go(['Detective','Firefighter']),o=T.G.obj,items=o.items.slice(),drop=o.drop;
+  ok(items.length===2&&drop.kind==='drop','the exit is ready for both lanterns');
+  for(const c of items){p.x=c.x;p.y=c.y;step();ok(p.carry===c&&T.lanternCarrier(p),'walking over a lantern lifts it');p.x=drop.x;p.y=drop.y;step();ok(c.done&&!p.carry,'walking to the exit delivers each lantern')}
+  step();T.enter(rr);let st=o.steps[o.i];ok(st.kind==='exit'&&T.objTargets().length===1&&T.objTargets()[0].label==='Exit','two delivered lanterns lead to the exit hold');
+  p.x=drop.x;p.y=drop.y;q.x=q.y=drop.x+500;T.exitStep(st,2);ok(st.have===0,'one holder cannot finish a two-human party');
+  q.x=drop.x;q.y=drop.y;T.exitStep(st,st.need);ok(st.have===st.need&&st.met,'two players hold the exit together');
+  T.objStep(0);ok(o.done&&T.G.gate.open,'holding all five seconds opens the boss gate');
+  p.carry=items[0];items[0].by=p.id||1;p.carry.done=false;const sync=require('./sync'),snap=sync.snapshot(rr,q,sync.newClient(),1),row=snap.p[0].find(x=>x.id===p.id),carry=JSON.parse(row.carry);ok(carry.kind==='lantern','the carried lantern is sent to the other player')}
+}
 // An online client cannot see the objective's rules or far props, so the snapshot carries where to point.
 {const {snapshot,newClient}=require('./sync');const rr=mk(),p=s.createRoom(rr,'Detective',null,'Wire');T.enter(rr);p.maxStage=10;p.nearSafe=true;s.hostAction(rr,p,'travel','1');T.enter(rr);T.G.enemies=[];T.G.killsStage=999;T.G.spawnT=1e9;p.inv=1e9;s.step(rr,1/30);rr.ev.length=0;T.enter(rr);
  const scout=T.G.npcs.find(c=>c.wounded);scout.x=p.x+5000;scout.y=p.y;s.step(rr,1/30);rr.ev.length=0;T.enter(rr);

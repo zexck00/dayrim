@@ -19,6 +19,21 @@ The split below assumes these strengths. I don't know each person's skills, so s
 - Follow the rules in [AGENTS.md](../AGENTS.md). Rules go in `game/src/game.js`, and anything a player does online must be checked on the server.
 - Sizes are rough effort: **S** is up to a day, **M** is 2 to 4 days, **L** is a week or more. Dates depend on how many hours each person has.
 
+## Progress snapshot — 2026-12-09, C-50 Midnight Warrens
+
+Work on `feature/c50-midnight-warrens`, on top of the C-40 work at `429d7bd`.
+
+**Landed (2026-12-09):**
+
+- **C-50, darkness and lanterns:** Stage 8's two lanterns exist from stage start. They clear a 200-unit pool in Classic 2D, Pixel 3D and voxel; carried, dropped and delivered lanterns keep their light. Carriers still cannot attack, and falling drops the lantern where the player stood.
+- **C-50, exit objective:** after the quota, carry both lanterns to the exit and hold for 5 seconds. Two humans are required in a party; solo and one-human AI teams use one holder. Progress resets if a required holder leaves the circle.
+- **C-50, Lightbreaker:** the new enemy uses a minion body as placeholder art, has 2.4× its base life, 1.25× damage and 1.18× speed, and targets the nearest lantern carrier. Taunt still overrides it. Count scales with `partyCrowd`.
+- **C-50, online and art:** the carried lantern is included in other-player snapshots. Classic and voxel have lantern models and the light pool; Chromium 1280×720 checks in both views recorded no update or drawing error.
+
+**Verification (2026-12-09):** `npm test` passed **1300 rule checks, 1014 story checks, 130 Pixel 3D checks and 55 networking checks**. The 17 new rule checks cover light range, both lanterns, drops, delivery, the 2-human exit hold, solo-safe Lightbreaker targeting and online carry sync. A 2-seed, 300 s Stage 8 bot trial finished the C-50 objective at 1 and 2 players; solo reached the open gate and 2 players reached the Cyber Dread at 59% and 97% life. The boss result belongs to C-40/C-51, not C-50.
+
+**Next work:** a human C and Z playtest of the darkness, carrier protection and exit hold, then `C-51` gives Cyber Dread its Hack Terminals mechanics. C-50 remains a prototype until its values and final Lightbreaker art are reviewed.
+
 ## Progress snapshot — 2026-12-09, C-40 balance pass
 
 Work on `feature/c40-balance-pass`, on top of `dev` at `e1c8a84`. C-40 is a prototype balance report; no party-scaling number is changed without Z's approval.
@@ -679,7 +694,7 @@ Work that was built before it had a task row. Owners are who built it; Z approve
 
 | ID | Owner | Size | Task | Done when | Needs |
 |---|---|---|---|---|---|
-| C-50 | C | L | Stage 8 Midnight Warrens: darkness, lanterns, Lightbreaker | Done. Open: only the objective steps exist (kill quota, then carry two lanterns to the exit). Darkness, the 200-unit light rule and the Lightbreaker are not built. | C-18 |
+| C-50 | C | L | Stage 8 Midnight Warrens: darkness, lanterns, Lightbreaker | Prototype (2026-12-09): 200-unit lantern light works in all views, carried and dropped lights sync online, two lanterns lead to a 5 s exit hold (2 humans in a party, 1 solo), and Lightbreakers target carriers unless Taunted. 17 focused checks pass and the bot finishes the objective. Human play and Z review of light, hold and enemy numbers remain; final art is still placeholder. | C-18 |
 | C-51 | C | L | Boss: Cyber Dread (Hack Terminals) | Solo and party versions tested. Open: uses the shared boss kit with the Overload Protocol final attack and ×3.5 life; Hack Terminals is not built. | C-17 |
 | C-52 | C | L | Stage 9 Blightmoor: corruption, shrines, Corruptor | Done. Open: only the objective steps exist (kill quota, then hold three shrines at once). Spreading corruption and the Corruptor are not built. | C-18 |
 | C-53 | C | L | Boss: Void Weaver (Tethered Pairs) | As above. Open: uses the shared boss kit with The Unmaking final attack and ×4 life; Tethered Pairs is not built. | C-17 |

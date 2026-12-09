@@ -1,6 +1,6 @@
 # Handoff
 
-For the next person or agent working on Dayrim. State as of 2026-12-09: unreleased C-40 work on `feature/c40-balance-pass`, on top of `dev` at `e1c8a84` (live at dayrim-dev). `main` is at PR #28 (2026-11-13: chibi characters, Story mode, abilities). `dev` adds the Pixel 3D world, side quests, boss final attacks, harder late stages, the Shade, 16 character kits, AI teammates, the party panel with Teleport, new music and a 25% enemy boost. Story mode and Warzone are greyed out on the modes screen for now.
+For the next person or agent working on Dayrim. State as of 2026-12-09: unreleased C-50 work on `feature/c50-midnight-warrens`, on top of C-40 and `dev` at `e1c8a84` (live at dayrim-dev). `main` is at PR #28 (2026-11-13: chibi characters, Story mode, abilities). `dev` adds the Pixel 3D world, side quests, boss final attacks, harder late stages, the Shade, 16 character kits, AI teammates, the party panel with Teleport, new music and a 25% enemy boost. Story mode and Warzone are greyed out on the modes screen for now.
 
 ## Where things stand
 
@@ -8,7 +8,7 @@ Solo play and local-network multiplayer are playable prototypes. The server has 
 
 | Area | Status |
 |---|---|
-| Latest full suite | `npm test` on 2026-12-09 (branch `feature/c40-balance-pass`): 1283 rule checks, 1014 story checks, 130 Pixel 3D checks and 55 networking checks passed |
+| Latest full suite | `npm test` on 2026-12-09 (branch `feature/c50-midnight-warrens`): 1300 rule checks, 1014 story checks, 130 Pixel 3D checks and 55 networking checks passed |
 | Weather, water borders, scenery, quest talk, shake (Z-130 to Z-134) | Rule tests and agent browser checks, online included (one scripted teammate). Nobody has played them or listened to the weather sounds. |
 | Owner requests of 2026-12-02 (Z-124 to Z-129) | Rule tests and agent browser checks only. Nobody has played them. The co-op freeze as the wolf was never reproduced. |
 | Stamina and running (Z-114) | Rule tests and an agent browser check only. The faster walk and runs are not balance-tested. Stamina grows with level and character since 2026-12-05 (Z-149) |
@@ -37,7 +37,8 @@ Solo play and local-network multiplayer are playable prototypes. The server has 
 | Voice lines | Decoded and triggered by code. **Nobody has listened to them.** |
 | The Swarm | Bots only: a perfect-dodging bot reached wave 28 alone, others waves 19–24, and none wiped in 25 minutes. Nobody has played it, so the growth curve is a guess. |
 | Late-stage difficulty (`BOSS_MULT`, `DODGE`, `SHADE`) | C-40 on 2026-12-09 recorded 4-seed, 300-s runs and 2-seed, 600-s follow-ups for Stages 4 to 7; see `docs/TASKS.md`. There is no approved scale change. The Shade now starts at Stage 5, matching Z-77 and the design. |
-| Stages 8 to 10 | Objective steps, names and art only. Stage rules, new enemies and boss mechanics are not built (C-50 to C-55). |
+| Stage 8 (C-50) | Prototype: two 200-unit lantern pools clear the darkness, a carried or dropped lantern keeps shining and syncs online, the 5 s exit hold needs 2 holders for 2 to 4 humans, and Lightbreakers target the nearest carrier unless Taunted. Classic and voxel browser checks passed; human play and final art remain open. Cyber Dread still uses the shared boss kit (C-51). |
+| Stages 9 to 10 | Objective steps, names and art only. Corruption, Corruptor, repeated trials and the final boss mechanics are not built (C-52 to C-55). |
 | Human playtest results | C and Z, 2 humans and no AI, reached the Stage 3 Banshee in about 15 minutes on 2026-11-27. Characters, downs, wipes and a Banshee clear/fail were not recorded. No Stages 4 to 7 human result or balance decision is recorded. |
 
 ## Open work
@@ -63,6 +64,7 @@ Nothing here is promised, and the owner sets priorities.
 - **Voxel round (Z-98 to Z-108):** all phases built (0 and 1 done, 2 to 9 prototypes, 10 done on 2026-12-01: voxel is the third Graphics choice and the old voxel button is gone; screenshot sheets in `docs/playtests/voxel-sheets/`). Still open: the Phase 2 and 5 review stops, a real phone (the light view), two online players in voxel, and the later villain round. Block counts are 335k to 645k a stage; the light phone landscape cuts them by about 60%.
 - **Human playtest of Quick Game (most urgent):** repeat from the Stage 3 Banshee through Stage 7 with 2 and 4 humans. Record characters, clear/fail, time, downs and wipes; the 2026-11-27 2-human run only reached the Banshee.
 - **Balance pass (C-40, prototype):** dated bot numbers for Stages 1 to 7 are in `docs/TASKS.md`. Stages 1 to 3 are broadly clearable, while Stage 4 to 7 results depend strongly on party size, bot mechanics and the longer 600 s limit. Keep `PARTY_SCALE`, `BOSS_MULT` and `DODGE` unchanged until Z decides after a human late-stage run.
+- **Midnight Warrens (C-50, prototype):** a human plays Stage 8 in Classic and voxel: judge darkness readability, whether the 200-unit pool supports "staying together", whether 5 s and two holders feel right, and whether the carrier-hunting Lightbreaker is fair. Replace its minion-body placeholder when the final art lands. Then C-51.
 - **Sage kit (Z-120):** played by the owner on 2026-12-01 (OK); Raise Dead now lasts 15 s. Every number is in `SAGE` in game.js, and the owner may change the open choices listed in the TASKS row.
 - **Gunslinger (Z-122):** play him (combo, Dual Guns, Bullet Storm), online and as an AI teammate; every number is in `SLINGER` in game.js. The rule checks that failed by chance (Detective red roll, truck ride and ram, AI teammates, ultimate) were fixed on 2026-12-03.
 - **Voxel Phase 9 (Z-107):** try the light voxel view on a real phone, and two online players in voxel together. Next is Phase 10, release (Z-108).
@@ -144,6 +146,7 @@ So anything belonging to one player goes on the player object (`p.combo`, `p.ult
 
 ## Current prototypes
 
+- Stage 8 Midnight Warrens (C-50): `WARREN` and the `lanternCarrier` helpers in `game.js` own the 200-unit light and 2.4×/1.25×/1.18× Lightbreaker tuning. Lanterns are pre-spawned by `startObjective`, `spawnCarries` uses kind `lantern`, `exitStep` holds the existing drop for 5 seconds with `min(2,humanSize())` holders, and `threatTarget` gives a Lightbreaker the nearest carrier unless Taunted. `OTHER_KEEP` sends another player's `carry` online. `drawWarrenDark` masks the world, `lanternLights` supplies both 2D/3D sources and `w3Light` point lights, and `PROP_SHAPES.lantern` is the carried block model. Falling, teleporting and Unstuck release objective carries.
 - Voxel follow camera (Z-162 to Z-164): the camera is one object `c={cx,cy,s,th,roll,persp,fov,W,H}` made by `camFit` in `three/voxel.js`; the old isometric view is the same object with `persp:false` and `th:ISO_ELEV`. Every 2D↔3D sum goes through `camProject`, `camUnproject`, `camInView` and `camSpan` (and `vxScreen`, `vxUnproject`, `vxInView` in effects3d.js), so never use `isoProject` for the voxel view again. `vxCamStep` in effects3d.js moves it (springs `camSpring`, settings `VCAM_K`), `vxCamWant` gathers what is near for `camZone` in `three/camera.js`. The post pass reads `cam`, `fog`, `dof`, `shaft`, `grade2`, `bloom` set by `air()` in `world.js`. Drawing only; the server never loads `three/`.
 - Ground marks and dust (Z-165): `VX_MARK` (pool, `VX_MARK_K`) is filled by `vxMarksScan` from `G.fx` kinds (`VX_SCORCH`, `VX_CRACK`, icy rings) and `vxFootMark`, and drawn by `vxMarks` on the ground layer from `render.js`. `vxPushers` feeds the plant shader's `uPush` (8 slots). The step-down order is `VX_CUTS`.
 - Weight and life (Z-166): `poseLife` in `three/voxel.js` runs after `poseAnim` and before the look's `M.tick` for every block body. It keeps `M.life` (speed, springs), adds to `M.body` rotation and scale and `M.head.rotation.z`, and sets `M.swF`/`M.swS` for cloth. `M.flow` in `joined.js` is now a spring. A new cloth piece should read `M.flow` and `M.swS` so it swings like the rest. `LIFE.off` is set each frame from the frame's `still`.

@@ -160,6 +160,8 @@ Each stage keeps its current name, time of day and boss. Maps stay procedural, w
 | 9 | Blightmoor | 02:00 | Corruption spreads across the ground over time | Hold 3 shrines at once to burn it back | Taking and holding space | **Corruptor:** heals in corruption, spreads it when killed |
 | 10 | The Last Night | 00:00 | Hour never changes. Enemies from all earlier stages appear. | Survive 3 trials that repeat earlier rules, then face the King | All of it together | **Elite mixes** of earlier enemies |
 
+**Midnight Warrens implementation (2026-12-09 prototype):** each lantern lights 200 units and stays lit if its carrier falls or leaves it. Two lanterns must reach the exit, then the party holds there for 5 seconds. One holder finishes solo and with one human plus AI teammates; 2 to 4 human players need two holders. A Lightbreaker chooses the nearest light carrier, while Taunt can pull it away. The 2.4× life, 1.25× damage and 1.18× speed values live in `WARREN` and await playtest review.
+
 **Checkpoints:** when the objective finishes, and before the boss. A party that wipes returns to the latest one.
 
 **Stage scoring:** S to D on time, Hope left, revives, reactions, and NPCs saved or Dread reached. It adds gold and bragging rights, and never blocks progress.

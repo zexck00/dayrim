@@ -6,6 +6,9 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ### 9 December 2026
 
+- Midnight Warrens is dark now. Two lanterns clear a 200-unit circle, move with their carrier, and stay behind if the carrier falls or uses Teleport or Unstuck.
+- Carry both lanterns to the Stage 8 exit and hold it for 5 seconds. With 2 or more humans, 2 must hold; solo and one-human AI parties use the solo version.
+- Lightbreakers now patrol the Warrens and chase the nearest lantern carrier, unless a Taunt pulls them away.
 - Fixed: the Shade now waits at the boss gate from Stage 5 onward, as intended. Stages 2 to 4 go straight to their bosses again.
 
 ### 8 December 2026
