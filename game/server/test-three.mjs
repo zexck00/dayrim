@@ -176,7 +176,7 @@ ok(['lootGold','lootPotion','lootFast','lootMagic','lootStamina','lootGem'].ever
   ok(marks&&FOE!==CHAR,'a villain is marked as an enemy only while it is one, so the outline tells them apart');
   {const M=build('Demon Knight'),pose=weapon=>P.poseHero(M,{name:'Demon Knight',spec:{},art:{head},weapon,size:1,x:0,y:0,face:0,hit:0,dash:-1,anim:'idle',getup:1,rise:1},10),own=()=>M.grips.every(q=>q.G.visible);pose('sword');const a=own()&&!M.wpnG;pose('pistol');const b=!own()&&!!M.wpnG;pose('sword');
     ok(a&&b&&own(),'a villain shows its own weapon from the card, and any other weapon when it holds one')}
-  const fx=fs.readFileSync(new URL('../src/effects3d.js',import.meta.url),'utf8');ok(/vxCast=\{villains:true,kits:true,shade:true,bosses:false,me:true\}/.test(fx),'villains, playing as a villain, heroes as enemies and your double are drawn in blocks; only the bosses wait for their phases');
+  const fx=fs.readFileSync(new URL('../src/effects3d.js',import.meta.url),'utf8');ok(/vxCast=\{villains:true,kits:true,shade:true,bosses:true,me:true\}/.test(fx),'villains, playing as a villain, heroes as enemies, your double and the bosses with a block body are drawn in blocks');
   // Phases 5 and 6: playing a villain, heroes as enemies, and the Shade
   {const at=(n,x)=>({name:n,spec:{},art:{head},weapon:'sword',size:1,x:0,y:0,face:0,hit:0,dash:-1,anim:'idle',getup:1,rise:1,...x}),seen=(M,f)=>M.root.traverseVisible(o=>{if(o.isMesh)f(o)}),
     count=M=>{let n=0;seen(M,()=>n++);return n};
@@ -202,6 +202,35 @@ ok(['lootGold','lootPotion','lootFast','lootMagic','lootStamina','lootGem'].ever
   {const o=new Array(MOVE_ROW).fill(0);ok(movePose(MOVES.Puppeteer,null,0,1,o)===0&&movePose(MOVES.Puppeteer,'hit',.9,1,o)===0&&movePose(MOVES.Puppeteer,'wind',1,1,o)===1,'a villain goes back to its normal stance after a hit')}
   {const k=(t,n)=>{const i=fx.indexOf(t);return i>=0&&new RegExp("\\n? ?(?:'"+n+"'|"+n.replace(/ /g,'\\ ')+")[(:]").test(fx.slice(i,fx.indexOf('\n};',i)>0?fx.indexOf('\n};',i):i+14000))},far=['Necromancer','Toxin Alchemist','Soul Stealer','Puppeteer','Void Empress','Mad Scientist','Gravity Weaver','Chrono Thief','Swarm Queen','Ice Archmage'],bl=fx.slice(fx.indexOf('const VX_BLOW={'),fx.indexOf('function vxFoeBlow'));
     ok(far.every(n=>k('const VX_SHOT={',n))&&names.filter(n=>!far.includes(n)).every(n=>bl.includes("'"+n+"':")),'the 10 villains who shoot or cast have a shot of their own in 3D, and the other 10 a blow of their own')}}
+// Voxel villains Phase 7: the first five bosses in blocks (bosses.js), in every pose their rules can leave them in
+{const {VX_POSE_TEST:P}=await import('../three/voxel.js'),{bossModel,poseBoss,BOSS_BLOCKS}=await import('../three/bosses.js'),{BOSS_FACES}=await import('../three/boss-faces.js'),{FOE}=await import('../three/joined.js'),fs=await import('node:fs');
+  const g=fs.readFileSync(new URL('../src/game.js',import.meta.url),'utf8'),first=[...g.matchAll(/boss:'([^']+)',ah:/g)].map(m=>m[1]).slice(0,5);
+  ok(first.length===5&&first.every(n=>BOSS_BLOCKS.has(n))&&BOSS_BLOCKS.size===5,'the first five stage bosses have block bodies, the other five keep their pictures ('+first.join(', ')+')');
+  ok(['Gloom Eye','Banshee Phantasm','Chitin Horror','Spore Brute'].every(n=>{const F=BOSS_FACES[n];return F&&F.rows.length>15&&F.pal.length>=8&&F.rows.join('').split('').every(c=>c===' '||F.pal[c.charCodeAt(0)-97]!==undefined)}),'four boss faces come from their repaired pictures, every block with a colour');
+  const ACTS={'Crystal Scurrier':[['spray','cone',.65],['aim','line',.62],['charge'],['slam','circle',.6],['burrow'],['erupt','circle',.6]],'Gloom Eye':[['beamAim','beam',.8],['beam'],['slam3','spots',.85],['pulse','circle',.7],['gaze','gaze',2.2],['call'],['slam','circle',.5]],
+    'Banshee Phantasm':[['wail','wail',1.1],['wailGo'],['drift'],['tether','tether',1.1],['aim','line',.8],['charge'],['slam','circle',.8]],'Chitin Horror':[['chitinAim','line',.8],['chitinCharge'],['webSpit','line',.7],['slam','circle',.6]],'Spore Brute':[['sporeSlam','circle',.9],['sporeCast','spots',.8],['toxicStorm','storm',1.4],['call']]};
+  const rec=h=>Object.assign({kind:'boss',x:0,y:0,face:0,size:1,act:'walk',actT:1,moving:false,flash:0,phase:0},h),fin=M=>{M.root.updateMatrixWorld(true);let k=true;M.root.traverse(o=>{if(!o.matrixWorld.elements.every(Number.isFinite)||o.isInstancedMesh&&!o.instanceMatrix.array.every(Number.isFinite))k=false});return k};
+  let bad='',most=0,marks=true;const M5={};
+  for(const n of first){const M=bossModel(n);M5[n]=M;let meshes=0,t=10;M.root.traverse(o=>{if(o.isMesh)meshes++;if(o.isMesh&&!o.material.userData.nomark&&o.material.userData.mark.value!==FOE)marks=false});most=Math.max(most,meshes);
+    const run=(h,k=5)=>{for(let i=0;i<k;i++){t+=.05;poseBoss(M,rec(h),t);if(!fin(M))bad=bad||n+' '+h.act}};
+    run({act:'rise',actT:.9});run({act:'rise',actT:.1});run({act:'walk',moving:true,x:9});
+    for(const [a,k,d] of ACTS[n]){const tel=k?{k,dur:d}:null,buried=a==='burrow'||a==='erupt';run({act:a,actT:(d||1)*.6,tel,buried});run({act:a,actT:.05,tel,buried});run({act:'walk'})}
+    run({stag:3});run({flash:.2,recoil:.1});run({act:'final',fin:0,actT:1});run({act:'final',fin:1,actT:.4});run({},12);run({phase:2,eyeT:3,eyeA:2},12);run({ghost:true});for(const q of[.1,.4,.8,.99])run({act:'die',die:q},2)}
+  ok(!bad,'the five bosses hold together in every act, the final attack, a guard break, rising, burrowing and death'+(bad?' ('+bad+')':''));
+  ok(most<=40&&marks,'each boss is drawn in at most '+most+' pieces and carries the enemy outline');
+  {const M=M5['Crystal Scurrier'],z=()=>{M.cry[0].updateMatrixWorld(true);return M.cry[0].matrixWorld.elements[14]};let t=50;const at=(h,d)=>{t+=d;poseBoss(M,rec(h),t)};at({},.05);const z0=z();at({act:'final',fin:0,actT:.2},.05);at({act:'final',fin:1,actT:.9},.05);at({act:'final',fin:1,actT:.6},.3);const z1=z();at({act:'walk'},.05);const s0=M.cry[0].scale.x;at({},2);
+    ok(z1>z0+30&&s0<.1&&M.cry[0].scale.x>.99,'the Scurrier\'s crystals fly up in Shard Storm and grow back after ('+z0.toFixed(0)+' to '+z1.toFixed(0)+' high)')}
+  {const M=M5['Gloom Eye'];let shut=0,open=0;for(let i=0;i<400;i++){poseBoss(M,rec({}),100+i*.05);const e=M.pm.instanceMatrix.array,L=Math.hypot(e[8],e[9],e[10]);if(L>4)shut++;else if(L<1)open++}
+    poseBoss(M,rec({act:'call',actT:.3}),130);poseBoss(M,rec({act:'call',actT:.2}),130.2);const jaw=M.jaw.rotation.y;for(let i=0;i<20;i++)poseBoss(M,rec({eyeT:3,eyeA:1}),131+i*.05);
+    ok(shut>0&&open>shut&&jaw>.3&&M.open>.9,'the Gloom Eye\'s little eyes blink, its jaw opens to roar and its back eye opens when the rules open it')}
+  {const M=M5['Banshee Phantasm'];poseBoss(M,rec({}),200);poseBoss(M,rec({act:'wail',actT:.05,tel:{k:'wail',dur:1.1}}),200.5);const j=M.jaw.rotation.y;P.poseHero(M,rec({ghost:true}),201);const a=M.alpha;P.poseHero(M,rec({}),201.1);
+    ok(j>.4&&a<.5&&M.alpha===1,'the Banshee\'s jaw drops to wail, and she is see-through only while she drifts')}
+  {const M=M5['Chitin Horror'];let t=300;poseBoss(M,rec({phase:1}),t);const on=M.plates.every(q=>q.visible)&&!M.flesh.visible;for(let i=0;i<40;i++)poseBoss(M,rec({phase:2}),t+=.05);
+    const D=bossModel('Chitin Horror');let u=1;for(let i=0;i<10;i++)poseBoss(D,rec({}),u+=.05);for(let i=0;i<10;i++)poseBoss(D,rec({act:'die',die:i/10}),u+=.05);
+    ok(on&&M.plates.every(q=>!q.visible)&&M.flesh.visible&&!D.flesh.visible,'the Chitin Horror\'s plates come off in the molt and leave its soft body, and not when it dies before the molt')}
+  {const M=M5['Spore Brute'];let t=400;poseBoss(M,rec({}),t);poseBoss(M,rec({act:'sporeCast',actT:.05,tel:{k:'spots',dur:.8}}),t+=.05);const big=M.shr[0].scale.x;poseBoss(M,rec({}),t+=.05);const gone=M.shr[0].scale.x;for(let i=0;i<40;i++)poseBoss(M,rec({}),t+=.05);
+    const back=M.shr[0].scale.x;let low=1e9;for(let i=0;i<30;i++){poseBoss(M,rec({act:'die',die:i/30}),t+=.05);M.root.updateMatrixWorld(true);for(const a of M.arm){const e=a.el.matrixWorld.elements;low=Math.min(low,e[14]+e[2]*38)}}
+    ok(big>1.3&&gone<.05&&back>.99&&low>-2,'the Spore Brute\'s mushrooms swell before the spores fly, burst and grow back, and its fists stay on the ground when it falls ('+low.toFixed(0)+')')}}
 // Phase 5.1: the 20 heroes in blocks, built from their cards the way the villains are (heroes.js), with their own moves and walks
 {const {VX_POSE_TEST:P}=await import('../three/voxel.js'),{HEROES}=await import('../three/heroes.js'),{HERO_MOVES,GAITS,HIT}=await import('../three/moves.js'),fs=await import('node:fs'),g=fs.readFileSync(new URL('../src/game.js',import.meta.url),'utf8');
   const names=[...g.match(/hero:\{([^}]*)\}/)[1].matchAll(/(?:'([^']+)'|(\w+)):'/g)].map(m=>m[1]||m[2]);

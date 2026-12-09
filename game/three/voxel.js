@@ -8,6 +8,7 @@ import {flipBox,markChar,joinRig,setFoe} from './joined.js';
 import {GROUND} from './weather.js';
 import {VILLAINS} from './villains.js';
 import {HEROES,FORMS} from './heroes.js';
+import {bossModel,poseBoss} from './bosses.js';
 
 export const ISO_ELEV=40*Math.PI/180;
 const SE=Math.sin(ISO_ELEV),CE=Math.cos(ISO_ELEV),H2=Math.SQRT1_2;
@@ -633,6 +634,8 @@ const HERO_SIZE=1.55,WHITE=new Color(1,1,1),DOME_GEO=new IcosahedronGeometry(1,1
 function poseHero(M,h,t){
   if(M.house){poseHouse(M,h,t);return}
   if(M.gwolf){poseGhostWolf(M,h,t);return}
+  // bosses 1 to 5 in blocks (bosses.js): their own skeleton and poses, see-through while a Banshee drifts
+  if(M.boss){setAlpha(M,poseBoss(M,h,t,footZ(h,M,t)));return}
   // weapon loot only (M.lootWpn); M.wpn is the held weapon's name set by setWeapon, never test it here
   if(M.lootWpn){M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+Math.sin(t*3+h.x)*2);M.root.rotation.z=t*1.6;M.root.scale.setScalar(h.size||1.6);return}
   if(M.prop){poseProp(M,h,t);return}
@@ -774,7 +777,7 @@ export const VX_POSE_TEST={poseHero,detectiveModel,rigModel,weaponModel,wolfMode
 /* Models are kept per kind (detective, wolf, or a rig name) and reused from frame to frame */
 export function createHeroes(root){
   const pool=new Map(),owner=new Map(),tops=new Map();let n=0,fr=0;
-  const build=h=>{const M=h.kind==='wpn'?weaponModel(h.wart):h.kind==='house'?houseModel():h.kind==='prop'?propModel(h.prop,h.cols):h.kind==='form'?formModel():h.kind==='wolf'?wolfModel():h.kind==='gwolf'?ghostWolfModel():h.kind==='rig'||h.kind==='det'&&HEROES.Detective&&h.spec?rigModel(h.spec||{},h.name||'Detective',h.art):detectiveModel(h.art);M.phase=(n++)*1.7;root.add(M.root);
+  const build=h=>{const M=h.kind==='wpn'?weaponModel(h.wart):h.kind==='house'?houseModel():h.kind==='prop'?propModel(h.prop,h.cols):h.kind==='form'?formModel():h.kind==='wolf'?wolfModel():h.kind==='gwolf'?ghostWolfModel():h.kind==='boss'?bossModel(h.art):h.kind==='rig'||h.kind==='det'&&HEROES.Detective&&h.spec?rigModel(h.spec||{},h.name||'Detective',h.art):detectiveModel(h.art);M.phase=(n++)*1.7;root.add(M.root);
     // bodies (not weapons, houses or props) are drawn after the scenery, with a gold copy of each part drawn just before
     // them where scenery stands in front (the x-ray); only players show it, and only scenery can set it off
     if(h.kind!=='wpn'&&h.kind!=='house'&&h.kind!=='prop'){M.chr=true;M.xrs=[];const parts=[];M.root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.nomark&&!o.userData.xr)parts.push(o)});
@@ -784,7 +787,7 @@ export function createHeroes(root){
     update(list,t){fr++;const keep=new Map();
       for(const h of list)if(h.uid){const M=owner.get(h.uid);if(M&&M.key===(h.key||h.kind||'det')&&M.used!==fr){M.used=fr;keep.set(h,M)}}
       for(const h of list){const key=h.key||h.kind||'det',arr=pool.get(key)||(pool.set(key,[]),pool.get(key));let M=keep.get(h);
-        if(!M){M=arr.find(m=>m.used!==fr);if(!M){M=build(h);M.key=key;arr.push(M);if(M.head&&h.kind==='rig'&&!tops.has(key)){M.root.updateMatrixWorld(true);tops.set(key,new Box3().setFromObject(M.head).max.z)}}
+        if(!M){M=arr.find(m=>m.used!==fr);if(!M){M=build(h);M.key=key;arr.push(M);if(M.head&&h.kind==='rig'&&!tops.has(key)){M.root.updateMatrixWorld(true);tops.set(key,new Box3().setFromObject(M.head).max.z)}if(M.boss&&!tops.has(key))tops.set(key,M.top)}
           M.used=fr;if(M.uid!==h.uid){owner.delete(M.uid);M.uid=h.uid;M.lt=undefined;if(h.uid)owner.set(h.uid,M)}}
         M.root.visible=true;poseHero(M,h,t)}
       pool.forEach(arr=>{for(const M of arr)if(M.used!==fr)M.root.visible=false})},

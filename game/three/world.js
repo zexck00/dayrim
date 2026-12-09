@@ -18,6 +18,7 @@ import {createHeroes,createDynBlocks,isoMatrix,isoDepth,isoInView,BILL_V,ISO_R,I
 export {ISO_R,ISO_U,isoProject,isoUnproject,isoScale,isoSpan,isoInView,isoDepth,ISO_TURN,ISO_ELEV,HOUSE,createPreview,CAM_FOV,camFit,camMatrix,camDepth,camProject,camUnproject,camInView,camCorners,camArea,camSpan} from './voxel.js';
 export {CAM_ZONES,CAM_FLY,camZone,camSpring,camShake,camForeground} from './camera.js';
 export {GROUND} from './weather.js';
+export {BOSS_BLOCKS} from './bosses.js';
 import {camForeground} from './camera.js';
 import {Group,MeshLambertMaterial} from '../vendor/three.module.js';
 export {DAYRIM64,buildLut,nearest,lutLookup} from './palette.js';

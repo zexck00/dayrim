@@ -10,8 +10,9 @@ const W3={seen:new WeakSet(),d3:false,uctx:null,octx:null,base:null,baseInv:null
    is gone and a saved 'on' becomes the voxel choice. */
 /* Villains in voxel (VOXEL_VILLAINS_PLAN): one switch per group, off until that group's phase is finished. villains: street villains,
    elites and healers. kits: the three villains with moves of their own. me: playing as a villain. shade: your double, and heroes as
-   enemies. All four are on; bosses have nothing to show until Phases 7 and 8. In the browser console, DAYRIM_GFX.vxCast.me=false turns one off. */
-W3.opts.vxCast={villains:true,kits:true,shade:true,bosses:false,me:true};
+   enemies. bosses: the stage bosses that have a block body (bosses.js, Phase 7: the first five); the rest keep their pictures until
+   Phase 8. All five are on. In the browser console, DAYRIM_GFX.vxCast.me=false turns one off. */
+W3.opts.vxCast={villains:true,kits:true,shade:true,bosses:true,me:true};
 const vxCast=k=>!!(W3.opts.vxCast&&W3.opts.vxCast[k]);
 const vxGroupOf=e=>e.kind==='boss'?'bosses':e.kind!=='rival'||e.mob?null:e.shade||isHero(e.name)?'shade':e.vill?'kits':'villains';
 const GFX_MODES=['classic','pixel3d','voxel','hybrid'];
@@ -229,11 +230,13 @@ function lineCard(name,x,y,h){const a=CAST[name],k='card|'+name;if(!a||!ATLAS.co
   const w=h*a.w/a.h;W3.cards.push({canvas:cv,q:[x-w/2,y-h,x+w/2,y-h,x+w/2,y,x-w/2,y],footY:y})}
 function vxLineVillains(p){const only=W3.opts.lineupOnly,names=only||Object.keys(ROSTER.villain),cols=Math.min(10,names.length),gap=120,down=W3.opts.lineupFace!==undefined?+W3.opts.lineupFace:Math.PI/4;
   names.forEach((n,i)=>{const a=((i%cols)-(cols-1)/2)*gap,b=(W3.opts.lineupDown||70)+Math.floor(i/cols)*190,c=lineAt(p,a-22,b),k=lineAt(p,a+38,b-14);W3.heroes.push(Object.assign(vxFoeOf({name:n,x:c.x,y:c.y,ang:down,line:1}),{key:'line:'+n,face:down},W3.opts.lineupPose||{}));if(W3.opts.lineupCards!==false)lineCard(n,k.x,k.y,86)})}
-/* The bosses (DAYRIM_GFX.lineup='bosses'), in every graphics mode: each one as it stands in the game, at its own size, beside its still picture */
+/* The bosses (DAYRIM_GFX.lineup='bosses'), in every graphics mode: each one as it stands in the game, at its own size, beside its still picture.
+   lineupOnly=['Gloom Eye',...] shows just those, centred; in voxel, lineupPose={act,actT,tel,fin,stag,die,...} holds a block boss in a pose. */
 const LINE_BOSS=[];
-function lineBosses(D3,VX){const p=G.p;if(!p)return;if(!LINE_BOSS.length)STAGES.forEach((s,i)=>LINE_BOSS.push({kind:'boss',art:s.boss,ah:s.ah,r:s.r,ph:i,kit:i+1,act:'walk',actT:0,ang:0,walk:0}));
-  LINE_BOSS.forEach((e,i)=>{const a=((i%5)-2)*280,b=40+Math.floor(i/5)*250,c=VX?lineAt(p,a-40,b):{x:p.x+a-40,y:p.y+b},k=VX?lineAt(p,a+74,b+6):{x:p.x+a+74,y:p.y+b+6};e.x=c.x;e.y=c.y;
-    if(D3){w3Boss(e,o=>drawBossSprite(ctx,o,G.t));lineCard(e.art,k.x,k.y,e.ah*.5)}else{drawBossSprite(ctx,e,G.t);const q=CAST[e.art],h=e.ah*.5,w=h*q.w/q.h;ctx.drawImage(ATLAS,q.x,q.y,q.w,q.h,k.x-w/2,k.y-h,w,h)}})}
+function lineBosses(D3,VX){const p=G.p;if(!p)return;if(!LINE_BOSS.length)STAGES.forEach((s,i)=>LINE_BOSS.push({kind:'boss',art:s.boss,ah:s.ah,r:s.r,ph:i,kit:i+1,act:'walk',actT:0,ang:0,walk:0,line:1}));
+  const only=W3.opts.lineupOnly,L=only?LINE_BOSS.filter(e=>only.includes(e.art)):LINE_BOSS,cols=Math.max(1,Math.min(5,L.length));
+  L.forEach((e,i)=>{const a=((i%cols)-(cols-1)/2)*280,b=40+Math.floor(i/cols)*250,c=VX?lineAt(p,a-40,b):{x:p.x+a-40,y:p.y+b},k=VX?lineAt(p,a+74,b+6):{x:p.x+a+74,y:p.y+b+6};e.x=c.x;e.y=c.y;
+    if(D3){if(VX&&vxBoss(e)){e.ang=W3.opts.lineupFace!==undefined?+W3.opts.lineupFace:Math.PI/4;W3.heroes.push(Object.assign(vxBossOf(e),{uid:'line:'+e.art},W3.opts.lineupPose||{}))}else w3Boss(e,o=>drawBossSprite(ctx,o,G.t));lineCard(e.art,k.x,k.y,e.ah*.5)}else{drawBossSprite(ctx,e,G.t);const q=CAST[e.art],h=e.ah*.5,w=h*q.w/q.h;ctx.drawImage(ATLAS,q.x,q.y,q.w,q.h,k.x-w/2,k.y-h,w,h)}})}
 // for checking in the browser console: DAYRIM_GFX.vx and __vx
 window.__vx={FX3,VX,W3};
 Object.defineProperty(W3.opts,'vx',{get:()=>({on:VX.on,light:VX_SPD.light,ms:+VX_SPD.avg.toFixed(1),blocks:FX3.layer&&FX3.layer.voxInfo?FX3.layer.voxInfo().blocks:0,starting:VX.starting,allowed:vxAllowed(),fx3:FX3.enabled,layer:!!FX3.layer,mod:!!FX3.mod,failed:FX3.failed,w3:w3On(),heroes:(W3.heroes||[]).length,cards:W3.cards.length}),enumerable:false});
@@ -319,7 +322,7 @@ function vxMarks(){if(!W3.f||!W3.f.iso)return;vxMarksScan();if(!VX_MARK.length)r
   g.restore()}
 /* Contact shadows (A5): a soft blob under every body on top of the sun's shadow */
 const VX_NOBLOB=new Set(['prop','house','wpn']);
-function vxBlobs(){const g=W3.uctx;if(!g)return;g.save();g.setTransform(W3.base);for(const h of W3.heroes){if(VX_NOBLOB.has(h.kind)||h.x===undefined||h.dead)continue;const r=12*(h.size||1)*(h.z>4?.7:1),q=g.createRadialGradient(h.x,h.y,0,h.x,h.y,r);
+function vxBlobs(){const g=W3.uctx;if(!g)return;g.save();g.setTransform(W3.base);for(const h of W3.heroes){if(VX_NOBLOB.has(h.kind)||h.x===undefined||h.dead)continue;const r=(h.blob||12*(h.size||1))*(h.z>4?.7:1),q=g.createRadialGradient(h.x,h.y,0,h.x,h.y,r);
     q.addColorStop(0,'rgba(10,8,6,.34)');q.addColorStop(1,'rgba(10,8,6,0)');g.fillStyle=q;g.fillRect(h.x-r,h.y-r,r*2,r*2)}g.restore()}
 /* Plants push aside (A5): up to 8 pushers for the plant shader, the nearest players first, then blasts while they spread */
 function vxPushers(){const out=[],p=G.p;if(!p||reduced)return out;for(const q of G.players||[p]){if(q.deadT>0||q.respawnT>0)continue;out.push([q.x,q.y,44,1])}
@@ -995,6 +998,24 @@ function vxFoeOf(e){const sp=SPECS[e.name],W=vxFoeArm(e),hero=isHero(e.name),s=e
 function vxFoeDraw(e){const h=vxFoeOf(e),s=VX_FOE.get(e),up=vxFoeTop(e);W3.heroes.push(h);foeGround(e,e.wind>0?s.u:0);if(h.sink)vxWade(e);vxFoeHit(e,s);vxFoeBlow(e,s);if(e.shade)vxShadeSmoke(e);
   if(e.mv&&e.vill)vxKitFx(e,e.mv);
   W3.tags.push({o:e,up,min:.92,draw(){markUp=up;try{if(e.hp<e.maxHp||e.aware)if(e.vill)enemyBar(e,56,e.y-up,5,'#ff4a6a');else enemyBar(e,e.r*2.8,e.y-up,4,e.elite?'#e8c95c':'#e8463f');drawCombatMarker(e);drawTargetMark(e);if(e.title)drawStoryEliteTag(e);if(e.shade)shadeGems(e,e.y-up-30)}finally{markUp=0}}})}
+/* Bosses 1 to 5 in blocks (VOXEL_VILLAINS_PLAN Phase 7, three/bosses.js). The body is posed from the boss as the rules leave it;
+   drawBoss still paints its warnings on the ground, without the picture, its shadow or the back eye's glow. The combat mark sits
+   over its head, and the last way each boss faced is kept for its death (the bossdie effect has only a left or right). */
+const VX_BOSS_FACE=new Map();
+const vxBoss=e=>vxCast('bosses')&&!!(FX3.mod&&FX3.mod.BOSS_BLOCKS&&FX3.mod.BOSS_BLOCKS.has(e.art));
+function vxBossOf(e){const face=vxFacing(e,e.ang||0,false);if(!e.line)VX_BOSS_FACE.set(e.art,face);
+  return{kind:'boss',key:'boss:'+e.art,uid:'boss:'+e.art,art:e.art,x:e.x,y:e.y,face,size:1,act:e.act,actT:e.actT||0,tel:e.tel&&e.tel.dur?{k:e.tel.k,dur:e.tel.dur}:null,moving:!!e.moving,
+    flash:e.flash||0,recoil:e.recoil||0,stag:e.staggerT||0,phase:e.phase||0,buried:!!e.buried,eyeT:e.eyeT||0,eyeA:e.eyeA||0,ghost:(e.ghostT||0)>0,fin:e.act==='final'?e.finPh||0:-1,still:reduced,blob:(e.r||30)+8,sink:typeof inWater==='function'&&!e.line&&inWater(e)}}
+const vxBossTop=e=>{const z=FX3.layer&&FX3.layer.voxTop&&FX3.layer.voxTop('boss:'+e.art),a=FX3.mod?FX3.mod.ISO_ELEV:.8;return(z||e.ah||100)*Math.cos(a)+11*Math.sin(a)+8};
+function vxBossDraw(e){const top=vxBossTop(e),t=G.t;W3.heroes.push(vxBossOf(e));W3.skip={boss:e};try{drawBoss(e)}finally{W3.skip=null}
+  // a guard break: stars round its head; rising and bursting out of the ground throw up earth
+  if(e.staggerT>0&&!reduced)for(let i=0;i<7;i++){const a=i*TAU/7+t*4;vxB(e.x+Math.cos(a)*(e.r*.8),e.y+Math.sin(a)*(e.r*.8),top*.95+Math.sin(a*2+t*5)*2,i%2?3:4.4,i%2?0xffffff:0xffe860,1)}
+  const dig=e.act==='rise'?clamp(1-e.actT/.95,0,1):e.act==='burrow'?clamp(1-e.actT/1.1,0,1):e.act==='erupt'&&e.tel?clamp(1-e.actT/e.tel.dur,0,1):-1;
+  if(dig>=0&&!reduced)for(let i=0;i<16;i++){const u=vxFr(t*1.8+i/16),a=i*2.4+t,R=e.r*(.5+u*.9);vxB(e.x+Math.cos(a)*R,e.y+Math.sin(a)*R,Math.sin(u*Math.PI)*22*(.5+dig),5*(1-u)+1.2,i%3?0x6a5a48:0x8a7a62,0)}
+  W3.tags.push({o:e,up:top,min:.92,draw(){markUp=top;try{drawCombatMarker(e);drawTargetMark(e)}finally{markUp=0}}})}
+/* A boss's death (the bossdie effect, 1.5 s): its body breaks up where it stood, facing the way it last faced */
+function vxBossDie(f){if(!vxBoss(f))return false;const q=1-clamp(f.t/f.m,0,1),face=VX_BOSS_FACE.has(f.art)?VX_BOSS_FACE.get(f.art):f.fs<0?Math.PI:0;
+  W3.heroes.push({kind:'boss',key:'boss:'+f.art,uid:'boss:'+f.art,art:f.art,x:f.x,y:f.y,face,size:1,act:'die',die:q,still:reduced,blob:(f.ah||100)*.36*(1-q*.6)});return true}
 /* The Shade: black and violet smoke in blocks rising off a darkened body, over a ring that breathes on the ground */
 function vxShadeSmoke(e){const t=G.t+(e.ph||0),n=reduced?7:20,last=(e.lives||1)===1;for(let i=0;i<n;i++){const u=reduced?i/n:vxFr(t*.55+i/n),a=i*2.4+t*.6,R=(e.r||14)*.8+6+u*12;vxB(e.x+Math.cos(a)*R,e.y+Math.sin(a)*R,u*86,(8.5-i%3*1.6)*(1-u)+1,i%3?i%3===1?0x2a1440:0x5a2896:0x0c0614,0)}
   for(let i=0;i<22;i++){const a=i*TAU/22+(reduced?0:t*.5),R=(e.r||14)+14+(reduced?0:Math.sin(t*3)*2.4);vxB(e.x+Math.cos(a)*R,e.y+Math.sin(a)*R,.5,i%2?2.6:3.8,last?0xff5a7a:0x9650e6,1)}}

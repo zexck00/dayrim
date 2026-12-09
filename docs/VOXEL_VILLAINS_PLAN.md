@@ -4,10 +4,11 @@ Goal: every villain, boss and Shade in **full voxel**, at the same quality as th
 "later round" that [VOXEL_PLAN.md](VOXEL_PLAN.md) set aside. It covers villains as enemies, villains you play, and bosses.
 It also covers two things the owner asked for with it: the missing pixels on the boss pictures, and new final attacks.
 
-Status (2026-12-07): **Phases 0 to 6 are built, and Phase 5.1 (the 20 heroes in card bodies and the Wolf Form in blocks, Z-151).** The rest of Phase 4 was finished on 2026-12-07. The owner approved all 20
-looks on 2026-12-04 and has not seen them move yet. Phases 7 to 10 are not started.
-The voxel view now works the same whether you play a hero or a villain, on all 10 stages. Still flat: the bosses (Phases 7
-and 8) and Story mode. Task rows: Z-135 to Z-145 in [TASKS.md](TASKS.md), one per phase.
+Status (2026-12-10): **Phases 0 to 7 are built, and Phase 5.1 (the 20 heroes in card bodies and the Wolf Form in blocks, Z-151).** The rest of Phase 4 was finished on 2026-12-07. The owner approved all 20
+looks on 2026-12-04 and has not seen them move yet. Phase 7 (the first five bosses in blocks) was built on 2026-12-10 and waits
+for its review stop. Phases 8 to 10 are not started.
+The voxel view now works the same whether you play a hero or a villain, on all 10 stages. Still flat: the bosses of Stages 6
+to 10 (Phase 8) and Story mode. Task rows: Z-135 to Z-145 in [TASKS.md](TASKS.md), one per phase.
 
 **What the owner asked for (2026-12-03)**
 
@@ -209,6 +210,71 @@ twice as long, for heroes and villains alike. **Phones are not measured.**
 every move and ability, a scripted fight on all 10 stages, and three online rooms of two villains with a scripted second player
 (`play-online`). Not looked at: a phone, a run from the start of a stage to the boss, and two people playing together. Nobody has
 played it.
+
+## What Phase 7 built (2026-12-10)
+
+**Pictures:** in [docs/playtests/voxel-villains](playtests/voxel-villains), all dated 2026-12-10. `bosses-views-day` and
+`bosses-views-night` show each boss beside its repaired picture in the three camera views (Normal view, Close up, Closest
+view). `bosses-front-side-back` turns each one round. `bosses-poses` holds each in walk, rise, hit, guard break, the final
+attack's wind-up and strike, and death. `bosses-fights` shows each one walking and during a warning in a fight on its own stage,
+by day and by night. `bosses-lineup` is the boss line-up with bosses 6 to 10 still as pictures, and `fight-stages-1-to-5` is the
+speed scene.
+
+**The builder** is `three/bosses.js`. Each boss is one function. Bodies are made of slabs stacked into round shapes, legs step
+in waves and reach the ground, and tentacles, hair, rags and eyelids are chains of blocks posed every frame as one instanced
+mesh per boss. Arms reach with a two-bone pole (`reach`). Anything that glows or must move alone (crystals, plates, mushrooms,
+eyes) is its own part. Blocks are hero-sized: the faces use 0.95 to 1.29 world units a block, against 1.16 on a hero's head.
+
+**Faces** come from the repaired pictures. `game/tools/boss_faces.py` reads `game/sprites/monster/` and writes
+`three/boss-faces.js`: the face cells, a short palette, how big a block is, and the row where the jaw starts. The face is
+shaped onto the head, and the jaw rows hang from a hinge so the mouth opens on a dark inside. The Crystal Scurrier's face is
+built by hand, because its picture's face is a cluster of tiny spikes that turns to noise at block size: four pink eyes in a
+dark mask under a crystal crest. The tool needs nothing outside Python, and running it again writes the same file.
+
+**The five bosses**
+
+- **Crystal Scurrier:** a crystal spider with eight legs, as in its picture (the checklist above said six). Eleven crystals on
+  its back gather light before a spray, fly up in Shard Storm and grow back over 1.6 seconds. It rears up to slam.
+- **Gloom Eye:** a floating ball with the great eye and toothed mouth from its picture, 14 tentacles that spread out and curl,
+  and eight small eyes whose lids blink on their own. Its pupil narrows to aim the beam and circles when it is dazed. The back eye
+  opens where the rules open it.
+- **Banshee Phantasm:** she leans forward with her robe trailing and flaring into rags, long hair streaming back, locks over her
+  shoulders, and long arms with claws. Her jaw drops to wail, she is see-through while she drifts, and she rises and spins
+  away when she dies.
+- **Chitin Horror:** a dark slate spider with red along its legs, red-tipped spikes on six shell plates, fangs and two scythes.
+  In the molt (phase 2) the plates fly off and stay off, and a soft red body with glowing veins shows under them.
+- **Spore Brute:** a mossy ape that walks on its knuckles, with seven mushrooms on its back and shoulders. They swell before its
+  spores fly, burst, and grow back. It beats its chest, roars with its arms spread, and falls on its face when it dies.
+
+**For every boss:** walk, rise from the ground (with earth thrown up), a flash and a lean when hit, a wobble and stars when its
+guard breaks, and its death over the 1.5 s death effect, breaking up where it stood. Warnings are still painted on the ground by
+`drawBoss`; a block boss only skips its picture, shadow and the back eye's flat glow. The switch is `DAYRIM_GFX.vxCast.bosses`
+(on). The line-up (`DAYRIM_GFX.lineup='bosses'`) takes `lineupOnly`, `lineupPose` and `lineupFace` for close looks.
+
+**Changed after looking:** the Gloom Eye's tentacles hung like legs and now spread out; the Banshee was a grey box and now
+leans, flares and reaches; the Spore Brute's arms splayed like a spider's and now hang to its fists; the Chitin Horror's shell
+was too light; the Scurrier's crystal tips were white. **Two bugs found and fixed:** a Chitin Horror that died before its molt
+molted as it died, and the Spore Brute's fists went into the ground when it fell.
+
+**Speed.** M3 Mac, hidden Chrome, 1600×900, measured on 2026-12-10: Stages 1 to 5, each with its boss and 20 enemies fighting,
+the block boss and the picture boss in turn, twice each, 4 seconds a turn. Milliseconds a frame:
+
+| Scene, frame limit off | Average | Slowest 5% |
+|---|---|---|
+| Stages 1 to 5, block bosses | 11.06 | 15.1 |
+| Stages 1 to 5, picture bosses, the same minutes | 11.03 | 14.4 |
+| Stage 1 only, Crystal Scurrier in blocks | 10.8 | 17.4 to 17.6 |
+| Stage 1 only, Crystal Scurrier as a picture | 10.9 | 13.9 to 14.0 |
+
+With the frame limit on, all five stages held 16.64 ms a frame with block bosses (16.66 with pictures). The Scurrier's slowest
+frames came and went in a later run (14.6 against 14.9, then 17.4 against 14.6), and hiding its body brought them to 13.7, so
+drawing it costs a little in the worst frames and nothing on average. Pieces to draw: Gloom Eye 6, Banshee 20, Spore Brute 20,
+Chitin Horror 28, Crystal Scurrier 32 (villains are held to 50). **Phones are not measured.**
+
+**Checked, and not checked.** 9 new checks in `test-three.mjs` (141 in all): the five are exactly the first five stage bosses,
+the faces come from the pictures, every act holds together, the piece count and enemy outline, and each moving part (crystals,
+blinks, jaws, plates, mushrooms, the fall). An agent looked at them in a hidden Chrome as listed under Pictures. Not looked at: a
+phone, the light voxel view, online, and a whole fight to the kill. Nobody has played against them.
 
 ## Where it stood before Phase 0
 
@@ -466,7 +532,7 @@ Stage 1 (same calculation as above). It belongs to the balance pass (C-40), or p
 | **5 Abilities and forms** (built 2026-12-05) | Z-140 | All 20 abilities and their Use, aim shapes included. Biggest pieces: the **bat form** with beating wings, Titan size for the Mecha Tyrant, Soul Anvil, souls and swarms, the Void Empress's wide void, mirror copies | Ability sheets for all 20: aim, cast, use, end | L |
 | **6 Playing a villain in voxel** (built 2026-12-05; the review stop is open: the owner has not played it) | Z-141 | `vxAllowed` opens for villains: your own villain, online players and AI teammates, ultimates, quick attack tiers, reactions, revive and downed, the character preview, plus **heroes as enemies** and the Shade as a dark block double with smoke and its three life gems | A villain run on Stage 1 with a friend, all voxel. **Review stop: the owner plays it** | L |
 | **5.1 Heroes in card bodies** (built 2026-12-07, owner request; the review stop is open) | Z-151 | All 20 heroes rebuilt from their cards like the villains (`three/heroes.js`), Falcon EX from his own card, their own walk or float, and their own wind-up, hit, held charge and cast (`HERO_MOVES`); the Detective's Wolf Form in blocks too (`FORMS`, `FORM_MOVES`) | All 20 beside their cards, the werewolf, and moves sheets played next to two targets. **Review stop: the owner checks every look** | L |
-| **7 Boss bodies, Stages 1 to 5** | Z-142 | A small boss skeleton builder (body, legs in waves, tentacles, cloth), faces shaped into the head, and the first five bosses with walk, rise, hit, guard break and death in blocks. Includes the parts their final attacks need: launching crystals, blinking eyes, an opening jaw, removable plates, bursting mushrooms | Each boss from all three views beside its repaired picture; speed measured. **Review stop: the first five** | L |
+| **7 Boss bodies, Stages 1 to 5** (built 2026-12-10; the review stop is open: the owner has not seen them) | Z-142 | A small boss skeleton builder (body, legs in waves, tentacles, cloth), faces shaped into the head, and the first five bosses with walk, rise, hit, guard break and death in blocks. Includes the parts their final attacks need: launching crystals, blinking eyes, an opening jaw, removable plates, bursting mushrooms | Each boss from all three views beside its repaired picture; speed measured. **Review stop: the first five** | L |
 | **8 Boss bodies, Stages 6 to 10** | Z-143 | The other five, including the Amalgam's split and stretching arms, the Ghoul's broken plates and long sword, the Dread's tail you can cut, the Weaver's four arms and star, and the King's cloak of eyes | Same as Phase 7. **Review stop: all 10 bosses** | L |
 | **9A Final attack rules** | Z-144 | The 10 new final attacks as rules in `game.js`, for solo, party and online, with warnings in every graphics mode. The server decides every hit. Plain shapes are enough here | Rule tests for every beat (who is hit, the share of life, blocking, solo and party answers, the worn-out time), a networking test, and a playtest of each boss with the results written here | L |
 | **9B Boss moves in blocks** | Z-144 | Charge, slam, nova, burrow, erupt, spray, call and aim as whole-body moves with 3D dust, cracks and shards; the three phases change the body (armour falls off, the glow grows); the final attacks and their scenes as body motion; boss auras in blocks | Every warning reads as well as today, checked at night and in rain and snow. One full fight per boss | L |

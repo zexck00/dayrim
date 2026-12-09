@@ -4,6 +4,13 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ## [Unreleased]
 
+### 10 December 2026
+
+- In the voxel view, the bosses of Stages 1 to 5 are now block bodies: the Crystal Scurrier, Gloom Eye, Banshee Phantasm, Chitin Horror and Spore Brute. Their faces come from their pictures.
+- Each one walks, rises out of the ground, flinches when hit, reels when its guard breaks and breaks apart when it dies.
+- Their final attacks move the body: the Scurrier's crystals fly up and grow back, the Gloom Eye blinks and opens its jaw and back eye, the Banshee's jaw drops, the Chitin Horror sheds its plates, and the Spore Brute's mushrooms swell and burst.
+- Their warnings show on the ground as before. The bosses of Stages 6 to 10 keep their pictures for now.
+
 ### 9 December 2026
 
 - A desktop-only **Graphics: Hybrid rays** option joins Classic, Pixel 3D and Voxel. It ray-marches the depth buffer for softer contact shadows and ambient occlusion, and depth-tests short reflection rays on water. Phones keep the three earlier choices. If average frames stay too slow, it turns itself off and keeps the normal Voxel view.

@@ -12,7 +12,7 @@ export const flipBox=(w,d,h)=>new BoxGeometry(w,d,h).scale(1,-1,1);
    with a joined body write FOE instead of CHAR and get a red rim as well. LOOSE is for sparks, flames and strings: no outline is
    drawn round them or over them. */
 export const CHAR=.75,FOE=.88,LOOSE=.965;
-const loose=m=>{m.userData.nomark=1;m.userData.mark={value:LOOSE};m.onBeforeCompile=sh=>markChar(m,sh);return m};
+export const loose=m=>{m.userData.nomark=1;m.userData.mark={value:LOOSE};m.onBeforeCompile=sh=>markChar(m,sh);return m};
 export function markChar(m,sh){sh.uniforms.uMark=m.userData.mark||(m.userData.mark={value:CHAR});
   sh.fragmentShader='uniform float uMark;\n'+sh.fragmentShader.replace('#include <opaque_fragment>','#include <opaque_fragment>\n#ifdef OPAQUE\n\tgl_FragColor.a=uMark;\n#endif')}
 export function setFoe(M,on){const v=on?FOE:CHAR;M.root.traverse(o=>{if(!o.isMesh)return;const u=o.material.userData;if(u.nomark)return;if(u.mark)u.mark.value=v;else u.mark={value:v}})}
@@ -23,7 +23,7 @@ const SIDE=[0,1,2,3,4,5].map(f=>{const n=[UN[f*12],UN[f*12+1],UN[f*12+2]],a=n.fi
 const GEO=new Map();/* one geometry per villain and body part, shared by every copy of that villain */
 const E=new Euler(),Q=new Quaternion(),V=new Vector3(),C=new Color();
 /* tone: how bright the body's and the head's own colours are drawn (glowing boxes keep theirs) */
-function joinGeo(list,tone){
+export function joinGeo(list,tone){
   let n=0;for(const r of list)for(let f=0;f<6;f++)if(r.f===undefined||r.f>>SIDE[f]&1)n++;
   const P=new Float32Array(n*12),N=new Int8Array(n*12),K=new Uint8Array(n*12),L=new Uint8Array(n*8),I=new Uint32Array(n*6);let a=0,q=0;
   for(const r of list){const turn=r.rx||r.ry||r.rz;if(turn)Q.setFromEuler(E.set(r.rx,r.ry,r.rz));C.setHex(r.c);const tn=tone&&!r.g?tone[r.lit===undefined?0:1]:1,cr=C.r*255*tn,cg=C.g*255*tn,cb=C.b*255*tn,lit=(r.lit===undefined?BODY_LIT:r.lit)*255,gl=r.g?255:0;
@@ -33,11 +33,11 @@ function joinGeo(list,tone){
       for(let i=0;i<6;i++)I[q++]=UI[f*6+i]-f*4+a;a+=4}}
   const g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(P,3));g.setAttribute('normal',new BufferAttribute(N,3,true));g.setAttribute('color',new BufferAttribute(K,3,true));g.setAttribute('lit',new BufferAttribute(L,2,true));g.setIndex(new BufferAttribute(I,1));return g}
 /* One material for a whole body: each corner carries how much of its own light it has and whether it glows */
-function joinMat(){const m=new MeshLambertMaterial({color:0xffffff,vertexColors:true}),u={value:0};m.userData.flash=u;
+export function joinMat(){const m=new MeshLambertMaterial({color:0xffffff,vertexColors:true}),u={value:0};m.userData.flash=u;
   m.onBeforeCompile=sh=>{markChar(m,sh);sh.uniforms.uFlash=u;sh.vertexShader='attribute vec2 lit;varying vec2 vLit;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n\tvLit=lit;');
     sh.fragmentShader='uniform float uFlash;varying vec2 vLit;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance+=diffuseColor.rgb*vLit.x+vec3(uFlash*.5);').replace('#include <opaque_fragment>','outgoingLight=mix(outgoingLight,diffuseColor.rgb,vLit.y);\n#include <opaque_fragment>')};return m}
 /* See-through parts (wings, ghosts, ice): drawn over the scene without touching the outline marks */
-function veilMat(o){const m=new MeshBasicMaterial({color:0xffffff,vertexColors:true,transparent:true,opacity:o,depthWrite:false,blending:CustomBlending,blendEquation:AddEquation,blendSrc:SrcAlphaFactor,blendDst:OneMinusSrcAlphaFactor,blendSrcAlpha:ZeroFactor,blendDstAlpha:OneFactor});m.userData.solid=false;m.userData.nomark=1;return m}
+export function veilMat(o){const m=new MeshBasicMaterial({color:0xffffff,vertexColors:true,transparent:true,opacity:o,depthWrite:false,blending:CustomBlending,blendEquation:AddEquation,blendSrc:SrcAlphaFactor,blendDst:OneMinusSrcAlphaFactor,blendSrcAlpha:ZeroFactor,blendDstAlpha:OneFactor});m.userData.solid=false;m.userData.nomark=1;return m}
 const lerp=(a,b,k)=>a+(b-a)*k,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),fr=v=>v-Math.floor(v),rnd=i=>fr(Math.sin(i*127.1+311.7)*43758.5453);
 /* How much of the stance (how the villain holds its arms on the card) shows in each motion */
 const STANCE={idle:1,walk:.8,run:.5,jump:.25};
