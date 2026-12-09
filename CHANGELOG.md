@@ -6,6 +6,8 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ### 9 December 2026
 
+- Cyber Dread now uses moving Laser Grid lines and homing Missile Lock volleys. At 60% it becomes shielded by two terminal-linked Shield Drones; two players must hold the terminals together for 4 seconds to drop the shield. Solo uses one terminal held for 8 seconds.
+- At 30%, Cyber Dread enters Overheat: its arena and terminal lights fail and the grid and missiles attack faster.
 - Midnight Warrens is dark now. Two lanterns clear a 200-unit circle, move with their carrier, and stay behind if the carrier falls or uses Teleport or Unstuck.
 - Carry both lanterns to the Stage 8 exit and hold it for 5 seconds. With 2 or more humans, 2 must hold; solo and one-human AI parties use the solo version.
 - Lightbreakers now patrol the Warrens and chase the nearest lantern carrier, unless a Taunt pulls them away.

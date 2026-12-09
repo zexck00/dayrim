@@ -301,6 +301,8 @@ Life thresholds below are the percent of life left when the phase begins. "Team 
 
 **Team mechanic: Hack Terminals.** 2 terminals must be held at the same time to take its shield down, while a third player draws the missiles. Solo: one terminal, held for twice as long.
 
+**Implementation (2026-12-09 prototype):** at 60% Cyber Dread gains an invulnerable shield and one linked Shield Drone per terminal. Two players hold both terminals at once for 4 seconds; a solo player holds one for 8 seconds. Completion destroys the linked drones and drops the shield. Laser Grid uses three moving line telegraphs, and Missile Lock sends three turning missiles at one threat target. At 30%, arena and terminal lights go out in 3D and attacks fire at 65% of their normal telegraph pace. Values live in `CYBER` and await human playtest.
+
 ### Stage 9: Void Weaver (spirit of the void)
 
 | Phase | Attacks |

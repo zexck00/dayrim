@@ -19,6 +19,21 @@ The split below assumes these strengths. I don't know each person's skills, so s
 - Follow the rules in [AGENTS.md](../AGENTS.md). Rules go in `game/src/game.js`, and anything a player does online must be checked on the server.
 - Sizes are rough effort: **S** is up to a day, **M** is 2 to 4 days, **L** is a week or more. Dates depend on how many hours each person has.
 
+## Progress snapshot — 2026-12-09, C-51 Cyber Dread
+
+Work on `feature/c51-cyber-dread`, on top of C-50 at `e835e45`.
+
+**Landed (2026-12-09):**
+
+- **C-51, attacks:** Cyber Dread now owns Laser Grid and Missile Lock instead of the shared generic boss attacks. Laser Grid sweeps three marked lines across the arena and hurts on the final line position. Missile Lock follows one threat target with a three-missile volley; snapshots carry the target and online clients predict the same turn.
+- **C-51, Hack Terminals:** at 60% the boss is invulnerable and creates two linked Shield Drones with two terminals in a party. Two different players must occupy both terminals at once for 4 seconds. Solo gets one terminal held for 8 seconds. Finishing destroys the linked drones and drops the shield.
+- **C-51, Overheat:** at 30% the shield is cleared, the arena and terminal lights fail in 3D, and Laser Grid and Missile Lock telegraphs run at 65% of normal speed.
+- **C-51, visuals:** Classic and voxel have terminal models, hack progress, shield rings, line telegraphs, a missile lock mark and bot focus for the terminals. Chromium at 1280×720 recorded no update or drawing error in the shield/grid and shield/lock states.
+
+**Verification (2026-12-09):** `npm test` passed **1313 rule checks, 1014 story checks, 130 Pixel 3D checks and 55 networking checks**. The 13 new checks cover phase spawning, shield immunity, solo and 2-human hold rules, Overheat, line damage, missiles, terminal/done state and snapshot sync. In a 4-seed, 300 s team-bot run, 2-player runs reached 58%, 24%, 57% and 73% Cyber Dread life; the 24% run crossed the 60% terminal phase and reached Overheat. Other runs stalled in the shield or earlier C-50 objective and remain bot-balance samples, not a clear-rate sign-off.
+
+**Next work:** human 2 and 3 player playtests of terminal holding and missile drawing, then C-52 Stage 9 Blightmoor. C-51 remains a prototype until Z reviews the 4 s/8 s holds, line width and missile strength.
+
 ## Progress snapshot — 2026-12-09, C-50 Midnight Warrens
 
 Work on `feature/c50-midnight-warrens`, on top of the C-40 work at `429d7bd`.
@@ -695,7 +710,7 @@ Work that was built before it had a task row. Owners are who built it; Z approve
 | ID | Owner | Size | Task | Done when | Needs |
 |---|---|---|---|---|---|
 | C-50 | C | L | Stage 8 Midnight Warrens: darkness, lanterns, Lightbreaker | Prototype (2026-12-09): 200-unit lantern light works in all views, carried and dropped lights sync online, two lanterns lead to a 5 s exit hold (2 humans in a party, 1 solo), and Lightbreakers target carriers unless Taunted. 17 focused checks pass and the bot finishes the objective. Human play and Z review of light, hold and enemy numbers remain; final art is still placeholder. | C-18 |
-| C-51 | C | L | Boss: Cyber Dread (Hack Terminals) | Solo and party versions tested. Open: uses the shared boss kit with the Overload Protocol final attack and ×3.5 life; Hack Terminals is not built. | C-17 |
+| C-51 | C | L | Boss: Cyber Dread (Hack Terminals) | Prototype (2026-12-09): Laser Grid, Missile Lock, linked Shield Drones and simultaneous terminals work solo and in parties; 30% Overheat removes 3D lights and speeds attacks. 13 focused checks and online missile/terminal snapshots pass. Human 2/3 player playtest and Z review of hold, grid and missile numbers remain; Overload Protocol and ×3.5 boss life stay. | C-17 |
 | C-52 | C | L | Stage 9 Blightmoor: corruption, shrines, Corruptor | Done. Open: only the objective steps exist (kill quota, then hold three shrines at once). Spreading corruption and the Corruptor are not built. | C-18 |
 | C-53 | C | L | Boss: Void Weaver (Tethered Pairs) | As above. Open: uses the shared boss kit with The Unmaking final attack and ×4 life; Tethered Pairs is not built. | C-17 |
 | C-54 | C | L | Stage 10 The Last Night: 3 trials | Done. Open: the objective is a single 24-kill step; the three trials that repeat earlier stage rules are not built. | C-30 to C-52 |

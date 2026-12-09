@@ -114,8 +114,10 @@ function w3Boss(e,draw){
 function w3Light(n,tint,inView){
   const h=((G.hour%24)+24)%24,day=1-n,warm=(h>=5&&h<8)||(h>=16&&h<20);
   const lights=[];
-  G.w.lamps.forEach(o=>{if(inView(o))lights.push({x:o.x,y:o.y,z:34,col:'#ffc070',r:200,i:.25+n})});
+  const overheat=G.stage===8&&G.boss&&G.boss.overheat;
+  if(!overheat)G.w.lamps.forEach(o=>{if(inView(o))lights.push({x:o.x,y:o.y,z:34,col:'#ffc070',r:200,i:.25+n})});
   if(G.stage===8)lanternLights().forEach(o=>lights.push({x:o.x,y:o.y,z:32,col:'#ffe09a',r:WARREN.light,i:1.1}));
+  if(G.stage===8&&!overheat)G.props.forEach(o=>{if(o.kind==='terminal'&&inView(o))lights.push({x:o.x,y:o.y,z:28,col:o.done?'#b8f4ff':'#ff6078',r:95,i:o.done?.7:1})});
   G.shots.forEach(s=>{if(inView(s))lights.push({x:s.x,y:s.y,z:20,col:'rgb('+(s.col||'255,200,120')+')',r:110,i:.3+.5*n})});
   if(n>.2&&G.p)lights.push({x:G.p.x,y:G.p.y,z:40,col:'#aabce6',r:170,i:.4*n});
   if(n>.2&&G.safe)lights.push({x:G.safe.x,y:G.safe.y,z:20,col:'#6fdca0',r:150,i:.5*n});
@@ -488,6 +490,7 @@ function vxProp(o,src){src=src||o;const k=o.k,t=G.t,d=k.startsWith('sq_')?sideDe
   if(k==='sq_drop'){vxRing(o,'rgba(232,200,142,'+(.5+.3*Math.sin(t*3)).toFixed(2)+')',null,0);W3.heroes.push(vxPropEntry(o,'flag',{size:1}));return true}
   if(k==='sq_shrine'){vxRing(o,'rgba(240,194,60,.55)',[10,8],clamp((o.t||0)/((sideOf(o.q)||{}).need||20),0,1),'#f0c23c');shadow(o.x,o.y,16);W3.heroes.push(vxPropEntry(o,'shrine',{size:1}));return true}
   if(k==='lantern'){shadow(o.x,o.y,o.r||8);W3.heroes.push(vxPropEntry(o,'lantern',{z:o.by?4:0,size:1}));if(o.d)vxRing(o,'rgba(255,226,160,.35)',[6,6],0);return true}
+  if(k==='terminal'){vxRing(o,o.d?'rgba(130,230,255,.5)':'rgba(255,100,110,.45)',[6,6],clamp(o.t||0,0,1),o.d?'#b8f4ff':'#ff7888');shadow(o.x,o.y,o.r||16);W3.heroes.push(vxPropEntry(o,o.d?'terminalOn':'terminal',{cols:{term:o.d?0x8fe6ff:0x735064,termLight:o.d?0xc8f8ff:0xff6078},size:1}));return true}
   if(k==='canister'){if(o.d)return true;shadow(o.x,o.y,o.r||8);W3.heroes.push(vxPropEntry(o,'canister',{z:o.by?4:0,size:1}));return true}
   if(k==='purifier'){W3.heroes.push(vxPropEntry(o,'purifier',{size:1}));return true}
   if(k==='generator'){W3.heroes.push(vxPropEntry(o,'generator',{key:'prop:gen'+(o.d?2:o.by?1:0),cols:{gen:o.d?0x72c995:0x8c826c,genlight:o.d?0xb9ffca:o.by?0xffd080:0x5a4940},size:1}));return true}

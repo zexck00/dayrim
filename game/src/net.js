@@ -98,7 +98,7 @@ function netUpdate(dt){
   /* a passenger sits behind the driver as drawn on this screen, every frame, so the view follows the truck smoothly */
   if(me.rideWith){const f=G.players.find(q=>(q.id||1)===me.rideWith);if(f&&f!==me){const o=seatPos(f);me.x=o.x;me.y=o.y;me.moving=false}}
   G.enemies.forEach(glide);G.npcs.forEach(glide);G.players.forEach(q=>{if(q!==me)glide(q)});
-  for(const s of G.shots){s.x+=s.vx*dt;s.y+=s.vy*dt;trail(s,dt)}
+  for(const s of G.shots){if(s.missile){const t=G.players.find(q=>(q.id||1)===s.target&&!(q.deadT>0||q.respawnT>0));if(t){const cur=Math.atan2(s.vy,s.vx),want=Math.atan2(t.y-22-s.y,t.x-s.x),da=((want-cur+Math.PI)%TAU+TAU)%TAU-Math.PI,a=cur+clamp(da,-CYBER.missileTurn*dt,CYBER.missileTurn*dt);s.vx=Math.cos(a)*CYBER.missileSpeed;s.vy=Math.sin(a)*CYBER.missileSpeed;s.a=a}}s.x+=s.vx*dt;s.y+=s.vy*dt;trail(s,dt)}
   for(const h of G.hazards)h.t-=dt;for(const l of G.loot)l.t+=dt;
   if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null}
   if(me.ult)me.ult.t+=dt;

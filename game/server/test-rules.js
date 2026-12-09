@@ -619,6 +619,26 @@ const adv=r=>{G().killsStage=T.quota(G().stage);s.step(r,1/30);r.ev.length=0};
   T.objStep(0);ok(o.done&&T.G.gate.open,'holding all five seconds opens the boss gate');
   p.carry=items[0];items[0].by=p.id||1;p.carry.done=false;const sync=require('./sync'),snap=sync.snapshot(rr,q,sync.newClient(),1),row=snap.p[0].find(x=>x.id===p.id),carry=JSON.parse(row.carry);ok(carry.kind==='lantern','the carried lantern is sent to the other player')}
 }
+// C-51: Cyber Dread's 60% shield, linked terminals, two attacks and 30% overheat.
+{
+ const go=(chars=['Detective'])=>{const rr=mk(),list=[s.createRoom(rr,chars[0],null,'C'+chars.length)];
+  for(let i=1;i<chars.length;i++)list.push(s.addPlayer(rr,chars[i],null,'C'+chars.length+i));
+  T.enter(rr);const p=list[0];p.maxStage=10;p.nearSafe=true;s.hostAction(rr,p,'travel','8');T.enter(rr);T.G.enemies=[];T.G.spawnT=1e9;T.summonBoss();const e=T.G.boss;e.act='walk';e.actT=99;e.cd=99;for(const q of list){q.inv=1e9;q.hp=q.s.maxHp}return{rr,list,p,q:list[1],e,G:T.G}};
+ {const {rr,p,e,G}=go();e.hp=e.maxHp*.59;T.bossPhaseCheck(e);const terms=G.props.filter(o=>o.kind==='terminal'),drones=G.enemies.filter(o=>o.cyberDrone);
+  ok(e.phase===1&&e.cyberShield===1&&terms.length===1&&drones.length===1,'at 60% the solo boss gets one linked terminal and Shield Drone');
+  const hp=e.hp;p.x=e.x+30;p.y=e.y;G.p=p;T.hitEnemy(e,100,0,0,true);ok(e.hp===hp,'the Cyber Dread cannot be hurt while its shield is up');
+  p.x=terms[0].x;p.y=terms[0].y;T.cyberTick(T.CYBER.soloHack-.2);ok(e.cyberShield===1&&e.hackT>0,'solo hacking needs the full doubled hold');
+  T.cyberTick(.21);ok(!e.cyberShield&&!e.hackT&&terms[0].done&&drones[0].dead,'the solo terminal destroys its drone and drops the shield')}
+ {const {rr,p,q,e,G}=go(['Detective','Firefighter']),terms=()=>G.props.filter(o=>o.kind==='terminal');
+  e.hp=e.maxHp*.59;T.bossPhaseCheck(e);const ts=terms();ok(ts.length===2,'two players get two terminals');
+  p.x=ts[0].x;p.y=ts[0].y;q.x=q.y=10000;T.cyberTick(T.CYBER.partyHack+1);ok(e.cyberShield&&e.hackT===0,'one holder cannot finish the party hack');
+  q.x=ts[1].x;q.y=ts[1].y;T.cyberTick(T.CYBER.partyHack);ok(!e.cyberShield&&ts.every(t=>t.done),'two distinct holders strip the shield together');
+  const sync=require('./sync'),snap=sync.snapshot(rr,q,sync.newClient(),1),wire=snap.pr&&snap.pr[0].filter(o=>o.k==='terminal');ok(wire&&wire.length===2&&wire.every(o=>o.d===1),'completed terminal state reaches the other player');
+  e.hp=e.maxHp*.29;T.bossPhaseCheck(e);ok(e.phase===2&&e.overheat===1&&!e.cyberShield,'at 30% Overheat starts and remains vulnerable')}
+ {const {rr,p,e,G}=go();e.finalDone=true;G.p=p;T.startCyberGrid(e);const l=T.cyberLine(e,1,1);p.inv=0;p.x=(l.x1+l.x2)/2;p.y=(l.y1+l.y2)/2;const hp=p.hp;e.actT=0;T.updateBoss(e,1/30,100,true);ok(p.hp<hp,'Laser Grid hurts a player standing on one of its moving lines');ok(G.fx.some(f=>f.k==='cyberGrid'),'the grid has a matching impact event');
+  p.inv=1e9;e.act='walk';e.actT=1;T.startMissileLock(e);const target=e.lockId;e.actT=0;T.updateBoss(e,1/30,100,true);const ms=G.shots.filter(s=>s.missile);ok(ms.length===T.CYBER.missileCount&&ms.every(s=>s.target===target),'Missile Lock sends a three-missile volley at one player');
+  const sync=require('./sync'),snap=sync.snapshot(rr,p,sync.newClient(),1),wire=snap.h&&snap.h[0].filter(s=>s.missile);ok(wire&&wire.length===T.CYBER.missileCount&&wire.every(s=>s.target===target),'homing missile target reaches the client')}
+}
 // An online client cannot see the objective's rules or far props, so the snapshot carries where to point.
 {const {snapshot,newClient}=require('./sync');const rr=mk(),p=s.createRoom(rr,'Detective',null,'Wire');T.enter(rr);p.maxStage=10;p.nearSafe=true;s.hostAction(rr,p,'travel','1');T.enter(rr);T.G.enemies=[];T.G.killsStage=999;T.G.spawnT=1e9;p.inv=1e9;s.step(rr,1/30);rr.ev.length=0;T.enter(rr);
  const scout=T.G.npcs.find(c=>c.wounded);scout.x=p.x+5000;scout.y=p.y;s.step(rr,1/30);rr.ev.length=0;T.enter(rr);
