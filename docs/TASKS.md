@@ -19,6 +19,35 @@ The split below assumes these strengths. I don't know each person's skills, so s
 - Follow the rules in [AGENTS.md](../AGENTS.md). Rules go in `game/src/game.js`, and anything a player does online must be checked on the server.
 - Sizes are rough effort: **S** is up to a day, **M** is 2 to 4 days, **L** is a week or more. Dates depend on how many hours each person has.
 
+## Progress snapshot — 2026-12-09, C-40 balance pass
+
+Work on `feature/c40-balance-pass`, on top of `dev` at `e1c8a84`. C-40 is a prototype balance report; no party-scaling number is changed without Z's approval.
+
+**Human playtest recovered:** on 2026-11-27, C and Z played with two human players and no AI teammate. In about 15 minutes they reached the Stage 3 Banshee; the characters, downs and wipes were not recorded, and the run stopped there without a recorded Banshee clear or failure. No balance values were agreed.
+
+**Landed for the pass:**
+
+- **C-40, trial coverage:** `ai-trial.js` now uses the full team kit in its skilled bot (team action, self-heal, spell, special and ultimate), splits simultaneous plates by player, and holds the Stage 7 generator repair instead of timing out because the bots ignore the objective.
+- **C-40, Shade timing correction:** `SHADE.from` was `2` although Z-77, `GAME_DESIGN.md` and the stage plan specify Stage 5. Stages 2 to 4 now go straight to their bosses; a rule check covers the threshold.
+
+**C-40 clear rates (2026-12-09).** The standard trial uses the default Detective, Firefighter, Prodigy and Exorcist roster, recommended levels, no upgrades and four fresh procedural maps. Cells are clears; columns are players.
+
+| Stage | 300 s: 1P / 2P / 3P / 4P | 600 s, late-stage follow-up |
+|---|---:|---:|
+| 1 | 3/4 / 4/4 / 2/4 / 2/4 | — |
+| 2 | 4/4 / 4/4 / 4/4 / 2/4 | — |
+| 3 | 4/4 / 4/4 / 4/4 / 4/4 | — |
+| 4 | 1/4 / 2/4 / 0/4 / 0/4 | 2/2 / 2/2 / 2/2 / 0/2 |
+| 5 | 0/4 / 1/4 / 0/4 / 0/4 | 0/2 / 2/2 / 1/2 / 1/2 |
+| 6 | 0/4 / 1/4 / 0/4 / 0/4 | 0/2 / 2/2 / 0/2 / 0/2 |
+| 7 | 0/4 / 1/4 / 0/4 / 0/4 | 0/2 / 0/2 / 1/2 / 0/2 |
+
+The corrected team bot shows that the owner-authored ×8 rule is clearable on Stage 3, and Stage 5 clears with four players when given the longer run. There is no clean single-number fix: Stage 4's 3P clears at 600 s (2/2) but 4P does not, Stage 6's 2P clears (2/2) while 3P and 4P do not, and Stage 7 is uneven around the generator and Rusted Ghoul. Keep `PARTY_SCALE`, `BOSS_MULT` and `DODGE` unchanged until a human run records the Banshee and the Stage 4 to 7 boss-specific mechanics and Z chooses a target. A 2P and a 4P real-WebSocket `party-bot.js` sample also timed out while the objective path was incomplete; it is supplementary, not a clear-rate source.
+
+**Verification (2026-12-09):** `npm test` passed: **1283 rule checks, 1014 story checks, 130 Pixel 3D checks and 55 networking checks**.
+
+**Next work for C-40:** finish one human run at 2 and 4 players through Stages 4 to 7 with boss life, dodge and Shade included; record characters, clear/fail, time, downs and wipes. Z then decides the ×8 and late-stage numbers. C-50 remains after C-40.
+
 ## Progress snapshot — 2026-12-08, trees and land
 
 Work on `feature/owner-requests-2026-12-02`, on top of `69496d9` (the camera snapshot below). Committed as `d09e0ab` and pushed to the branch and to `dev` on 2026-12-08: GitHub CI and the release passed, and dayrim-dev serves it (all 156 linked asset files load; the docs commit that records this changes no game file).
@@ -621,7 +650,7 @@ Work that was built before it had a task row. Owners are who built it; Z approve
 | C-37 | C | M | Boss: Rusted Ghoul (Generator Shock) | Prototype: hook, cleaves, Rust Field, Last Stand and solo/party Generator Shock have rule coverage. Balance, readability and final art need human review. | C-17 |
 | C-38 | C | L | **Villain side** (section 7): Hero Recruit minions, NPC Dread, patrols, ending text | Villain party has the same quality of fight | C-19 |
 | C-39 | C | M | **Director:** pressure-based spawning (section 11) | Fights come in waves, with breaks | C-19 |
-| C-40 | C | M | Balance pass on stages 1 to 7 using D-06 bots and playtests | Solo and party clear rates recorded. Must include the stage 5 to 7 boss life, dodge and Shade changes from 2026-11-21 (Z-76, Z-77). | D-06 |
+| C-40 | C | M | Balance pass on stages 1 to 7 using D-06 bots and playtests | Prototype (2026-12-09): 1 to 4 player clear rates are recorded in the latest snapshot. The Shade now starts at Stage 5 as designed, and the team-capable trial handles split plates and generator repair. No scale change is approved; finish human Stage 3 to 7 runs and get Z's ×8/late-boss decision. | D-06, Z decision |
 | D-20 | D | M | Replace JSON file saves with a database, with a migration | Old saves still load | |
 | D-21 | D | M | **Optional accounts:** sign in so that progress isn't tied to a browser. Link existing token saves. | A player can move device | D-20 |
 | D-22 | D | S | Quick Join: joins a public room of the right side and stage | Works with no code | D-14 |

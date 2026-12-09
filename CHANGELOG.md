@@ -4,6 +4,10 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ## [Unreleased]
 
+### 9 December 2026
+
+- Fixed: the Shade now waits at the boss gate from Stage 5 onward, as intended. Stages 2 to 4 go straight to their bosses again.
+
 ### 8 December 2026
 
 - A quest list now sits on the left under the party panel: the stage goal and each open side quest. Click a quest to follow it, click it again to stop, or turn following off for everything with its button. It folds on phones and in boss fights.

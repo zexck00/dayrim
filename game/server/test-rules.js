@@ -1100,8 +1100,9 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
  {go(4);ok(T.dodgeChance({mob:'weak'})===0&&T.dodgeChance({kind:'boss'})===0,'nothing dodges on stages 1 to 4');go(6);ok(T.dodgeChance({mob:'weak'})>0&&T.dodgeChance({kind:'boss'})>T.dodgeChance({mob:'weak'}),'from stage 5 minions dodge, bosses more often')}
  {const {G2,b}=bossAt(6);b.escT0=G2.t;b.escHp=b.maxHp;b.hp=b.maxHp*.8;b.escCd=0;b.act='walk';const x=b.x,y=b.y;T.escapeCheck(b);ok(Math.hypot(b.x-x,b.y-y)>=100&&b.escCd>G2.t,'a late boss escapes after a burst of damage')}
  {const G2=go(1);G2.boss=null;G2.gate.open=true;p.x=G2.gate.x;p.y=G2.gate.y;st(2);ok(!!G2.boss&&!G2.enemies.some(e=>e.shade),'stage 1 goes straight to the boss')}
- {const G2=go(2);G2.boss=null;G2.gate.open=true;p.x=G2.gate.x;p.y=G2.gate.y;st(2);const sh=G2.enemies.filter(e=>e.shade);
-  ok(sh.length===1&&!G2.boss&&sh[0].name===p.char&&sh[0].title==='Shade of '+T.label(p.char),'from stage 2 your shade appears at the gate first');
+ {const G2=go(4);G2.boss=null;G2.gate.open=true;p.x=G2.gate.x;p.y=G2.gate.y;st(2);ok(!!G2.boss&&!G2.enemies.some(e=>e.shade),'the Shade waits until stage 5');
+  G2.stage=5;G2.boss=null;G2.shadeUp=false;G2.shadeDone=false;st(2);const sh=G2.enemies.filter(e=>e.shade);
+  ok(sh.length===1&&!G2.boss&&sh[0].name===p.char&&sh[0].title==='Shade of '+T.label(p.char),'from stage 5 your shade appears at the gate first');
   ok(Math.abs(sh[0].sp-2*p.s.speed)<1e-6&&sh[0].lvl===p.lvl+2,'the shade is twice as fast and matches your level');
   p.x=G2.gate.x;p.y=G2.gate.y;st(10);ok(!G2.boss,'no boss while the shade lives');
   T.restartCheckpoint();ok(!G2.shadeUp&&!G2.enemies.some(e=>e.shade),'a wipe clears the shade');p.x=G2.gate.x;p.y=G2.gate.y;G2.gate.open=true;st(2);const sh2=G2.enemies.find(e=>e.shade);ok(!!sh2,'it waits at the gate again');

@@ -1,14 +1,14 @@
 # Handoff
 
-For the next person or agent working on Dayrim. State as of 2026-11-26: unreleased work on top of version 0.1.0. `main` is at PR #28 (2026-11-13: chibi characters, Story mode, abilities). `dev` (at `d6b2e20`, live at dayrim-dev) adds the Pixel 3D world, side quests, boss final attacks, harder late stages, the Shade, 14 character kits, AI teammates, the party panel with Teleport, new music and a 25% enemy boost. Story mode and Warzone are greyed out on the modes screen for now.
+For the next person or agent working on Dayrim. State as of 2026-12-09: unreleased C-40 work on `feature/c40-balance-pass`, on top of `dev` at `e1c8a84` (live at dayrim-dev). `main` is at PR #28 (2026-11-13: chibi characters, Story mode, abilities). `dev` adds the Pixel 3D world, side quests, boss final attacks, harder late stages, the Shade, 16 character kits, AI teammates, the party panel with Teleport, new music and a 25% enemy boost. Story mode and Warzone are greyed out on the modes screen for now.
 
 ## Where things stand
 
-Solo play and local-network multiplayer are playable prototypes. The server has not been verified on a public internet deployment. A human was given the local-network address for a playtest; no results have been recorded yet.
+Solo play and local-network multiplayer are playable prototypes. The server has not been verified on a public internet deployment. C and Z reached the Stage 3 Banshee in a 2-human playtest on 2026-11-27; no Banshee result or later-stage human run is recorded.
 
 | Area | Status |
 |---|---|
-| Latest full suite | `npm test` on 2026-12-08 (local, branch `feature/owner-requests-2026-12-02`; GitHub CI passed on `d09e0ab` the same day): 1282 rule checks, 1014 story checks, 130 Pixel 3D checks and 55 networking checks passed (after the trees and land work, Z-167 and Z-168) |
+| Latest full suite | `npm test` on 2026-12-09 (branch `feature/c40-balance-pass`): 1283 rule checks, 1014 story checks, 130 Pixel 3D checks and 55 networking checks passed |
 | Weather, water borders, scenery, quest talk, shake (Z-130 to Z-134) | Rule tests and agent browser checks, online included (one scripted teammate). Nobody has played them or listened to the weather sounds. |
 | Owner requests of 2026-12-02 (Z-124 to Z-129) | Rule tests and agent browser checks only. Nobody has played them. The co-op freeze as the wolf was never reproduced. |
 | Stamina and running (Z-114) | Rule tests and an agent browser check only. The faster walk and runs are not balance-tested. Stamina grows with level and character since 2026-12-05 (Z-149) |
@@ -18,7 +18,7 @@ Solo play and local-network multiplayer are playable prototypes. The server has 
 | Trees, wind and land (Z-167, Z-168) | Built 2026-12-08 on the owner's request, drawing only (rules and maps unchanged): upright trees that keep their space, one wind direction for rain, snow, leaves and every plant, 5 or 6 kinds of tree on each stage (20 in all), gentle hills and hollows, water sunk a fifth of a cliff, and every body wading in it with a hop in and out. 15 Pixel 3D checks, pictures of all 10 stages by day, night, rain, snow, breeze and storm in `docs/playtests/vegetation/`. The light voxel view and Pixel 3D were looked at on 4 stages by day. Speed on an M3 at 1600×900: 10.5 ms calm, 13.4 ms fighting (11.0 and 16.0 before). Not played, not looked at on a phone |
 | Voxel heroes, Phase 5.1 (Z-151) | Built 2026-12-07 on the owner's request: all 20 heroes have card bodies like the villains (`three/heroes.js`), their own walk or float, and their own wind-up, hit, held charge and cast (`HERO_MOVES`). Falcon EX follows his card, `falcon-ex.jpg`. The Detective's Wolf Form is a block werewolf with its own claw moves (`FORMS`, `FORM_MOVES`), in play and in the character menu preview. Pixel 3D checks, pictures beside the cards, the werewolf, and moves sheets played next to two targets only; not played by a person, not looked at online or on a phone. The owner has not seen the looks yet |
 | Voxel villains (Z-135 to Z-141, Z-150) | Phases 0 to 6 built (2026-12-05; the rest of Phase 4 and the Void Empress's purple embers on 2026-12-07). The voxel view works the same for a villain as for a hero, on all 10 stages: your own villain, teammates, heroes as enemies and the Shade are block bodies. Tests and agent browser checks only, online included (a scripted second player); not on a phone, not played. The owner approved the 20 looks on 2026-12-04 and has not seen them move. Bosses and Story mode are still flat or Pixel 3D |
-| Stage 3 bells and the Banshee (Z-146, Z-147) | Built 2026-12-05 on the owner's request. Rule tests and bot trials only. Alone the bots win 24 of 24, with two 14 of 24, with four 0 of 24 (party difficulty, C-40) |
+| Stage 3 bells and the Banshee (Z-146, Z-147) | Built 2026-12-05. In the 2026-12-09 C-40 full-stage trial, the team-capable bot cleared Stage 3 in 4/4 runs at 1, 2, 3 and 4 players within 300 s. C and Z reached this boss in a 2-human run on 2026-11-27, but did not record a clear/fail result |
 | Dev deploy | dayrim-dev serves the game from `d09e0ab` (pushed to `dev` on 2026-12-08; CI and the release passed; all 156 linked asset files were checked to load) |
 | Character kits (16 of 40) | Rule tests and short agent browser looks only. Nobody has played them. The Sage's kit (Z-120, 2026-11-30) has rule tests only, no browser look. The Beastmaster's kit (Z-152, 2026-12-07): 24 rule checks, 3 Pixel 3D checks, agent browser checks in voxel, classic 2D and the character menu; the wolf's sounds were rendered offline but nobody has listened to them. |
 | Hold times (Z-153) | Since 2026-12-07 green comes after 2 s of holding and red after 4 s (were 3 and 6), for every character; blue stays at a full charge (about 1.2 s). Rule test only. AI trial (stages 1 to 3, 1 and 2 players, 4 seeds): 35 of 48 clears, 33 on the last commit, which is noise; the trial bots never use the Ability. Not played |
@@ -36,9 +36,9 @@ Solo play and local-network multiplayer are playable prototypes. The server has 
 | Touch controls, phones | Emulated portrait and landscape touch gestures checked in Chromium; no real-phone playtest yet |
 | Voice lines | Decoded and triggered by code. **Nobody has listened to them.** |
 | The Swarm | Bots only: a perfect-dodging bot reached wave 28 alone, others waves 19–24, and none wiped in 25 minutes. Nobody has played it, so the growth curve is a guess. |
-| Late-stage difficulty (`BOSS_MULT`, `DODGE`, `SHADE`) | Rule tests only. No bot or human balance numbers since it landed on 2026-11-21; earlier balance results no longer apply, and the 2026-11-26 enemy boost stacks on top. |
+| Late-stage difficulty (`BOSS_MULT`, `DODGE`, `SHADE`) | C-40 on 2026-12-09 recorded 4-seed, 300-s runs and 2-seed, 600-s follow-ups for Stages 4 to 7; see `docs/TASKS.md`. There is no approved scale change. The Shade now starts at Stage 5, matching Z-77 and the design. |
 | Stages 8 to 10 | Objective steps, names and art only. Stage rules, new enemies and boss mechanics are not built (C-50 to C-55). |
-| Human playtest results | No results recorded; ask players about danger, role abilities, reactions, recovery and boon discovery |
+| Human playtest results | C and Z, 2 humans and no AI, reached the Stage 3 Banshee in about 15 minutes on 2026-11-27. Characters, downs, wipes and a Banshee clear/fail were not recorded. No Stages 4 to 7 human result or balance decision is recorded. |
 
 ## Open work
 
@@ -61,8 +61,8 @@ Nothing here is promised, and the owner sets priorities.
 - **Life, mana and stamina per character (Z-149):** the owner looks at the 40 rows of `VITALS` in game.js (percent of life, mana, stamina) and plays a few. In the bot trial, villains clear far fewer runs than heroes, before this change (1 of 144 against 25) and after it (3 against 28); that is for the balance pass (C-40).
 - **Phase 11 (Z-110):** fixes the owner reports from testing dev are listed in VOXEL_PLAN.md (Phase 11 table) to be done later.
 - **Voxel round (Z-98 to Z-108):** all phases built (0 and 1 done, 2 to 9 prototypes, 10 done on 2026-12-01: voxel is the third Graphics choice and the old voxel button is gone; screenshot sheets in `docs/playtests/voxel-sheets/`). Still open: the Phase 2 and 5 review stops, a real phone (the light view), two online players in voxel, and the later villain round. Block counts are 335k to 645k a stage; the light phone landscape cuts them by about 60%.
-- **Human playtest of Quick Game (most urgent):** solo, with AI teammates, and online with 2 to 4 people on dev. Nothing from 2026-11-24 to 11-26 has been played by a person.
-- **Balance pass:** the enemy boost, the 14 new kits and AI teammates all changed difficulty at once; re-run the balance bot and record numbers with a date.
+- **Human playtest of Quick Game (most urgent):** repeat from the Stage 3 Banshee through Stage 7 with 2 and 4 humans. Record characters, clear/fail, time, downs and wipes; the 2026-11-27 2-human run only reached the Banshee.
+- **Balance pass (C-40, prototype):** dated bot numbers for Stages 1 to 7 are in `docs/TASKS.md`. Stages 1 to 3 are broadly clearable, while Stage 4 to 7 results depend strongly on party size, bot mechanics and the longer 600 s limit. Keep `PARTY_SCALE`, `BOSS_MULT` and `DODGE` unchanged until Z decides after a human late-stage run.
 - **Sage kit (Z-120):** played by the owner on 2026-12-01 (OK); Raise Dead now lasts 15 s. Every number is in `SAGE` in game.js, and the owner may change the open choices listed in the TASKS row.
 - **Gunslinger (Z-122):** play him (combo, Dual Guns, Bullet Storm), online and as an AI teammate; every number is in `SLINGER` in game.js. The rule checks that failed by chance (Detective red roll, truck ride and ram, AI teammates, ultimate) were fixed on 2026-12-03.
 - **Voxel Phase 9 (Z-107):** try the light voxel view on a real phone, and two online players in voxel together. Next is Phase 10, release (Z-108).
@@ -71,8 +71,8 @@ Nothing here is promised, and the owner sets priorities.
 - **Original audio:** "For the King" was converted from the owner's download; put the original at `ASSETS/audio/for the king.ogg` so `tools/make_sfx.sh` can rebuild it.
 - **Workflow note:** the game page embeds `CHANGELOG.md`, so rebuild (`python3 game/tools/build.py`) after the last changelog edit, or CI's "dayrim.html matches sources" check fails and the release (and dev deploy) does not run.
 
-- **Party runner:** `node game/tools/party-bot.js --url ws://127.0.0.1:8080/ws --players 4 --seconds 180` drives real clients and reports outcomes. Use an isolated server and data directory; one-, two- and four-bot samples cleared Stage 1; the three-bot sample timed out and none reached Stage 3. Further seeds and human playtests remain open.
-- **Co-op balance:** `PARTY_SCALE` in `game.js` holds provisional scaling; initial one-to-four-player bot samples exist, but no human balance results are recorded. The ×8 four-player damage candidate can be punishing.
+- **Party runner:** `node game/tools/party-bot.js --url ws://127.0.0.1:8080/ws --players 4 --seconds 180` drives real clients and reports outcomes. Use an isolated server and data directory. On 2026-12-09 its 2P and 4P Stage 1 samples timed out, with its simple pathing still on objectives; do not use it as the C-40 clear-rate source.
+- **Co-op balance:** `PARTY_SCALE` in `game.js` holds the owner's ×1/×2/×4/×8 rule. C-40's 1 to 4 player team bot and the 2026-11-27 2-human run are recorded in `docs/TASKS.md`; no Z decision changes the scale yet. The ×8 4-player damage is still punishing but has bot clears on Stage 3.
 - **Solo balance:** the latest single bot sample suggests Necromancer may struggle; random results vary, and the bot does not use team abilities, checkpoint boons or weapon upgrades.
 - **Asset villains:** walking, dodge, pill and heal poses need video from the owner. They are built from idle frames for now.
 - **Only 3 villains use videos:** the owner said "for now". The others still use the code-drawn rig.
@@ -257,7 +257,7 @@ Browsers allow sound only after the player clicks or presses a key, so nothing p
 
 ## AI trial
 
-`node game/tools/ai-trial.js --stages 1,2,3 --players 1,2,4 --bot plain,skilled --seeds 8` plays the real rules at high speed. `--roster "Sage,Guardian,Ranger,Druid"` picks the four characters (heroes or villains, not mixed); the default is Detective, Firefighter, Prodigy and Exorcist. Bots play at the recommended level with no upgrades and the `skilled` bot reads wind-ups perfectly, so compare runs with each other, not with human play. It handles kill, revive, hold and bell steps, but not carry steps. Since 2026-12-05 the bots leave the haven by its door, walk closer when a wall is in the way and tap instead of holding the attack, so older results cannot be compared with new ones. Add `--mode swarm` to measure the Swarm; it reports the wave each run reached. Enemy behaviour is tuned in the `AI` table in `game.js`.
+`node game/tools/ai-trial.js --stages 1,2,3 --players 1,2,4 --bot plain,skilled --seeds 8` plays the real rules at high speed. `--roster "Sage,Guardian,Ranger,Druid"` picks the four characters (heroes or villains, not mixed); the default is Detective, Firefighter, Prodigy and Exorcist. Bots play at the recommended level with no upgrades. The `skilled` bot reads wind-ups, uses team actions, heals, spells, specials and ultimates, splits simultaneous plates and completes the Stage 7 repair, so compare runs with each other, not with human play. It handles kill, revive, hold, carry and bell steps. Since 2026-12-05 the bots leave the haven by its door, walk closer when a wall is in the way and tap instead of holding the attack, so older results cannot be compared with new ones. Add `--mode swarm` to measure the Swarm; it reports the wave each run reached. Enemy behaviour is tuned in the `AI` table in `game.js`.
 
 ## Balance bot
 

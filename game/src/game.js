@@ -1027,12 +1027,12 @@ const sidePay=d=>Math.round(d.gold*Math.pow(1.12,G.stage-1));
 const sideLine=q=>{const d=sideDef(q.id);if(!d)return'';return d.title+(q.st===2?' · done':q.st===0?' · talk to '+d.giver:q.kind==='hold'?' '+Math.floor(q.have)+'/'+q.need+'s':q.need>1?' '+Math.floor(q.have)+'/'+q.need:'')};
 /* Sent to clients as compact JSON: [id,state,have,need,targets] */
 const sideWire=()=>JSON.stringify((G.side||[]).map(q=>[q.id,q.st,Math.floor(q.have*10)/10,q.need,sideTargets(q.id).map(t=>[Math.round(t.x),Math.round(t.y),t.label])]));
-/* ---------- The Shade (stage 2+) ----------
+/* ---------- The Shade (stage 5+) ----------
    Before the boss, each living player meets a darkened double of their own character: twice the life, damage and
    speed of an elite of that character at the player's level (four times on stage 10, speed capped). It has three
    lives: twice it falls and rises again at full life; on its last life it takes far less damage, dodges often and
    heals whenever it is left alone, so only a steady, skilful attack finishes it. The boss comes once it falls. */
-const SHADE={from:2,mul:2,finalMul:4,maxSpeed:2.8,lives:3,lastTake:.4,lastDodge:.6,regen:.03,regenWait:2.5};
+const SHADE={from:5,mul:2,finalMul:4,maxSpeed:2.8,lives:3,lastTake:.4,lastDodge:.6,regen:.03,regenWait:2.5};
 const shadeMul=()=>(G.stage||1)>=10?SHADE.finalMul:SHADE.mul,shadesAlive=()=>G.enemies.some(e=>e.shade&&!e.dead);
 const needShades=()=>(G.stage||1)>=SHADE.from&&!G.story&&!G.swarm&&!G.shadeDone&&!G.shadeUp;
 function spawnShade(p,at){const name=p.char,fac=factionOf(name),arch=ROSTER[fac]&&ROSTER[fac][name];if(!arch)return null;
