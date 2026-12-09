@@ -21,7 +21,7 @@ The split below assumes these strengths. I don't know each person's skills, so s
 
 ## Progress snapshot — 2026-12-10, Enhanced voxel presets
 
-Work on `dev`, local commits on top of `1c33d4f` (not pushed). Owner request 2026-12-09: Enhanced gets every effect from the list, a toggle for each, and a Low / Medium / High / Max selector; the owner plays on a MacBook Air (Retina, so the voxel view draws at 2× and each pixel effect costs about 4×).
+Work on `dev` on top of `1c33d4f`. Committed as `03c921a` and pushed to `dev` with `1c33d4f` on 2026-12-10: GitHub CI and the release passed, and dayrim-dev serves it (the page matches the build and all 156 linked asset files load). The merged C-40 to C-53 and D-34 feature branches (`feature/c40-balance-pass`, `feature/c50-midnight-warrens` to `feature/c53-void-weaver`, `feature/hybrid-ray-lighting`) were deleted locally and on GitHub the same day; none had an open pull request. Owner request 2026-12-09: Enhanced gets every effect from the list, a toggle for each, and a Low / Medium / High / Max selector; the owner plays on a MacBook Air (Retina, so the voxel view draws at 2× and each pixel effect costs about 4×).
 
 **Landed:**
 
@@ -34,11 +34,11 @@ Work on `dev`, local commits on top of `1c33d4f` (not pushed). Owner request 202
 
 **Warnings:** the haven and story houses are character models, not stage blocks, so they are not in the bake (no sky shade from them, and they do not block lamp light). media-server's SSH resets new connections for a while after long runs.
 
-**Next work:** the owner tries the presets on the MacBook Air with the FPS meter and says which effects to strengthen, weaken or move between presets. Then measure each preset on that machine and set the default.
+**Next work:** the owner tries the presets on dayrim-dev on the MacBook Air with the FPS meter and says which effects to strengthen, weaken or move between presets. Then measure each preset on that machine and set the default.
 
 ## Progress snapshot — 2026-12-09, desktop hybrid rays
 
-Work on `feature/hybrid-ray-lighting`, on top of C-53 at `1d35aae`.
+Work on `feature/hybrid-ray-lighting`, on top of C-53 at `1d35aae`. In `dev` as `f717b2b`; the follow-up `1c33d4f` was pushed with D-69 on 2026-12-10.
 
 **Landed (2026-12-09, owner request: try ray-traced elements without targeting phones):**
 
