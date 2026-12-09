@@ -33,7 +33,9 @@ export function createLighting(scene,{shadowSize=1024}={}){
         // lights stay in the scene at zero so shaders never recompile
         if(!l){p.intensity=0;continue}
         p.position.set(l.x,l.y,l.z||30);p.color.copy(tmp.set(l.col));p.distance=l.r||160;p.intensity=l.i*90}
-    },
+      return ls},
+    /* the sun's shadow map size (Voxel: Enhanced asks for 2048 or 4096; everything else keeps the size it was made with) */
+    shadowRes(n){if(sun.shadow.mapSize.x===n)return;sun.shadow.mapSize.set(n,n);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}},
     dispose(){sun.dispose();hemi.dispose();points.forEach(p=>p.dispose())}
   };
 }

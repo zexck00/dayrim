@@ -4,7 +4,8 @@
 import {WebGLRenderer,Scene,Camera,Matrix4,Mesh,PlaneGeometry,MeshBasicMaterial,CanvasTexture,NearestFilter,NoColorSpace,
   LinearSRGBColorSpace,ColorManagement,BasicShadowMap,CustomBlending,AddEquation,SrcAlphaFactor,OneMinusSrcAlphaFactor,ZeroFactor,OneFactor,Color,BoxGeometry,GreaterDepth,Vector3} from '../vendor/three.module.js';
 import {createPost} from './post.js';
-import {createLighting} from './lighting.js';
+import {createLighting,MAX_POINT_LIGHTS} from './lighting.js';
+import {createBake} from './bake.js';
 import {createCards} from './characters.js';
 import {VEG_KINDS} from './vegetation.js';
 import {WXU,VX_FADE,GROUND,landMaterial} from './weather.js';
@@ -42,7 +43,7 @@ export function createWorld(canvas){
   renderer.outputColorSpace=LinearSRGBColorSpace;renderer.setPixelRatio(1);
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=BasicShadowMap;
   const scene=new Scene(),cam=new Camera();cam.matrixAutoUpdate=false;cam.matrixWorldAutoUpdate=false;
-  const post=createPost(renderer),light=createLighting(scene),cards=createCards(scene),vfx=createVfx(scene),combat=createCombat(scene,vfx);let lastT=null;
+  const post=createPost(renderer),bake=createBake(renderer),light=createLighting(scene),cards=createCards(scene),vfx=createVfx(scene),combat=createCombat(scene,vfx);let lastT=null;
   // ground decals (the 2D layer drawn under actors): a plane over the view, just above the ground
   const underCanvas=document.createElement('canvas');underCanvas.width=underCanvas.height=4;
   const underTex=new CanvasTexture(underCanvas);underTex.minFilter=underTex.magFilter=NearestFilter;underTex.colorSpace=NoColorSpace;underTex.flipY=false;underTex.generateMipmaps=false;
@@ -67,7 +68,7 @@ export function createWorld(canvas){
   for(const m of [fgLeaf,fgLeaf2,fgLeaf3,fgGrass,fgGrass2])landMaterial(m);
   const fgTint=th=>{const d=(h,k)=>tc.set(h).multiplyScalar(k).getHex();const L=th.canopy||['#2a4a2a'];fgLeaf.color.setHex(d(L[0],.62));fgLeaf2.color.setHex(d(L[1]||L[0],.72));fgLeaf3.color.setHex(d(L[2]||L[0],.8));fgStem.color.setHex(d(th.trunk||'#3a2a1a',.7));fgGrass.color.setHex(d((th.grass&&th.grass[0])||'#4a7a3a',.7));fgGrass2.color.setHex(d((th.grass&&th.grass[1])||'#5a8a42',.8))};
   // the rounded landscape (land.js), built for the view that shows it: voxel, or Pixel 3D with lower hills
-  const showVox=()=>{if(vox&&(!!vox.userData.light!==voxLight||vox.userData.pixel===voxOn)){scene.remove(vox);vox.userData.dispose();vox=null}if(!vox&&lastSt){vox=buildLand(lastSt,theme,voxLight,!voxOn);vegAt=null;scene.add(vox)}heroRoot.visible=voxOn};const M=new Matrix4(),clear=new Color(),tc=new Color(),tc2=new Color();
+  const showVox=()=>{if(vox&&(!!vox.userData.light!==voxLight||vox.userData.pixel===voxOn)){scene.remove(vox);vox.userData.dispose();vox=null}if(!vox&&lastSt){vox=buildLand(lastSt,theme,voxLight,!voxOn);vegAt=null;bake.forget();scene.add(vox)}heroRoot.visible=voxOn};const M=new Matrix4(),clear=new Color(),tc=new Color(),tc2=new Color();
   const mixHex=(a,b,k)=>'#'+tc.set(a).lerp(tc2.set(b),k).getHexString();
   /* Light and air for the voxel view (A4): fog, depth of field, light shafts, a grade for the weather and the hour, and a
      small glow. f.cut lists what the speed check has turned off; light voxel (phones) keeps fog and the grade only. */
@@ -89,8 +90,12 @@ export function createWorld(canvas){
     const mul=(r,gg,b,k)=>{g[0]*=1+(r-1)*k;g[1]*=1+(gg-1)*k;g[2]*=1+(b-1)*k};
     if(on){mul(.95,.99,1.06,Math.min(1,rain+gloom*.5));mul(.99,1.01,1.05,snow*.6);mul(1.07,.98,.89,dusk);mul(1.04,.98,.95,dawn);mul(.96,.99,1.05,night)}
     u.grade2.value.set(g[0],g[1],g[2]);u.lift2.value.set(0,0,on?.006*night:0);
-    u.bloom.value=on&&!lt&&!cut.dof?.6:0;u.ray.value=!!f.ray&&!lt;
-    if(f.ray&&!lt&&f.sun){const R=C?C.R:ISO_R,U=C?C.U:ISO_U,d=f.sun.dir,x=d[0]*R[0]+d[1]*R[1]+d[2]*(R[2]||0),y=d[0]*U[0]+d[1]*U[1]+d[2]*(U[2]||0),l=Math.hypot(x,y)||1;u.raySun.value.set(x/l,y/l,Math.max(0,1-night));}}
+    u.bloom.value=on&&!lt&&!cut.dof?.6:0;const fx=!lt&&f.fx||null;u.ray.value=fx?1:0;
+    if(fx){const b=v=>v?1:0,hm=bake.ready&&bake.of===vox;u.fxA.value.set(b(fx.ao),b(fx.detail),b(fx.sky),b(fx.lampShadow));u.fxB.value.set(b(fx.reflect),b(fx.wet),b(fx.rim),b(fx.glint));u.fxC.value.set(b(fx.lights),b(fx.bounce),b(fx.beams),b(fx.full));
+      u.invM.value.copy(cam.projectionMatrixInverse);u.hmOn.value=hm?1:0;if(hm){u.hmT.value=bake.hm;u.sunT.value=bake.sun;u.hmBox.value.copy(bake.box);u.hmZ.value.copy(bake.zr)}
+      tc.set(theme.sun);u.sunCol.value.set(tc.r,tc.g,tc.b);u.wetAmt.value=Math.min(1,wx.wet===undefined?rain:wx.wet);u.fxTime.value=f.time||0;u.fxDbg.value=f.fxDbg||0;
+      if(f.hero)u.heroW.value.set(f.hero.x,f.hero.y,GROUND.z(f.hero.x,f.hero.y)+34);else u.heroW.value.set(-1e6,-1e6,0)}
+    if(fx&&f.sun){const R=C?C.R:ISO_R,U=C?C.U:ISO_U,d=f.sun.dir,x=d[0]*R[0]+d[1]*R[1]+d[2]*(R[2]||0),y=d[0]*U[0]+d[1]*U[1]+d[2]*(U[2]||0),l=Math.hypot(x,y)||1;u.raySun.value.set(x/l,y/l,Math.max(0,1-night));}}
   return{
     underCanvas,underCtx:underCanvas.getContext('2d'),overCanvas:post.overCanvas,overCtx:post.overCtx,post,vegKinds:VEG_KINDS,
     /* stage: {map,ground,isle,bld,deckEW,MW,MH,T,chunks (the 2D ground art),edge,stage,story,ci,props,avoid} */
@@ -125,7 +130,14 @@ export function createWorld(canvas){
       const fight=combat.update(dt,f);vfx.update(dt,f);
       // the stage colours the sun and sky; glowing scenery near the view joins the point lights
       const glows=(vox&&vox.userData.glows||[]).filter(g=>Math.abs(g.x-f.cx)<f.vw*.7&&Math.abs(g.y-f.cy)<f.vh*.7).map(g=>({x:g.x,y:g.y,z:g.z,col:g.col,r:120,i:.25+.5*(f.night||0)}));
-      light.update({cx:f.cx,cy:f.cy,vw:f.vw,vh:f.vh,sun:{dir:f.sun.dir,col:mixHex(f.sun.col,theme.sun,.35),i:f.sun.i},amb:{sky:mixHex(f.amb.sky,theme.sky,.25),ground:mixHex(f.amb.ground,theme.gnd,.5),i:f.amb.i},lights:f.lights.concat(glows,fight)});
+      const lsAll=light.update({cx:f.cx,cy:f.cy,vw:f.vw,vh:f.vh,sun:{dir:f.sun.dir,col:mixHex(f.sun.col,theme.sun,.35),i:f.sun.i},amb:{sky:mixHex(f.amb.sky,theme.sky,.25),ground:mixHex(f.amb.ground,theme.gnd,.5),i:f.amb.i},lights:f.lights.concat(glows,fight)});
+      /* Voxel: Enhanced (D-69): sharper sun shadows, the stage bake (sky shade, light shadows, beams) and the effects pass.
+         Standard keeps the 1024 hard shadow map and never bakes. */
+      // sharper shadows come from a larger map only: changing the filter would recompile every material at once, a long stall on Direct3D
+      {const fx=iso&&!voxLight&&f.fx||null,big=fx&&(fx.shadowHi||fx.shadowMax);light.shadowRes(fx&&fx.shadowMax?4096:big?2048:1024);
+        if(fx&&vox&&lastSt&&(fx.sky||fx.lampShadow||fx.beams)){if(bake.of!==vox){bake.build(vox,lastSt.MW*lastSt.T,lastSt.MH*lastSt.T);vegAt=null}if(fx.beams||f.fxDbg===4)bake.sunTo(f.sun.dir)}
+        const pass=!!fx&&(fx.ao||fx.detail||fx.sky||fx.lampShadow||fx.lights||fx.bounce);
+        post.fx(pass,!!(fx&&fx.full),fx&&fx.lights?lsAll.slice(MAX_POINT_LIGHTS,MAX_POINT_LIGHTS+24):null,fx&&fx.lampShadow?lsAll.slice(0,4):null,bake.ready&&bake.of===vox?bake.sky:null)}
       {const P=iso&&f.push||[],U=WXU.push.value;for(let i=0;i<8;i++){const q=P[i];if(q)U[i].set(q[0],q[1],q[2],q[3]);else U[i].w=0}}
       const wx=f.wx||{};WXU.time.value=f.time||0;WXU.snow.value=wx.snow||0;WXU.wet.value=wx.wet||0;WXU.rain.value=wx.rain||0;WXU.wind.value=f.reduced?.1:wx.wind===undefined?.3:wx.wind;
       // the wind blows toward the left of the screen when dir is 1 (src/weather.js), so plants bend the way the rain falls
@@ -159,6 +171,6 @@ export function createWorld(canvas){
       post.render();
     },
     stats:()=>vfx.counts(),
-    dispose(){fgBox.dispose();fgLeaf.dispose();fgLeaf2.dispose();fgLeaf3.dispose();fgGrass.dispose();fgGrass2.dispose();fgStem.dispose();for(const o of [water,vox])if(o)o.userData.dispose();heroes.dispose();dyn.dispose();vfx.dispose();combat.dispose();post.dispose();light.dispose();cards.dispose();underGeo.dispose();underMat.dispose();underTex.dispose();renderer.dispose()}
+    dispose(){bake.dispose();fgBox.dispose();fgLeaf.dispose();fgLeaf2.dispose();fgLeaf3.dispose();fgGrass.dispose();fgGrass2.dispose();fgStem.dispose();for(const o of [water,vox])if(o)o.userData.dispose();heroes.dispose();dyn.dispose();vfx.dispose();combat.dispose();post.dispose();light.dispose();cards.dispose();underGeo.dispose();underMat.dispose();underTex.dispose();renderer.dispose()}
   };
 }

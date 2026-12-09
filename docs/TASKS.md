@@ -19,6 +19,23 @@ The split below assumes these strengths. I don't know each person's skills, so s
 - Follow the rules in [AGENTS.md](../AGENTS.md). Rules go in `game/src/game.js`, and anything a player does online must be checked on the server.
 - Sizes are rough effort: **S** is up to a day, **M** is 2 to 4 days, **L** is a week or more. Dates depend on how many hours each person has.
 
+## Progress snapshot — 2026-12-10, Enhanced voxel presets
+
+Work on `dev`, local commits on top of `1c33d4f` (not pushed). Owner request 2026-12-09: Enhanced gets every effect from the list, a toggle for each, and a Low / Medium / High / Max selector; the owner plays on a MacBook Air (Retina, so the voxel view draws at 2× and each pixel effect costs about 4×).
+
+**Landed:**
+
+- **D-69, presets:** `VXFX_TIERS` in `effects3d.js`. Low: Sharp shadows (2048 sun map), Sky shade, Sun rim, Water glint (nearly free each frame). Medium: + Contact shade, Water reflections, Wet streets. High: + More lights (24 beyond the scene's 8), Bounce light, Detail shadows, Light shadows. Max: + Light beams, Full resolution, Max shadows (4096). Settings has Quality (cycles the four) and one switch per effect; a changed switch makes it Custom. Default preset Medium; a saved first-build `enhanced` keeps working.
+- **Stage bake (`three/bake.js`):** the voxel land is drawn once from above into a depth texture (a height map of every block). GPU passes trace sky shade (10 directions) once per stage and the sun's shadow height whenever the sun moves. Sky shade, light shadows (the flashlight, lamps and the brightest lights) and beams trace through it.
+- **Effects pass (`three/post.js` `FX_FRAG`):** shade and extra light at half the frame size (full with Full resolution), multiplied into the scene before the grade. Reflections, wet streets, glint, rim and beams run in the main pass. Every read uses `textureLod` and sits behind the `ray` uniform; Standard is pixel-identical to `1c33d4f` and to the build before D-34 (bench, max difference 0).
+- **Tuning aid:** `DAYRIM_GFX.fx={beams:true}` overrides single effects; `DAYRIM_GFX.fxDebug` = 1 shade, 2 extra light, 3 baked heights, 4 baked sunlight.
+
+**Verification (2026-12-10):** `npm test` passed **1339 rule checks, 1014 story checks, 139 Pixel 3D checks and 55 networking checks**. In Chromium (software WebGL) every preset compiled with no shader error; the debug views showed the height map (hills, trees, props), shade round walls and props, and sun shadows beside hills and trees. On media-server (Intel UHD 630, Edge, Direct3D 11): the first build overexposed High and Max on a snow stage (bounce lit even ground) and once lost the WebGL context. Fixed: bounce only takes colour from brighter neighbours and is capped, beams only show in fog, rain and snow, sharp shadows only change the map size (no mass material recompile), the bake is capped at 1024², and only two extra lights trace shadows. After that, Max ran 4 of 5 times with no context loss (the fifth showed no meter and its errors were not captured). In-game FPS there was 10–19 for every preset and too noisy to rank them.
+
+**Warnings:** the haven and story houses are character models, not stage blocks, so they are not in the bake (no sky shade from them, and they do not block lamp light). media-server's SSH resets new connections for a while after long runs.
+
+**Next work:** the owner tries the presets on the MacBook Air with the FPS meter and says which effects to strengthen, weaken or move between presets. Then measure each preset on that machine and set the default.
+
 ## Progress snapshot — 2026-12-09, desktop hybrid rays
 
 Work on `feature/hybrid-ray-lighting`, on top of C-53 at `1d35aae`.
@@ -743,7 +760,8 @@ Work that was built before it had a task row. Owners are who built it; Z approve
 | D-24 | D | S | Room moderation: host can remove a player; protection from griefing | Tested | D-14 |
 | D-25 | D | M | Performance: draw test with 4 players, 50 enemies and all effects on a mid-range phone and laptop | Holds 30 FPS or better, or issues listed for fixing | D-18 |
 | D-34 | D | L | **Desktop Hybrid rays:** depth-buffer ray marching for Voxel AO, sun shadows and water reflections, as the Voxel: Enhanced setting | Prototype (2026-12-09): desktop-only Voxel: Standard / Enhanced toggle in Settings (owner request); never turned off automatically, one slow-device tip. The first build doubled the voxel post pass on Windows even with rays off (Direct3D branch flattening); fixed, Standard is back to its old cost and Enhanced costs about 1.5× Standard (UHD 630). Real GPU calm/fight measurements, a cheaper ray pass if needed, and Z's visual sign-off remain. | D-25 |
-| D-68 | D | S | **Voxel FPS meter:** frames a second, slowest frame and voxel quality, shown only while the voxel view draws | Implemented (2026-12-09, owner request): counts real frame gaps so GPU time shows; hidden in menus and other views. Seen updating live in Chromium (software WebGL); not yet read on a real GPU. | D-34 |
+| D-68 | D | S | **Voxel FPS meter:** frames a second, slowest frame and voxel quality, shown only while the voxel view draws | Implemented (2026-12-09, owner request): counts real frame gaps so GPU time shows; hidden in menus and other views. Sits under the minimap (2026-12-10; under Track it hit the hotbar on short windows). Read live on media-server's Intel UHD 630 and in Chromium software WebGL. | D-34 |
+| D-69 | D | L | **Enhanced voxel presets:** Low, Medium, High and Max add effects cheapest first; a switch for each effect (Custom); stage bake for ray-traced sky shade, light shadows and beams | Prototype (2026-12-10, owner request): 14 effects across 4 presets, desktop-only, Standard pixel-identical. Bake and debug views checked; Max ran 4 of 5 times on Intel UHD 630 with no context loss after the safety changes. Real FPS per preset on the owner's MacBook Air, and tuning, remain. | D-34, D-68 |
 | Z-20 | Z | L | **Second art batch:** remaining heroes (15) | Delivered to spec | Z-10 |
 | Z-21 | Z | L | Boss art: Chitin Horror, Spore Brute, Flesh Amalgam, Rusted Ghoul | Delivered to spec | Z-11 |
 | Z-22 | Z | M | Art for Hero Recruit minions, Webber, Bloater, Shieldbearer, Scrap Golem | Delivered to spec | Z-12 |
