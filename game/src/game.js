@@ -545,17 +545,24 @@ const STAGE_STEPS={
   10:[{kind:'kill',n:24,label:'Survive the trials'}]
 };
 const WARREN={light:200,holdPlayers:2,breakerCap:1,breakerHp:2.4,breakerDmg:1.25,breakerSp:1.18};
+const BLIGHT={patches:3,maxPatches:10,startR:55,grow:3.5,maxR:190,slow:.78,heal:.018,corruptorCap:1,deathR:70};
 const lanternCarrier=p=>!!(p&&p.carry&&p.carry.kind==='lantern'&&!(p.deadT>0||p.respawnT>0));
 function lanternLights(){const out=[],seen=new Set();for(const p of (G.players||[]))if(lanternCarrier(p)){out.push({x:p.x,y:p.y});seen.add(p.id)}
   for(const c of (G.props||[]))if((c.kind||c.k)==='lantern'&&!(c.by&&seen.has(c.by)))out.push({x:c.x,y:c.y});return out}
 const inLanternLight=o=>lanternLights().some(c=>dist(o,c)<=WARREN.light);
+function spawnCorruption(at,r=BLIGHT.startR){if(!G.hazards)G.hazards=[];const o=at||propSpot(420,1400);if(!o)return null;const patches=corruptionPatches();if(patches.length>=BLIGHT.maxPatches){const h=patches.slice().sort((a,b)=>dist(a,o)-dist(b,o))[0];h.r=Math.min(BLIGHT.maxR,h.r+r*.35);return h}const h={kind:'corruption',x:o.x,y:o.y,r,t:9999,from:'e',col:'90,45,115',dps:0,age:0};G.hazards.push(h);return h}
+const corruptionPatches=()=> (G.hazards||[]).filter(h=>(h.kind||h.k)==='corruption');
+const inCorruption=o=>corruptionPatches().some(h=>dist(o,h)<h.r+(o.r||0));
+function blightInit(){if(G.stage!==9||G.story||G.swarm)return;G.hazards=(G.hazards||[]).filter(h=>(h.kind||h.k)!=='corruption');G.blightBurned=false;for(let i=0;i<BLIGHT.patches;i++){let o=null;for(let k=0;k<40;k++){const p=propSpot(360,1400);if(p&&!corruptionPatches().some(h=>dist(h,p)<220)){o=p;break}}spawnCorruption(o||propSpot(360,1400))}}
+function burnBlight(){G.blightBurned=true;G.hazards=(G.hazards||[]).filter(h=>(h.kind||h.k)!=='corruption');G.banner={t:2.6,a:'Corruption burned back',b:'The boss gate opens'};G.fx.push({k:'ring',x:G.gate.x,y:G.gate.y,r:30,to:260,t:.6,m:.6,c:'#b8f49a'})}
+function blightTick(dt){if(G.stage!==9||G.blightBurned)return;for(const h of corruptionPatches()){h.age=(h.age||0)+dt;h.r=Math.min(BLIGHT.maxR,h.r+BLIGHT.grow*dt)}}
 /* The first step names the other side: heroes when you play a villain. Steps keep their own parameters. hold/carry/bells spawn their props when the step starts. */
 function objectiveSteps(n){
   const s=STAGE_STEPS[n];
   if(s)return s.map(x=>Object.assign({have:0},x,{need:x.kind==='kill'?(x.n||quota(n)):(x.n||1),label:x.label||(x.kind==='kill'?'Defeat the '+foeWord():'')}));
   return[{kind:'kill',need:quota(n),have:0,label:'Defeat '+foeWord()}];
 }
-function startObjective(){const steps=objectiveSteps(G.stage);G.obj={i:0,done:false,steps};if(steps[0].kind==='kill')steps[0].have=G.killsStage;onStepStart(steps[0]);if(G.stage===8&&steps[1])spawnCarries(steps[1].need)}
+function startObjective(){const steps=objectiveSteps(G.stage);G.obj={i:0,done:false,steps};if(steps[0].kind==='kill')steps[0].have=G.killsStage;onStepStart(steps[0]);if(G.stage===8&&steps[1])spawnCarries(steps[1].need);if(G.stage===9)blightInit()}
 function onStepStart(st){if(!st)return;st.have=0;
   if(st.kind==='revive'&&!G.npcs.some(c=>c.wounded))spawnScout();
   else if(st.kind==='hold')spawnZones(st.need,st.plate);
@@ -639,12 +646,13 @@ function holdStep(st,dt){
   if(zs.some(z=>z.done))st.alone=true;
   const split=st.simul&&!st.alone&&humanSize()>=st.need;
   st.split=!!split;
-  if(split){const held=zs.filter(z=>playersNear(z,60)).length;st.holdT=held>=st.need?(st.holdT||0)+dt:0;st.met=st.holdT>=st.t;st.have=held;
+  if(split){const used=new Set(),held=zs.filter(z=>{const q=alivePlayers().filter(p=>!p.ai&&!used.has(p.id||1)&&dist(p,z)<=60).sort((a,b)=>dist(a,z)-dist(b,z))[0];if(!q)return false;used.add(q.id||1);return true}).length;st.holdT=held>=st.need?(st.holdT||0)+dt:0;st.met=st.holdT>=st.t;st.have=held;
     for(const z of zs){z.t=st.met?st.t:st.holdT;if(st.met)z.done=true}}
   else{const need=st.simul?HOLD_ALONE_T:st.t;
     st.aloneT=need;
     for(const z of zs){if(!z.done&&playersNear(z,60)){if(st.guard&&!z.alarm){z.alarm=true;beaconAlarm(z)}z.t=Math.min(need,(z.t||0)+dt)}if((z.t||0)>=need)z.done=true}
-    st.have=zs.filter(z=>z.done).length;st.met=st.have>=st.need}}
+    st.have=zs.filter(z=>z.done).length;st.met=st.have>=st.need}
+  if(st.met&&G.stage===9)burnBlight()}
 function exitStep(st,dt){const o=G.obj,d=o&&o.drop;if(!d)return;const need=Math.min(WARREN.holdPlayers,humanSize()),held=alivePlayers().filter(q=>!q.ai&&dist(q,d)<=d.r).length;
   st.have=held>=need?Math.min(st.need,(st.have||0)+dt):0;d.t=st.have;d.by=held>=need?need:0;st.met=st.have>=st.need}
 /* Anything dropped by a player who left, or a stale carrier id, is released. */
@@ -702,7 +710,7 @@ function shareXp(x){const me=G.p;for(const q of G.players){if(q.ai)continue;G.p=
 function playerDown(p,wind=false){if(hellOn(p))gunDrop(p,true);sfx('downed');p.beam=null;p.burst=null;p.flurry=null;p.lungeT=0;p.chg=0;p.holdT=0;if(p.carry&&(p.carry.kind==='canister'||p.carry.kind==='lantern')){p.carry.by=0;p.carry=null}p.windDown=wind;p.downCount=G.t-p.lastDown<=60?p.downCount+1:0;p.lastDown=G.t;p.deadT=wind?3:Math.max(8,20-p.downCount*5);p.respawnT=0;p.ult=null;p.mv=null;p.guard=false;p.combo=0;p.comboT=0;p.comboTier=null;p.dashT=0;p.reviveHold=0;p.reviveTarget=0;p.reviveProgress=0;p.breakReady=0;p.tauntGuard=0;p.mendT=0;p.moving=false;bleed(p.x,p.y-20,rnd(-1,1),rnd(-1,1),wind?8:16);burst(p.x,p.y-20,'#f0805c',wind?10:24,200);addLog(wind?'Second Wind: getting up in 3 seconds.':'You are down. An ally can revive you.')}
 function revive(p){sfx('revive_done');p.deadT=0;p.respawnT=0;p.hp=p.s.maxHp*.35;p.inv=1.5;p.moving=false;burst(p.x,p.y-20,'#6fdca0',18,120)}
 function respawn(p){p.deadT=0;p.respawnT=0;{const to=homeSpot(p);p.x=to.x;p.y=to.y}fillUp(p);p.inv=2;p.fastT=p.magicT=0}
-function restartCheckpoint(){if(G.swarm){endSwarm();return}const gate=G.gate.open;G.shadeUp=false;G.enemies=[];G.shots=[];G.hazards=[];G.fx=[];G.boss=null;G.arena=null;G.flesh=null;clearBells();clearBossEggs();clearSporeBoss();clearGhoul();clearCyber();clearVale();clearScrap();for(const q of G.players)clearEncounterStatus(q);G.clearPending=0;G.spawnT=3;G.villT=60;G.hopeSpent=0;G.hope=G.hopeMax;if(!gate)G.killsStage=0;for(const [i,p] of G.players.entries()){p.deadT=0;p.respawnT=0;p.windDown=false;fillUp(p);p.inv=3;p.dashT=0;p.ult=null;p.mv=null;p.guard=false;p.reviveHold=0;p.reviveTarget=0;p.reviveProgress=0;p.downCount=0;p.lastDown=-100;p.fastT=0;p.magicT=0;p.x=gate?G.gate.x+(i-1.5)*28:G.safe.x+60-i*30;p.y=gate?G.gate.y+100:G.safe.y+30}resetStepState();G.banner={t:4,a:'Party wiped',b:gate?'Retry from the boss gate':'Retry from the latest objective checkpoint'};writeSave()}
+function restartCheckpoint(){if(G.swarm){endSwarm();return}const gate=G.gate.open;G.shadeUp=false;G.enemies=[];G.shots=[];G.hazards=[];G.fx=[];G.boss=null;G.arena=null;G.flesh=null;clearBells();clearBossEggs();clearSporeBoss();clearGhoul();clearCyber();clearVale();clearScrap();if(G.stage===9&&!G.blightBurned)blightInit();for(const q of G.players)clearEncounterStatus(q);G.clearPending=0;G.spawnT=3;G.villT=60;G.hopeSpent=0;G.hope=G.hopeMax;if(!gate)G.killsStage=0;for(const [i,p] of G.players.entries()){p.deadT=0;p.respawnT=0;p.windDown=false;fillUp(p);p.inv=3;p.dashT=0;p.ult=null;p.mv=null;p.guard=false;p.reviveHold=0;p.reviveTarget=0;p.reviveProgress=0;p.downCount=0;p.lastDown=-100;p.fastT=0;p.magicT=0;p.x=gate?G.gate.x+(i-1.5)*28:G.safe.x+60-i*30;p.y=gate?G.gate.y+100:G.safe.y+30}resetStepState();G.banner={t:4,a:'Party wiped',b:gate?'Retry from the boss gate':'Retry from the latest objective checkpoint'};writeSave()}
 function bleedOut(p){p.deadT=0;p.respawnT=8;p.gold=Math.floor(p.gold*.8);p.moving=false;const wipe=G.mp&&!G.clearPending&&G.hope<=0&&!G.players.some(q=>q!==p&&q.deadT<=0&&q.respawnT<=0);if(G.mp&&G.hope>0){G.hopeSpent++;G.hope--;}addLog('You bled out and lost 20% of your gold.');if(wipe)restartCheckpoint();writeSave()}
 /* Hold to revive. A downed ally comes first; with none in reach, the same key picks a wounded NPC back up. */
 function updateRevive(p,dt){
@@ -1172,7 +1180,7 @@ function killEnemy(e){const own=G.p&&G.p.pet?G.players.find(o=>!o.pet&&(o.id||1)
   if(e.shade&&(e.lives||1)>1){shadeRise(e);return}
   if(e.fleshSplit){fleshDownBody(e);return}
   if(e.scrapGolem&&!e.scrapFinished){scrapDisable(e);return}
-  if(e.grab)lurkRelease(e,false);if(e.role==='bloater')sporeCloud(e);e.dead=true;const p=G.p,boss=e.kind==='boss';if(boss)sfx('boss_death');else enemySfx(e,'die');p.kills++;G.fx.push({k:'ring',x:e.x,y:e.y-20,r:8,to:boss?170:58,t:.3,m:.3,c:'#fff2d0'});onKill(e);sageGrave(e);if(!G.swarm)achievementCheck(p);if((e.vill||e.elite)&&!boss)sfx('rivalDown');burst(e.x,e.y-20,e.elite?'#e8c95c':'#c8c8d0',boss?70:12,boss?300:150);
+  if(e.grab)lurkRelease(e,false);if(e.role==='bloater')sporeCloud(e);if(e.role==='corruptor'&&!G.blightBurned)spawnCorruption(e,BLIGHT.deathR);e.dead=true;const p=G.p,boss=e.kind==='boss';if(boss)sfx('boss_death');else enemySfx(e,'die');p.kills++;G.fx.push({k:'ring',x:e.x,y:e.y-20,r:8,to:boss?170:58,t:.3,m:.3,c:'#fff2d0'});onKill(e);sageGrave(e);if(!G.swarm)achievementCheck(p);if((e.vill||e.elite)&&!boss)sfx('rivalDown');burst(e.x,e.y-20,e.elite?'#e8c95c':'#c8c8d0',boss?70:12,boss?300:150);
   const ga=(e.kx||e.ky)?Math.atan2(e.ky,e.kx):rnd(TAU);goreSpray(e,ga,.6,boss);goreChunks(e,ga,boss?26:(e.mob?6:10));gorePool(e,boss?3:1);if(e.vill)G.fx.push({k:'kitdie',key:KIT_OF[e.name],x:e.x,y:e.y,mir:G.p.x>e.x,t:6,m:6});else if(boss||e.art)G.fx.push({k:'bossdie',art:e.art,ah:e.ah,x:e.x,y:e.y,fs:e.fs||1,t:boss?1.5:.8,m:boss?1.5:.8});else G.fx.push({k:'ko',name:e.name,x:e.x,y:e.y,a:Math.round((e.ang||0)*100)/100,sh:e.shade?1:undefined,t:.7,m:.7});
   const P=dn();
   if(!boss&&e.kind==='rival'&&!e.minion)G.killsStage++;
@@ -1725,7 +1733,7 @@ function killNpc(c,a,byPlayer){
   if(byPlayer){G.p.killerT=45;addLog('You killed a '+esc(c.name.toLowerCase())+'. Witnesses scatter.')}
 }
 function addDecal(x,y,r,pool,col){const d=G.decals||(G.decals=[]);d.push({x,y,r,pool,col,seed:Math.random()*99|0});if(d.length>GORE.cap)d.shift()}
-function tickHazards(dt){(G.hazards||[]).forEach(h=>{h.t-=dt;if(h.spore)return;h.tk=(h.tk||0)-dt;if(h.tk<=0){h.tk=.45;if(h.from==='e'){for(const q of G.players){G.p=q;if(dist(q,h)<h.r+q.r)hurtPlayer(h.dps)}}else{G.p=ownerOf(h);for(const e of G.enemies.slice())if(!e.dead&&dist(e,h)<h.r+e.r)hitEnemy(e,h.dps,0,0)}for(const c of G.npcs)if(!c.dead&&dist(c,h)<h.r)hitNpc(c,h.dps,rnd(TAU),h.from!=='e')}});if(G.hazards)G.hazards=G.hazards.filter(h=>h.t>0)}
+function tickHazards(dt){(G.hazards||[]).forEach(h=>{if((h.kind||h.k)==='corruption')return;h.t-=dt;if(h.spore)return;h.tk=(h.tk||0)-dt;if(h.tk<=0){h.tk=.45;if(h.from==='e'){for(const q of G.players){G.p=q;if(dist(q,h)<h.r+q.r)hurtPlayer(h.dps)}}else{G.p=ownerOf(h);for(const e of G.enemies.slice())if(!e.dead&&dist(e,h)<h.r+e.r)hitEnemy(e,h.dps,0,0)}for(const c of G.npcs)if(!c.dead&&dist(c,h)<h.r)hitNpc(c,h.dps,rnd(TAU),h.from!=='e')}});if(G.hazards)G.hazards=G.hazards.filter(h=>(h.kind||h.k)==='corruption'||h.t>0)}
 /* ---------- Asset-driven villains: Necromancer, Void Empress, Toxin Alchemist ---------- */
 const KIT_OF={Necromancer:'necro','Void Empress':'void','Toxin Alchemist':'toxic'};
 const WS=.62; // world units per sprite pixel: makes them about 104 tall
@@ -2284,12 +2292,12 @@ function update(dt){
   G.flowT-=dt;if(G.flowT<=0){G.flowT=.25;updateFlow()}
   // keep the streets populated: more rivals at night, more citizens by day
   const n=nightness(G.hour);G.spawnT-=dt;
-  if(G.swarm)swarmTick(dt);else if(G.story)storyTick(dt);else if(G.spawnT<=0){G.spawnT=1.4/ENEMY_BOOST.spawn;const target=Math.round((9+G.stage+Math.round(n*DAYNIGHT.crowdNight))*partyCrowd()*(MW>100?1.4:1)*ENEMY_BOOST.count),count=G.enemies.filter(e=>e.kind==='rival').length;if(count<target&&!G.clearPending&&!stalkerDue()&&!lurkerDue()&&!webberDue()&&!bloaterDue()&&!shieldbearerDue()&&!scrapGolemDue()&&!lightbreakerDue())useMobs()?spawnMob(520):spawnRival(520);
+  if(G.swarm)swarmTick(dt);else if(G.story)storyTick(dt);else if(G.spawnT<=0){G.spawnT=1.4/ENEMY_BOOST.spawn;const target=Math.round((9+G.stage+Math.round(n*DAYNIGHT.crowdNight))*partyCrowd()*(MW>100?1.4:1)*ENEMY_BOOST.count),count=G.enemies.filter(e=>e.kind==='rival').length;if(count<target&&!G.clearPending&&!stalkerDue()&&!lurkerDue()&&!webberDue()&&!bloaterDue()&&!shieldbearerDue()&&!scrapGolemDue()&&!lightbreakerDue()&&!corruptorDue())useMobs()?spawnMob(520):spawnRival(520);
     const wantN=Math.round(14*(1-n)+3);if(G.npcs.length<wantN)spawnNpc();else if(G.npcs.length>wantN)G.npcs.splice(G.npcs.findIndex(c=>!c.wounded&&dist(c,nearestPlayer(c))>500)>>>0,1)}
   if(useMobs()&&!G.clearPending&&!G.swarm&&!G.story){G.villT-=dt;if(G.villT<=0){G.villT=60;spawnVillainPair()}}
   updateNpcs(dt);tickHazards(dt);G.p=G.players[0];
   for(const c of G.w.cars){if(c.v){c.y+=c.s*dt;if(c.y<-60)c.y=MH*T+60;if(c.y>MH*T+60)c.y=-60}else{c.x+=c.s*dt;if(c.x<-60)c.x=MW*T+60;if(c.x>MW*T+60)c.x=-60}}
-  tideTick(dt);bellTick(dt);sporeBossTick(dt);scrapTick(dt);for(const q of G.players){playerStatus(q,dt);toxinStep(q,dt);rustStep(q,dt)}ghoulTick(dt);cyberTick(dt)
+  tideTick(dt);bellTick(dt);sporeBossTick(dt);scrapTick(dt);blightTick(dt);for(const q of G.players){playerStatus(q,dt);toxinStep(q,dt);rustStep(q,dt)}ghoulTick(dt);cyberTick(dt)
   for(const q of G.players){if(q.lx!==undefined&&dt>0){q.vx=(q.x-q.lx)/dt;q.vy=(q.y-q.ly)/dt}q.lx=q.x;q.ly=q.y}
   for(const e of G.enemies){G.p=threatTarget(e);e.targetId=G.p?(G.p.id||0):0;const a0=e.ang;updateEnemy(e,dt);enemyVoiceWatch(e);if(e.method==='shield'&&!e.dead)e.ang=turnTo(a0||0,e.ang||0,AI.guardTurn*dt);goreTrail(e,dt)}
   for(let i=0;i<G.enemies.length;i++){const a=G.enemies[i];if(a.dead||a.fleshDown||a.scrapDown||!a.aware)continue;for(let j=i+1;j<G.enemies.length;j++){const b=G.enemies[j];if(b.dead||b.fleshDown||b.scrapDown)continue;const dx=b.x-a.x,dy=b.y-a.y,m=a.r+b.r,d2=dx*dx+dy*dy;if(d2<m*m&&d2>.01){const d=Math.sqrt(d2),o=(m-d)*.5,ox=dx/d*o,oy=dy/d*o;if(a.kind!=='boss')move(a,-ox,-oy);if(b.kind!=='boss')move(b,ox,oy)}}}
@@ -2423,6 +2431,8 @@ function spawnBloater(){const e=spawnMob(500,null,false);if(!e)return null;e.rol
 const bloaterDue=()=>G.stage===5&&G.enemies.filter(e=>!e.dead&&e.role==='bloater').length<Math.round(SPORE.bloaterCap*partyCrowd())&&spawnBloater();
 function spawnLightbreaker(){const e=spawnMob(500,null,false);if(!e)return null;e.role='lightbreaker';e.title='Lightbreaker';e.hp*=WARREN.breakerHp;e.maxHp*=WARREN.breakerHp;e.dmg*=WARREN.breakerDmg;e.sp*=WARREN.breakerSp;e.xp*=2;e.gold*=2;e.elite=true;e.aware=true;return e}
 const lightbreakerDue=()=>G.stage===8&&G.enemies.filter(e=>!e.dead&&e.role==='lightbreaker').length<Math.max(1,Math.round(WARREN.breakerCap*partyCrowd()))&&spawnLightbreaker();
+function spawnCorruptor(){const e=spawnMob(500,null,false);if(!e)return null;e.role='corruptor';e.title='Corruptor';e.hp*=2.8;e.maxHp*=2.8;e.dmg*=1.2;e.sp*=.82;e.xp*=2.2;e.gold*=2;e.elite=true;e.aware=true;const h=corruptionPatches()[0];if(h){const x=h.x+rnd(-h.r*.35,h.r*.35),y=h.y+rnd(-h.r*.35,h.r*.35),o=freeSpot(x,y,e.r);if(o){e.x=o.x;e.y=o.y}}return e}
+const corruptorDue=()=>G.stage===9&&!G.blightBurned&&G.enemies.filter(e=>!e.dead&&e.role==='corruptor').length<Math.max(1,Math.round(BLIGHT.corruptorCap*partyCrowd()))&&spawnCorruptor();
 function bloaterAct(e,dt,d,seen){if(e.fuseT>0){e.fuseT-=dt;e.moving=false;if(e.fuseT<=0){sporeCloud(e);e.dead=true}return true}if(seen&&d<e.r+G.p.r+55&&dist(G.p,G.safe)>110){e.fuseT=SPORE.fuse;text(e.x,e.y-90,'SPORES','#b8ec72',true);G.fx.push({k:'ring',x:e.x,y:e.y,r:8,to:SPORE.cloudR,t:SPORE.fuse,m:SPORE.fuse,c:'#a8e668'});return true}return false}
 /* ---------- Stage 3: Duskwater Fen (C-24) ----------
    The water rises and falls on a cycle. Off the islands, the clearings and bridges, it slows players. Lurkers wait
@@ -2432,7 +2442,7 @@ const tideAt=t=>{const c=TIDE.rise+TIDE.hold+TIDE.fall+TIDE.low,u=t%c;return u<T
 function tideTick(dt){if(!G.w.isle){G.tide=0;return}const was=G.tide||0;G.tideT=(G.tideT||0)+dt;G.tide=tideAt(G.tideT);if(was===0&&G.tide>0)G.banner={t:2.4,a:'The water is rising',b:'Get to an island'}}
 const dryAt=o=>{const W=G.w,i=idx(clamp(o.x/T|0,0,MW-1),clamp(o.y/T|0,0,MH-1));return !W.isle||!!W.isle[i]||W.ground[i]===2||W.ground[i]===4};
 /* One speed rule for the server and for online prediction, so a slowed player does not snap back. */
-const envSpeed=p=>{if(p.stunT>0||p.grabT>0||p.webT>0)return 0;let k=1;if((G.tide||0)>0&&!dryAt(p)&&!batForm(p))k*=1-TIDE.slow*G.tide;if(p.possT>0)k*=BANSHEE.possSlow;return k};
+const envSpeed=p=>{if(p.stunT>0||p.grabT>0||p.webT>0)return 0;let k=1;if((G.tide||0)>0&&!dryAt(p)&&!batForm(p))k*=1-TIDE.slow*G.tide;if(inCorruption(p))k*=BLIGHT.slow;if(p.possT>0)k*=BANSHEE.possSlow;return k};
 function playerStatus(q,dt){if(q.webT>0&&(q.deadT>0||q.respawnT>0||G.players.filter(p=>!(p.deadT>0||p.respawnT>0)).length<=1))q.webT=Math.max(0,q.webT-dt);q.stunT=Math.max(0,(q.stunT||0)-dt);q.blindT=Math.max(0,(q.blindT||0)-dt);if(q.possT>0){q.possT=Math.max(0,q.possT-dt);const b=G.boss;if(b&&!(q.deadT>0)){const a=Math.atan2(b.y-q.y,b.x-q.x);move(q,Math.cos(a)*BANSHEE.pull*dt,Math.sin(a)*BANSHEE.pull*dt)}}}
 function spawnLurker(){for(let t=0;t<60;t++){const c=pick(G.w.open),o={x:(c%MW+.5)*T,y:((c/MW|0)+.5)*T};if(dryAt(o)||dist(o,G.safe)<=240||G.players.some(q=>dist(o,q)<320))continue;const e=spawnMob(0,o,false);if(!e)return null;e.role='lurker';e.lurk=true;e.hp*=3;e.maxHp*=3;e.dmg*=1.2;e.xp*=2.5;e.gold*=2;return e}return null}
 const lurkerDue=()=>G.w.isle&&G.enemies.filter(e=>!e.dead&&e.role==='lurker').length<Math.round(LURKER.cap*partyCrowd())&&spawnLurker();
@@ -2462,6 +2472,7 @@ function stalkerAct(e,dt,d,seen){const p=G.p;
   return true}
 function updateEnemy(e,dt){chronoTrack(e,dt);if(e.kind==='boss'||e.shade)escapeCheck(e);if(e.shade&&e.lives===1&&G.t-(e.lastHit||0)>SHADE.regenWait)e.hp=Math.min(e.maxHp,e.hp+e.maxHp*SHADE.regen*dt);
   if(e.dead||e.fleshDown||e.scrapDown)return;threatDecay(e,dt);const p=G.p;e.tauntT=Math.max(0,(e.tauntT||0)-dt);e.markT=Math.max(0,(e.markT||0)-dt);e.brokenT=Math.max(0,(e.brokenT||0)-dt);e.exposedT=Math.max(0,(e.exposedT||0)-dt);e.statusT=Math.max(0,(e.statusT||0)-dt);e.shatterT=Math.max(0,(e.shatterT||0)-dt);e.slowT=Math.max(0,(e.slowT||0)-dt);
+  if(e.role==='corruptor'&&inCorruption(e))e.hp=Math.min(e.maxHp,e.hp+e.maxHp*BLIGHT.heal*dt);
   if(e.rotT>0&&!bossWarded(e)){e.rotT=Math.max(0,e.rotT-dt);const rotBy=G.players.find(x=>(x.id||0)===(e.rotBy||0)),was=G.p;if(rotBy)G.p=rotBy;e.hp-=e.rotRate*dt;if(e.kind==='boss'&&[6,7,8].includes(e.kit||G.stage))bossPhaseCheck(e);e.flash=Math.max(e.flash||0,.05);if(e.hp<=0){killEnemy(e);G.p=was;return}G.p=was}
   if(e.frozenT>0){e.frozenT=Math.max(0,e.frozenT-dt);e.moving=false;return}
   if(e.scaredT>0)e.scaredT=Math.max(0,e.scaredT-dt);

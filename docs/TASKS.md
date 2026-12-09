@@ -19,6 +19,21 @@ The split below assumes these strengths. I don't know each person's skills, so s
 - Follow the rules in [AGENTS.md](../AGENTS.md). Rules go in `game/src/game.js`, and anything a player does online must be checked on the server.
 - Sizes are rough effort: **S** is up to a day, **M** is 2 to 4 days, **L** is a week or more. Dates depend on how many hours each person has.
 
+## Progress snapshot — 2026-12-09, C-52 Blightmoor
+
+Work on `feature/c52-blightmoor`, on top of C-51 at `6dd556a`.
+
+**Landed (2026-12-09):**
+
+- **C-52, corruption:** Stage 9 starts with 3 patches. They grow from 55 toward 190 units at 3.5 units a second, slow players by 22%, heal Corruptors and sync their radius online. The map holds at most 10 patches; a further kill widens the nearest patch.
+- **C-52, Corruptor:** the new stage enemy uses placeholder minion art with 2.8× life, 1.2× damage and 82% speed. Inside corruption it heals 1.8% of maximum life a second; on death it leaves a 70-unit patch. The cap scales with `partyCrowd`.
+- **C-52, shrines:** 3 distinct human holders are required for the 4 s simultaneous shrine hold. One or two humans use the existing 8 s sequential fallback. Completing the last shrine removes every corruption patch and opens the boss gate.
+- **C-52, visuals:** Classic and voxel draw purple corruption, three shrine models and shrine progress. Chromium 1280×720 checks in both views recorded no update or drawing error.
+
+**Verification (2026-12-09):** `npm test` passed **1325 rule checks, 1014 story checks, 130 Pixel 3D checks and 55 networking checks**. The 12 new checks cover growth, slowdown, Corruptor healing and death spread, patch sync, distinct shrine holders, the 3-human completion path and the 1/2-human fallback. A 2-seed, 300 s team-bot trial reached the open gate at 1 player and the Stage 9 boss at 2/4 players; other runs stopped in shrines or combat. Boss clear rate belongs to C-53.
+
+**Next work:** human 2- and 3-player playtests of corruption readability and shrine spacing, then C-53 gives the Void Weaver its Tethered Pairs mechanics. C-52 remains a prototype until Z reviews the 22% slow, Corruptor healing and 4 s/8 s holds and final art arrives.
+
 ## Progress snapshot — 2026-12-09, C-51 Cyber Dread
 
 Work on `feature/c51-cyber-dread`, on top of C-50 at `e835e45`.
@@ -711,7 +726,7 @@ Work that was built before it had a task row. Owners are who built it; Z approve
 |---|---|---|---|---|---|
 | C-50 | C | L | Stage 8 Midnight Warrens: darkness, lanterns, Lightbreaker | Prototype (2026-12-09): 200-unit lantern light works in all views, carried and dropped lights sync online, two lanterns lead to a 5 s exit hold (2 humans in a party, 1 solo), and Lightbreakers target carriers unless Taunted. 17 focused checks pass and the bot finishes the objective. Human play and Z review of light, hold and enemy numbers remain; final art is still placeholder. | C-18 |
 | C-51 | C | L | Boss: Cyber Dread (Hack Terminals) | Prototype (2026-12-09): Laser Grid, Missile Lock, linked Shield Drones and simultaneous terminals work solo and in parties; 30% Overheat removes 3D lights and speeds attacks. 13 focused checks and online missile/terminal snapshots pass. Human 2/3 player playtest and Z review of hold, grid and missile numbers remain; Overload Protocol and ×3.5 boss life stay. | C-17 |
-| C-52 | C | L | Stage 9 Blightmoor: corruption, shrines, Corruptor | Done. Open: only the objective steps exist (kill quota, then hold three shrines at once). Spreading corruption and the Corruptor are not built. | C-18 |
+| C-52 | C | L | Stage 9 Blightmoor: corruption, shrines, Corruptor | Prototype (2026-12-09): 3 growing corruption patches slow players and heal Corruptors, Corruptor deaths spread more, and 3 distinct holders burn all corruption at the shrines. 1/2 humans use the 8 s sequential fallback. 12 focused checks and online patch sync pass; human play, Z balance review and final art remain. | C-18 |
 | C-53 | C | L | Boss: Void Weaver (Tethered Pairs) | As above. Open: uses the shared boss kit with The Unmaking final attack and ×4 life; Tethered Pairs is not built. | C-17 |
 | C-54 | C | L | Stage 10 The Last Night: 3 trials | Done. Open: the objective is a single 24-kill step; the three trials that repeat earlier stage rules are not built. | C-30 to C-52 |
 | C-55 | C | L | Boss: Nameless King, 4 phases, boss echoes and Final Toll | Beaten by a real party, and by one solo tester. Open: uses the shared boss kit with The Last Night final attack, ×10 life and 45% dodge; the four phases, boss echoes and Final Toll are not built. | C-16, C-35 to C-53 |

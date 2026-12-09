@@ -41,7 +41,7 @@ function snapshot(room,me,known,tick){
   const n=diff(G.npcs.filter(o=>near(me,o,AOI)),known.n,o=>flatten(o,NPC_SKIP));if(n)out.n=n;
   const shot=s=>{const o={x:rnum('x',s.x),y:rnum('y',s.y),vx:Math.round(s.vx),vy:Math.round(s.vy),r:s.r,from:s.from,fx:s.fx,col:s.col,a:rnum('a',s.a||0),small:s.small?1:0,spell:s.spell?1:0};if(s.piercing)o.piercing=1;if(s.tier>0)o.tier=s.tier;if(s.lob)o.lob=rnum('lob',s.lob);if(s.hopT)o.hopT=rnum('hopT',s.hopT);if(s.big)o.big=1;if(s.hs)o.hs=s.hs;if(s.missile){o.missile=1;o.target=s.target||0}return o};
   const h=diff(G.shots.filter(o=>near(me,o,AOI)),known.h,shot,true);if(h)out.h=h;
-  const hazard=z=>({x:rnum('x',z.x),y:rnum('y',z.y),r:z.r,t:rnum('t',z.t),from:z.from,col:z.col,fire:z.fire?1:undefined});
+  const hazard=z=>({x:rnum('x',z.x),y:rnum('y',z.y),r:z.r,t:rnum('t',z.t),from:z.from,col:z.col,k:z.kind||'',age:rnum('age',z.age||0),fire:z.fire?1:undefined});
   const z=diff((G.hazards||[]).filter(o=>near(me,o,AOI)),known.z,hazard,true);if(z)out.z=z;
   const l=diff(G.loot.filter(o=>near(me,o,AOI)),known.l,o=>flatten(o,LOOT_SKIP));if(l)out.l=l;
   const prop=o=>({x:rnum('x',o.x),y:rnum('y',o.y),r:o.r,k:o.kind,t:rnum('t',o.t||0),by:o.by||0,d:o.done?1:0,q:o.q||''});

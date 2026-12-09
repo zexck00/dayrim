@@ -639,6 +639,24 @@ const adv=r=>{G().killsStage=T.quota(G().stage);s.step(r,1/30);r.ev.length=0};
   p.inv=1e9;e.act='walk';e.actT=1;T.startMissileLock(e);const target=e.lockId;e.actT=0;T.updateBoss(e,1/30,100,true);const ms=G.shots.filter(s=>s.missile);ok(ms.length===T.CYBER.missileCount&&ms.every(s=>s.target===target),'Missile Lock sends a three-missile volley at one player');
   const sync=require('./sync'),snap=sync.snapshot(rr,p,sync.newClient(),1),wire=snap.h&&snap.h[0].filter(s=>s.missile);ok(wire&&wire.length===T.CYBER.missileCount&&wire.every(s=>s.target===target),'homing missile target reaches the client')}
 }
+// C-52: Blightmoor's growing ground corruption, Corruptor and simultaneous shrine burn.
+{
+ const go=(chars=['Detective'])=>{const rr=mk(),list=[s.createRoom(rr,chars[0],null,'B'+chars.length)];
+  for(let i=1;i<chars.length;i++)list.push(s.addPlayer(rr,chars[i],null,'B'+chars.length+i));
+  T.enter(rr);const p=list[0];p.maxStage=10;p.nearSafe=true;s.hostAction(rr,p,'travel','9');T.enter(rr);T.G.enemies=[];T.G.spawnT=1e9;for(const q of list){q.inv=1e9;q.hp=q.s.maxHp}return{rr,list,p,q:list[1],r:list[2],G:T.G}};
+ {const {rr,p,q,G}=go(['Detective','Firefighter']);const patches=T.corruptionPatches(),h=patches[0],r=h.r;ok(patches.length===T.BLIGHT.patches,'Stage 9 starts with three corruption patches');
+  T.blightTick(2);ok(h.r>r&&h.r<=T.BLIGHT.maxR,'corruption grows across the moor');
+  p.x=h.x;p.y=h.y;const slow=T.envSpeed(p);p.x=h.x+h.r+100;p.y=h.y;ok(slow<T.envSpeed(p)&&Math.abs(slow-T.BLIGHT.slow)<1e-6,'players move slower inside corruption');
+  const e=T.spawnCorruptor(),inside=T.corruptionPatches()[0];e.x=inside.x;e.y=inside.y;e.sp=0;e.hp=e.maxHp*.5;G.p=p;const hp=e.hp;T.updateEnemy(e,1);ok(e.hp>hp,'a Corruptor heals while standing in corruption');
+  G.p=p;const n=T.corruptionPatches().length;e.hp=1;T.hitEnemy(e,10,0,0,true);ok(e.dead&&T.corruptionPatches().length===n+1,'killing a Corruptor spreads a fresh patch');
+  const sent=T.corruptionPatches().at(-1);q.x=sent.x;q.y=sent.y;const sync=require('./sync'),snap=sync.snapshot(rr,q,sync.newClient(),1),wire=snap.z&&snap.z[0].filter(h=>h.k==='corruption');ok(wire&&wire.some(h=>h.r>0&&h.r===sent.r),'corruption shape and radius reach other players')}
+ {const {rr,list,p,q,r,G}=go(['Detective','Firefighter','Prodigy']);G.killsStage=T.quota(9);T.objStep(0);const st=G.obj.steps[G.obj.i],zs=G.obj.zones;ok(st.kind==='hold'&&zs.length===3,'Stage 9 now asks all three shrines to be held');
+  p.x=zs[0].x;p.y=zs[0].y;q.x=zs[0].x;q.y=zs[0].y;r.x=zs[1].x;r.y=zs[1].y;T.holdStep(st,4);ok(st.have===2&&st.holdT===0,'the same player cannot count for two shrines');
+  q.x=zs[1].x;q.y=zs[1].y;r.x=zs[2].x;r.y=zs[2].y;T.holdStep(st,4);ok(st.met&&G.blightBurned&&T.corruptionPatches().length===0,'three distinct holders burn back all corruption together');
+  T.objStep(0);ok(G.obj.done&&G.gate.open,'the completed shrine hold opens the Stage 9 gate')}
+ {const {rr,p,q,G}=go(['Detective','Firefighter']);G.killsStage=T.quota(9);T.objStep(0);const st=G.obj.steps[G.obj.i],zs=G.obj.zones;p.x=zs[0].x;p.y=zs[0].y;T.holdStep(st,T.HOLD_ALONE_T);ok(st.have===1&&zs[0].done&&!G.blightBurned,'a 2-human party falls back to one shrine at a time');
+  p.x=zs[1].x;p.y=zs[1].y;T.holdStep(st,T.HOLD_ALONE_T);p.x=zs[2].x;p.y=zs[2].y;T.holdStep(st,T.HOLD_ALONE_T);ok(st.met&&G.blightBurned,'the solo fallback burns all three shrines in turn')}
+}
 // An online client cannot see the objective's rules or far props, so the snapshot carries where to point.
 {const {snapshot,newClient}=require('./sync');const rr=mk(),p=s.createRoom(rr,'Detective',null,'Wire');T.enter(rr);p.maxStage=10;p.nearSafe=true;s.hostAction(rr,p,'travel','1');T.enter(rr);T.G.enemies=[];T.G.killsStage=999;T.G.spawnT=1e9;p.inv=1e9;s.step(rr,1/30);rr.ev.length=0;T.enter(rr);
  const scout=T.G.npcs.find(c=>c.wounded);scout.x=p.x+5000;scout.y=p.y;s.step(rr,1/30);rr.ev.length=0;T.enter(rr);

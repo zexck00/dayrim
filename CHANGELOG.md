@@ -6,6 +6,8 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ### 9 December 2026
 
+- Blightmoor now spreads purple corruption across the ground. It slows players by 22%, Corruptors heal inside it, and a dead Corruptor leaves another patch. Three shrines burn all corruption when held together.
+- Stage 9's shrines use the solo/two-player fallback: with fewer than 3 humans, light one shrine at a time for 8 seconds. With 3 or 4 humans, three distinct players must hold all three shrines together for 4 seconds.
 - Cyber Dread now uses moving Laser Grid lines and homing Missile Lock volleys. At 60% it becomes shielded by two terminal-linked Shield Drones; two players must hold the terminals together for 4 seconds to drop the shield. Solo uses one terminal held for 8 seconds.
 - At 30%, Cyber Dread enters Overheat: its arena and terminal lights fail and the grid and missiles attack faster.
 - Midnight Warrens is dark now. Two lanterns clear a 200-unit circle, move with their carrier, and stay behind if the carrier falls or uses Teleport or Unstuck.

@@ -511,6 +511,7 @@ function vxProp(o,src){src=src||o;const k=o.k,t=G.t,d=k.startsWith('sq_')?sideDe
   if(k==='spring'){const tt=t+o.x*.01,pp=(Math.sin(tt*2)+1)/2;ctx.save();const g=ctx.createRadialGradient(o.x,o.y,4,o.x,o.y,o.r);g.addColorStop(0,'rgba(140,240,255,.32)');g.addColorStop(1,'rgba(140,240,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(o.x,o.y,o.r,o.r*.6,0,0,TAU);ctx.fill();
     ctx.strokeStyle='rgba(160,245,255,'+(.45+.3*pp).toFixed(2)+')';ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.beginPath();ctx.ellipse(o.x,o.y,o.r,o.r*.6,0,0,TAU);ctx.stroke();ctx.restore();
     W3.heroes.push(vxPropEntry(o,'spring',{size:1}));if(!reduced)vxPuffs(o.x,o.y,9,5,0xdcfcff,1,.7,34,2);vxLabel(src,'Clean spring',28,'rgba(200,250,255,.9)');return true}
+  if(k==='zone'&&G.stage===9){drawProp2(Object.assign({},o,{k:'zone'}));W3.heroes.push(vxPropEntry(o,'shrine',{key:'prop:shrine'+(o.d?1:0),cols:{},size:1,face:0}));if(o.d)vxPuffs(o.x,o.y,10,6,0xc8f49a,1,.8,34,2.5);return true}
   if(k==='plate'){drawProp2(Object.assign({},o,{k:'zone'}));W3.heroes.push(vxPropEntry(o,'plate',{key:'prop:plate'+(o.d?1:0),cols:{plate:o.d?0x60866b:0x8a806e},size:1,face:0}));return true}
   return false}
 /* The haven as a log house (voxel view): its zone stays on the floor, the house stands over it, the door opens for anyone
@@ -573,7 +574,8 @@ function vxPool(h,q){const t=G.t,col=rgbHex(h.col),sh=(c,k)=>((Math.min(255,((c>
   if(reduced)return;const nb=Math.round(clamp(R/9,3,20));for(let i=0;i<nb;i++){const u=vxFr(t*(.6+vxFr(i*.37)*.5)+i/nb),a=i*2.4+(h.x|0),d=R*.8*Math.sqrt(vxFr(i*.618+.3)),x=h.x+Math.cos(a)*d,y=h.y+Math.sin(a)*d;
     if(u<.8)vxB(x,y,1+u*6,(2+u*3.4)*q,u>.6?lite:col,1);else{const k=(u-.8)/.2;for(let r=0;r<6;r++){const b=r*TAU/6;vxB(x+Math.cos(b)*(3+k*7),y+Math.sin(b)*(3+k*7),1.4,1.8*(1-k)+.3,lite,1)}}}
   const nf=Math.round(clamp(R/22,2,9));for(let i=0;i<nf;i++){const u=vxFr(t*.3+i/nf),a=i*2.4+t*.2,d=R*.6*Math.sqrt(vxFr(i*.5+.1));vxB(h.x+Math.cos(a)*d,h.y+Math.sin(a)*d,4+u*30,(6+i%3*2)*(1-u*.7)*q,i%2?deep:dark,0)}}
-function vxHazard(h){const q=clamp(h.t/1.2,0,1),t=G.t,R=h.r||40;if(q<=0)return false;
+function vxHazard(h){const q=(h.k==='corruption'||h.kind==='corruption')?1:clamp(h.t/1.2,0,1),t=G.t,R=h.r||40;if(q<=0)return false;
+  if(h.k==='corruption'||h.kind==='corruption'){const old=h.col;h.col='90,45,115';vxPool(h,q);h.col=old;return true}
   if(!h.fire&&VX_POOLS().includes(h.col)){vxPool(h,q);return true}
   if(h.fire){const n=Math.round(clamp(R/4.5,8,30)*(reduced?.5:1));for(let i=0;i<n;i++){const u=vxFr(t*1.4+i*.29),a=i*2.39996,rr=R*.85*Math.sqrt(vxFr(i*.618+.2));
       vxB(h.x+Math.cos(a)*rr,h.y+Math.sin(a)*rr,u*24,(9-u*6)*q,u<.3?0xffe080:u<.65?0xff8a30:0xc83a1a,1)}return false}

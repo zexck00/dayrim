@@ -162,6 +162,8 @@ Each stage keeps its current name, time of day and boss. Maps stay procedural, w
 
 **Midnight Warrens implementation (2026-12-09 prototype):** each lantern lights 200 units and stays lit if its carrier falls or leaves it. Two lanterns must reach the exit, then the party holds there for 5 seconds. One holder finishes solo and with one human plus AI teammates; 2 to 4 human players need two holders. A Lightbreaker chooses the nearest light carrier, while Taunt can pull it away. The 2.4× life, 1.25× damage and 1.18× speed values live in `WARREN` and await playtest review.
 
+**Blightmoor implementation (2026-12-09 prototype):** three corruption patches start at 55 units and grow 3.5 units a second, to 190. Players inside move at 78% speed. A Corruptor has 2.8× minion life, 1.2× damage and 82% speed, heals 1.8% of its life a second while in corruption, and leaves a 70-unit patch when it falls. Corruption is capped at 10 patches; extra deaths widen the nearest patch. Three or four humans must put one distinct holder on each shrine for 4 seconds. Fewer than 3 humans light the shrines one at a time for 8 seconds each. Completing the shrine step burns every patch. Values live in `BLIGHT` and await playtest review.
+
 **Checkpoints:** when the objective finishes, and before the boss. A party that wipes returns to the latest one.
 
 **Stage scoring:** S to D on time, Hope left, revives, reactions, and NPCs saved or Dread reached. It adds gold and bragging rights, and never blocks progress.
