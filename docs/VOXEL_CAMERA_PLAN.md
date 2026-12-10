@@ -459,6 +459,79 @@ Each phase ends with pictures in `docs/playtests/voxel-camera/` and an owner rev
 
 Phases 1 to 5 only change drawing and can't change balance. Phase 7 changes rules, so it needs the balance bot, and an online check with two tabs.
 
+## 7b. Plan for Phases 5.5 to 8 (2026-12-10)
+
+The owner asked for the plan up to Phase 8, and said the Follow camera moves too much: "please reduce the motion intensity for
+'follow', it is too dizzy, make it smooth". So a new small phase, **5.5, a calm Follow camera**, comes first. It only changes
+drawing. Each phase keeps its review stop: pictures in `docs/playtests/voxel-camera/`, then the owner looks before the next starts.
+
+### Phase 5.5: a calm Follow camera (S, row Z-178)
+
+**Why it feels dizzy today.** Every one of these moves the whole picture, and they add up:
+
+| What moves the view | Today (`VCAM_K` in `effects3d.js`, `CAM_ZONES` and `CAM_SHAKE` in `three/camera.js`) | Calm Follow |
+|---|---|---|
+| How fast it catches up with the hero | spring ω 7, so it snaps after every step | ω 3.5: it glides in about 1 s; a speed cap of 1.3 × the hero's sprint, so it never races |
+| Dead zone (moves that don't move the view) | 8 units, hard edge | 24 units with a soft edge, so small steps and turns leave the view still |
+| Looking ahead | 0.22 s of speed, up to 70, follows each change of direction at once | 0.12 s, up to 36, smoothed (ω 1.5) and only after 0.3 s of running the same way, so a quick left-right dodge doesn't swing the view |
+| Leaning toward the mouse | 12% of the way, up to 60, follows the cursor every frame | 4%, up to 24, smoothed (ω 2); none while the cursor moves fast (flicking aim) |
+| Tilt by zone | 34° (forest) to 52° (boss) | 38° to 46°; boss 46° |
+| Distance by zone | 0.85 to 1.45 × | 0.92 to 1.2 ×; a fight widens to 1.15 at most |
+| How fast zones blend | ω 4 (about 1 s); talk ω 8 | ω 1.5 (about 2.5 s); talk ω 3; a zone must hold for 1 s before the view starts changing (forest and open don't flicker at their edge) |
+| Water jump | 4° tilt and 8% farther | none |
+| Stage fly-in | 2.5 s from 70° and twice as far | 1.6 s from 55° and 1.4 × as far, eased at both ends; none with Reduced |
+| Camera shake | 9 units and up to 1.5° of roll | 5 units, no roll, faded twice as fast; the Ability shake setting still turns player shake off |
+
+- **Smooth, not just slower.** The spring stays critically damped (no overshoot). Each target (lead, lean, zone) is smoothed on
+  its own before it reaches the spring, so a sudden change in one never jerks the view. Turning and moving keep the same screen
+  directions, as now.
+- **Settings.** "Camera motion" gets three choices: **Calm** (the new default, the right column), **Full** (today's numbers, for
+  those who liked them) and **Reduced** (one fixed view, as now; picked by "prefers reduced motion"). A saved "full" from before
+  becomes Calm once, since the owner found Full too strong.
+- **Checks in `test-three.mjs`:** a scripted run (zigzag every 0.4 s, a dodge, a sprint, the cursor flicked across the screen,
+  walking in and out of a forest and into a fight) through the camera maths alone. With Calm: the view never moves faster than
+  1.3 × the hero, the tilt never changes faster than 6° a second, zone changes never reverse within 1 s, and the picture's
+  acceleration stays under half of today's. Aim still comes back within 1e-6 (point → screen → point).
+- **Done when** the owner plays two stages (one forest, one boss) and says it no longer makes them dizzy. Frame time does not change.
+
+### Phase 6: the battle effects kit (L, row Z-179)
+
+Drawing only, from the `G.fx` entries the rules already push, so online players see the same.
+
+- One kit in `three/combat.js` with the ten pieces of B1 (rune, pillar, dome, ring, tornado, ice, meteor, summon, chain, field),
+  each taking {x, y, radius, time, length, colour}. Today's pieces in `effects3d.js` (`vxAbility`, `vxFinish`, `vxSigFx`,
+  `vxBossFx`, the ring and wave helpers) are moved onto it rather than built twice.
+- The readability rules of B1: enemy warnings above player effects, player effects at most 60% over enemy runes, allies' effects
+  30% fainter.
+- Calm with the camera: no piece shakes or flashes the whole screen; big flashes are capped, and Reduced motion keeps them still.
+- Light voxel (phones) gets fewer particles per piece.
+- **Done when** each piece has a picture, the frame time with 8 rivals fighting is measured against Phase 5 (16.0 ms on the M3),
+  and a second browser online sees the same effects.
+
+### Phase 7: how enemies react (L, row Z-180)
+
+Rules, so it runs on the server and needs checks and the balance bot (Rule 5).
+
+- The reactions of B2: flinch (drawing), knock-back (exists), wall slam, thrown up, juggle, pull, lifted, frozen solid, burning
+  panic, block-break deaths (drawing). Bosses only flinch, or are thrown during their stagger.
+- Control fades with use (resistance +0.3 a control, −0.2 a second, control time × (1 − resistance), never under 0.3).
+- First check whether `G.hitStop` pauses the whole room online; if it does, make it drawing only online.
+- Online: two short snapshot fields per enemy (height in the air, frozen time), with `ACTIONS` entries only where a player sends
+  something new.
+- The camera stays calm: being thrown or hit doesn't move the view beyond the Calm shake.
+- **Done when** rule checks and networking checks pass, the balance bot (`ai-trial.js`, 8 seeds, 1, 2 and 4 players) is recorded
+  with numbers next to today's, and two tabs online were checked.
+
+### Phase 8: every character uses the kit (L, row Z-181)
+
+- The B3 table: all 20 heroes and 20 villains, their ability, follow-up and ultimate, each with kit pieces and a reaction. Rules
+  numbers stay unless a row says so; any throw, pull or freeze a row adds is a rule change with checks.
+- Damage numbers stack (B2), in the element's colour, crits bigger, one total over the caster for 5 or more hits.
+- Slow motion on a boss kill is 0.4 s, drawn on your screen only; with Calm or Reduced the camera does not zoom for it.
+- **Done when** all 40 characters are pictured using their ability and ultimate, the balance bot is recorded, and the owner plays.
+
+**Order:** 5.5, then 6, 7 and 8. 5.5 is small and can ship on its own. 6 and 8 are drawing (8 also has a few rule rows), 7 is rules.
+
 ## 8. Checks
 
 - **`test-three.mjs`:**
