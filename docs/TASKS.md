@@ -21,7 +21,7 @@ The split below assumes these strengths. I don't know each person's skills, so s
 
 ## Progress snapshot — 2026-12-10, `dev` merged into the voxel villains branch
 
-Work on `feature/owner-requests-2026-12-02`, on top of `64422f7` (Phase 8). Owner requests: check Phases 7 and 8 against C's latest push to `dev`, then "merge and update task with handoff".
+Work on `feature/owner-requests-2026-12-02`, on top of `64422f7` (Phase 8). Owner requests: check Phases 7 and 8 against C's latest push to `dev`, then "merge and update task with handoff". Pushed to `dev` as `a7ae343` on 2026-12-10 (a fast-forward from `fe26405`, owner: "push to dev"): `npm test` passed again before the push (the same 1339, 1014, 158 and 55 checks), GitHub CI and the release passed, and dayrim-dev serves it (the page matches the build byte for byte and all 155 linked files load; a 156th match, `vendor/three-world.js`, is only a code comment).
 
 **Landed (2026-12-10):**
 
@@ -30,9 +30,9 @@ Work on `feature/owner-requests-2026-12-02`, on top of `64422f7` (Phase 8). Owne
 
 **Verification (2026-12-10):** `npm test` passed **1339 rule checks, 1014 story checks, 158 Pixel 3D checks and 55 networking checks** on the merged branch. 158 is the 132 at the shared base `f717b2b`, plus 7 from C's D-34 follow-up, D-68 and D-69, plus 19 from Z-142 and Z-143, so no check was lost. Before merging, the same merge in a scratch copy, with byte for byte the same `dayrim.html` and bundle, was looked at in a hidden Chrome at 1600×900: all ten bosses as blocks with their outlines, in the line-up and in fights on Stages 2, 6, 7 and 9, in Voxel: Standard and in Voxel: Enhanced with all 14 effects on (read from a live frame), with no page error.
 
-**Warnings:** not pushed: `dev` and dayrim-dev still serve `03c921a`, without the block bosses. The block bosses' speed with Enhanced on was not measured; Phase 8's 60 frames a second was in Standard. Nobody has played the merged build.
+**Warnings:** the block bosses' speed with Enhanced on was not measured; Phase 8's 60 frames a second was in Standard. Nobody has played the merged build.
 
-**Next work:** push the branch to `dev` when the owner says, then check CI, the release and dayrim-dev. Then, as in the snapshots below: the owner looks at all ten bosses (the review stop of Z-143, which covers Z-142), then Phase 9A (Z-144); the owner tries the Enhanced presets on dayrim-dev on the MacBook Air with the FPS meter, then each preset is measured there and the default chosen (D-69). Still open: the trees and land review (Z-167, Z-168), the follow camera (Z-162 to Z-166), the quest list and boss music (Z-161) and playing a villain in voxel (Z-141).
+**Next work:** the owner looks at all ten bosses on dayrim-dev (the review stop of Z-143, which covers Z-142), then Phase 9A (Z-144); the owner tries the Enhanced presets on dayrim-dev on the MacBook Air with the FPS meter, then each preset is measured there and the default chosen (D-69). Still open: the trees and land review (Z-167, Z-168), the follow camera (Z-162 to Z-166), the quest list and boss music (Z-161) and playing a villain in voxel (Z-141).
 
 ## Progress snapshot — 2026-12-10, voxel bosses of Stages 6 to 10
 
