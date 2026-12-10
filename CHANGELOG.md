@@ -9,7 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 - In the voxel view, the bosses of Stages 1 to 5 are now block bodies: the Crystal Scurrier, Gloom Eye, Banshee Phantasm, Chitin Horror and Spore Brute. Their faces come from their pictures.
 - Each one walks, rises out of the ground, flinches when hit, reels when its guard breaks and breaks apart when it dies.
 - Their final attacks move the body: the Scurrier's crystals fly up and grow back, the Gloom Eye blinks and opens its jaw and back eye, the Banshee's jaw drops, the Chitin Horror sheds its plates, and the Spore Brute's mushrooms swell and burst.
-- Their warnings show on the ground as before. The bosses of Stages 6 to 10 keep their pictures for now.
+- Their warnings show on the ground as before.
+- The bosses of Stages 6 to 10 are block bodies too: the Flesh Amalgam, Rusted Ghoul, Cyber Dread, Void Weaver and Nameless King. All ten bosses are now blocks in the voxel view.
+- The Flesh Amalgam's arm stretches out to grab, its three heads split between its two bodies, and a downed body slumps. The Rusted Ghoul swings and drags a long sword, throws its hook, and loses its plates at half life and in its last stand.
+- The Cyber Dread hovers and plugs its tail into the ground in its final attack. The Void Weaver's four arms pluck its threads, and its star grows and collapses in its final attack. The Nameless King's cloak opens its eyes when it attacks, and they close when it dies.
 
 ### 9 December 2026
 

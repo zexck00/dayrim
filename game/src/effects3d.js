@@ -10,8 +10,7 @@ const W3={seen:new WeakSet(),d3:false,uctx:null,octx:null,base:null,baseInv:null
    is gone and a saved 'on' becomes the voxel choice. */
 /* Villains in voxel (VOXEL_VILLAINS_PLAN): one switch per group, off until that group's phase is finished. villains: street villains,
    elites and healers. kits: the three villains with moves of their own. me: playing as a villain. shade: your double, and heroes as
-   enemies. bosses: the stage bosses that have a block body (bosses.js, Phase 7: the first five); the rest keep their pictures until
-   Phase 8. All five are on. In the browser console, DAYRIM_GFX.vxCast.me=false turns one off. */
+   enemies. bosses: the stage bosses in blocks (bosses.js: all ten since Phase 8). All five are on. In the browser console, DAYRIM_GFX.vxCast.me=false turns one off. */
 W3.opts.vxCast={villains:true,kits:true,shade:true,bosses:true,me:true};
 const vxCast=k=>!!(W3.opts.vxCast&&W3.opts.vxCast[k]);
 const vxGroupOf=e=>e.kind==='boss'?'bosses':e.kind!=='rival'||e.mob?null:e.shade||isHero(e.name)?'shade':e.vill?'kits':'villains';
@@ -998,14 +997,19 @@ function vxFoeOf(e){const sp=SPECS[e.name],W=vxFoeArm(e),hero=isHero(e.name),s=e
 function vxFoeDraw(e){const h=vxFoeOf(e),s=VX_FOE.get(e),up=vxFoeTop(e);W3.heroes.push(h);foeGround(e,e.wind>0?s.u:0);if(h.sink)vxWade(e);vxFoeHit(e,s);vxFoeBlow(e,s);if(e.shade)vxShadeSmoke(e);
   if(e.mv&&e.vill)vxKitFx(e,e.mv);
   W3.tags.push({o:e,up,min:.92,draw(){markUp=up;try{if(e.hp<e.maxHp||e.aware)if(e.vill)enemyBar(e,56,e.y-up,5,'#ff4a6a');else enemyBar(e,e.r*2.8,e.y-up,4,e.elite?'#e8c95c':'#e8463f');drawCombatMarker(e);drawTargetMark(e);if(e.title)drawStoryEliteTag(e);if(e.shade)shadeGems(e,e.y-up-30)}finally{markUp=0}}})}
-/* Bosses 1 to 5 in blocks (VOXEL_VILLAINS_PLAN Phase 7, three/bosses.js). The body is posed from the boss as the rules leave it;
+/* The ten stage bosses in blocks (VOXEL_VILLAINS_PLAN Phases 7 and 8, three/bosses.js). The body is posed from the boss as the rules leave it;
    drawBoss still paints its warnings on the ground, without the picture, its shadow or the back eye's glow. The combat mark sits
    over its head, and the last way each boss faced is kept for its death (the bossdie effect has only a left or right). */
 const VX_BOSS_FACE=new Map();
 const vxBoss=e=>vxCast('bosses')&&!!(FX3.mod&&FX3.mod.BOSS_BLOCKS&&FX3.mod.BOSS_BLOCKS.has(e.art));
-function vxBossOf(e){const face=vxFacing(e,e.ang||0,false);if(!e.line)VX_BOSS_FACE.set(e.art,face);
-  return{kind:'boss',key:'boss:'+e.art,uid:'boss:'+e.art,art:e.art,x:e.x,y:e.y,face,size:1,act:e.act,actT:e.actT||0,tel:e.tel&&e.tel.dur?{k:e.tel.k,dur:e.tel.dur}:null,moving:!!e.moving,
-    flash:e.flash||0,recoil:e.recoil||0,stag:e.staggerT||0,phase:e.phase||0,buried:!!e.buried,eyeT:e.eyeT||0,eyeA:e.eyeA||0,ghost:(e.ghostT||0)>0,fin:e.act==='final'?e.finPh||0:-1,still:reduced,blob:(e.r||30)+8,sink:typeof inWater==='function'&&!e.line&&inWater(e)}}
+/* Phase 8 adds: side (the Flesh Amalgam's two bodies, the second with its own body), down (a downed body), reach (how far the
+   one it grabs or hooks stands, for the stretching arm and the hook's chain), over (the Cyber Dread overheated), open (the
+   Void Weaver's guard opened by a cut thread) and tailCut (the Dread's tail, which no rule cuts yet) */
+function vxBossOf(e){const face=vxFacing(e,e.ang||0,false),two=e.fleshSide===2;if(!e.line&&!two)VX_BOSS_FACE.set(e.art,face);
+  const tid=e.act==='fleshGrasp'?e.graspId:e.act==='ghoulHook'?e.hookId:0,tq=tid&&G.players.find(q=>(q.id||1)===tid);
+  return{kind:'boss',key:'boss:'+e.art,uid:'boss:'+e.art+(two?':2':''),art:e.art,x:e.x,y:e.y,face,size:e.fleshSplit?.84:1,act:e.act,actT:e.actT||0,tel:e.tel&&e.tel.dur?{k:e.tel.k,dur:e.tel.dur}:null,moving:!!e.moving,
+    flash:e.flash||0,recoil:e.recoil||0,stag:e.staggerT||0,phase:e.phase||0,buried:!!e.buried,eyeT:e.eyeT||0,eyeA:e.eyeA||0,ghost:(e.ghostT||0)>0,fin:e.act==='final'?e.finPh||0:-1,still:reduced,blob:(e.r||30)+8,sink:typeof inWater==='function'&&!e.line&&inWater(e),
+    side:e.fleshSplit?e.fleshSide||0:0,down:!!e.fleshDown,reach:tq?Math.hypot(tq.x-e.x,tq.y-e.y):0,over:!!e.overheat,open:e.guardOpen||0,tailCut:!!e.tailCut}}
 const vxBossTop=e=>{const z=FX3.layer&&FX3.layer.voxTop&&FX3.layer.voxTop('boss:'+e.art),a=FX3.mod?FX3.mod.ISO_ELEV:.8;return(z||e.ah||100)*Math.cos(a)+11*Math.sin(a)+8};
 function vxBossDraw(e){const top=vxBossTop(e),t=G.t;W3.heroes.push(vxBossOf(e));W3.skip={boss:e};try{drawBoss(e)}finally{W3.skip=null}
   // a guard break: stars round its head; rising and bursting out of the ground throw up earth

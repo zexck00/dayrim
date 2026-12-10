@@ -44,7 +44,7 @@ def read_png(path):
 # crop: the face in picture pixels (x0,y0,x1,y1); step: pixels per block; ah: the boss's height in the game (STAGES), so
 # a block is step*ah/260 world units, as big as the picture's pixels drawn at that height; oval: cells outside it are left
 # to the head's own blocks (centre and radii in picture pixels); jaw: the picture row where the lower jaw starts;
-# glow: which colours light up by themselves (eyes)
+# glow: which colours light up by themselves (eyes); pw: 4 makes the oval nearly square (the Ghoul's bucket helm)
 FACES={
   'Gloom Eye':dict(crop=(100,44,196,176),step=3,ah=100,oval=(148,110,50,68),jaw=139,colours=16,
     glow=lambda r,g,b:False),
@@ -54,8 +54,23 @@ FACES={
     glow=lambda r,g,b:r>165 and g<95 and b<110),
   'Spore Brute':dict(crop=(54,72,106,136),step=2,ah=130,oval=(80,103,28,34),jaw=111,colours=14,
     glow=lambda r,g,b:r>190 and g>130 and b<90 and r-b>120),
+  # Phase 8. The Flesh Amalgam has three heads and a mouth in its chest, each a face of its own; the Nameless King has none
+  'Flesh Amalgam/left':dict(file='flesh-amalgam',crop=(48,4,92,58),step=2,ah=136,oval=(70,31,22,27),jaw=42,colours=12,
+    glow=lambda r,g,b:g>170 and r<170 and b<120),
+  'Flesh Amalgam/right':dict(file='flesh-amalgam',crop=(136,16,184,86),step=2,ah=136,oval=(160,51,24,35),jaw=64,colours=12,
+    glow=lambda r,g,b:g>170 and r<170 and b<120),
+  'Flesh Amalgam/middle':dict(file='flesh-amalgam',crop=(86,64,122,116),step=2,ah=136,oval=(104,90,18,26),jaw=96,colours=10,
+    glow=lambda r,g,b:g>170 and r<170 and b<120),
+  'Flesh Amalgam/chest':dict(file='flesh-amalgam',crop=(118,104,154,158),step=2,ah=136,oval=(136,131,18,27),jaw=136,colours=10,
+    glow=lambda r,g,b:g>170 and r<170 and b<120),
+  'Rusted Ghoul':dict(crop=(100,28,146,96),step=2,ah=140,oval=(123,62,23,35),pw=4,jaw=None,colours=12,
+    glow=lambda r,g,b:r>200 and g<150 and b<100),
+  'Cyber Dread':dict(crop=(116,48,164,112),step=2,ah=136,oval=(140,80,24,32),jaw=None,colours=12,
+    glow=lambda r,g,b:r>200 and g<120 and b<120),
+  'Void Weaver':dict(crop=(82,4,128,62),step=2,ah=150,oval=(105,33,22,29),jaw=None,colours=12,
+    glow=lambda r,g,b:(r>200 and b>170 and g<130) or min(r,g,b)>232),
 }
-FILES={'Gloom Eye':'gloom-eye','Banshee Phantasm':'banshee-phantasm','Chitin Horror':'chitin-horror','Spore Brute':'spore-brute'}
+FILES={'Gloom Eye':'gloom-eye','Banshee Phantasm':'banshee-phantasm','Chitin Horror':'chitin-horror','Spore Brute':'spore-brute','Rusted Ghoul':'rusted-ghoul','Cyber Dread':'cyber-dread','Void Weaver':'void-weaver'}
 LETTERS='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
 
 def cells(px,w,cfg):
@@ -64,7 +79,8 @@ def cells(px,w,cfg):
         row=[]
         for cx in range(x0,x1,st):
             mx,my=cx+st/2,cy+st/2
-            if ((mx-ox)/rx)**2+((my-oy)/ry)**2>1:row.append(None);continue
+            pw=cfg.get('pw',2)
+            if abs((mx-ox)/rx)**pw+abs((my-oy)/ry)**pw>1:row.append(None);continue
             got=[];cnt=Counter()
             for y in range(cy,min(cy+st,y1)):
                 for x in range(cx,min(cx+st,x1)):
@@ -97,7 +113,7 @@ def main():
       '/* k: world units a block; rows: one letter a block (space: none) from the top of the face; pal: the colour of each letter;',
       '   glow: letters that light up by themselves; jaw: the first row of the lower jaw (-1: none) */','export const BOSS_FACES={']
     for name,cfg in FACES.items():
-        w,h,px=read_png(root/'sprites/monster'/(FILES[name]+'.png'));rows=cells(px,w,cfg)
+        w,h,px=read_png(root/'sprites/monster'/((cfg.get('file') or FILES[name])+'.png'));rows=cells(px,w,cfg)
         flat=[c for r in rows for c in r if c];pal,nfix=quantize(flat,cfg['colours'],[c for c in flat if cfg['glow'](*c)])
         idx=lambda c:min(range(len(pal)),key=lambda i:sum((a-b)**2 for a,b in zip(c,pal[i])))
         text=[''.join(' ' if c is None else LETTERS[idx(c)] for c in r) for r in rows]

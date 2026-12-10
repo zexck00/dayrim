@@ -4,9 +4,9 @@ Goal: every villain, boss and Shade in **full voxel**, at the same quality as th
 "later round" that [VOXEL_PLAN.md](VOXEL_PLAN.md) set aside. It covers villains as enemies, villains you play, and bosses.
 It also covers two things the owner asked for with it: the missing pixels on the boss pictures, and new final attacks.
 
-Status (2026-12-10): **Phases 0 to 7 are built, and Phase 5.1 (the 20 heroes in card bodies and the Wolf Form in blocks, Z-151).** The rest of Phase 4 was finished on 2026-12-07. The owner approved all 20
-looks on 2026-12-04 and has not seen them move yet. Phase 7 (the first five bosses in blocks) was built on 2026-12-10 and waits
-for its review stop. Phases 8 to 10 are not started.
+Status (2026-12-10): **Phases 0 to 8 are built, and Phase 5.1 (the 20 heroes in card bodies and the Wolf Form in blocks, Z-151).** The rest of Phase 4 was finished on 2026-12-07. The owner approved all 20
+looks on 2026-12-04 and has not seen them move yet. Phases 7 and 8 (all ten bosses in blocks) were built on 2026-12-10 and wait
+for the review stop of all 10 bosses. Phases 9 and 10 are not started.
 The voxel view now works the same whether you play a hero or a villain, on all 10 stages. Still flat: the bosses of Stages 6
 to 10 (Phase 8) and Story mode. Task rows: Z-135 to Z-145 in [TASKS.md](TASKS.md), one per phase.
 
@@ -276,6 +276,97 @@ the faces come from the pictures, every act holds together, the piece count and 
 blinks, jaws, plates, mushrooms, the fall). An agent looked at them in a hidden Chrome as listed under Pictures. Not looked at: a
 phone, the light voxel view, online, and a whole fight to the kill. Nobody has played against them.
 
+## What Phase 8 built (2026-12-10)
+
+**Pictures:** in [docs/playtests/voxel-villains](playtests/voxel-villains), all dated 2026-12-10. `bosses-all-ten-day` and
+`bosses-all-ten-night` stand all ten bosses in two rows, each beside its picture, with a hero for size. The rest are named `bosses-6-to-10-*`: `views-day` and
+`views-night` show each new boss beside its repaired picture in the three camera views (Normal view, Close up, Closest view),
+`front-side-back` turns each one round, and `poses-amalgam`, `poses-ghoul`, `poses-dread`, `poses-weaver` and `poses-king` hold
+each in walk, rise, hit, guard break, every attack's warning and blow, its phases, the final attack's wind-up and strike, and
+death. `bosses-6-to-10-fights` is a fight on each of Stages 6 to 10 through the rules: walking, during a warning, at night,
+after each phase change (its life set just above each mark, then hit), and the final attack. `fight-stages-6-to-10` is the
+speed scene. In the fight sheet three things were done by hand: the final attack's card is taken off for the wind-up picture
+(in play it covers the whole wind-up), the Cyber Dread's shield is turned off to reach its phase 2, and the Void Weaver's guard
+is opened without cutting a thread. Stage 8 is dark outside lantern light by its own rules (for the picture boss too), so a
+lantern stands by the fight there.
+
+**The builder** gained `cone`, smooth panels for a robe or cloak that widens to the ground (the Weaver and the King);
+`orient`, `place` and `where`, to aim a part, put it at a point or find where a point of it is (the sword, the hook, the
+claws, the eyes); `aboveGround` and `inner`, so the Ghoul's sword never goes into the ground except when it is driven in, and
+its hands land on the ground when it falls; and `mute`, which dulls a face's colours (the Ghoul's helm). `relief` takes `sq`
+for a square face.
+
+**Faces:** `boss_faces.py` writes seven more: the Amalgam's three heads and the mouth in its chest, the Ghoul's helm, the
+Dread's skull and the Weaver's face. Their blocks are 1.05 to 1.15 world units (1.16 on a hero's head). The Nameless King has
+no face: its hood is dark with a star in it, as in its picture.
+
+**The five bosses**
+
+- **Flesh Amalgam:** a hunched heap of flesh on bent legs with three heads whose jaws open, a mouth in its chest, blood
+  dripping under it and slime. One arm draws back and shoots out, the forearm stretching to the one the rules grab (225 long
+  at a reach of 220), and both arms stretch out to every side in its final attack. When it splits, the left and middle heads go
+  with one body and the right head with the other, each torn open on that side; a downed body slumps; rejoined, a seam shows.
+- **Rusted Ghoul:** an armoured knight with the square helm of its picture and a burning slit, a crest of dark flames, a
+  molten core cracked open in its chest, red cloth, a long chipped sword (94, two thirds of its height) and a hook on a chain.
+  The sword rests low across the body as in its picture, drags on the ground when it walks, is raised and swung in a cleave
+  (chained cleaves swing from alternate sides), goes over its head in its final attack and is driven into the ground. The hook
+  whirls in its warning and flies out to the one it hooks. Its plates break off at half life (2) and in its last stand (4)
+  and stay off; if it dies first they stay on.
+- **Cyber Dread:** read from its picture as a hovering machine, not one on all fours as the checklist above says: a skull head
+  with a red lens, a camera pod, red cables, ribs with red bars, two claw arms with pincers, missile pods that open, vents, and
+  a tail of twelve segments that trails on the ground. It hovers with a jerky bob and twitches its head. Overheated (phase 2)
+  its vents smoke. In its final attack it sinks, plugs its tail into the ground, and its cables turn red. When its tail is cut,
+  a stump stays and the rest drops and is gone after 3 seconds; no rule cuts it yet (Phase 9A).
+- **Void Weaver:** a tall alien in a starry robe that widens to the ground, a high collar, four arms with long fingers that
+  pluck its threads and shape its orbs between the lower hands, and a floating star by its upper hand. The star is larger in
+  its last phase, rises and grows in its final attack (2.6 times) and collapses (to 0.4) before the burst. When a cut thread
+  opens its guard, it droops and the star sinks.
+- **Nameless King:** the tallest, with a crown on a dark hood, long claws, and a cloak of night 150 wide at the hem with stars
+  and 16 eyes. At rest about half the eyes are open and they blink; all open when it attacks, the cloak spreads in its final
+  attack, and when it dies the eyes close one by one and the crown falls.
+
+**For every boss:** as in Phase 7: walk, rise, a flash and a lean when hit, a wobble when its guard breaks, and its death
+over the death effect. Warnings are still painted on the ground by `drawBoss`.
+
+**The rules' fields they read** come through `vxBossOf`, which now also passes `side` (the Amalgam's two bodies; the second
+gets its own body, `boss:Flesh Amalgam:2`), `down` (a downed body), `reach` (how far the one it grabs or hooks stands), `over`
+(overheated), `open` (the guard a cut thread opened) and `tailCut`. The `unmake` field this plan listed was not needed: the
+Weaver's last phase is read from `phase`. `tailCut` is drawn, but no rule sets it until Phase 9A.
+
+**Changed after looking:** the Cyber Dread first walked on stilts and was rebuilt from its picture as a hovering machine; its
+claws then read as feet and now hang to the sides, thicker, pointing forward. The King's and the Weaver's robes were stepped
+pyramids that hid the King's eyes, and are now smooth panels. The King's cloak grew 74 times too wide in its final attack and
+its death squashed it too far, because each ring sat inside the last; both now apply once per ring. The Amalgam was too pink
+and too boxy, the Ghoul's helm too red, its sword read as a pole at rest, and each of the King's eyes read as two dots.
+**Found and fixed in the fight check:** chained cleaves wound up on the wrong side of their swing; the King's eyes blinked shut
+while it attacked; the Ghoul's sword sank up to 38 into the ground while it walked and 30 in its final chop, and its hands sank
+into the ground when it fell; the Dread's tail only touched the ground in its final attack instead of plugging in.
+
+**Speed.** M3 Mac, hidden Chrome, 1600×900, measured on 2026-12-10 (before the last sword and tail fixes, which add no
+blocks): Stages 6 to 10, each with its boss and 20 enemies fighting, the block boss and the picture boss in turn, twice each,
+4 seconds a turn. Milliseconds a frame:
+
+| Scene | Average | Slowest 5% |
+|---|---|---|
+| Stages 6 to 10, frame limit on, block bosses | 16.65 | 18.6 |
+| Stages 6 to 10, frame limit on, picture bosses | 16.65 | 18.6 |
+| Stages 6 to 10, frame limit off, block bosses | 14.93 | 20.2 |
+| Stages 6 to 10, frame limit off, picture bosses | 15.32 | 20.4 |
+| Stage 7 only, frame limit off, block / picture boss | 16.7 to 17.1 / 17.2 to 18.0 | 21.8 to 22.2 / 21.7 to 22.6 |
+
+With the frame limit on, all five stages held 60 frames a second. With it off, Stage 7 is the slowest stage with either boss,
+so the stage costs that, not the boss. Pieces to draw: Cyber Dread 22, Nameless King 24, Flesh Amalgam 25, Rusted Ghoul 25,
+Void Weaver 28 (bosses are held to 40). Blocks: Nameless King 568, Cyber Dread 798, Void Weaver 880, Rusted Ghoul 925, Flesh
+Amalgam 2180. Posing one boss takes under 0.05 ms. **Phones are not measured.**
+
+**Checked, and not checked.** 10 new checks in `test-three.mjs` (151 in all): all ten stage bosses have block bodies, the seven
+faces come from the pictures, every act, phase and state holds together, the piece count and enemy outline, and each moving
+part (the split heads and stretching arm, the plates, the sword staying out of the ground, the tail trailing, plugged and cut,
+the four arms and the star, the King's eyes). An agent looked at them in a hidden Chrome as listed under Pictures, with no page
+error. Not looked at: a phone, the light voxel view, online, and a whole fight to the kill. Nobody has played against them.
+Not part of this phase: the Chitin egg sacs, spore vents, the Scrap Golem's parts, the boss auras and the gate lighting up,
+listed under the checklist above.
+
 ## Where it stood before Phase 0
 
 | Who | In the voxel view then | Why |
@@ -533,7 +624,7 @@ Stage 1 (same calculation as above). It belongs to the balance pass (C-40), or p
 | **6 Playing a villain in voxel** (built 2026-12-05; the review stop is open: the owner has not played it) | Z-141 | `vxAllowed` opens for villains: your own villain, online players and AI teammates, ultimates, quick attack tiers, reactions, revive and downed, the character preview, plus **heroes as enemies** and the Shade as a dark block double with smoke and its three life gems | A villain run on Stage 1 with a friend, all voxel. **Review stop: the owner plays it** | L |
 | **5.1 Heroes in card bodies** (built 2026-12-07, owner request; the review stop is open) | Z-151 | All 20 heroes rebuilt from their cards like the villains (`three/heroes.js`), Falcon EX from his own card, their own walk or float, and their own wind-up, hit, held charge and cast (`HERO_MOVES`); the Detective's Wolf Form in blocks too (`FORMS`, `FORM_MOVES`) | All 20 beside their cards, the werewolf, and moves sheets played next to two targets. **Review stop: the owner checks every look** | L |
 | **7 Boss bodies, Stages 1 to 5** (built 2026-12-10; the review stop is open: the owner has not seen them) | Z-142 | A small boss skeleton builder (body, legs in waves, tentacles, cloth), faces shaped into the head, and the first five bosses with walk, rise, hit, guard break and death in blocks. Includes the parts their final attacks need: launching crystals, blinking eyes, an opening jaw, removable plates, bursting mushrooms | Each boss from all three views beside its repaired picture; speed measured. **Review stop: the first five** | L |
-| **8 Boss bodies, Stages 6 to 10** | Z-143 | The other five, including the Amalgam's split and stretching arms, the Ghoul's broken plates and long sword, the Dread's tail you can cut, the Weaver's four arms and star, and the King's cloak of eyes | Same as Phase 7. **Review stop: all 10 bosses** | L |
+| **8 Boss bodies, Stages 6 to 10** (built 2026-12-10; the review stop of all 10 bosses is open: the owner has not seen them) | Z-143 | The other five, including the Amalgam's split and stretching arms, the Ghoul's broken plates and long sword, the Dread's tail you can cut, the Weaver's four arms and star, and the King's cloak of eyes | Same as Phase 7. **Review stop: all 10 bosses** | L |
 | **9A Final attack rules** | Z-144 | The 10 new final attacks as rules in `game.js`, for solo, party and online, with warnings in every graphics mode. The server decides every hit. Plain shapes are enough here | Rule tests for every beat (who is hit, the share of life, blocking, solo and party answers, the worn-out time), a networking test, and a playtest of each boss with the results written here | L |
 | **9B Boss moves in blocks** | Z-144 | Charge, slam, nova, burrow, erupt, spray, call and aim as whole-body moves with 3D dust, cracks and shards; the three phases change the body (armour falls off, the glow grows); the final attacks and their scenes as body motion; boss auras in blocks | Every warning reads as well as today, checked at night and in rain and snow. One full fight per boss | L |
 | **10 Release** | Z-145 | Phone version (a lighter version of every body, step-down), story bosses if the owner wants stories in voxel, screenshot sheets of 20 villains and 10 bosses on their stages, tests for every model (`server/test-three.mjs`), docs. Voxel then covers the whole cast | No flat character left in Quick Game; all tests pass; the owner signs off | M |
