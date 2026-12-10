@@ -793,7 +793,7 @@ function spawnNpc(){const o=randomOpen(0,5000);if(!o)return;const hp=26*stageSca
 const BOSS_GUARD_MAX=100,BOSS_STAGGER=5,BOSS_TELEGRAPH=.6,BOSS_ENRAGE_BASE=240,BOSS_ENRAGE_STEP=30,BOSS_ENRAGE_RATE=.66,BOSS_STAGGER_DMG=1.5;
 const BOSS_PHASES={1:[.5],2:[.6,.25],3:[.5],4:[.6,.3],5:[.6,.3],6:[.66],7:[.5,.2],8:[.6,.3],9:[.6,.25]};
 const BOSS_GUARD_GAIN={break:34,reaction:22,special:10,eye:30};
-function bossGuard(e,amt){if(!e||e.kind!=='boss'||e.staggerT>0)return;if((e.kit||G.stage)===9&&!(e.guardOpen>0))return;e.guard=Math.min(e.guardMax||BOSS_GUARD_MAX,(e.guard||0)+amt);if(e.guard>=(e.guardMax||BOSS_GUARD_MAX)){e.guard=0;e.staggerT=BOSS_STAGGER;sfx('boss_stagger');e.tel=null;e.act='walk';e.actT=BOSS_STAGGER;text(e.x,e.y-e.ah*.8,'STAGGERED','#ffd860',true);quake(8);sfx('boom');addLog('The boss is staggered.')}}
+function bossGuard(e,amt){if(!e||e.kind!=='boss'||e.staggerT>0)return;if((e.kit||G.stage)===9&&!(e.guardOpen>0))return;e.guard=Math.min(e.guardMax||BOSS_GUARD_MAX,(e.guard||0)+amt);if(e.guard>=(e.guardMax||BOSS_GUARD_MAX)){e.guard=0;if(e.act==='final')finEnd(e,true);e.staggerT=BOSS_STAGGER;sfx('boss_stagger');e.tel=null;e.act='walk';e.actT=BOSS_STAGGER;text(e.x,e.y-e.ah*.8,'STAGGERED','#ffd860',true);quake(8);sfx('boom');addLog('The boss is staggered.')}}
 /* Enemy voices (tools/make_audio.py): weak and strong voices for minions and role enemies (brutes, guards and elites
    sound strong), and creature voices for Stalkers, Lurkers and art monsters. Bosses and the three kit villains have their own. */
 const mobVoice=e=>e.kind==='boss'||e.vill?null:(e.role==='stalker'||e.role==='lurker'||(e.art&&!e.mob))?'beast':(e.mob==='strong'||e.elite||e.role==='brute'||e.role==='guard'||e.scrapGolem||e.shieldbearer)?'strong':'weak';
@@ -802,7 +802,7 @@ function enemySfx(e,ev){const v=mobVoice(e);if(v)sfx(v+'_'+ev)}
 function enemyVoiceWatch(e){if(e.dead)return;if(e.aware&&!e.spoke){e.spoke=1;enemySfx(e,'spot')}
   const busy=(e.wind||0)>0||(e.atkShow||0)>0||(e.castT||0)>0||(e.aimT||0)>0||(e.pounceT||0)>0;if(busy&&!e.attacking)enemySfx(e,'attack');e.attacking=busy}
 function bossTelegraph(e,kind,r,dur){sfx('boss_warn');e.tel={k:kind,r,r2:r,dur:Math.max(BOSS_TELEGRAPH,dur)};e.actT=e.tel.dur;return e.tel}
-function bossPhaseCheck(e){if(e.kind!=='boss')return;if(e.fleshSplit){fleshAfterDamage(e);return}const th=BOSS_PHASES[e.kit||G.stage]||[];const frac=e.hp/e.maxHp;while((e.phase||0)<th.length&&frac<=th[e.phase]){e.phase=(e.phase||0)+1;sfx('boss_phase');G.shots=G.shots.filter(s=>s.from!=='e');const fx=BOSS_PHASE_FX[e.kit||G.stage];if(fx)fx(e);e.breatherT=2;e.act='walk';e.actT=2;e.tel=null;G.banner=(e.kit||G.stage)===9?(e.phase===1?{t:3,a:'Tethered Pairs',b:'Keep the safe distance. Cut threads together'}:{t:3,a:'Unmake',b:'The arena is shrinking'}):(e.kit||G.stage)===8?(e.phase===1?{t:3,a:'Shield Drones',b:soloPlay()?'Hold one terminal for '+CYBER.soloHack+' seconds':'Two players hold both terminals'}:{t:3,a:'Overheat',b:'The grid and missiles fire faster'}):(e.kit||G.stage)===7?(e.phase===1?{t:3,a:'Rust Field',b:'Shock it with the charged coil'}:{t:3,a:'Last Stand',b:'Watch the faster combo'}):(e.kit||G.stage)===6&&e.phase===1?{t:3,a:'Keep them apart',b:'Separate the bodies or they heal'}:{t:2.4,a:'Phase '+(e.phase+1),b:'It changes its attack'};quake(6);sfx('boom');burst(e.x,e.y-30,'#ffd8a0',40,240)}}
+function bossPhaseCheck(e){if(e.kind!=='boss')return;if(e.fleshSplit){fleshAfterDamage(e);return}const th=BOSS_PHASES[e.kit||G.stage]||[];const frac=e.hp/e.maxHp;while((e.phase||0)<th.length&&frac<=th[e.phase]){e.phase=(e.phase||0)+1;sfx('boss_phase');G.shots=G.shots.filter(s=>s.from!=='e');const fx=BOSS_PHASE_FX[e.kit||G.stage];if(fx)fx(e);if(e.act!=='final'){e.breatherT=2;e.act='walk';e.actT=2;e.tel=null}G.banner=(e.kit||G.stage)===9?(e.phase===1?{t:3,a:'Tethered Pairs',b:'Keep the safe distance. Cut threads together'}:{t:3,a:'Unmake',b:'The arena is shrinking'}):(e.kit||G.stage)===8?(e.phase===1?{t:3,a:'Shield Drones',b:soloPlay()?'Hold one terminal for '+CYBER.soloHack+' seconds':'Two players hold both terminals'}:{t:3,a:'Overheat',b:'The grid and missiles fire faster'}):(e.kit||G.stage)===7?(e.phase===1?{t:3,a:'Rust Field',b:'Shock it with the charged coil'}:{t:3,a:'Last Stand',b:'Watch the faster combo'}):(e.kit||G.stage)===6&&e.phase===1?{t:3,a:'Keep them apart',b:'Separate the bodies or they heal'}:{t:2.4,a:'Phase '+(e.phase+1),b:'It changes its attack'};quake(6);sfx('boom');burst(e.x,e.y-30,'#ffd8a0',40,240)}}
 function bossEnrage(e,dt){if(e.enrageT===undefined)e.enrageT=BOSS_ENRAGE_BASE+BOSS_ENRAGE_STEP*G.stage;e.enrageT-=dt;if(e.enrageT<=0&&!e.enraged){e.enraged=true;e.cd*=.7;G.banner={t:3,a:'Enraged',b:'Its attacks come faster'};sfx('level');addLog('The boss is enraged.')}}
 const bossCd=e=>e.enraged?BOSS_ENRAGE_RATE:1;
 /* ---------- Stage 1: Crystal Scurrier ----------
@@ -868,9 +868,11 @@ function spawnArenaBells(){clearBells();const o=G.arena||G.boss||G.gate;for(cons
 function arenaBell(b,p){b.done=true;b.cool=BANSHEE.bellT;bellRing(b,BELL.stunR);for(const q of G.players)if(q.possT>0){q.possT=0;text(q.x,q.y-80,'FREED','#8fe6ff',true)}
   for(const m of G.enemies)if(m!==G.boss&&foeAlive(m)&&dist(m,b)<BELL.stunR+m.r)stunFor(m,BELL.stun);
   const e=G.boss;if(!e||e.dead||(e.kit||G.stage)!==3||e.act==='rise'||e.breatherT>0)return true;
-  const fin=e.act==='final';e.tel=null;e.ghostT=0;e.wailR=0;e.finalAim=null;e.finPh=0;e.act='walk';e.actT=.6;if(fin)G.banner={t:2.6,a:'Death Wail broken',b:'She is dazed. Attack'};
-  bossGuard(e,BANSHEE.bellGuard);if(!(e.staggerT>0)){e.staggerT=fin?BANSHEE.dazeFinal:BANSHEE.daze;text(e.x,e.y-e.ah*.8,'DAZED','#ffe2a0',true)}return true}
-function clearEncounterStatus(p){p.grabT=p.stunT=p.blindT=p.possT=p.webT=p.toxin=p.toxinTick=p.toxicLoad=p.loadMark=p.fallT=p.rust=p.fieldRust=p.voidMate=p.voidAx=p.voidAy=p.voidPain=0}
+  /* Death Wail (Z-144): a bell rung during a scream's warning breaks that scream only; the others still come */
+  if(e.act==='final'){const f=e.fin;if(f&&f.k==='wail'&&f.ph===0&&f.z&&!f.z.off){f.z.off=1;f.ph=2;f.T=e.actT=FINAL.gap;text(e.x,e.y-e.ah*.8,'SCREAM BROKEN','#ffe2a0',true);G.banner={t:2.2,a:'Scream broken',b:f.b+1<f.n?'Another one is coming':'Death Wail is over'}}bossGuard(e,BANSHEE.bellGuard);return true}
+  e.tel=null;e.ghostT=0;e.wailR=0;e.act='walk';e.actT=.6;
+  bossGuard(e,BANSHEE.bellGuard);if(!(e.staggerT>0)){e.staggerT=BANSHEE.daze;text(e.x,e.y-e.ah*.8,'DAZED','#ffe2a0',true)}return true}
+function clearEncounterStatus(p){p.hushT=p.finGrab=p.grabT=p.stunT=p.blindT=p.possT=p.webT=p.toxin=p.toxinTick=p.toxicLoad=p.loadMark=p.fallT=p.rust=p.fieldRust=p.voidMate=p.voidAx=p.voidAy=p.voidPain=0}
 /* Stage 4: the shell protects the front until the molt. */
 const CHITIN={sacT:10,chargeT:1.6,chargeSp:480,stumble:3};
 function shellBlock(e,p){return e.kind==='boss'&&(e.kit||G.stage)===4&&(e.phase||0)<2&&angGap(Math.atan2(p.y-e.y,p.x-e.x),e.ang)<Math.PI/2?.1:1}
@@ -953,7 +955,7 @@ function weaverTick(dt){const e=G.boss;if(!e||(e.kit||G.stage)!==9)return;
  e.guardOpen=Math.max(0,(e.guardOpen||0)-dt);
  if(e.tethers)for(const p of humans()){const t=tetherTarget(p);if(!t||p.deadT>0||p.respawnT>0)continue;const d=dist(p,t),bad=d<WEAVER.min||d>WEAVER.max;p.voidPain=Math.max(0,(p.voidPain||0)-dt);if(bad&&p.voidPain<=0){p.voidPain=WEAVER.painCd;const me=G.p;G.p=p;hurtPlayer(p.s.maxHp*WEAVER.pain);G.p=me}}
  if(e.act==='threadCut')for(const t of e.threads||[])if(!t.cut)for(const p of humans()){const q=tetherTarget(p);if(q&&segmentCross(p,q,{x:t.x1,y:t.y1},{x:t.x2,y:t.y2})){cutThread(e,t);break}}
-  if((e.phase||0)>=2&&G.arena){e.unmakeT=(e.unmakeT||0)+dt;G.arena.r=430-(430-WEAVER.shrinkMin)*clamp(e.unmakeT/WEAVER.shrinkT,0,1);for(const p of alivePlayers()){if(dist(p,G.arena)>G.arena.r-p.r){const a=Math.atan2(p.y-G.arena.y,p.x-G.arena.x),d=Math.max(0,dist(p,G.arena)-(G.arena.r-p.r));move(p,-Math.cos(a)*Math.min(d,220*dt),-Math.sin(a)*Math.min(d,220*dt));p.voidPain=Math.max(0,(p.voidPain||0)-dt);if(p.voidPain<=0){p.voidPain=WEAVER.painCd;const me=G.p;G.p=p;hurtPlayer(p.s.maxHp*WEAVER.outHurt);G.p=me}}}}}
+  if((e.phase||0)>=2&&G.arena&&!e.fin){e.unmakeT=(e.unmakeT||0)+dt;G.arena.r=430-(430-WEAVER.shrinkMin)*clamp(e.unmakeT/WEAVER.shrinkT,0,1);for(const p of alivePlayers()){if(dist(p,G.arena)>G.arena.r-p.r){const a=Math.atan2(p.y-G.arena.y,p.x-G.arena.x),d=Math.max(0,dist(p,G.arena)-(G.arena.r-p.r));move(p,-Math.cos(a)*Math.min(d,220*dt),-Math.sin(a)*Math.min(d,220*dt));p.voidPain=Math.max(0,(p.voidPain||0)-dt);if(p.voidPain<=0){p.voidPain=WEAVER.painCd;const me=G.p;G.p=p;hurtPlayer(p.s.maxHp*WEAVER.outHurt);G.p=me}}}}}
 /* Stage 2 and 3 boss acts. Returns true when it handled this frame. */
 function bossActStage(e,dt,d,seen,p,n){const a=e.act;
  if(a==='threadCut'){e.moving=false;if(e.actT<=0){for(const t of e.threads||[])if(!t.cut){for(const q of alivePlayers())if(pointOnLine(q,{x:t.x1,y:t.y1},{x:t.x2,y:t.y2},WEAVER.threadW+q.r)){const me=G.p;G.p=q;hurtPlayer(e.dmg*WEAVER.threadHit);G.p=me}}e.tel=null;e.threads=[];e.act='walk';e.actT=1.1;quake(4);sfx('slash')}return true}
@@ -1201,7 +1203,7 @@ function hitEnemy(e,base,ang,kb,heavy=false){if(heavy&&kb>0)G.hitStop=Math.max(G
   const el=ELEMENT[p.char],prev=e.statusType,solo=soloPlay(),rid=(el&&e.statusT>0&&prev&&G.t>=(e.reactAt||0)&&(solo||(e.statusBy||0)!==(p.id||0)))?(solo?'resonance':reactionOf(prev,el)):'';
   if(rid&&REACT_FX[rid]){sfx('react_'+rid);achievementUnlock(p,'reaction');if(!solo)achievementUnlock(p,'teamReaction');e.reactAt=G.t+REACT_CD;const mult=REACT_FX[rid](e,p,base);base*=solo?1+(mult-1)*.5:mult;text(e.x,e.y-110,REACT_NAME[rid],'#80eaff',true);G.fx.push({k:'ring',x:e.x,y:e.y,r:8,to:72,t:.4,m:.4,c:'#80eaff'});reactRage(e,p,solo?.5:1);bossGuard(e,BOSS_GUARD_GAIN.reaction*(solo?.5:1))}
   else if(el){e.statusType=el;e.statusT=4;e.statusBy=p.id||0}
-  base*=elemTime(el);if(e.shatterT>0)base*=1.25;if((e.staggerT||0)>0)base*=BOSS_STAGGER_DMG;
+  base*=elemTime(el);if(e.shatterT>0)base*=1.25;if((e.staggerT||0)>0)base*=BOSS_STAGGER_DMG;if((e.wornT||0)>0)base*=FINAL.wornTake;if(e.fin)finOnHit(e,p);
   base*=shellBlock(e,p);base*=((e.exposedT||0)>0?1.25:1)*((e.markT||0)>0?1.25:1);const crit=Math.random()<p.s.crit+(auraHas(p,'striker')?.04:0),facing=Math.abs(Math.atan2(Math.sin(ang-e.ang-Math.PI),Math.cos(ang-e.ang-Math.PI))),block=(e.guarding&&facing<1.05)?.45:1,d=base*(crit?2*(p.emberT>0?1+LOOT_BUFF.ember:1):1)*rnd(.9,1.1)*block;
   e.hp-=d;e.flash=.11;e.aware=true;if(p&&p.char==='Void Empress'&&(WEAPONS[p.weapon]||{}).m==='spell')e.slowT=Math.max(e.slowT||0,1.5);if(e.hp>0)enemySfx(e,'hurt');threatAdd(e,p.id||0,100*d/Math.max(1,e.maxHp));bossPhaseCheck(e);if(e.kind==='boss')e.recoil=.16;const res=e.kind==='boss'?.15:1;e.kx+=Math.cos(ang)*kb*res;e.ky+=Math.sin(ang)*kb*res;
   G.fx.push({k:'spark',x:e.x,y:e.y-24,a:ang,t:crit?.26:.18,m:crit?.26:.18,crit:crit?1:0,c:heavy||crit?'255,220,120':'255,250,235'});
@@ -1622,12 +1624,13 @@ function aiThink(p,dt){const i=p.aiIn||(p.aiIn={x:0,y:0,ax:p.x,ay:p.y-22,l:false
     if(!(p.abilT>0)&&!p.abil&&!p.abilCast&&d<300&&Math.random()<.2)p.aiDo='ability';
     else if(p.hp<p.s.maxHp*.35&&p.potions>0&&Math.random()<.3)p.aiDo='potion'}
   else{i.l=false;p.aiHold=0;const a=G.players.indexOf(p)*2.1+.8;tx=lead.x+Math.cos(a)*AI_MATE.follow;ty=lead.y+Math.sin(a)*AI_MATE.follow*.6;i.ax=tx+Math.cos(a)*50;i.ay=ty-22}
+  {const b=G.boss;if(b&&!b.dead&&b.fin){const g=finGoal(b,p);if(g){if(g.x!==undefined){tx=g.x;ty=g.y}if(g.look){i.ax=g.look.x;i.ay=g.look.y;i.l=false}if(g.dash&&!(p.cd.dash>0))p.aiDo='dash'}}}
   const dx=tx-p.x,dy=ty-p.y,L=Math.hypot(dx,dy);if(L>14){i.x=dx/L;i.y=dy/L;if(blocked(p.x+i.x*22,p.y+i.y*22,p.r||13)){const a=Math.atan2(i.y,i.x)+(p.id%2?1:-1)*Math.PI/2;i.x=Math.cos(a);i.y=Math.sin(a)}}else i.x=i.y=0}
 /* An AI's turn runs the normal player rules with its own stick and mouse, then puts yours back */
 function aiTurn(p,dt){G.p=p;aiThink(p,dt);const i=p.aiIn,s={jo:joy.on,jx:joy.dx,jy:joy.dy,mx:mouse.x,my:mouse.y,ml:mouse.left,mr:mouse.right,sp:sprintKey,ts:touchHold.slash,tg:touchHold.guard,tm:touchMode,ta:touchAim};
   if(p.input)Object.assign(p.input,{x:i.x,y:i.y,ax:i.ax,ay:i.ay,l:!!i.l,r:false,sp:false});
   joy.on=true;joy.dx=i.x;joy.dy=i.y;mouse.x=i.ax;mouse.y=i.ay;mouse.left=!!i.l;mouse.right=false;sprintKey=false;touchHold.slash=false;touchHold.guard=false;touchMode=false;touchAim=null;
-  try{const a=p.aiDo;p.aiDo=null;if(a==='ability')doAbility();else if(a==='potion')usePotion();updatePlayer(p,dt)}
+  try{const a=p.aiDo;p.aiDo=null;if(a==='ability')doAbility();else if(a==='potion')usePotion();else if(a==='dash')doDash();updatePlayer(p,dt)}
   finally{joy.on=s.jo;joy.dx=s.jx;joy.dy=s.jy;mouse.x=s.mx;mouse.y=s.my;mouse.left=s.ml;mouse.right=s.mr;sprintKey=s.sp;touchHold.slash=s.ts;touchHold.guard=s.tg;touchMode=s.tm;touchAim=s.ta}}
 {const base=enterStage;enterStage=function(...a){const r=base.apply(this,a);if(G.players&&G.players.some(q=>q.ai))aiSync();return r}}
 /* Fire Truck passenger: one other player near a riding Firefighter can hop in (H). They sit behind the driver, move with
@@ -1932,7 +1935,7 @@ const abilDmgMul=p=>abilBuff(p,'titan')?1.5:1;
 const abilGuard=p=>(abilBuff(p,'titan')?.67:1)*(abilBuff(p,'roar')?.7:1)*(G.players.some(q=>abilBuff(q,'brace')&&dist(q,p)<ABILITY_FX.brace.r)?.5:1);
 const abilStealth=p=>abilBuff(p,'vanish')||abilBuff(p,'shade');
 const abilCharge=(a,ab)=>ab.charge?clamp((a.armed||0)/ab.charge,0,1):1;
-const abilityBlocked=p=>p.carry||p.stunT>0||p.guard||p.mv||p.ult||G.mode!=='play';
+const abilityBlocked=p=>p.carry||p.stunT>0||p.hushT>0||p.guard||p.mv||p.ult||G.mode!=='play';
 function abilityEnd(p){const e=abilFoe.get(p);if(e&&p.abil&&p.abil.aim==='grab')e.stunT=Math.max(e.stunT||0,.4);p.abil=null;abilFoe.delete(p)}
 function doAbility(){const p=G.p,ab=abilityOf(p);if(!ab||abilityBlocked(p)||p.abilCast)return;
   if(ab.fx==='spiritwolf'){if(petOf(p)){text(p.x,p.y-70,'Your wolf is already out','#9fd8ff');return}if((p.abilT||0)>0){addLog(ab.n+' ready in '+Math.ceil(p.abilT)+' seconds.');return}callWolf(p);return}
@@ -2124,7 +2127,7 @@ const ULT_STYLE={
 };
 function ultOf(p){const u=ULT_STYLE[p.char];if(u)return u;const k=kitOf(p);if(k)return ULT_BY_KIT[k];let b='pow';for(const s in p.stats)if(p.stats[s]>p.stats[b])b=s;return ULT_BY_STAT[b]}
 function doUlt(){
-  const p=G.p;if(p.carry||G.p.ult||p.rage<100||G.mode!=='play'||G.clearPending)return false;
+  const p=G.p;if(p.carry||G.p.ult||p.hushT>0||p.rage<100||G.mode!=='play'||G.clearPending)return false;
   if(partySize()>1)openLink(p);// summons (the Cyborg ally, the spirit wolf) are not a party
   const [name,col]=ultOf(p);achievementUnlock(p,'ultimate');p.rage=0;p.guard=false;p.mv=null;G.p.ult={t:0,hit:0,name,col,seed:Math.random()*99};p.inv=ULT_LEN;
   G.fx.push({k:'ultStyle',x:p.x,y:p.y-28,t:.7,m:.7,char:p.char,phase:'charge',c:col});
@@ -2159,7 +2162,7 @@ function linkEffect(L,t){
   if(L.ids.length>=2){for(const q of G.players)if(L.ids.includes(q.id))achievementUnlock(q,'link');linkClearFire()}
   if(L.ids.length>=3)for(const q of G.players)q.inv=Math.max(q.inv,ULT_LEN);
   if(L.ids.length>=4){for(const q of G.players)if(!(q.deadT>0||q.respawnT>0))q.hp=q.s.maxHp;
-    if(G.boss&&!G.boss.dead&&(G.boss.staggerT||0)<=0){if((G.boss.kit||G.stage)===7&&(G.boss.phase||0)>=2)bossGuard(G.boss,BOSS_GUARD_GAIN.special);else{G.boss.staggerT=BOSS_STAGGER;G.boss.guard=0}}}
+    if(G.boss&&!G.boss.dead&&(G.boss.staggerT||0)<=0){if((G.boss.kit||G.stage)===7&&(G.boss.phase||0)>=2)bossGuard(G.boss,BOSS_GUARD_GAIN.special);else{if(G.boss.act==='final')finEnd(G.boss,true);G.boss.staggerT=BOSS_STAGGER;G.boss.guard=0}}}
   for(const q of G.players)if(L.ids.indexOf(q.id)>=0)text(q.x,q.y-118,t[2].toUpperCase()+' LINK · +'+Math.round(t[1]*100)+'%','#8fe6ff',true);
   sfx('link_'+t[2].toLowerCase().replace(' ','_'));
 }
@@ -2298,7 +2301,7 @@ function updatePlayer(p,dt){
   else if(p.dashT>0&&!(p.webT>0)){const ds=dashSpeed(p.dashT)*Math.min(dt,p.dashT);p.dashT-=dt;move(p,p.dashX*ds,p.dashY*ds)}
   else{walkStep(p,v.x*sp*dt,v.y*sp*dt,dt);if(p.moving){p.walk+=dt*11*STAMINA.walk*(p.sprint?SPRINT.stride*(1+.12*(runTier(p)-1)):1);p.moveA=Math.atan2(v.y,v.x)}}
   if(drag)move(drag,p.x-ox,p.y-oy);
-  if(touchMode){const n=nearestEnemy();if(n)p.face=Math.atan2(n.y-p.y,n.x-p.x);else if(p.moving)p.face=Math.atan2(v.y,v.x)}else p.face=Math.atan2(mouse.y-(p.y-22),mouse.x-p.x);
+  if(touchMode){const gz=G.boss&&G.boss.fin&&G.boss.fin.k==='gaze',n=gz?null:nearestEnemy();if(n)p.face=Math.atan2(n.y-p.y,n.x-p.x);else if(p.moving)p.face=Math.atan2(v.y,v.x);else if(gz)p.face=Math.atan2(p.y-G.boss.y,p.x-G.boss.x)}else p.face=Math.atan2(mouse.y-(p.y-22),mouse.x-p.x);
   /* A click uses a readied ability; that click is spent and does not attack until the button is let go. */
   if(!mouse.left)p.clickLatch=0;else if(p.abil&&!keepsAttack(p)&&!p.clickLatch){p.clickLatch=1;doUse()}
   /* Tap to attack; hold to charge, let go to fire. A beam keeps facing where it was fired. */
@@ -2504,7 +2507,7 @@ function tideTick(dt){if(!G.w.isle){G.tide=0;return}const was=G.tide||0;G.tideT=
 const dryAt=o=>{const W=G.w,i=idx(clamp(o.x/T|0,0,MW-1),clamp(o.y/T|0,0,MH-1));return !W.isle||!!W.isle[i]||W.ground[i]===2||W.ground[i]===4};
 /* One speed rule for the server and for online prediction, so a slowed player does not snap back. */
 const envSpeed=p=>{if(p.stunT>0||p.grabT>0||p.webT>0)return 0;let k=1;if((G.tide||0)>0&&!dryAt(p)&&!batForm(p))k*=1-TIDE.slow*G.tide;if(inCorruption(p))k*=BLIGHT.slow;if(p.possT>0)k*=BANSHEE.possSlow;return k};
-function playerStatus(q,dt){if(q.webT>0&&(q.deadT>0||q.respawnT>0||G.players.filter(p=>!(p.deadT>0||p.respawnT>0)).length<=1))q.webT=Math.max(0,q.webT-dt);q.stunT=Math.max(0,(q.stunT||0)-dt);q.blindT=Math.max(0,(q.blindT||0)-dt);if(q.possT>0){q.possT=Math.max(0,q.possT-dt);const b=G.boss;if(b&&!(q.deadT>0)){const a=Math.atan2(b.y-q.y,b.x-q.x);move(q,Math.cos(a)*BANSHEE.pull*dt,Math.sin(a)*BANSHEE.pull*dt)}}}
+function playerStatus(q,dt){if(q.webT>0&&(q.deadT>0||q.respawnT>0||G.players.filter(p=>!(p.deadT>0||p.respawnT>0)).length<=1))q.webT=Math.max(0,q.webT-dt);q.stunT=Math.max(0,(q.stunT||0)-dt);q.blindT=Math.max(0,(q.blindT||0)-dt);q.hushT=Math.max(0,(q.hushT||0)-dt);if(q.finGrab&&!(G.boss&&!G.boss.dead&&G.boss.fin)){q.finGrab=0;q.grabT=0}if(q.possT>0){q.possT=Math.max(0,q.possT-dt);const b=G.boss;if(b&&!(q.deadT>0)){const a=Math.atan2(b.y-q.y,b.x-q.x);move(q,Math.cos(a)*BANSHEE.pull*dt,Math.sin(a)*BANSHEE.pull*dt)}}}
 function spawnLurker(){for(let t=0;t<60;t++){const c=pick(G.w.open),o={x:(c%MW+.5)*T,y:((c/MW|0)+.5)*T};if(dryAt(o)||dist(o,G.safe)<=360||G.players.some(q=>dist(o,q)<320))continue;const e=spawnMob(0,o,false);if(!e)return null;e.role='lurker';e.lurk=true;e.hp*=3;e.maxHp*=3;e.dmg*=1.2;e.xp*=2.5;e.gold*=2;return e}return null}
 const lurkerDue=()=>G.w.isle&&G.enemies.filter(e=>!e.dead&&e.role==='lurker').length<Math.round(LURKER.cap*partyCrowd())&&spawnLurker();
 function lurkRelease(e,freed){const q=G.players.find(x=>(x.id||1)===e.grab);if(q)q.grabT=0;e.grab=0;if(freed){e.stunT=1.5;expose(e,2);text(e.x,e.y-80,'FREED','#8fe6ff',true)}}
@@ -2585,38 +2588,193 @@ function updateEnemy(e,dt){chronoTrack(e,dt);if(e.kind==='boss'||e.shade)escapeC
 }
 /* A boss sometimes follows one attack straight into another, more often when hurt. Each still has its full warning. */
 const bossChains=low=>Math.random()<(low?AI.bossChainLow:AI.bossChain);
-/* ---------- Boss final attack ----------
-   Once per fight, at a quarter of its life, a boss stops and gathers itself while a full-screen scene plays, then
-   locks onto the nearest player and shows the danger zone for a moment before striking: a circle where you stood, a
-   wide line, or a huge ring around itself. It hits very hard (scaled to the boss, and at least about half your life
-   before armour). Dashing through it, or leaving the zone in time, avoids it. */
-const FINAL={on:true,at:.25,wind:2.2,tel:.9,mul:3.5,share:.55,
+/* ---------- Boss final attacks (Voxel villains Phase 9A, Z-144) ----------
+   Once per fight, at a quarter of its life, a boss stops while a full-screen scene plays, then runs its own script of
+   beats (FINAL.plan). Each beat shows its danger on the ground for its warning time, then strikes. Some keep going for a
+   while: a turning beam, a charge, a moving wave, poison, a drag. The rules:
+   - Damage is a share of your life after armour, the same in any party size. Guarding halves it, and a dodge's moment
+     of invulnerability still avoids a strike. A beat hits each player once at most, and beats are 0.6 s apart.
+   - Every living player is threatened at once. Every attack has a solo answer, and teamwork makes it easier.
+   - On Stages 1 to 4 full life survives every hit. From Stage 5, failing everything downs you.
+   - Staggering the boss breaks the rest of the attack. Surviving it leaves the boss worn out: 5 s, and 50% more damage.
+   All numbers sit in this table and are a starting point for playtests. Online the server runs it; browsers draw e.fin. */
+const FINAL={on:true,at:.25,wind:2.2,gap:.6,worn:5,wornTake:1.5,guardCut:.5,tick:.5,hitCd:.15,
   names:{'Crystal Scurrier':'Shard Storm','Gloom Eye':'Abyssal Gaze','Banshee Phantasm':'Death Wail','Chitin Horror':'Carapace Cataclysm','Spore Brute':'Rot Bloom','Flesh Amalgam':'Feast of Flesh','Rusted Ghoul':'Iron Requiem','Cyber Dread':'Overload Protocol','Void Weaver':'The Unmaking','Nameless King':'The Last Night'},
-  shape:{'Crystal Scurrier':['slam',170],'Gloom Eye':['beam',60],'Banshee Phantasm':['nova',330],'Chitin Horror':['slam',160],'Spore Brute':['slam',190],'Flesh Amalgam':['nova',300],'Rusted Ghoul':['beam',70],'Cyber Dread':['beam',55],'Void Weaver':['slam',200],'Nameless King':['slam',230]}};
-const finalShape=e=>FINAL.shape[e.art]||['nova',280];
-/* Is a player inside the locked zone? */
-function inFinal(q,z,e){if(z.k==='nova')return Math.hypot(q.x-e.x,q.y-e.y)<z.r+(q.r||12);if(z.k==='slam')return Math.hypot(q.x-z.x,q.y-z.y)<z.r+(q.r||12);
-  const dx=q.x-z.x,dy=q.y-z.y,along=dx*Math.cos(z.a)+dy*Math.sin(z.a),side=Math.abs(-dx*Math.sin(z.a)+dy*Math.cos(z.a));return along>-20&&along<z.len&&side<z.r+(q.r||12)}
-function bossFinal(e){
+  plan:{
+    'Crystal Scurrier':[{k:'drop',tel:1.3,dmg:.15,r:62,cr:1},{k:'storm',tel:2.4,dmg:.35,lee:42,safe:46},{k:'burst',tel:1.4,dmg:.2,r:96}],
+    'Gloom Eye':[{k:'lines',tel:1.2,dmg:.3,w:20},{k:'gaze',tel:1.5,stun:1.5,cone:1},{k:'sweep',tel:1.1,act:3,dmg:.45,w:26,stop:3}],
+    'Banshee Phantasm':[{k:'wail',tel:1.4,dmg:.3,gap:.5,pull:45,hush:4},{k:'wail',tel:1.4,dmg:.3,gap:.5,pull:45,hush:4},{k:'wail',tel:1.4,dmg:.3,gap:.5,pull:45,hush:4}],
+    'Chitin Horror':[{k:'plates',tel:1.3,dmg:.3,w:24,extra:2},{k:'charge',tel:1,act:2.4,dmg:.25,sp:520},{k:'shell',tel:1.5,dmg:.4,gaps:4,gap:.3}],
+    'Spore Brute':[{k:'band',tel:1.3,dmg:.3,r1:90,r2:300},{k:'poison',tel:1.8,act:6,dps:.08,zones:2,r:72},{k:'seed',tel:4,dmg:1.6,solo:.4,r:110}],
+    'Flesh Amalgam':[{k:'arms',tel:1.2,act:3,dmg:.35,w:26,len:560,dps:.1,pull:140,frees:3},{k:'bite',tel:1.4,dmg:.5,r:110,heal:.03}],
+    'Rusted Ghoul':[{k:'crack',tel:1.4,dmg:.3,w:34,rust:15},{k:'swing',tel:1.3,dmg:.4,r:270,half:1.57,rust:15},{k:'impale',tel:2.6,dmg:.5,r:320,rust:15,walk:.7}],
+    'Cyber Dread':[{k:'dark',tel:1.2,party:10,solo:6},{k:'wave',tel:1,act:1.6,dmg:.25,w:20},{k:'wave',tel:.8,act:1.6,dmg:.25,w:20},{k:'overload',tel:2.2,dmg:.75,cut:.25}],
+    'Void Weaver':[{k:'threads',tel:1.3,dmg:.25,n:4,w:18},{k:'threads',tel:1.2,dmg:.25,n:4,w:18},{k:'star',tel:2.6,dmg:.75,r:90}],
+    'Nameless King':[{k:'dark',tel:1.5},{k:'echo',dmg:.25},{k:'echo',dmg:.25},{k:'toll',tel:12,solo:18,dmg:1,r:60,per:12}]},
+  /* the Nameless King's echoes: one beat each from earlier bosses */
+  echo:{wail:{k:'wail',tel:1.4,gap:.5},swing:{k:'swing',tel:1.3,r:270,half:1.57},drop:{k:'drop',tel:1.3,r:62},lines:{k:'lines',tel:1.2,w:20},band:{k:'band',tel:1.3,r1:90,r2:300}},
+  /* the Void Weaver's floor comes apart from the edge through the whole attack */
+  shrink:{to:170,t:7,dps:.1},
+  hint:{drop:'Crystals fall where you stand',storm:'Hide behind a fallen crystal',burst:'Get away from the crystals',lines:'Step out of the lines',gaze:'Look away from the eye',sweep:'Dodge through the beam, or hit the eye on its back',wail:'Find the gap',plates:'Step out of the lines',charge:'It charges. Keep moving',shell:'Stand in a gap',band:'Hug it or run far',poison:'Stand in a clean circle',seed:'Stand together to share the seed',arms:'Step out of the arms',bite:'Get away from the mouth',crack:'Step out of the line',swing:'Get behind it',impale:'Get far away',wave:'Dodge through the wave',overload:'Hit its tail to weaken the blast',threads:'Step off the threads',star:'Run into the calm centre',toll:'Stand together on the crown, or stagger him',dark:'Lights out'}};
+const finPlan=e=>FINAL.plan[e.art]||FINAL.plan['Crystal Scurrier'];
+/* The beat now playing, with the Nameless King's echoes filled in */
+function finBeat(e,f){const pl=finPlan(e),d=pl[f.b];if(!d||d.k!=='echo')return d;const i=pl.slice(0,f.b).filter(x=>x.k==='echo').length;return Object.assign({},FINAL.echo[f.echo[i]]||FINAL.echo.lines,{dmg:d.dmg,echo:1})}
+const finFolk=()=>G.players.filter(q=>!(q.deadT>0)&&!(q.respawnT>0)&&!q.summon);
+const finArena=e=>G.arena||{x:e.x,y:e.y,r:430};
+const finUnit=a=>({x:Math.cos(a),y:Math.sin(a)});
+const finLine=(x,y,a,len)=>[x,y,x+Math.cos(a)*len,y+Math.sin(a)*len].map(Math.round);
+const finNear=e=>finFolk().sort((a,b)=>dist(a,e)-dist(b,e))[0]||G.p;
+const finFar=e=>finFolk().sort((a,b)=>dist(b,e)-dist(a,e))[0]||G.p;
+/* Open ground inside the arena, at least `gap` from every spot in `away` */
+function finSpot(ar,away,gap,lo,hi){for(let i=0;i<60;i++){const a=rnd(TAU),d=rnd(lo,hi),x=ar.x+Math.cos(a)*d,y=ar.y+Math.sin(a)*d;if(!blocked(x,y,24)&&away.every(s=>Math.hypot(x-s[0],y-s[1])>gap))return[Math.round(x),Math.round(y)]}return[Math.round(ar.x),Math.round(ar.y)]}
+/* A final attack hit: a share of the player's life after armour. Guarding halves it; abilities, a tank's shield and a
+   dodge still count, as in hurtPlayer. Damage over time (dot) ignores and leaves the moment of invulnerability. */
+function finHurt(q,share,dot){if(!q||!(share>0)||q.deadT>0||q.respawnT>0||(!dot&&q.inv>0))return false;
+  const me=G.p,inv=q.inv||0,ar=q.s.armor*(1-Math.min(90,(q.rust||0)+(q.fieldRust||0))/100)+(q.guard?guardArmor(q):0);
+  G.p=q;if(dot)q.inv=0;try{hurtPlayer(q.s.maxHp*share*(q.guard?FINAL.guardCut:1)*(1+ar/60))}finally{if(dot)q.inv=inv;G.p=me}return true}
+/* One hit per player per beat */
+function finStrike(e,q,share){const id=q.id||1;if(e.finHit.indexOf(id)>=0)return false;if(!finHurt(q,share))return false;e.finHit.push(id);return true}
+const finOnLines=(e,f,b,q)=>(f.z.l||[]).some(l=>pointOnLine(q,{x:l[0],y:l[1]},{x:l[2],y:l[3]},b.w+(q.r||12)));
+const finRust=(e,f,b,q)=>{if(b.rust){q.rust=Math.min(90,(q.rust||0)+b.rust);text(q.x,q.y-92,'RUSTED','#e5aa70',true)}};
+const finSweepA=(e,f)=>f.z.a+f.z.d*TAU*(f.ph===1?clamp(1-e.actT/f.T,0,1):0);
+const finWaveOff=(e,f)=>-f.z.L+2*f.z.L*(f.ph===1?clamp(1-e.actT/f.T,0,1):0);
+const finRelease=(f,q)=>{q.finGrab=0;q.grabT=0;q.finStr=0;if(f.z&&f.z.c)f.z.c=f.z.c.filter(id=>id!==(q.id||1));text(q.x,q.y-80,'FREED','#8fe6ff',true)};
+const finDot=(e,dt)=>{e.finTk=(e.finTk||0)+dt;if(e.finTk<FINAL.tick)return false;e.finTk-=FINAL.tick;return true};
+/* Each beat: start (its zones, kept in e.fin.z and sent to browsers), warn (each frame of the warning), hit (is this player
+   caught when it strikes), onHit, strikeAll (a strike that is not one zone), after, tick (each frame it keeps going),
+   skip (no need to keep going) and end. */
+const FIN={
+  drop:{start:(e,f,b)=>({s:finFolk().map(q=>[Math.round(q.x),Math.round(q.y)])}),hit:(e,f,b,q)=>f.z.s.some(s=>Math.hypot(q.x-s[0],q.y-s[1])<b.r+(q.r||12)),
+    after:(e,f,b)=>{if(!b.cr)return;const ar=finArena(e),c=f.z.s.slice();c.push(finSpot(ar,c.concat([[e.x,e.y]]),130,110,ar.r-90));f.cr=c}},
+  storm:{start:(e,f,b)=>({sh:(f.cr||[]).map(c=>{const a=Math.atan2(c[1]-e.y,c[0]-e.x);return[Math.round(c[0]+Math.cos(a)*b.lee),Math.round(c[1]+Math.sin(a)*b.lee)]})}),hit:(e,f,b,q)=>!f.z.sh.some(s=>Math.hypot(q.x-s[0],q.y-s[1])<b.safe)},
+  burst:{hit:(e,f,b,q)=>(f.cr||[]).some(c=>Math.hypot(q.x-c[0],q.y-c[1])<b.r+(q.r||12)),after:(e,f)=>{f.cr=[]}},
+  lines:{start:(e,f,b)=>({l:finFolk().map(q=>finLine(e.x,e.y,Math.atan2(q.y-e.y,q.x-e.x),900))}),hit:finOnLines},
+  gaze:{strikeAll:(e,f,b)=>{for(const q of finFolk())if(!(q.inv>0)&&angGap(q.face||0,Math.atan2(e.y-q.y,e.x-q.x))<b.cone){q.stunT=Math.max(q.stunT||0,b.stun);text(q.x,q.y-80,'STUNNED','#c88cff',true)}}},
+  sweep:{start:(e,f,b)=>{const t=finFar(e);return{a:+Math.atan2(t.y-e.y,t.x-e.x).toFixed(2),d:Math.random()<.5?1:-1}},
+    tick:(e,f,b)=>{const a=finSweepA(e,f);e.eyeT=.3;e.eyeA=a;e.ang=a;for(const q of finFolk()){const dx=q.x-e.x,dy=q.y-e.y,al=dx*Math.cos(a)+dy*Math.sin(a),sd=Math.abs(-dx*Math.sin(a)+dy*Math.cos(a));if(al>0&&al<900&&sd<b.w+(q.r||12))finStrike(e,q,b.dmg)}},end:e=>{e.eyeT=0}},
+  wail:{start:(e,f,b)=>{f.wg=f.wg===undefined?rnd(TAU):f.wg+rnd(1.8,2.6);return{g:+f.wg.toFixed(2)}},
+    warn:(e,f,b,dt)=>{if(b.pull)for(const q of finFolk()){if(dist(q,e)<e.r+90)continue;const a=Math.atan2(e.y-q.y,e.x-q.x);move(q,Math.cos(a)*b.pull*dt,Math.sin(a)*b.pull*dt)}},
+    hit:(e,f,b,q)=>!f.z.off&&angGap(Math.atan2(q.y-e.y,q.x-e.x),f.z.g)>b.gap,onHit:(e,f,b,q)=>{if(b.hush){q.hushT=b.hush;text(q.x,q.y-80,'HUSHED','#c8b8ff',true)}}},
+  plates:{start:(e,f,b)=>{const ar=finArena(e),as=finFolk().map(q=>Math.atan2(q.y-e.y,q.x-e.x));for(let i=0;i<b.extra;i++)as.push(rnd(TAU));return{l:as.map(a=>finLine(e.x,e.y,a,ar.r+dist(e,ar)+40))}},hit:finOnLines},
+  charge:{start:(e,f,b)=>{const t=finFar(e);e.ang=Math.atan2(t.y-e.y,t.x-e.x);return{a:+e.ang.toFixed(2)}},
+    tick:(e,f,b,dt)=>{const ar=finArena(e),hit=move(e,Math.cos(e.ang)*b.sp*dt,Math.sin(e.ang)*b.sp*dt);e.moving=true;e.walk=(e.walk||0)+dt*6;
+      if(hit||dist(e,ar)>ar.r-e.r-10){const fk=finFolk(),t=fk.length?pick(fk):ar;e.ang=Math.atan2(t.y-e.y,t.x-e.x)+rnd(-.4,.4);quake(4);sfx('boom')}
+      for(const q of finFolk())if(dist(q,e)<e.r+(q.r||12)+6)finStrike(e,q,b.dmg)}},
+  shell:{start:()=>({g:+rnd(TAU).toFixed(2)}),hit:(e,f,b,q)=>{const a=Math.atan2(q.y-e.y,q.x-e.x);for(let i=0;i<b.gaps;i++)if(angGap(a,f.z.g+i*TAU/b.gaps)<b.gap)return false;return true}},
+  band:{hit:(e,f,b,q)=>{const d=dist(q,e),r=q.r||12;return d+r>b.r1&&d-r<b.r2}},
+  poison:{start:(e,f,b)=>{const ar=finArena(e),n=finFolk().length>1?b.zones:1,s=[];for(let i=0;i<n;i++)s.push(finSpot(ar,s.concat([[e.x,e.y]]),200,120,ar.r-90));return{s}},
+    tick:(e,f,b,dt)=>{if(!finDot(e,dt))return;for(const q of finFolk())if(!f.z.s.some(s=>Math.hypot(q.x-s[0],q.y-s[1])<b.r))finHurt(q,b.dps*FINAL.tick,true)}},
+  seed:{start:()=>{const c=pick(finFolk())||G.p;return{id:c.id||1}},
+    strikeAll:(e,f,b)=>{const fk=finFolk(),c=fk.find(q=>(q.id||1)===f.z.id);if(!c)return;const grp=fk.filter(q=>dist(q,c)<b.r+(q.r||12)),s=fk.length===1?b.solo:b.dmg/grp.length;for(const q of grp)finStrike(e,q,s);f.z.x=Math.round(c.x);f.z.y=Math.round(c.y)}},
+  arms:{start:(e,f,b)=>({l:finFolk().map(q=>finLine(e.x,e.y,Math.atan2(q.y-e.y,q.x-e.x),b.len)),c:[]}),hit:finOnLines,
+    onHit:(e,f,b,q)=>{f.z.c.push(q.id||1);q.finGrab=1;q.grabT=.3;q.finStr=0;text(q.x,q.y-80,'CAUGHT','#ff8f80',true)},skip:(e,f)=>!f.z.c.length,
+    tick:(e,f,b,dt)=>{const tk=finDot(e,dt);f.z.c=f.z.c.filter(id=>{const q=G.players.find(o=>(o.id||1)===id);if(!q||q.deadT>0||q.respawnT>0||!q.finGrab){if(q){q.finGrab=0;q.grabT=0}return false}
+      q.grabT=.3;const L=dist(q,e)||1,room=L-e.r-(q.r||12)-8;if(room>0){const s=Math.min(room,b.pull*dt);move(q,(e.x-q.x)/L*s,(e.y-q.y)/L*s)}if(tk)finHurt(q,b.dps*FINAL.tick,true);return true});if(!f.z.c.length&&e.actT>.2)e.actT=.2},
+    end:(e,f)=>{for(const q of G.players)if(q.finGrab){q.finGrab=0;q.grabT=0}f.z.c=[]}},
+  bite:{hit:(e,f,b,q)=>dist(q,e)<e.r+b.r+(q.r||12),onHit:(e,f,b)=>{e.hp=Math.min(e.maxHp,e.hp+e.maxHp*b.heal);text(e.x,e.y-(e.ah||100),'FEAST','#ff8f80',true)}},
+  crack:{start:(e,f,b)=>{const t=finNear(e),a=Math.atan2(t.y-e.y,t.x-e.x);e.ang=a;return{l:[[e.x-Math.cos(a)*1000,e.y-Math.sin(a)*1000,e.x+Math.cos(a)*1000,e.y+Math.sin(a)*1000].map(Math.round)]}},hit:finOnLines,onHit:finRust},
+  swing:{start:(e,f,b)=>{const t=finNear(e),a=Math.atan2(t.y-e.y,t.x-e.x);e.ang=a;return{a:+a.toFixed(2)}},hit:(e,f,b,q)=>dist(q,e)<b.r+(q.r||12)&&angGap(Math.atan2(q.y-e.y,q.x-e.x),f.z.a)<b.half,onHit:finRust},
+  impale:{warn:(e,f,b,dt)=>{const t=finNear(e);if(!t||dist(t,e)<e.r+(t.r||12)+12)return;e.ang=Math.atan2(t.y-e.y,t.x-e.x);move(e,Math.cos(e.ang)*e.sp*b.walk*dt,Math.sin(e.ang)*e.sp*b.walk*dt);e.moving=true;e.walk=(e.walk||0)+dt*2},
+    hit:(e,f,b,q)=>dist(q,e)<b.r+(q.r||12),onHit:finRust},
+  dark:{start:(e,f,b)=>{f.dark=1;if(b.party){f.need=finFolk().length>1?b.party:b.solo;f.cut=0;f.ta=+e.ang.toFixed(2)}return{}}},
+  wave:{start:(e,f)=>{const ar=finArena(e);f.wa=f.wa===undefined?rnd(TAU):f.wa+Math.PI/2;return{a:+f.wa.toFixed(2),cx:Math.round(ar.x),cy:Math.round(ar.y),L:Math.round(ar.r)}},
+    tick:(e,f,b)=>{const z=f.z,off=finWaveOff(e,f),u=finUnit(z.a);for(const q of finFolk()){const dx=q.x-z.cx,dy=q.y-z.cy,al=dx*u.x+dy*u.y,sd=Math.abs(-dx*u.y+dy*u.x);if(Math.abs(al-off)<b.w+(q.r||12)&&sd<z.L+40)finStrike(e,q,b.dmg)}}},
+  overload:{strikeAll:(e,f,b)=>{const s=f.cut>=f.need?b.cut:b.dmg;for(const q of finFolk())finStrike(e,q,s)}},
+  threads:{start:(e,f,b)=>{const ar=finArena(e),l=[];for(let i=0;i<b.n;i++){const a=rnd(TAU),o=rnd(-ar.r*.6,ar.r*.6),px=-Math.sin(a)*o,py=Math.cos(a)*o,L=ar.r*1.1;l.push([ar.x+px-Math.cos(a)*L,ar.y+py-Math.sin(a)*L,ar.x+px+Math.cos(a)*L,ar.y+py+Math.sin(a)*L].map(Math.round))}
+    if(!f.r0&&G.arena){f.r0=G.arena.r;e.finS=0}return{l}},hit:finOnLines},
+  star:{start:(e,f,b)=>{const ar=finArena(e);let x=ar.x,y=ar.y;const d=Math.hypot(x-e.x,y-e.y),need=e.r+b.r+24;if(d<need){const a=d>1?Math.atan2(y-e.y,x-e.x):rnd(TAU);x=e.x+Math.cos(a)*need;y=e.y+Math.sin(a)*need}return{x:Math.round(x),y:Math.round(y)}},
+    hit:(e,f,b,q)=>Math.hypot(q.x-f.z.x,q.y-f.z.y)>b.r},
+  toll:{start:(e,f,b)=>{const ar=finArena(e),fk=finFolk(),cx=fk.reduce((s,q)=>s+q.x,0)/Math.max(1,fk.length),cy=fk.reduce((s,q)=>s+q.y,0)/Math.max(1,fk.length);let best=[ar.x,ar.y],bd=-1e9;
+      for(let i=0;i<16;i++){const a=i/16*TAU,x=ar.x+Math.cos(a)*200,y=ar.y+Math.sin(a)*200;if(blocked(x,y,30))continue;const d=Math.hypot(x-cx,y-cy)-(Math.hypot(x-e.x,y-e.y)<e.r+b.r+80?1e4:0);if(d>bd){bd=d;best=[x,y]}}
+      return{x:Math.round(best[0]),y:Math.round(best[1]),r:b.r+b.per*fk.length}},
+    hit:(e,f,b,q)=>Math.hypot(q.x-f.z.x,q.y-f.z.y)>f.z.r,warn:(e,f)=>{const s=Math.ceil(e.actT);if(s%3===0&&s!==e.finBell){e.finBell=s;sfx('bell')}}}};
+/* Short help on the banner as each beat starts */
+function finHint(e,f,b){const solo=finFolk().length===1,k=b.k;
+  if(k==='dark')return b.party?'Lights out. Its tail is behind it':'Every eye opens';
+  if(k==='seed')return solo?'A seed grows on you. Brace':(((G.players.find(q=>(q.id||1)===f.z.id)||{}).pname||'A player')+' carries a seed. Stand together');
+  if(k==='toll')return solo?'Stand on the crown':FINAL.hint.toll;
+  if(k==='sweep'&&solo)return 'Dodge through the beam';
+  if(k==='wail'&&e.art==='Banshee Phantasm')return 'Find the gap, or ring a bell';
+  if(k==='impale'&&e.art==='Rusted Ghoul')return 'Get far away, or lure it onto the coil';
+  return (b.echo?'Echo: ':'')+(FINAL.hint[k]||'Get clear')}
+/* What a strike looks like: the old white-hot flash, in each zone's shape */
+function finFlash(e,f,b){const ar=finArena(e),fx=z=>G.fx.push({k:'finalfx',z,ex:e.x,ey:e.y,art:e.art,t:.55,m:.55}),k=f.k,z=f.z||{};
+  if(k==='drop')(z.s||[]).forEach(s=>fx({k:'slam',x:s[0],y:s[1],r:b.r}));else if(k==='burst')(f.cr||[]).forEach(s=>fx({k:'slam',x:s[0],y:s[1],r:b.r}));
+  else if(z.l)z.l.forEach(l=>fx({k:'beam',x:l[0],y:l[1],a:+Math.atan2(l[3]-l[1],l[2]-l[0]).toFixed(2),r:b.w,len:Math.round(Math.hypot(l[2]-l[0],l[3]-l[1]))}));
+  else if(k==='seed')fx({k:'slam',x:z.x||e.x,y:z.y||e.y,r:b.r});else if(k==='band'||k==='bite'||k==='impale'||k==='swing')fx({k:'nova',r:b.r2||b.r+e.r});else fx({k:'nova',r:k==='gaze'?e.r+40:ar.r})}
+function finStrikeBeat(e,f,b){const B=FIN[f.k]||{};if(!B.hit&&!B.strikeAll)return;
+  if(B.strikeAll)B.strikeAll(e,f,b);else for(const q of finFolk())if(B.hit(e,f,b,q)&&finStrike(e,q,b.dmg)&&B.onHit)B.onHit(e,f,b,q);
+  finFlash(e,f,b);if(B.after)B.after(e,f,b);G.hitStop=Math.max(G.hitStop||0,.08);quake((b.dmg||0)>=.5?14:8);sfx('boom')}
+/* The Void Weaver's floor comes apart from the edge: anyone outside is pushed back and loses 10% a second */
+function finShrink(e,f,dt){const S=FINAL.shrink,ar=G.arena;if(!ar)return;e.finS=(e.finS||0)+dt;ar.r=f.r0-(f.r0-S.to)*clamp(e.finS/S.t,0,1);e.finTk2=(e.finTk2||0)+dt;const tk=e.finTk2>=FINAL.tick;if(tk)e.finTk2-=FINAL.tick;
+  for(const q of finFolk()){const d=dist(q,ar),out=d-(ar.r-(q.r||12));if(out<=0)continue;const a=Math.atan2(q.y-ar.y,q.x-ar.x);move(q,-Math.cos(a)*Math.min(out,220*dt),-Math.sin(a)*Math.min(out,220*dt));if(tk)finHurt(q,S.dps*FINAL.tick,true)}}
+/* The end of a final attack. Survived: the boss is worn out. Broken by a stagger: it is not, the stagger is the reward. */
+function finEnd(e,broken){const f=e.fin||{};for(const q of G.players)if(q.finGrab){q.finGrab=0;q.grabT=0}if(f.r0&&G.arena)G.arena.r=f.r0;
+  e.fin=null;e.finHit=null;e.finPh=0;e.eyeT=0;e.tel=null;if(e.act==='final'){e.act='walk';e.actT=1.2;e.cd=1}
+  const nm=FINAL.names[e.art]||'The final attack';
+  if(broken)G.banner={t:2.6,a:nm+' broken',b:'It is staggered. Attack'};
+  else if(finFolk().length&&!e.dead){e.wornT=FINAL.worn;text(e.x,e.y-(e.ah||100)-10,'Worn out','#ffd860',true);G.banner={t:2.8,a:'You survived '+nm,b:'It is worn out. Attack now'}}}
+function bossFinal(e,dt=0){
   if(e.act!=='final'){if(!FINAL.on||e.finalDone||e.kind!=='boss'||e.act==='rise'||e.hp>e.maxHp*FINAL.at)return false;
-    e.finalDone=true;e.act='final';e.finPh=0;e.actT=FINAL.wind;e.tel=null;e.wind=0;e.moving=false;e.finalAim=null;
+    e.finalDone=true;e.act='final';e.actT=FINAL.wind;e.tel=null;e.wind=0;e.moving=false;e.finPh=0;e.finHit=[];e.finTk=0;
+    const ek=Object.keys(FINAL.echo),one=ek.splice(Math.floor(Math.random()*ek.length),1)[0];e.fin={b:-1,k:'',ph:0,T:FINAL.wind,n:finPlan(e).length,echo:[one,pick(ek)]};
     G.fx.push({k:'bossult',art:e.art,name:e.name,move:FINAL.names[e.art]||'Final assault',x:e.x,y:e.y,t:FINAL.wind+.3,m:FINAL.wind+.3});
-    if((e.kit||G.stage)===3){for(const b of G.props)if(b.arena){b.done=false;b.cool=0;b.by=-1}G.banner={t:3.2,a:'Death Wail',b:'Ring a bell to break it'}}
-    quake(6);sfx('boss_roar');text(e.x,e.y-(e.ah||100)-10,'Final attack','#ff8f80',true)}
-  e.moving=false;if(e.actT>0)return true;
-  if(e.finPh===0){const foe=alivePlayers().sort((a,b)=>dist(a,e)-dist(b,e))[0]||G.p,[k,r]=finalShape(e);
-    e.finalAim=k==='beam'?{k,x:e.x,y:e.y,a:Math.atan2(foe.y-e.y,foe.x-e.x),r,len:900}:k==='slam'?{k,x:foe.x,y:foe.y,r}:{k,x:e.x,y:e.y,r};
-    e.finPh=1;e.actT=FINAL.tel;e.ang=Math.atan2(foe.y-e.y,foe.x-e.x);return true}
-  const z=e.finalAim;
-  for(const q of alivePlayers())if(inFinal(q,z,e)){const me=G.p;G.p=q;hurtPlayer(Math.max(e.dmg*FINAL.mul,q.s.maxHp*FINAL.share));G.p=me}
-  G.fx.push({k:'finalfx',z,ex:e.x,ey:e.y,art:e.art,t:.55,m:.55});G.hitStop=Math.max(G.hitStop||0,.12);quake(18);sfx('boom');
-  e.finalAim=null;e.finPh=0;e.act='walk';e.actT=1.2;e.cd=1;return true}
+    if((e.kit||G.stage)===3)for(const b of G.props)if(b.arena){b.done=false;b.cool=0;b.by=-1}
+    quake(6);sfx('boss_roar');text(e.x,e.y-(e.ah||100)-10,'Final attack','#ff8f80',true);return true}
+  const f=e.fin;if(!f){finEnd(e);return true}
+  e.moving=false;if(f.ta!==undefined)e.ang=f.ta;if(f.r0)finShrink(e,f,dt);
+  const B=FIN[f.k]||{},b=f.b>=0?finBeat(e,f):null;
+  if(b&&f.ph===0&&B.warn)B.warn(e,f,b,dt);if(b&&f.ph===1&&B.tick)B.tick(e,f,b,dt);
+  if(e.actT>0)return true;
+  if(b&&f.ph===0){finStrikeBeat(e,f,b);e.finHit=[];e.finTk=0;e.finPh=1;if(b.act&&!(B.skip&&B.skip(e,f,b))){f.ph=1;f.T=e.actT=b.act}else{f.ph=2;f.T=e.actT=FINAL.gap}return true}
+  if(b&&f.ph===1){if(B.end)B.end(e,f,b);f.ph=2;f.rel=1;f.T=e.actT=FINAL.gap;return true}
+  f.b++;if(f.b>=f.n){finEnd(e);return true}
+  const nb=finBeat(e,f),NB=FIN[nb.k]||{};f.k=nb.k;f.ph=0;f.rel=0;e.finPh=0;e.finHit=[];e.finTk=0;f.T=e.actT=nb.k==='toll'&&finFolk().length===1?nb.solo:nb.tel;f.z=(NB.start&&NB.start(e,f,nb))||{};
+  G.banner={t:Math.min(3,f.T+.4),a:FINAL.names[e.art]||'Final attack',b:finHint(e,f,nb)};sfx('boss_warn');return true}
+/* A player's hit on a boss in its final attack: the Gloom Eye's back eye stops the beam, the Cyber Dread's tail is cut
+   from behind, and a hit on the Flesh Amalgam frees a caught ally (or, by the caught player, struggles free). */
+function finOnHit(e,p){const f=e.fin;if(!f||!p||f.b<0||(p.finHitT||0)>G.t)return;p.finHitT=G.t+FINAL.hitCd;
+  if(f.k==='sweep'&&f.ph===1&&eyeBehind(e,p)){f.eye=(f.eye||0)+1;if(f.eye>=finBeat(e,f).stop&&e.actT>0){e.actT=0;text(e.x,e.y-(e.ah||100),'BEAM STOPPED','#ffd860',true)}}
+  if(f.need&&!(f.cut>=f.need)&&angGap(Math.atan2(p.y-e.y,p.x-e.x),e.ang+Math.PI)<1.2){f.cut=(f.cut||0)+1;if(f.cut>=f.need){text(e.x,e.y-(e.ah||100),'TAIL CUT','#8fe6ff',true);G.banner={t:2.4,a:'Tail cut',b:'The overload is weaker'};sfx('slash')}}
+  if(f.k==='arms'&&f.z&&f.z.c&&f.z.c.length){if(p.finGrab){p.finStr=(p.finStr||0)+1;if(p.finStr>=finBeat(e,f).frees)finRelease(f,p)}else{const q=G.players.filter(o=>f.z.c.includes(o.id||1)).sort((a,c)=>dist(a,p)-dist(c,p))[0];if(q)finRelease(f,q)}}}
+/* Where an AI teammate should be during a final attack beat ({x,y}), where it should look ({look}) and whether to dodge now
+   ({dash}). Null leaves it to its normal fighting. */
+function finGoal(e,q){const g=finGoalAt(e,q),A=G.arena,f=e.fin;
+  /* on the Void Weaver's shrinking floor, never aim outside it */
+  if(A&&f&&f.r0){const m=A.r-(q.r||13)-14;if(g&&g.x!==undefined){const d=Math.hypot(g.x-A.x,g.y-A.y);if(d>m){g.x=A.x+(g.x-A.x)/d*m;g.y=A.y+(g.y-A.y)/d*m}}
+    else if(!g&&dist(q,A)>m-20){const a=Math.atan2(q.y-A.y,q.x-A.x);return{x:A.x+Math.cos(a)*A.r*.6,y:A.y+Math.sin(a)*A.r*.6}}}return g}
+function finGoalAt(e,q){const f=e.fin;if(!f||f.b<0||(f.ph===2&&f.k!=='poison'))return null;const z=f.z||{},b=finBeat(e,f),r=q.r||13,dq=dist(q,e),
+  from=(x,y,R)=>{const a=Math.hypot(q.x-x,q.y-y)>1?Math.atan2(q.y-y,q.x-x):(q.id||1);return{x:x+Math.cos(a)*R,y:y+Math.sin(a)*R}},
+  near=s=>s.slice().sort((a,c)=>Math.hypot(q.x-a[0],q.y-a[1])-Math.hypot(q.x-c[0],q.y-c[1]))[0],around=(a,R)=>({x:e.x+Math.cos(a)*R,y:e.y+Math.sin(a)*R}),
+  back=()=>f.need&&!(f.cut>=f.need)?around(e.ang+Math.PI,e.r+r+30):null,
+  offLine=()=>{for(const l of z.l||[]){if(!pointOnLine(q,{x:l[0],y:l[1]},{x:l[2],y:l[3]},b.w+r+16))continue;const a=Math.atan2(l[3]-l[1],l[2]-l[0]),s=(-(q.x-l[0])*Math.sin(a)+(q.y-l[1])*Math.cos(a))>=0?1:-1,k=b.w+r+50;return{x:q.x-Math.sin(a)*s*k,y:q.y+Math.cos(a)*s*k}}return null};
+  switch(f.k){
+    case 'drop':{const s=(z.s||[]).find(s=>Math.hypot(q.x-s[0],q.y-s[1])<b.r+r+10);return s?from(s[0],s[1],b.r+r+40):null}
+    case 'storm':{const s=near(z.sh||[]);return s?{x:s[0],y:s[1]}:null}
+    case 'burst':{const c=(f.cr||[]).find(c=>Math.hypot(q.x-c[0],q.y-c[1])<b.r+r+20);return c?from(c[0],c[1],b.r+r+50):null}
+    case 'lines':case 'plates':case 'arms':case 'threads':case 'crack':return f.ph===0?offLine():null;
+    case 'gaze':return{look:{x:q.x*2-e.x,y:q.y*2-e.y}};
+    case 'sweep':{const a=finSweepA(e,f),g=around(a+Math.PI,clamp(dq,e.r+50,170));if(f.ph===1&&angGap(a,Math.atan2(q.y-e.y,q.x-e.x))<.45)g.dash=1;return g}
+    case 'wail':return z.off?null:around(z.g,clamp(dq,e.r+70,260));
+    case 'shell':{const m=Math.atan2(q.y-e.y,q.x-e.x);let best=z.g,bd=9;for(let i=0;i<b.gaps;i++){const a=z.g+i*TAU/b.gaps,d=angGap(a,m);if(d<bd){bd=d;best=a}}return around(best,clamp(dq,e.r+70,260))}
+    case 'charge':{const g=from(e.x,e.y,Math.max(dq,240));if(f.ph===1&&dq<e.r+r+70)g.dash=1;return g}
+    case 'band':return dq<(b.r1+b.r2)/2-40?around(Math.atan2(q.y-e.y,q.x-e.x),e.r+r+6):from(e.x,e.y,b.r2+r+50);
+    case 'poison':{const s=near(z.s||[]);return s?{x:s[0],y:s[1]}:null}
+    case 'seed':{const c=G.players.find(o=>(o.id||1)===z.id);if(!c)return null;if(c!==q)return{x:c.x,y:c.y};const m=finFolk().filter(o=>o!==q).sort((a,o)=>dist(a,q)-dist(o,q))[0];return m?{x:m.x,y:m.y}:null}
+    case 'bite':return from(e.x,e.y,e.r+b.r+r+50);
+    case 'swing':return around(z.a+Math.PI,e.r+r+40);
+    case 'impale':return from(e.x,e.y,b.r+r+70);
+    case 'wave':{const u=finUnit(z.a),ahead=(q.x-z.cx)*u.x+(q.y-z.cy)*u.y-finWaveOff(e,f);if(f.ph===1&&ahead>0&&ahead<b.w+r+110)return{x:q.x-u.x*120,y:q.y-u.y*120,dash:1};return back()}
+    case 'overload':case 'dark':return back();
+    case 'star':case 'toll':return{x:z.x,y:z.y}}
+  return null}
 function updateBoss(e,dt,d,seen){
   const p=G.p,n=e.kit||G.stage,low=e.hp<e.maxHp*.5;e.actT-=dt;e.hitCd=Math.max(0,e.hitCd-dt);e.ang=e.ang||0;
-  e.recover=Math.max(0,e.recover-dt);e.recoil=Math.max(0,e.recoil-dt);e.release=Math.max(0,e.release-dt);
+  e.recover=Math.max(0,e.recover-dt);e.recoil=Math.max(0,e.recoil-dt);e.release=Math.max(0,e.release-dt);e.wornT=Math.max(0,(e.wornT||0)-dt);
   if((e.staggerT||0)>0){e.staggerT=Math.max(0,e.staggerT-dt);e.moving=false;if(Math.random()<.12)burst(e.x+rnd(-e.r,e.r),e.y-16,'#ffd860',1,50);return}
   if((e.breatherT||0)>0){e.breatherT=Math.max(0,e.breatherT-dt);e.moving=false;e.tel=null;return}
-  if(bossFinal(e))return;
+  if((e.wornT||0)>0){e.moving=false;e.tel=null;return}
+  if(bossFinal(e,dt))return;
   bossEnrage(e,dt);if(n===1)bossPillarRegen(e,dt);
   e.eyeT=Math.max(0,(e.eyeT||0)-dt);e.ghostT=Math.max(0,(e.ghostT||0)-dt);
   if(bossActStage(e,dt,d,seen,p,n))return;

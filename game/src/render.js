@@ -762,7 +762,7 @@ function drawBossSprite(c,e,t,only){
 function drawBoss(e){
   // a boss with a block body (vxBossDraw) only has its warnings painted here: no picture, shadow or back-eye glow
   const blk=W3.skip&&W3.skip.boss===e;
-  if(e.act==='final'&&e.finalAim)drawFinalZone(e);
+  if(e.act==='final'&&e.fin)drawFinal(e);
   if(!e.buried&&!blk)shadow(e.x,e.y,(e.r+8)*(e.act==='rise'?clamp(1-e.actT/.95,.2,1):1));
   if((e.kit||G.stage)===9&&G.arena){const a=G.arena,ctx=vxGround();ctx.save();ctx.strokeStyle=e.unmakeT>0?'rgba(190,120,255,.9)':'rgba(120,80,170,.55)';ctx.lineWidth=e.unmakeT>0?5:2;ctx.setLineDash(e.unmakeT>0?[8,7]:[]);ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,TAU);ctx.stroke();ctx.restore();
     for(const p of G.players){const t=tetherTarget(p);if(!t||((p.id||1)>(t.id||1)&&t.id))continue;const d=dist(p,t),bad=d<WEAVER.min||d>WEAVER.max;ctx.save();ctx.strokeStyle=bad?'rgba(255,90,120,.8)':'rgba(200,160,255,.72)';ctx.lineWidth=bad?4:2.5;ctx.setLineDash([7,5]);ctx.beginPath();ctx.moveTo(p.x,p.y-22);ctx.lineTo(t.x,(t.y||p.y)-22);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=bad?'#ff7088':'#caa8ff';ctx.beginPath();ctx.arc(p.x,p.y-22,4,0,TAU);ctx.fill();if(!t.id){ctx.beginPath();ctx.arc(t.x,t.y,10,0,TAU);ctx.stroke();ctx.restore();}else ctx.restore()}}
@@ -965,7 +965,7 @@ const havenName=()=>havenEvil()?'Dread Keep':'Haven Castle';
 function drawGate(){const g=G.gate;if(G.boss||G.swarm)return;const o=g.open,t=G.t;ctx.fillStyle=o?'rgba(232,70,63,.4)':'rgba(40,44,58,.65)';ctx.beginPath();ctx.ellipse(g.x,g.y,48,30,0,0,TAU);ctx.fill();ctx.strokeStyle=o?'#ff6a5f':'#5a6070';ctx.lineWidth=4;ctx.stroke();
   if(o){ctx.strokeStyle='rgba(255,200,190,.8)';ctx.lineWidth=2;for(let i=0;i<3;i++){const a=t*2+i*2.1;ctx.beginPath();ctx.ellipse(g.x,g.y,32,18,0,a,a+1.4);ctx.stroke()}}
   ctx.fillStyle='#223040';ctx.fillRect(g.x-52,g.y-60,104,20);ctx.fillStyle=o?'#ff8f80':'#a0a8b8';ctx.font='700 14px "Cinzel",serif';ctx.textAlign='center';ctx.fillText(o?'BOSS GATE':G.story?'SEALED':'LOCKED',g.x,g.y-45)}
-function drawWarrenDark(cam,vw,vh,D3){if(G.stage!==8||G.story)return;const ls=lanternLights();
+function drawWarrenDark(cam,vw,vh,D3){if(G.stage!==8||G.story||(G.boss&&G.boss.fin&&G.boss.fin.dark))return;const ls=lanternLights();
   ctx.save();
   if(D3&&W3.f){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='rgba(2,4,14,.9)';ctx.beginPath();ctx.rect(0,0,W,H);for(const o of ls){const P=vxScreen(o.x,o.y,12),R=WARREN.light*(P.k||W3.f.s||zoom);ctx.moveTo(P.x+R,P.y);ctx.arc(P.x,P.y,R,0,TAU,true)}ctx.fill('evenodd');
     ctx.globalCompositeOperation='lighter';for(const o of ls){const P=vxScreen(o.x,o.y,12),R=WARREN.light*(P.k||W3.f.s||zoom),g=ctx.createRadialGradient(P.x,P.y,2,P.x,P.y,R);g.addColorStop(0,'rgba(255,222,130,.2)');g.addColorStop(1,'rgba(255,190,70,0)');ctx.fillStyle=g;ctx.fillRect(P.x-R,P.y-R,R*2,R*2)}}
@@ -1027,7 +1027,7 @@ function render(){
     glow(G.p.x,G.p.y-24,150,'170,190,230',(.2*n).toFixed(2));glow(G.safe.x,G.safe.y,200,'111,220,160',(.22*n).toFixed(2));if(G.gate.open&&!G.boss)glow(G.gate.x,G.gate.y,120,'255,90,80',(.3*n).toFixed(2));
     ctx.globalCompositeOperation='source-over'}
   }
-  drawWarrenDark(cam,vw,vh,D3);
+  drawWarrenDark(cam,vw,vh,D3);drawFinalDark(cam,vw,vh,D3);
   {const m=ctx.getTransform();drawWeather();ctx.setTransform(m)}
   ctx.textAlign='center';G.texts.forEach(x=>{ctx.globalAlpha=clamp(x.t/.35,0,1);if(VX){/* voxel preview: float the text over whoever it belongs to */const a=vxAnchor(x.x,x.y),P=vxScreen(a.x,a.y,a.z),k=W3.f.s;ctx.setTransform(dpr*k,0,0,dpr*k,dpr*(P.x-k*x.x),dpr*(P.y-k*x.y))}if(x.big){/* Callouts pop in large and settle */const age=.8-x.t,k=1+.6*Math.max(0,1-age/.14);ctx.save();ctx.translate(x.x,x.y);ctx.scale(k,k);ctx.font='700 19px "Cinzel",serif';ctx.lineWidth=5;ctx.strokeStyle='rgba(5,8,14,.95)';ctx.strokeText(x.s,0,0);const g=ctx.createLinearGradient(0,-14,0,4);g.addColorStop(0,'#ffffff');g.addColorStop(1,x.c);ctx.fillStyle=g;ctx.fillText(x.s,0,0);ctx.restore()}else{ctx.font='700 14px "Alegreya",serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(20,13,7,.9)';ctx.strokeText(x.s,x.x,x.y);ctx.fillStyle=x.c;ctx.fillText(x.s,x.x,x.y)}});ctx.globalAlpha=1;
   /* one dark frame on the first hit of a fully charged beam */
@@ -1290,7 +1290,7 @@ function hudBody(){
   if(G.boss){const bwid=Math.min(W*.5,420),x=(W-bwid)/2,y=small?H-16:78,e=G.boss;ctx.fillStyle='rgba(20,13,7,.85)';ctx.fillRect(x,y,bwid,12);ctx.fillStyle='#e8463f';ctx.fillRect(x+2,y+2,(bwid-4)*clamp((e.fleshTotal==null?e.hp:e.fleshTotal)/e.maxHp,0,1),8);ctx.textAlign='center';ctx.font='700 17px "Cinzel",serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(20,13,7,.9)';ctx.strokeText(e.name,W/2,y-4);ctx.fillStyle='#f2ecd8';ctx.fillText(e.name,W/2,y-4);
     const gy=small?y-8:y+13,gf=clamp((e.guard||0)/(e.guardMax||100),0,1);
     ctx.fillStyle='rgba(20,13,7,.8)';ctx.fillRect(x,gy,bwid,6);ctx.fillStyle=(e.staggerT||0)>0?'#ffd860':'#7db6ff';ctx.fillRect(x+1,gy+1,(bwid-2)*gf,4);
-    if(!small){ctx.font='700 12px "Alegreya",serif';if(e.fleshTime>0){ctx.fillStyle='#ffd080';ctx.fillText('OTHER BODY: '+Math.ceil(e.fleshTime)+'s',W/2,gy+22)}else if((e.staggerT||0)>0){ctx.fillStyle='#ffd860';ctx.fillText('STAGGERED '+Math.ceil(e.staggerT)+'s',W/2,gy+22)}else if(e.enraged){ctx.fillStyle='#ff8f80';ctx.fillText('ENRAGED',W/2,gy+22)}else{const pu=pillarsUp();if(pu){ctx.fillStyle='#8fd6ff';ctx.fillText('PILLARS '+pu,W/2,gy+22)}}}}
+    if(!small){ctx.font='700 12px "Alegreya",serif';if(e.fleshTime>0){ctx.fillStyle='#ffd080';ctx.fillText('OTHER BODY: '+Math.ceil(e.fleshTime)+'s',W/2,gy+22)}else if((e.staggerT||0)>0){ctx.fillStyle='#ffd860';ctx.fillText('STAGGERED '+Math.ceil(e.staggerT)+'s',W/2,gy+22)}else if((e.wornT||0)>0){ctx.fillStyle='#ffd860';ctx.fillText('WORN OUT '+Math.ceil(e.wornT)+'s',W/2,gy+22)}else if(e.fin&&e.fin.b>=0){ctx.fillStyle='#ff8f80';ctx.fillText((FINAL.names[e.art]||'Final attack').toUpperCase()+' '+(e.fin.b+1)+'/'+e.fin.n+(e.fin.need?' · TAIL '+Math.min(e.fin.cut||0,e.fin.need)+'/'+e.fin.need:''),W/2,gy+22)}else if(e.enraged){ctx.fillStyle='#ff8f80';ctx.fillText('ENRAGED',W/2,gy+22)}else{const pu=pillarsUp();if(pu){ctx.fillStyle='#8fd6ff';ctx.fillText('PILLARS '+pu,W/2,gy+22)}}}}
   if(G.mp)netHud(small);
   if(G.banner)drawBanner(G.banner,W/2,small?H*.55:H*.3,small);
   /* Where the objective is, drawn last so it sits over the HUD */

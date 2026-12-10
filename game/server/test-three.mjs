@@ -425,4 +425,36 @@ ok(new Set(STAGE_THEMES.map(t=>t.weather)).size===10,'each stage has its own wea
     h.jump=-1;h.sink=true;for(let k=2;k<40;k++)z=footZ(h,M,k*.05);ok(Math.abs(z-(f.water-6))<.05&&M.wading,'in the water it wades, sunk below the surface ('+z.toFixed(1)+')');
     h.sink=false;h.x=20.5*T;h.y=30.5*T;h.jump=.6;z=footZ(h,M,2.05);ok(z<f.z(h.x,h.y),'jumping out it rises from the water rather than snapping up');
     h.jump=-1;for(let k=42;k<60;k++)z=footZ(h,M,k*.05);ok(Math.abs(z-f.z(h.x,h.y))<1e-6&&!M.wading,'and is back on the ground soon after landing')}finally{Object.assign(GROUND,keep)}}
+// Voxel villains Phase 9B: the bosses' whole-body moves, the final attack's beats and the glow that grows (Z-144)
+{const {bossModel,poseBoss,BOSS_BLOCKS,BEAT_MOVE}=await import('../three/bosses.js');
+  const rec=h=>Object.assign({kind:'boss',x:0,y:0,face:0,size:1,act:'walk',actT:1,moving:false,flash:0,phase:0},h),fin=M=>{M.root.updateMatrixWorld(true);let k=true;M.root.traverse(o=>{if(!o.matrixWorld.elements.every(Number.isFinite)||o.isInstancedMesh&&!o.instanceMatrix.array.every(Number.isFinite))k=false});return k};
+  const beats=Object.keys(BEAT_MOVE);let bad='';
+  for(const name of BOSS_BLOCKS){const M=bossModel(name);let t=1;const at=h=>{t+=.05;poseBoss(M,rec(h),t);if(!fin(M))bad=bad||name+' '+JSON.stringify(h)};at({});
+    for(const fk of beats){for(const q of[.1,.5,.95])at({act:'final',fin:0,fq:q,fk,actT:1});for(const q of[.05,.4,1])at({act:'final',fin:1,fq:q,fk,actT:1});for(const q of[1,.5,0])at({act:'final',fin:1,fq:q,fk,rel:true,actT:.3})}
+    for(const act of['charge','slam','nova','spray','call','aim','burrow','erupt'])for(const q of[.9,.4,.05])at({act,actT:q,tel:{k:'circle',dur:1}});at({})}
+  ok(!bad,'all ten block bosses hold together through every beat of the new final attacks (warning, blow, hold and rest) and every whole-body move'+(bad?' ('+bad+')':''));
+  const M=bossModel('Rusted Ghoul'),I=M.inner;let t=10;const at=h=>{t+=1/30;poseBoss(M,rec(h),t)};for(let i=0;i<20;i++)at({});const rest={y:I.rotation.y,z:I.rotation.z};
+  for(let i=0;i<30;i++)at({act:'final',fin:0,fq:Math.min(1,i/25),fk:'crack',actT:1});const lean=I.rotation.y;
+  ok(lean<rest.y-.05,'a slam beat leans the whole body back while its warning fills ('+rest.y.toFixed(2)+' to '+lean.toFixed(2)+')');
+  for(let i=0;i<40;i++)at({act:'final',fin:0,fq:Math.min(1,i/35),fk:'swing',actT:1});let turn=0;for(let i=0;i<15;i++){at({act:'final',fin:1,fq:Math.min(1,i/27),fk:'swing',actT:1});turn=Math.max(turn,Math.abs(I.rotation.z-rest.z))}
+  ok(turn>2,'the Ghoul\'s Iron Requiem swing turns the whole body round ('+turn.toFixed(2)+' rad)');
+  for(let i=0;i<75;i++)at({});const R=bossModel('Rusted Ghoul');for(let i=0;i<20;i++)poseBoss(R,rec({}),t-1+i/20);poseBoss(R,rec({}),t);
+  const dz=Math.abs(I.rotation.z-R.inner.rotation.z),dy=Math.abs(I.rotation.y-R.inner.rotation.y);ok(dz<.05&&dy<.05,'and once the end of the attack has played out the body is where a resting one is ('+dz.toFixed(3)+', '+dy.toFixed(3)+')');
+  const G=bossModel('Crystal Scurrier'),glow=()=>G.vmats.find(m=>m.userData.glow).userData.glow.value;let u=50;const pg=h=>{for(let i=0;i<60;i++){u+=1/30;poseBoss(G,rec(h),u)}return glow()};
+  const g0=pg({phase:0}),g1=pg({phase:1}),g2=pg({phase:2}),gf=pg({phase:2,act:'final',fin:0,fq:.9,fk:'storm',actT:1});
+  ok(g0<.02&&g1>g0+.15&&g2>g1+.15&&gf>g2+.2,'its glow grows with each phase and again in the final attack ('+[g0,g1,g2,gf].map(v=>v.toFixed(2)).join(', ')+')')}
+// Voxel villains Phase 10: the light bodies for phones and the stepped-down view (LITE in joined.js), Z-145
+{const {VX_POSE_TEST:P,createHeroes}=await import('../three/voxel.js'),{VILLAINS}=await import('../three/villains.js'),{bossModel,poseBoss,BOSS_BLOCKS}=await import('../three/bosses.js'),{LITE}=await import('../three/joined.js'),{Group}=await import('../vendor/three.module.js');
+  const tri=M=>{let k=0;M.root.traverse(o=>{if(o.isInstancedMesh)k+=o.count*12;else if(o.isMesh&&!o.userData.xr){const g=o.geometry;k+=(g.index?g.index.count:g.attributes.position.count)/3}});return k};
+  const w=64,h=64,img=()=>{const d=new Uint8ClampedArray(w*h*4);for(let y=10;y<34;y++)for(let x=20;x<44;x++){const i=(y*w+x)*4;d[i]=90;d[i+1]=60;d[i+2]=40;d[i+3]=255}return d},head=()=>({w,h,front:img(),side:img(),back:img(),cx:32,sx:32,top:34,k:.75,face:4});
+  const fin=M=>{M.root.updateMatrixWorld(true);let k=true;M.root.traverse(o=>{if(!o.matrixWorld.elements.every(Number.isFinite))k=false});return k};
+  let vf=0,vl=0,bf=0,bl=0,bad='',worst=1;
+  try{for(const nm of Object.keys(VILLAINS)){const hd=head();LITE.now=false;const a=tri(P.rigModel({w:'sword',wv:'sword'},nm,{head:hd}));LITE.now=true;const M=P.rigModel({w:'sword',wv:'sword'},nm,{head:hd});LITE.now=false;const b=tri(M);vf+=a;vl+=b;worst=Math.max(worst===1?0:worst,b/a);
+      for(const x of[{anim:'idle'},{anim:'walk',moving:true,walk:22},{anim:'attack',atk:true,q:.5}]){P.poseHero(M,{name:nm,spec:{},art:{head:hd},weapon:'sword',size:1,x:0,y:0,face:0,hit:0,dash:-1,getup:1,rise:1,foe:true,mk:'swing',...x},3);if(!fin(M))bad=bad||nm}}
+    for(const nm of BOSS_BLOCKS){LITE.now=false;const a=tri(bossModel(nm));LITE.now=true;const M=bossModel(nm);LITE.now=false;const b=tri(M);bf+=a;bl+=b;let t=1;for(const hh of[{},{act:'slam',actT:.3,tel:{k:'circle',dur:1}},{act:'final',fin:0,fq:.5,fk:'drop',actT:1},{phase:2}]){t+=.05;poseBoss(M,Object.assign({kind:'boss',x:0,y:0,face:0,size:1,act:'walk',actT:1,flash:0,phase:0},hh),t);if(!fin(M))bad=bad||nm}}}finally{LITE.now=false}
+  ok(vl<vf*.6&&bl<bf*.75,'the light bodies are lighter: 20 villains '+vf+' to '+vl+' triangles, 10 bosses '+bf+' to '+bl);
+  ok(!bad,'every light villain and boss body still poses'+(bad?' ('+bad+')':''));
+  const root=new Group(),H=createHeroes(root),one=[{kind:'boss',key:'boss:Gloom Eye',uid:'b',art:'Gloom Eye',x:0,y:0,face:0,size:1,act:'walk',actT:1,flash:0,phase:0}],shown=()=>{let k=0;root.children.forEach(c=>{if(c.visible){const M={root:c};k+=tri(M)}});return k};
+  try{LITE.on=false;H.update(one,1);const full=shown();LITE.on=true;H.update(one,1.05);const lite=shown();LITE.on=false;H.update(one,1.1);const again=shown();
+    ok(lite<full*.6&&again===full,'switching to the light view swaps the boss for its light body and back ('+full+', '+lite+', '+again+' triangles)')}finally{LITE.on=false}}
 console.log('\n'+n+' checks passed');

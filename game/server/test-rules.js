@@ -747,8 +747,7 @@ const adv=r=>{G().killsStage=T.quota(G().stage);s.step(r,1/30);r.ev.length=0};
   const l=bs()[0];b.act='wail';b.tel={k:'wail',r:120,dur:1};b.guard=0;q.possT=3;T.G.p=p;T.bellStrike(l,p);ok(b.act==='walk'&&!b.tel&&b.staggerT>0&&b.staggerT<=T.BANSHEE.daze&&b.guard===T.BANSHEE.bellGuard,'ringing a bell stops her attack, dazes her and fills some guard');ok(!(q.possT>0),'and frees a possessed player');ok(l.done&&!T.bellStrike(l,p),'a rung bell is silent');
   for(const x of T.G.players){x.x=2400;x.y=1000}step(Math.ceil(T.BANSHEE.bellT*30)+3);ok(!l.done&&l.by===-1,'and ready again after '+T.BANSHEE.bellT+' seconds');
   b.staggerT=0;b.act='drift';b.actT=1;b.ghostT=1;T.G.t+=1;T.bellStrike(l,p);ok(!T.bossWarded(b),'it also ends her drift');
-  b.staggerT=0;b.breatherT=0;b.act='walk';b.actT=9;b.finalDone=false;b.hp=b.maxHp*.2;T.G.p=p;const was=T.FINAL.on;T.FINAL.on=true;T.updateBoss(b,1/30,300,true);ok(b.act==='final'&&bs().every(o=>!o.done),'both bells are ready when Death Wail starts');T.G.t+=1;T.bellStrike(bs()[1],p);ok(b.act==='walk'&&!b.finalAim&&b.staggerT>T.BANSHEE.daze,'and ringing one breaks it');
-  for(let i=0;i<150;i++){b.hp=b.maxHp*.2;T.G.p=p;T.updateBoss(b,1/30,300,true);if(b.act==='final')break}T.FINAL.on=was;ok(b.act!=='final','Death Wail does not come back')}
+  }
  {const {p}=go(3),b=boss(p);b.act='rise';b.actT=.5;T.bellStrike(T.G.props.find(o=>o.arena),p);ok(b.act==='rise'&&!(b.staggerT>0),'a bell does nothing to her while she rises')}
  {const {p,list}=go(3,['Detective','Firefighter']),q=list[1],b=boss(p);b.act='wailGo';b.wailR=150;b.wailHit=[];b.wailGap=0;p.x=b.x;p.y=b.y+152;q.x=b.x+152;q.y=b.y;const h0=p.hp,h1=q.hp;tick(b,p,.001);ok(p.hp<h0&&q.hp===h1,'the wail hits everyone on the ring except in its gaps');ok(T.wailSafe(b,0)&&T.wailSafe(b,Math.PI)&&!T.wailSafe(b,Math.PI/2)&&!T.wailSafe(b,-Math.PI/2),'there is a gap on each side of her');const h2=p.hp;tick(b,p,.001);ok(p.hp===h2,'once per wail')}
  {const {p}=go(3),b=boss(p);b.act='drift';b.actT=1;b.ghostT=1;b.driftTo={x:b.x+200,y:b.y};const hp=b.hp;T.G.p=p;T.hitEnemy(b,100,0,0);ok(b.hp===hp,'she cannot be hurt while drifting')}
@@ -1224,26 +1223,122 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
  {const g=go(3);g.side.forEach(q=>{q.st=1});g.killsStage=1e6;st(3);g.gate.open=false;T.openGate();ok(g.gate.open,'unfinished side quests never keep the gate shut')}
 }
 
-/* ---------- Boss final attack ---------- */
-{T.FINAL.on=true;const r=mk(),p=s.createRoom(r,'Detective',null,'F');T.enter(r);const g=G();g.enemies=[];g.spawnT=1e9;g.boss=null;T.summonBoss();const b=g.boss;b.act='walk';b.actT=99;b.cd=99;
- const st=(k=1)=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0}};p.x=b.x+60;p.y=b.y;p.inv=0;
- b.hp=b.maxHp*.5;st();ok(b.act!=='final'&&!b.finalDone,'no final attack above a quarter of life');
- let saw=false;const evs=[];r.ev=evs;b.hp=b.maxHp*.2;s.step(r,1/30);saw=evs.some(v=>v.e&&v.e[0]==='f'&&v.e[1].k==='bossult');r.ev=[];
- ok(b.act==='final'&&b.finalDone&&saw,'at a quarter of its life the boss begins its final attack, with the full-screen scene');
- for(let i=0;i<Math.ceil(T.FINAL.wind*30)+2;i++){p.x=b.x+60;p.y=b.y;p.inv=0;s.step(r,1/30);r.ev.length=0}
- ok(b.act==='final'&&!!b.finalAim,'after the scene the boss locks its strike onto you');
- p.hp=p.s.maxHp;const hp=p.hp,z=b.finalAim;for(let i=0;i<Math.ceil(T.FINAL.tel*30)+3;i++){p.inv=0;if(z.k==='slam'){p.x=z.x;p.y=z.y}else{p.x=b.x+Math.cos(z.a||0)*60;p.y=b.y+Math.sin(z.a||0)*60}s.step(r,1/30);r.ev.length=0}
- ok(p.hp<hp*.75&&b.act!=='final','the final attack really strikes, and hard, if you stay in its zone');
- b.hp=b.maxHp*.1;st(3);ok(b.act!=='final','it happens only once per fight')}
-{const r=mk(),p=s.createRoom(r,'Detective',null,'F2');T.enter(r);const g=G();g.enemies=[];g.spawnT=1e9;g.boss=null;T.summonBoss();const b=g.boss;b.act='walk';b.actT=99;b.cd=99;T.FINAL.on=true;
- const st=(k=1)=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0}};p.x=b.x+60;p.y=b.y;b.hp=b.maxHp*.2;st(Math.ceil(T.FINAL.wind*30)+2);
- ok(!!b.finalAim,'the strike is locked');p.hp=p.s.maxHp;const hp=p.hp;
- for(let i=0;i<Math.ceil(T.FINAL.tel*30)+3;i++){p.inv=1;p.hp=p.s.maxHp;st()}ok(p.hp===hp,'a well-timed dash (invulnerable) avoids it')}
-{const r=mk(),p=s.createRoom(r,'Detective',null,'F3');T.enter(r);const g=G();g.enemies=[];g.spawnT=1e9;g.boss=null;T.summonBoss();const b=g.boss;b.act='walk';b.actT=99;b.cd=99;
- const st=(k=1)=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0}};p.x=b.x+60;p.y=b.y;b.hp=b.maxHp*.2;st(Math.ceil(T.FINAL.wind*30)+2);
- const z=b.finalAim;p.hp=p.s.maxHp;const hp=p.hp;let safe=null;for(let k=0;k<40&&!safe;k++){const a=k/40*Math.PI*2,c={x:b.x+Math.cos(a)*(z.r+420),y:b.y+Math.sin(a)*(z.r+420),r:12};if(!T.blocked(c.x,c.y,12)&&!T.inFinal(c,z,b))safe=c}
- for(let i=0;i<Math.ceil(T.FINAL.tel*30)+3;i++){if(safe){p.x=safe.x;p.y=safe.y}p.inv=0;st()}ok(!safe||p.hp===hp,'stepping out of the zone avoids it')}
-T.FINAL.on=false;
+/* ---------- Boss final attacks (Z-144): every beat, solo and party answers, blocking, worn out, AI and online ---------- */
+{T.FINAL.on=true;const sync=require('./sync'),F=T.FINAL,TAU=Math.PI*2,lost=q=>1-q.hp/q.s.maxHp,near=(a,v,t=.03)=>Math.abs(a-v)<=t,pc=v=>Math.round(v*100)+'%';
+ let rid=0;
+ const go=(n,chars=['Detective'])=>{const tag='FA'+n+'-'+(rid++),rr=mk(),list=[s.createRoom(rr,chars[0],null,tag)];for(let i=1;i<chars.length;i++)list.push(s.addPlayer(rr,chars[i],null,tag+'-'+i));T.enter(rr);const p=list[0];p.maxStage=10;p.nearSafe=true;s.hostAction(rr,p,'travel',String(n));T.enter(rr);
+   const W=T.G.w;for(let y=2;y<MH_-2;y++)for(let x=2;x<MW_-2;x++){const k=y*MW_+x;W.map[k]=0;W.ground[k]=0;W.thicket[k]=0}T.G.enemies=[];T.G.spawnT=1e9;T.G.villT=1e9;
+   for(const q of list){q.lvl=T.recLevel(n);T.G.p=q;T.recalc(q);q.hp=q.s.maxHp;q.inv=0;q.x=1400+list.indexOf(q)*40;q.y=1000;q.input.ax=q.x;q.input.ay=q.y+100}
+   T.G.gate.open=true;T.G.gate.x=1400;T.G.gate.y=800;T.G.p=p;T.summonBoss();const b=T.G.boss;b.act='walk';b.actT=99;b.cd=99;b.hp=b.maxHp*.2;b.phase=(T.BOSS_PHASES[n]||[]).length;b.cyberShield=0;
+   const step=(k=1)=>{for(let i=0;i<k;i++){s.step(rr,1/30);rr.ev.length=0;T.enter(rr)}};return{rr,p,list,b,step}};
+ const until=(step,c,max=1200)=>{for(let i=0;i<max&&!c();i++)step();return c()};
+ const beat=(b,i)=>()=>!!b.fin&&b.fin.b===i&&b.fin.ph===0,active=b=>()=>!!b.fin&&b.fin.ph===1;
+ const at=(q,x,y)=>{q.x=x;q.y=y;q.inv=0},round=(b,a,r)=>({x:b.x+Math.cos(a)*r,y:b.y+Math.sin(a)*r}),full=list=>list.forEach(q=>{q.hp=q.s.maxHp;q.inv=0;q.rust=0;q.hushT=0;q.stunT=0});
+ /* hold players where `pos` puts them until beat i strikes */
+ const play=(step,b,i,pos)=>{for(let k=0;k<900&&beat(b,i)();k++){pos();step()}};
+ /* a spot at least R from every point in pts, inside the arena and away from the boss */
+ const clear=(b,pts,R)=>{for(let k=0;k<200;k++){const o=round(b,k*.7,140+(k%5)*50);if(pts.every(s=>Math.hypot(o.x-s[0],o.y-s[1])>R))return o}return round(b,0,300)};
+ // The table
+ const plan=F.plan,bosses=['Crystal Scurrier','Gloom Eye','Banshee Phantasm','Chitin Horror','Spore Brute','Flesh Amalgam','Rusted Ghoul','Cyber Dread','Void Weaver','Nameless King'];
+ ok(bosses.every(n=>plan[n]&&plan[n].length>=2)&&Object.values(plan).every(pl=>pl.every(x=>x.k==='echo'||T.FIN[x.k])),'all 10 bosses have a final attack of several beats, each a known kind');
+ const echoT=x=>x.k==='echo'?F.echo.wail.tel:x.tel,len=(pl,solo)=>pl.reduce((t,x)=>t+(solo&&x.solo&&x.k==='toll'?x.solo:echoT(x))+(x.act||0)+F.gap,0);
+ ok(bosses.every(n=>len(plan[n])>=5&&len(plan[n])<=20),'after its scene, each runs its beats over 5 to 20 seconds in a party: '+bosses.map(n=>len(plan[n]).toFixed(1)).join(', ')+' s');
+ ok(len(plan['Nameless King'],true)>20,'alone, Final Toll gives 18 seconds instead of 12, as designed ('+len(plan['Nameless King'],true).toFixed(1)+' s)');
+ ok(F.gap>=.5,'beats are at least half a second apart, longer than the 0.4 s after a hit');
+ const worst=pl=>pl.reduce((t,x)=>t+(x.k==='seed'?x.solo:x.k==='poison'?x.dps*x.act:x.k==='arms'?x.dmg+x.dps*x.act:(x.dmg||0)),0);
+ ok(bosses.slice(0,4).every(n=>worst(plan[n])<1),'Stages 1 to 4: full life survives every beat: '+bosses.slice(0,4).map(n=>pc(worst(plan[n]))).join(', '));
+ ok(bosses.slice(4).every(n=>worst(plan[n])>=1),'Stages 5 to 10: failing every beat downs you, even alone: '+bosses.slice(4).map(n=>pc(worst(plan[n]))).join(', '));
+ // A share of life after armour, the same for anyone; guarding halves it; a dodge avoids it
+ {const {p,list}=go(9,['Ranger','Detective']),q=list[1];full(list);p.s.armor=q.s.armor+90;ok(p.s.armor>q.s.armor,'a heavily armoured hero and a light one');T.finHurt(p,.2);T.finHurt(q,.2);ok(near(lost(p),.2,.005)&&near(lost(q),.2,.005),'a final attack takes the same share of life whatever your armour ('+pc(lost(p))+', '+pc(lost(q))+')');
+  full(list);p.guard=true;q.inv=.3;T.finHurt(p,.2);T.finHurt(q,.2);p.guard=false;ok(near(lost(p),.1,.005)&&lost(q)===0,'guarding halves it and a dodge avoids it');
+  full(list);q.inv=.3;T.finHurt(q,.1,true);ok(near(lost(q),.1,.005)&&q.inv===.3,'poison and drains still hurt while dodging, and leave the dodge as it was')}
+ // 1. Crystal Scurrier, Shard Storm
+ {const {p,list,b,step,rr}=go(1,['Detective','Ranger']),q=list[1];ok(b.act==='walk','the boss fights normally above a quarter of its life');const evs=[];rr.ev=evs;s.step(rr,1/30);const saw=evs.some(v=>v.e&&v.e[0]==='f'&&v.e[1].k==='bossult');rr.ev=[];T.enter(rr);
+  ok(b.act==='final'&&b.finalDone&&b.fin&&b.fin.b===-1&&saw,'at a quarter of its life it starts its final attack with the full-screen scene');
+  until(step,beat(b,0));ok(b.fin.k==='drop'&&b.fin.z.s.length===2,'Shard Storm: a crystal falls where each player stands');const [s0,s1]=b.fin.z.s;full(list);
+  play(step,b,0,()=>{at(p,s0[0],s0[1]);at(q,s1[0]+160,s1[1])});ok(near(lost(p),.15)&&lost(q)===0,'staying under it costs 15% of your life, stepping away nothing ('+pc(lost(p))+')');
+  ok(b.fin.cr&&b.fin.cr.length===3,'the fallen crystals stay as cover, with one more');
+  until(step,beat(b,1));const sh=b.fin.z.sh,o=clear(b,sh,90);full(list);play(step,b,1,()=>{at(p,sh[0][0],sh[0][1]);at(q,o.x,o.y)});ok(lost(p)===0&&near(lost(q),.35),'the storm: behind a crystal is safe, open ground costs 35%');
+  until(step,beat(b,2));const cr=b.fin.cr,o2=clear(b,cr,150);full(list);play(step,b,2,()=>{at(p,cr[0][0]+20,cr[0][1]);at(q,o2.x,o2.y)});ok(near(lost(p),.2)&&lost(q)===0,'then the crystals burst: 20% beside one, nothing away from them');
+  until(step,()=>!b.fin);ok(b.act!=='final'&&b.wornT===F.worn,'surviving leaves it worn out for '+F.worn+' seconds');const x0=b.x,y0=b.y;at(p,b.x+60,b.y);at(q,b.x-60,b.y);full(list);step(30);ok(Math.hypot(b.x-x0,b.y-y0)<1&&!b.tel&&lost(p)===0&&lost(q)===0,'a worn-out boss neither moves nor attacks');
+  const hits=k=>{let t=0;for(let i=0;i<k;i++){b.hp=b.maxHp*.2;b.buried=false;b.ghostT=0;b.staggerT=0;b.dodgeUntil=0;T.G.t+=1;T.G.p=p;const h=b.hp;T.hitEnemy(b,50,0,0);t+=h-b.hp}return t/k},crit=p.s.crit;p.s.crit=-1;const w1=hits(8);step(Math.ceil(F.worn*30)+2);ok(!(b.wornT>0),'and then recovers');const w0=hits(8);p.s.crit=crit;
+  ok(w1/w0>1.35&&w1/w0<1.65,'while worn out it takes 50% more damage (×'+(w1/w0).toFixed(2)+')');
+  b.hp=b.maxHp*.1;step(3);ok(b.act!=='final'&&!b.fin,'the final attack comes once per fight')}
+ // 2. Gloom Eye, Abyssal Gaze
+ {const {p,list,b,step}=go(2,['Detective','Ranger']),q=list[1];step();until(step,beat(b,0));ok(b.fin.k==='lines'&&b.fin.z.l.length===2,'Abyssal Gaze: a thin line aims at each player');
+  const l=b.fin.z.l[1],a=Math.atan2(l[3]-l[1],l[2]-l[0]),px=p.x,py=p.y,qx=q.x-Math.sin(a)*90,qy=q.y+Math.cos(a)*90;full(list);play(step,b,0,()=>{at(p,px,py);at(q,qx,qy)});ok(near(lost(p),.3)&&lost(q)===0,'staying in your line costs 30%, stepping aside nothing');
+  until(step,beat(b,1));full(list);p.input.ax=b.x;p.input.ay=b.y;q.input.ax=q.x*2-b.x;q.input.ay=q.y*2-b.y;play(step,b,1,()=>{at(p,px,py);at(q,qx,qy)});ok(p.stunT>0&&!(q.stunT>0)&&lost(p)===0,'the great eye stuns whoever faces it; looking away is safe');
+  until(step,active(b));full(list);const t0=b.actT;until(step,()=>!active(b)());ok(near(lost(p),.45)&&near(lost(q),.45),'the beam turns a full circle and hits each player once: 45%')}
+ {const {list,b,step}=go(2,['Detective','Ranger']),q=list[1];step();until(step,active(b));const T0=b.fin.T;let n=0;
+  for(let k=0;k<3;k++){step();const a=T.finSweepA(b,b.fin);at(q,b.x+Math.cos(a+Math.PI)*70,b.y+Math.sin(a+Math.PI)*70);T.G.t+=.3;T.G.p=q;T.hitEnemy(b,5,a,0);n++}step();
+  ok(b.fin&&b.fin.ph===2&&b.fin.eye>=3,'in a party, three hits on the eye on its back stop the beam early')}
+ {const {p,b,step}=go(2);step();until(step,active(b));full([p]);for(let k=0;k<200&&active(b)();k++){p.inv=1;step()}ok(lost(p)===0,'alone, dodging through the beam avoids it')}
+ // 3. Banshee Phantasm, Death Wail
+ {const {p,b,step}=go(3);const bells=()=>T.G.props.filter(o=>o.kind==='bell'&&o.arena);bells().forEach(o=>{o.done=true});step();ok(b.act==='final'&&bells().every(o=>!o.done),'Death Wail: both bells are ready when it starts');
+  until(step,beat(b,0));at(p,b.x,b.y+300);const d0=Math.hypot(p.x-b.x,p.y-b.y);step(10);ok(Math.hypot(p.x-b.x,p.y-b.y)<d0-5,'she pulls players closer while she draws breath');
+  const g=b.fin.z.g;full([p]);play(step,b,0,()=>{const o=round(b,g,220);at(p,o.x,o.y)});ok(lost(p)===0,'a scream is a ring with one gap: standing in the gap is safe');
+  until(step,beat(b,1));const g2=b.fin.z.g;ok(Math.abs(Math.atan2(Math.sin(g2-g),Math.cos(g2-g)))>1,'the next gap is somewhere new');full([p]);play(step,b,1,()=>{const o=round(b,g2+Math.PI,220);at(p,o.x,o.y)});
+  ok(near(lost(p),.3)&&p.hushT>0&&T.abilityBlocked(p),'outside the gap it costs 30%, and you cannot use abilities for 4 seconds');p.hushT=0;
+  until(step,beat(b,2));T.G.t+=1;T.bellStrike(bells()[0],p);ok(b.act==='final'&&b.fin.z.off&&b.fin.ph===2&&!(b.staggerT>0),'a bell rung during a scream breaks that scream only');
+  until(step,()=>!b.fin);ok(b.wornT>0,'and she is worn out after the last one');for(let i=0;i<200;i++){b.hp=b.maxHp*.2;step();if(b.act==='final')break}ok(b.act!=='final','Death Wail does not come back')}
+ // 4. Chitin Horror, Carapace Cataclysm
+ {const {p,list,b,step}=go(4,['Detective','Ranger']),q=list[1];step();until(step,beat(b,0));ok(b.fin.k==='plates'&&b.fin.z.l.length===4,'Carapace Cataclysm: its plates fly back along a line through each player, and two more');
+  const l=b.fin.z.l[1],a=Math.atan2(l[3]-l[1],l[2]-l[0]),o=clear(b,[],0),px=p.x,py=p.y;let qx=q.x,qy=q.y;for(let k=60;k<400&&b.fin.z.l.some(L=>T.pointOnLine({x:qx,y:qy,r:13},{x:L[0],y:L[1]},{x:L[2],y:L[3]},40));k+=20){qx=q.x-Math.sin(a)*k;qy=q.y+Math.cos(a)*k}
+  full(list);play(step,b,0,()=>{at(p,px,py);at(q,qx,qy)});ok(near(lost(p),.3)&&lost(q)===0,'staying on your line costs 30%, stepping off nothing');
+  until(step,active(b));full(list);for(let k=0;k<200&&active(b)();k++){at(p,b.x+b.r+10,b.y);step()}ok(near(lost(p),.25),'its armoured charge hits on contact, once: 25%');
+  until(step,beat(b,2));const g=b.fin.z.g;full(list);play(step,b,2,()=>{const A=round(b,g,200),B=round(b,g+Math.PI/4,200);at(p,A.x,A.y);at(q,B.x,B.y)});ok(lost(p)===0&&near(lost(q),.4),'then its shell bursts into blades: a gap is safe, the rest costs 40%')}
+ // 5. Spore Brute, Rot Bloom
+ {const {p,list,b,step}=go(5,['Detective','Ranger','Sage']),q=list[1],w=list[2];step();until(step,beat(b,0));full(list);
+  play(step,b,0,()=>{const A=round(b,0,b.r+p.r+3),B=round(b,2,200),C=round(b,4,370);at(p,A.x,A.y);at(q,B.x,B.y);at(w,C.x,C.y)});ok(lost(p)===0&&near(lost(q),.3)&&lost(w)===0,'Rot Bloom: the double-fist slam is a wide ring: hug it or run far, between costs 30%');
+  until(step,beat(b,1));ok(b.fin.z.s.length===2,'in a party two clean circles appear');const c=b.fin.z.s[0],o=clear(b,b.fin.z.s,120);until(step,active(b));full(list);for(let k=0;k<400&&active(b)();k++){at(p,c[0],c[1]);at(q,o.x,o.y);at(w,c[0]+20,c[1]);step()}
+  ok(lost(p)===0&&lost(w)===0&&near(lost(q),.48,.05),'poison fills the arena for 6 seconds: 8% a second outside a clean circle ('+pc(lost(q))+'), nothing inside')}
+ {const seed=(chars,where)=>{const {list,b,step}=go(5,chars);step();until(step,beat(b,2));const c=list.find(q=>q.id===b.fin.z.id);full(list);play(step,b,2,()=>where(list,c));return{list,c}};
+  {const {list}=seed(['Detective','Ranger','Sage','Phantom'],(l,c)=>l.forEach((q,i)=>at(q,c.x+(i%2)*28,c.y+(i>>1)*28)));ok(list.every(q=>near(lost(q),.4)),'the seed: four players together share it, 40% each')}
+  {const {list,c}=seed(['Detective','Ranger'],(l,c)=>l.forEach(q=>q===c?at(q,c.x,c.y):at(q,c.x+300,c.y)));const o=list.find(q=>q!==c);ok((c.deadT>0||c.hp<=0)&&lost(o)===0,'a carrier left alone takes all 160% and goes down; the others are untouched')}
+  {const {list}=seed(['Detective'],(l,c)=>at(c,c.x,c.y));ok(near(lost(list[0]),.4),'alone, the seed costs 40%')}}
+ // 6. Flesh Amalgam, Feast of Flesh
+ {const {p,list,b,step}=go(6,['Detective','Ranger']),q=list[1];step();until(step,beat(b,0));const l=b.fin.z.l[1],a=Math.atan2(l[3]-l[1],l[2]-l[0]),px=p.x,py=p.y,qx=q.x-Math.sin(a)*90,qy=q.y+Math.cos(a)*90;full(list);
+  play(step,b,0,()=>{at(p,px,py);at(q,qx,qy)});ok(near(lost(p),.35)&&p.finGrab&&!q.finGrab&&b.fin.ph===1,'Feast of Flesh: its arms shoot out at every player, and catch whoever stays (35%)');
+  const d0=Math.hypot(p.x-b.x,p.y-b.y);step(20);const d1=Math.hypot(p.x-b.x,p.y-b.y);ok(d1<d0-30&&lost(p)>.38&&T.envSpeed(p)===0,'a caught player is dragged to the chest mouth, losing life, and cannot walk ('+Math.round(d0)+' to '+Math.round(d1)+', '+pc(lost(p))+', speed '+T.envSpeed(p)+')');
+  T.G.t+=1;T.G.p=q;T.hitEnemy(b,5,0,0);ok(!p.finGrab&&!(p.grabT>0),'an ally hitting it frees them')}
+ {const {p,b,step}=go(6);step();until(step,beat(b,0));const px=p.x,py=p.y;play(step,b,0,()=>at(p,px,py));ok(p.finGrab,'alone, you are caught too');for(let k=0;k<2;k++){T.G.t+=1;T.G.p=p;T.hitEnemy(b,5,0,0)}ok(p.finGrab,'two of your own hits are not enough');T.G.t+=1;T.G.p=p;T.hitEnemy(b,5,0,0);ok(!p.finGrab,'a third struggles you free');
+  until(step,beat(b,1));const hp=b.hp;full([p]);play(step,b,1,()=>{const o=round(b,1,b.r+p.r+20);at(p,o.x,o.y)});ok(near(lost(p),.5)&&b.hp>hp,'the bite costs 50% beside its mouth and heals it')}
+ // 7. Rusted Ghoul, Iron Requiem
+ {const {p,list,b,step}=go(7,['Detective','Ranger']),q=list[1];at(p,b.x,b.y+150);at(q,b.x+160,b.y+250);step();until(step,beat(b,0));const l=b.fin.z.l[0],a=Math.atan2(l[3]-l[1],l[2]-l[0]),nx=-Math.sin(a),ny=Math.cos(a),sd=Math.sign((q.x-b.x)*nx+(q.y-b.y)*ny)||1,px=p.x,py=p.y,qx=q.x+nx*sd*120,qy=q.y+ny*sd*120;full(list);
+  play(step,b,0,()=>{at(p,px,py);at(q,qx,qy)});ok(near(lost(p),.3)&&p.rust>=15&&lost(q)===0,'Iron Requiem: the first blow cracks a line across the arena (30%) and rusts your armour');
+  until(step,beat(b,1));const g=b.fin.z.a;full(list);play(step,b,1,()=>{const A=round(b,g,b.r+40),B=round(b,g+Math.PI,b.r+40);at(p,A.x,A.y);at(q,B.x,B.y)});ok(near(lost(p),.4)&&lost(q)===0,'the second is a half-circle swing: behind him is safe, in front costs 40%');
+  until(step,beat(b,2));full(list);play(step,b,2,()=>{const A=round(b,1,b.r+p.r+14),B=round(b,1+Math.PI,b.r+380);at(p,A.x,A.y);at(q,B.x,B.y)});ok(near(lost(p),.5)&&lost(q)===0,'the third drives the sword into the ground: 50% close, nothing far away')}
+ {const {b,step}=go(7);b.phase=1;step();until(step,beat(b,0));b.hp=b.maxHp*.19;T.bossPhaseCheck(b);ok(b.phase===2&&b.act==='final'&&b.fin&&b.fin.b===0&&!(b.breatherT>0),'a phase change during a final attack (the Ghoul at 20%) does not cut it short')}
+ {const {p,b,step}=go(7);step();until(step,beat(b,2));const c=T.G.props.find(o=>o.kind==='ghoulCoil');c.t=1;c.by=1;b.x=c.x;b.y=c.y;at(p,c.x+250,c.y);step(2);ok(!b.fin&&b.staggerT>0&&!(b.wornT>0)&&b.act!=='final','luring the Ghoul onto the charged coil breaks the last blow and staggers it')}
+ // 8. Cyber Dread, Overload Protocol
+ {const {p,b,step}=go(8);step();until(step,beat(b,0));ok(b.fin.k==='dark'&&b.fin.dark===1&&b.fin.need===6,'Overload Protocol: the lights go out and it plugs in its tail (6 hits cut it alone)');
+  until(step,active(b));full([p]);const px=p.x,py=p.y;for(let k=0;k<200&&active(b)();k++){at(p,px,py);step()}ok(near(lost(p),.25),'a laser wave crosses the arena: 25% if it passes you');
+  until(step,active(b));full([p]);for(let k=0;k<200&&active(b)();k++){p.x=px;p.y=py;p.inv=1;step()}ok(lost(p)===0,'dodging through the second wave avoids it');
+  until(step,beat(b,3));for(let k=0;k<6;k++){const o=round(b,b.ang+Math.PI,b.r+20);at(p,o.x,o.y);T.G.t+=1;T.G.p=p;T.hitEnemy(b,5,0,0)}ok(b.fin.cut>=b.fin.need,'hitting it from behind cuts the tail');full([p]);play(step,b,3,()=>at(p,px,py));ok(near(lost(p),.25),'then the overload costs 25% instead of 75%')}
+ {const {list,b,step}=go(8,['Detective','Ranger']);step();until(step,beat(b,0));ok(b.fin.need===10,'in a party the tail takes 10 hits');until(step,beat(b,3));full(list);const ps=list.map(q=>[q.x,q.y]);play(step,b,3,()=>list.forEach((q,i)=>at(q,ps[i][0],ps[i][1])));ok(list.every(q=>near(lost(q),.75)),'an uncut overload costs everyone 75%')}
+ // 9. Void Weaver, The Unmaking
+ {const {p,list,b,step}=go(9,['Detective','Ranger']),q=list[1];step();until(step,beat(b,0));const r0=T.G.arena.r;ok(b.fin.k==='threads'&&b.fin.z.l.length===4&&b.fin.r0===r0,'The Unmaking: its four arms string threads across the arena');
+  const L=b.fin.z.l[0],mx=(L[0]+L[2])/2,my=(L[1]+L[3])/2,o=(()=>{for(let k=0;k<300;k++){const c=round(b,k*.37,100+k%6*40);if(!b.fin.z.l.some(l=>T.pointOnLine({x:c.x,y:c.y},{x:l[0],y:l[1]},{x:l[2],y:l[3]},50)))return c}return null})();full(list);
+  play(step,b,0,()=>{at(p,mx,my);at(q,o.x,o.y)});ok(near(lost(p),.25)&&lost(q)===0,'when they snap, standing on one costs 25%');
+  until(step,beat(b,1));ok(T.G.arena.r<r0-40,'the floor comes apart from the edge ('+Math.round(r0)+' to '+Math.round(T.G.arena.r)+')');full(list);at(q,T.G.arena.x+T.G.arena.r+60,T.G.arena.y);for(let k=0;k<20;k++){q.inv=0;step()}ok(lost(q)>0&&Math.hypot(q.x-T.G.arena.x,q.y-T.G.arena.y)<T.G.arena.r+40,'outside it hurts and pushes you back in');
+  until(step,beat(b,2));const z=b.fin.z;full(list);play(step,b,2,()=>{at(p,z.x,z.y);const c=round(b,Math.atan2(z.y-b.y,z.x-b.x)+Math.PI,130);at(q,c.x,c.y)});ok(lost(p)===0&&near(lost(q),.75,.06),'the star collapses: the calm centre is safe, anywhere else costs 75%');
+  until(step,()=>!b.fin);ok(T.G.arena.r===r0,'and the floor comes back afterwards')}
+ // 10. Nameless King, The Last Night
+ {const {p,list,b,step}=go(10,['Detective','Ranger']),q=list[1];step();until(step,beat(b,0));ok(b.fin.k==='dark'&&b.fin.dark===1,'The Last Night: every eye opens and the stage goes black');
+  const ks=[];for(const i of [1,2]){until(step,beat(b,i));const f=b.fin,bt=T.finBeat(b,f),k=f.k;ks.push(k);let hot=null;for(let j=0;j<400&&!hot;j++){const c=round(b,j*.53,40+j%9*40);if(T.FIN[k].hit(b,f,bt,{x:c.x,y:c.y,r:13}))hot=c}full(list);
+   play(step,b,i,()=>{if(hot)at(p,hot.x,hot.y)});ok(near(lost(p),.25),'echo '+i+': '+k+' from an earlier boss, 25%')}ok(ks[0]!==ks[1]&&ks.every(k=>F.echo[k]),'the two echoes are different earlier beats');
+  until(step,beat(b,3));const z=b.fin.z;ok(b.fin.T===12&&z.r===60+12*2,'Final Toll: a bell counts down 12 seconds over a crown big enough for the party');full(list);play(step,b,3,()=>{at(p,z.x-15,z.y);at(q,z.x+15,z.y)});ok(lost(p)===0&&lost(q)===0,'everyone standing together on the crown survives it')}
+ {const {p,list,b,step}=go(10,['Detective','Ranger']),q=list[1];step();until(step,beat(b,3));const z=b.fin.z;full(list);play(step,b,3,()=>{at(p,z.x,z.y);at(q,z.x+z.r+120,z.y)});ok(lost(p)===0&&(q.deadT>0||q.hp<=0),'anyone off the crown takes 100% and goes down')}
+ {const {p,b,step}=go(10);step();until(step,beat(b,3));ok(b.fin.T===18,'alone, the toll counts 18 seconds');b.guard=(b.guardMax||100)-1;T.bossGuard(b,5);ok(!b.fin&&b.staggerT>0&&b.act!=='final','staggering him breaks Final Toll')}
+ // AI teammates know every answer: one that goes where finGoal says (and dodges when told) is never hit, except by the
+ // seed it shares; it hits the Cyber Dread's tail from behind, so the overload is weaker.
+ {const got=[];for(let n=1;n<=10;n++){const {p,list,b,step}=go(n,['Detective','Ranger']),q=list[1];full(list);step();let k=0;
+   for(;k<2400&&b.fin;k++){p.hp=p.s.maxHp;p.deadT=0;const g=T.finGoal(b,q);if(g){if(g.dash)q.inv=Math.max(q.inv||0,.32);else if(g.x!==undefined){q.x=g.x;q.y=g.y}if(g.look){q.input.ax=g.look.x;q.input.ay=g.look.y}if(b.fin.need&&k%5===0){T.G.t+=.2;T.G.p=q;T.hitEnemy(b,1,0,0)}}else{q.input.ax=b.x;q.input.ay=b.y}step()}
+   const cap=n===5?.8:n===8?.25:0;got.push(pc(lost(q)));ok(!b.fin&&lost(q)<=cap+.03,'stage '+n+': an AI teammate following its final attack answers takes '+pc(lost(q))+(cap?' (at most '+pc(cap)+')':''))}}
+ // Online: browsers get the beat and its zones, never the server's bookkeeping
+ {const {p,b,step,rr}=go(1);step();until(step,beat(b,0));const snap=sync.snapshot(rr,p,sync.newClient(),1),e=snap.e&&snap.e[0].find(o=>o.id===b.id);const fin=e&&JSON.parse(e.fin);
+  ok(fin&&fin.k==='drop'&&fin.z.s.length===1&&e.act==='final'&&e.actT>0,'online, the snapshot carries the beat, its zones and its timer');ok(!('finHit' in e)&&!('finTk' in e),'but not who was hit or the drain timers')}
+ T.FINAL.on=false}
 // C-73: day and night rules read from one table.
 {const DN=T.DAYNIGHT,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),at=h=>T.period(h).id,VM_MATH=()=>T.G.constructor.constructor('return Math')(); // the rules run in their own vm realm, with their own Math
  ok([[0,'night'],[4.99,'night'],[5,'dawn'],[7.99,'dawn'],[8,'day'],[16.99,'day'],[17,'dusk'],[19.99,'dusk'],[20,'night'],[23.99,'night'],[24,'night'],[-1,'night']].every(([h,id])=>at(h)===id),'four periods cover the clock: dawn 05-08, day 08-17, dusk 17-20, night 20-05');

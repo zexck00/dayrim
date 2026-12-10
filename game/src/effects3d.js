@@ -1049,10 +1049,14 @@ const vxBoss=e=>vxCast('bosses')&&!!(FX3.mod&&FX3.mod.BOSS_BLOCKS&&FX3.mod.BOSS_
 /* Phase 8 adds: side (the Flesh Amalgam's two bodies, the second with its own body), down (a downed body), reach (how far the
    one it grabs or hooks stands, for the stretching arm and the hook's chain), over (the Cyber Dread overheated), open (the
    Void Weaver's guard opened by a cut thread) and tailCut (the Dread's tail, which no rule cuts yet) */
+/* The final attack for the block body (Phase 9B): fin 0 while a beat's warning fills (or the opening scene), 1 from the blow; fq how
+   far along; fk the beat (FIN in game.js); rel the rest after an active beat, when the body eases back */
+function vxFinOf(e){const f=e.act==='final'&&e.fin;if(!f)return{fin:-1};const T=f.T||1,a=e.actT||0,el=T-a;
+  if(f.b<0||f.ph===0)return{fin:0,fq:clamp(1-a/T,0,1),fk:f.b<0?'scene':f.k};return{fin:1,fq:f.rel?clamp(1-el/.6,0,1):clamp(el/.9,0,1),fk:f.k,rel:!!f.rel}}
 function vxBossOf(e){const face=vxFacing(e,e.ang||0,false),two=e.fleshSide===2;if(!e.line&&!two)VX_BOSS_FACE.set(e.art,face);
   const tid=e.act==='fleshGrasp'?e.graspId:e.act==='ghoulHook'?e.hookId:0,tq=tid&&G.players.find(q=>(q.id||1)===tid);
   return{kind:'boss',key:'boss:'+e.art,uid:'boss:'+e.art+(two?':2':''),art:e.art,x:e.x,y:e.y,face,size:e.fleshSplit?.84:1,act:e.act,actT:e.actT||0,tel:e.tel&&e.tel.dur?{k:e.tel.k,dur:e.tel.dur}:null,moving:!!e.moving,
-    flash:e.flash||0,recoil:e.recoil||0,stag:e.staggerT||0,phase:e.phase||0,buried:!!e.buried,eyeT:e.eyeT||0,eyeA:e.eyeA||0,ghost:(e.ghostT||0)>0,fin:e.act==='final'?e.finPh||0:-1,still:reduced,blob:(e.r||30)+8,sink:typeof inWater==='function'&&!e.line&&inWater(e),
+    flash:e.flash||0,recoil:e.recoil||0,stag:e.staggerT||0,phase:e.phase||0,buried:!!e.buried,eyeT:e.eyeT||0,eyeA:e.eyeA||0,ghost:(e.ghostT||0)>0,...vxFinOf(e),still:reduced,blob:(e.r||30)+8,sink:typeof inWater==='function'&&!e.line&&inWater(e),
     side:e.fleshSplit?e.fleshSide||0:0,down:!!e.fleshDown,reach:tq?Math.hypot(tq.x-e.x,tq.y-e.y):0,over:!!e.overheat,open:e.guardOpen||0,tailCut:!!e.tailCut}}
 const vxBossTop=e=>{const z=FX3.layer&&FX3.layer.voxTop&&FX3.layer.voxTop('boss:'+e.art),a=FX3.mod?FX3.mod.ISO_ELEV:.8;return(z||e.ah||100)*Math.cos(a)+11*Math.sin(a)+8};
 function vxBossDraw(e){const top=vxBossTop(e),t=G.t;W3.heroes.push(vxBossOf(e));W3.skip={boss:e};try{drawBoss(e)}finally{W3.skip=null}
@@ -1060,7 +1064,49 @@ function vxBossDraw(e){const top=vxBossTop(e),t=G.t;W3.heroes.push(vxBossOf(e));
   if(e.staggerT>0&&!reduced)for(let i=0;i<7;i++){const a=i*TAU/7+t*4;vxB(e.x+Math.cos(a)*(e.r*.8),e.y+Math.sin(a)*(e.r*.8),top*.95+Math.sin(a*2+t*5)*2,i%2?3:4.4,i%2?0xffffff:0xffe860,1)}
   const dig=e.act==='rise'?clamp(1-e.actT/.95,0,1):e.act==='burrow'?clamp(1-e.actT/1.1,0,1):e.act==='erupt'&&e.tel?clamp(1-e.actT/e.tel.dur,0,1):-1;
   if(dig>=0&&!reduced)for(let i=0;i<16;i++){const u=vxFr(t*1.8+i/16),a=i*2.4+t,R=e.r*(.5+u*.9);vxB(e.x+Math.cos(a)*R,e.y+Math.sin(a)*R,Math.sin(u*Math.PI)*22*(.5+dig),5*(1-u)+1.2,i%3?0x6a5a48:0x8a7a62,0)}
-  W3.tags.push({o:e,up:top,min:.92,draw(){markUp=top;try{drawCombatMarker(e);drawTargetMark(e)}finally{markUp=0}}})}
+  vxBossFx(e);W3.tags.push({o:e,up:top,min:.92,draw(){markUp=top;try{drawCombatMarker(e);drawTargetMark(e)}finally{markUp=0}}})}
+/* Phase 9B: what a block boss throws up, read from the rules each frame (so it is the same online): dust where it charges, cracks
+   and dust where a slam lands, shards from a nova, chunks that fall off it at each new phase, and its aura in blocks, which grows
+   with each phase. The warnings stay painted on the ground (drawFinal, the tels); these only add to them */
+const VX_BFX=new Map(),BFX_SLAM=new Set(['slam','sporeSlam','slam3','ghoulCleave']),BFX_NOVA=new Set(['nova','pulse','cyberGrid','toxicStorm']),BFX_RUN=new Set(['charge','chitinCharge']),
+  BEAT_FX={drop:'crack',band:'crack',seed:'crack',crack:'crack',impale:'crack',swing:'dust',charge:'dust',bite:'dust',arms:'dust',storm:'shard',burst:'shard',plates:'shard',wave:'shard',overload:'shard',star:'shard',shell:'shard'},
+  /* the body's own two colours, for the pieces that come off it */
+  BFX_SHED={'Crystal Scurrier':[0x6834ac,0xb882f4],'Gloom Eye':[0x3a2c54,0x6a5590],'Banshee Phantasm':[0x6c80a0,0x93a7c4],'Chitin Horror':[0x3e4860,0x6c7c98],'Spore Brute':[0x3c3452,0x4cac48],
+    'Flesh Amalgam':[0x60404c,0x8a1c2a],'Rusted Ghoul':[0x5e4a56,0x8a5244],'Cyber Dread':[0x3a3046,0x7a7486],'Void Weaver':[0x40266e,0x8a66c2],'Nameless King':[0x181232,0xbaa2ba]},
+  /* the aura of each boss (AURA in monsters.js) in blocks: s the style, n how many, two colours, z and r as parts of its height */
+  BFX_AURA={'Crystal Scurrier':{s:'orbit',n:7,c:[0xc080ff,0xff70a0],z:.4,r:.55},'Gloom Eye':{s:'eyes',n:4,c:[0xf8f4e4,0xc25a6a],z:.5,r:.6},'Banshee Phantasm':{s:'rise',n:8,c:[0xc8f0ff,0xa8dce4],r:.45},
+    'Chitin Horror':{s:'low',n:10,c:[0xe8463f,0x3a1820],r:.5},'Spore Brute':{s:'rise',n:10,c:[0x90e040,0xc8f080],r:.5},'Flesh Amalgam':{s:'ring',n:16,c:[0xa8302a,0xe8463f],z:.4,r:.6},
+    'Rusted Ghoul':{s:'rise',n:9,c:[0xf0a040,0xff6a5f],r:.35},'Cyber Dread':{s:'arcs',n:3,c:[0x70e0c0,0xff6a5f],z:.45,r:.55},'Void Weaver':{s:'orbit',n:6,c:[0xc080ff,0xfcecff],z:.5,r:.62},
+    'Nameless King':{s:'ring',n:12,c:[0xe8463f,0x3a1418],z:.45,r:.6}},
+  vxHash=i=>vxFr(Math.sin(i*127.1+311.7)*43758.5453);
+function vxBossFx(e){const t=G.t,H=(FX3.layer&&FX3.layer.voxTop&&FX3.layer.voxTop('boss:'+e.art))||e.ah||100,ph=e.phase||0;let s=VX_BFX.get(e.art);
+  if(!s||t<s.t0)VX_BFX.set(e.art,s={act:e.act,ph,fp:-1,fb:-9,list:[],t0:t});s.t0=t;
+  const f=e.act==='final'&&e.fin?e.fin:null,fp=f?f.ph:-1,fb=f?f.b:-9,A=AURA[e.art],c=A?A.c.split(',').reduce((v,x)=>v*256+(+x),0):0xe8463f,
+    add=(k,dur,x,y,R)=>{if(s.list.length<12)s.list.push({k,t,dur,x,y,R})},fx=e.x+Math.cos(e.ang||0)*e.r*.6,fy=e.y+Math.sin(e.ang||0)*e.r*.6;
+  if(e.act!==s.act){if(BFX_SLAM.has(s.act)){add('crack',1.6,fx,fy,e.r*2.2);add('dust',1,fx,fy,e.r*1.4)}if(BFX_NOVA.has(s.act))add('shard',1.1,e.x,e.y,e.r*3)}
+  if(f&&fb>=0&&fb===s.fb&&s.fp===0&&fp>0){const k=BEAT_FX[f.k],z=f.z||{},sd=f.k==='seed'&&G.players.find(q=>(q.id||1)===z.id),
+      at=f.k==='drop'&&z.s?z.s.map(([x,y])=>[x,y,70]):sd?[[sd.x,sd.y,110]]:[[e.x,e.y,e.r*2.6]];/* crystals fall on the spots, the seed bursts on its carrier */
+    for(const [x,y,R] of at){if(k==='crack'){add('crack',1.6,x,y,R);add('dust',1,x,y,R*.6)}else if(k)add(k,1.1,x,y,k==='shard'?e.r*3:R*.6)}}
+  if(ph>s.ph)add('shed',3,e.x,e.y,e.r);s.act=e.act;s.ph=ph;s.fp=fp;s.fb=fb;
+  s.list=s.list.filter(o=>t-o.t<o.dur);const still=reduced;
+  for(const o of s.list){const u=clamp((t-o.t)/o.dur,0,1),R=o.R;
+    if(o.k==='crack'){const g=clamp(u/.12,0,1),fd=1-clamp((u-.6)/.4,0,1);for(let i=0;i<9;i++){const a=i*TAU/9+vxHash(i+o.t)*.5,L=R*(.6+.4*vxHash(i*3+o.t))*g;
+      for(let d=10,j=0;d<L;d+=9,j++){const z=Math.sin(j*1.9+i)*3.5;vxB(o.x+Math.cos(a)*d-Math.sin(a)*z,o.y+Math.sin(a)*d+Math.cos(a)*z,.5,4.6*fd*(1-d/R*.4),0x1a1210,0);if(u<.5&&j%2)vxB(o.x+Math.cos(a)*d,o.y+Math.sin(a)*d,1.5,2.2*(1-u*2),c,1)}}}
+    else if(o.k==='dust')for(let i=0;i<16;i++){const a=i*TAU/16+vxHash(i+o.t),rr=R*(.5+u*.9);vxB(o.x+Math.cos(a)*rr,o.y+Math.sin(a)*rr,3+u*26*(.6+.4*vxHash(i*7)),7*(1-u)+1,i%3?0x8a7a62:0xb0a184,0)}
+    else if(o.k==='shard')for(let i=0;i<14;i++){const a=i*TAU/14+.3,rr=R*u*(.6+.4*vxHash(i*5+o.t)),z=Math.max(1,H*.4+90*u-140*u*u);vxB(o.x+Math.cos(a)*rr,o.y+Math.sin(a)*rr,z,5*(1-u*.6),i%2?c:0xffffff,1)}
+    else if(o.k==='shed'){const cs=BFX_SHED[e.art]||[0x444444,0x888888],fl=clamp((t-o.t)/.55,0,1),fd=1-clamp((u-.75)/.25,0,1);for(let i=0;i<10;i++){const a=i*TAU/10+vxHash(i+o.t)*.6,z0=H*(.35+.4*vxHash(i*11)),d=R*(.5+1.1*fl*(.7+.3*vxHash(i*13)));
+      vxB(o.x+Math.cos(a)*d,o.y+Math.sin(a)*d,Math.max(2,z0*(1-fl*fl))+(fl>=1?0:Math.sin(fl*Math.PI)*8),(5+3*vxHash(i*17))*fd,cs[i%2],0)}}}
+  // dust behind a charge
+  if(BFX_RUN.has(e.act)&&e.moving&&!still){const a=(e.ang||0)+Math.PI;for(let i=0;i<8;i++){const u=vxFr(t*2.2+i/8),d=e.r*.6+u*50,sd=(vxHash(i)-.5)*e.r;vxB(e.x+Math.cos(a)*d-Math.sin(a)*sd,e.y+Math.sin(a)*d+Math.cos(a)*sd,2+u*14,6*(1-u)+1,i%3?0x8a7a62:0xb0a184,0)}}
+  // the aura: more of it and faster with each phase and in the final attack
+  const B=BFX_AURA[e.art];if(!B||e.buried)return;const k=1+.4*ph+(f?.5:0),n=Math.round(B.n*Math.min(2,k)),tt=still?0:t*(f?1.6:1),R0=H*(B.r||.5),Z0=H*(B.z||.4);
+  for(let i=0;i<n;i++){const q=i/n,a=q*TAU+tt*(B.s==='orbit'?1.6:.5);
+    if(B.s==='orbit'){const x=e.x+Math.cos(a)*R0,y=e.y+Math.sin(a)*R0,z=Z0+Math.sin(tt*2+i)*5;vxB(x,y,z,5,B.c[i%2],1);vxB(x,y,z+4.5,3,B.c[i%2],1)}
+    else if(B.s==='eyes'){const b=Math.sin(tt*3+i)>.85,x=e.x+Math.cos(a+i*1.6)*R0,y=e.y+Math.sin(a+i*1.6)*R0,z=Z0+Math.sin(tt*1.3+i)*H*.25;if(!b){vxB(x,y,z,6,B.c[0],1);vxB(x,y-1,z+.5,2.8,B.c[1],1)}}
+    else if(B.s==='rise'){const u=vxFr(tt*.6+q),x=e.x+Math.sin(i*2.1+tt)*R0*(.6+.5*u),y=e.y+Math.cos(i*1.7+tt*.8)*R0*.6;vxB(x,y,u*H*1.1,(5.5-i%2*1.5)*(1-u)+.8,B.c[i%2],1)}
+    else if(B.s==='low'){const fl=.5+.5*Math.sin(tt*6+i*1.7);vxB(e.x+Math.cos(a)*R0,e.y+Math.sin(a)*R0,2+fl*4,2.5+fl*2.5,B.c[i%2],i%2?0:1)}
+    else if(B.s==='ring'){const fl=.5+.5*Math.sin(tt*6+i*1.7);vxB(e.x+Math.cos(q*TAU)*R0,e.y+Math.sin(q*TAU)*R0,Z0+fl*6,3+fl*3.5,B.c[i%2],i%2?0:1)}
+    else if(B.s==='arcs')for(let j=0;j<6;j++){const b=tt*4+i*2.1+j*.18,x=e.x+Math.cos(b)*R0,y=e.y+Math.sin(b)*R0*.8;vxB(x,y,Z0+Math.sin(b*1.5)*H*.2,3.2-j*.35,B.c[i%2],1)}}}
 /* A boss's death (the bossdie effect, 1.5 s): its body breaks up where it stood, facing the way it last faced */
 function vxBossDie(f){if(!vxBoss(f))return false;const q=1-clamp(f.t/f.m,0,1),face=VX_BOSS_FACE.has(f.art)?VX_BOSS_FACE.get(f.art):f.fs<0?Math.PI:0;
   W3.heroes.push({kind:'boss',key:'boss:'+f.art,uid:'boss:'+f.art,art:f.art,x:f.x,y:f.y,face,size:1,act:'die',die:q,still:reduced,blob:(f.ah||100)*.36*(1-q*.6)});return true}

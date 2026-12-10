@@ -34,11 +34,59 @@ function drawBossUlt(f){const a=AURA[f.art],col=a?a.c:'255,90,80',q=1-f.t/f.m,in
   ctx.font='900 '+Math.round(sz)+'px "Cinzel",serif';ctx.lineWidth=6;ctx.strokeStyle='rgba(12,4,4,.9)';ctx.strokeText(f.move,tx,cy+sz*.2,maxW);const tg=ctx.createLinearGradient(0,cy-sz*.6,0,cy+sz*.3);tg.addColorStop(0,'#fff6e2');tg.addColorStop(1,'#d8bf96');ctx.fillStyle=tg;ctx.fillText(f.move,tx,cy+sz*.2,maxW);
   ctx.font='700 '+Math.round(sz*.36)+'px "Alegreya",serif';ctx.fillStyle='#e0b878';ctx.fillText(f.name,tx,cy+sz*.75,maxW);ctx.restore();
   if(q>.74&&q<.9){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='rgba(255,'+(reduced?200:240)+',220,'+((reduced?.25:.8)*(1-(q-.74)/.16)).toFixed(2)+')';ctx.fillRect(0,0,W,H)}}
-/* The final attack's locked danger zone: a pulsing red area that fills as the strike nears. It is drawn exactly where it hits */
-function drawFinalZone(e){const z=e.finalAim;if(!z)return;const ctx=vxGround(),q=clamp(1-(e.actT||0)/FINAL.tel,0,1),pul=.5+.5*Math.sin(G.t*18),a=AURA[e.art],col=a?a.c:'255,90,80';
-  ctx.save();ctx.fillStyle='rgba(232,50,40,'+(.12+.25*q).toFixed(3)+')';ctx.strokeStyle='rgba(255,'+Math.round(90+120*pul)+',80,.95)';ctx.lineWidth=3+2*pul;ctx.setLineDash([12,8]);ctx.lineDashOffset=-G.t*40;
-  if(z.k==='beam'){ctx.translate(z.x,z.y);ctx.rotate(z.a);ctx.beginPath();ctx.rect(-20,-z.r,z.len+20,z.r*2);ctx.fill();ctx.stroke();ctx.fillStyle='rgba('+col+','+(.35*q).toFixed(2)+')';ctx.fillRect(-20,-z.r*q,z.len+20,z.r*2*q)}
-  else{const cx=z.k==='nova'?e.x:z.x,cy=z.k==='nova'?e.y:z.y;ctx.beginPath();ctx.arc(cx,cy,z.r,0,TAU);ctx.fill();ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba('+col+','+(.4*q).toFixed(2)+')';ctx.beginPath();ctx.arc(cx,cy,z.r*q,0,TAU);ctx.fill()}
+/* ---------- Final attack warnings (Z-144) ----------
+   Each beat's zones as plain shapes on the ground: red where it will hit, green where it is safe, gold for a shared
+   target, filling as the strike nears. They are drawn on the ground layer, so they read in classic, Pixel 3D and voxel;
+   with the lights out (drawFinalDark) their outlines are drawn again above the darkness. */
+const FIN_DRAW={danger:'232,50,40',safe:'90,230,140',gold:'255,214,110',poison:'150,220,90',eye:'200,140,255',tail:'143,230,255',crystal:'190,140,255'};
+const finCirc=(x,y,r,n=40)=>{const a=[];for(let i=0;i<n;i++){const t=i/n*TAU;a.push([x+Math.cos(t)*r,y+Math.sin(t)*r])}return a};
+const finRectP=(x1,y1,x2,y2,w)=>{const a=Math.atan2(y2-y1,x2-x1),px=-Math.sin(a)*w,py=Math.cos(a)*w;return[[x1+px,y1+py],[x2+px,y2+py],[x2-px,y2-py],[x1-px,y1-py]]};
+const finArcP=(x,y,r1,r2,a1,a2,n=40)=>{const o=[];for(let i=0;i<=n;i++){const t=a1+(a2-a1)*i/n;o.push([x+Math.cos(t)*r2,y+Math.sin(t)*r2])}for(let i=n;i>=0;i--){const t=a1+(a2-a1)*i/n;o.push([x+Math.cos(t)*r1,y+Math.sin(t)*r1])}return o};
+/* The shapes of the beat now playing: {p: points on the ground, c: colour, safe, solid} */
+function finShapes(e){const f=e.fin;if(!f||f.b<0||f.ph===2)return[];const b=finBeat(e,f)||{},z=f.z||{},ar=finArena(e),R=ar.r+40,out=[],D=(p,c=FIN_DRAW.danger)=>out.push({p,c}),S=(p,c=FIN_DRAW.safe)=>out.push({p,c,safe:1});
+  switch(f.k){
+    case 'drop':(z.s||[]).forEach(s=>D(finCirc(s[0],s[1],b.r)));break;
+    case 'storm':D(finCirc(ar.x,ar.y,R,56));(z.sh||[]).forEach(s=>S(finCirc(s[0],s[1],b.safe)));break;
+    case 'burst':(f.cr||[]).forEach(c=>D(finCirc(c[0],c[1],b.r)));break;
+    case 'lines':case 'plates':case 'arms':case 'crack':case 'threads':if(f.ph===0)(z.l||[]).forEach(l=>D(finRectP(l[0],l[1],l[2],l[3],b.w)));break;
+    case 'gaze':D(finCirc(e.x,e.y,e.r+40),FIN_DRAW.eye);break;
+    case 'sweep':{const a=finSweepA(e,f);D(finRectP(e.x,e.y,e.x+Math.cos(a)*900,e.y+Math.sin(a)*900,b.w));break}
+    case 'wail':if(!z.off){D(finArcP(e.x,e.y,e.r,R*1.6,z.g+b.gap,z.g+TAU-b.gap,56));S(finArcP(e.x,e.y,e.r,R*1.6,z.g-b.gap,z.g+b.gap,12))}break;
+    case 'charge':if(f.ph===0)D(finRectP(e.x,e.y,e.x+Math.cos(z.a)*320,e.y+Math.sin(z.a)*320,e.r));break;
+    case 'shell':for(let i=0;i<b.gaps;i++){const g=z.g+i*TAU/b.gaps,n=g+TAU/b.gaps;D(finArcP(e.x,e.y,e.r,R*1.6,g+b.gap,n-b.gap,16));S(finArcP(e.x,e.y,e.r,R*1.6,g-b.gap,g+b.gap,8))}break;
+    case 'band':D(finArcP(e.x,e.y,b.r1,b.r2,0,TAU,56));break;
+    case 'poison':D(finCirc(ar.x,ar.y,R,56),FIN_DRAW.poison);(z.s||[]).forEach(s=>S(finCirc(s[0],s[1],b.r)));break;
+    case 'seed':{const c=G.players.find(q=>(q.id||1)===z.id);if(c)out.push({p:finCirc(c.x,c.y,b.r),c:FIN_DRAW.gold});break}
+    case 'bite':D(finCirc(e.x,e.y,e.r+b.r));break;
+    case 'impale':D(finCirc(e.x,e.y,b.r));break;
+    case 'swing':D(finArcP(e.x,e.y,0,b.r,z.a-b.half,z.a+b.half,28));break;
+    case 'wave':{const u=finUnit(z.a),o=finWaveOff(e,f),cx=z.cx+u.x*o,cy=z.cy+u.y*o;D(finRectP(cx-u.y*z.L,cy+u.x*z.L,cx+u.y*z.L,cy-u.x*z.L,b.w));break}
+    case 'overload':D(finCirc(ar.x,ar.y,R,56));break;
+    case 'star':D(finCirc(ar.x,ar.y,R,56),FIN_DRAW.eye);S(finCirc(z.x,z.y,b.r));break;
+    case 'toll':out.push({p:finCirc(z.x,z.y,z.r),c:FIN_DRAW.gold,safe:1});break}
+  if(f.cr&&f.cr.length&&f.k!=='burst')f.cr.forEach(c=>out.push({p:finCirc(c[0],c[1],16,10),c:FIN_DRAW.crystal,solid:1}));
+  if(f.need&&!(f.cut>=f.need)){const a=e.ang+Math.PI;out.push({p:finCirc(e.x+Math.cos(a)*(e.r+26),e.y+Math.sin(a)*(e.r+26),22,16),c:FIN_DRAW.tail,safe:1})}
+  return out}
+function finPath(c,p,P){c.beginPath();p.forEach((v,i)=>{const o=P?P(v[0],v[1]):{x:v[0],y:v[1]};if(i)c.lineTo(o.x,o.y);else c.moveTo(o.x,o.y)});c.closePath()}
+function drawFinal(e){const f=e.fin,sh=finShapes(e);if(!sh.length)return;const c=vxGround(),q=f.ph===0?clamp(1-(e.actT||0)/(f.T||1),0,1):1,pul=.5+.5*Math.sin(G.t*18);
+  c.save();c.setLineDash([12,8]);c.lineDashOffset=-G.t*40;
+  for(const s of sh){finPath(c,s.p);c.fillStyle='rgba('+s.c+','+(s.solid?.85:s.safe?.3+.15*pul:.1+.26*q).toFixed(3)+')';c.fill();c.setLineDash(s.safe||s.solid?[]:[12,8]);
+    c.lineWidth=s.solid?2:s.safe?4:3+2*pul;c.strokeStyle=s.solid?'rgba(235,255,240,.9)':s.safe?(s.c===FIN_DRAW.safe?'rgba(170,255,200,.95)':'rgba('+s.c+',.95)'):s.c===FIN_DRAW.danger?'rgba(255,'+Math.round(90+120*pul)+',80,.95)':'rgba('+s.c+',.95)';c.stroke()}
+  c.setLineDash([]);c.textAlign='center';c.font='900 30px "Cinzel",serif';c.lineWidth=5;c.strokeStyle='rgba(10,6,4,.85)';
+  const say=(t,x,y,col)=>{c.strokeText(t,x,y);c.fillStyle=col;c.fillText(t,x,y)};
+  if(f.k==='toll'&&f.z)say(String(Math.ceil(e.actT||0)),f.z.x,f.z.y+10,'#ffe6a0');
+  if(f.need&&!(f.cut>=f.need)){const a=e.ang+Math.PI;c.font='800 16px "Alegreya",serif';say('TAIL '+(f.cut||0)+'/'+f.need,e.x+Math.cos(a)*(e.r+26),e.y+Math.sin(a)*(e.r+26)+34,'#bff4ff')}
+  c.restore()}
+/* Lights out (the Cyber Dread's Overload and the Nameless King's Last Night): the stage goes black except a little light
+   round each player and the boss, and every warning's outline is drawn again on top so it still reads. */
+function drawFinalDark(cam,vw,vh,D3){const e=G.boss;if(!e||e.dead||!e.fin||!e.fin.dark||G.story)return;const holes=finFolk().map(q=>({x:q.x,y:q.y,r:120})).concat([{x:e.x,y:e.y,r:e.r+30}]),sh=finShapes(e),dark='rgba(3,2,10,.84)';
+  ctx.save();
+  if(D3&&W3.f){ctx.setTransform(dpr,0,0,dpr,0,0);const P=(x,y)=>vxScreen(x,y,0);ctx.fillStyle=dark;ctx.beginPath();ctx.rect(0,0,W,H);for(const o of holes){const s=vxScreen(o.x,o.y,12),R=o.r*(s.k||W3.f.s||zoom);ctx.moveTo(s.x+R,s.y);ctx.arc(s.x,s.y,R,0,TAU,true)}ctx.fill('evenodd');
+    ctx.lineWidth=2.5;for(const s of sh){finPath(ctx,s.p,P);ctx.strokeStyle='rgba('+(s.safe?'200,255,215':s.c)+',.9)';ctx.stroke()}
+    const L=vxScreen(e.x,e.y,(e.ah||100)*.55),g=ctx.createRadialGradient(L.x,L.y,2,L.x,L.y,34);g.addColorStop(0,'rgba(255,60,50,.9)');g.addColorStop(1,'rgba(255,40,40,0)');ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(L.x-34,L.y-34,68,68)}
+  else{const x=cam.x-vw/2-20,y=cam.y-vh/2-20;ctx.fillStyle=dark;ctx.beginPath();ctx.rect(x,y,vw+40,vh+40);for(const o of holes){ctx.moveTo(o.x+o.r,o.y);ctx.arc(o.x,o.y,o.r,0,TAU,true)}ctx.fill('evenodd');
+    ctx.lineWidth=2.5;for(const s of sh){finPath(ctx,s.p);ctx.strokeStyle='rgba('+(s.safe?'200,255,215':s.c)+',.9)';ctx.stroke()}
+    const ly=e.y-(e.ah||100)*.55,g=ctx.createRadialGradient(e.x,ly,2,e.x,ly,34);g.addColorStop(0,'rgba(255,60,50,.9)');g.addColorStop(1,'rgba(255,40,40,0)');ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(e.x-34,ly-34,68,68)}
   ctx.restore()}
 /* The strike itself: a white-hot flash in the zone's shape that fades */
 function drawFinalFx(f){const z=typeof f.z==='string'?JSON.parse(f.z):f.z;if(!z)return;const q=1-f.t/f.m,al=clamp(1-q,0,1),a=AURA[f.art],col=a?a.c:'255,120,90';

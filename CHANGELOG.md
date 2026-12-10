@@ -12,6 +12,13 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 - The HUD is 30% smaller on computers, so you see more of the game. The party, quest and chat panels scale with it.
 - The minimap is redrawn: smooth ground, raised walls with shadows, glinting water and drifting clouds. Chests near you glow on it.
 - A secret stash is now 1 chest in 30, and 1 in 20 for a hidden chest (was 1 in 100).
+- Every stage boss has a new final attack at 25% life: several warned blows in a row instead of one big hit. Each one shows what to do, such as "Step out of the lines", "Get behind it" or "Stand in a clean circle".
+- Final attacks take a share of your life whatever your armour. Guarding halves it, and a dodge at the right moment avoids it. Each one can be survived alone, and parties get their own answers.
+- A boss that ends its final attack is worn out for 5 seconds: it stands still and takes half again as much damage. Breaking its guard stops the attack, and on Stage 3 a bell breaks one scream.
+- AI teammates know the answer to every final attack.
+- In voxel, bosses move their whole body: they crouch before a slam, lean into a charge, swell before a burst and spin with a swing. Slams crack the ground and throw up dust, bursts throw shards, and pieces fall off at each new phase.
+- In voxel, boss auras are made of blocks, and a boss glows brighter with each phase.
+- On phones, and when voxel is too slow, heroes, villains and bosses use lighter bodies with about half the blocks.
 - J now cycles through the quests and then "not following any quest".
 - The Shade is a dark violet copy you can see clearly, instead of a black shape.
 - In the voxel view, the bosses of Stages 1 to 5 are now block bodies: the Crystal Scurrier, Gloom Eye, Banshee Phantasm, Chitin Horror and Spore Brute. Their faces come from their pictures.

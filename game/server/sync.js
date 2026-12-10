@@ -1,10 +1,10 @@
 'use strict';
 /* Builds one snapshot per client. Each client is sent only what changed since its last snapshot, and only what is near its player. */
 const AOI=1300,EVENT_AOI=1500;
-const ENEMY_SKIP=new Set(['spoke','attacking','xp','gold','dmg','sp','cd','wander','wa','still','kx','ky','spT','smT','mdT','healT','hitCd','pid','dead','id','th','tok','tokT','slotA','windMax','delayed','comboLeft','rushT','punishCd','lostT','alerted','strafeT','strafeD','hideT','hideAt','struck','reactAt','dragA','biteT','wailHit','driftTo','wardT','eyeCd']);
+const ENEMY_SKIP=new Set(['spoke','attacking','xp','gold','dmg','sp','cd','wander','wa','still','kx','ky','spT','smT','mdT','healT','hitCd','pid','dead','id','th','tok','tokT','slotA','windMax','delayed','comboLeft','rushT','punishCd','lostT','alerted','strafeT','strafeD','hideT','hideAt','struck','reactAt','dragA','biteT','wailHit','driftTo','wardT','eyeCd','finHit','finS','finTk','finTk2','finBell']);
 const NPC_SKIP=new Set(['kx','ky','t','sp','scare','dead','id']);
 const LOOT_SKIP=new Set(['t','amt','id','in']);
-const OWN_SKIP=new Set(['input','actions','ack','id','clickLatch','holdT','jumpT','jumpX','jumpY','jumpP','atkBuf','combo_','x','y','vx','vy','lx','ly','toxinTick','fallT']);
+const OWN_SKIP=new Set(['input','actions','ack','id','clickLatch','holdT','jumpT','jumpX','jumpY','jumpP','atkBuf','combo_','x','y','vx','vy','lx','ly','toxinTick','fallT','finHitT']);
 const OTHER_KEEP=['char','pname','r','hp','lvl','face','walk','moving','moveA','mv','inv','dashT','dashX','dashY','jumpT','hitT','guard','castT','atkT','atkDur','pickT','swing','swingA','swingR','swingArc','fastT','magicT','healFx','pillT','pillC','weapon','deadT','respawnT','reviveTarget','reviveProgress','stats','carry','grabT','possT','stunT','webT','toxicLoad','loadMark','rust','fieldRust','voidMate','voidAx','voidAy','abil','abilCast','sprint','chg','beam','lungeT','lungeA','dive','sing','chgTier','timeBuffT','boost','voidF','risen','rideWith','tankPool','tankMax','tpT','empT','pet','rise','bite','owner','bootsT','ironT','fangT','emberT','hgFireT'];
 let nextEnt=1;
 const entId=o=>o.id||(o.id=nextEnt++);

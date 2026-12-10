@@ -208,7 +208,12 @@ Added on `dev` by Z (commit `c5ccf7a`) and not in the original design. Balance i
 - **Late-stage bosses** have more life on Normal: ×2, ×2.5, ×3, ×3.5 and ×4 on stages 5 to 9, and ×10 on stage 10. This multiplies with party scaling and will multiply with the tiers above, so the tier numbers need a fresh look before C-56.
 - **Dodging enemies:** from stage 5, bosses dodge 15% to 45% of plain hits and minions 8% to 22%. Charged shots, beams, abilities and ultimates always land, which pushes players towards those moves late in the game.
 - **The Shade:** from stage 5, each player fights a dark copy of their own character before the boss appears.
-- **Final attack:** every boss has one big ring attack at 25% life, once per fight. Section 10 does not list these; the names are in `FINAL` in `game.js`.
+- **Final attack (rebuilt 2026-12-10, Z-144):** at 25% life, once per fight, every boss plays a set of warned blows (beats) from `FINAL.plan` in `game.js`, with two shadows of earlier bosses (echoes) on the Cyber Dread and the Nameless King. Every warning says what to do. A blow takes a share of the player's life after armour, so armour does not change it; guarding halves it, a dodge at the moment of the blow avoids it, and one player is hit at most once a beat. Each beat has a solo answer, and Stages 1 to 4 can be survived even standing still (worst case 70 to 95% of life). The boss is then worn out for 5 s: it stands still and takes 1.5 × damage. Built on purpose differently from section 10:
+  - Breaking the boss's guard (stagger) ends any final attack, not just Final Toll, so the team reactions always matter.
+  - On Stage 3 a bell rung during a scream's warning breaks that one scream, not the whole attack.
+  - Hush (the Banshee's scream) blocks abilities and the ultimate, not spells and potions, so a hushed player can still heal.
+  - Alone, Final Toll counts 18 s instead of 12, which makes the King's attack longer than the 20 s the other bosses keep to; he has no partner to stand on the crown with.
+  - A linked ultimate does not protect from Final Toll by itself; it ends the attack only through the stagger it causes (`linkEffect`). The crown and a stagger are the answers. The other C-55 parts are unchanged.
 
 ## 10. Boss fights
 

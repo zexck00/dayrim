@@ -9,7 +9,7 @@
    x forward, y to the picture's left when it faces you, z up. One unit is one world pixel: a boss stands about as tall as its
    picture (ah), and its blocks are about the size of a hero's. */
 import {Group,Mesh,InstancedMesh,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Matrix4,Quaternion,Vector3,Euler} from '../vendor/three.module.js';
-import {flipBox,joinGeo,joinMat,loose,markChar,setFoe} from './joined.js';
+import {flipBox,joinGeo,joinMat,loose,markChar,setFoe,LITE} from './joined.js';
 import {BOSS_FACES} from './boss-faces.js';
 
 const UNIT=flipBox(1,1,1),GEO=new Map(),FACE_LIT=.55,TAU=Math.PI*2;
@@ -31,9 +31,9 @@ function kit(key){
   const p=(pa,w,d,h,c,x,y,z,g,rx,ry,rz,lit,f)=>{let l=lists.get(pa);if(!l)lists.set(pa,l=[]);l.push({w,d,h,c,x,y,z,g:g?1:0,rx:rx||0,ry:ry||0,rz:rz||0,lit,f})};
   const g=(pa,x,y,z,rx,ry,rz)=>{const o=new Group();o.position.set(x||0,y||0,z||0);o.rotation.set(rx||0,ry||0,rz||0);pa.add(o);return o};
   /* a round body from slabs: half sizes a (x), b (y), c (z); col(u) picks each slab's colour from its height u, -1 to 1 */
-  const blob=(pa,x,y,z,a,b,c,col,n)=>{n=n||Math.max(4,Math.round(c/2.6));const hh=2*c/n;
+  const blob=(pa,x,y,z,a,b,c,col,n)=>{n=n||Math.max(4,Math.round(c/2.6));if(LITE.now)n=Math.max(3,Math.round(n*.6));const hh=2*c/n;
     for(let j=0;j<n;j++){const u=-1+(j+.5)*2/n,r=Math.sqrt(Math.max(.05,1-u*u)),A=a*r,B=b*r,cl=typeof col==='function'?col(u,j):col,zz=z+u*c;
-      p(pa,2*A,2*B*.62,hh+.12,cl,x,y,zz);p(pa,2*A*.86,2*B*.86,hh+.12,cl,x,y,zz);p(pa,2*A*.62,2*B,hh+.12,cl,x,y,zz)}};
+      p(pa,2*A,2*B*.62,hh+.12,cl,x,y,zz);if(!LITE.now)p(pa,2*A*.86,2*B*.86,hh+.12,cl,x,y,zz);p(pa,2*A*.62,2*B,hh+.12,cl,x,y,zz)}};
   /* a crystal or horn: blocks tapering along a tilted axis (rx, ry) from a base point; cols from the base to the tip, the tip may glow */
   const prism=(pa,x,y,z,L,W,cols,rx,ry,glow,n=4)=>{VA.set(0,0,1).applyEuler(EU.set(rx||0,ry||0,0));
     for(let i=0;i<n;i++){const w=W*(1-i/n*.72),k=(i+.5)*L/n;p(pa,w,w,L/n+.5,cols[Math.min(cols.length-1,i)],x+VA.x*k,y+VA.y*k,z+VA.z*k,glow&&i===n-1,rx,ry,0)}};
@@ -44,7 +44,14 @@ function kit(key){
   const relief=(pa,F,o)=>{const k=F.k*(o.s||1),Rw=F.rows,h=Rw.length,w=Math.max(...Rw.map(r=>r.length)),B=w*k/2*1.06,Cz=h*k/2*1.06,A=o.A,x0=o.x||0,z0=o.z||0;
     const at=(i,j)=>{const r=Rw[j];return r&&i>=0&&i<r.length&&r[i]!==' '?r[i]:null},E2=o.egg,pw=o.sq?4:2,dep=(i,j)=>{const y=(w/2-i-.5)*k,v=(h/2-j-.5)*k;return Math.max(.8,A*Math.sqrt(Math.max(0,1-Math.abs(y/B)**pw-Math.abs(v/Cz)**pw)),E2?E2[0]*Math.sqrt(Math.max(0,1-(y/E2[1])**2-((z0+v-E2[3])/E2[2])**2))+.8-x0:0)};
     const jaw=F.jaw>=0&&o.jaw!==false?g(pa,x0,0,z0+(h/2-F.jaw)*k):null,jz=jaw?jaw.position.z:0;
-    for(let j=0;j<h;j++)for(let i=0;i<w;i++){const ch=at(i,j);if(!ch)continue;const d=dep(i,j),lo=(a,b)=>!at(a,b)||dep(a,b)<d-.05;
+    /* light bodies (Phase 10): one block for each two by two pixels, a glowing pixel (an eye) winning its square; squares start on
+       the jaw's line so none is split by it */
+    if(LITE.now){const j0=jaw&&F.jaw%2?-1:0,K=2*k,c4=(i,j)=>{const a=[at(i,j),at(i+1,j),at(i,j+1),at(i+1,j+1)].filter(Boolean);return a.find(c=>F.glow.includes(c))||a[0]||null},d4=(i,j)=>Math.max(dep(i,j),dep(i+1,j),dep(i,j+1),dep(i+1,j+1));
+      for(let j=j0;j<h;j+=2)for(let i=0;i<w;i+=2){const ch=c4(i,j);if(!ch)continue;const d=d4(i,j),lo=(a,b)=>!c4(a,b)||d4(a,b)<d-.05;
+        let f=1;if(lo(i-2,j))f|=4;if(lo(i+2,j))f|=8;if(lo(i,j-2)||jaw&&j===F.jaw)f|=16;if(lo(i,j+2)||jaw&&j+2===F.jaw)f|=32;
+        const J=jaw&&j>=F.jaw,y=(w/2-i-1)*k,z=z0+(h/2-j-1)*k,c=o.col?o.col(ch,i,j):F.pal[ch.charCodeAt(0)-97];
+        p(J?jaw:pa,d,K,K,c,J?d/2:x0+d/2,y,J?z-jz:z,F.glow.includes(ch),0,0,0,FACE_LIT,f)}}
+    else for(let j=0;j<h;j++)for(let i=0;i<w;i++){const ch=at(i,j);if(!ch)continue;const d=dep(i,j),lo=(a,b)=>!at(a,b)||dep(a,b)<d-.05;
       let f=1;if(lo(i-1,j))f|=4;if(lo(i+1,j))f|=8;if(lo(i,j-1)||jaw&&j===F.jaw)f|=16;if(lo(i,j+1)||jaw&&j===F.jaw-1)f|=32;
       const J=jaw&&j>=F.jaw,y=(w/2-i-.5)*k,z=z0+(h/2-j-.5)*k,c=o.col?o.col(ch,i,j):F.pal[ch.charCodeAt(0)-97];
       p(J?jaw:pa,d,k,k,c,J?d/2:x0+d/2,y,J?z-jz:z,F.glow.includes(ch),0,0,0,FACE_LIT,f)}
@@ -65,7 +72,7 @@ function kit(key){
     M.live.push((h,t)=>{for(let i=0;i<n;i++){r.s=0;r.c=0xffffff;fn(i,t,r,h);O.position.set(r.x,r.y,r.z);O.rotation.set(0,0,0);O.scale.setScalar(r.s>0?r.s:1e-4);O.updateMatrix();m.setMatrixAt(i,O.matrix);m.setColorAt(i,C.setHex(r.c))}m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true});return m};
   /* parts drawn with a material of their own, so they can glow on their own (crystals, mushrooms, an eye) */
   const glow=(...pas)=>{const m=mat();for(const pa of pas)own.set(pa,m);return m};
-  M.join=()=>{let i=0;lists.forEach((l,pa)=>{const k=key+'|'+(i++);let geo=GEO.get(k);if(!geo){geo=joinGeo(l);GEO.set(k,geo)}const ms=new Mesh(geo,own.get(pa)||base);ms.castShadow=true;pa.add(ms)});
+  M.join=()=>{let i=0;lists.forEach((l,pa)=>{const k=key+(LITE.now?'~lite':'')+'|'+(i++);let geo=GEO.get(k);if(!geo){geo=joinGeo(l);GEO.set(k,geo)}const ms=new Mesh(geo,own.get(pa)||base);ms.castShadow=true;pa.add(ms)});
     M.boxes=0;lists.forEach(l=>{M.boxes+=l.length});lists.clear();
     const n=M.pieces.reduce((s,q)=>s+q.n,0);if(n){const pm=pieceMat();mats.push(pm);M.vmats.push(pm);const m=new InstancedMesh(UNIT,pm,n);m.frustumCulled=false;m.castShadow=true;I.add(m);M.pm=m;M.vmeshes.push(m);M.boxes+=n;
       let j=0;for(const q of M.pieces)for(let k=0;k<q.n;k++)m.setColorAt(j++,C.setHex(typeof q.col==='function'?q.col(k):q.col))}
@@ -639,11 +646,29 @@ export function bossModel(name){const M=kit('boss:'+name);M.name=name;(BUILD[nam
 /* acts whose end a pose looks back to (the crash after a slam, the kick after a spray). An act that starts again at once (the
    Ghoul's chained cleaves, a second slam) also counts as ending */
 const ENDS=['spray','slam','sporeSlam','webSpit','slam3','fleshGrasp','fleshBile','ghoulHook','ghoulCleave','missileLock','cyberGrid','threadCut','voidOrb','nova'];
+/* Phase 9B: the whole body takes each move. The rules' acts and the final attack's beats (FIN in game.js) map to eight motions;
+   the boss's own pose adds its limbs on top. wind: crouch and lean back while the warning fills; blow: the half second after it
+   lands; hold: an active beat (a charge, a spray) */
+const ACT_MOVE={charge:'charge',chitinCharge:'charge',slam:'slam',sporeSlam:'slam',slam3:'slam',ghoulCleave:'slam',nova:'nova',pulse:'nova',cyberGrid:'nova',toxicStorm:'nova',
+  spray:'spray',webSpit:'spray',fleshBile:'spray',sporeCast:'spray',voidOrb:'spray',call:'call',wail:'call',wailGo:'call',tether:'call',threadCut:'call',
+  aim:'aim',chitinAim:'aim',beamAim:'aim',missileLock:'aim',gaze:'aim',beam:'aim',fleshGrasp:'lunge',ghoulHook:'lunge'};
+export const BEAT_MOVE={drop:'slam',storm:'nova',burst:'nova',lines:'aim',gaze:'call',sweep:'aim',wail:'call',plates:'nova',charge:'charge',shell:'curl',band:'slam',
+  poison:'spray',seed:'slam',arms:'lunge',bite:'lunge',crack:'slam',swing:'spin',impale:'slam',dark:'call',wave:'nova',overload:'nova',threads:'call',star:'nova',toll:'call',scene:'roar'};
+function bodyMove(M,I,k,w,bl,hd,t){if(!k)return;const sh=Math.sin(t*31),L=I.rotation,P=I.position,Z=I.scale;
+  if(k==='slam'){L.y+=-.2*w+.25*bl;P.z+=7*w-5*bl;Z.z*=1+.05*w-.12*bl;Z.x*=1+.06*bl;Z.y*=1+.06*bl}
+  else if(k==='nova'){const s=1+.06*w+.1*bl;Z.multiplyScalar(s);P.x+=sh*.8*w;P.z+=4*bl}
+  else if(k==='charge'){L.y+=-.15*w+.2*hd;P.z+=-3*w+Math.abs(Math.sin(t*14))*2*hd}
+  else if(k==='spray'){L.y+=-.12*w+.1*Math.max(bl,hd);P.x-=1.5*Math.sin(t*28)*hd}
+  else if(k==='call'||k==='roar'){L.y-=.16*w;P.z+=8*w+4*bl;P.x+=(k==='roar'?sh*1.2*w:0)}
+  else if(k==='aim'){L.y+=.06*w;P.z-=2*w}
+  else if(k==='curl'){Z.z*=1-.18*w;Z.x*=1+.06*w;Z.y*=1+.06*w}
+  else if(k==='lunge'){L.y+=-.14*w+.2*bl;P.x+=-5*w+14*bl}
+  else if(k==='spin'){L.y-=.1*w;L.z+=TAU*(1-bl*bl)*(bl>0?1:0)}}
 /* h: the boss as the rules leave it (vxBossOf in effects3d), or its death (act 'die', die 0 to 1). gz: the ground under it.
    Returns how solid it is drawn (1 solid; a drifting Banshee, a downed Amalgam body and the end of a death are see-through) */
 export function poseBoss(M,h,t,gz=0){
   const first=M.lt===undefined,dt=first?0:clamp(t-M.lt,0,.1);M.lt=t;const ez=k=>first?1:1-Math.exp(-dt*k),ev=M.ev,s=M.s||(M.s={});
-  if(first){for(const k in s)delete s[k];M.dist=0;M.px=h.x;M.py=h.y;M.open=0;M.wide=0;M.flow=0;for(const k of[...ENDS,'burst','finEnd','finTel','pop'])ev[k]=-9;ev.molt=(h.phase||0)>=2?-99:null;ev.p1=(h.phase||0)>=1?-99:null;M.prev={act:h.act,fin:h.fin,phase:h.phase||0,buried:!!h.buried,actT:h.actT||0}}
+  if(first){for(const k in s)delete s[k];M.dist=0;M.px=h.x;M.py=h.y;M.open=0;M.wide=0;M.flow=0;for(const k of[...ENDS,'burst','finEnd','finTel','pop','blow'])ev[k]=-9;M.mk='';M.mw=0;M.bk='';ev.molt=(h.phase||0)>=2?-99:null;ev.p1=(h.phase||0)>=1?-99:null;M.prev={act:h.act,fin:h.fin,phase:h.phase||0,buried:!!h.buried,actT:h.actT||0}}
   const d=Math.hypot(h.x-M.px,h.y-M.py);if(d<60)M.dist+=d;M.px=h.x;M.py=h.y;
   // what just ended or began
   const pv=M.prev;if(h.act===pv.act&&ENDS.includes(h.act)&&(h.actT||0)>pv.actT+.05)ev[h.act]=t;if(h.act!==pv.act){if(ENDS.includes(pv.act))ev[pv.act]=t;if(pv.act==='sporeCast'||pv.act==='toxicStorm')ev.burst=t;if(pv.act==='final'){ev.finEnd=t;ev.slam=t;if(M.name==='Spore Brute')ev.burst=t}}
@@ -653,10 +678,12 @@ export function poseBoss(M,h,t,gz=0){
   const R=M.root,I=M.inner,die=h.act==='die'?clamp(h.die||0,0,1):-1,tt=h.still?0:t;
   R.position.set(h.x,h.y,(h.z||0)+gz);R.rotation.z=h.face||0;R.scale.setScalar(h.size||1);
   const ease=(k,v,r)=>{s[k]=s[k]===undefined||first?v:s[k]+(v-s[k])*ez(r);return s[k]},tel=h.tel&&h.actT>0&&die<0?clamp(1-h.actT/h.tel.dur,0,1):0;
-  const fin=die<0&&h.act==='final'?h.fin||0:-1,S={t,dt,first,ez,tel,act:die<0?h.act:'die',die,fin,fq:fin===0?clamp(1-h.actT/2.2,0,1):fin===1?clamp(1-h.actT/.9,0,1):0,
+  const fin=die<0&&h.act==='final'?h.fin||0:-1,S={t,dt,first,ez,tel,act:die<0?h.act:'die',die,fin,fq:fin<0?0:h.fq!==undefined?h.fq:fin===0?clamp(1-h.actT/2.2,0,1):clamp(1-h.actT/.9,0,1),fk:fin>=0?h.fk||'':'',
     wk:ease('wk',die<0&&(h.moving||dt>0&&d/dt>25)?1:0,8),ph:M.dist/M.stride*TAU,ht:ease('ht',die<0&&(h.flash>0||h.recoil>0)?1:0,30),sg:ease('sg',die<0&&h.stag>0?1:0,8),
     hf:die>=0?(die<.28?.5+.3*Math.sin(t*40):0):h.flash>0?Math.min(.9,h.flash*4):0};
-  for(const m of M.vmats)m.userData.flash.value=S.hf;
+  // the glow grows with each phase and during the final attack
+  const gl=ease('gl',die<0?.22*(h.phase||0)+(fin>=0?.3+(fin===0?.25*S.fq:0):0):0,4);
+  for(const m of M.vmats){m.userData.flash.value=S.hf;if(m.userData.glow)m.userData.glow.value=gl}
   // breathing, the hit, a guard break (stagger), rising from the ground, burrowing, the pop back up and the final attack's shake
   const br=Math.sin(tt*2.1+(M.seed||0));I.position.set(0,0,0);I.rotation.set(0,0,0);I.scale.set(1-.01*br,1-.01*br,1+.02*br);
   I.rotation.y-=.1*S.ht;I.position.x-=2.5*S.ht;
@@ -666,6 +693,10 @@ export function poseBoss(M,h,t,gz=0){
   const pop=(t-ev.pop)/.4;if(pop>=0&&pop<1)I.position.z-=Math.pow(1-pop,2)*M.H*.75-Math.sin(pop*Math.PI)*6;
   if(fin>=0){const j=S.fq*(fin?1:.6);I.position.x+=Math.sin(t*31)*.7*j;I.position.y+=Math.cos(t*27)*.7*j;I.scale.multiplyScalar(1+.05*S.fq*(fin?1:.7))}
   if(die>=0&&die<.28){I.position.x+=Math.sin(t*47)*1.5;I.position.y+=Math.cos(t*41)*1.5}
+  {const mk=die>=0?'':fin>=0?BEAT_MOVE[S.fk]||'':ACT_MOVE[h.act]||'',w=mk?fin>=0?fin===0?S.fq:0:tel:0;
+    if(M.mk&&M.mw>.3&&(w===0||mk!==M.mk)||fin===1&&ev.finTel===t){ev.blow=t;M.bk=fin===1?mk:M.mk}M.mk=mk;M.mw=w;
+    const bl=1-clamp((t-ev.blow)/.5,0,1),hd=ease('hd',fin===1&&!h.rel||fin<0&&mk&&!h.tel&&h.act!=='walk'?1:0,8);
+    bodyMove(M,I,mk,w,0,mk===M.bk?hd:0,t);if(bl>0)bodyMove(M,I,M.bk,0,bl,0,t)}
   M.pose(h,S);
   // hidden only while it is under the ground waiting to erupt
   const vis=!(h.buried&&h.act!=='burrow');R.visible=vis;

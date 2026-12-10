@@ -21,6 +21,7 @@ export {CAM_ZONES,CAM_FLY,camZone,camSpring,camShake,camForeground} from './came
 export {GROUND} from './weather.js';
 export {BOSS_BLOCKS} from './bosses.js';
 import {camForeground} from './camera.js';
+import {LITE} from './joined.js';
 import {Group,MeshLambertMaterial} from '../vendor/three.module.js';
 export {DAYRIM64,buildLut,nearest,lutLookup} from './palette.js';
 export {STAGE_THEMES,themeFor,THEME_KEYS} from './stages.js';
@@ -112,7 +113,7 @@ export function createWorld(canvas){
     },
     theme:()=>theme,
     /* light: the phone landscape (fewer, simpler pieces); changing it rebuilds the stage */
-    setVoxel(on,light){voxOn=!!on;if(light!==undefined)voxLight=!!light;showVox();return voxOn},
+    setVoxel(on,light){voxOn=!!on;if(light!==undefined)voxLight=!!light;LITE.on=voxOn&&voxLight;showVox();return voxOn},
     voxInfo:()=>({on:voxOn,light:voxLight,blocks:vox?vox.userData.blocks:0,...(vox?vox.userData.info():{})}),
     voxTop:key=>heroes.top(key),
     debug:()=>({scene,vox,light,heroRoot,renderer}),

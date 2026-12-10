@@ -625,9 +625,54 @@ Stage 1 (same calculation as above). It belongs to the balance pass (C-40), or p
 | **5.1 Heroes in card bodies** (built 2026-12-07, owner request; the review stop is open) | Z-151 | All 20 heroes rebuilt from their cards like the villains (`three/heroes.js`), Falcon EX from his own card, their own walk or float, and their own wind-up, hit, held charge and cast (`HERO_MOVES`); the Detective's Wolf Form in blocks too (`FORMS`, `FORM_MOVES`) | All 20 beside their cards, the werewolf, and moves sheets played next to two targets. **Review stop: the owner checks every look** | L |
 | **7 Boss bodies, Stages 1 to 5** (built 2026-12-10; the review stop is open: the owner has not seen them) | Z-142 | A small boss skeleton builder (body, legs in waves, tentacles, cloth), faces shaped into the head, and the first five bosses with walk, rise, hit, guard break and death in blocks. Includes the parts their final attacks need: launching crystals, blinking eyes, an opening jaw, removable plates, bursting mushrooms | Each boss from all three views beside its repaired picture; speed measured. **Review stop: the first five** | L |
 | **8 Boss bodies, Stages 6 to 10** (built 2026-12-10; the review stop of all 10 bosses is open: the owner has not seen them) | Z-143 | The other five, including the Amalgam's split and stretching arms, the Ghoul's broken plates and long sword, the Dread's tail you can cut, the Weaver's four arms and star, and the King's cloak of eyes | Same as Phase 7. **Review stop: all 10 bosses** | L |
-| **9A Final attack rules** | Z-144 | The 10 new final attacks as rules in `game.js`, for solo, party and online, with warnings in every graphics mode. The server decides every hit. Plain shapes are enough here | Rule tests for every beat (who is hit, the share of life, blocking, solo and party answers, the worn-out time), a networking test, and a playtest of each boss with the results written here | L |
-| **9B Boss moves in blocks** | Z-144 | Charge, slam, nova, burrow, erupt, spray, call and aim as whole-body moves with 3D dust, cracks and shards; the three phases change the body (armour falls off, the glow grows); the final attacks and their scenes as body motion; boss auras in blocks | Every warning reads as well as today, checked at night and in rain and snow. One full fight per boss | L |
-| **10 Release** | Z-145 | Phone version (a lighter version of every body, step-down), story bosses if the owner wants stories in voxel, screenshot sheets of 20 villains and 10 bosses on their stages, tests for every model (`server/test-three.mjs`), docs. Voxel then covers the whole cast | No flat character left in Quick Game; all tests pass; the owner signs off | M |
+| **9A Final attack rules** (built 2026-12-10; bot playtests only, see below) | Z-144 | The 10 new final attacks as rules in `game.js`, for solo, party and online, with warnings in every graphics mode. The server decides every hit. Plain shapes are enough here | Rule tests for every beat (who is hit, the share of life, blocking, solo and party answers, the worn-out time), a networking test, and a playtest of each boss with the results written here | L |
+| **9B Boss moves in blocks** (built 2026-12-10; agent browser checks only) | Z-144 | Charge, slam, nova, burrow, erupt, spray, call and aim as whole-body moves with 3D dust, cracks and shards; the three phases change the body (armour falls off, the glow grows); the final attacks and their scenes as body motion; boss auras in blocks | Every warning reads as well as today, checked at night and in rain and snow. One full fight per boss | L |
+| **10 Release** (built 2026-12-10 except the sign-off and the story decision) | Z-145 | Phone version (a lighter version of every body, step-down), story bosses if the owner wants stories in voxel, screenshot sheets of 20 villains and 10 bosses on their stages, tests for every model (`server/test-three.mjs`), docs. Voxel then covers the whole cast | No flat character left in Quick Game; all tests pass; the owner signs off | M |
+
+### Phases 9A, 9B and 10 as built (2026-12-10)
+
+**9A.** The beats, their numbers and the hints are in `FINAL` in `game.js` (one table: `plan`, `echo`, `shrink`, `hint`); the
+beat engine is `bossFinal` with the `FIN` handlers, the warnings `drawFinal` and `drawFinalDark` in `monsters.js`. Rule checks
+cover every beat, the share of life whatever the armour, guarding, dodging, solo and party answers, worn out, a phase change or a
+stagger during the attack, AI teammates through all ten, and the online snapshot. Settled while building: a bell breaks one
+scream (not the whole Death Wail) and stuns nobody; a stagger ends any final attack; hush blocks abilities and the ultimate but not
+spells; the King's toll alone lasts 18 s.
+
+**Playtest of each boss (bots, 2026-12-10).** `node game/tools/ai-trial.js --boss --stages 1,2,3,4,5,6,7,8,9,10 --players 1,2,4
+--bot plain,skilled --seeds 4 --seconds 240`: each run starts beside the boss at 30% life in its last phase. Life lost during the
+final attack is the share of each bot's life, counting every hit in that time (adds and poison too). Ends: s survived, b broken by a
+stagger, k the boss killed during it.
+
+| Stage, boss | Skilled, alone | Skilled, two | Plain, alone |
+|---|---|---|---|
+| 1 Crystal Scurrier | won 4/4, 0%, ssss | won 4/4, 3%, bsbb | won 4/4, 74%, ssss |
+| 2 Gloom Eye | won 4/4, 11%, bbbb | won 4/4, 0%, bbbb | won 4/4, 78%, sbbb |
+| 3 Banshee Phantasm | won 4/4, 60%, ssss | won 4/4, 17%, bbbb | won 4/4, 52%, sbss |
+| 4 Chitin Horror | won 4/4, 34%, ssss | won 4/4, 33%, bssb | won 4/4, 106%, ssss |
+| 5 Spore Brute | won 4/4, 110%, bbbb | won 1/4, 112%, 1 down, sss | won 0/4; finals 81%, bsbb, then lost |
+| 6 Flesh Amalgam | won 4/4, 57%, ssss | won 1/4, 50%, 1 down, s | won 0/4 (one final, 0%) |
+| 7 Rusted Ghoul | won 4/4, 28%, bsss | won 0/4 (no final reached) | won 0/4 |
+| 8 Cyber Dread | won 4/4, 59%, ksks | won 0/4 | won 0/4 |
+| 9 Void Weaver | won 4/4, 25%, ksss | won 0/4 | won 0/4 |
+| 10 Nameless King | won 4/4, 8%, bbk | won 0/4 | won 0/4 |
+
+Read with care: the two-bot and four-bot runs mostly lose the normal fight before the final (a wipe sends them back to the gate),
+the old balance problem noted above, so parties are barely tested here. Plain bots stand in the warnings and still lived through
+Stages 1 to 4, which is what the table aims for. The Spore Brute's Rot Bloom took more than all of a skilled bot's life, survived
+with potions and heals: the hardest one. **Human playtests are still open.**
+
+**9B.** `bodyMove` in `three/bosses.js` gives every act and beat one of eight whole-body moves (`ACT_MOVE`, `BEAT_MOVE`: slam,
+nova, charge, spray, call, aim, curl, lunge, spin and the opening roar) under each boss's own pose; the joined material's `uGlow`
+brightens glowing blocks by phase and in the final; `vxBossFx` in `effects3d.js` adds dust, cracks, shards, falling pieces, charge
+dust and the aura of each boss in blocks (`BFX_AURA`). Warnings are unchanged and were looked at in rain (Gloom Eye), lights out
+(Cyber Dread) and at night in snow (Spore Brute: readable, but the poison fill is faint).
+
+**10.** In the light voxel view (phones and after the speed check) every body is built light (`LITE` in `three/joined.js`):
+heads and boss faces at half resolution, fewer slabs in round bodies, boxes under 1.3 across left out unless they glow. 20 villains
+with a head drop from 184392 to 79512 triangles, the 10 bosses from 77366 to 44892, the Detective from 38292 to 8916. Sheets:
+`docs/playtests/voxel-villains/2026-12-10-phase10-01-crystal-scurrier.jpg` to `-10-nameless-king.jpg` (each boss beside its picture
+on its own stage; Stage 8 is dark, as the stage is) and `-villains-stage1.jpg`, `-villains-stage3.jpg`. Model checks in
+`server/test-three.mjs`. Story bosses stay in Pixel 3D until the owner decides.
 
 **Order.** What the owner sees, in order: boss pictures, villain bodies, villains on the stage, boss bodies, boss moves.
 Phases 0 to 3 go in order. Phase 4 can swap with 5. Phase 6 needs 5. Phase 7 needs only Phase 0. Phase 9A needs no voxel bodies

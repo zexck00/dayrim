@@ -4,7 +4,7 @@
 import {Group,Box3,InstancedMesh,BufferGeometry,BufferAttribute,IcosahedronGeometry,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Mesh,PlaneGeometry,CanvasTexture,NearestFilter,NoColorSpace,Vector2,
   WebGLRenderer,Scene,Camera,DirectionalLight,HemisphereLight,PointLight,ColorManagement,LinearSRGBColorSpace,BasicShadowMap,
   GreaterDepth,CustomBlending,AddEquation,SrcAlphaFactor,OneMinusSrcAlphaFactor,ZeroFactor,OneFactor} from '../vendor/three.module.js';
-import {flipBox,markChar,joinRig,setFoe} from './joined.js';
+import {flipBox,markChar,joinRig,setFoe,LITE} from './joined.js';
 import {GROUND} from './weather.js';
 import {VILLAINS} from './villains.js';
 import {HEROES,FORMS} from './heroes.js';
@@ -129,7 +129,8 @@ function voxMesh(M,v){const n=v.list.length/4,mat=voxMat(),m=new InstancedMesh(V
   for(let i=0;i<n;i++){const j=i*4;o.position.set(v.list[j],v.list[j+1],v.list[j+2]);o.scale.setScalar(v.size);o.updateMatrix();m.setMatrixAt(i,o.matrix);c.setHex(v.list[j+3]);m.setColorAt(i,c)}
   m.count=n;m.castShadow=true;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;
   if(M){(M.vmats||(M.vmats=[])).push(mat);(M.vmeshes||(M.vmeshes=[])).push(m)}return m}
-const HULL=new WeakMap(),hullOf=(a,step)=>{let v=HULL.get(a);if(!v){v=hullVoxels(a,step);HULL.set(a,v)}return v};
+/* cached per drawing and step; a head in a light body (LITE in joined.js) samples every second pixel */
+const HULL=new WeakMap(),hullOf=(a,step=1)=>{let m=HULL.get(a);if(!m)HULL.set(a,m=new Map());let v=m.get(step);if(!v){v=hullVoxels(a,step);m.set(step,v)}return v},headStep=()=>LITE.now?2:1;
 function charMat(c){const m=new MeshLambertMaterial({color:c});m.emissive.setHex(c).multiplyScalar(CHAR_GLOW);m.userData.base=m.emissive.clone();m.onBeforeCompile=sh=>markChar(m,sh);return m}
 function rigBase(){
   // a little of their own light (CHAR_GLOW) keeps faces turned towards the camera from going dark in the sun's shade
@@ -207,7 +208,7 @@ function detectiveModel(art){
   M.armL=limb(0,9,29);M.armR=limb(0,-9,29);
   for(const a of [M.armL,M.armR]){part(a,4.6,4.6,13,DET.coat,0,0,-6.5);part(a,4,4,3,DET.skin,0,0,-14.3)}
   const head=M.head=limb(0,0,30.5);
-  if(art&&art.head){head.position.z=29.5;M.headTilt=HEAD_TILT;head.add(voxMesh(M,hullOf(art.head)));setWeapon(M,'pistol');return M}
+  if(art&&art.head){head.position.z=29.5;M.headTilt=HEAD_TILT;head.add(voxMesh(M,hullOf(art.head,headStep())));setWeapon(M,'pistol');return M}
   part(head,14,14,13,DET.skin,0,0,6.5);part(head,6,14.4,6,DET.hair,-4.4,0,8);part(head,14.4,14.4,2,DET.hair,-.2,0,12.4);
   part(head,1,2.4,2.8,DET.eye,7.1,3.2,6.8);part(head,1,2.4,2.8,DET.eye,7.1,-3.2,6.8);part(head,1,3.2,.8,DET.hair,7.1,3.2,8.9);part(head,1,3.2,.8,DET.hair,7.1,-3.2,8.9);part(head,1,7,2.2,0xc89878,7.1,0,2.2);part(head,1,3,1,0x8a4a3a,7.2,0,3.4);
   const hat=new Group();hat.position.set(-1.5,0,14);hat.rotation.y=-.18;head.add(hat);// tipped back so the face shows
@@ -248,7 +249,7 @@ function rigModel(sp,name,art){
   for(const a of [M.armL,M.armR]){part(a,4.4,4.4,12,T1,0,0,-6);part(a,4,4,3,fist?WC:S,0,0,-13.4)}
   const head=M.head=limb(0,0,29.5);
   // the full chibi head (big eyes, face, mask, hat) from the game's own drawing; boxes only without it
-  if(art&&art.head){M.chibi=1;M.headTilt=HEAD_TILT;if(!look)head.add(voxMesh(M,hullOf(art.head)))}else{
+  if(art&&art.head){M.chibi=1;M.headTilt=HEAD_TILT;if(!look)head.add(voxMesh(M,hullOf(art.head,headStep())))}else{
   const bald=sp.hs==='bald',glowFace=sp.m==='void';
   part(head,13.5,13.5,12.5,glowFace?(S||0x15161e):S,0,0,6.2);
   const covered=sp.hat==='hood'||sp.hat==='helm'||sp.hat==='riot'||sp.hat==='falcon'||sp.hat==='fire';
@@ -278,7 +279,7 @@ function rigModel(sp,name,art){
   }
   // the villains and (since Phase 5.1) the heroes: their look, then every box joined per body part; their own weapon is part of it.
   // A look with a full helmet builds the whole head itself (M.ownHead)
-  if(look){J.own(sp.w,sp.wv||sp.w,sp.w==='fist'?'fists':sp.w);look(M,J);if(art&&art.head&&!M.ownHead)J.hull(head,hullOf(art.head),M.eyeCols);M.join();return M}
+  if(look){J.own(sp.w,sp.wv||sp.w,sp.w==='fist'?'fists':sp.w);look(M,J);if(art&&art.head&&!M.ownHead)J.hull(head,hullOf(art.head,headStep()),M.eyeCols);M.join();return M}
   // extras on the head are left out when the chibi head (which already has them) is used
   if(HERO_EXTRA[name])HERO_EXTRA[name](M,(pa,...a)=>pa===M.head&&M.chibi?null:part(pa,...a),{S,T1,T2,HC,MC,WC});
   setWeapon(M,sp.w,WC);
@@ -865,7 +866,10 @@ export const VX_POSE_TEST={poseHero,detectiveModel,rigModel,weaponModel,wolfMode
 /* Models are kept per kind (detective, wolf, or a rig name) and reused from frame to frame */
 export function createHeroes(root){
   const pool=new Map(),owner=new Map(),tops=new Map();let n=0,fr=0;
-  const build=h=>{const M=h.kind==='wpn'?weaponModel(h.wart):h.kind==='house'?houseModel(h.fac):h.kind==='prop'?propModel(h.prop,h.cols):h.kind==='form'?formModel():h.kind==='wolf'?wolfModel():h.kind==='gwolf'?ghostWolfModel():h.kind==='boss'?bossModel(h.art):h.kind==='rig'||h.kind==='det'&&HEROES.Detective&&h.spec?rigModel(h.spec||{},h.name||'Detective',h.art):detectiveModel(h.art);M.phase=(n++)*1.7;root.add(M.root);
+  /* bodies (not weapons, houses or props) are built light in the light voxel view (LITE in joined.js), under a key of their own */
+  const isBody=h=>h.kind!=='wpn'&&h.kind!=='house'&&h.kind!=='prop',keyOf=h=>(h.key||h.kind||'det')+(LITE.on&&isBody(h)?'~lite':'');
+  const build=h=>{LITE.now=LITE.on&&isBody(h);try{return make(h)}finally{LITE.now=false}};
+  const make=h=>{const M=h.kind==='wpn'?weaponModel(h.wart):h.kind==='house'?houseModel(h.fac):h.kind==='prop'?propModel(h.prop,h.cols):h.kind==='form'?formModel():h.kind==='wolf'?wolfModel():h.kind==='gwolf'?ghostWolfModel():h.kind==='boss'?bossModel(h.art):h.kind==='rig'||h.kind==='det'&&HEROES.Detective&&h.spec?rigModel(h.spec||{},h.name||'Detective',h.art):detectiveModel(h.art);M.phase=(n++)*1.7;root.add(M.root);
     // bodies (not weapons, houses or props) are drawn after the scenery, with a gold copy of each part drawn just before
     // them where scenery stands in front (the x-ray); only players show it, and only scenery can set it off
     if(h.kind!=='wpn'&&h.kind!=='house'&&h.kind!=='prop'){M.chr=true;M.xrs=[];const parts=[];M.root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.nomark&&!o.userData.xr)parts.push(o)});
@@ -873,8 +877,8 @@ export function createHeroes(root){
   return{
     /* A record with an id keeps its own body from frame to frame (two of one villain would swap bodies, and the pose each is in the middle of) */
     update(list,t){fr++;const keep=new Map();
-      for(const h of list)if(h.uid){const M=owner.get(h.uid);if(M&&M.key===(h.key||h.kind||'det')&&M.used!==fr){M.used=fr;keep.set(h,M)}}
-      for(const h of list){const key=h.key||h.kind||'det',arr=pool.get(key)||(pool.set(key,[]),pool.get(key));let M=keep.get(h);
+      for(const h of list)if(h.uid){const M=owner.get(h.uid);if(M&&M.key===keyOf(h)&&M.used!==fr){M.used=fr;keep.set(h,M)}}
+      for(const h of list){const key=keyOf(h),arr=pool.get(key)||(pool.set(key,[]),pool.get(key));let M=keep.get(h);
         if(!M){M=arr.find(m=>m.used!==fr);if(!M){M=build(h);M.key=key;arr.push(M);if(M.head&&h.kind==='rig'&&!tops.has(key)){M.root.updateMatrixWorld(true);tops.set(key,new Box3().setFromObject(M.head).max.z)}if(M.boss&&!tops.has(key))tops.set(key,M.top)}
           M.used=fr;if(M.uid!==h.uid){owner.delete(M.uid);M.uid=h.uid;M.lt=undefined;if(h.uid)owner.set(h.uid,M)}}
         M.root.visible=true;poseHero(M,h,t)}

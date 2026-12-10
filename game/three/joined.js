@@ -21,9 +21,13 @@ const UNIT=flipBox(1,1,1),UP=UNIT.attributes.position.array,UN=UNIT.attributes.n
 /* which of the unit box's six sides faces which way: +x, -x, +y, -y, +z, -z */
 const SIDE=[0,1,2,3,4,5].map(f=>{const n=[UN[f*12],UN[f*12+1],UN[f*12+2]],a=n.findIndex(v=>Math.abs(v)>.5);return a*2+(n[a]<0?1:0)});
 const GEO=new Map();/* one geometry per villain and body part, shared by every copy of that villain */
+/* Phase 10, phones (VOXEL_VILLAINS_PLAN): in the light voxel view (LITE.on, set by world.js) createHeroes builds each body with
+   LITE.now set: boxes under LITE.min across that do not glow are left out, and a boss's round body has fewer slabs (bosses.js).
+   A light body has its own geometry and cache key (~lite), so switching views builds the other one once */
+export const LITE={on:false,now:false,min:1.3};
 const E=new Euler(),Q=new Quaternion(),V=new Vector3(),C=new Color();
 /* tone: how bright the body's and the head's own colours are drawn (glowing boxes keep theirs) */
-export function joinGeo(list,tone){
+export function joinGeo(list,tone){if(LITE.now)list=list.filter(r=>r.g||Math.max(r.w,r.d,r.h)>=LITE.min);
   let n=0;for(const r of list)for(let f=0;f<6;f++)if(r.f===undefined||r.f>>SIDE[f]&1)n++;
   const P=new Float32Array(n*12),N=new Int8Array(n*12),K=new Uint8Array(n*12),L=new Uint8Array(n*8),I=new Uint32Array(n*6);let a=0,q=0;
   for(const r of list){const turn=r.rx||r.ry||r.rz;if(turn)Q.setFromEuler(E.set(r.rx,r.ry,r.rz));C.setHex(r.c);const tn=tone&&!r.g?tone[r.lit===undefined?0:1]:1,cr=C.r*255*tn,cg=C.g*255*tn,cb=C.b*255*tn,lit=(r.lit===undefined?BODY_LIT:r.lit)*255,gl=r.g?255:0;
@@ -32,10 +36,11 @@ export function joinGeo(list,tone){
         V.set(UN[s],UN[s+1],UN[s+2]);if(turn)V.applyQuaternion(Q);N[d]=V.x*127;N[d+1]=V.y*127;N[d+2]=V.z*127;K[d]=cr;K[d+1]=cg;K[d+2]=cb;L[(a+v)*2]=lit;L[(a+v)*2+1]=gl}
       for(let i=0;i<6;i++)I[q++]=UI[f*6+i]-f*4+a;a+=4}}
   const g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(P,3));g.setAttribute('normal',new BufferAttribute(N,3,true));g.setAttribute('color',new BufferAttribute(K,3,true));g.setAttribute('lit',new BufferAttribute(L,2,true));g.setIndex(new BufferAttribute(I,1));return g}
-/* One material for a whole body: each corner carries how much of its own light it has and whether it glows */
-export function joinMat(){const m=new MeshLambertMaterial({color:0xffffff,vertexColors:true}),u={value:0};m.userData.flash=u;
-  m.onBeforeCompile=sh=>{markChar(m,sh);sh.uniforms.uFlash=u;sh.vertexShader='attribute vec2 lit;varying vec2 vLit;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n\tvLit=lit;');
-    sh.fragmentShader='uniform float uFlash;varying vec2 vLit;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance+=diffuseColor.rgb*vLit.x+vec3(uFlash*.5);').replace('#include <opaque_fragment>','outgoingLight=mix(outgoingLight,diffuseColor.rgb,vLit.y);\n#include <opaque_fragment>')};return m}
+/* One material for a whole body: each corner carries how much of its own light it has and whether it glows. uGlow (userData.glow)
+   brightens the glowing boxes: a boss's glow grows with each phase (VOXEL_VILLAINS_PLAN Phase 9B); 0 for everyone else */
+export function joinMat(){const m=new MeshLambertMaterial({color:0xffffff,vertexColors:true}),u={value:0},gw={value:0};m.userData.flash=u;m.userData.glow=gw;
+  m.onBeforeCompile=sh=>{markChar(m,sh);sh.uniforms.uFlash=u;sh.uniforms.uGlow=gw;sh.vertexShader='attribute vec2 lit;varying vec2 vLit;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n\tvLit=lit;');
+    sh.fragmentShader='uniform float uFlash,uGlow;varying vec2 vLit;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance+=diffuseColor.rgb*vLit.x+vec3(uFlash*.5);').replace('#include <opaque_fragment>','outgoingLight=mix(outgoingLight,diffuseColor.rgb*(1.+uGlow),vLit.y);\n#include <opaque_fragment>')};return m}
 /* See-through parts (wings, ghosts, ice): drawn over the scene without touching the outline marks */
 export function veilMat(o){const m=new MeshBasicMaterial({color:0xffffff,vertexColors:true,transparent:true,opacity:o,depthWrite:false,blending:CustomBlending,blendEquation:AddEquation,blendSrc:SrcAlphaFactor,blendDst:OneMinusSrcAlphaFactor,blendSrcAlpha:ZeroFactor,blendDstAlpha:OneFactor});m.userData.solid=false;m.userData.nomark=1;return m}
 const lerp=(a,b,k)=>a+(b-a)*k,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),fr=v=>v-Math.floor(v),rnd=i=>fr(Math.sin(i*127.1+311.7)*43758.5453);
@@ -149,7 +154,7 @@ export function joinRig(M,key){
       // a thrown flask is out of the hand for a moment
       if(own&&mo.throws&&q.a===M.armR&&h.act==='hit'&&q.G.visible)q.G.visible=(h.u||0)<HIT.land||(h.u||0)>.85}
     aura.visible=!h.dead;for(const f of live)f(h,t)};
-  M.join=()=>{let i=0;const mesh=(map,kind,mat)=>map.forEach((l,pa)=>{const k=key+'|'+kind+(i++);let geo=GEO.get(k);if(!geo){geo=joinGeo(l,M.tone);GEO.set(k,geo)}const m=new Mesh(geo,mat);m.castShadow=kind==='s';pa.add(m)});
+  M.join=()=>{let i=0;const mesh=(map,kind,mat)=>map.forEach((l,pa)=>{const k=key+(LITE.now?'~lite':'')+'|'+kind+(i++);let geo=GEO.get(k);if(!geo){geo=joinGeo(l,M.tone);GEO.set(k,geo)}const m=new Mesh(geo,mat);m.castShadow=kind==='s';pa.add(m)});
     mesh(lists,'s',opaque);if(veils.size){const v=veilMat(M.veilO||.62);mats.push(v);mesh(veils,'v',v)}(M.vmats||(M.vmats=[])).push(opaque);M.boxes=0;lists.forEach(l=>{M.boxes+=l.length});lists.clear();veils.clear();
     const kill=M.dispose;M.dispose=()=>{kill();mats.forEach(m=>m.dispose())}};
   return{M,p,A,g,I,get H(){return M.head},get L(){return M.armL},get R(){return M.armR},aura,live,veil,pix,hull,cape,robe,sleeve,arm,hood,skull,motes,flame,ropes,at,grip,stance,own:(...n)=>own.push(...n),eyes:(...c)=>{M.eyeCols=c},lerp,fr,rnd,v3:(x,y,z)=>new Vector3(x,y,z)}}
