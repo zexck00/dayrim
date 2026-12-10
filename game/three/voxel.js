@@ -1,7 +1,7 @@
 /* Voxel preview (proof of concept, Stage 1 with the Detective): an isometric camera, block ground and walls,
    block trees and a block-built Detective. Drawing only: the map, collisions and rules are the game's own.
    World axes as everywhere: x east, y south, z up, one unit = one 2D pixel. */
-import {Group,Box3,InstancedMesh,IcosahedronGeometry,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Mesh,PlaneGeometry,CanvasTexture,NearestFilter,NoColorSpace,Vector2,
+import {Group,Box3,InstancedMesh,BufferGeometry,BufferAttribute,IcosahedronGeometry,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Mesh,PlaneGeometry,CanvasTexture,NearestFilter,NoColorSpace,Vector2,
   WebGLRenderer,Scene,Camera,DirectionalLight,HemisphereLight,PointLight,ColorManagement,LinearSRGBColorSpace,BasicShadowMap,
   GreaterDepth,CustomBlending,AddEquation,SrcAlphaFactor,OneMinusSrcAlphaFactor,ZeroFactor,OneFactor} from '../vendor/three.module.js';
 import {flipBox,markChar,joinRig,setFoe} from './joined.js';
@@ -441,19 +441,25 @@ function poseProp(M,h,t){if(M.sheep){poseSheep(M,h,t);return}M.root.position.set
   if(M.swing)M.swing.rotation.y=h.swing||0;if(M.lid)M.lid.rotation.y=h.lid||0;
   for(const [m,a,z0] of M.anims){if(a==='bob'){m.position.z=z0+Math.sin(t*3+h.x)*2.5;m.rotation.z=t*1.6}else if(a==='flame'){m.scale.set(1,1,.8+.35*Math.abs(Math.sin(t*14+h.x)))}else if(a==='glow'){const k=.85+.15*Math.sin(t*4);m.scale.set(k,k,k)}
     else if(a==='walk'||a==='walk2'){m.rotation.y=h.moving?Math.sin(t*12)*(a==='walk'?.6:-.6):0}}}
-/* ---- The haven: a log house standing on the haven spot ----
-   Back walls (north and west) always stand; the front walls (east and south, the camera's side) sink low and the roof
-   lifts away while the local hero is inside, so the room shows from above. The door on the south wall swings in as
-   someone comes to it from outside and out as they leave. Inside are the haven's stations, each under a floating icon:
-   the shop (potion), weapon upgrades (sword), training (dumbbell) and saving (diskette), plus a bed to rest in.
-   Drawing only: the stations open the haven's own menus (effects3d.js vxSafe), and its rules are unchanged.
-   h: {x,y,door (-1 out, 0 shut, 1 in), inside (0 or 1), station (the station the local hero stands on)} */
-export const HOUSE={w:210,d:170,wall:54,course:6,doorW:56,doorH:42,
-  // the size and door match HAVEN in game.js, whose walls are solid (test-three checks). Station spots from the house
-  // centre, spread along the walls with room between them: anyone inside the house is at the haven, so all menus work
-  stations:[{k:'shop',x:62,y:-22,label:'Shop',col:0xe0503a},{k:'weapons',x:-62,y:26,label:'Weapons',col:0xc8d0d8},{k:'gym',x:70,y:56,label:'Training',col:0x6fd06f},{k:'save',x:22,y:-56,label:'Save progress',col:0x4a8ae0}],
-  // players start and respawn at +60,+30 (game.js), so no station tile may sit within reach of that spot
-  spawn:{x:60,y:30},bed:{x:-78,y:-50},hearth:-34};
+/* ---- The haven: a castle standing on the haven spot (a log house until 2026-12-10) ----
+   Owner request 2026-12-10: heroes get a bright castle where good people gather, villains a dark and frightening keep;
+   the same rooms inside, with their own furniture, colours and grounds, and twice the old house's size so four players
+   fit inside. Back walls (north and west) always stand; the front walls (east and south, the camera's side) and three of
+   the corner towers sink low and the roofs lift away while the local hero is inside, so the hall shows from above. The
+   gate on the south wall swings in as someone comes to it from outside and out as they leave. Inside are the haven's
+   stations, each under a floating icon: the shop (potion), weapon upgrades (sword), training (dumbbell) and saving
+   (diskette), plus a bed to rest in. Drawing only: the stations open the haven's own menus (effects3d.js vxSafe), and its
+   rules are unchanged. h: {x,y,fac ('hero' or 'villain'), door (-1 out, 0 shut, 1 in), inside (0 or 1), station} */
+export const HOUSE={w:420,d:340,wall:72,course:6,doorW:84,doorH:54,
+  // the size and gate match HAVEN in game.js, whose walls are solid (test-three checks). Station spots from the castle
+  // centre, spread along the walls with room between them: anyone inside the castle is at the haven, so all menus work
+  stations:[{k:'shop',x:124,y:-44,label:'Shop',col:0xe0503a},{k:'weapons',x:-124,y:52,label:'Weapons',col:0xc8d0d8},{k:'gym',x:140,y:112,label:'Training',col:0x6fd06f},{k:'save',x:44,y:-112,label:'Save progress',col:0x4a8ae0}],
+  // players start and respawn at +60,+30 and in a row west of it, 30 apart (game.js), so no station tile may sit within reach of that row
+  spawn:{x:60,y:30},bed:{x:-156,y:-100},hearth:-68,
+  // the two looks: stone, roof, trim, banner, glass, carpet, floor, fire; the names float over the gate
+  looks:{
+    hero:{name:'Haven Castle',stone:[0xd8d0bc,0xc9bfa8,0xe4dccb,0xbfb59e],mortar:0x8a8270,roof:[0x3d5a9c,0x324c86],trim:0xd9a22a,banner:0x2a4a9a,emblem:0xf0c84a,glass:0xffe0a0,carpet:0x2c4a9a,carpet2:0xd9a22a,floor:[0xe8e0cc,0xc8c0ac],fire:0xff9a3a,wood:0x8a6038,metal:0xb8c0c8},
+    villain:{name:'Dread Keep',stone:[0x2c2833,0x35303d,0x26222c,0x3d3645],mortar:0x140f18,roof:[0x2a1e30,0x221829],trim:0x8a1a1a,banner:0x7a1010,emblem:0x101010,glass:0xff3a24,carpet:0x6a0e0e,carpet2:0x2a0606,floor:[0x2a2630,0x1e1a24],fire:0x6aff4a,wood:0x3a2a22,metal:0x4a4650}}};
 /* floating icons, block by block: [w,d,h,colour,x,y,z(centre),glow] */
 const HOUSE_ICONS={
   shop:[[7,7,8,0xd83a3a,0,0,0,1],[8,8,2,0xa82a2a,0,0,-4],[3,3,4,0xe8e0d0,0,0,6],[3.6,3.6,1.6,0x8a6a40,0,0,8.6],[2,7.4,2,0xff9a8a,0,0,1,1]],
@@ -461,57 +467,136 @@ const HOUSE_ICONS={
   gym:[[14,1.8,1.8,0xa8b0b8,0,0,0],[3,6,6,0x3a3a44,-6,0,0],[3,6,6,0x3a3a44,6,0,0],[1.6,7,7,0x55555e,-8.4,0,0],[1.6,7,7,0x55555e,8.4,0,0]],
   save:[[12,2,12,0x2a5aa0,0,0,0],[6,2.2,4,0xc8d0d8,0,0,3.6],[2,2.4,3,0x2a5aa0,1.4,0,3.6],[8,2.2,4.4,0xf0ece0,0,0,-3.2],[6,2.4,.8,0x6a8ab0,0,0,-2.6],[1.6,2.2,1.6,0x1a3a70,-5,0,5]]
 };
-function houseModel(){
-  const M=rigBase(),{part,inner}=M;M.house=1;M.inner.position.z=0;M.body.position.z=0;M.doorA=0;M.roofK=0;M.lastT=null;
-  const {w,d,wall,course,doorW,doorH}=HOUSE,hx=w/2,hy=d/2,logs=[0x7a5430,0x6a4a2a,0x825c36],post=0x4a3020;
-  const back=new Group(),front=new Group(),roof=new Group(),door=new Group();inner.add(back,front,roof);M.front=front;M.roof=roof;M.door=door;
-  // floor of planks, a rug in the middle
-  for(let k=0;k<8;k++)part(inner,w-4,(d-4)/8,1,k%2?0x9a7448:0x8a6a40,0,-hy+2+(k+.5)*(d-4)/8,.5);
-  part(inner,64,44,.6,0x8a3030,0,8,1.3);part(inner,54,34,.7,0xc8a050,0,8,1.6);part(inner,44,24,.8,0x8a3030,0,8,1.9);
-  // log courses
-  for(let c=0;c<wall/course;c++){const z=c*course+course/2,col=logs[c%3];
-    part(back,w,4,course-.4,col,0,-hy+2,z);part(back,4,d,course-.4,col,-hx+2,0,z);part(front,4,d,course-.4,col,hx-2,0,z);
-    if(z>doorH)part(front,w,4,course-.4,col,0,hy-2,z);else{const sw=(w-doorW)/2;part(front,sw,4,course-.4,col,-hx+sw/2,hy-2,z);part(front,sw,4,course-.4,col,hx-sw/2,hy-2,z)}}
-  for(const [x,y,g] of [[-hx,-hy,back],[hx,-hy,back],[-hx,hy,back],[hx,hy,front]])part(g,7,7,wall+2,post,x+(x<0?3.5:-3.5),y+(y<0?3.5:-3.5),(wall+2)/2);
-  // door frame posts and lintel
-  part(front,4,6,doorH+2,post,-doorW/2-2,hy-2,(doorH+2)/2);part(front,4,6,doorH+2,post,doorW/2+2,hy-2,(doorH+2)/2);part(front,doorW+8,6,3,post,0,hy-2,doorH+1.5);
-  // windows: warm light in the back and side walls
-  for(const [x,y,ww,dd,g] of [[-56,-hy,18,1.2,back],[64,-hy,18,1.2,back],[-hx,-6,1.2,16,back],[hx,-50,1.2,16,front],[hx,14,1.2,16,front]]){if(!g)continue;part(g,ww,dd,12,0xffe0a0,x+(dd>ww?(x<0?.2:-.2):0),y+(ww>dd?.2:0),26,1);part(g,ww?ww+4:2,dd?dd+4:2,2,0x4a3020,x,y,19)}
-  // the door, hinged on its west side, with planks and a ring handle; a sign board and a lantern above it
-  door.position.set(-doorW/2,hy-2,0);front.add(door);part(door,doorW,2.4,doorH,0x5a3a1e,doorW/2,0,doorH/2);for(let k=0;k<Math.floor(doorW/7)-1;k++)part(door,1,2.8,doorH-2,0x4a2e16,6+k*7,0,doorH/2);part(door,doorW-2,2.8,1.6,0x3a2412,doorW/2,0,doorH*.3);part(door,doorW-2,2.8,1.6,0x3a2412,doorW/2,0,doorH*.75);part(door,2,3.6,2.4,0xd9a22a,doorW-4,0,doorH/2);
-  part(front,doorW+16,1.6,9,0x5c3e22,0,hy+.4,doorH+8);part(front,doorW+18,1.8,1.4,0x7a5434,0,hy+.5,doorH+13);part(front,4,4,5,0xffd080,doorW/2+8,hy+2,doorH-2,1);part(front,4,4,5,0xffd080,-doorW/2-8,hy+2,doorH-2,1);
-  // hearth with embers and its chimney on the back wall (the chimney stays when the roof lifts away)
-  const hc=HOUSE.hearth;part(inner,26,10,20,0x6a6a70,hc,-hy+9,10);part(inner,14,4,6,0xff8a30,hc,-hy+12,3.5,1);part(inner,30,12,3,0x55555c,hc,-hy+9,21.5);
-  part(back,12,9,wall+18,0x6a6a70,hc,-hy+4.5,20+(wall+18)/2-20);part(back,14,11,3,0x55555c,hc,-hy+4.5,wall+19.5);
-  // bed to rest in, with a lantern on a stool
-  const B=HOUSE.bed;part(inner,22,36,7,0x6a4a2a,B.x,B.y,3.5);part(inner,22,26,3.5,0xa83a3a,B.x,B.y+4,8.5);part(inner,18,8,4.5,0xeeeae0,B.x,B.y-12,9);part(inner,24,2,12,0x5a3e24,B.x,B.y-18,6);
-  part(inner,7,7,8,0x7a5430,B.x+16,B.y-14,4);part(inner,3,3,4,0xffd080,B.x+16,B.y-14,10,1);
-  // stations: shop counter with potions, weapon rack and anvil, training dummy, save pedestal; each has a glowing floor tile
+/* Static blocks of one group merged into one mesh per material, so a castle of several hundred blocks costs a handful of
+   draw calls. keep: meshes left alone (animated ones). Returns the new geometries, for dispose. */
+function mergeParts(group,keep){const by=new Map(),made=[];
+  for(const m of group.children.slice()){if(!m.isMesh||m.children.length||(keep&&keep.has(m))||!m.geometry.index)continue;m.updateMatrix();if(!by.has(m.material))by.set(m.material,[]);by.get(m.material).push(m)}
+  for(const [mat,ms] of by){if(ms.length<2)continue;let nv=0,ni=0;for(const m of ms){nv+=m.geometry.attributes.position.count;ni+=m.geometry.index.count}
+    const P=new Float32Array(nv*3),N=new Float32Array(nv*3),I=new Uint32Array(ni);let v=0,k=0;
+    for(const m of ms){const g=m.geometry.clone().applyMatrix4(m.matrix),p=g.attributes.position.array,n=g.attributes.normal.array,ix=g.index.array;P.set(p,v*3);N.set(n,v*3);for(let q=0;q<ix.length;q++)I[k+q]=ix[q]+v;v+=g.attributes.position.count;k+=ix.length;g.dispose();group.remove(m)}
+    const geo=new BufferGeometry();geo.setAttribute('position',new BufferAttribute(P,3));geo.setAttribute('normal',new BufferAttribute(N,3));geo.setIndex(new BufferAttribute(I,1));
+    const one=new Mesh(geo,mat);one.castShadow=ms[0].castShadow;group.add(one);made.push(geo)}
+  return made}
+function houseModel(fac){
+  const M=rigBase(),{part,inner}=M,L=HOUSE.looks[fac==='villain'?'villain':'hero'],evil=L===HOUSE.looks.villain;M.house=1;M.fac=evil?'villain':'hero';M.inner.position.z=0;M.body.position.z=0;M.doorA=0;M.roofK=0;M.lastT=null;M.flames=[];
+  const {w,d,wall,course,doorW,doorH}=HOUSE,hx=w/2,hy=d/2,T=8,st=L.stone;
+  const back=new Group(),front=new Group(),roof=new Group(),door=new Group(),grounds=new Group();inner.add(back,front,roof,grounds);M.front=front;M.roof=roof;M.door=door;
+  const flame=(g,x,y,z,s,c)=>{const m=part(g,s,s,s*1.4,c,x,y,z,1);M.flames.push(m);return m};
+  const hash=(a,b)=>{const q=Math.sin(a*12.9898+b*78.233)*43758.5453;return q-Math.floor(q)};
+  // ---- floor: big stone tiles, a long carpet from the gate to the far wall ----
+  {const n=12,m=10,tw=(w-T*2)/n,td=(d-T*2)/m;for(let j=0;j<m;j++)for(let i=0;i<n;i++)part(inner,tw-.4,td-.4,1,L.floor[(i+j)%2],-hx+T+(i+.5)*tw,-hy+T+(j+.5)*td,.5)}
+  part(inner,44,d-T*2-30,.6,L.carpet,0,15,1.3);part(inner,36,d-T*2-36,.7,L.carpet2,0,15,1.5);part(inner,30,d-T*2-40,.8,L.carpet,0,15,1.7);
+  // ---- walls: courses of stone blocks of mixed length and shade over a dark mortar core, so the joints show ----
+  const blocks=(g,x0,x1,y,z,horiz,c)=>{const lens=[48,36,56,42,30,52];let a=x0,k=(c*3)%lens.length;while(a<x1-.5){const len=Math.min(lens[k%lens.length],x1-a),mid=a+len/2,col=st[Math.floor(hash(mid,z)*st.length)];
+      if(horiz)part(g,len-1,T,course-.6,col,mid,y,z);else part(g,T,len-1,course-.6,col,y,mid,z);a+=len;k++}};
+  part(back,w-2,T-2,wall,L.mortar,0,-hy+T/2,wall/2);part(back,T-2,d-2,wall,L.mortar,-hx+T/2,0,wall/2);part(front,T-2,d-2,wall,L.mortar,hx-T/2,0,wall/2);
+  part(front,(w-doorW)/2-1,T-2,wall,L.mortar,-hx+(w-doorW)/4,hy-T/2,wall/2);part(front,(w-doorW)/2-1,T-2,wall,L.mortar,hx-(w-doorW)/4,hy-T/2,wall/2);part(front,doorW+2,T-2,wall-doorH,L.mortar,0,hy-T/2,doorH+(wall-doorH)/2);
+  for(let c=0;c<wall/course;c++){const z=c*course+course/2;
+    blocks(back,-hx,hx,-hy+T/2,z,true,c);blocks(back,-hy,hy,-hx+T/2,z,false,c);blocks(front,-hy,hy,hx-T/2,z,false,c);
+    if(z>doorH)blocks(front,-hx,hx,hy-T/2,z,true,c);else{blocks(front,-hx,-doorW/2,hy-T/2,z,true,c);blocks(front,doorW/2,hx,hy-T/2,z,true,c)}}
+  // battlements along every wall top (villains: tall spikes)
+  let mk=0;const merl=(g,x,y)=>{if(evil){part(g,7,7,9,st[1],x,y,wall+4.5);if(mk++%4===2){part(g,1.6,1.6,6,0x14101a,x,y,wall+12);part(g,5,5,5,0xe8e0d0,x,y,wall+17);part(g,1.4,.6,1.4,0x14101a,x,y+2.6,wall+17.5)}else part(g,3,3,8,0x14101a,x,y,wall+13)}else{part(g,10,T+1,9,st[2],x,y,wall+4.5)}};
+  for(let x=-hx+24;x<=hx-24;x+=18){merl(back,x,-hy+T/2);merl(front,x,hy-T/2)}for(let y=-hy+24;y<=hy-24;y+=18){merl(back,-hx+T/2,y);merl(front,hx-T/2,y)}
+  part(back,w,T+3,3,L.trim,0,-hy+T/2,wall-1);part(back,T+3,d,3,L.trim,-hx+T/2,0,wall-1);part(front,T+3,d,3,L.trim,hx-T/2,0,wall-1);part(front,w,T+3,3,L.trim,0,hy-T/2,wall-1);
+  // ---- corner towers: the north-west one stands, the others sink with the front walls; their caps lift with the roof ----
+  const tower=(g,x,y,s,ht)=>{for(let k=0;k<ht/12;k++)part(g,s-(k%2),s-((k+1)%2),12,st[((k+Math.round(x+y))%st.length+st.length)%st.length],x,y,k*12+6);part(g,s+4,s+4,3,L.trim,x,y,ht-1.5);
+      for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1],[0,-1],[0,1],[-1,0],[1,0]])part(g,7,7,8,st[2],x+a*(s/2),y+b*(s/2),ht+4);
+      for(const [a,b] of [[0,1],[1,0]])part(g,a?1.2:6,a?6:1.2,10,L.glass,x+a*(s/2+.2),y+b*(s/2+.2),ht-18,1);
+      // the cap: stepped cone (heroes: blue slate and a gold flag; villains: black spire, red eye and a ragged flag)
+      if(evil){for(let k=0;k<9;k++)part(roof,s+2-k*5,s+2-k*5,8,L.roof[k%2],x,y,ht+4+k*8);part(roof,2.4,2.4,16,0x14101a,x,y,ht+80)}else for(let k=0;k<6;k++)part(roof,s+6-k*7,s+6-k*7,7,L.roof[k%2],x,y,ht+3.5+k*7);if(!evil){part(roof,2,2,18,0x3a3a40,x,y,ht+52);part(roof,1.4,12,8,L.banner,x,y+7,ht+57)}
+      if(evil){part(roof,4,1.4,4,0xff2a1a,x,y+12,ht+31,1)}else part(roof,4,4,4,L.trim,x,y,ht+48,1)};
+  const ts=44,th=wall+26;tower(back,-hx+ts/2-6,-hy+ts/2-6,ts,th);tower(front,hx-ts/2+6,-hy+ts/2-6,ts,th);tower(front,-hx+ts/2-6,hy-ts/2+6,ts,th);tower(front,hx-ts/2+6,hy-ts/2+6,ts,th);
+  // ---- the gatehouse: two small towers by the gate, banners, an arch and lamps ----
+  for(const sx of [-1,1]){const gx=sx*(doorW/2+13);for(let k=0;k<(wall+18)/12;k++)part(front,22,22,12,st[(k+1)%st.length],gx,hy-4,k*12+6);part(front,26,26,3,L.trim,gx,hy-4,wall+17);
+    for(const a of [-1,1])part(front,7,7,8,st[2],gx+a*8,hy-4,wall+22);
+    part(front,14,1.6,34,L.banner,gx,hy+7.6,wall-22);part(front,10,1.8,10,L.emblem,gx,hy+8,wall-16);if(evil)part(front,4,2,4,0xe8e0d0,gx,hy+8.6,wall-17);
+    part(front,4,4,6,L.metal,gx,hy+10,doorH-4);flame(front,gx,hy+10,doorH+1,3.6,L.fire)}
+  part(front,doorW+12,T+4,6,L.trim,0,hy-T/2,doorH+3);part(front,doorW-8,T+4,4,st[3],0,hy-T/2,doorH+8);
+  // ---- the gate, hinged on its west side (heroes: oak with iron bands and a gold ring; villains: black iron, red studs) ----
+  door.position.set(-doorW/2,hy-T/2,0);front.add(door);part(door,doorW,3,doorH,L.wood,doorW/2,0,doorH/2);
+  for(let k=1;k<Math.floor(doorW/10);k++)part(door,1,3.4,doorH-2,evil?0x16141c:0x5a3a20,k*10,0,doorH/2);
+  for(const zz of [.22,.55,.85])part(door,doorW-2,3.6,2.4,L.metal,doorW/2,0,doorH*zz);
+  if(evil){for(let k=0;k<6;k++)part(door,2,4.4,2,0xc02020,8+k*13,0,doorH*.55+3,1);for(let k=0;k<5;k++)part(door,2.4,2.4,6,0x2a2830,10+k*16,0,doorH+3)}else part(door,4,4.4,4,L.trim,doorW-8,0,doorH*.45);
+  // windows: tall and warm (villains: red slits)
+  const win=(g,x,y,ww,dd)=>{const ht=evil?18:16,wd=evil?Math.max(ww,dd)*.45:Math.max(ww,dd);part(g,ww>dd?wd:1.4,ww>dd?1.4:wd,ht,L.glass,x,y,wall*.52,1);part(g,ww>dd?wd+4:T+2,ww>dd?T+2:wd+4,2.4,L.trim,x,y,wall*.52-ht/2-1.2)};
+  for(const x of [-110,-20,40,110])win(back,x,-hy+.5,14,1);for(const y of [-90,10,100])win(back,-hx+.5,y,1,14);for(const y of [-100,0,100])win(front,hx-.5,y,1,14);for(const x of [-150,-90,90,150])win(front,x,hy-.5,14,1);
+  // ---- hearth and chimney on the north wall; the chimney stays when the roof lifts ----
+  {const hc=HOUSE.hearth;part(inner,40,14,28,st[3],hc,-hy+T+7,14);part(inner,24,6,10,0x14100c,hc,-hy+T+12,6);flame(inner,hc-5,-hy+T+13,4,5,L.fire);flame(inner,hc+5,-hy+T+13,4,4.4,L.fire);part(inner,46,16,4,L.trim,hc,-hy+T+7,30);
+    part(back,18,12,wall+30,st[0],hc,-hy+4,(wall+30)/2);part(back,22,15,4,st[3],hc,-hy+4,wall+32)}
+  // ---- the bed: a canopy bed (villains: black wood, blood-red sheets, a skull at the head) ----
+  {const B=HOUSE.bed,bw=26,bl=42;part(inner,bw,bl,8,L.wood,B.x,B.y,4);part(inner,bw-2,bl-12,4,evil?0x7a0a0a:0x2c4a9a,B.x,B.y+5,10);part(inner,bw-6,9,5,evil?0x3a3440:0xeeeae0,B.x,B.y-15,10.5);part(inner,bw+2,3,22,L.wood,B.x,B.y-bl/2,11);
+    for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]])part(inner,2.4,2.4,34,L.wood,B.x+a*(bw/2),B.y+b*(bl/2),17);part(inner,bw+3,bl+3,2,evil?0x4a0a14:0x3a5ab0,B.x,B.y,34);
+    if(evil)part(inner,6,5,6,0xe8e0d0,B.x,B.y-bl/2,25);else part(inner,6,2,6,L.trim,B.x,B.y-bl/2-1,24,1);
+    part(inner,9,9,9,L.wood,B.x+22,B.y-16,4.5);flame(inner,B.x+22,B.y-16,11,3.2,L.fire)}
+  // ---- stations: shop counter with potions, weapon rack and anvil, training dummy, save pedestal; each has a glowing floor tile ----
   const S={};for(const s of HOUSE.stations)S[s.k]=s;
-  {const s=S.shop;part(inner,12,34,14,0x7a5430,s.x+12,s.y,7);part(inner,13,35,2,0x9a7448,s.x+12,s.y,15);part(inner,4,4,5,0xd83a3a,s.x+12,s.y-9,18.5,1);part(inner,4,4,5,0x3ac85a,s.x+12,s.y,18.5,1);part(inner,4,4,5,0x4a8ae0,s.x+12,s.y+9,18.5,1);part(inner,9,9,12,0x6a4a2a,s.x+14,s.y+24,6)}
-  {const s=S.weapons;part(inner,4,30,22,0x5a3e24,s.x-16,s.y,11);for(let k=0;k<3;k++)part(inner,1.6,1.6,20,[0xc8d0d8,0xb02020,0xa8b0b8][k],s.x-13,s.y-9+k*9,13);part(inner,10,6,4,0x3a3a44,s.x-2,s.y-14,10);part(inner,6,4,8,0x3a3a44,s.x-2,s.y-14,4)}
-  {const s=S.gym;part(inner,3,3,22,0x6a4a2a,s.x+14,s.y+4,11);part(inner,9,9,12,0xc8a070,s.x+14,s.y+4,17);part(inner,6,6,6,0xc8a070,s.x+14,s.y+4,26);part(inner,14,2,2,0x6a4a2a,s.x+14,s.y+4,19);for(const [a,b] of [[0,-14],[-6,-14]])part(inner,5,5,4,0x3a3a44,s.x+a,s.y+b,2)}
-  {const s=S.save;part(inner,12,12,4,0x8a8678,s.x,s.y,2);part(inner,8,8,14,0x9a968a,s.x,s.y,11);part(inner,12,12,3,0x8a8678,s.x,s.y,19.5)}
-  for(const s of HOUSE.stations)part(inner,18,18,.5,s.col,s.x,s.y,2.3,1);
+  {const s=S.shop;part(inner,14,40,16,L.wood,s.x+14,s.y,8);part(inner,15,41,2,L.trim,s.x+14,s.y,17);for(let k=0;k<4;k++)part(inner,4,4,6,[0xd83a3a,0x3ac85a,0x4a8ae0,0xe8c95c][k],s.x+14,s.y-13+k*8.6,21,1);part(inner,10,10,14,L.wood,s.x+18,s.y+28,7);part(inner,10,10,14,L.wood,s.x+18,s.y-28,7)}
+  {const s=S.weapons;part(inner,5,36,26,L.wood,s.x-18,s.y,13);for(let k=0;k<4;k++)part(inner,1.8,1.8,24,[0xc8d0d8,0xb02020,0xa8b0b8,L.trim][k],s.x-15,s.y-12+k*8,15);part(inner,12,7,5,0x3a3a44,s.x-2,s.y-16,11);part(inner,7,5,9,0x3a3a44,s.x-2,s.y-16,4.5)}
+  {const s=S.gym;part(inner,3,3,24,L.wood,s.x+16,s.y+2,12);part(inner,10,10,13,evil?0x8a7a6a:0xc8a070,s.x+16,s.y+2,19);part(inner,7,7,7,evil?0x8a7a6a:0xc8a070,s.x+16,s.y+2,29);part(inner,16,2,2,L.wood,s.x+16,s.y+2,21);for(const [a,b] of [[0,-16],[-7,-16]])part(inner,6,6,5,0x3a3a44,s.x+a,s.y+b,2.5)}
+  {const s=S.save;part(inner,14,14,4,st[3],s.x,s.y,2);part(inner,9,9,16,st[0],s.x,s.y,12);part(inner,14,14,3,L.trim,s.x,s.y,21.5);part(inner,4,4,4,evil?0xb02aff:0x4a8ae0,s.x,s.y,25,1)}
+  for(const s of HOUSE.stations)part(inner,22,22,.5,s.col,s.x,s.y,2.3,1);
   // floating icons over the stations; they bob, turn and swell while the hero stands on their tile
-  M.icons=[];for(const s of HOUSE.stations){const g=new Group();g.position.set(s.x,s.y,40);inner.add(g);for(const b of HOUSE_ICONS[s.k])part(g,b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7]);M.icons.push({g,s})}
-  // a wall shelf and barrels by the door
-  part(back,40,6,2,0x7a5434,66,-hy+5,32);for(let k=0;k<4;k++)part(back,5,4,6,[0xd83a3a,0xe8c95c,0x3ac85a,0x9a7ad8][k],52+k*9,-hy+5,36);
-  part(inner,10,10,14,0x6a4a2a,hx-12,hy-12,7);part(inner,10.4,10.4,1.4,0x3a2a1a,hx-12,hy-12,11);part(inner,10,10,14,0x6a4a2a,-hx+12,hy-12,7);
-  // roof: stepped red shingles with the ridge running east to west, eaves past the walls
-  const roofCol=[0x8a3a2a,0x7a3024],steps=Math.ceil((d+16)/16);for(let k=0;k<steps;k++)part(roof,w+16,d+16-k*16,5,roofCol[k%2],0,0,wall+2.5+k*5);
-  part(roof,w+16.4,4,3,0x5a2a1e,0,0,wall+2.5+steps*5);
+  M.icons=[];for(const s of HOUSE.stations){const g=new Group();g.position.set(s.x,s.y,48);inner.add(g);for(const b of HOUSE_ICONS[s.k])part(g,b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7]);M.icons.push({g,s})}
+  // ---- the hall's own furniture ----
+  if(!evil){
+    // banquet table with benches and candles, bookshelves on the west wall, tapestries, armour by the gate, plants and candle stands
+    part(inner,92,24,3,L.wood,-50,-60,13);for(const a of [-40,40])for(const b of [-8,8])part(inner,3,3,12,0x5a3a20,-50+a,-60+b,6);
+    for(const b of [-1,1])part(inner,86,7,7,0x6a4428,-50,-60+b*20,3.5);
+    for(const a of [-36,-12,12,36]){part(inner,2.4,2.4,5,0xf0ece0,-50+a,-60,17);flame(inner,-50+a,-60,20.5,1.8,L.fire)}part(inner,10,6,4,0xc84030,-50,-60,16);
+    for(const y of [-70,-20,30,80]){part(inner,10,40,40,0x5a3a22,-hx+T+5,y,20);for(let k=0;k<4;k++)for(let b=0;b<5;b++)part(inner,4,6,7,[0x8a2a2a,0x2a4a8a,0x2a6a3a,0xc8a050,0x6a3a7a][(k+b+y+500)%5],-hx+T+8,y-16+b*8,6+k*9.5)}
+    for(const x of [-150,150]){part(back,26,1.4,40,L.banner,x,-hy+T+.8,wall-28);part(back,14,1.6,14,L.emblem,x,-hy+T+1.2,wall-24);part(back,30,2,2,L.trim,x,-hy+T+1,wall-7)}
+    for(const x of [-64,64]){part(inner,9,7,20,0x9aa4b0,x,hy-24,10);part(inner,7,6,7,0xb8c0c8,x,hy-24,23.5);part(inner,2,8,18,0xd0d8e0,x+6,hy-24,14);part(inner,3,3,3,0x2a4a9a,x,hy-21,23)}
+    for(const [x,y] of [[-185,-112],[hx-30,20],[hx-30,-118],[30,hy-26]]){part(inner,12,12,10,0xa86a40,x,y,5);for(let k=0;k<5;k++)part(inner,6,6,6,[0x3a8a3a,0x4aa04a,0x2f7a34][k%3],x+((k*7)%5-2)*2.4,y+((k*3)%5-2)*2.4,13+k*2.4);part(inner,3,3,3,0xf06a8a,x,y,25)}
+    for(const [x,y] of [[-90,110],[90,-10]]){part(inner,8,8,2,L.trim,x,y,1);part(inner,2.4,2.4,30,L.trim,x,y,16);part(inner,10,2,2,L.trim,x,y,31);for(const a of [-4,0,4])flame(inner,x+a,y,34,2,L.fire)}
+    part(inner,120,84,.6,0x2a4a9a,0,40,1.9);part(inner,112,76,.7,L.trim,0,40,2.05);part(inner,104,68,.8,0x24408a,0,40,2.2);part(inner,22,22,.9,L.trim,0,40,2.35);
+  }else{
+    // a throne of skulls on a dais, a stone altar with green candles, shelves of jars, cages, chains, torn banners, a rune circle
+    part(inner,40,28,5,st[3],100,-140,2.5);part(inner,22,16,10,0x1a161e,100,-142,10);part(inner,22,4,34,0x1a161e,100,-150,22);part(inner,4,14,12,0x1a161e,89,-142,16);part(inner,4,14,12,0x1a161e,111,-142,16);
+    for(const a of [-8,0,8])part(inner,5,4,5,0xe8e0d0,100+a,-151,41);part(inner,3,3,3,0xff2a1a,100,-149,36,1);
+    part(inner,92,22,14,st[3],-50,-60,7);part(inner,94,24,2,0x5a0a0a,-50,-60,15);for(const a of [-36,-12,12,36]){part(inner,2.4,2.4,6,0x2a2a2a,-50+a,-60,19);flame(inner,-50+a,-60,23,2,L.fire)}part(inner,8,6,6,0xe8e0d0,-50,-60,19);
+    for(const y of [-70,-20,30,80]){part(inner,10,40,40,0x241c20,-hx+T+5,y,20);for(let k=0;k<4;k++)for(let b=0;b<5;b++){const c=(k+b+y+400)%4;part(inner,4,5,c===0?5:7,[0xe8e0d0,0x3a8a3a,0x6a2a8a,0x8a1a1a][c],-hx+T+8,y-16+b*8,6+k*9.5,c===1||c===2)}}
+    for(const x of [-150,150]){part(back,24,1.4,38,L.banner,x,-hy+T+.8,wall-29);part(back,12,1.6,4,0x1a0606,x,-hy+T+1.2,wall-46);part(back,8,1.8,8,0xe8e0d0,x,-hy+T+1.4,wall-22)}
+    for(const x of [-64,64]){part(inner,10,8,22,0x2a2830,x,hy-24,11);part(inner,8,7,8,0x3a3640,x,hy-24,26);for(const a of [-1,1])part(inner,2,2,8,0x8a1010,x+a*4,hy-24,33);part(inner,2,8,22,0x5a5660,x+7,hy-24,15);part(inner,2.4,2,2,0xff2a1a,x,hy-20,27,1)}
+    for(const [x,y] of [[hx-30,-110],[hx-30,30],[-150,130]]){for(let k=0;k<9;k++)part(inner,1.6,1.6,30,0x3a3640,x+((k%3)-1)*8,y+(Math.floor(k/3)-1)*8,15);part(inner,20,20,2,0x2a2830,x,y,31);part(inner,20,20,2,0x2a2830,x,y,1);part(inner,6,6,4,0xe8e0d0,x,y,4)}
+    for(const x of [-100,-20,60])for(let k=0;k<4;k++)part(back,2,2,3,0x5a5660,x,-hy+T+1,wall-10-k*4);
+    for(const [x,y] of [[-90,110],[90,-10]]){part(inner,12,12,10,0x2a2830,x,y,5);part(inner,14,14,3,0x3a3640,x,y,11);flame(inner,x,y,16,7,L.fire)}
+    {const R=46,n=20;for(let k=0;k<n;k++){const a=k/n*Math.PI*2;part(inner,15,3,.6,0xb02aff,Math.cos(a)*R,40+Math.sin(a)*R*.8,2.2,1).rotation.z=a+Math.PI/2}
+     for(let k=0;k<6;k++){const a=k/6*Math.PI*2;part(inner,6,6,.7,0xff3a24,Math.cos(a)*R*.62,40+Math.sin(a)*R*.5,2.3,1)}}
+    for(const [x,y] of [[-140,140],[30,120],[150,30],[-170,-150]])part(inner,8,5,4,0xe8e0d0,x,y,2);
+  }
+  // ---- the grounds outside: a paved path to the gate, and on each side what fits the side ----
+  for(let k=0;k<4;k++)part(grounds,doorW-8,16,2.6,k%2?st[1]:st[3],0,hy+12+k*18,1.3);
+  if(!evil){
+    for(const sx of [-1,1]){part(grounds,124,10,3,0x5a3a22,sx*(doorW/2+90),hy+8,1.5);for(let k=0;k<12;k++)part(grounds,4,4,4,[0xf06a8a,0xf0d04a,0xe8e8f0,0x9a6af0][k%4],sx*(doorW/2+38)+sx*k*10,hy+8+((k%2)?2:-2),5);
+      part(grounds,3,3,40,0x2a2a30,sx*(doorW/2+22),hy+38,20);part(grounds,8,8,8,0x2a2a30,sx*(doorW/2+22),hy+38,43);part(grounds,6,6,6,L.glass,sx*(doorW/2+22),hy+38,43,1);
+      part(grounds,10,d-110,9,0x3a7a38,sx*(hx+11),0,4.5);for(let k=0;k<6;k++)part(grounds,6,6,6,0x4a9a44,sx*(hx+11),-110+k*44,10.5)}
+  }else{
+    for(const sx of [-1,1]){for(let k=0;k<7;k++){const x=sx*(doorW/2+30+k*20);part(grounds,2.4,2.4,20,0x1a181e,x,hy+14,10);part(grounds,1.6,1.6,5,0x8a1010,x,hy+14,22.5)}part(grounds,140,1.6,1.6,0x1a181e,sx*(doorW/2+90),hy+14,16);
+      part(grounds,12,12,9,0x2a2830,sx*(doorW/2+22),hy+40,4.5);flame(grounds,sx*(doorW/2+22),hy+40,13,8,L.fire);
+      for(const y of [-hy+40,hy-20]){const x=sx*(hx+26);part(grounds,6,6,46,0x2a221e,x,y,23);part(grounds,24,3,3,0x2a221e,x-sx*8,y,38).rotation.y=-sx*.5;part(grounds,3,20,3,0x2a221e,x,y-6,32).rotation.x=.5;part(grounds,16,3,3,0x2a221e,x+sx*6,y+4,44).rotation.y=sx*.6}
+      for(let k=0;k<5;k++)part(grounds,14+k*3,2,.6,0xff4a1a,sx*(hx+14+(k%2)*10),-hy+60+k*58,.5,1);
+      for(let k=0;k<3;k++){part(grounds,12,4,16,0x5a5660,sx*(hx+30),-40+k*50,8);part(grounds,6,4.2,2,0x3a3640,sx*(hx+30),-40+k*50,12)}
+      for(let k=0;k<4;k++)part(grounds,5,4,4,0xe8e0d0,sx*(doorW/2+40+k*34),hy+30+(k%2)*12,2)}
+    // a glowing moat of embers round the keep, broken where the path meets the gate
+    {const m=16,c=0xff3a14,c2=0x5a0a06;part(grounds,w+2*m,8,.8,c2,0,-hy-m,.5);part(grounds,w+2*m-4,3,.4,c,0,-hy-m,1.1,1);for(const sx of [-1,1]){part(grounds,8,d+2*m,.8,c2,sx*(hx+m),0,.5);part(grounds,3,d+2*m-4,.4,c,sx*(hx+m),0,1.1,1);const sw=(w-doorW)/2-8;part(grounds,sw+m,8,.8,c2,sx*(doorW/2+8+(sw+m)/2),hy+m,.5);part(grounds,sw+m-4,3,.4,c,sx*(doorW/2+8+(sw+m)/2),hy+m,1.1,1)}}
+  }
+  // ---- roof: a stone deck behind the battlements and a stepped slate hall roof on it ----
+  part(roof,w-2*T-6,d-2*T-6,3,st[3],0,0,wall+1.5);
+  {const n=7;for(let k=0;k<n;k++)part(roof,w-70-k*34,d-90-k*28,5,L.roof[k%2],0,0,wall+5.5+k*5);part(roof,w-70-n*34+8,6,4,L.trim,0,0,wall+5.5+n*5)}
+  // merge everything that never moves; the gate, the flames and the icons stay apart
+  const keep=new Set(M.flames),made=[].concat(mergeParts(back,keep),mergeParts(front,keep),mergeParts(inner,keep),mergeParts(grounds,keep),mergeParts(roof,keep)),d0=M.dispose;M.dispose=()=>{d0();made.forEach(g=>g.dispose())};
   // the roof's own materials, so it can fade without touching the walls
   roof.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;M.mats.set('roof'+M.mats.size,o.material)}});
   return M}
 function poseHouse(M,h,t){M.root.position.set(h.x,h.y,0);M.root.rotation.z=0;M.root.scale.setScalar(1);M.root.visible=true;
   const dt=M.lastT===null?1:Math.min(.1,Math.max(0,t-M.lastT));M.lastT=t;const ease=k=>Math.min(1,dt*k);
-  // the door swings in for someone coming in and out for someone leaving, then swings shut behind them
+  // the gate swings in for someone coming in and out for someone leaving, then swings shut behind them
   M.doorA+=((h.door||0)-M.doorA)*ease(5);M.door.rotation.z=-M.doorA*1.7;
   M.roofK+=((h.inside?1:0)-M.roofK)*ease(7);const k=M.roofK;
-  M.roof.position.z=k*20;M.roof.visible=k<.98;M.roof.traverse(o=>{if(o.isMesh){o.material.opacity=1-k;o.material.depthWrite=k<.05;o.castShadow=k<.5}});
-  M.front.scale.z=1-.75*k;// the door sinks with the front walls it hangs in
-  for(const {g,s} of M.icons){const on=h.station===s.k,sc=on?1.9:1.4;g.visible=k>.3;g.position.z=40+Math.sin(t*2.2+s.x)*2.5;g.rotation.z=t*(on?2.4:1.1);g.scale.setScalar(g.scale.x+(sc-g.scale.x)*ease(8))}}
+  M.roof.position.z=k*24;M.roof.visible=k<.98;M.roof.traverse(o=>{if(o.isMesh){o.material.opacity=1-k;o.material.depthWrite=k<.05;o.castShadow=k<.5}});
+  M.front.scale.z=1-.78*k;// the gate sinks with the front walls it hangs in
+  for(let i=0;i<M.flames.length;i++){const f=M.flames[i];f.scale.set(1,1,.75+.4*Math.abs(Math.sin(t*(9+i%3)+i*1.7)))}
+  for(const {g,s} of M.icons){const on=h.station===s.k,sc=on?1.9:1.4;g.visible=k>.3;g.position.z=48+Math.sin(t*2.2+s.x)*2.5;g.rotation.z=t*(on?2.4:1.1);g.scale.setScalar(g.scale.x+(sc-g.scale.x)*ease(8))}}
 /* ---- Phase 3: the rig's poses on the block body ----
    Angles come straight from the 2D rig (rig.js buildFrame): a 2D arm angle aF (π/2 hangs down, 0 points forward, −π/2
    points up) is a block arm turned by aF−π/2. Attacks use the rig's five keyframes (wind-up, swing, impact, follow-through,
@@ -535,10 +620,13 @@ const LEAN_K=[-3,-2,4,4,1],STRIDE_K=[3,5,6,5,3];
 const keyAt=(arr,q)=>{const u=Math.max(0,Math.min(4,q*5-.5)),i=Math.min(3,Math.floor(u)),k=u-i,e=k*k*(3-2*k);return arr[i]+(arr[i+1]-arr[i])*e};
 /* Opacity for a whole model (stealth, lunge ghosts): materials go transparent only while needed */
 /* The Shade: the same body in smoke-dark violet with burning eyes. Done once per body, and again for a weapon that is put in its hand */
-const SMOKE=new Color(0x1c0d2c),EYE_X=11.6;
+/* How far the Shade's colours go toward smoke. Until 2026-12-10 it was .82, which left a near-black lump with none of the
+   card's detail; at .5 the face, clothes, trims and weapon still read, darker and violet (owner request 2026-12-10:
+   doubles on par with the bodies you play). Glowing parts turn violet instead of going dark. */
+const SMOKE=new Color(0x1c0d2c),SHADE_GLOW=new Color(0x8a4ad8),SHADE_TINT={body:.5,glow:.45},EYE_X=11.6;
 function darken(M){if(M.smoked&&M.smokeW===M.wpnG)return;
   if(!M.smoked&&M.head)for(const s of [1,-1]){const e=new Mesh(flipBox(1.4,3.4,2.4),glowChar(0xd09aff));e.position.set(EYE_X,s*4.3,6.6);e.material.userData.smoked=1;e.dispose=()=>e.geometry.dispose();M.head.add(e);(M.vmeshes||(M.vmeshes=[])).push(e)}
-  M.smoked=1;M.smokeW=M.wpnG;M.flash=undefined;M.root.traverse(o=>{const m=o.isMesh&&o.material;if(!m||m.userData.smoked||!m.color)return;m.userData.smoked=1;m.color.lerp(SMOKE,.82);if(m.userData.base)m.userData.base.lerp(SMOKE,.82)})}
+  M.smoked=1;M.smokeW=M.wpnG;M.flash=undefined;M.root.traverse(o=>{const m=o.isMesh&&o.material;if(!m||m.userData.smoked||!m.color)return;m.userData.smoked=1;m.color.lerp(SMOKE,SHADE_TINT.body);if(m.userData.base)m.userData.base.lerp(SHADE_GLOW,SHADE_TINT.glow)})}
 function setAlpha(M,a){if(M.alpha===a)return;M.alpha=a;const on=a<.99;M.root.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(m.userData.solid===undefined)m.userData.solid=!m.transparent;if(!m.userData.solid)return;m.transparent=on;m.opacity=a;m.depthWrite=!on;m.needsUpdate=true})}
 /* the dodge roll: one full front flip over the dodge (u 0..1), eased so it tucks in and lands, lifted up to 6 at the top */
 /* The roll starts at full speed and eases out (the dash does the same); tuck: 0 to 1, how far arms, legs and head are pulled in */
@@ -777,7 +865,7 @@ export const VX_POSE_TEST={poseHero,detectiveModel,rigModel,weaponModel,wolfMode
 /* Models are kept per kind (detective, wolf, or a rig name) and reused from frame to frame */
 export function createHeroes(root){
   const pool=new Map(),owner=new Map(),tops=new Map();let n=0,fr=0;
-  const build=h=>{const M=h.kind==='wpn'?weaponModel(h.wart):h.kind==='house'?houseModel():h.kind==='prop'?propModel(h.prop,h.cols):h.kind==='form'?formModel():h.kind==='wolf'?wolfModel():h.kind==='gwolf'?ghostWolfModel():h.kind==='boss'?bossModel(h.art):h.kind==='rig'||h.kind==='det'&&HEROES.Detective&&h.spec?rigModel(h.spec||{},h.name||'Detective',h.art):detectiveModel(h.art);M.phase=(n++)*1.7;root.add(M.root);
+  const build=h=>{const M=h.kind==='wpn'?weaponModel(h.wart):h.kind==='house'?houseModel(h.fac):h.kind==='prop'?propModel(h.prop,h.cols):h.kind==='form'?formModel():h.kind==='wolf'?wolfModel():h.kind==='gwolf'?ghostWolfModel():h.kind==='boss'?bossModel(h.art):h.kind==='rig'||h.kind==='det'&&HEROES.Detective&&h.spec?rigModel(h.spec||{},h.name||'Detective',h.art):detectiveModel(h.art);M.phase=(n++)*1.7;root.add(M.root);
     // bodies (not weapons, houses or props) are drawn after the scenery, with a gold copy of each part drawn just before
     // them where scenery stands in front (the x-ray); only players show it, and only scenery can set it off
     if(h.kind!=='wpn'&&h.kind!=='house'&&h.kind!=='prop'){M.chr=true;M.xrs=[];const parts=[];M.root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.nomark&&!o.userData.xr)parts.push(o)});

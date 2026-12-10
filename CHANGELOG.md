@@ -6,6 +6,14 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ### 10 December 2026
 
+- The haven is now a castle, twice as big, with room for four. Heroes rest in Haven Castle, bright stone with towers, banners, a banquet hall and flower beds. Villains rest in Dread Keep, black stone with spikes, skulls, a throne, cages and an ember moat.
+- Players can no longer walk through enemies, bosses, villagers or each other. Bodies push apart instead. A dodge still slips past.
+- New party chat under the quest list. Press Enter to type and send, and Escape to close it. Online, your party sees it.
+- The HUD is 30% smaller on computers, so you see more of the game. The party, quest and chat panels scale with it.
+- The minimap is redrawn: smooth ground, raised walls with shadows, glinting water and drifting clouds. Chests near you glow on it.
+- A secret stash is now 1 chest in 30, and 1 in 20 for a hidden chest (was 1 in 100).
+- J now cycles through the quests and then "not following any quest".
+- The Shade is a dark violet copy you can see clearly, instead of a black shape.
 - In the voxel view, the bosses of Stages 1 to 5 are now block bodies: the Crystal Scurrier, Gloom Eye, Banshee Phantasm, Chitin Horror and Spore Brute. Their faces come from their pictures.
 - Each one walks, rises out of the ground, flinches when hit, reels when its guard breaks and breaks apart when it dies.
 - Their final attacks move the body: the Scurrier's crystals fly up and grow back, the Gloom Eye blinks and opens its jaw and back eye, the Banshee's jaw drops, the Chitin Horror sheds its plates, and the Spore Brute's mushrooms swell and burst.

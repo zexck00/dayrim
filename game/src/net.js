@@ -41,11 +41,12 @@ function netMessage(m){
     if(net.lobby&&!net.inRoom)renderLobby();return}
   if(m.t==='joined')return netJoined(m);
   if(m.t==='stage')return netStage(m);
+  if(m.t==='chat'){if(typeof m.s==='string'&&m.s)chatAdd(m.id?String(m.n||'Player').slice(0,16):'',m.s.slice(0,120),m.id===net.you,!m.id);return}
   if(m.t==='host'){net.host=m.host;if(netIsHost())addLog('You are now the room host.');if(G.mode==='clear')setMode('clear');return}
   if(m.t==='left'){if(net.inRoom){net.err='This room closed.';netExit()}return}
 }
 function netJoined(m){if(typeof announce==='function')announce('start',2);
-  net.lobby=false;net.you=m.you;net.host=m.host;net.code=m.code;net.err='';net.down=false;net.retry=0;net.wantRoom=null;net.seq=0;net.pending=[];net.bossId=0;
+  if(net.code!==m.code)chatReset();net.lobby=false;net.you=m.you;net.host=m.host;net.code=m.code;net.err='';net.down=false;net.retry=0;net.wantRoom=null;net.seq=0;net.pending=[];net.bossId=0;
   if(!net.inRoom||!G.mp){G=baseState(false);G.mp=true;G.log=[]}
   const me=freshPlayer(m.char);me.id=m.you;me.pname=net.name;G.p=me;G.players=[me];me.x=m.x;me.y=m.y;recalc();net.inRoom=true;
   netStage(m);G.cam={x:me.x,y:me.y};setMode('play');addLog('Room '+esc(m.code)+'. Share this code so friends can join.');if(m.cleared)setMode('clear');
@@ -111,6 +112,8 @@ function netUpdate(dt){
   else if(me.jumpT>0&&!me.rideWith&&!(me.deadT>0||me.respawnT>0))walkStep(me,0,0,dt);
   else if(!me.rideWith&&(v.x||v.y)){me.sprint=canSprint(me,v);me.sprintT=me.sprint?(me.sprintT||0)+dt:0;const sp=me.deadT>0?me.s.speed*.25:paceOf(me,guard,archKey(me.char)==='scout'&&me.reviveTarget);if(me.deadT>0)move(me,v.x*sp*dt,v.y*sp*dt);else walkStep(me,v.x*sp*dt,v.y*sp*dt,dt);me.walk+=dt*11*STAMINA.walk*(me.sprint?SPRINT.stride*(1+.12*(runTier(me)-1)):1);me.moveA=Math.atan2(v.y,v.x)}
   me.moving=!!(v.x||v.y);if(!me.moving){me.sprint=false;me.sprintT=0}
+  // solid bodies: part your own player from what this screen shows, as the server does (bodyStep in game.js)
+  if(playing&&bodyFree(me)){for(const e of G.enemies)if(bodySolid(e))bodyPart(me,e,0);for(const c of G.npcs)if(!c.dead)bodyPart(me,c,0);for(const o of G.props||[])if(o.kind==='sq_giver'&&!o.done)bodyPart(me,o,0);for(const q of G.players)if(q!==me&&bodyFree(q))bodyPart(me,q,0)}
   if(me.x!==bx||me.y!==by)net.pending.push({s:net.seq+1,dx:me.x-bx,dy:me.y-by});if(net.pending.length>240)net.pending.shift();
   net.reviveT-=dt;if(net.reviveT<=0&&G.mode==='play'&&(keys.has('KeyF')||touchHold.revive)){net.reviveT=.2;netSend({t:'a',n:'revive',v:true})}net.sendT+=dt;net.idleT+=dt;if(net.sendT>=1/30){net.sendT=0;netSendInput(false,v,playing)}
   tickFx(dt);

@@ -112,11 +112,13 @@ function renderMenu(){
 const qpanel=$('qpanel'),questBtn=$('questbtn');let qFocus=null,qTimer=null;
 const trackId=()=>store.get('dayrim-track')||'main';
 function setTrack(id){store.set('dayrim-track',id);renderQuests()}
-/* J: follow the next side quest that is not followed yet, and after the last one the stage goal again. One key, no panel (owner request
-   2026-12-02). The quest's name and what it asks show for a moment; the light, the arrow and the HUD line follow it at once. */
+/* J: follow the next side quest that is not followed yet, then the stage goal, then nothing ("no quest track", owner request 2026-12-10),
+   then the first side quest again. One key, no panel (owner request 2026-12-02). The quest's name and what it asks show for a moment; the light, the arrow and the HUD line follow it at once. */
 let trackNote=null;
-function trackNext(){if(!G||!G.w)return;const side=(G.side||[]).filter(q=>q.st!==2),ids=side.map(q=>q.id).concat('main');if(!side.length){trackNote={t:performance.now(),a:'No side quests left here',b:'Following the stage goal'};setTrack('main');return}
-  const i=ids.indexOf(trackId()),id=ids[(i<0?-1:i===ids.length-1?-1:i)+1],q=side.find(x=>x.id===id),d=q&&sideDef(id);setTrack(id);sfx('menu');
+function trackNext(){if(!G||!G.w)return;const side=(G.side||[]).filter(q=>q.st!==2),ids=side.map(q=>q.id).concat('main','off'),cur=trackId();
+  const i=ids.indexOf(cur),id=ids[(i<0?-1:i===ids.length-1?-1:i)+1],q=side.find(x=>x.id===id),d=q&&sideDef(id);if(id==='off')qlLast=cur;setTrack(id);sfx('menu');qlHtml='';
+  if(id==='off'){trackNote={t:performance.now(),a:'Not following any quest',b:'Press J to follow one again'};return}
+  if(!side.length){trackNote={t:performance.now(),a:'No side quests left here',b:'Following the stage goal'};return}
   trackNote=q?{t:performance.now(),a:'Following: '+d.title,b:q.st===0?'Talk to '+d.giver+' to take this quest':sideTask(id),n:(ids.indexOf(id)+1)+' of '+side.length+' side quests'}:{t:performance.now(),a:'Following: stage goal',b:G.story?storyTitle():objNow()?objLine(objNow()):'Defeat the '+foeWord()}}
 function renderQuests(){if(qpanel.hidden||!G||!G.w)return;const n=G.stage,cur=objNow&&objNow(),tid=trackId();
   const steps=[];if(G.story)steps.push(esc(G.story&&storyTitle?storyTitle():'Story'));else{if(cur)steps.push([esc(objLine(cur)),G.gate.open]);else steps.push(['Defeat '+foeWord()+' '+Math.min(G.killsStage,quota(n))+'/'+quota(n),G.gate.open]);
@@ -158,8 +160,26 @@ function drawQuestList(x,y,w,scale=1,offY=0){const el=qlist;QLIST_H=0;if(!el)ret
     '<div class="ql-rows">'+rows.map(r=>'<button type="button" class="ql-row'+(on(r)?' on':'')+(r.done?' done':'')+'" data-ql="row" data-id="'+esc(r.id)+'" aria-pressed="'+on(r)+'"><b>'+esc(r.t)+'</b><span>'+esc(r.s)+'</span></button>').join('')+'</div>';
   if(h!==qlHtml){qlHtml=h;const box=el.querySelector('.ql-rows'),top=box?box.scrollTop:0;el.innerHTML=h;const nb=el.querySelector('.ql-rows');if(nb)nb.scrollTop=top}
   el.classList.toggle('fold',!!qlFold);el.classList.toggle('none',!!qlFold&&!rows.some(on));
-  if(el.hidden)el.hidden=false;const st=el.style,L=x*scale+'px',T=(y*scale+offY)+'px',Wd=w*scale+'px';if(st.left!==L)st.left=L;if(st.top!==T)st.top=T;if(st.width!==Wd)st.width=Wd;
-  QLIST_H=el.offsetHeight/scale+6;return QLIST_H}
+  QLIST_H=hudPanel(el,x,y,w,scale,offY);return QLIST_H}
+/* Party chat (owner request 2026-12-10): a small box under the quest list. Enter opens it and sends, Escape closes it.
+   Online the server passes each line to everyone in the room; alone, lines stay on your own screen. Lines fade after a
+   while unless the box is open, and are always shown escaped. */
+const chatEl=$('chat'),chatLog=$('chat-log'),chatIn=$('chat-in'),CHAT_UI={keep:30,show:6,fade:20};let CHAT_H=0,chatLines=[],chatHtml='',chatSolo=false;
+function chatAdd(n,s,me,sys){chatLines.push({n:String(n||''),s:String(s||''),me:!!me,sys:!!sys,t:performance.now()});if(chatLines.length>CHAT_UI.keep)chatLines.shift();chatHtml=''}
+const chatReset=()=>{chatLines=[];chatHtml='';chatSolo=false};
+const chatTyping=()=>!!chatIn&&document.activeElement===chatIn;
+function chatSend(){const s=chatIn.value.replace(/\s+/g,' ').trim().slice(0,120);chatIn.value='';if(!s)return;
+  if(netOn()&&net.inRoom){netSend({t:'chat',s});return}chatAdd('You',s,true);if(!chatSolo){chatSolo=true;chatAdd('','Only you see this. Play online to chat with your party.',false,true)}}
+function chatOpen(){if(!chatEl||chatEl.hidden)return;keys.clear();sprintKey=false;mouse.left=mouse.right=false;chatIn.focus()}
+function drawChat(x,y,w,scale=1,offY=0){const el=chatEl;CHAT_H=0;if(!el)return 0;if(!G||!G.p||!G.w||G.mode!=='play'){if(!el.hidden){el.hidden=true;if(chatTyping())chatIn.blur()}return 0}
+  const now=performance.now(),typing=chatTyping(),show=chatLines.filter(l=>typing||now-l.t<CHAT_UI.fade*1000).slice(-CHAT_UI.show);
+  const h=show.map(l=>'<div class="ch-line'+(l.sys?' sys':'')+(l.me?' me':'')+'">'+(l.n?'<b>'+esc(l.n)+':</b> ':'')+esc(l.s)+'</div>').join('');
+  if(h!==chatHtml){chatHtml=h;chatLog.innerHTML=h;chatLog.hidden=!h;chatLog.scrollTop=chatLog.scrollHeight}el.classList.toggle('typing',typing);
+  CHAT_H=hudPanel(el,x,y,w,scale,offY);return CHAT_H}
+if(chatIn){// keys typed here never reach the game
+  chatIn.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.code==='Escape'){ev.preventDefault();chatIn.blur()}});chatIn.addEventListener('keyup',ev=>ev.stopPropagation());
+  chatIn.addEventListener('focus',()=>{keys.clear();sprintKey=false;chatHtml=''});chatIn.addEventListener('blur',()=>{chatHtml=''});
+  $('chat-form').addEventListener('submit',ev=>{ev.preventDefault();chatSend();chatIn.blur()})}
 if(qlist)qlist.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;b.blur();const a=b.dataset.ql;
   if(a==='fold')qlFold=!qlFold;
   else if(a==='track'){if(trackOff())setTrack(qlLast||'main');else{qlLast=trackId();setTrack('off')}sfx('menu')}
@@ -218,6 +238,7 @@ addEventListener('keydown',ev=>{if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
   if(ev.code==='Escape'&&!qpanel.hidden){toggleQuests(false);return}
   if(ev.code==='Escape'||ev.code==='KeyP'){if(G.mode==='play'){setMode('pause');return}if(G.mode==='pause'||G.mode==='menu'){writeSave();setMode('play');return}}
   if(G.mode==='menu'&&(ev.code==='KeyT'||ev.code==='KeyR')){writeSave();setMode('play');return}
+  if(G.mode==='play'&&(ev.code==='Enter'||ev.code==='NumpadEnter')&&!ev.repeat&&chatEl&&!chatEl.hidden){ev.preventDefault();chatOpen();return}
   if(G.mode!=='play')return;if(GAME_CODES.has(ev.code))ev.preventDefault();if(ev.repeat)return;keys.add(ev.code);
   if(ev.code==='KeyF'&&G.story&&storyAct())return;
   if(ev.code==='KeyJ'){trackNext();return}
@@ -479,7 +500,10 @@ let torchOn=false;
 const nearDowned=()=>{const p=G.p,r=archKey(p.char)==='medic'?120:60;return(G.players||[]).some(q=>q!==p&&q.deadT>0&&dist(p,q)<=r)||(G.npcs||[]).some(q=>q.wounded&&!q.dead&&dist(p,q)<=Math.max(r,80))};
 function toggleTorch(){const p=G.p;if(!p||p.deadT>0||p.respawnT>0)return;if(!vxOn()){addLog('The flashlight works in the Voxel graphics.');text(p.x,p.y-80,'Flashlight: Voxel graphics only','#d0d8e8');return}
   torchOn=!torchOn;sfx('ping');text(p.x,p.y-118,torchOn?(nightness(G.hour)<.3?'Flashlight on. It helps at night':'Flashlight on'):'Flashlight off','#ffe7a8')}
-function resize(){const r=$('screen').getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);zoomBase=Math.max(H/560,W/980);zoom=zoomBase*camK;portraitMode=touchMode&&W<640&&H>W;$('screen').classList.toggle('mland',mobileLand());hudK=portraitMode?1:clamp(H/640,1,2.5);const cs=getComputedStyle($('screen'));hudTop=parseFloat(cs.paddingTop)||0;hudBottom=parseFloat(cs.paddingBottom)||0;$('screen').style.setProperty('--k',hudK)}
+/* The HUD's size on a computer screen: 30% smaller than before (owner request 2026-12-10, "so I can see more and focus
+   on the game"), but never under .8 so small windows stay readable. Touch screens keep the old size for fingers. */
+const HUD_SIZE={k:.7,min:.8};
+function resize(){const r=$('screen').getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);zoomBase=Math.max(H/560,W/980);zoom=zoomBase*camK;portraitMode=touchMode&&W<640&&H>W;$('screen').classList.toggle('mland',mobileLand());hudK=portraitMode?1:touchMode?clamp(H/640,1,2.5):Math.max(HUD_SIZE.min,clamp(H/640,1,2.5)*HUD_SIZE.k);const cs=getComputedStyle($('screen'));hudTop=parseFloat(cs.paddingTop)||0;hudBottom=parseFloat(cs.paddingBottom)||0;$('screen').style.setProperty('--k',hudK)}
 addEventListener('orientationchange',resetTouch);
 if('ResizeObserver'in window)new ResizeObserver(resize).observe($('screen'));else addEventListener('resize',resize);
 let last=performance.now(),statT=0,touchStatusT=0;
@@ -494,7 +518,7 @@ function tick(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;c
   {const hide=aimHidden()?'none':'';if(canvas.style.cursor!==hide)canvas.style.cursor=hide}
   questGlowStep();footsteps();soundWatch();
   touchStatusT-=dt;if(touchStatusT<=0){touchStatusT=.1;updateTouchStatus();updateScoutButton();storyButton()}
-  {const pe=$('party');if(pe&&!pe.hidden&&G.mode!=='play')pe.hidden=true;if(qlist&&!qlist.hidden&&G.mode!=='play'){qlist.hidden=true;QLIST_H=0}}
+  {const pe=$('party');if(pe&&!pe.hidden&&G.mode!=='play')pe.hidden=true;if(qlist&&!qlist.hidden&&G.mode!=='play'){qlist.hidden=true;QLIST_H=0}if(chatEl&&!chatEl.hidden&&G.mode!=='play'){chatEl.hidden=true;CHAT_H=0;if(chatTyping())chatIn.blur()}}
   {const hb=$('hopbtn'),me=G.p;if(hb){const drv=!!me&&riding(me),seat=drv&&seatedWith(me),on=G.mode==='play'&&!!me&&(!!me.rideWith||canHopIn(me)||(drv&&(!!seat||!!pickUpTarget(me))));if(hb.hidden===on)hb.hidden=!on;const t=!me?'':me.rideWith?'In the fire truck · Hop out (H or Space)':drv?(seat?'Drop off (H)':'Pick up (H)'):'Hop in (H)';if(on&&hb.textContent!==t)hb.textContent=t}}
   try{render();drawFx3(now)}catch(err){ctx=ctx0;shadowTo=null;W3.d3=false;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';if(!window.__renderErr){window.__renderErr=err.message;console.error(err)}}
   statT+=dt;if(isDirty){isDirty=false;statT=0;renderPanel()}else if(statT>.25){statT=0;renderStats()}

@@ -954,7 +954,14 @@ const stamNow=p=>p.stam===undefined?stamMax(p):p.stam;
 const stamCol=p=>{const k=stamNow(p)/stamMax(p),t=p.sprint?runTier(p):0;return k<=0?(Math.floor(G.t*6)%2?'#e8463f':'#7a2420'):k<.25?'#e8a03a':['#5fae3a','#7bc24a','#98d65a','#b8ea6e'][t]};
 function stamStrip(p,x,y,w,h){const k=clamp(stamNow(p)/stamMax(p),0,1),t=p.sprint?runTier(p):0;
   ctx.fillStyle='rgba(10,8,4,.85)';ctx.fillRect(x,y,w,h);ctx.fillStyle=k<=0?(Math.floor(G.t*6)%2?'#e8463f':'#7a2420'):k<.25?'#e8a03a':['#8fd65e','#a8e86e','#c6f282','#e6ff9c'][t];ctx.fillRect(x,y,w*k,h)}
-function drawSafe(){if(W3.d3&&W3.f&&W3.f.iso){vxSafe();return}const s=G.safe,on=G.p.nearSafe;ctx.fillStyle=on?'rgba(111,220,160,.5)':'rgba(111,220,160,.28)';ctx.beginPath();ctx.ellipse(s.x,s.y,64,40,0,0,TAU);ctx.fill();ctx.strokeStyle='#6fdca0';ctx.lineWidth=3;ctx.stroke();/* the haven's log walls seen from above (they are solid in the rules), with the door gap in the south wall */{const hx=HAVEN.w/2,hy=HAVEN.d/2,t=HAVEN.t,dw=HAVEN.door/2,wl=(x0,y0,x1,y1)=>{ctx.fillStyle='#2a1a0c';ctx.fillRect(s.x+x0-1,s.y+y0-1,x1-x0+2,y1-y0+2);ctx.fillStyle='#7a5430';ctx.fillRect(s.x+x0,s.y+y0,x1-x0,y1-y0);ctx.fillStyle='#9a7048';ctx.fillRect(s.x+x0,s.y+y0,x1-x0,2)};wl(-hx,-hy,hx,-hy+t);wl(-hx,-hy,-hx+t,hy);wl(hx-t,-hy,hx,hy);wl(-hx,hy-t,-dw,hy);wl(dw,hy-t,hx,hy)}const sy=s.y-HAVEN.d/2-18;ctx.fillStyle='#1a0e04';ctx.fillRect(s.x-54,sy-17,108,24);ctx.fillStyle='#5c3e22';ctx.fillRect(s.x-52,sy-15,104,20);ctx.fillStyle='#7a5434';ctx.fillRect(s.x-52,sy-15,104,3);ctx.fillStyle='#f0e2c4';ctx.font='900 14px "Cinzel",serif';ctx.textAlign='center';ctx.fillText(G.story?storySafeName():'THE HAVEN',s.x,sy,100)}
+function drawSafe(){if(W3.d3&&W3.f&&W3.f.iso){vxSafe();return}const s=G.safe,on=G.p.nearSafe;ctx.fillStyle=on?'rgba(111,220,160,.5)':'rgba(111,220,160,.28)';ctx.beginPath();ctx.ellipse(s.x,s.y,120,76,0,0,TAU);ctx.fill();ctx.strokeStyle='#6fdca0';ctx.lineWidth=3;ctx.stroke();/* the haven castle's walls seen from above (solid in the rules), with towers at the corners and the gate gap in the south
+     wall: pale stone for heroes, black stone with red for villains (2026-12-10) */{const C=havenLook(),hx=HAVEN.w/2,hy=HAVEN.d/2,t=HAVEN.t,dw=HAVEN.door/2,wl=(x0,y0,x1,y1)=>{ctx.fillStyle=C[0];ctx.fillRect(s.x+x0-1,s.y+y0-1,x1-x0+2,y1-y0+2);ctx.fillStyle=C[1];ctx.fillRect(s.x+x0,s.y+y0,x1-x0,y1-y0);ctx.fillStyle=C[2];ctx.fillRect(s.x+x0,s.y+y0,x1-x0,2);ctx.fillStyle=C[0];for(let x=x0+4;x<x1-4;x+=14)if(y1-y0<x1-x0)ctx.fillRect(s.x+x,s.y+y0+2,5,2);for(let y=y0+4;y<y1-4;y+=14)if(y1-y0>x1-x0)ctx.fillRect(s.x+x0+2,s.y+y,2,5)};wl(-hx,-hy,hx,-hy+t);wl(-hx,-hy,-hx+t,hy);wl(hx-t,-hy,hx,hy);wl(-hx,hy-t,-dw,hy);wl(dw,hy-t,hx,hy);
+     for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const x=s.x+a*(hx-16),y=s.y+b*(hy-16);ctx.fillStyle=C[0];ctx.fillRect(x-23,y-23,46,46);ctx.fillStyle=C[3];ctx.fillRect(x-21,y-21,42,42);ctx.fillStyle=C[4];ctx.fillRect(x-12,y-12,24,24);ctx.fillStyle=C[5];ctx.fillRect(x-3,y-3,6,6)}}
+  const sy=s.y-HAVEN.d/2-22,nm=G.story?storySafeName():havenName().toUpperCase(),L=havenLook();ctx.fillStyle=L[0];ctx.fillRect(s.x-66,sy-17,132,24);ctx.fillStyle=L[3];ctx.fillRect(s.x-64,sy-15,128,20);ctx.fillStyle=L[5];ctx.fillRect(s.x-64,sy-15,128,3);ctx.fillStyle='#f0e2c4';ctx.font='900 14px "Cinzel",serif';ctx.textAlign='center';ctx.fillText(nm,s.x,sy,124)}
+/* The haven castle's look for the 2D views: outline, wall, wall top, tower, tower roof, finial. Heroes and villains differ. */
+const havenEvil=()=>!!(G&&G.p)&&factionOf(G.p.char)==='villain';
+const havenLook=()=>havenEvil()?['#0c0810','#2c2833','#3d3645','#26222c','#2a1e30','#ff3a24']:['#5a5040','#c9bfa8','#e4dccb','#bfb59e','#3d5a9c','#d9a22a'];
+const havenName=()=>havenEvil()?'Dread Keep':'Haven Castle';
 function drawGate(){const g=G.gate;if(G.boss||G.swarm)return;const o=g.open,t=G.t;ctx.fillStyle=o?'rgba(232,70,63,.4)':'rgba(40,44,58,.65)';ctx.beginPath();ctx.ellipse(g.x,g.y,48,30,0,0,TAU);ctx.fill();ctx.strokeStyle=o?'#ff6a5f':'#5a6070';ctx.lineWidth=4;ctx.stroke();
   if(o){ctx.strokeStyle='rgba(255,200,190,.8)';ctx.lineWidth=2;for(let i=0;i<3;i++){const a=t*2+i*2.1;ctx.beginPath();ctx.ellipse(g.x,g.y,32,18,0,a,a+1.4);ctx.stroke()}}
   ctx.fillStyle='#223040';ctx.fillRect(g.x-52,g.y-60,104,20);ctx.fillStyle=o?'#ff8f80':'#a0a8b8';ctx.font='700 14px "Cinzel",serif';ctx.textAlign='center';ctx.fillText(o?'BOSS GATE':G.story?'SEALED':'LOCKED',g.x,g.y-45)}
@@ -1017,7 +1024,7 @@ function render(){
   if(n>.25){ctx.globalCompositeOperation='lighter';(G.shots||[]).forEach(s=>{if(inView(s)){const R=46,g0=ctx.createRadialGradient(s.x,s.y,1,s.x,s.y,R);g0.addColorStop(0,'rgba('+(s.col||'255,200,120')+','+(.35*n).toFixed(2)+')');g0.addColorStop(1,'rgba('+(s.col||'255,200,120')+',0)');ctx.fillStyle=g0;ctx.fillRect(s.x-R,s.y-R,R*2,R*2)}});const glow=(x,y,R,c,a)=>{const g=ctx.createRadialGradient(x,y,2,x,y,R);g.addColorStop(0,'rgba('+c+','+a+')');g.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=g;ctx.fillRect(x-R,y-R,R*2,R*2)};
     G.w.lamps.forEach(o=>{if(inView(o))glow(o.x+10,o.y-20,130,'255,210,130',(.28*n).toFixed(2))});
     G.w.cars.forEach(c=>{if(inView(c))glow(c.x+(c.v?0:Math.sign(c.s)*44),c.y+(c.v?Math.sign(c.s)*44:0),60,'255,245,190',(.28*n).toFixed(2))});
-    glow(G.p.x,G.p.y-24,150,'170,190,230',(.2*n).toFixed(2));glow(G.safe.x,G.safe.y,110,'111,220,160',(.22*n).toFixed(2));if(G.gate.open&&!G.boss)glow(G.gate.x,G.gate.y,120,'255,90,80',(.3*n).toFixed(2));
+    glow(G.p.x,G.p.y-24,150,'170,190,230',(.2*n).toFixed(2));glow(G.safe.x,G.safe.y,200,'111,220,160',(.22*n).toFixed(2));if(G.gate.open&&!G.boss)glow(G.gate.x,G.gate.y,120,'255,90,80',(.3*n).toFixed(2));
     ctx.globalCompositeOperation='source-over'}
   }
   drawWarrenDark(cam,vw,vh,D3);
@@ -1169,10 +1176,14 @@ function partyRow(q,me){const role=archKey(q.char)||'striker',nm=q===me?'You · 
   return '<div class="pr'+(q===me?' me':'')+(q.ai?' ai':'')+'" data-id="'+(q.id||1)+'"><canvas class="pr-ico" width="32" height="32" style="--c:'+(ROLE_COL[role]||'#888')+'" title="'+esc(label(q.char)+' · '+archOf(q.char).n)+'" aria-hidden="true"></canvas>'+
     '<div class="pr-main"><div class="pr-top"><b class="pr-name">'+esc(nm)+'</b><span class="pr-lv"></span></div><div class="pr-bar"><i></i><span></span></div></div>'+
     (q===me?'':'<button type="button" class="pr-tp" data-tp="'+(q.id||1)+'" aria-label="Teleport to '+esc(nm)+'" title="Teleport to '+esc(nm)+'"><span aria-hidden="true">⇢</span><em></em></button>')+'</div>'}
+/* Place a page panel (party, quests, chat) at HUD position x,y and width w, and scale it with the HUD so its text grows
+   and shrinks with the rest (2026-12-10; before, only its width followed the HUD). Returns its height in HUD units. */
+function hudPanel(el,x,y,w,scale=1,offY=0){if(el.hidden)el.hidden=false;const st=el.style,L=x*scale+'px',T=(y*scale+offY)+'px',Wd=w+'px',tf=scale===1?'':'scale('+scale.toFixed(3)+')';
+  if(st.left!==L)st.left=L;if(st.top!==T)st.top=T;if(st.width!==Wd)st.width=Wd;if(st.transform!==tf)st.transform=tf;return el.offsetHeight+6}
 function drawPartyPanel(x,y,w,rowH=22,scale=1,offY=0){const el=$('party'),me=G.p;PARTY_H=0;if(!el)return 0;if(!me||!me.s||G.mode!=='play'){if(!el.hidden)el.hidden=true;return 0}
   const list=[me,...G.players.filter(q=>q!==me)],key=list.map(q=>(q.id||1)+q.char+(q.pname||'')).join('|');
   if(key!==partyKey){partyKey=key;el.innerHTML='<div class="pr-head"><span>Party</span><em class="pr-cd"></em></div>'+list.map(q=>partyRow(q,me)).join('')}
-  if(el.hidden)el.hidden=false;const st=el.style,L=x*scale+'px',T=(y*scale+offY)+'px',Wd=w*scale+'px';if(st.left!==L)st.left=L;if(st.top!==T)st.top=T;if(st.width!==Wd)st.width=Wd;
+  hudPanel(el,x,y,w,scale,offY);
   const cd=Math.ceil(me.tpT||0),head=el.querySelector('.pr-cd'),ht=list.length<2?'':cd?'Teleport in '+cd+'s':'Teleport ready';if(head.textContent!==ht)head.textContent=ht;
   el.querySelectorAll('.pr').forEach(row=>{const q=G.players.find(o=>String(o.id||1)===row.dataset.id);if(!q)return;const mx=(q.s&&q.s.maxHp)||1,hp=clamp(q.hp/mx,0,1),[stx]=partyStatus(q),down=q.deadT>0||q.respawnT>0;
     const lv=row.querySelector('.pr-lv'),bar=row.querySelector('.pr-bar i'),tx=row.querySelector('.pr-bar span'),wPct=(hp*100).toFixed(1)+'%';
@@ -1180,7 +1191,7 @@ function drawPartyPanel(x,y,w,rowH=22,scale=1,offY=0){const el=$('party'),me=G.p
     const cls=down?'down':hp>.5?'ok':hp>.25?'mid':'low';if(bar.dataset.s!==cls)bar.dataset.s=cls;const t=stx||(Math.min(Math.ceil(q.hp),Math.round(mx))+'/'+Math.round(mx));if(tx.textContent!==t)tx.textContent=t;row.classList.toggle('isdown',down);
     {const ic=row.querySelector('.pr-ico'),fk=q.char+'|'+partyForm(q)+'|'+(down?1:0);if(ic&&ic.dataset.k!==fk){ic.dataset.k=fk;partyIcon(ic,q,partyForm(q),down)}}
     const b=row.querySelector('.pr-tp');if(b){const ok=canTeleportTo(me,q);if(b.disabled===ok)b.disabled=!ok;const e=b.querySelector('em'),et=cd?String(cd):'';if(e.textContent!==et)e.textContent=et}});
-  PARTY_H=el.offsetHeight/scale+6;return PARTY_H}
+  PARTY_H=el.offsetHeight+6;return PARTY_H}
 function hud(){if(portraitHud())return hudPortrait();if(mobileLand())return hudLandscape();const w0=W,h0=H;W=w0/hudK;H=h0/hudK;try{hudBody()}finally{W=w0;H=h0}}
 /* Bronze-edged panels keep mobile text readable over the world. */
 function mobilePanel(x,y,w,h){vxuiBox(x,y,w,h,{a:.95})}
@@ -1194,7 +1205,7 @@ function hudLandscape(){
   const obj=S?(S.over?'Run ended · wave '+S.wave:S.breakT>0?'Wave '+S.wave+' · next in '+Math.ceil(S.breakT)+'s':'Wave '+S.wave+' · '+S.left+' left'):G.boss?'Boss fight':G.gate.open?'Boss gate open':trackedQuest()?sideLine(trackedQuest()):cur?objLine(cur):'Defeat '+foeWord()+' '+Math.min(G.killsStage,quota(G.stage))+'/'+quota(G.stage);
   ctx.font='600 10px "Alegreya",serif';ctx.fillStyle='#d0d8e8';ctx.fillText(obj,x,y+21,w);bar(x,y+25,w,13,p.hp/p.s.maxHp,'#c0392f','Life '+Math.ceil(p.hp));bar(x,y+41,w,10,p.mana/p.s.maxMana,'#2d6fc0','');stamStrip(p,x,y+52,w,4);
   ctx.font='700 9px "Alegreya",serif';ctx.textAlign='left';ctx.fillStyle='#e8eefc';ctx.fillText('Mana '+Math.floor(p.mana)+'/'+Math.round(p.s.maxMana),x+5,y+49);
-  drawPartyPanel(x-5,y+60,w+10,16);drawQuestList(x-5,y+60+PARTY_H,w+10);
+  drawPartyPanel(x-5,y+60,w+10,16);drawQuestList(x-5,y+60+PARTY_H,w+10);drawChat(x-5,y+60+PARTY_H+QLIST_H,w+10);
   // the minimap sits beside the status panel, as in the top left of a mobile arena game
   const mw=92,mh=70,mx=x+w+14,my=y-1;drawMiniMap(mx,my,mw,mh,30,{small:true});
   ctx.font='600 10px "Alegreya",serif';ctx.textAlign='left';ctx.fillStyle='#f2ecd8';{const wl=wxLabel();ctx.fillText(clock(G.hour)+' '+wl.icon+' '+wl.name,mx,my+mh+13,mw+24)}
@@ -1219,9 +1230,9 @@ function hudPortrait(){
   const mw=72,mh=66,mx=W-mw-12,my=12;drawMiniMap(mx,my,mw,mh,24,{small:true});
   label(clock(G.hour)+' '+wxLabel().icon,mx+mw/2,70,11,'#cbeee4',mw,'center');
   if(G.boss){const e=G.boss,y=120;panel(6,y,W-12,44);label(e.name+' · LVL '+enemyLevel(e)+(e.fleshTime>0?' · '+Math.ceil(e.fleshTime)+'s':''),W/2,y+15,16,'#f2ecd8',W-28,'center');bar(left,y+21,W-20,9,(e.fleshTotal==null?e.hp:e.fleshTotal)/e.maxHp,'#e8463f','');bar(left,y+33,W-20,4,(e.guard||0)/(e.guardMax||100),e.staggerT>0?'#ffd860':'#7db6ff','')}
-  drawPartyPanel(6,G.boss?168:116,Math.min(W-12,260),18,1,hudTop);drawQuestList(6,(G.boss?168:116)+PARTY_H,Math.min(W-12,260),1,hudTop);
+  drawPartyPanel(6,G.boss?168:116,Math.min(W-12,260),18,1,hudTop);drawQuestList(6,(G.boss?168:116)+PARTY_H,Math.min(W-12,260),1,hudTop);drawChat(6,(G.boss?168:116)+PARTY_H+QLIST_H,Math.min(W-12,260),1,hudTop);
   if(G.mp)netHud(true,true);
-  const combatY=(G.boss?168:116)+PARTY_H+QLIST_H+16;
+  const combatY=(G.boss?168:116)+PARTY_H+QLIST_H+CHAT_H+16;
   if(p.combo>=2)label(p.combo+' kill combo',right,combatY,14,'#ffe060',W/2-20,'right');
   if(G.mp&&G.chain&&G.chain.n>=2)label('Party chain '+G.chain.n,right,combatY+20,12,'#8fe6ff',W/2-20,'right');
   if(G.link&&G.link.t>0){const L=G.link,mine=(L.ids||[]).includes(p.id);label(mine?'Linked '+L.n+(L.dmg?' +'+Math.round(L.dmg*100)+'%':''):'Link now · tap Ult',right,combatY+42,13,'#8fe6ff',W/2-20,'right')}
@@ -1241,7 +1252,7 @@ function hudBody(){
   ctx.textAlign='left';ctx.font='700 '+(small?15:19)+'px "Cinzel",serif';ctx.fillStyle='#f2ecd8';const goldW=hudGold(small?210:300,25,p.gold);ctx.fillText(G.story?storyTitle():'Stage '+G.stage+': '+st.n,12,25,(small?198:288)-goldW-4);
   ctx.font='600 13px "Alegreya",serif';ctx.fillStyle=G.gate.open?'#ff8f80':'#d0d8e8';
   const cur=objNow(),S=G.swarm,obj=S?(S.over?'The swarm wins. Wave '+S.wave:S.breakT>0?(S.wave?'Wave '+S.wave+' cleared · next in '+Math.ceil(S.breakT)+'s':'The Swarm · first wave in '+Math.ceil(S.breakT)+'s'):'Wave '+S.wave+' · '+S.left+' left'):G.boss?'Defeat '+G.boss.name:G.shadeUp?'Defeat your shade':G.gate.open?'Boss gate open. Rec. level '+recLevel(G.stage):trackedQuest()?sideLine(trackedQuest()):cur?objLine(cur):'Defeat '+foeWord()+': '+Math.min(G.killsStage,q)+'/'+q;ctx.fillText(obj,12,46);
-  drawPartyPanel(6,58,small?210:300,22,hudK);drawQuestList(6,58+PARTY_H,small?210:300,hudK);
+  drawPartyPanel(6,58,small?210:300,22,hudK);drawQuestList(6,58+PARTY_H,small?210:300,hudK);drawChat(6,58+PARTY_H+QLIST_H,small?210:300,hudK);
   const barY=touchMode?(H<500?85:60):H-57;
   bar(12,barY,bw,18,p.hp/p.s.maxHp,'#c0392f','Life '+Math.ceil(p.hp)+'/'+Math.round(p.s.maxHp));bar(12,barY+20,bw,15,p.mana/p.s.maxMana,'#2d6fc0','Mana '+Math.floor(p.mana)+'/'+Math.round(p.s.maxMana));bar(12,barY+37,bw,12,stamNow(p)/stamMax(p),stamCol(p),'Stamina '+Math.floor(stamNow(p))+'/'+Math.round(stamMax(p)));bar(12,barY+51,bw,5,p.xp/xpNeed(p.lvl),'#e8c02a','');
   if(G.stage===7)bar(12+bw+6,barY+25,110,16,((p.rust||0)+(p.fieldRust||0))/(G.boss&&(G.boss.kit||G.stage)===7?RUST.max+GHOUL.fieldMax:RUST.max),'#bd7544','Rust '+Math.floor((p.rust||0)+(p.fieldRust||0))+'%');

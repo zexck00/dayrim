@@ -56,6 +56,15 @@ class Bot{
   b.send({t:'a',n:'travel',v:1});for(const bad of['not json','{"t":1}','[]','null','{"t":"i","s":"x"}'])a.ws.send(bad);
   await sleep(300);ok(a.me.gold===gold&&a.me.sp===0,'forged purchases and skills do nothing');ok(a.ws.readyState===1&&srv.exitCode===null,'bad messages do not crash the server');
 
+  console.log('Party chat');
+  {const got=b.wait('chat');a.send({t:'chat',s:'  hi\u0000 there <b>team</b>\u202e  '});const m=await got,mine=await a.wait('chat');
+   ok(m.s==='hi there <b>team</b>'&&m.n===a.name&&m.id===a.id&&mine.s===m.s,'chat reaches the whole party, cleaned of control characters (markup is escaped when shown)');
+   a.send({t:'chat',s:'x'.repeat(500)});ok((await b.wait('chat')).s.length===120,'a chat line is cut to 120 characters');await a.wait('chat');
+   for(const bad of[{t:'chat'},{t:'chat',s:42},{t:'chat',s:{}},{t:'chat',s:'   '}])a.send(bad);await sleep(200);ok(!b.msgs.some(m=>m.t==='chat')&&a.ws.readyState===1,'empty or non-text chat is ignored');
+   for(let i=0;i<4;i++)a.send({t:'chat',s:'spam '+i});await sleep(300);const seen=b.msgs.filter(m=>m.t==='chat').length,warn=a.msgs.filter(m=>m.t==='chat'&&m.id===0).length;b.msgs=b.msgs.filter(m=>m.t!=='chat');a.msgs=a.msgs.filter(m=>m.t!=='chat');
+   ok(seen===3&&warn===1,'one player can send at most 5 lines in 8 seconds ('+seen+' of 4 more went through)');
+   const lone=new Bot();await lone.open();await lone.hello('Lone');lone.send({t:'chat',s:'anyone?'});await sleep(200);ok(!b.msgs.some(m=>m.t==='chat')&&!lone.msgs.some(m=>m.t==='chat'),'a player outside a room cannot chat');lone.close()}
+
   console.log('Fighting together');
   await sleep(1500);const bb=a.bytes;const sn=a.snaps;const t0=Date.now();
   const atk=setInterval(()=>{for(const p of[a,b]){const es=[...p.ents.e.values()].filter(e=>!e.dead);const e=es.sort((x,y)=>Math.hypot(x.x-p.me.x,x.y-p.me.y)-Math.hypot(y.x-p.me.x,y.y-p.me.y))[0];

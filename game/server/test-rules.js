@@ -1272,7 +1272,7 @@ T.FINAL.on=false;
  ok(DN.crowdNight===5&&DN.periods.every(q=>typeof q.ranged==='number'),'crowd and shooter numbers live in the table');
  const ranged=h=>{g.hour=h;let n=0;for(let i=0;i<3000;i++)if(T.isRangedName(T.dayPick('hero')))n++;return n};
  {const rd=ranged(12),rn=ranged(22);ok(rd>rn*1.25,'more shooters and casters by day ('+rd+' by day, '+rn+' at night, of 3000 hero picks)')}
- const nightFoe=()=>{g.hour=22;g.enemies=[];const e=T.spawnRival(0,false,{x:p.x+200,y:p.y},'Necromancer');e.role='rusher';return e};
+ const nightFoe=()=>{g.hour=22;g.enemies=[];const e=T.spawnRival(0,false,{x:p.x+300,y:p.y},'Necromancer');e.role='rusher';return e};// p is at the haven's centre, and since 2026-12-10 its castle wall stands 200 east of it
  {const e=nightFoe();ok(e.bornNight===true,'enemies remember they arrived at night');g.hour=12;g.enemies=[];ok(T.spawnRival(0,false,{x:p.x+200,y:p.y},'Necromancer').bornNight===false,'and day arrivals do not')}
  {const e=nightFoe();g.enemies=[e];g.hour=22;T.updateEnemy(e,.1);ok(!e.retreat,'night enemies fight on through the night');
   g.hour=6;g.p=p;const x0=dist(e,p);T.updateEnemy(e,.25);ok(e.retreat&&dist(e,p)>x0,'at dawn they turn and walk away from the players');
@@ -1288,6 +1288,7 @@ T.FINAL.on=false;
 {const r=mk(),p=s.createRoom(r,'Beastmaster',null,'Beast'),o=s.addPlayer(r,'Detective',null,'Watch');T.enter(r);const g=G(),W=T.BEAST.wolf;g.enemies=[];g.npcs=[];g.spawnT=1e9;g.p=p;
  const st=(k=1)=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0}};
  const foe=(dx,dy,strong)=>{const e=T.spawnMob(0,{x:p.x+dx,y:p.y+dy},!!strong);e.hp=e.maxHp=1e6;e.sp=0;e.cd=99;e.stunT=60;e.aware=false;return e};
+ p.x=g.safe.x+600;p.y=g.safe.y+500;flat(p.x,p.y);// out in the open, clear of the haven castle (twice the size since 2026-12-10)
  o.x=p.x-300;o.y=p.y;p.face=0;p.weapon='spear';
  ok(T.beastSpear(p),'the Beastmaster fights with his spear');
  {const far=foe(105,0),side=foe(60*Math.cos(.8),60*Math.sin(.8));g.p=p;p.cd.slash=0;T.doAttack();ok(far.hp<far.maxHp&&side.hp===side.maxHp,'his spear thrust reaches farther straight ahead and misses to the side');g.enemies=[]}
@@ -1425,9 +1426,10 @@ T.FINAL.on=false;
  const cnt={},hc={};for(let i=0;i<40000;i++){const a=T.lootRoll(false).id,b=T.lootRoll(true);cnt[a]=(cnt[a]||0)+1;if(b.tier>=2)hc.rare=(hc.rare||0)+1;if(T.lootRoll(false).tier>=2)hc.base=(hc.base||0)+1}
  ok(L.every(x=>Math.abs(cnt[x.id]/40000-x.w/100)<.012),'each loot comes up about as often as its chance');
  ok(hc.rare>hc.base*1.5,'a hidden chest holds the rarer loots more often ('+(hc.rare/400).toFixed(1)+'% against '+(hc.base/400).toFixed(1)+'%)');
- const rollN=200000;let sec=0;g.loot=g.loot.filter(l=>l.kind!=='hgun'&&!(l.kind==='chest'&&l.secret));g.players.forEach(q=>q.hg=0);for(let i=0;i<rollN;i++)if(T.stashRoll())sec++;
- ok(C.secret===.01&&Math.abs(sec/rollN-.01)<.0015,'a chest is a secret stash 1 time in 100 ('+(sec/rollN*100).toFixed(2)+'%)');
- {const keep=C.secret;C.secret=1;g.loot=[];T.chestSpawn(10);const n=chests().filter(l=>l.secret).length;C.secret=keep;ok(n===1&&chests().find(l=>l.secret).tier===4,'even at certain odds only one secret stash appears while it is unopened')}
+ const rollN=200000;let sec=0;g.loot=g.loot.filter(l=>l.kind!=='hgun'&&!(l.kind==='chest'&&l.secret));g.players.forEach(q=>q.hg=0);let secH=0;for(let i=0;i<rollN;i++){if(T.stashRoll(0))sec++;if(T.stashRoll(1))secH++}
+ ok(Math.abs(C.secret-1/30)<1e-9&&Math.abs(sec/rollN-1/30)<.003,'a chest in plain sight is a secret stash 1 time in 30 ('+(sec/rollN*100).toFixed(2)+'%)');
+ ok(Math.abs(C.secretHid-1/20)<1e-9&&Math.abs(secH/rollN-1/20)<.003,'a hidden chest is a secret stash 1 time in 20 ('+(secH/rollN*100).toFixed(2)+'%)');
+ {const keep=C.secret,keepH=C.secretHid;C.secret=C.secretHid=1;g.loot=[];T.chestSpawn(10);const n=chests().filter(l=>l.secret).length;C.secret=keep;C.secretHid=keepH;ok(n===1&&chests().find(l=>l.secret).tier===4,'even at certain odds only one secret stash appears while it is unopened')}
  // opening a chest
  g.loot=[];g.enemies=[];p.x=g.safe.x;p.y=g.safe.y;const box=(id,x,y)=>{const l={kind:'chest',x,y,t:0,tier:T.lootOf(id).tier,secret:0,hid:0,f:1.57,in:id};g.loot.push(l);return l};
  let c1=box('boots',p.x+12,p.y);r.ev=[];stepR(1);ok(c1.o===1&&c1.got==='boots'&&c1.in===undefined&&p.bootsT>29,'walking into a chest opens it and gives what is inside');
@@ -1485,5 +1487,22 @@ T.FINAL.on=false;
  {const sync=require('./sync'),known=sync.newClient();p.deadT=0;p.respawnT=0;g.loot.push({kind:'chest',x:p.x+30,y:p.y,t:0,tier:2,secret:0,hid:0,f:1.57,in:'royal'});const out=sync.snapshot(r,p,known,1),ls=out.l?out.l[0]:[];
   ok(ls.some(o=>o.kind==='chest')&&ls.every(o=>o.in===undefined),'a closed chest\'s contents are never sent to the browser');
   ok(ls.some(o=>o.kind==='hgun'&&o.ammo===77),'the lying gun and its rounds are')}
+}
+/* ---------- Solid bodies and the haven castle (owner requests 2026-12-10) ---------- */
+{const r=mk(),p=s.createRoom(r,'Detective',null,'Solid'),q=s.addPlayer(r,'Guardian',null,'Solid2');T.enter(r);const g=G();g.enemies=[];g.npcs=[];g.spawnT=g.villT=1e9;
+ const st=(k=1)=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0}};const H=T.HAVEN;
+ ok(H.w===420&&H.d===340&&H.door>=2*14*2,'the haven castle is twice the old house (420 by 340) with a door two players wide');
+ const ids=[0,1,2,3].map(i=>({x:g.safe.x+60-i*30,y:g.safe.y+30,r:14}));ok(ids.every(o=>T.havenInside(o)&&!T.blocked(o.x,o.y,14))&&ids.every((a,i)=>ids.every((b,j)=>i===j||Math.hypot(a.x-b.x,a.y-b.y)>=a.r+b.r+T.BODY.gap)),'four players start inside the castle without touching each other or a wall');
+ {let bad=0;for(let k=0;k<6;k++){const w=T.genCitySeeded(1000+k*7919),sx=(w.start.x+6)*40,sy=(w.start.y+5)*40;for(let y=sy-H.d/2;y<sy+H.d/2;y+=20)for(let x=sx-H.w/2;x<sx+H.w/2;x+=20){const c=(y/40|0)*MW_+(x/40|0);if(w.map[c]||w.ground[c]===3)bad++}}ok(bad===0,'the castle floor is open, dry ground on every map ('+bad+' blocked samples in 6 maps)')}
+ // out in the open for the push tests
+ const at=(o,x,y)=>{o.x=x;o.y=y};const ox=g.safe.x+700,oy=g.safe.y+500;flat(ox,oy);at(p,ox,oy);at(q,ox-400,oy);p.input={s:0,x:0,y:0,ax:0,ay:0,l:false,r:false,sp:false};q.input=Object.assign({},p.input);
+ const mob=T.spawnMob(0,{x:ox+60,y:oy},false);mob.sp=0;mob.stunT=0;mob.cd=99;mob.aware=false;mob.hp=mob.maxHp=1e6;
+ p.input.x=1;st(45);p.input.x=0;const dm=Math.hypot(p.x-mob.x,p.y-mob.y);ok(dm>=p.r+mob.r-1,'walking into a minion stops at its body instead of passing through ('+dm.toFixed(1)+' apart, '+(p.r+mob.r)+' to touch)');
+ g.enemies=[];const B={kind:'boss',x:ox+60,y:oy,r:40,hp:1e6,maxHp:1e6,sp:60};g.enemies.push(B);at(p,ox+40,oy);for(let i=0;i<10;i++){p.x+=4;T.bodyStep()}ok(B.x===ox+60&&B.y===oy&&Math.hypot(p.x-B.x,p.y-B.y)>=p.r+B.r-1,'a boss cannot be pushed or walked through');
+ g.enemies=[];const e2=T.spawnMob(0,{x:ox+20,y:oy},false);e2.sp=1;e2.stunT=0;e2.aware=false;e2.hp=e2.maxHp=1e6;at(p,ox,oy);T.bodyStep();ok(Math.hypot(p.x-e2.x,p.y-e2.y)>=p.r+e2.r-.01&&e2.x>ox+20&&p.x<ox,'an overlap parts both bodies, along the line between them');
+ g.enemies=[];at(q,ox+10,oy);at(p,ox,oy);for(let i=0;i<3;i++)T.bodyStep();ok(Math.abs(Math.hypot(p.x-q.x,p.y-q.y)-(p.r+q.r+T.BODY.gap))<.01&&Math.abs((ox-p.x)-(q.x-ox-10))<.01,'two players part evenly within a few steps (at most '+T.BODY.max+' a step, so it is a push, not a jump)');
+ at(q,ox+10,oy);at(p,ox,oy);p.dashT=.2;T.bodyStep();ok(p.x===ox&&q.x===ox+10,'a dodge passes through bodies, so a crowd cannot trap you');p.dashT=0;
+ {const W=g.w,tx=(ox/40|0)+3,ty=oy/40|0;W.map[ty*MW_+tx]=1;const wx=tx*40-14-1;at(p,wx,oy);const e3=T.spawnMob(0,{x:wx-6,y:oy},false);e3.sp=1;e3.stunT=0;e3.aware=false;T.bodyStep();ok(!T.blocked(p.x,p.y,p.r),'a push never puts anyone into a wall');W.map[ty*MW_+tx]=0;g.enemies=[]}
+ {g.enemies=[];at(q,ox,oy);at(p,ox+200,oy);p.tpT=0;g.p=p;p.actions.push({n:'tp',v:q.id});st(1);const d=Math.hypot(p.x-q.x,p.y-q.y);ok(d>=p.r+q.r+T.BODY.gap-.01&&d<120,'Teleport lands you beside your teammate, clear of their body')}
 }
 console.log('\n'+n+' checks passed');

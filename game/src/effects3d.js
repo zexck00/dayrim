@@ -85,7 +85,7 @@ function w3Stage(){
   let chunks;try{chunks=w3Bake()}finally{G.w.biome=realBiome}
   W3.props.clear();W3.veg=new Set(FX3.layer.vegKinds);
   // the stage picks its theme, plants, scattered extras and water; the safehouse and gate stay clear
-  const avoid=[G.safe&&{x:G.safe.x,y:G.safe.y,r:150},G.gate&&{x:G.gate.x,y:G.gate.y,r:120}].filter(Boolean);
+  const avoid=[G.safe&&{x:G.safe.x,y:G.safe.y,r:300,w:HAVEN.w/2+8,h:HAVEN.d/2+8},G.gate&&{x:G.gate.x,y:G.gate.y,r:120}].filter(Boolean);
   W3.theme=FX3.layer.setStage({isle:G.w.isle,bld:G.w.bld,deckEW:deckWays(),map:G.w.map,ground:G.w.ground,MW,MH,T,chunks,edge:(look?BIOMES[STAGES[look-1].biome]:G.w.biome).w[2],stage:look||G.stage,story:!look&&!!G.story,ci:G.story?G.story.ci:0,props:G.w.props,avoid,biome:G.w.biome});
   W3.w=G.w;W3.look=look;
 }
@@ -150,7 +150,7 @@ function w3Light(n,tint,inView){
   if(G.stage===8&&!overheat)G.props.forEach(o=>{if(o.kind==='terminal'&&inView(o))lights.push({x:o.x,y:o.y,z:28,col:o.done?'#b8f4ff':'#ff6078',r:95,i:o.done?.7:1})});
   G.shots.forEach(s=>{if(inView(s))lights.push({x:s.x,y:s.y,z:20,col:'rgb('+(s.col||'255,200,120')+')',r:110,i:.3+.5*n})});
   if(n>.2&&G.p)lights.push({x:G.p.x,y:G.p.y,z:40,col:'#aabce6',r:170,i:.4*n});
-  if(n>.2&&G.safe)lights.push({x:G.safe.x,y:G.safe.y,z:20,col:'#6fdca0',r:150,i:.5*n});
+  if(n>.2&&G.safe)lights.push({x:G.safe.x,y:G.safe.y,z:20,col:'#6fdca0',r:260,i:.5*n});
   // combat for the 3D layer: shot glows, beams (same start and growth as the 2D beam) and new hits
   const iso=W3.f&&W3.f.iso,shots=G.shots.filter(inView).map(s=>({x:s.x,y:s.y+(iso?VX_CHEST:0),z:(iso?VX_HAND:18)+(thrownLift(s)||0),col:s.col,big:!!s.big}));
   const beams=G.players.filter(q=>q.beam&&!(q.deadT>0)).map(q=>{const b=q.beam,ca=Math.cos(b.a),sa=Math.sin(b.a);return{x:q.x+ca*18,y:q.y+sa*18,z:iso?VX_HAND:22,a:b.a,len:b.len*(b.ext||0),col:b.col,full:!!b.full}});
@@ -269,7 +269,9 @@ const lineAt=(p,a,b)=>({x:p.x+(a+b)*Math.SQRT1_2,y:p.y+(b-a)*Math.SQRT1_2});
 function lineCard(name,x,y,h){const a=CAST[name],k='card|'+name;if(!a||!ATLAS.complete||!ATLAS.naturalWidth)return;let cv=W3.props.get(k);if(!cv){cv=document.createElement('canvas');cv.width=a.w;cv.height=a.h;cv.getContext('2d').drawImage(ATLAS,a.x,a.y,a.w,a.h,0,0,a.w,a.h);W3.props.set(k,cv)}
   const w=h*a.w/a.h;W3.cards.push({canvas:cv,q:[x-w/2,y-h,x+w/2,y-h,x+w/2,y,x-w/2,y],footY:y})}
 function vxLineVillains(p){const only=W3.opts.lineupOnly,names=only||Object.keys(ROSTER.villain),cols=Math.min(10,names.length),gap=120,down=W3.opts.lineupFace!==undefined?+W3.opts.lineupFace:Math.PI/4;
-  names.forEach((n,i)=>{const a=((i%cols)-(cols-1)/2)*gap,b=(W3.opts.lineupDown||70)+Math.floor(i/cols)*190,c=lineAt(p,a-22,b),k=lineAt(p,a+38,b-14);W3.heroes.push(Object.assign(vxFoeOf({name:n,x:c.x,y:c.y,ang:down,line:1}),{key:'line:'+n,face:down},W3.opts.lineupPose||{}));if(W3.opts.lineupCards!==false)lineCard(n,k.x,k.y,86)})}
+  names.forEach((n,i)=>{const a=((i%cols)-(cols-1)/2)*gap,b=(W3.opts.lineupDown||70)+Math.floor(i/cols)*190,c=lineAt(p,a-22,b),k=lineAt(p,a+38,b-14);W3.heroes.push(Object.assign(vxFoeOf({name:n,x:c.x,y:c.y,ang:down,line:1}),{key:'line:'+n,face:down},W3.opts.lineupPose||{}));if(W3.opts.lineupCards!==false)lineCard(n,k.x,k.y,86);
+    // DAYRIM_GFX.lineupShade=true adds each one's Shade in the row behind it, to compare the double with the body you play
+    if(W3.opts.lineupShade){const s=lineAt(p,a-22,b+95);W3.heroes.push(Object.assign(vxFoeOf({name:n,x:s.x,y:s.y,ang:down,line:1,shade:true}),{key:'lineshade:'+n,face:down},W3.opts.lineupPose||{}))}})}
 /* The bosses (DAYRIM_GFX.lineup='bosses'), in every graphics mode: each one as it stands in the game, at its own size, beside its still picture.
    lineupOnly=['Gloom Eye',...] shows just those, centred; in voxel, lineupPose={act,actT,tel,fin,stag,die,...} holds a block boss in a pose. */
 const LINE_BOSS=[];
@@ -559,9 +561,10 @@ function vxProp(o,src){src=src||o;const k=o.k,t=G.t,d=k.startsWith('sq_')?sideDe
   if(k==='zone'&&G.stage===9){drawProp2(Object.assign({},o,{k:'zone'}));W3.heroes.push(vxPropEntry(o,'shrine',{key:'prop:shrine'+(o.d?1:0),cols:{},size:1,face:0}));if(o.d)vxPuffs(o.x,o.y,10,6,0xc8f49a,1,.8,34,2.5);return true}
   if(k==='plate'){drawProp2(Object.assign({},o,{k:'zone'}));W3.heroes.push(vxPropEntry(o,'plate',{key:'prop:plate'+(o.d?1:0),cols:{plate:o.d?0x60866b:0x8a806e},size:1,face:0}));return true}
   return false}
-/* The haven as a log house (voxel view): its zone stays on the floor, the house stands over it, the door opens for anyone
-   near it, and the roof lifts away while you are inside. Smoke rises from the chimney; the name floats above. */
-const VX_HOUSE={doorR:60,onR:16,offR:24},VX_ST={at:null,keys:new Map()};
+/* The haven as a castle (voxel view; a log house until 2026-12-10): heroes see a bright castle, villains a dark keep
+   (havenEvil). Its zone stays on the floor, the castle stands over it, the gate opens for anyone near it, and the roofs
+   lift away while you are inside. Smoke rises from the chimney; the name floats above. */
+const VX_HOUSE={doorR:90,onR:18,offR:26},VX_ST={at:null,keys:new Map()};
 function vxSafe(){const s=G.safe,me=G.p,on=me&&me.nearSafe,Hs=FX3.mod.HOUSE,hx=Hs.w/2,hy=Hs.d/2;
   ctx.fillStyle=on?'rgba(111,220,160,.42)':'rgba(111,220,160,.22)';ctx.beginPath();ctx.ellipse(s.x,s.y+4,40,26,0,0,TAU);ctx.fill();ctx.strokeStyle='#6fdca0';ctx.lineWidth=2;ctx.stroke();
   const live=q=>q&&!(q.deadT>0)&&!(q.respawnT>0),inHouse=q=>Math.abs(q.x-s.x)<hx-2&&Math.abs(q.y-s.y)<hy+4;
@@ -575,9 +578,9 @@ function vxSafe(){const s=G.safe,me=G.p,on=me&&me.nearSafe,Hs=FX3.mod.HOUSE,hx=H
   const rush=me&&(me.dashT>0||(me.moving&&(me.sprinting||sprintKey||wolfForm(me)||batForm(me)||riding(me))));
   let st=null;if(inside&&G.mode==='play'&&(!rush||VX_ST.at))for(const o of Hs.stations){const d=Math.hypot(me.x-(s.x+o.x),me.y-(s.y+o.y));if(d<(VX_ST.at===o.k?VX_HOUSE.offR:VX_HOUSE.onR)){st=o.k;break}}
   if(st!==VX_ST.at){VX_ST.at=st;if(st)vxStation(st)}
-  W3.heroes.push({kind:'house',key:'house',x:s.x,y:s.y,door,inside,station:st});
-  const cx=Hs.hearth,cy=-hy+4.5,cz=Hs.wall+22,n=reduced?3:6;for(let i=0;i<n;i++){const u=vxFr(G.t*.22+i/n);vxB(s.x+cx+Math.sin(G.t*.7+i*1.9)*u*8,s.y+cy-u*10,cz+u*50,5+u*5,u<.5?0xb8b8c0:0x8a8a94,0)}
-  if(!inside)vxLabel(s,G.story?storySafeName():'The Haven',128,'#f0e2c4');
+  const fac=havenEvil()?'villain':'hero';W3.heroes.push({kind:'house',key:'house:'+fac,fac,x:s.x,y:s.y,door,inside,station:st});
+  const cx=Hs.hearth,cy=-hy+4.5,cz=Hs.wall+34,n=reduced?3:6;for(let i=0;i<n;i++){const u=vxFr(G.t*.22+i/n);vxB(s.x+cx+Math.sin(G.t*.7+i*1.9)*u*8,s.y+cy-u*10,cz+u*50,5+u*5,u<.5?0xb8b8c0:0x8a8a94,0)}
+  if(!inside)vxLabel(s,G.story?storySafeName():havenName(),170,fac==='villain'?'#ffb0a0':'#f0e2c4');
   // inside, a station's name shows only when the hero is close to it, so the room stays readable
   else for(const o of Hs.stations){const x=s.x+o.x,y=s.y+o.y;if(Math.hypot(me.x-x,me.y-y)>44)continue;let k=VX_ST.keys.get(o.k);if(!k){k={};VX_ST.keys.set(o.k,k)}k.x=x;k.y=y;vxLabel(k,o.label,70,st===o.k?'#fff6c0':'#f0e2c4')}}
 /* A station opens its menu tab; saving asks first */

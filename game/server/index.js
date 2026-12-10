@@ -81,6 +81,10 @@ function accept(ws,ip){
 
 /* ---------- Messages ---------- */
 const cleanName=s=>{const n=String(s==null?'':s).replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,16);return n||'Player'};
+/* Party chat (owner request 2026-12-10): plain text only, control and direction-changing characters turned to spaces,
+   at most 120 characters, and at most 5 lines in any 8 seconds from one player; the browser shows it with esc() */
+const CHAT={max:120,burst:5,win:8000};
+const cleanChat=s=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,' ').replace(/\s+/g,' ').trim().slice(0,CHAT.max):'';
 const finite=(v,lo,hi)=>typeof v==='number'&&Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):0;
 const roomList=()=>[...rooms.values()].filter(r=>!r.private&&r.clients.size<MAX_PLAYERS&&r.clients.size>0).slice(0,30).map(r=>({code:r.code,side:r.faction,stage:r.G.stage,mode:r.G.swarm?'swarm':'story',wave:r.G.swarm?r.G.swarm.wave:0,count:r.clients.size,max:MAX_PLAYERS,host:r.hostName}));
 function handle(c,m){
@@ -99,6 +103,9 @@ function handle(c,m){
   if(m.t==='create'){createRoom(c,m);return}
   if(m.t==='join'){joinRoom(c,m);return}
   if(m.t==='leave'){leaveRoom(c);send(c.ws,{t:'left'});return}
+  if(m.t==='chat'){const room=c.room,p=c.player;if(!room||!p)return;const txt=cleanChat(m.s);if(!txt)return;
+    const now=Date.now();c.chat=(c.chat||[]).filter(t=>now-t<CHAT.win);if(c.chat.length>=CHAT.burst){send(c.ws,{t:'chat',id:0,n:'',s:'Slow down a little before sending more.'});return}c.chat.push(now);
+    const o={t:'chat',id:p.id,n:c.name||'Player',s:txt};for(const q of room.clients.values())send(q.ws,o);return}
   if(m.t==='a'&&c.player){
     const n=String(m.n);
     if(n==='travel'||n==='next'||n==='stay'){if(c.room.hostId===c.player.id)sim.hostAction(c.room,c.player,n,m.v);return}
