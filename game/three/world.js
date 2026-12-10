@@ -11,12 +11,14 @@ import {VEG_KINDS} from './vegetation.js';
 import {WXU,VX_FADE,GROUND,landMaterial} from './weather.js';
 import {buildLand} from './land.js';
 import {buildWater} from './water.js';
+import {createSky,skyState,SKY_MYST} from './sky.js';
+export {skyState,SKY_MYST,SKY_KEYS} from './sky.js';
 import {createVfx} from './vfx.js';
 import {createCombat} from './combat.js';
 import {themeFor,STAGE_THEMES} from './stages.js';
 import {DAYRIM64,hexToRgb,nearest} from './palette.js';
 import {createHeroes,createDynBlocks,isoMatrix,isoDepth,isoInView,BILL_V,ISO_R,ISO_U,camMatrix,camDepth,camInView,CAM_NEAR,LIFE} from './voxel.js';
-export {ISO_R,ISO_U,isoProject,isoUnproject,isoScale,isoSpan,isoInView,isoDepth,ISO_TURN,ISO_ELEV,HOUSE,createPreview,CAM_FOV,camFit,camMatrix,camDepth,camProject,camUnproject,camInView,camCorners,camArea,camSpan} from './voxel.js';
+export {ISO_R,ISO_U,isoProject,isoUnproject,isoScale,isoSpan,isoInView,isoDepth,ISO_TURN,ISO_ELEV,ISO_YAW,HOUSE,createPreview,CAM_FOV,camFit,camMatrix,camDepth,camProject,camUnproject,camInView,camCorners,camArea,camSpan} from './voxel.js';
 export {CAM_ZONES,CAM_FLY,CAM_SOFT,camZone,camSpring,camShake,camCap,camForeground} from './camera.js';
 export {GROUND} from './weather.js';
 export {BOSS_BLOCKS} from './bosses.js';
@@ -45,7 +47,7 @@ export function createWorld(canvas){
   renderer.outputColorSpace=LinearSRGBColorSpace;renderer.setPixelRatio(1);
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=BasicShadowMap;
   const scene=new Scene(),cam=new Camera();cam.matrixAutoUpdate=false;cam.matrixWorldAutoUpdate=false;
-  const post=createPost(renderer),bake=createBake(renderer),light=createLighting(scene),cards=createCards(scene),vfx=createVfx(scene),combat=createCombat(scene,vfx);let lastT=null;
+  const post=createPost(renderer),bake=createBake(renderer),light=createLighting(scene),cards=createCards(scene),vfx=createVfx(scene),combat=createCombat(scene,vfx),sky=createSky(scene);let lastT=null;
   // ground decals (the 2D layer drawn under actors): a plane over the view, just above the ground
   const underCanvas=document.createElement('canvas');underCanvas.width=underCanvas.height=4;
   const underTex=new CanvasTexture(underCanvas);underTex.minFilter=underTex.magFilter=NearestFilter;underTex.colorSpace=NoColorSpace;underTex.flipY=false;underTex.generateMipmaps=false;
@@ -75,14 +77,17 @@ export function createWorld(canvas){
   /* Light and air for the voxel view (A4): fog, depth of field, light shafts, a grade for the weather and the hour, and a
      small glow. f.cut lists what the speed check has turned off; light voxel (phones) keeps fog and the grade only. */
   const DEG=Math.PI/180,AIR_FOREST=new Set(['oak','pine','maple','willow','cypress','dead']);
-  function air(C,f,u){const on=!!C,cut=f.cut||{},wx=f.wx||{},night=f.night||0,hr=f.hour===undefined?12:f.hour,rain=wx.rain||0,snow=wx.snow||0,gloom=wx.gloom||0,lt=!!voxLight;
-    if(C)u.cam.value.set(C.persp?1:0,CAM_NEAR,C.far||4000,C.Dw||0);u.depthR.value=DEPTH_R;
+  function air(C,f,u,S){const on=!!C,cut=f.cut||{},wx=f.wx||{},night=f.night||0,hr=f.hour===undefined?12:f.hour,rain=wx.rain||0,snow=wx.snow||0,gloom=wx.gloom||0,lt=!!voxLight,tp=on&&S?(C.tp||0):0;
+    if(C)u.cam.value.set(C.persp?1:0,CAM_NEAR,C.far||4000,C.focus||C.Dw||0);u.depthR.value=DEPTH_R;
     // fog: thicker in rain, snow and gloom, a little at night, and mist on Stage 8
-    const amt=on&&!cut.fog?Math.min(.72,.16+.28*rain+.2*snow+.14*gloom+.03*night+(f.stage===8?.24:0)):0;
-    if(amt){tc.set(theme.sky).lerp(tc2.set('#8e99a8'),Math.min(1,rain+gloom*.6)).lerp(tc2.set('#e8eef6'),snow*.5).lerp(tc2.set('#33405a'),night*.6);u.fogCol.value.set(tc.r,tc.g,tc.b)}
-    u.fog.value.set(amt,260,1400,0);
-    // depth of field: a tilt-shift blur, sharp round the hero (off on light voxel)
-    u.dof.value.set(on&&!lt&&!cut.dof?1:0,180,320,3*(f.rw||f.W)/f.W);
+    let amt=on&&!cut.fog?Math.min(.72,.16+.28*rain+.2*snow+.14*gloom+.03*night+(f.stage===8?.24:0)):0,fy=260,fz=1400;
+    if(amt||tp){tc.set(theme.sky).lerp(tc2.set('#8e99a8'),Math.min(1,rain+gloom*.6)).lerp(tc2.set('#e8eef6'),snow*.5).lerp(tc2.set('#33405a'),night*.6);
+      // third person sees the horizon: the far land fades into the sky's own horizon colour, sooner in rain, snow and mist
+      if(tp){const wf=Math.min(1,rain+snow*.7+gloom*.6+(f.stage===8?.5:0));tc.lerp(S.hor,tp);amt+=(1-amt)*tp;fy+=(380-250*wf-fy)*tp;fz+=((C.maxW||2600)-(C.focus||0)-150-1100*wf-fz)*tp}
+      u.fogCol.value.set(tc.r,tc.g,tc.b)}
+    u.fog.value.set(amt,fy,fz,0);
+    // depth of field: a tilt-shift blur, sharp round the hero (off on light voxel); third person keeps more of the land sharp
+    u.dof.value.set(on&&!lt&&!cut.dof?1:0,180+240*tp,320+880*tp,3*(f.rw||f.W)/f.W);
     // light shafts: by day on forest and ruin stages, less under cloud
     const day=hr>=7&&hr<17.5&&night<.2,sh=on&&!lt&&!cut.shafts&&day&&AIR_FOREST.has(theme.tree)?.075*(1-Math.min(1,gloom+rain*.8)):0;
     if(sh>0&&f.sun&&C){const d=f.sun.dir,L=Math.hypot(d[0],d[1])||1,a=-d[0]/L,b=-d[1]/L,x=a*C.R[0]+b*C.R[1],y=a*C.U[0]+b*C.U[1],l=Math.hypot(x,y)||1;u.shaft.value.set(sh,x/l,y/l,f.time||0)}else u.shaft.value.x=0;
@@ -146,7 +151,7 @@ export function createWorld(canvas){
       {const d=wx.dir===undefined?1:wx.dir,h=Math.SQRT1_2;if(iso)WXU.wdir.value.set(-h*d,h*d);else WXU.wdir.value.set(-d,0)}
       if(water)water.userData.update(f.time||0,(f.dayLight===undefined?1:f.dayLight)*(1-.22*(wx.gloom||0)),iso);
       // plants and scenery: only what is near the view is drawn; the list is refreshed when the view has moved a little
-      {const S=vox,key=(iso?'v':'p')+Math.round(f.vw/40)+(C&&C.persp?'f'+Math.round(C.th*20):'');if(S&&S.userData.update&&(!vegAt||vegAt.S!==S||vegAt.key!==key||Math.hypot(vegAt.x-f.cx,vegAt.y-f.cy)>90)){vegAt={S,key,x:f.cx,y:f.cy};
+      {const S=vox,key=(iso?'v':'p')+Math.round(f.vw/40)+(C&&C.persp?'f'+Math.round(C.th*20)+(C.tp>0?'y'+Math.round(C.yaw*6):''):'');if(S&&S.userData.update&&(!vegAt||vegAt.S!==S||vegAt.key!==key||Math.hypot(vegAt.x-f.cx,vegAt.y-f.cy)>90)){vegAt={S,key,x:f.cx,y:f.cy};
         S.userData.update(C?(x,y)=>camInView(C,x,y,(90+70)*f.s):iso?(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,(90+70)*f.s):(x,y)=>Math.abs(x-f.cx)<f.vw/2+170&&y>f.cy-f.vh/2-130&&y<f.cy+f.vh/2+210)}}
       under.position.set(f.cx,f.cy,2);under.scale.set(f.vw,f.vh,1);under.updateMatrix();underTex.needsUpdate=true;
       if(vox)vox.userData.tide(f.tide||0);if(!iso)VX_FADE.on.value=0;
@@ -154,7 +159,7 @@ export function createWorld(canvas){
       {const U=WXU.wade.value,L=f.heroes||[],tm=f.time||0;let n=0;for(const h of L){const w=GROUND.wet(h.x,h.y),k=h.key||h,was=wetSeen.get(k);wetSeen.set(k,w);
         if(was!==undefined&&was!==w&&vfx&&!f.reduced)vfx.burst(h.x,h.y,GROUND.water+1,['#e8f4f8',theme.water.hi,theme.water.foam],{n:16,power:1,up:70,life:.5,size:2,glow:false});
         if(w&&n<8){if(was===false)splashAt.set(k,tm);const s=splashAt.get(k),q=s===undefined?0:Math.max(0,1-(tm-s)/.8);U[n++].set(h.x,h.y,h.moving?1:.55,q)}}for(;n<8;n++)U[n].z=0}
-      if(iso){LIFE.off=!!f.still;heroes.update(f.heroes||[],f.time||0);heroes.xray(f.xray!==false);dyn.update(f.blocks||[]);VX_FADE.on.value=f.fade===false?0:1;if(C){VX_FADE.se.value=Math.sin(C.th);VX_FADE.ce.value=Math.cos(C.th)}if(f.hero)VX_FADE.hero.value.set(f.hero.x,f.hero.y);else VX_FADE.hero.value.set(-1e6,-1e6)}
+      if(iso){LIFE.off=!!f.still;heroes.update(f.heroes||[],f.time||0);heroes.xray(f.xray!==false);dyn.update(f.blocks||[]);VX_FADE.on.value=f.fade===false?0:1;if(C){VX_FADE.se.value=Math.sin(C.th);VX_FADE.ce.value=Math.cos(C.th);VX_FADE.fr.value.set(C.R0[0],C.R0[1]);VX_FADE.fu.value.set(C.FU[0],C.FU[1]);VX_FADE.back.value=C.back||1e5}if(f.hero)VX_FADE.hero.value.set(f.hero.x,f.hero.y);else VX_FADE.hero.value.set(-1e6,-1e6)}
       // the follow camera: cards face it and take a perspective depth from their feet (pz: on, A, B, distance)
       cards.begin(f.cy,DEPTH_R,f.cardLight,C?{cx:C.cx,cy:C.cy,R:C.R0,V:C.V,depth:(x,y)=>camDepth(C,x,y,0),pz:C.persp?[1,(C.far+CAM_NEAR)/(C.far-CAM_NEAR),-2*C.far*CAM_NEAR/(C.far-CAM_NEAR),C.Dw]:null}:iso?{cx:f.cx,cy:f.cy,R:ISO_R,V:BILL_V,depth:isoDepth}:null);for(const c of f.cards)cards.add(c.canvas,c.q,c.footY,c.dynamic,c.sink);cards.end();
       const u=post.uniforms;u.tint.value.set(f.tint[0],f.tint[1],f.tint[2],f.tint[3]);
@@ -163,7 +168,9 @@ export function createWorld(canvas){
       if(f.opts){u.usePal.value=f.opts.pal?1:0;u.useInk.value=f.opts.ink?1:0;u.useDither.value=f.opts.dither?1:0}
       u.charInk.value=iso&&f.outline!==false?Math.max(1,Math.round(f.rw/f.W*1.2)):0;u.dark.value=iso?(f.dark||0):0;
       {const l=iso&&f.lamp;u.lampOn.value=l?l.on:0;if(l){u.lamp.value.set(l.u,l.v,l.ax,l.ay);u.lampS.value.set(l.sx,l.sy)}}
-      air(C,f,u);
+      // the sky (sky.js): only while the view can see the horizon (third person and its blend); its numbers also colour the fog
+      {const tp=C&&C.persp?(C.tp||0):0,S=tp>0?skyState(f.hour===undefined?12:f.hour,f.night||0,f.wx||{},SKY_MYST.has(theme.n)?1:0,theme.glow||'#c080ff'):null;
+        sky.update(C,tp,S,f.time||0,(f.stage||1)*1.37);u.skyOn.value=S?1:0;const z=iso&&f.zb;u.zb.value.set(z?z[0]:0,z?z[1]:.5,z?z[2]:.5);air(C,f,u,S)}
       {const sp=C&&C.persp&&f.fg?camForeground(C,f.fgSeed||1):[];for(let i=0;i<fgSlots.length;i++){const o=fgSlots[i],q=sp[i];o.g.visible=!!q;if(!q)continue;const br=f.fg==='branch',w=br?85+45*q.r:90+50*q.r;
         // it leans with the wind like the plants behind it (three/weather.js)
         const wd=WXU.wdir.value,wn=WXU.wind.value,tm=f.time||0,ta=wn*(.02+.018*Math.sin(tm*(1.2+wn)+i*1.7))+.006*Math.sin(tm*1.9+i);
@@ -173,6 +180,6 @@ export function createWorld(canvas){
       post.render();
     },
     stats:()=>vfx.counts(),
-    dispose(){bake.dispose();fgBox.dispose();fgLeaf.dispose();fgLeaf2.dispose();fgLeaf3.dispose();fgGrass.dispose();fgGrass2.dispose();fgStem.dispose();for(const o of [water,vox])if(o)o.userData.dispose();heroes.dispose();dyn.dispose();vfx.dispose();combat.dispose();post.dispose();light.dispose();cards.dispose();underGeo.dispose();underMat.dispose();underTex.dispose();renderer.dispose()}
+    dispose(){bake.dispose();sky.dispose();fgBox.dispose();fgLeaf.dispose();fgLeaf2.dispose();fgLeaf3.dispose();fgGrass.dispose();fgGrass2.dispose();fgStem.dispose();for(const o of [water,vox])if(o)o.userData.dispose();heroes.dispose();dyn.dispose();vfx.dispose();combat.dispose();post.dispose();light.dispose();cards.dispose();underGeo.dispose();underMat.dispose();underTex.dispose();renderer.dispose()}
   };
 }

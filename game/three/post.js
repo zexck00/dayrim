@@ -33,6 +33,9 @@ const FRAG=`precision highp float;
 uniform sampler2D tScene,tDepth,tOver,tLut;uniform vec2 res;uniform vec3 ink,grade,lift;uniform vec4 tint;uniform float spread,edge,usePal,useInk,useDither,sat;
 // voxel view: the hero outline, the darker night and the flashlight (lamp: hero on screen and aim, lampS: ground units across the screen)
 uniform float charInk,dark,lampOn;uniform vec4 lamp;uniform vec2 lampS;
+// skies (sky.js, 2026-12-11): skyOn while the sky dome shows; its pixels (nothing nearer drawn, depth 1) keep their own colours.
+// zb: the zoom blur of a view change (amount, centre on screen)
+uniform float skyOn;uniform vec3 zb;
 // voxel light and air (VOXEL_CAMERA_PLAN.md A4): the camera's depth (cam: perspective on, near, far, distance; depthR the
 // isometric range), fog (fogCol, fog: amount, start, end beyond the hero), depth of field (dof: amount, sharp half-width, ramp,
 // radius in pixels), light shafts (shaft: amount, screen direction, time), a grade for weather and hour, and a small glow
@@ -70,26 +73,28 @@ vec3 wetReflect(vec2 uv,float z,vec3 base){
 float sunH(vec2 xy){vec2 uv=hmUv(xy);if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return hmZ.x;vec2 e=textureLod(sunT,uv,0.).rg;return hmZ.x+(e.x+e.y/255.)*(hmZ.y-hmZ.x);}
 void main(){
   vec4 s=texture2D(tScene,vUv);vec4 o=texture2D(tOver,vUv);
-  bool water=abs(s.a-.34)<.03,card=abs(s.a-.5)<.2&&!water;
+  bool water=abs(s.a-.34)<.03,card=abs(s.a-.5)<.2&&!water,sky=skyOn>0.&&depthAt(vUv)>=1.;
   vec3 col=s.rgb;
   float rd=(fog.x>0.||dof.x>0.||ray>0.)?relDepth(vUv):0.;
-  // depth of field: sharp round the hero's depth, softer far up the view and near the bottom
-  if(dof.x>0.){float b=dof.x*smoothstep(dof.y,dof.y+dof.z,abs(rd));if(b>.03){vec2 px=b*dof.w/res;vec3 acc=col;
+  // depth of field: sharp round the hero's depth, softer far up the view and near the bottom (the sky stays sharp, for its stars)
+  if(dof.x>0.&&!sky){float b=dof.x*smoothstep(dof.y,dof.y+dof.z,abs(rd));if(b>.03){vec2 px=b*dof.w/res;vec3 acc=col;
     for(int k=0;k<8;k++){float a=float(k)*.7854+.39;acc+=texture2D(tScene,vUv+vec2(cos(a),sin(a))*px*(k<4?1.:.55)).rgb;}col=acc/9.;}}
+  // a view change: the picture streaks toward the hero for a moment
+  if(zb.x>0.){vec2 dd=(vUv-zb.yz)*zb.x;vec3 acc=col;for(int k=1;k<8;k++)acc+=texture2D(tScene,vUv-dd*float(k)/7.).rgb;col=acc/8.;}
   // a small glow round bright effects and lamps only
   if(bloom>0.){vec2 px=3./res;vec3 g=vec3(0.);for(int k=0;k<4;k++){float a=float(k)*1.5708+.785;vec3 c=texture2D(tScene,vUv+vec2(cos(a),sin(a))*px).rgb;g+=c*max(0.,dot(c,vec3(.299,.587,.114))-.8);}col+=g*bloom;}
   // Voxel: Enhanced: shade and light from the effects pass, read at its own resolution
   if(ray>0.){if(!card&&fxOn>0.){vec4 F=textureLod(tFx,vUv,0.);col=col*F.a+col*F.rgb*2.;}}
   // the stage's colour grade (sprites keep their own colours)
-  if(!card)col=(mix(vec3(dot(col,vec3(.299,.587,.114))),col,sat)*grade+lift)*grade2+lift2;
+  if(!card&&!sky)col=(mix(vec3(dot(col,vec3(.299,.587,.114))),col,sat)*grade+lift)*grade2+lift2;
   // fog beyond the hero: thicker in rain and mist, its colour set by the stage, the weather and the hour
-  if(fog.x>0.)col=mix(col,fogCol,fog.x*smoothstep(fog.y,fog.z,rd));
+  if(fog.x>0.&&!sky)col=mix(col,fogCol,fog.x*smoothstep(fog.y,fog.z,rd));
   // light shafts: soft slanting beams by day on forest and ruin stages, drifting slowly
   if(shaft.x>0.){vec2 p=vUv*vec2(res.x/res.y,1.);float a=dot(p,vec2(-shaft.z,shaft.y)),beam=smoothstep(.55,1.,n1(a*7.+shaft.w*.06))*smoothstep(.35,1.,n1(a*2.3-shaft.w*.03+5.));
     col+=shaftCol*beam*shaft.x*(.35+.65*vUv.y)*(1.-smoothstep(200.,900.,rd));}
   // Voxel: Enhanced at full resolution: water reflections and glint, wet streets in rain, and light beams through the bake.
   // (the uniform test stands alone so Standard skips the whole block)
-  if(ray>0.){if(!card){vec3 P=wpos(vUv);
+  if(ray>0.){if(!card&&!sky){vec3 P=wpos(vUv);
     if(water){if(fxB.x>0.)col=rayReflect(vUv,rd,col);
       if(fxB.w>0.){vec2 g=floor(P.xy/3.);float tw=fract(sin(dot(g,vec2(12.9898,78.233)))*43758.5453),sp=smoothstep(.94,1.,tw)*smoothstep(.5,1.,n1(tw*40.+fxTime*(1.5+tw*2.)));col+=sunCol*sp*.6*raySun.z;}}
     else if(fxB.y>0.&&wetAmt>0.){vec3 N=wnrm(vUv,P);if(N.z>.75){col*=1.-.16*wetAmt;col=mix(col,wetReflect(vUv,rd,col),min(1.,wetAmt*1.5));}}
@@ -118,9 +123,9 @@ void main(){
       float a=texture2D(tScene,vUv+d).a;if(WHO(a)){n=1.;if(FOE(a))f=1.;}}
       col=mix(col,f>.5?vec3(.36,.02,.05):ink*.45,.86*n);}}
   vec3 base=col;
-  col=mix(col,tint.rgb,tint.a);
+  if(!sky)col=mix(col,tint.rgb,tint.a);
   // night is darker; the flashlight gives the real colours back inside its cone, and everything outside it goes a little darker still
-  if(dark>0.){bool who=me;col*=1.-(who?.08:.27)*dark;if(who)col=mix(col,base,.22*dark);
+  if(dark>0.&&!sky){bool who=me;col*=1.-(who?.08:.27)*dark;if(who)col=mix(col,base,.22*dark);
     if(lampOn>0.){vec2 d=(vUv-lamp.xy)*lampS;float L=length(d),ca=dot(d/max(L,1.),lamp.zw),
       cone=smoothstep(.8,.93,ca)*(1.-smoothstep(300.,560.,L)),pool=.6*(1.-smoothstep(30.,120.,L)),lit=max(cone,pool)*lampOn;
       if(ray>0.){if(fxA.w>0.&&hmOn>0.&&lit>.01&&!who)lit*=mix(.2,1.,lampVis(wpos(vUv)+vec3(0.,0.,2.),heroW));if(fxC.z>0.)col+=base*vec3(1.,.96,.82)*cone*lampOn*dark*(.05+fog.x*.3);}
@@ -172,7 +177,7 @@ export function createPost(renderer){
     res:{value:new Vector2(4,4)},ink:{value:new Vector3(.1,.08,.14)},tint:{value:new Vector4(0,0,0,0)},
     spread:{value:.045},edge:{value:.002},usePal:{value:1},useInk:{value:1},useDither:{value:1},
     grade:{value:new Vector3(1,1,1)},lift:{value:new Vector3(0,0,0)},sat:{value:1},
-    charInk:{value:0},dark:{value:0},lampOn:{value:0},lamp:{value:new Vector4(0,0,1,0)},lampS:{value:new Vector2(1,1)},
+    charInk:{value:0},dark:{value:0},lampOn:{value:0},skyOn:{value:0},zb:{value:new Vector3()},lamp:{value:new Vector4(0,0,1,0)},lampS:{value:new Vector2(1,1)},
     cam:{value:new Vector4(0,10,4000,0)},fog:{value:new Vector4(0,300,1200,0)},dof:{value:new Vector4(0,160,260,3)},shaft:{value:new Vector4(0,.6,.8,0)},
     fogCol:{value:new Vector3(.7,.75,.8)},grade2:{value:new Vector3(1,1,1)},lift2:{value:new Vector3(0,0,0)},shaftCol:{value:new Vector3(1,.92,.7)},depthR:{value:4000},bloom:{value:0},ray:{value:0},raySun:{value:new Vector3(0,1,0)},
     tFx:{value:null},hmT:{value:null},sunT:{value:null},invM:{value:new Matrix4()},fxA:{value:new Vector4()},fxB:{value:new Vector4()},fxC:{value:new Vector4()},

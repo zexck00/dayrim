@@ -564,6 +564,24 @@ secondary.** Nobody has played any of it.
   `docs/playtests/voxel-camera/2026-12-10-phase6-kit-and-throw.jpg` and `2026-12-10-phase8-villain-final-under-calm-camera.jpg`.
   Not done: all 40 characters were not pictured one by one, and no online check with two tabs was made.
 
+### Third person and skies (2026-12-11, prototype, Z-185 to Z-187)
+
+Not in the plan above: the owner asked on 2026-12-11 for a fourth V view behind the hero, then for skies after five pictures,
+then for half-size bodies in that view. Nobody has played it.
+
+- **The view (Z-185).** `tpCam` in `effects3d.js`, after the owner's drawing: the camera is `TP_K.L` (165) behind the hero
+  and `pz` (60) up, tilted `pitch` (0.14 rad, 8°) down through a 56° lens, so the lower edge of the view meets the ground just
+  in front of the hero and the hero stands low in the frame. Mouse look after a click (pointer lock); the hero turns on the spot
+  and only WASD moves. Walls behind raise the camera (up to `pCol`, 66°) before it pulls in. The camera object is the follow
+  camera's with a heading: `camFit` takes `yaw` (ground forward `FU`, right `R0`), and with `ISO_YAW` it is exactly the iso
+  camera, so the swap blends one camera into the other: position, scale, tilt, heading by the short way round, and the lens
+  with a punch (`sin(πe)·0.22`), over 0.85 s, plus a zoom blur in `post.js`. Far things past `maxW` (2600) are not drawn.
+- **Skies (Z-186).** `three/sky.js`: one dome and one shader, so the weather and the hour move it as they move the land (no
+  pictures are loaded). The third-person view sees about 22° of sky, so the sun and moon ride at most 21° up, the planet and
+  the broken moon sit low, and the Milky Way waves along the low sky. Five stages are mysterious (`SKY_MYST`).
+- **Half size (Z-187).** `vxShrink`: bodies and the cards on them are halved in third person, easing with the swap.
+- **Checks:** 13 Pixel 3D checks (`test-three.mjs`); browser checks listed in the TASKS snapshot of 2026-12-11.
+
 ## 8. Checks
 
 - **`test-three.mjs`:**

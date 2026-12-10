@@ -478,4 +478,35 @@ ok(new Set(STAGE_THEMES.map(t=>t.weather)).size===10,'each stage has its own wea
   const root=new Group(),H=createHeroes(root),one=[{kind:'boss',key:'boss:Gloom Eye',uid:'b',art:'Gloom Eye',x:0,y:0,face:0,size:1,act:'walk',actT:1,flash:0,phase:0}],shown=()=>{let k=0;root.children.forEach(c=>{if(c.visible){const M={root:c};k+=tri(M)}});return k};
   try{LITE.on=false;H.update(one,1);const full=shown();LITE.on=true;H.update(one,1.05);const lite=shown();LITE.on=false;H.update(one,1.1);const again=shown();
     ok(lite<full*.6&&again===full,'switching to the light view swaps the boss for its light body and back ('+full+', '+lite+', '+again+' triangles)')}finally{LITE.on=false}}
+// Third-person camera and skies (owner request 2026-12-11, Z-185 and Z-186)
+{const {ISO_YAW}=await import('../three/voxel.js'),{skyState,SKY_MYST,SKY_KEYS,createSky}=await import('../three/sky.js'),{Scene}=await import('../vendor/three.module.js');
+  const W=1280,H=800,cx=1500,cy=1100;
+  // a camera turned to the iso heading is the iso camera, in both the flat and the perspective fit
+  let worst=0;for(const persp of [false,true]){const a=camFit({cx,cy,s:1.4,th:ISO_ELEV,W,H,persp}),b=camFit({cx,cy,s:1.4,th:ISO_ELEV,W,H,persp,yaw:ISO_YAW});
+    for(const [x,y,z] of [[cx,cy,0],[cx-200,cy+90,0],[cx+160,cy-120,40],[cx+30,cy+140,80]]){const P=camProject(a,x,y,z),Q=camProject(b,x,y,z);worst=Math.max(worst,Math.hypot(P.x-Q.x,P.y-Q.y))}}
+  ok(worst<1e-6,'a camera turned to the iso heading draws exactly as the iso camera ('+worst.toExponential(1)+' px)');
+  // any heading: ground ahead of the target is higher up the screen, the right-hand side is to the right, and the eye is behind
+  let turned=true;for(const yaw of [0,.7,2,3.1,-1.4,-2.6]){const c=camFit({cx,cy,s:1.3,th:.16,W,H,persp:true,fov:56*Math.PI/180,yaw}),F=[Math.cos(yaw),Math.sin(yaw)],R=[-F[1],F[0]];
+    const o=camProject(c,cx,cy,0),ahead=camProject(c,cx+F[0]*120,cy+F[1]*120,0),right=camProject(c,cx+R[0]*60,cy+R[1]*60,0),back=c.E[0]*F[0]+c.E[1]*F[1]-(cx*F[0]+cy*F[1]);
+    if(!(ahead.y<o.y&&Math.abs(right.y-o.y)<Math.abs(right.x-o.x)&&back<0&&Math.abs(c.FU[0]-F[0])<1e-9&&Math.abs(c.FU[1]-F[1])<1e-9))turned=false}
+  ok(turned,'the camera turns to any heading: ahead goes up the screen, the eye stays behind the target, sideways stays sideways');
+  {const c=camFit({cx,cy,s:1.3,th:.16,W,H,persp:true,fov:56*Math.PI/180,yaw:.5});c.maxW=900;const near=camInView(c,cx+Math.cos(.5)*300,cy+Math.sin(.5)*300),far=camInView(c,cx+Math.cos(.5)*3000,cy+Math.sin(.5)*3000);c.maxW=0;
+    ok(near&&!far&&camInView(c,cx+Math.cos(.5)*3000,cy+Math.sin(.5)*3000),'the third-person draw distance leaves out things past it, and only when it is set')}
+  // skies: the hours, the weather and the mysterious stages
+  const noon=skyState(12,0,{}),mid=skyState(0,1,{}),dawn=skyState(6.2,.4,{}),dusk=skyState(18,.3,{});
+  ok(noon.sun.z>0&&noon.sun.z<Math.sin(22*Math.PI/180)&&noon.sunK>.9&&noon.zen.b>noon.zen.r*2&&noon.night===0,'the noon sky is blue with the sun up, low enough for the third-person view to see');
+  ok(mid.moon.z>0&&mid.moon.z<Math.sin(22*Math.PI/180)&&mid.sunK===0&&mid.zen.r+mid.zen.g+mid.zen.b<.3&&mid.cloud<noon.cloud,'the midnight sky is dark and mostly clear, with the moon up in view');
+  ok(dawn.warm>.9&&dusk.warm>.9&&noon.warm===0&&mid.warm===0,'dawn and dusk glow warm; noon and midnight do not');
+  const storm=skyState(12,0,{rain:1,storm:1,flash:.8}),snowN=skyState(0,1,{snow:1}),snowD=skyState(12,0,{snow:1});
+  ok(storm.over===1&&storm.cloud>.9&&storm.sunK<.15&&storm.flash===.8,'a storm covers the sky, hides the sun and passes the lightning through');
+  ok(snowN.cloud<snowD.cloud&&snowN.snow===1&&snowD.hor.r>noon.hor.r,'snow by night falls from a clear starry sky; snow by day pales it');
+  const STG=['Sunrise Hollow','Noonshade Thicket','Duskwater Fen','Webbed Barrow','Sporefall Marsh','Ruined Vale','Rustleaf Woods','Midnight Warrens','Blightmoor','The Last Night'];
+  ok(SKY_MYST.size===5&&[...SKY_MYST].every(x=>STG.includes(x)&&STAGE_THEMES.some(t=>t.n===x)),'the five mysterious skies belong to real stages: '+[...SKY_MYST].join(', '));
+  const my=skyState(12,0,{},1,'#40ff90');ok(my.myst===1&&my.glow.g>.9&&my.zen.r+my.zen.g+my.zen.b<noon.zen.r+noon.zen.g+noon.zen.b,'a mysterious sky darkens toward violet and takes the stage glow');
+  ok(SKY_KEYS.every((k,i)=>i===0||k[0]>SKY_KEYS[i-1][0])&&SKY_KEYS[0][1]===SKY_KEYS[SKY_KEYS.length-1][1],'the sky colour keys run through the day in order and meet at midnight');
+  // the dome only shows in the perspective view, round the eye
+  const sc=new Scene(),sky=createSky(sc),dome=sc.children[sc.children.length-1],C=camFit({cx,cy,s:1.3,th:.16,W,H,persp:true,fov:56*Math.PI/180,yaw:1});
+  sky.update(C,1,noon,3,1.4);const shown=dome.visible&&Math.hypot(dome.position.x-C.E[0],dome.position.y-C.E[1],dome.position.z-C.E[2])<1e-6;
+  sky.update(C,0,noon,3,1.4);const hid0=!dome.visible;sky.update(camFit({cx,cy,s:1.3,th:ISO_ELEV,W,H}),1,noon,3,1.4);const hidIso=!dome.visible;
+  ok(shown&&hid0&&hidIso,'the sky dome shows round the eye in third person and hides otherwise');sky.dispose();ok(!sc.children.includes(dome),'the sky dome is removed when the world is')}
 console.log('\n'+n+' checks passed');

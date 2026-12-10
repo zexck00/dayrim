@@ -4,6 +4,14 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ## [Unreleased]
 
+### 11 December 2026
+
+- New third-person view on computers in voxel: press V a fourth time. The camera sits behind and above your hero, looking a little down, with your hero low in the frame. Click the game to look around with the mouse: the camera turns and your hero turns on the spot. WASD walks where the camera faces. Press V again to go back to the normal view.
+- Changing views now swoops: the camera glides between Normal, Close, Closest and Third person with a short zoom punch and a soft zoom blur. "Camera motion: Reduced" switches at once.
+- In third person you see the sky. By day it is blue with drifting clouds and a sun with rays, warm at dawn and dusk, grey in rain and lit by lightning in storms. At night it is starry with a teal Milky Way and shooting stars, and snow falls from a clear starry sky. It follows the hour and the weather.
+- Webbed Barrow, Sporefall Marsh, Midnight Warrens, Blightmoor and The Last Night have mysterious skies: by day a giant ringed planet and floating islands with waterfalls, by night a nebula, aurora curtains and a shattered moon with glowing cracks.
+- In third person, heroes, villagers, minions, villains and bosses are drawn at half size, with their names and bars, so they don't fill the screen. Hit areas are unchanged.
+
 ### 10 December 2026
 
 - The Follow camera is calmer. It glides after you instead of snapping, ignores small steps, looks ahead less and only when you keep running one way, barely leans toward the mouse, changes height and distance less and more slowly, and shakes without rolling. "Camera motion: Calm" is the new default; Full and Reduced are still in Settings.

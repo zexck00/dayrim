@@ -42,16 +42,20 @@ export const CAM_FOV=30*Math.PI/180,CAM_NEAR=10;
 /* (not marked transparent, so it stays in the solid list and renderOrder puts it between the two; it still blends) */
 export const XRAY_MAT=new MeshBasicMaterial({color:0xffd25a,transparent:false,opacity:.34,depthWrite:false,depthFunc:GreaterDepth,
   blending:CustomBlending,blendEquation:AddEquation,blendSrc:SrcAlphaFactor,blendDst:OneMinusSrcAlphaFactor,blendSrcAlpha:ZeroFactor,blendDstAlpha:OneFactor});
+/* c.yaw (third person, 2026-12-11): the way the camera looks along the ground, in radians (x east, y south); left out, the
+   fixed isometric direction (ISO_U, the view's up the screen). c.maxW: nothing farther than this level distance is drawn. */
+export const ISO_YAW=Math.atan2(ISO_U[1],ISO_U[0]);
 export function camFit(c){const se=Math.sin(c.th),ce=Math.cos(c.th),r=c.roll||0,cr=Math.cos(r),sr=Math.sin(r);
-  const R0=[ISO_R[0],ISO_R[1],0],U0=[ISO_U[0]*se,ISO_U[1]*se,ce];
-  c.R=[R0[0]*cr+U0[0]*sr,R0[1]*cr+U0[1]*sr,U0[2]*sr];c.U=[U0[0]*cr-R0[0]*sr,U0[1]*cr-R0[1]*sr,U0[2]*cr];c.F=[ISO_U[0]*ce,ISO_U[1]*ce,-se];
-  c.V=U0;c.R0=R0;c.D=c.persp?c.H/(2*c.s*Math.tan((c.fov||CAM_FOV)/2)):0;c.far=c.D+6000;
+  const FU=c.yaw===undefined?ISO_U:[Math.cos(c.yaw),Math.sin(c.yaw)],FR=c.yaw===undefined?ISO_R:[-FU[1],FU[0]];
+  const R0=[FR[0],FR[1],0],U0=[FU[0]*se,FU[1]*se,ce];
+  c.R=[R0[0]*cr+U0[0]*sr,R0[1]*cr+U0[1]*sr,U0[2]*sr];c.U=[U0[0]*cr-R0[0]*sr,U0[1]*cr-R0[1]*sr,U0[2]*cr];c.F=[FU[0]*ce,FU[1]*ce,-se];
+  c.V=U0;c.R0=R0;c.FU=FU;c.D=c.persp?c.H/(2*c.s*Math.tan((c.fov||CAM_FOV)/2)):0;c.far=c.D+6000;
   /* The follow camera keeps upright lines upright (owner, 2026-12-08: "the trees appear stretch, all the trees is oblique"):
      a camera looking down at an angle makes every tree lean out toward the screen edges and stretch there. So the picture
      is taken as by a level camera at the same eye point, shifted down to the same centre (a shift lens): depth is the
      level distance w, heights go straight up the screen, and the up scale is cos(th) of the across scale, so at the centre
      heights, depth and width are exactly as in the old tilted view. cr, sr: the shake's roll. */
-  if(c.persp){c.Fh=[ISO_U[0],ISO_U[1],0];c.E=[c.cx-c.D*c.F[0],c.cy-c.D*c.F[1],-c.D*c.F[2]];c.Dw=c.D*ce;c.fx=c.s*c.Dw;c.fy=c.fx*ce;c.tn=se/ce;c.cr=cr;c.sr=sr}
+  if(c.persp){c.Fh=[FU[0],FU[1],0];c.E=[c.cx-c.D*c.F[0],c.cy-c.D*c.F[1],-c.D*c.F[2]];c.Dw=c.D*ce;c.fx=c.s*c.Dw;c.fy=c.fx*ce;c.tn=se/ce;c.cr=cr;c.sr=sr}
   return c}
 const cdot=(a,x,y,z)=>a[0]*x+a[1]*y+a[2]*z;
 /* World (x,y,z) → clip space; depthR is the isometric depth range */
@@ -76,7 +80,7 @@ export function camUnproject(c,sx,sy,h=0){const a=(sx-c.W/2)/c.s,b=(c.H/2-sy)/c.
   // the ray E + w·(Fh + u·R0 + v·up); at or above the horizon it never meets the ground: take a far point along it
   const l=v<-1e-4?(h-E[2])/v:c.far;return{x:E[0]+l*(Fh[0]+u*R0[0]),y:E[1]+l*(Fh[1]+u*R0[1])}}
 /* Is a ground point (with its scenery) near enough to the view to draw? m is a margin in world units */
-export function camInView(c,x,y,m=60){const P=camProject(c,x,y,0);if(c.persp&&P.w<CAM_NEAR)return false;const k=P.k*m;return P.x>-k&&P.x<c.W+k&&P.y>-k&&P.y<c.H+k+120*P.k}
+export function camInView(c,x,y,m=60){const P=camProject(c,x,y,0);if(c.persp&&(P.w<CAM_NEAR||(c.maxW&&P.w>c.maxW+m)))return false;const k=P.k*m;return P.x>-k&&P.x<c.W+k&&P.y>-k&&P.y<c.H+k+120*P.k}
 /* The corners of the screen on the ground, top-left first */
 export function camCorners(c,h=0){return[[0,0],[c.W,0],[c.W,c.H],[0,c.H]].map(([x,y])=>camUnproject(c,x,y,h))}
 /* Ground area the view shows, and the half-size of a ground square (lined up with the map) that covers it */

@@ -97,8 +97,10 @@ function w3Begin(cam,sx,sy){
   if(W3.opts.peek)cam=W3.opts.peek;
   const L=FX3.layer,iso=vxOn();if(iso)vxAutoZoom();
   // the voxel camera: the follow camera trails the hero itself (its shake moves the camera, so the picture offset is dropped)
-  let C=null;if(iso){if(vxFollow()){C=vxCamStep(cam);cam={x:C.cx,y:C.cy};sx=sy=0}else C=FX3.mod.camFit({cx:cam.x+sx,cy:cam.y+sy,s:vxScale(),th:FX3.mod.ISO_ELEV,W,H})}
-  const s=iso?C.s:0,D=iso?2*(FX3.mod.camSpan(C)+40):0,vw=iso?D:W/zoom,vh=iso?D:H/zoom,iw=Math.max(16,Math.round(vw/PS)),ih=Math.max(16,Math.round(vh/PS));
+  let C=null;if(iso){if(vxFollow()||tpWant()||TP.k>0){C=vxCamStep(cam);cam={x:C.cx,y:C.cy};sx=sy=0}else C=FX3.mod.camFit({cx:cam.x+sx,cy:cam.y+sy,s:vxScale(),th:FX3.mod.ISO_ELEV,W,H})}
+  let D=iso?2*(FX3.mod.camSpan(C)+40):0;
+  if(iso&&C.tp>0){const e=C.tp,p=G.p,hx=p?p.x:C.cx,hy=p?p.y:C.cy;D=Math.min(D,2*(TP_K.under+40));cam={x:C.cx+(hx+C.FU[0]*TP_K.ahead-C.cx)*e,y:C.cy+(hy+C.FU[1]*TP_K.ahead-C.cy)*e}}
+  const s=iso?C.s:0,vw=iso?D:W/zoom,vh=iso?D:H/zoom,iw=Math.max(16,Math.round(vw/PS)),ih=Math.max(16,Math.round(vh/PS));
   const rk=iso?vxRes():1;W3.f={iw,ih,vw,vh,cx:cam.x+sx,cy:cam.y+sy,iso,s,cam:C,rw:Math.round(W*rk),rh:Math.round(H*rk)};W3.heroes=[];W3.blocks=[];W3.tags=[];
   // voxel preview: everything 2D goes on the ground layer; the screen overlay stays empty (the post pass sizes it)
   for(const cv of iso?[L.underCanvas]:[L.underCanvas,L.overCanvas])if(cv.width!==iw||cv.height!==ih){cv.width=iw;cv.height=ih}
@@ -138,7 +140,7 @@ function w3Boss(e,draw){
   if(!cv||cv.width!==cw){cv=document.createElement('canvas');cv.width=cw;cv.height=ch;W3.bossCv.set(e,cv)}
   const g=cv.getContext('2d'),keep=ctx,b=W3.baking;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cw,ch);g.setTransform(1,0,0,1,cw/2-e.x,fy-e.y);const sh=shadowTo;ctx=g;W3.baking=true;shadowTo=null;
   try{draw(e)}finally{ctx=keep;W3.baking=b;shadowTo=sh}
-  const l=e.x-cw/2,t=e.y-fy;W3.cards.push({canvas:cv,q:[l,t,l+cw,t,l+cw,t+ch,l,t+ch],footY:e.y,dynamic:true});
+  const l=e.x-cw/2,t=e.y-fy;W3.cards.push({canvas:cv,q:[l,t,l+cw,t,l+cw,t+ch,l,t+ch],footY:e.y,dynamic:true,body:true});
 }
 /* Day and night: sun, ambient, point lights and the screen tint, from the game clock */
 function w3Light(n,tint,inView){
@@ -165,17 +167,17 @@ function w3Light(n,tint,inView){
     tint:tint.a>.01?[tint.c[0]/255,tint.c[1]/255,tint.c[2]/255,tint.a*.75]:[0,0,0,0],cardLight:[1,1,1],time:G.t,night:n,dayLight:1-.35*n,shots,beams,hits,reduced};
 }
 /* The flashlight (F): a cone from the hero towards the aim, worked out on the ground. Seen only on this screen. */
-function vxLamp(){const p=G.p;if(!torchOn||!p||p.deadT>0||p.respawnT>0)return null;const f=W3.f,P=vxScreen(p.x,p.y,18),a=p.face,R=FX3.mod.ISO_R,U=FX3.mod.ISO_U,cx=Math.cos(a),cy=Math.sin(a),k=P.k||f.s;
+function vxLamp(){const p=G.p;if(!torchOn||!p||p.deadT>0||p.respawnT>0)return null;const f=W3.f,P=vxScreen(p.x,p.y,18),a=p.face,R=f.cam&&f.cam.R0||FX3.mod.ISO_R,U=f.cam&&f.cam.FU||FX3.mod.ISO_U,cx=Math.cos(a),cy=Math.sin(a),k=P.k||f.s;
   return{on:1,u:P.x/W,v:1-P.y/H,ax:cx*R[0]+cy*R[1],ay:cx*U[0]+cy*U[1],sx:W/k,sy:H/k/Math.sin(f.cam?f.cam.th:FX3.mod.ISO_ELEV)}}
 /* Name tags are drawn straight on the screen, at full sharpness and never smaller than is easy to read */
-function vxTags(){for(const t of W3.tags||[]){const o=t.o,f=W3.f,P=vxScreen(o.x,o.y,0),k=Math.max((t.min||1.12)*clamp(hudK,1,1.5),f.s*.66),up=t.up*f.s;ctx.save();ctx.setTransform(dpr*k,0,0,dpr*k,Math.round(dpr*(P.x-k*o.x)),Math.round(dpr*(P.y-up-k*(o.y-t.up))));try{t.draw()}finally{ctx.restore()}}W3.tags=[]}
+function vxTags(){const f=W3.f;if(!f){W3.tags=[];return}const tp=f.cam&&f.cam.tp||0,bk=vxBodyK(),ce=f.cam?Math.cos(f.cam.th):1;for(const t of W3.tags||[]){const o=t.o,P=vxScreen(o.x,o.y,0),k=Math.max((t.min||1.12)*clamp(hudK,1,1.5),f.s*.66),up=t.up*(f.s+((P.k||f.s)*1.3*bk*ce-f.s)*tp);ctx.save();ctx.setTransform(dpr*k,0,0,dpr*k,Math.round(dpr*(P.x-k*o.x)),Math.round(dpr*(P.y-up-k*(o.y-t.up))));try{t.draw()}finally{ctx.restore()}}W3.tags=[]}
 function w3End(lt){
   ctx=ctx0;W3.d3=false;shadowTo=null;
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
   // back to the screen with the usual world transform, for damage numbers and callouts
   ctx.setTransform(zoom*dpr,0,0,zoom*dpr,(W/2-W3.f.cx*zoom)*dpr,(H/2-W3.f.cy*zoom)*dpr);
-  if(W3.f.iso){vxDust();vxBlobs()}
-  W3.frame=Object.assign({W,H,dpr,cards:W3.cards,opts:W3.f.iso?{pal:false,ink:false,dither:false}:W3.opts,heroes:W3.heroes,blocks:W3.blocks,hero:W3.f.iso&&G.p&&!(G.p.deadT>0)?{x:G.p.x,y:G.p.y}:null,fade:W3.opts.wallFade!==false,tide:G.tide||0,wx:{snow:WV.snow,wet:WV.wet,rain:WV.rain,wind:WV.wind,dir:WV.dir,gloom:Math.min(1,WV.gloom)}},W3.f,lt,W3.f.iso?{fx:vxFx(),fxDbg:W3.opts.fxDebug||0,dark:lt.night,lamp:vxLamp(),outline:W3.opts.outline!==false,xray:W3.opts.xray!==false,fg:vxFgKind(),still:camCalm()||reduced,fgSeed:G.stage||1,hour:G.hour,stage:G.stage,cut:vxCuts(),push:vxPushers()}:{});
+  if(W3.f.iso){vxShrink();vxDust();vxBlobs()}
+  W3.frame=Object.assign({W,H,dpr,cards:W3.cards,opts:W3.f.iso?{pal:false,ink:false,dither:false}:W3.opts,heroes:W3.heroes,blocks:W3.blocks,hero:W3.f.iso&&G.p&&!(G.p.deadT>0)?{x:G.p.x,y:G.p.y}:null,fade:W3.opts.wallFade!==false,tide:G.tide||0,wx:{snow:WV.snow,wet:WV.wet,rain:WV.rain,wind:WV.wind,dir:WV.dir,gloom:Math.min(1,WV.gloom),storm:WV.storm||0,flash:WV.flash||0}},W3.f,lt,W3.f.iso?{fx:vxFx(),fxDbg:W3.opts.fxDebug||0,dark:lt.night,lamp:vxLamp(),outline:W3.opts.outline!==false,xray:W3.opts.xray!==false,fg:vxFgKind(),still:camCalm()||reduced,fgSeed:G.stage||1,hour:G.hour,stage:G.stage,cut:vxCuts(),push:vxPushers(),tp:W3.f.cam&&W3.f.cam.tp||0,zb:vxBlur()}:{});
   // text held back from the pixel layer is drawn here at full screen resolution
   const o=FX3.layer.overCtx,S=ctx.getTransform(),list=W3.f.iso?(FX3.layer.underCtx.__txt||[]):(o.__txt||[]);ctx.save();
   for(const t of list){if(W3.f.iso){const m=W3.baseInv.multiply(t.m),p=m.transformPoint(new DOMPoint(t.x,t.y)),a=vxAnchor(p.x,p.y),P=vxScreen(a.x,a.y,a.z),k=W3.f.s;
@@ -234,7 +236,7 @@ async function vxStart(){
   finally{VX.starting=false;vxButton()}
 }
 function vxStop(why){
-  if(!VX.on)return;VX.on=false;moveRot=0;if(FX3.layer)FX3.layer.setVoxel(false);
+  if(!VX.on)return;VX.on=false;moveRot=0;TP.k=0;TP.px=null;if(FX3.layer)FX3.layer.setVoxel(false);
   if(why&&G&&G.mode==='play')G.banner={t:3,a:'Voxel view off',b:why};vxButton();
 }
 function vxSpeedReset(){VX_SPD.n=0;VX_SPD.avg=0;VX_SPD.last=0}
@@ -344,6 +346,63 @@ function vxCamSoftAim(p,dt){const K=VCAM_SOFT,M=FX3.mod;if(VCAM.lx===undefined)O
   return{x:VCAM.lx+VCAM.mx,y:VCAM.ly+VCAM.my}}
 ['keydown','pointerdown'].forEach(n=>addEventListener(n,()=>{if(VCAM.flyAt>0&&performance.now()-VCAM.flyAt<FX3_FLY_MS)VCAM.flyAt=-1e9},{capture:true,passive:true}));
 const FX3_FLY_MS=2500;
+/* ---- Third person (owner request 2026-12-11): the fourth view on V, PC only. The camera stands behind the hero, above the head,
+   and looks over it toward the horizon (the owner's sketch: the bottom of the view meets the ground just in front of the hero,
+   who stands low in the picture). It orbits a point TP_K.pz above the feet at TP_K.L, at a pitch the mouse sets; the mouse also
+   turns it (pointer lock, ui.js). The hero faces where it looks (tpAim) and W, A, S, D move from its point of view (moveRot).
+   Going in and out, the follow camera's settings blend into these over TP_K.blend seconds, with a dolly-zoom punch in the middle
+   (the field of view widens while the centre keeps its size) and a zoom blur (post.js). Drawing only: the rules never see it. */
+const TP_K={L:165,pz:60,fov:56*Math.PI/180,pitch:.14,pMin:.03,pMax:.85,pCol:1.15,haven:150,wallH:115,blend:.85,sens:.0032,maxW:2600,aimMin:120,aimMax:560,under:900,ahead:600,punch:.22,minL:42};
+const TP={k:0,yaw:null,pitch:TP_K.pitch,pe:null,px:null,py:null,gz:0,lh:null,t:null,v:0};
+/* the camera's view-change motion for the zoom blur: zoomV (ui.js camStep) and the third-person blend's speed */
+const CAMFX={zoomV:0};
+const tpWant=()=>typeof camMode!=='undefined'&&camMode===3&&!touchMode&&vxOn()&&G.mode!=='title'&&!!G.p;
+const tpEase=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+const wrapA=a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI;
+/* mouse look: dx, dy in screen pixels; right turns right, up looks up (a lower camera, more sky) */
+function tpLook(dx,dy){if(!(TP.k>0||tpWant())||!isFinite(dx)||!isFinite(dy))return;if(TP.yaw===null)TP.yaw=G.p?G.p.face||0:0;
+  TP.yaw=wrapA(TP.yaw+clamp(dx,-400,400)*TP_K.sens);TP.pitch=clamp(TP.pitch+clamp(dy,-400,400)*TP_K.sens,TP_K.pMin,TP_K.pMax)}
+/* the follow camera fc ({cx,cy,s,th,roll,fov,W,H}) blended with the third-person camera by the eased TP.k; ox, oy: the shake */
+function tpCam(fc,ox,oy){const M=FX3.mod,now=performance.now()/1000,dt=TP.t===null?0:Math.min(.1,Math.max(0,now-TP.t));TP.t=now;
+  const want=tpWant()?1:0,k0=TP.k,p=G.p;
+  if(want&&k0===0){TP.yaw=p?p.face||0:0;TP.px=null;TP.lh=null;TP.pe=null}
+  TP.k=reduced||camCalm()?want:clamp(k0+(want?1:-1)*dt/TP_K.blend,0,1);TP.v=dt>0?Math.abs(tpEase(TP.k)-tpEase(k0))/dt:0;
+  if(TP.k===0){if(k0>0&&vxOn())moveRot=M.ISO_TURN;return M.camFit(fc)}
+  const e=tpEase(TP.k),hx=p?p.x:fc.cx,hy=p?p.y:fc.cy;
+  // the pivot keeps close to the hero, so walking stays smooth; a teleport or a respawn jumps there
+  if(TP.px===null||Math.hypot(hx-TP.px,hy-TP.py)>400){TP.px=hx;TP.py=hy;TP.gz=M.GROUND?M.GROUND.stand(hx,hy):0}
+  else{const q=Math.min(1,dt*16);TP.px+=(hx-TP.px)*q;TP.py+=(hy-TP.py)*q;TP.gz+=((M.GROUND?M.GROUND.stand(TP.px,TP.py):0)-TP.gz)*Math.min(1,dt*6)}
+  const a=TP.yaw,fu=[Math.cos(a),Math.sin(a)];
+  // a wall behind the hero: the camera rises to look over it (up to TP_K.pCol), so the hero stays framed; only a wall too close
+  // to look over brings it in. Both happen fast and ease back slowly.
+  let need=0,pin=Infinity;for(let d=20,e=TP_K.L*Math.cos(TP.pitch);d<=e;d+=10){const x=TP.px-fu[0]*d,y=TP.py-fu[1]*d,hw=havenWall(x,y,4)?TP_K.haven:wall(x/T|0,y/T|0)?TP_K.wallH:0;
+    if(!hw)continue;const t=Math.atan2(hw-TP_K.pz-TP.gz,Math.max(4,d-8));if(t>TP_K.pCol){pin=Math.max(TP_K.minL,d-18);break}if(t>need)need=t}
+  const pT=Math.min(Math.max(TP.pitch,need),TP_K.pCol);if(TP.pe===null)TP.pe=pT;else TP.pe+=(pT-TP.pe)*Math.min(1,dt*(pT>TP.pe?10:2.5));
+  const ph=TP.pe,lh=Math.min(pin,TP_K.L*Math.cos(ph));if(TP.lh===null)TP.lh=lh;else TP.lh+=(lh-TP.lh)*Math.min(1,dt*(lh<TP.lh?14:2.5));
+  const L=TP.lh/Math.cos(ph),h=TP.gz,Ez=TP_K.pz+L*Math.sin(ph),ahead=(TP_K.pz+h)/Math.tan(ph),D=(Ez+h)/Math.sin(ph),fov=TP_K.fov,st=fc.H/(2*D*Math.tan(fov/2));
+  const tx=TP.px+fu[0]*ahead+ox*.6,ty=TP.py+fu[1]*ahead+oy*.6;
+  // the blend: the centre, the scale (by its log), the pitch and the turn (the short way round), plus the punch
+  const yF=M.ISO_YAW,yaw=yF+wrapA(a-yF)*e,L2=(u,v)=>u+(v-u)*e,punch=reduced?0:Math.sin(Math.PI*e)*TP_K.punch;
+  const C=M.camFit({cx:L2(fc.cx,tx),cy:L2(fc.cy,ty),s:Math.exp(L2(Math.log(fc.s),Math.log(st))),th:L2(fc.th,ph),roll:(fc.roll||0)*(1-.5*e),persp:true,fov:L2(fc.fov,fov)+punch,W:fc.W,H:fc.H,yaw});
+  // what the drawing needs: the hero's depth (fog and focus centre there), how far to draw, what may fade between camera and hero
+  const fw=C.Fh[0]*(hx-C.E[0])+C.Fh[1]*(hy-C.E[1]);C.tp=e;C.focus=C.Dw+(Math.max(CAM_NEAR_TP,fw)-C.Dw)*e;C.maxW=TP_K.maxW+(1-e)*6000;C.back=e>.5?fw+30:1e5;
+  if(vxOn())moveRot=yaw+Math.PI/2;return C}
+const CAM_NEAR_TP=20;
+/* third person aims where the camera looks: the ground straight ahead of the hero under the crosshair, 120 to 560 away;
+   the crosshair is drawn there (mouse.sx, mouse.sy) */
+function tpAim(){const C=W3.f&&W3.f.cam,p=G.p;if(!C||!C.FU||!p||!C.persp)return false;
+  const fu=C.FU,hit=FX3.mod.camUnproject(C,W/2,H/2,18),d=clamp((hit.x-p.x)*fu[0]+(hit.y-p.y)*fu[1],TP_K.aimMin,TP_K.aimMax);
+  mouse.x=p.x+fu[0]*d;mouse.y=p.y+fu[1]*d;const P=vxScreen(mouse.x,mouse.y,18),r=canvas.getBoundingClientRect();mouse.sx=r.left+P.x;mouse.sy=r.top+P.y;return true}
+/* Third person draws every body at half size (owner, 2026-12-11: so no one fills half the view): heroes, people, minions,
+   villains, bosses, wolves and the quest animals, with their ground shadows. Drawing only: hit areas never change. TP_SIZE is
+   each kind's own size when an entry gives none (voxel.js HERO_SIZE, bosses.js, the ghost wolf). */
+const TP_BODY=.5,TP_SIZE={rig:1.55,det:1.55,boss:1,form:1,gwolf:1.7},TP_PETS=new Set(['sheep','hound']);
+const vxBodyK=()=>{const c=W3.f&&W3.f.cam;return c&&c.tp>0?1-(1-TP_BODY)*c.tp:1};
+function vxShrink(){const k=vxBodyK();if(k===1)return;for(const h of W3.heroes){const d=TP_SIZE[h.kind]||(h.kind==='prop'&&TP_PETS.has(h.prop)?1:0);if(!d)continue;h.size=(h.size||d)*k;if(h.blob)h.blob*=k}
+  // their marks, bars and names drawn on upright cards (bosses' too) shrink with them, about the feet; labels on things keep their size
+  for(const c of W3.cards){if(!c.body)continue;const q=c.q,cx=(q[0]+q[2])/2,fy=c.footY;for(let i=0;i<8;i+=2){q[i]=cx+(q[i]-cx)*k;q[i+1]=fy+(q[i+1]-fy)*k}}}
+/* the zoom blur of a view change: amount, then the hero's place on screen (0 to 1, from the bottom left) */
+function vxBlur(){if(reduced||camCalm()||!W3.f||!W3.f.cam)return null;const a=Math.min(.1,Math.abs(CAMFX.zoomV)*.2+TP.v*.05);if(a<.004)return null;const p=G.p,P=p?vxScreen(p.x,p.y,28):{x:W/2,y:H/2};return[a,P.x/W,1-P.y/H]}
 function vxCamStep(rc){const M=FX3.mod,p=G.p,t=G.t,first=VCAM.x===null||VCAM.G!==G;let dt=first||VCAM.t===null?0:Math.min(.1,Math.max(0,t-VCAM.t));VCAM.t=t;
   const play=p&&G.mode!=='title',hx=play?p.x:rc.x,hy=play?p.y-30:rc.y,jump=Math.hypot(hx-VCAM.hx,hy-VCAM.hy)>VCAM_K.snap;
   // a frame with no game step (dt 0) only redraws: the view stays where it is
@@ -367,7 +426,7 @@ function vxCamStep(rc){const M=FX3.mod,p=G.p,t=G.t,first=VCAM.x===null||VCAM.G!=
   // shake: hits add trauma (G.shake, up to 12, fading fast); the camera moves by trauma² and rolls a little
   const sh=M.camShake(G.shake>.05?G.shake/10:0,performance.now()/1000,camCalm()||reduced,soft),ox=sh.x,oy=sh.y,roll=sh.roll;VCAM.zone=want.zone;
   const s=vxScale()*vxAreaK(vxScale())/VCAM.dm;
-  return M.camFit({cx:VCAM.x+ox,cy:VCAM.y+oy,s,th:VCAM.th,roll,persp:true,fov:VCAM.fov,W,H})}
+  return tpCam({cx:VCAM.x+ox,cy:VCAM.y+oy,s,th:VCAM.th,roll,persp:true,fov:VCAM.fov,W,H},ox,oy)}
 /* ---- Ground marks (A5): footprints in sand, snow and mud, scorch after fire, cracks after slams, frost after big icy rings
    (other rings are hits, heals and buffs, so they leave nothing). Pooled:
    at most 64 (16 on light voxel), each fading over 12 s (footprints 6 s), drawn on the voxel ground layer. An effect seen
@@ -402,7 +461,7 @@ function vxPushers(){const out=[],p=G.p;if(!p||reduced)return out;for(const q of
   for(const f of G.fx){if(f.k!=='ring'||!(f.to>=60)||!(f.m>0))continue;const u=1-f.t/f.m;if(u<0||u>1)continue;out.push([f.x,f.y,f.r+(f.to-f.r)*u+20,1.5*(1-u)])}
   out.sort((a,b)=>Math.hypot(a[0]-p.x,a[1]-p.y)-Math.hypot(b[0]-p.x,b[1]-p.y));return out.slice(0,8)}
 /* foreground clumps for the follow camera: branches where the trees are thick, tall grass elsewhere (A3) */
-const vxFgKind=()=>W3.f&&W3.f.cam&&W3.f.cam.persp&&!VX_SPD.light&&W3.opts.foreground!==false&&!VX_SPD.noFg&&G.mode!=='title'?(VCAM.dense>.3?'branch':'grass'):null;
+const vxFgKind=()=>W3.f&&W3.f.cam&&W3.f.cam.persp&&!(W3.f.cam.tp>0)&&!VX_SPD.light&&W3.opts.foreground!==false&&!VX_SPD.noFg&&G.mode!=='title'?(VCAM.dense>.3?'branch':'grass'):null;
 /* HUD markers use the same formula as the classic view, so this keeps their scale */
 function vxHud(x,y,z){const P=vxScreen(x,y,z);return{x:W/2+(P.x-W/2)/hudK,y:H/2+(P.y-H/2)/hudK}}
 /* Labels drawn in 2D sit above someone's feet: find whose, so the label floats above them in the 3D view */
@@ -628,7 +687,7 @@ function vxSaveClose(yes){if(!vxSaveEl)return;vxSaveEl.hidden=true;try{canvas.fo
   if(G.swarm||G.story||G.demo){G.banner={t:2.5,a:'Not saved',b:'This mode does not save here'};return}
   writeSave();G.banner={t:2.5,a:'Progress saved',b:'Stage '+G.stage+' · Level '+G.p.lvl};sfx('ping')}
 /* A short label standing over a prop, on its own upright card */
-function vxLabel(o,text,dy,col){vxActor(o,e=>{ctx.save();ctx.font='700 12px "Alegreya",serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#181310';ctx.strokeText(text,e.x,e.y-dy);ctx.fillStyle=col;ctx.fillText(text,e.x,e.y-dy);ctx.restore()})}
+function vxLabel(o,text,dy,col){vxActor(o,e=>{ctx.save();ctx.font='700 12px "Alegreya",serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#181310';ctx.strokeText(text,e.x,e.y-dy);ctx.fillStyle=col;ctx.fillText(text,e.x,e.y-dy);ctx.restore()},200,240,200,false)}
 /* Moving blocks for the voxel view: W3.blocks takes [x,y,z,size,colour,glow] per block, rebuilt each frame */
 /* Rich attack blocks (owner request 2026-12-11): glowing effect blocks of one colour cycle through a dark shade, the colour
    and a light shade of it, in a steady order, so every beam, ring and burst reads in several hues of its colour; reds take
@@ -1282,9 +1341,9 @@ function vxKitKo(f){const n=Object.keys(KIT_OF).find(k=>KIT_OF[k]===f.key);retur
 function vxKo(f){const sp=SPECS[f.name];if(!sp||!vxCast(f.sh||isHero(f.name)?'shade':'villains'))return false;const u=1-clamp(f.t/f.m,0,1);W3.heroes.push({kind:f.name==='Detective'?'det':'rig',key:vxFoeKey(f),name:f.name,spec:sp,art:{head:vxHeadArt(f.name)},weapon:sp.w,wc:sp.wc,wart:vxWeaponArt(sp.w,sp.wc,sp.s),size:1.55*(f.fs||1),x:f.x,y:f.y,face:f.a===undefined?Math.PI/4:f.a,moving:false,atk:false,hit:u<.15?.2:0,dash:-1,dead:true,getup:1-clamp(u/.36,0,.999),jump:-1,foe:true,shade:!!f.sh,still:true,anim:'idle',ghost:clamp(f.t/f.m/.4,0,1)});return true}
 /* The upright effect layer: whatever a draw function paints around an actor (its sprite is swallowed when it has a block
    body) lands on one picture that stands up at the actor's feet facing the camera, so arcs, rings and glows stand too. */
-function vxActor(e,draw,cw=200,ch=240,fy=200){
+function vxActor(e,draw,cw=200,ch=240,fy=200,body=true){
   let cv=W3.bossCv.get(e);if(!cv||cv.width!==cw||cv.height!==ch){cv=document.createElement('canvas');cv.width=cw;cv.height=ch;W3.bossCv.set(e,cv)}
   const g=cv.getContext('2d'),keep=ctx,b=W3.baking,sh=shadowTo;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cw,ch);g.imageSmoothingEnabled=false;g.setTransform(1,0,0,1,cw/2-e.x,fy-e.y);ctx=g;W3.baking=true;shadowTo=keep;
   try{draw(e)}finally{ctx=keep;W3.baking=b;shadowTo=sh}
-  const l=e.x-cw/2,t=e.y-fy;W3.cards.push({canvas:cv,q:[l,t,l+cw,t,l+cw,t+ch,l,t+ch],footY:e.y,dynamic:true});
+  const l=e.x-cw/2,t=e.y-fy;W3.cards.push({canvas:cv,q:[l,t,l+cw,t,l+cw,t+ch,l,t+ch],footY:e.y,dynamic:true,body});
 }

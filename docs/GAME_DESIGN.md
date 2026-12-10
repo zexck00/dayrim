@@ -635,6 +635,7 @@ Hero parties and villain parties hear the same stage themes, with a different in
 The owner asked for these during playtesting on dev. They change the design above on purpose:
 
 - **Controls and camera (2026-12-02):** V changes the camera (three views, the widest is the default), so the ultimate moved to B. F is also a flashlight at night. The owner found the old camera too close.
+- **Third person (2026-12-11, owner request):** on a computer in voxel, V has a fourth view behind and above the hero, with mouse look after a click and WASD relative to the camera. It is left out on touch (no mouse to look with) and in the flat picture (no 3D camera). Every body is drawn at half size in this view so the hero doesn't fill the screen; that is drawing only, and hit areas, reach and rules are the same in every view. The sky (day, night, weather and the mysterious skies of the five eerie stages) is only seen in this view, because the others look down at the ground.
 - **Shooting (2026-12-02):** guns and spells fire faster for less damage a shot, and shots fly further, because clicking felt too slow.
 - **Villain arrivals (2026-12-02):** villains come without an announcement, at the owner's request.
 - **Guardian (2026-12-02):** he attacks with a sword and holds his shield in the other hand.
