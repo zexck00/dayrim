@@ -459,8 +459,8 @@ export const HOUSE={w:420,d:340,wall:72,course:6,doorW:84,doorH:54,
   spawn:{x:60,y:30},bed:{x:-156,y:-100},hearth:-68,
   // the two looks: stone, roof, trim, banner, glass, carpet, floor, fire; the names float over the gate
   looks:{
-    hero:{name:'Haven Castle',stone:[0xd8d0bc,0xc9bfa8,0xe4dccb,0xbfb59e],mortar:0x8a8270,roof:[0x3d5a9c,0x324c86],trim:0xd9a22a,banner:0x2a4a9a,emblem:0xf0c84a,glass:0xffe0a0,carpet:0x2c4a9a,carpet2:0xd9a22a,floor:[0xe8e0cc,0xc8c0ac],fire:0xff9a3a,wood:0x8a6038,metal:0xb8c0c8},
-    villain:{name:'Dread Keep',stone:[0x2c2833,0x35303d,0x26222c,0x3d3645],mortar:0x140f18,roof:[0x2a1e30,0x221829],trim:0x8a1a1a,banner:0x7a1010,emblem:0x101010,glass:0xff3a24,carpet:0x6a0e0e,carpet2:0x2a0606,floor:[0x2a2630,0x1e1a24],fire:0x6aff4a,wood:0x3a2a22,metal:0x4a4650}}};
+    hero:{name:'Haven Castle',stone:[0xcdb994,0xbda985,0xdac9a4,0xae9a76],mortar:0x7a6a50,roof:[0x565c6c,0x484e5e,0x62687a],base:0x8e7c5c,lit:0xe8d8b4,moss:0x6a7a3a,trim:0xd9a22a,banner:0x2a4a9a,emblem:0xf0c84a,glass:0xffe0a0,carpet:0x2c4a9a,carpet2:0xd9a22a,floor:[0xe8e0cc,0xc8c0ac],fire:0xff9a3a,wood:0x8a6038,metal:0xb8c0c8},
+    villain:{name:'Dread Keep',stone:[0x4a4e58,0x40444d,0x565a64,0x363940],mortar:0x16181d,roof:[0x262930,0x30333b,0x1e2026],base:0x2a2c32,lit:0x70747e,moss:0x4a4a38,trim:0x8a1a1a,banner:0x7a1010,emblem:0x101010,glass:0xff7a2a,carpet:0x6a0e0e,carpet2:0x2a0606,floor:[0x2a2630,0x1e1a24],fire:0x6aff4a,wood:0x3a2a22,metal:0x4a4650}}};
 /* floating icons, block by block: [w,d,h,colour,x,y,z(centre),glow] */
 const HOUSE_ICONS={
   shop:[[7,7,8,0xd83a3a,0,0,0,1],[8,8,2,0xa82a2a,0,0,-4],[3,3,4,0xe8e0d0,0,0,6],[3.6,3.6,1.6,0x8a6a40,0,0,8.6],[2,7.4,2,0xff9a8a,0,0,1,1]],
@@ -498,21 +498,42 @@ function houseModel(fac){
   // battlements along every wall top (villains: tall spikes)
   let mk=0;const merl=(g,x,y)=>{if(evil){part(g,7,7,9,st[1],x,y,wall+4.5);if(mk++%4===2){part(g,1.6,1.6,6,0x14101a,x,y,wall+12);part(g,5,5,5,0xe8e0d0,x,y,wall+17);part(g,1.4,.6,1.4,0x14101a,x,y+2.6,wall+17.5)}else part(g,3,3,8,0x14101a,x,y,wall+13)}else{part(g,10,T+1,9,st[2],x,y,wall+4.5)}};
   for(let x=-hx+24;x<=hx-24;x+=18){merl(back,x,-hy+T/2);merl(front,x,hy-T/2)}for(let y=-hy+24;y<=hy-24;y+=18){merl(back,-hx+T/2,y);merl(front,hx-T/2,y)}
-  part(back,w,T+3,3,L.trim,0,-hy+T/2,wall-1);part(back,T+3,d,3,L.trim,-hx+T/2,0,wall-1);part(front,T+3,d,3,L.trim,hx-T/2,0,wall-1);part(front,w,T+3,3,L.trim,0,hy-T/2,wall-1);
-  // ---- corner towers: the north-west one stands, the others sink with the front walls; their caps lift with the roof ----
-  const tower=(g,x,y,s,ht)=>{for(let k=0;k<ht/12;k++)part(g,s-(k%2),s-((k+1)%2),12,st[((k+Math.round(x+y))%st.length+st.length)%st.length],x,y,k*12+6);part(g,s+4,s+4,3,L.trim,x,y,ht-1.5);
-      for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1],[0,-1],[0,1],[-1,0],[1,0]])part(g,7,7,8,st[2],x+a*(s/2),y+b*(s/2),ht+4);
-      for(const [a,b] of [[0,1],[1,0]])part(g,a?1.2:6,a?6:1.2,10,L.glass,x+a*(s/2+.2),y+b*(s/2+.2),ht-18,1);
-      // the cap: stepped cone (heroes: blue slate and a gold flag; villains: black spire, red eye and a ragged flag)
-      if(evil){for(let k=0;k<9;k++)part(roof,s+2-k*5,s+2-k*5,8,L.roof[k%2],x,y,ht+4+k*8);part(roof,2.4,2.4,16,0x14101a,x,y,ht+80)}else for(let k=0;k<6;k++)part(roof,s+6-k*7,s+6-k*7,7,L.roof[k%2],x,y,ht+3.5+k*7);if(!evil){part(roof,2,2,18,0x3a3a40,x,y,ht+52);part(roof,1.4,12,8,L.banner,x,y+7,ht+57)}
-      if(evil){part(roof,4,1.4,4,0xff2a1a,x,y+12,ht+31,1)}else part(roof,4,4,4,L.trim,x,y,ht+48,1)};
-  const ts=44,th=wall+26;tower(back,-hx+ts/2-6,-hy+ts/2-6,ts,th);tower(front,hx-ts/2+6,-hy+ts/2-6,ts,th);tower(front,-hx+ts/2-6,hy-ts/2+6,ts,th);tower(front,hx-ts/2+6,hy-ts/2+6,ts,th);
+  part(back,w,T+3,3,L.lit,0,-hy+T/2,wall-1);part(back,T+3,d,3,L.lit,-hx+T/2,0,wall-1);part(front,T+3,d,3,L.lit,hx-T/2,0,wall-1);part(front,w,T+3,3,L.lit,0,hy-T/2,wall-1);
+  // ---- round towers and cone spires, after the owner's reference pictures (2026-12-11): heroes a warm sandstone castle with
+  // slate cones, villains a cold grey gothic keep with needle spires, pinnacles and balconies. A round body is a ring of
+  // stone blocks (n sides) in courses of mixed shade; a cone is stacked eight-point layers. Shafts stand in their wall's
+  // group (the north-west ones stay up while inside); caps go with the roof, which lifts away inside. ----
+  const TAU=Math.PI*2,pick=(x,y,z)=>st[Math.floor(hash(x+z*.37,y-z)*st.length)];
+  const ring=(g,x,y,R,h,z,col,n=12,t=5,glow)=>{const wd=2*R*Math.tan(Math.PI/n)+.8;for(let k=0;k<n;k++){const a=k/n*TAU;part(g,t,wd,h,typeof col==='function'?col(k):col,x+Math.cos(a)*(R-t/2),y+Math.sin(a)*(R-t/2),z,glow).rotation.z=a}};
+  const disc=(g,x,y,r,h,c,z,glow)=>{const q=r*1.64;part(g,q,q,h,c,x,y,z,glow);part(g,q,q,h,c,x,y,z,glow).rotation.z=Math.PI/4};
+  // villain windows are mostly dark slits; one in three burns (the reference's few lit windows)
+  let wn=0;const lit=()=>!evil||wn++%3===0,gl=()=>{const on=lit();return [on?L.glass:0x101218,on]};
+  const winR=(g,x,y,R,a,z,ht)=>{const c=Math.cos(a),sn=Math.sin(a),[gc,go]=gl();part(g,1.6,evil?2.6:4.4,ht,gc,x+c*(R+.2),y+sn*(R+.2),z,go).rotation.z=a;part(g,2.4,evil?4.4:6.4,2,evil?L.lit:L.trim,x+c*(R+.6),y+sn*(R+.6),z+ht/2+1.2).rotation.z=a;
+    if(evil){part(g,2.2,2.4,3,L.lit,x+c*(R+.6),y+sn*(R+.6),z+ht/2+3.4).rotation.z=a}};
+  const cone=(g,x,y,r,ht,z)=>{ht*=evil?1:1.3;const n=r<8?4:evil?11:10;for(let k=0;k<n;k++){const u=k/n,rr=r*(evil?Math.pow(1-u,1.5):Math.pow(1-u,1.15)*.96+.04);disc(g,x,y,Math.max(1.2,rr),ht/n+.4,L.roof[k%L.roof.length],z+(k+.5)*ht/n)}
+    part(g,1.4,1.4,evil?16:14,evil?0x1a1c20:0x3a3a40,x,y,z+ht+(evil?8:7));if(evil)part(g,3,1,3,L.glass,x,y,z+ht+10,1);else{part(g,3.4,3.4,3.4,L.trim,x,y,z+ht+4,1);part(g,1,9,6,L.banner,x,y+5,z+ht+11)}};
+  const spike=(g,x,y,r,ht,z)=>{for(let k=0;k<3;k++)part(g,r*(1.6-k*.5),r*(1.6-k*.5),ht/3+.3,L.roof[k%2],x,y,z+(k+.5)*ht/3);part(g,.9,.9,ht*.35,0x1a1c20,x,y,z+ht*1.15)};
+  // a round tower: plinth, courses, string courses, windows on the camera's side, a corbelled gallery, then its cone
+  const rtower=(g,cap,x,y,R,H,sp,o={})=>{const n=R>22?14:R>12?10:8;ring(g,x,y,R+2,8,4,L.base,n,6);
+    for(let z=8;z<H;z+=16){const zz=z,hh=Math.min(16,H-z);ring(g,x,y,R,hh,z+hh/2,k=>pick(x+k,y,zz),n,6)}
+    disc(g,x,y,R-4,2,st[3],H-1);for(const zz of o.bands||[H*.5])ring(g,x,y,R+1.2,2.4,zz,L.lit,n,2.2);
+    for(let zz=o.w0||26;zz<H-14;zz+=o.ws||26)for(const a of o.wa||[Math.PI*.25,Math.PI*.6,Math.PI*.95,-.1])winR(g,x,y,R,a,zz,evil?11:9);
+    ring(g,x,y,R+3,5,H+2.5,st[2],n,4);if(evil){ring(g,x,y,R+3.6,1.4,H+5.5,0x1a1c20,n,1.2);for(let k=0;k<8;k++){const a=k/8*TAU;part(g,1.2,1.2,5,0x1a1c20,x+Math.cos(a)*(R+3),y+Math.sin(a)*(R+3),H+8)}}
+    else for(let k=0;k<n;k+=2){const a=k/n*TAU;part(g,5,5,6,st[2],x+Math.cos(a)*(R+1.5),y+Math.sin(a)*(R+1.5),H+8)}
+    if(o.balc){const z=o.balc;ring(g,x,y,R+4,2,z,st[3],n,5);for(let k=0;k<n;k++){const a=k/n*TAU;part(g,1,1,5,0x1a1c20,x+Math.cos(a)*(R+6),y+Math.sin(a)*(R+6),z+3.5)}}
+    if(evil&&!o.flat)for(let k=0;k<6;k++){const a=k/6*TAU+.3;spike(cap,x+Math.cos(a)*(R+1),y+Math.sin(a)*(R+1),2.6,14+R*.4,H+5)}
+    if(!o.flat)cone(cap,x,y,R+(evil?3:4),sp,H+(evil?6:4))};
+  const cnr=[[-1,-1],[1,-1],[-1,1],[1,1]],cR=evil?24:28,cH=wall+(evil?44:34),cS=evil?96:78;
+  cnr.forEach(([a,b],i)=>rtower(i===0?back:front,roof,a*(hx-14),b*(hy-14),cR,cH,cS,{bands:[wall-1,cH*.55],balc:evil?cH-24:0}));
+  // smaller towers in the middle of the north, west and east walls
+  for(const [x,y,g] of [[-112,-hy+2,back],[112,-hy+2,back],[-hx+2,10,back],[hx-2,10,front]])rtower(g,roof,x,y,evil?13:16,wall+(evil?30:20),evil?70:50,{bands:[wall-1],w0:40});
   // ---- the gatehouse: two small towers by the gate, banners, an arch and lamps ----
-  for(const sx of [-1,1]){const gx=sx*(doorW/2+13);for(let k=0;k<(wall+18)/12;k++)part(front,22,22,12,st[(k+1)%st.length],gx,hy-4,k*12+6);part(front,26,26,3,L.trim,gx,hy-4,wall+17);
-    for(const a of [-1,1])part(front,7,7,8,st[2],gx+a*8,hy-4,wall+22);
-    part(front,14,1.6,34,L.banner,gx,hy+7.6,wall-22);part(front,10,1.8,10,L.emblem,gx,hy+8,wall-16);if(evil)part(front,4,2,4,0xe8e0d0,gx,hy+8.6,wall-17);
-    part(front,4,4,6,L.metal,gx,hy+10,doorH-4);flame(front,gx,hy+10,doorH+1,3.6,L.fire)}
-  part(front,doorW+12,T+4,6,L.trim,0,hy-T/2,doorH+3);part(front,doorW-8,T+4,4,st[3],0,hy-T/2,doorH+8);
+  for(const sx of [-1,1]){const gx=sx*(doorW/2+15),gy=hy-2,gr=15;rtower(front,roof,gx,gy,gr,wall+22,evil?64:46,{bands:[doorH+6],w0:doorH+14,wa:[Math.PI*.5]});
+    part(front,12,1.6,30,L.banner,gx,gy+gr+.8,wall-26);part(front,9,1.8,9,L.emblem,gx,gy+gr+1.2,wall-20);if(evil)part(front,4,2,4,0xe8e0d0,gx,gy+gr+1.8,wall-21);
+    part(front,4,4,6,L.metal,gx-sx*6,gy+gr+2,doorH-4);flame(front,gx-sx*6,gy+gr+2,doorH+1,3.6,L.fire)}
+  part(front,doorW+12,T+4,6,L.trim,0,hy-T/2,doorH+3);
+  {const n=evil?6:4;for(let k=0;k<n;k++){const ww=(doorW-4)*(evil?1-(k+1)/(n+1):Math.cos((k+1)/(n+1)*Math.PI/2));part(front,ww,T+5,3,k%2?st[2]:L.lit,0,hy-T/2,doorH+7.5+k*3)}
+   for(const sx of [-1,1])for(let k=0;k<5;k++)part(front,6,T+5,doorH/5-.4,k%2?st[2]:L.lit,sx*(doorW/2+2),hy-T/2,(k+.5)*doorH/5)}
   // ---- the gate, hinged on its west side (heroes: oak with iron bands and a gold ring; villains: black iron, red studs) ----
   door.position.set(-doorW/2,hy-T/2,0);front.add(door);part(door,doorW,3,doorH,L.wood,doorW/2,0,doorH/2);
   for(let k=1;k<Math.floor(doorW/10);k++)part(door,1,3.4,doorH-2,evil?0x16141c:0x5a3a20,k*10,0,doorH/2);
@@ -520,7 +541,7 @@ function houseModel(fac){
   if(evil){for(let k=0;k<6;k++)part(door,2,4.4,2,0xc02020,8+k*13,0,doorH*.55+3,1);for(let k=0;k<5;k++)part(door,2.4,2.4,6,0x2a2830,10+k*16,0,doorH+3)}else part(door,4,4.4,4,L.trim,doorW-8,0,doorH*.45);
   // windows: tall and warm (villains: red slits)
   const win=(g,x,y,ww,dd)=>{const ht=evil?18:16,wd=evil?Math.max(ww,dd)*.45:Math.max(ww,dd);part(g,ww>dd?wd:1.4,ww>dd?1.4:wd,ht,L.glass,x,y,wall*.52,1);part(g,ww>dd?wd+4:T+2,ww>dd?T+2:wd+4,2.4,L.trim,x,y,wall*.52-ht/2-1.2)};
-  for(const x of [-110,-20,40,110])win(back,x,-hy+.5,14,1);for(const y of [-90,10,100])win(back,-hx+.5,y,1,14);for(const y of [-100,0,100])win(front,hx-.5,y,1,14);for(const x of [-150,-90,90,150])win(front,x,hy-.5,14,1);
+  for(const x of [-150,-30,40,150])win(back,x,-hy+.5,14,1);for(const y of [-90,50,100])win(back,-hx+.5,y,1,14);for(const y of [-100,50,110])win(front,hx-.5,y,1,14);for(const x of [-150,-90,90,150])win(front,x,hy-.5,14,1);
   // ---- hearth and chimney on the north wall; the chimney stays when the roof lifts ----
   {const hc=HOUSE.hearth;part(inner,40,14,28,st[3],hc,-hy+T+7,14);part(inner,24,6,10,0x14100c,hc,-hy+T+12,6);flame(inner,hc-5,-hy+T+13,4,5,L.fire);flame(inner,hc+5,-hy+T+13,4,4.4,L.fire);part(inner,46,16,4,L.trim,hc,-hy+T+7,30);
     part(back,18,12,wall+30,st[0],hc,-hy+4,(wall+30)/2);part(back,22,15,4,st[3],hc,-hy+4,wall+32)}
@@ -566,7 +587,12 @@ function houseModel(fac){
     for(const [x,y] of [[-140,140],[30,120],[150,30],[-170,-150]])part(inner,8,5,4,0xe8e0d0,x,y,2);
   }
   // ---- the grounds outside: a paved path to the gate, and on each side what fits the side ----
-  for(let k=0;k<4;k++)part(grounds,doorW-8,16,2.6,k%2?st[1]:st[3],0,hy+12+k*18,1.3);
+  if(evil){for(let k=0;k<10;k++){part(grounds,doorW-12,7,1.8,k%2?0x2e3036:0x3a3d44,0,hy+10+k*8,.9);part(grounds,doorW-16,1.6,2,0xc8ccd4,0,hy+12.5+k*8,1.9)}
+    for(const sx of [-1,1])for(let k=0;k<6;k++){const x=sx*(doorW/2+20+hash(k,sx)*24),y=hy+30+k*14,h=14+hash(sx,k)*26;part(grounds,14,12,h,[0x4a4e58,0x3a3d45,0x5a5e68][k%3],x,y,h/2);part(grounds,8,7,h*.5,0x2a2c32,x+sx*4,y+3,h+h*.25);part(grounds,9,8,1.6,0xc8ccd4,x,y,h+.8)}}
+  else{for(let k=0;k<4;k++)part(grounds,doorW-8,16,2.6,k%2?st[1]:st[3],0,hy+12+k*18,1.3);
+    for(const [x,y] of [[-hx-14,-120],[-hx-18,60],[hx+16,-60],[hx+20,110],[-hx+30,-hy-16],[hx-50,-hy-18]]){const h=8+hash(x,y)*10;part(grounds,18,16,h,0x9a968c,x,y,h/2);part(grounds,10,10,h*.6,0x8a867c,x+5,y-4,h+h*.3);
+      for(let k=0;k<4;k++)part(grounds,6,6,6,[0xe86a2a,0xd8902a,0xc84a24,L.moss][k],x+(k-1.5)*6,y+10,4+k%2*2)}
+    for(const y of [-120,-40,40,120])for(const sx of [-1,1])part(grounds,1.6,18,28,L.moss,sx*(hx+.9),y,wall*.35);}
   if(!evil){
     for(const sx of [-1,1]){part(grounds,124,10,3,0x5a3a22,sx*(doorW/2+90),hy+8,1.5);for(let k=0;k<12;k++)part(grounds,4,4,4,[0xf06a8a,0xf0d04a,0xe8e8f0,0x9a6af0][k%4],sx*(doorW/2+38)+sx*k*10,hy+8+((k%2)?2:-2),5);
       part(grounds,3,3,40,0x2a2a30,sx*(doorW/2+22),hy+38,20);part(grounds,8,8,8,0x2a2a30,sx*(doorW/2+22),hy+38,43);part(grounds,6,6,6,L.glass,sx*(doorW/2+22),hy+38,43,1);
@@ -582,8 +608,44 @@ function houseModel(fac){
     {const m=16,c=0xff3a14,c2=0x5a0a06;part(grounds,w+2*m,8,.8,c2,0,-hy-m,.5);part(grounds,w+2*m-4,3,.4,c,0,-hy-m,1.1,1);for(const sx of [-1,1]){part(grounds,8,d+2*m,.8,c2,sx*(hx+m),0,.5);part(grounds,3,d+2*m-4,.4,c,sx*(hx+m),0,1.1,1);const sw=(w-doorW)/2-8;part(grounds,sw+m,8,.8,c2,sx*(doorW/2+8+(sw+m)/2),hy+m,.5);part(grounds,sw+m-4,3,.4,c,sx*(doorW/2+8+(sw+m)/2),hy+m,1.1,1)}}
   }
   // ---- roof: a stone deck behind the battlements and a stepped slate hall roof on it ----
-  part(roof,w-2*T-6,d-2*T-6,3,st[3],0,0,wall+1.5);
-  {const n=7;for(let k=0;k<n;k++)part(roof,w-70-k*34,d-90-k*28,5,L.roof[k%2],0,0,wall+5.5+k*5);part(roof,w-70-n*34+8,6,4,L.trim,0,0,wall+5.5+n*5)}
+  // ---- the upper castle over the hall (it lifts away inside): roofed ranges of rooms round a tall round keep (heroes) or a
+  // stepped gothic tower (villains), with tower clusters of mixed height between them, so the outline climbs to the middle ----
+  part(roof,w-2*T-6,d-2*T-6,3,L.base,0,0,wall+1.5);const Z=wall+3;
+  // a range of rooms: stone courses, a band, windows on every face, a stepped pitched roof along its long side, dormers, a chimney
+  const range=(x0,x1,y0,y1,h,o={})=>{const cx=(x0+x1)/2,cy=(y0+y1)/2,W=x1-x0,D=y1-y0,alongX=W>=D;
+    for(let z=0;z<h;z+=9){const hh=Math.min(9,h-z);part(roof,W,D,hh,pick(cx,cy,z),cx,cy,Z+z+hh/2)}part(roof,W+3,D+3,2.4,L.lit,cx,cy,Z+h-1);
+    const wz=Z+h*.55,ws=evil?16:18;for(let q=x0+10;q<x1-6;q+=ws){const [gc,go]=gl();part(roof,evil?3:5,1,evil?12:8,gc,q,y1+.3,wz,go)}for(let q=y0+10;q<y1-6;q+=ws){const [gc,go]=gl();part(roof,1,evil?3:5,evil?12:8,gc,x1+.3,q,wz,go)}
+    const L2=alongX?D:W,n=evil?10:7,rh=L2*(evil?.9:.55);for(let k=0;k<n;k++){const sw=(L2+6)*(1-k/n),c=L.roof[k%L.roof.length];if(alongX)part(roof,W+6,sw,rh/n+.3,c,cx,cy,Z+h+(k+.5)*rh/n);else part(roof,sw,D+6,rh/n+.3,c,cx,cy,Z+h+(k+.5)*rh/n)}
+    if(alongX)part(roof,W+7,2,2,evil?0x1a1c20:L.trim,cx,cy,Z+h+rh+1);else part(roof,2,D+7,2,evil?0x1a1c20:L.trim,cx,cy,Z+h+rh+1);
+    if(!evil)for(let q=(alongX?x0:y0)+16;q<(alongX?x1:y1)-10;q+=30){const dx=alongX?q:cx+W/2-W*.22,dy=alongX?cy+D/2-D*.22:q;part(roof,9,9,9,st[2],dx,dy,Z+h+6);part(roof,4,1,5,L.glass,dx+(alongX?0:4.6),dy+(alongX?4.6:0),Z+h+6,1);for(let k=0;k<3;k++)part(roof,11-k*3.6,11-k*3.6,2.4,L.roof[k%2],dx,dy,Z+h+11.5+k*2.4)}
+    else for(let q=(alongX?x0:y0);q<=(alongX?x1:y1);q+=(alongX?W:D)/4){const px=alongX?q:x0,py=alongX?y0:q;for(const [a,b] of alongX?[[px,y0],[px,y1]]:[[x0,py],[x1,py]]){part(roof,3,3,10,st[2],a,b,Z+h+5);part(roof,1.4,1.4,8,0x1a1c20,a,b,Z+h+14)}}
+    if(o.chim){part(roof,8,8,rh+14,st[0],x0+W*.8,y0+D*.3,Z+h+(rh+14)/2);part(roof,10,10,2,st[3],x0+W*.8,y0+D*.3,Z+h+rh+15)}};
+  if(!evil){
+    range(-186,-60,-150,-104,34,{chim:1});range(60,186,-150,-104,40,{chim:1});range(-180,-130,-90,96,26);range(132,184,-90,70,32,{chim:1});range(-104,104,22,96,22);range(-150,-86,112,150,16);range(86,150,112,150,16);range(-112,-46,-96,14,52,{chim:1});range(46,112,-96,14,60);range(-60,60,-150,-104,46);range(-120,-96,-90,20,30);range(96,126,-90,20,36);range(-40,40,100,150,14);
+    // the keep: a tall round tower with windows all round, a corbelled gallery with four corner turrets, a narrower drum and a high slate spire
+    const kx=0,ky=-34,KR=38,KH=118;ring(roof,kx,ky,KR+2,8,Z+4,L.base,16,6);for(let z=8;z<KH;z+=14){const zz=z,hh=Math.min(14,KH-z);ring(roof,kx,ky,KR,hh,Z+z+hh/2,k=>pick(kx+k,ky,zz),16,7)}
+    for(let zz=22;zz<KH-10;zz+=22)for(let k=0;k<8;k++)winR(roof,kx,ky,KR,k/8*TAU+.2,Z+zz,10);for(const zz of [KH*.36,KH*.7])ring(roof,kx,ky,KR+1.2,2.4,Z+zz,L.lit,16,2.4);
+    ring(roof,kx,ky,KR+5,6,Z+KH+3,st[2],16,6);for(let k=0;k<16;k+=2){const a=k/16*TAU;part(roof,6,6,7,st[2],kx+Math.cos(a)*(KR+3),ky+Math.sin(a)*(KR+3),Z+KH+9.5)}
+    for(let k=0;k<4;k++){const a=k/4*TAU+Math.PI/4,tx=kx+Math.cos(a)*(KR+2),ty=ky+Math.sin(a)*(KR+2);for(let z=0;z<26;z+=13)disc(roof,tx,ty,7,13,pick(tx,ty,z),Z+KH-8+z+6.5);cone(roof,tx,ty,9,30,Z+KH+18)}
+    const DR=27,DH=34;for(let z=0;z<DH;z+=10){const zz=z;ring(roof,kx,ky,DR,10,Z+KH+6+z+5,k=>pick(kx-k,ky,zz+200),16,6)}for(let k=0;k<8;k++)winR(roof,kx,ky,DR,k/8*TAU,Z+KH+24,12);
+    cone(roof,kx,ky,DR+6,92,Z+KH+6+DH);
+    // a slim stair turret on the keep's east side, and tower clusters between the ranges
+    rtower(roof,roof,kx+KR+4,ky+18,9,KH+24,40,{w0:20,ws:20,wa:[Math.PI*.3,-.2]});
+    for(const [x,y,R,H,S] of [[-118,-124,15,66,52],[122,-124,17,82,58],[-156,104,12,48,40],[158,82,13,58,44],[-72,36,11,92,46],[78,30,13,76,50],[-30,104,10,40,34]])rtower(roof,roof,x,y,R,H,S,{bands:[H*.5],w0:20,ws:22});
+  }else{
+    range(-190,-64,-152,-102,44);range(64,190,-152,-102,44);range(-182,-128,-92,100,34);range(128,182,-92,76,38);range(-100,100,28,100,30);range(-156,-84,112,152,22);range(84,156,112,152,22);range(-120,-46,-100,14,60);range(46,120,-100,14,66);range(-60,60,-152,-102,52);range(-126,-102,-92,20,40);range(102,128,-92,20,44);
+    // the gothic tower: stepped square tiers with pinnacles at every corner, buttress fins and tall lit windows, an eight-sided
+    // lantern, then a needle spire ringed by smaller ones
+    const kx=0,ky=-40;let z0=Z;for(const [S,H] of [[78,74],[60,50],[44,40]]){for(let z=0;z<H;z+=10){const hh=Math.min(10,H-z);part(roof,S,S,hh,pick(kx+S,ky,z0+z),kx,ky,z0+z+hh/2)}part(roof,S+4,S+4,3,L.lit,kx,ky,z0+H);
+      for(const [a,b] of cnr){part(roof,6,6,H*.9,st[2],kx+a*S/2,ky+b*S/2,z0+H*.45);spike(roof,kx+a*(S/2+2),ky+b*(S/2+2),4.5,22,z0+H+1)}
+      for(const sx of [-1,1])for(let q=-S/2+10;q<S/2-6;q+=13){const [a1,b1]=gl(),[a2,b2]=gl();part(roof,3.4,1.2,H*.5,a1,kx+q,ky+S/2+.3,z0+H*.5,b1);part(roof,3.4,1.2,H*.5,a2,kx+sx*(S/2+.3),ky+q,z0+H*.5,b2).rotation.z=Math.PI/2;part(roof,5,2.2,5,L.lit,kx+q,ky+S/2+.6,z0+H*.78)}
+      for(const sx of [-1,1]){part(roof,4,10,H*.7,st[3],kx+sx*S*.25,ky+S/2+3,z0+H*.35);part(roof,10,4,H*.7,st[3],kx+S/2+3,ky+sx*S*.25,z0+H*.35)}z0+=H+1.5}
+    for(let z=0;z<26;z+=10){const zz=z;ring(roof,kx,ky,17,10,z0+z+5,k=>pick(kx+k,ky,zz+300),8,5)}for(let k=0;k<8;k++)winR(roof,kx,ky,17,k/8*TAU,z0+14,12);
+    for(let k=0;k<8;k++){const a=k/8*TAU+Math.PI/8;spike(roof,kx+Math.cos(a)*19,ky+Math.sin(a)*19,3,26,z0+24)}cone(roof,kx,ky,20,120,z0+26);
+    // a red light in the high windows, and tower clusters between the ranges
+    part(roof,8,1,10,0xff3a1a,kx,ky+30.6,Z+120,1);
+    for(const [x,y,R,H,S] of [[-122,-124,13,80,74],[124,-126,14,96,84],[-156,104,10,56,54],[156,84,11,66,60],[-70,42,10,104,70],[74,36,12,86,72],[-30,108,8,46,44],[34,110,8,52,48]])rtower(roof,roof,x,y,R,H,S,{bands:[H*.5],w0:22,ws:22,balc:H*.66});
+  }
   // merge everything that never moves; the gate, the flames and the icons stay apart
   const keep=new Set(M.flames),made=[].concat(mergeParts(back,keep),mergeParts(front,keep),mergeParts(inner,keep),mergeParts(grounds,keep),mergeParts(roof,keep)),d0=M.dispose;M.dispose=()=>{d0();made.forEach(g=>g.dispose())};
   // the roof's own materials, so it can fade without touching the walls

@@ -12,6 +12,7 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 - Minions break into blocks when they die in voxel.
 - Damage numbers on one enemy stack upward in the element's colour, then roll into one total. An area hit on 5 or more enemies shows one total over you.
 - Killing a boss slows the game for a moment in single-player.
+- The voxel castles are redrawn after the owner's pictures. Haven Castle is warm sandstone with round towers, tall slate spires, roofed buildings with dormers and a high round keep in the middle. Dread Keep is cold grey gothic stone with needle spires, pinnacles, balconies, a stepped central tower, mostly dark windows and a frosted stair between rocks. The upper castle still lifts away when you go inside.
 - Attacks, charges, abilities, boss final attacks and status marks are drawn in several shades of their colour instead of one flat colour: a purple beam is dark purple, purple and light purple, and red danger circles get dark red and black edges. In voxel, effect blocks mix dark, normal and light shades.
 - The birds are quieter and no longer sing all the time: up to 5 minutes of song, then 20 minutes of quiet.
 - The haven is now a castle, twice as big, with room for four. Heroes rest in Haven Castle, bright stone with towers, banners, a banquet hall and flower beds. Villains rest in Dread Keep, black stone with spikes, skulls, a throne, cages and an ember moat.
