@@ -13,10 +13,14 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 - The bosses of Stages 6 to 10 are block bodies too: the Flesh Amalgam, Rusted Ghoul, Cyber Dread, Void Weaver and Nameless King. All ten bosses are now blocks in the voxel view.
 - The Flesh Amalgam's arm stretches out to grab, its three heads split between its two bodies, and a downed body slumps. The Rusted Ghoul swings and drags a long sword, throws its hook, and loses its plates at half life and in its last stand.
 - The Cyber Dread hovers and plugs its tail into the ground in its final attack. The Void Weaver's four arms pluck its threads, and its star grows and collapses in its final attack. The Nameless King's cloak opens its eyes when it attacks, and they close when it dies.
+- **Voxel: Enhanced** now has a **Quality** setting: Low, Medium, High and Max, each adding more effects. Every effect also has its own switch in Settings, and changing one makes it Custom. Standard is unchanged.
+- New Enhanced effects: sharper sun shadows, sky shade traced through the whole stage, a sun rim on characters, water glints, wet streets that reflect in rain, up to 24 more lights, bounce light from fires and spells, shadows from lamps and the flashlight, light beams in fog, rain and snow, and a full-resolution option.
+- The FPS meter shows which Enhanced preset is on.
 
 ### 9 December 2026
 
-- A desktop-only **Graphics: Hybrid rays** option joins Classic, Pixel 3D and Voxel. It ray-marches the depth buffer for softer contact shadows and ambient occlusion, and depth-tests short reflection rays on water. Phones keep the three earlier choices. If average frames stay too slow, it turns itself off and keeps the normal Voxel view.
+- An FPS meter shows in the Voxel view only, under the minimap: frames a second, the slowest frame and Standard or Enhanced.
+- A desktop-only **Voxel: Standard / Enhanced** setting in the Settings tab. Enhanced ray-marches the depth buffer for softer contact shadows and ambient occlusion, and depth-tests short reflection rays on water. It needs a stronger graphics card. Phones keep Standard. The game never turns Enhanced off by itself; if frames stay slow it shows a tip once.
 - Void Weaver now cuts the arena with snapping threads and fires slow homing Void Orbs. At 60%, 2-player parties become Tethered Pairs, odd parties tether the extra player to an anchor, and solo uses one fixed anchor.
 - Tethered players must stay 120 to 280 units from their partner or anchor. Crossing a Void Thread with the tether cuts it, opens the boss guard for 3 seconds and adds a large guard hit. At 25%, Unmake shrinks the arena while the tethers stay active.
 - Blightmoor now spreads purple corruption across the ground. It slows players by 22%, Corruptors heal inside it, and a dead Corruptor leaves another patch. Three shrines burn all corruption when held together.

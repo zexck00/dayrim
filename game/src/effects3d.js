@@ -5,23 +5,51 @@ const FX3={enabled:false,layer:null,loading:false,failed:false,mod:null};
 const fx3Canvas=$('fx3'),fx3Button=$('fx3btn');
 const W3={seen:new WeakSet(),d3:false,uctx:null,octx:null,base:null,baseInv:null,cards:[],w:null,props:new Map(),bossCv:new WeakMap(),baking:false,slow:0,slowT:0,
   opts:{pal:true,ink:true,dither:true}};
-/* Graphics: one saved setting, dayrim-gfx = classic, pixel3d, voxel or desktop-only hybrid. Voxel draws
+/* Graphics (Phase 10, 2026-12-01): one saved setting with three choices, dayrim-gfx = classic, pixel3d or voxel. Voxel draws
    heroes outside Story mode in the voxel view and everything else in Pixel 3D; the old separate voxel button (dayrim-vox)
-   is gone and a saved 'on' becomes the voxel choice. */
+   is gone and a saved 'on' becomes the voxel choice.
+   Voxel quality (D-34, owner request 2026-12-09): dayrim-voxfx = '' (Standard) or 'enhanced', a desktop-only Settings toggle.
+   Enhanced adds the hybrid ray pass (depth-ray shade, sun shadows, water reflections). It is the player's choice, so the
+   speed check never turns it off; it shows a tip once instead. A saved dayrim-gfx 'hybrid' from the first build becomes
+   Voxel with Enhanced. DAYRIM_GFX.ray=true/false forces the ray pass. */
 /* Villains in voxel (VOXEL_VILLAINS_PLAN): one switch per group, off until that group's phase is finished. villains: street villains,
    elites and healers. kits: the three villains with moves of their own. me: playing as a villain. shade: your double, and heroes as
    enemies. bosses: the stage bosses in blocks (bosses.js: all ten since Phase 8). All five are on. In the browser console, DAYRIM_GFX.vxCast.me=false turns one off. */
 W3.opts.vxCast={villains:true,kits:true,shade:true,bosses:true,me:true};
 const vxCast=k=>!!(W3.opts.vxCast&&W3.opts.vxCast[k]);
 const vxGroupOf=e=>e.kind==='boss'?'bosses':e.kind!=='rival'||e.mob?null:e.shade||isHero(e.name)?'shade':e.vill?'kits':'villains';
-const GFX_MODES=['classic','pixel3d','voxel','hybrid'];
-const coarsePointer=()=>!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),gfxChoices=()=>coarsePointer()?GFX_MODES.slice(0,3):GFX_MODES;
-const gfxMode=()=>{const g=store.get('dayrim-gfx');if(g==='hybrid'&&coarsePointer())return'voxel';return GFX_MODES.includes(g)?g:'pixel3d'};
-const hybridRays=()=>W3.opts.ray!==undefined?!!W3.opts.ray:gfxMode()==='hybrid';
-const gfxLabel=()=>FX3.failed?'Graphics: Classic 2D (3D unavailable)':!FX3.enabled?'Graphics: Classic 2D':gfxMode()==='hybrid'?'Graphics: Hybrid rays':gfxMode()==='voxel'?'Graphics: Voxel':'Graphics: Pixel 3D';
-async function setGfx(m){if(!GFX_MODES.includes(m))m='pixel3d';if(m==='hybrid'&&coarsePointer())m='voxel';store.set('dayrim-gfx',m);VX.want=m==='voxel'||m==='hybrid';if(!VX.want&&VX.on)vxStop('');await setFx3(m!=='classic');fx3Button.textContent=gfxLabel()}
-/* the Graphics button and the menu's Settings tab step through the available choices; without WebGL only Classic 2D is left */
-const gfxNext=()=>{const modes=gfxChoices(),from=FX3.enabled?gfxMode():'classic';return setGfx(FX3.failed?'classic':modes[(modes.indexOf(from)+1)%modes.length])};
+const GFX_MODES=['classic','pixel3d','voxel'];
+const gfxMode=()=>{const g=store.get('dayrim-gfx');return GFX_MODES.includes(g)?g:'pixel3d'};
+const gfxLabel=()=>FX3.failed?'Graphics: Classic 2D (3D unavailable)':!FX3.enabled?'Graphics: Classic 2D':gfxMode()==='voxel'?'Graphics: Voxel':'Graphics: Pixel 3D';
+async function setGfx(m){if(!GFX_MODES.includes(m))m='pixel3d';store.set('dayrim-gfx',m);VX.want=m==='voxel';if(!VX.want&&VX.on)vxStop('');await setFx3(m!=='classic');fx3Button.textContent=gfxLabel()}
+/* the Graphics button and the menu's Settings tab step through the three choices; without WebGL only Classic 2D is left */
+const gfxNext=()=>setGfx(FX3.failed?'classic':GFX_MODES[(GFX_MODES.indexOf(FX3.enabled?gfxMode():'classic')+1)%3]);
+/* read every voxel frame, so the saved choice and the pointer query are kept rather than looked up each time */
+const coarseMQ=window.matchMedia?matchMedia('(pointer:coarse)'):null,coarsePointer=()=>!!(coarseMQ&&coarseMQ.matches);
+let voxFxSaved=store.get('dayrim-voxfx')==='enhanced';
+const voxFx=()=>voxFxSaved&&!coarsePointer()?'enhanced':'standard';
+function setVoxFx(v){voxFxSaved=v==='enhanced';store.set('dayrim-voxfx',voxFxSaved?'enhanced':'')}
+const hybridRays=()=>W3.opts.ray!==undefined?!!W3.opts.ray:voxFx()==='enhanced';
+/* Enhanced presets (D-69, owner request 2026-12-09): Low, Medium, High and Max switch on a growing set of effects, cheapest
+   first; changing any single effect in Settings makes it Custom. dayrim-voxq holds the preset, dayrim-voxfeat the Custom list.
+   Low: nearly free each frame (sharper sun shadows, sky shade baked once per stage, a sun rim on characters, water glint).
+   Medium: a few reads a pixel (contact shade, water reflections, wet streets in rain). High: loops over lights and rays (more
+   lights, bounce light, detail shadows, shadows from lights). Max: the dearest (light beams, full resolution for the ray work,
+   the largest sun shadow map). DAYRIM_GFX.fx={beams:true} overrides single effects for tuning. */
+const VXFX_FEATS=[['shadowHi','Sharp shadows'],['sky','Sky shade'],['rim','Sun rim'],['glint','Water glint'],['ao','Contact shade'],['reflect','Water reflections'],['wet','Wet streets'],
+  ['lights','More lights'],['bounce','Bounce light'],['detail','Detail shadows'],['lampShadow','Light shadows'],['beams','Light beams'],['full','Full resolution'],['shadowMax','Max shadows']];
+const VXFX_KEYS=VXFX_FEATS.map(f=>f[0]),VXFX_Q=['low','medium','high','max'];
+const VXFX_TIERS=(()=>{const add=[['shadowHi','sky','rim','glint'],['ao','reflect','wet'],['lights','bounce','detail','lampShadow'],['beams','full','shadowMax']],o={};let acc=[];VXFX_Q.forEach((q,i)=>{acc=acc.concat(add[i]);o[q]=acc});return o})();
+let voxQSaved=store.get('dayrim-voxq');if(voxQSaved!=='custom'&&!VXFX_Q.includes(voxQSaved))voxQSaved='medium';
+let voxFeatSaved=new Set((store.get('dayrim-voxfeat')||'').split(',').filter(k=>VXFX_KEYS.includes(k))),vxFxMemo=null;
+const voxQ=()=>voxQSaved,voxQLabel=()=>voxQSaved[0].toUpperCase()+voxQSaved.slice(1);
+const voxFeats=()=>voxQSaved==='custom'?voxFeatSaved:new Set(VXFX_TIERS[voxQSaved]);
+function setVoxQ(q){voxQSaved=q==='custom'||VXFX_Q.includes(q)?q:'medium';store.set('dayrim-voxq',voxQSaved);vxFxMemo=null}
+const voxQNext=()=>setVoxQ(VXFX_Q[(VXFX_Q.indexOf(voxQSaved)+1)%VXFX_Q.length]);
+function toggleVoxFeat(k){if(!VXFX_KEYS.includes(k))return;const s=new Set(voxFeats());if(s.has(k))s.delete(k);else s.add(k);voxFeatSaved=s;store.set('dayrim-voxfeat',[...s].join(','));setVoxQ('custom')}
+/* the effect switches the 3D layer gets each voxel frame, or null with Enhanced off; rebuilt only when a setting changes */
+function vxFx(){if(!hybridRays())return null;const o=W3.opts.fx,key=voxQSaved+(o?JSON.stringify(o):'');if(vxFxMemo&&vxFxMemo.key===key)return vxFxMemo.fx;
+  const s=voxFeats(),fx={};for(const k of VXFX_KEYS)fx[k]=s.has(k);if(o)for(const k in o)if(VXFX_KEYS.includes(k))fx[k]=!!o[k];vxFxMemo={key,fx};return fx}
 async function setFx3(on){
   FX3.enabled=on;fx3Button.textContent=gfxLabel();fx3Button.setAttribute('aria-pressed',String(on));
   if(!on){fx3Canvas.hidden=true;return}if(FX3.layer||FX3.loading)return;FX3.loading=true;
@@ -147,7 +175,7 @@ function w3End(lt){
   // back to the screen with the usual world transform, for damage numbers and callouts
   ctx.setTransform(zoom*dpr,0,0,zoom*dpr,(W/2-W3.f.cx*zoom)*dpr,(H/2-W3.f.cy*zoom)*dpr);
   if(W3.f.iso){vxDust();vxBlobs()}
-  W3.frame=Object.assign({W,H,dpr,cards:W3.cards,opts:W3.f.iso?{pal:false,ink:false,dither:false}:W3.opts,heroes:W3.heroes,blocks:W3.blocks,hero:W3.f.iso&&G.p&&!(G.p.deadT>0)?{x:G.p.x,y:G.p.y}:null,fade:W3.opts.wallFade!==false,tide:G.tide||0,wx:{snow:WV.snow,wet:WV.wet,rain:WV.rain,wind:WV.wind,dir:WV.dir,gloom:Math.min(1,WV.gloom)}},W3.f,lt,W3.f.iso?{ray:hybridRays(),dark:lt.night,lamp:vxLamp(),outline:W3.opts.outline!==false,xray:W3.opts.xray!==false,fg:vxFgKind(),still:camCalm()||reduced,fgSeed:G.stage||1,hour:G.hour,stage:G.stage,cut:vxCuts(),push:vxPushers()}:{});
+  W3.frame=Object.assign({W,H,dpr,cards:W3.cards,opts:W3.f.iso?{pal:false,ink:false,dither:false}:W3.opts,heroes:W3.heroes,blocks:W3.blocks,hero:W3.f.iso&&G.p&&!(G.p.deadT>0)?{x:G.p.x,y:G.p.y}:null,fade:W3.opts.wallFade!==false,tide:G.tide||0,wx:{snow:WV.snow,wet:WV.wet,rain:WV.rain,wind:WV.wind,dir:WV.dir,gloom:Math.min(1,WV.gloom)}},W3.f,lt,W3.f.iso?{fx:vxFx(),fxDbg:W3.opts.fxDebug||0,dark:lt.night,lamp:vxLamp(),outline:W3.opts.outline!==false,xray:W3.opts.xray!==false,fg:vxFgKind(),still:camCalm()||reduced,fgSeed:G.stage||1,hour:G.hour,stage:G.stage,cut:vxCuts(),push:vxPushers()}:{});
   // text held back from the pixel layer is drawn here at full screen resolution
   const o=FX3.layer.overCtx,S=ctx.getTransform(),list=W3.f.iso?(FX3.layer.underCtx.__txt||[]):(o.__txt||[]);ctx.save();
   for(const t of list){if(W3.f.iso){const m=W3.baseInv.multiply(t.m),p=m.transformPoint(new DOMPoint(t.x,t.y)),a=vxAnchor(p.x,p.y),P=vxScreen(a.x,a.y,a.z),k=W3.f.s;
@@ -161,23 +189,32 @@ function w3End(lt){
 function w3Text(c){if(c.__txt)return;c.__txt=[];const P=CanvasRenderingContext2D.prototype;
   for(const op of ['fillText','strokeText'])c[op]=function(s,x,y,mw){if(!W3.d3||W3.baking)return mw===undefined?P[op].call(this,s,x,y):P[op].call(this,s,x,y,mw);
     this.__txt.push({op,s:String(s),x,y,mw,m:this.getTransform(),font:this.font,fill:this.fillStyle,stroke:this.strokeStyle,lw:this.lineWidth,lj:this.lineJoin,al:this.textAlign,bl:this.textBaseline,ga:this.globalAlpha})}}
+/* FPS meter (owner request 2026-12-09): shown only while the voxel view draws. It counts the real gaps between frames, so time
+   the GPU spends (Voxel: Enhanced) shows too, and updates twice a second: frames a second, the slowest frame and the voxel quality. */
+const fpsEl=$('fpsm'),FPS={last:0,from:0,n:0,worst:0};
+function fpsTick(now,on){
+  if(!on){FPS.last=0;if(!fpsEl.hidden)fpsEl.hidden=true;return}
+  const d=FPS.last?now-FPS.last:0;FPS.last=now;
+  if(!d||d>5000){FPS.from=now;FPS.n=FPS.worst=0;return}// the first frame, or a hidden tab (menus reset it above), starts a fresh count
+  FPS.n++;if(d>FPS.worst)FPS.worst=d;const t=now-FPS.from;if(t<500)return;
+  const f=FPS.n*1000/t;fpsEl.textContent=(f<10?f.toFixed(1):Math.round(f))+' fps · worst '+Math.round(FPS.worst)+' ms · '+(hybridRays()?'Enhanced '+voxQSaved:'Standard');fpsEl.hidden=false;FPS.from=now;FPS.n=FPS.worst=0}
 function drawFx3(now){
-  const show=!!(W3.frame&&w3On());fx3Canvas.hidden=!show;if(!show){W3.frame=null;return}
-  const t0=performance.now();if(W3.frame.iso)vxSpeed(t0);
+  const show=!!(W3.frame&&w3On());fx3Canvas.hidden=!show;if(!show){fpsTick(0,false);W3.frame=null;return}
+  const t0=performance.now();fpsTick(t0,!!W3.frame.iso);if(W3.frame.iso)vxSpeed(t0);
   try{FX3.layer.frame(W3.frame)}catch(e){fx3Off(e.message)}
   W3.frame=null;
   // a device that keeps missing frames gets the classic view
   const dt=performance.now()-t0;W3.slowT+=1;W3.slow=W3.slow*.97+dt*.03;
-  if(W3.slowT>180&&W3.slow>22){if(gfxMode()==='hybrid'&&W3.opts.ray===undefined){store.set('dayrim-gfx','voxel');W3.slowT=0;W3.slow=0;if(G&&G.mode==='play')G.banner={t:3,a:'Hybrid rays off',b:'Voxel view kept for speed'};return}if(vxOn()){W3.slowT=0;W3.slow=0;vxStepDown();return}store.set('dayrim-gfx','classic');fx3Off('too slow ('+W3.slow.toFixed(1)+' ms)')}
+  if(W3.slowT>180&&W3.slow>22){if(vxOn()){W3.slowT=0;W3.slow=0;vxStepDown();return}store.set('dayrim-gfx','classic');fx3Off('too slow ('+W3.slow.toFixed(1)+' ms)')}
 }
-{if(store.get('dayrim-vox')==='1'&&store.get('dayrim-gfx')!=='classic')store.set('dayrim-gfx','voxel');store.set('dayrim-vox','');fx3Button.textContent=gfxLabel();if(gfxMode()!=='classic')setFx3(true)}
+{if(store.get('dayrim-gfx')==='hybrid'){store.set('dayrim-gfx','voxel');setVoxFx('enhanced')}if(store.get('dayrim-vox')==='1'&&store.get('dayrim-gfx')!=='classic')store.set('dayrim-gfx','voxel');store.set('dayrim-vox','');fx3Button.textContent=gfxLabel();if(gfxMode()!=='classic')setFx3(true)}
 
 /* ---- Voxel view ----
    An isometric camera, block ground, walls and trees, and block-built heroes. Drawing and camera only: aim is still a world
    point and movement still sends a world direction, so the rules see the same game. It is the Graphics choice 'voxel'
    (VX.want): menus, pause, the title, a new run or a new stage never turn it off, and it starts by itself whenever the
    player is a hero outside Story mode. */
-const VX={on:false,end:Infinity,starting:false,want:gfxMode()==='voxel'||gfxMode()==='hybrid'};
+const VX={on:false,end:Infinity,starting:false,want:gfxMode()==='voxel'};
 /* Phase 9, phones: the light voxel view (fewer, larger blocks, VX_LITE.res of the screen resolution) is the default on touch
    screens and on any device the speed check has stepped down (dayrim-voxlite). DAYRIM_GFX.vxLight=true/false forces it.
    The speed check (vxSpeed) watches the time between voxel frames: after VX_LITE.warm frames averaging over VX_LITE.ms it
@@ -205,10 +242,14 @@ function vxSpeed(now){const d=VX_SPD.last?now-VX_SPD.last:0,force=W3.opts.vxLigh
   if(force!==undefined){if(!!force!==VX_SPD.light){VX_SPD.light=!!force;FX3.layer.setVoxel(true,VX_SPD.light)}return}if(!d||d>VX_LITE.cap)return;// pauses and hitches do not count
   VX_SPD.n++;VX_SPD.avg=VX_SPD.n<30?d:VX_SPD.avg*.97+d*.03;if(VX_SPD.n>VX_LITE.warm&&VX_SPD.avg>(vxRes()>1?VX_LITE.sharpMs:VX_LITE.ms))vxStepDown()}
 /* The speed check turns the camera plan's extras off first, cheapest loss first (A7): light shafts, depth of field, foreground
-   props, ground marks, then fog. Only then does it drop the resolution and move to light voxel. Kept for the session. */
+   props, ground marks, then fog. Only then does it drop the resolution and move to light voxel. Kept for the session.
+   With Voxel: Enhanced on, the player has asked for the dearer picture, so nothing is cut: a slow device gets one tip per
+   session pointing at Voxel: Standard. (The ray cost is on the GPU, which the CPU-time check in drawFx3 cannot see; this
+   frame-gap check is the one that notices it.) */
 const VX_CUTS=['shafts','dof','fg','marks','fog'];
 const vxCuts=()=>{const n=VX_SPD.cut||0,o={};for(let i=0;i<n;i++)o[VX_CUTS[i]]=true;return o};
 function vxStepDown(){
+  if(hybridRays()){vxSpeedReset();if(!VX_SPD.rayTip&&G&&G.mode==='play'){VX_SPD.rayTip=true;G.banner={t:4,a:'Enhanced voxel is slow here',b:'Choose Voxel: Standard in Settings for speed'}}return}
   if(!VX_SPD.light&&(VX_SPD.cut||0)<VX_CUTS.length){VX_SPD.cut=(VX_SPD.cut||0)+1;if(VX_CUTS[VX_SPD.cut-1]==='fg')VX_SPD.noFg=true;vxSpeedReset();return}
   if(!VX_SPD.light&&!VX_SPD.plain&&vxRes()>1){VX_SPD.plain=true;store.set('dayrim-voxres','1');vxSpeedReset();return}
   if(!VX_SPD.light){VX_SPD.light=true;store.set('dayrim-voxlite','1');FX3.layer.setVoxel(true,true);vxSpeedReset();if(G&&G.mode==='play')G.banner={t:3,a:'Voxel view',b:'Lighter scenery, for speed on this device'};return}

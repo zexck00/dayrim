@@ -19,6 +19,21 @@ The split below assumes these strengths. I don't know each person's skills, so s
 - Follow the rules in [AGENTS.md](../AGENTS.md). Rules go in `game/src/game.js`, and anything a player does online must be checked on the server.
 - Sizes are rough effort: **S** is up to a day, **M** is 2 to 4 days, **L** is a week or more. Dates depend on how many hours each person has.
 
+## Progress snapshot — 2026-12-10, `dev` merged into the voxel villains branch
+
+Work on `feature/owner-requests-2026-12-02`, on top of `64422f7` (Phase 8). Owner requests: check Phases 7 and 8 against C's latest push to `dev`, then "merge and update task with handoff".
+
+**Landed (2026-12-10):**
+
+- **`dev` at `fe26405` is merged in:** C's D-34 Voxel: Standard / Enhanced setting, D-68 FPS meter and D-69 Enhanced presets with the stage bake now sit beside Z-142 and Z-143 (all ten stage bosses in blocks). C's D-69 snapshot is below Phase 7's, in time order.
+- **Where git stopped:** six files, none of them game code. Three docs where both sides added at the top of the same list (the 10 December changelog bullets, a progress snapshot each here, and HANDOFF's suite line) keep both sides. Three built files (`dayrim.html`, `vendor/three-world.js` and the hashed bundle, now `three-world.4bc211e685.js`) were rebuilt from the merged sources. `effects3d.js`, `world.js` and `test-three.mjs` changed on both sides in different places and merged on their own. C's renderer changes do not touch the villain outline (`FOE` in `joined.js` and `post.js`).
+
+**Verification (2026-12-10):** `npm test` passed **1339 rule checks, 1014 story checks, 158 Pixel 3D checks and 55 networking checks** on the merged branch. 158 is the 132 at the shared base `f717b2b`, plus 7 from C's D-34 follow-up, D-68 and D-69, plus 19 from Z-142 and Z-143, so no check was lost. Before merging, the same merge in a scratch copy, with byte for byte the same `dayrim.html` and bundle, was looked at in a hidden Chrome at 1600×900: all ten bosses as blocks with their outlines, in the line-up and in fights on Stages 2, 6, 7 and 9, in Voxel: Standard and in Voxel: Enhanced with all 14 effects on (read from a live frame), with no page error.
+
+**Warnings:** not pushed: `dev` and dayrim-dev still serve `03c921a`, without the block bosses. The block bosses' speed with Enhanced on was not measured; Phase 8's 60 frames a second was in Standard. Nobody has played the merged build.
+
+**Next work:** push the branch to `dev` when the owner says, then check CI, the release and dayrim-dev. Then, as in the snapshots below: the owner looks at all ten bosses (the review stop of Z-143, which covers Z-142), then Phase 9A (Z-144); the owner tries the Enhanced presets on dayrim-dev on the MacBook Air with the FPS meter, then each preset is measured there and the default chosen (D-69). Still open: the trees and land review (Z-167, Z-168), the follow camera (Z-162 to Z-166), the quest list and boss music (Z-161) and playing a villain in voxel (Z-141).
+
 ## Progress snapshot — 2026-12-10, voxel bosses of Stages 6 to 10
 
 Work on `feature/owner-requests-2026-12-02`, on top of `ca61833` (Phase 7).
@@ -52,9 +67,26 @@ Work on `feature/owner-requests-2026-12-02`, on top of `f717b2b`.
 
 **Next work:** the owner looks at the five bosses (review stop of Z-142): the sheets above, then a fight on Stages 1 to 5 in voxel. Say which looks to change; each boss is one function in `three/bosses.js`. Then Phase 8, the bosses of Stages 6 to 10 (Z-143). Still open from the snapshots below: the trees and land review (Z-167, Z-168), the follow camera (Z-162 to Z-166), the quest list and boss music (Z-161), and playing a villain in voxel (Z-141).
 
+## Progress snapshot — 2026-12-10, Enhanced voxel presets
+
+Work on `dev` on top of `1c33d4f`. Committed as `03c921a` and pushed to `dev` with `1c33d4f` on 2026-12-10: GitHub CI and the release passed, and dayrim-dev serves it (the page matches the build and all 156 linked asset files load). The merged C-40 to C-53 and D-34 feature branches (`feature/c40-balance-pass`, `feature/c50-midnight-warrens` to `feature/c53-void-weaver`, `feature/hybrid-ray-lighting`) were deleted locally and on GitHub the same day; none had an open pull request. Owner request 2026-12-09: Enhanced gets every effect from the list, a toggle for each, and a Low / Medium / High / Max selector; the owner plays on a MacBook Air (Retina, so the voxel view draws at 2× and each pixel effect costs about 4×).
+
+**Landed:**
+
+- **D-69, presets:** `VXFX_TIERS` in `effects3d.js`. Low: Sharp shadows (2048 sun map), Sky shade, Sun rim, Water glint (nearly free each frame). Medium: + Contact shade, Water reflections, Wet streets. High: + More lights (24 beyond the scene's 8), Bounce light, Detail shadows, Light shadows. Max: + Light beams, Full resolution, Max shadows (4096). Settings has Quality (cycles the four) and one switch per effect; a changed switch makes it Custom. Default preset Medium; a saved first-build `enhanced` keeps working.
+- **Stage bake (`three/bake.js`):** the voxel land is drawn once from above into a depth texture (a height map of every block). GPU passes trace sky shade (10 directions) once per stage and the sun's shadow height whenever the sun moves. Sky shade, light shadows (the flashlight, lamps and the brightest lights) and beams trace through it.
+- **Effects pass (`three/post.js` `FX_FRAG`):** shade and extra light at half the frame size (full with Full resolution), multiplied into the scene before the grade. Reflections, wet streets, glint, rim and beams run in the main pass. Every read uses `textureLod` and sits behind the `ray` uniform; Standard is pixel-identical to `1c33d4f` and to the build before D-34 (bench, max difference 0).
+- **Tuning aid:** `DAYRIM_GFX.fx={beams:true}` overrides single effects; `DAYRIM_GFX.fxDebug` = 1 shade, 2 extra light, 3 baked heights, 4 baked sunlight.
+
+**Verification (2026-12-10):** `npm test` passed **1339 rule checks, 1014 story checks, 139 Pixel 3D checks and 55 networking checks**. In Chromium (software WebGL) every preset compiled with no shader error; the debug views showed the height map (hills, trees, props), shade round walls and props, and sun shadows beside hills and trees. On media-server (Intel UHD 630, Edge, Direct3D 11): the first build overexposed High and Max on a snow stage (bounce lit even ground) and once lost the WebGL context. Fixed: bounce only takes colour from brighter neighbours and is capped, beams only show in fog, rain and snow, sharp shadows only change the map size (no mass material recompile), the bake is capped at 1024², and only two extra lights trace shadows. After that, Max ran 4 of 5 times with no context loss (the fifth showed no meter and its errors were not captured). In-game FPS there was 10–19 for every preset and too noisy to rank them.
+
+**Warnings:** the haven and story houses are character models, not stage blocks, so they are not in the bake (no sky shade from them, and they do not block lamp light). media-server's SSH resets new connections for a while after long runs.
+
+**Next work:** the owner tries the presets on dayrim-dev on the MacBook Air with the FPS meter and says which effects to strengthen, weaken or move between presets. Then measure each preset on that machine and set the default.
+
 ## Progress snapshot — 2026-12-09, desktop hybrid rays
 
-Work on `feature/hybrid-ray-lighting`, on top of C-53 at `1d35aae`.
+Work on `feature/hybrid-ray-lighting`, on top of C-53 at `1d35aae`. In `dev` as `f717b2b`; the follow-up `1c33d4f` was pushed with D-69 on 2026-12-10.
 
 **Landed (2026-12-09, owner request: try ray-traced elements without targeting phones):**
 
@@ -64,7 +96,18 @@ Work on `feature/hybrid-ray-lighting`, on top of C-53 at `1d35aae`.
 
 **Verification (2026-12-09):** `npm test` passed **1339 rule checks, 1014 story checks, 132 Pixel 3D checks and 55 networking checks**. Two new source checks cover the fourth Graphics mode and the depth-ray/water-marker wiring. The available Chromium environment uses software WebGL: at 960×540, warmed 10-frame samples varied from 0.5 to 0.7 FPS and reversed with run order (normal 2017 ms, Hybrid rays 1733 ms, normal again 1432 ms), so the result is not a hardware FPS comparison. GPU-machine profiling is the remaining acceptance test.
 
-**Next work:** measure normal Voxel and Hybrid rays on an actual desktop GPU at 720p, 900p and 1080p; compare calm and 8-actor fights. Tune AO/shadow steps, reflection distance and the 22 ms fallback. Z then reviews whether the lighting is worth enabling by default on capable desktops. It stays opt-in.
+**Follow-up (2026-12-09, owner reported an FPS drop, then asked for a Voxel standard/enhanced toggle):**
+
+- **Toggle:** Graphics is back to Classic 2D, Pixel 3D and Voxel. A desktop-only **Voxel: Standard / Enhanced** button in the Settings tab (`dayrim-voxfx`) turns the ray pass on. A saved `hybrid` choice becomes Voxel + Enhanced.
+- **No auto-removal:** the first build's 22 ms fallback timed CPU work only, so it could never see the GPU-side ray cost. With Enhanced on, the frame-gap speed check now cuts nothing and shows a tip once (`Enhanced voxel is slow here`).
+- **Cause of the drop (real GPU, 2026-12-09):** on media-server (Windows 11, Intel UHD 630, Edge headless, ANGLE Direct3D 11; post shader alone with Voxel settings, 6 interleaved rounds of 20), the first D-34 build doubled the post pass **even with rays off**: 12.0 → 22.0 ms at 1280×720 and 24.0 → 48.6 ms at 1920×1080. Direct3D flattened the per-pixel `ray>0.&&!card` branch, so every pixel ran the ray loops. After the fix, Standard is back to 11.7 / 23.7 ms and Enhanced is 17.1 / 37.1 ms (the first build's rays: 22.4 / 48.3 ms). Software WebGL (SwiftShader) did not show the rays-off cost, which is why the first check missed it.
+- **In-game on media-server:** 7–14 FPS in every case and too noisy to rank (the first build's Hybrid rays measured faster than its plain Voxel). Something else costs about 75–130 ms a frame in that headless SSH session; not yet profiled.
+- **Shader trim:** the ray loops use `textureLod` and their own uniform test, and reflections stop at the first hit and read colour only after the depth test. The picture is pixel-identical to the first build in the bench, in software and on the GPU.
+- **Verification (2026-12-09):** `npm test` passed **1339 rule checks, 1014 story checks, 135 Pixel 3D checks and 55 networking checks** (three new checks: toggle and migration, uniform-gated `textureLod` ray block, speed check leaves Enhanced alone). In Chromium, a saved `hybrid` loaded as Voxel + Enhanced with no page error. On media-server's GPU the Settings button switched Voxel: Standard to Enhanced and saved it, and the meter hid in the menu and came back as Enhanced.
+
+- **D-68, FPS meter (owner request):** a small readout under the Track button, only while the voxel view draws: frames a second, the slowest frame in the last half second, and Standard or Enhanced. It times real frame gaps, so GPU cost shows. `npm test` passed **1339 rule, 1014 story, 136 Pixel 3D and 55 networking checks** (2026-12-09). In Chromium it updated live, hid in the menu and came back in play. Its first spot overlapped the Unstuck button on media-server, so it moved under Track; the new spot has not been seen on screen yet.
+
+**Next work:** use the FPS meter to measure Voxel Standard and Enhanced on an actual desktop GPU at 720p, 900p and 1080p; compare calm and 8-actor fights. If Enhanced is too slow, choose between fewer AO/shadow samples, a half-resolution ray buffer, or 1 dot per CSS pixel while Enhanced is on. Z then reviews whether the lighting is worth enabling by default on capable desktops. It stays opt-in.
 
 ## Progress snapshot — 2026-12-09, C-53 Void Weaver
 
@@ -764,7 +807,9 @@ Work that was built before it had a task row. Owners are who built it; Z approve
 | D-23 | D | M | Server dashboard: rooms, players, errors, slow frames | Team can see problems | D-01 |
 | D-24 | D | S | Room moderation: host can remove a player; protection from griefing | Tested | D-14 |
 | D-25 | D | M | Performance: draw test with 4 players, 50 enemies and all effects on a mid-range phone and laptop | Holds 30 FPS or better, or issues listed for fixing | D-18 |
-| D-34 | D | L | **Desktop Hybrid rays:** depth-buffer ray marching for Voxel AO, sun shadows and water reflections, with automatic Voxel fallback | Prototype (2026-12-09): fourth Graphics choice, desktop-only; shader compiles and the Stage 3 visual check passes. Software WebGL timing is unusable, so real GPU calm/fight measurements and Z's visual sign-off remain. | D-25 |
+| D-34 | D | L | **Desktop Hybrid rays:** depth-buffer ray marching for Voxel AO, sun shadows and water reflections, as the Voxel: Enhanced setting | Prototype (2026-12-09): desktop-only Voxel: Standard / Enhanced toggle in Settings (owner request); never turned off automatically, one slow-device tip. The first build doubled the voxel post pass on Windows even with rays off (Direct3D branch flattening); fixed, Standard is back to its old cost and Enhanced costs about 1.5× Standard (UHD 630). Real GPU calm/fight measurements, a cheaper ray pass if needed, and Z's visual sign-off remain. | D-25 |
+| D-68 | D | S | **Voxel FPS meter:** frames a second, slowest frame and voxel quality, shown only while the voxel view draws | Implemented (2026-12-09, owner request): counts real frame gaps so GPU time shows; hidden in menus and other views. Sits under the minimap (2026-12-10; under Track it hit the hotbar on short windows). Read live on media-server's Intel UHD 630 and in Chromium software WebGL. | D-34 |
+| D-69 | D | L | **Enhanced voxel presets:** Low, Medium, High and Max add effects cheapest first; a switch for each effect (Custom); stage bake for ray-traced sky shade, light shadows and beams | Prototype (2026-12-10, owner request): 14 effects across 4 presets, desktop-only, Standard pixel-identical. Bake and debug views checked; Max ran 4 of 5 times on Intel UHD 630 with no context loss after the safety changes. Real FPS per preset on the owner's MacBook Air, and tuning, remain. | D-34, D-68 |
 | Z-20 | Z | L | **Second art batch:** remaining heroes (15) | Delivered to spec | Z-10 |
 | Z-21 | Z | L | Boss art: Chitin Horror, Spore Brute, Flesh Amalgam, Rusted Ghoul | Delivered to spec | Z-11 |
 | Z-22 | Z | M | Art for Hero Recruit minions, Webber, Bloater, Shieldbearer, Scrap Golem | Delivered to spec | Z-12 |
