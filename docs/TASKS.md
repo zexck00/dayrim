@@ -21,7 +21,7 @@ The split below assumes these strengths. I don't know each person's skills, so s
 
 ## Progress snapshot — 2026-12-10, voxel villains Phases 9A, 9B and 10
 
-Work on `feature/owner-requests-2026-12-10`, after `858c576`. The owner asked to start Phases 9A, 9B and 10 of the voxel villains plan.
+Work on `feature/owner-requests-2026-12-10`, after `858c576`. The owner asked to start Phases 9A, 9B and 10 of the voxel villains plan. Pushed to `dev` as `12f9d47` on 2026-12-10 with the owner's list below (a fast-forward from `0413604`); CI and the release passed, and dayrim-dev serves the same page byte for byte with all 156 asset files loading.
 
 **Landed (2026-12-10):**
 
@@ -33,7 +33,7 @@ Work on `feature/owner-requests-2026-12-10`, after `858c576`. The owner asked to
 
 **Warnings:** nobody has played a final attack, and the bot numbers count every hit during the final (adds and poison too). Parties of four bots still lose most normal boss fights (the C-40 problem the plan notes), so four-player finals are barely tested. The poison fill of Rot Bloom is faint at night. On Stage 8 the sheet is dark, as the stage is. Light bodies were measured in triangles, not on a phone.
 
-**Next work:** the owner plays a few final attacks (Stages 1, 3, 5 and 10 first) and looks at the moves and the sheets, then signs off Phase 10 and decides whether stories should be voxel. Still open: the review of all ten bosses (Z-143), the nine changes of 2026-12-10 (Z-169 to Z-177), the Enhanced presets (D-69), trees and land (Z-167, Z-168) and the follow camera (Z-162 to Z-166).
+**Next work:** the owner plays a few final attacks on dayrim-dev (Stages 1, 3, 5 and 10 first) and looks at the moves and the sheets, then signs off Phase 10 and decides whether stories should be voxel. Still open: the review of all ten bosses (Z-143), the nine changes of 2026-12-10 (Z-169 to Z-177), the Enhanced presets (D-69), trees and land (Z-167, Z-168) and the follow camera (Z-162 to Z-166).
 
 ## Progress snapshot — 2026-12-10, owner's list: castles, solid bodies, chat, smaller HUD, new minimap
 
