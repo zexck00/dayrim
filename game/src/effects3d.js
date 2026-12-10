@@ -630,7 +630,13 @@ function vxSaveClose(yes){if(!vxSaveEl)return;vxSaveEl.hidden=true;try{canvas.fo
 /* A short label standing over a prop, on its own upright card */
 function vxLabel(o,text,dy,col){vxActor(o,e=>{ctx.save();ctx.font='700 12px "Alegreya",serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#181310';ctx.strokeText(text,e.x,e.y-dy);ctx.fillStyle=col;ctx.fillText(text,e.x,e.y-dy);ctx.restore()})}
 /* Moving blocks for the voxel view: W3.blocks takes [x,y,z,size,colour,glow] per block, rebuilt each frame */
-const vxB=(x,y,z,s,c,g)=>{if(s>.3)W3.blocks.push(x,y,z,s,c,g?1:0)};
+/* Rich attack blocks (owner request 2026-12-11): glowing effect blocks of one colour cycle through a dark shade, the colour
+   and a light shade of it, in a steady order, so every beam, ring and burst reads in several hues of its colour; reds take
+   a near-black shade. White sparks stay white. Light voxel keeps one colour. */
+const VX_TONE=new Map();
+function vxTone(c,k){let T=VX_TONE.get(c);if(!T){const r=c>>16&255,g=c>>8&255,b=c&255,red=r>140&&g<120&&b<120,d=red?.3:.48,l=.45,f=Math.round;
+    T=[c,(f(r*d)<<16)|(f(g*d)<<8)|f(b*d),(f(r+(255-r)*l)<<16)|(f(g+(255-g)*l)<<8)|f(b+(255-b)*l)];if(VX_TONE.size>3000)VX_TONE.clear();VX_TONE.set(c,T)}return T[k]}
+const vxB=(x,y,z,s,c,g)=>{if(s>.3){if(g&&c!==0xffffff&&!VX_SPD.light){const k=(W3.blocks.length/6)%5;if(k===1||k===3)c=vxTone(c,k===1?1:2)}W3.blocks.push(x,y,z,s,c,g?1:0)}};
 const rgbHex=s=>{const a=String(s||'200,200,200').split(',').map(Number);return((a[0]&255)<<16)|((a[1]&255)<<8)|(a[2]&255)};
 const vxFr=v=>v-Math.floor(v);
 /* puffs or bubbles rising from a spot: n blocks over radius r, each rising `rise` units and shrinking as it goes */
