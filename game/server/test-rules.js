@@ -1600,4 +1600,48 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
  {const W=g.w,tx=(ox/40|0)+3,ty=oy/40|0;W.map[ty*MW_+tx]=1;const wx=tx*40-14-1;at(p,wx,oy);const e3=T.spawnMob(0,{x:wx-6,y:oy},false);e3.sp=1;e3.stunT=0;e3.aware=false;T.bodyStep();ok(!T.blocked(p.x,p.y,p.r),'a push never puts anyone into a wall');W.map[ty*MW_+tx]=0;g.enemies=[]}
  {g.enemies=[];at(q,ox,oy);at(p,ox+200,oy);p.tpT=0;g.p=p;p.actions.push({n:'tp',v:q.id});st(1);const d=Math.hypot(p.x-q.x,p.y-q.y);ok(d>=p.r+q.r+T.BODY.gap-.01&&d<120,'Teleport lands you beside your teammate, clear of their body')}
 }
+// Camera Phase 7 (VOXEL_CAMERA_PLAN B2): how enemies react. Minions fully, elites less, bosses never thrown, pulled or frozen.
+{const r=mk(),p=s.createRoom(r,'Prodigy',null,'Thrower');T.enter(r);const g=G();g.enemies=[];g.spawnT=1e9;g.p=p;const C=T.CC,dt=1/30;
+ const foe=(dx,dy,o={})=>{const e=T.spawnMob(0,{x:p.x+dx,y:p.y+dy},false);Object.assign(e,{hp:1e6,maxHp:1e6,cd:99,aware:false,kx:0,ky:0,sp:80},o);e.mob=o.mob;if(o.boss)e.kind='boss';delete e.boss;return e};
+ const fly=e=>{let top=0,n=0;while((e.airT>0||n===0)&&n<200){T.ccStep(e,dt);top=Math.max(top,e.az||0);n++}return{top,t:n*dt}};
+ {const e=foe(60,0);ok(T.throwFoe(e,1)&&e.airT>0,'a minion is thrown up');const m=e.airM,f=fly(e);ok(Math.abs(m-.9)<1e-9&&f.top>=85&&f.top<=90&&e.az===0&&e.stunT>=C.air.getUp-1e-9,'a full-power throw lifts 90 for 0.9 s, lands, then a 0.35 s get-up (top '+f.top+')')}
+ {const e=foe(60,0,{mob:'strong'});ok(T.ccTier(e)===1&&!T.throwFoe(e,1)&&T.throwFoe(e,1),'an elite needs two throws')}
+ {const b=foe(90,0,{boss:1});b.staggerT=3;ok(!T.throwFoe(b,1)&&!T.pullFoe(b,p.x,p.y)&&!T.freezeFoe(b)&&!(b.airT>0)&&!(b.pullT>0)&&!(b.frozenT>0)&&b.slowT>0,'a boss is never thrown, pulled or frozen, even in its stagger break; a freeze slows it instead')}
+ {const e=foe(60,0);e.fin={b:0};ok(!T.throwFoe(e,1)&&!T.freezeFoe(e),'nothing in a final attack is thrown or frozen (the villain rules come first)')}
+ {const e=foe(60,0);T.throwFoe(e,0);const a=e.airM;ok(T.ccJuggle(e)&&T.ccJuggle(e)&&!T.ccJuggle(e)&&Math.abs(e.airM-a-.5)<1e-9,'a hit in the air keeps a minion up 0.25 s longer, at most twice a throw')}
+ {const e=foe(60,0);T.throwFoe(e,0);const t1=e.airM;fly(e);e.stunT=0;T.throwFoe(e,0);const t2=e.airM;for(let i=0;i<6;i++)T.throwFoe(e,0)||0;e.airT=0;e.ccR=5;T.throwFoe(e,0);
+  ok(Math.abs(t1-.6)<1e-9&&t2<t1&&Math.abs(e.airM-.6*C.res.floor)<1e-9,'control fades with use: the second throw is shorter ('+t2.toFixed(2)+' s), never below 30%');
+  e.airT=0;e.az=0;const r0=e.ccR;T.ccStep(e,1);ok(Math.abs(e.ccR-(r0-C.res.fade))<1e-9,'resistance fades by 0.2 a second')}
+ {const e=foe(200,0),m=foe(200,40,{mob:'strong'});T.pullFoe(e,p.x,p.y);T.pullFoe(m,p.x,p.y);const x0=m.x;for(let i=0;i<30;i++){T.ccStep(e,dt);T.ccStep(m,dt)}
+  ok(Math.abs(Math.hypot(e.x-p.x,e.y-p.y)-C.pull.stop)<1||e.pullT===0,'a pull drags a minion in and stops 20 short ('+Math.hypot(e.x-p.x,e.y-p.y).toFixed(1)+')');ok(m.pullS===C.pull.speed/2&&m.x<x0,'elites are pulled at half speed')}
+ {const e=foe(60,0),m=foe(60,30,{mob:'strong'});T.freezeFoe(e);T.freezeFoe(m);ok(Math.abs(e.frozenT-1.5)<1e-9&&Math.abs(m.frozenT-.75)<1e-9,'frozen solid: 1.5 s for a minion, 0.75 s for an elite');
+  T.hitEnemy(e,10,0,0,true);ok(e.frozenT===0&&g.fx.some(f=>f.k==='kit'&&f.p==='ice'),'a heavy hit ends a freeze early with a shatter burst');
+  const t=foe(60,-30);t.frozenT=2;t.tsBy=p.id;T.hitEnemy(t,10,0,0,true);ok(t.frozenT===2,'Time Stop keeps its own rules')}
+ {const W=g.w,ox=p.x,oy=p.y,tx=(ox/40|0)+4,ty=oy/40|0;for(let j=-2;j<=2;j++)W.map[(ty+j)*MW_+tx]=1;const e=foe(tx*40-ox-40,0);e.lastD=100;e.kx=900;e.ky=0;const hp=e.hp;
+  for(let i=0;i<10&&!(e.stunT>0);i++){s.step(r,dt);r.ev.length=0}
+  ok(e.stunT>0&&hp-e.hp>=15&&hp-e.hp<=16,'a minion knocked into a wall fast is stunned and takes 15% of the last hit ('+(hp-e.hp)+')');for(let j=-2;j<=2;j++)W.map[(ty+j)*MW_+tx]=0;
+  const k=foe(30,0);k.hp=5;k.lastD=1e4;T.ccSlam(k,999);ok(k.hp===1&&!k.dead,'a wall slam never kills')}
+ {g.enemies=[];const pr=s.addPlayer(r,'Pyromancer',null,'Burner');g.p=pr;const e=foe(0,0);e.x=pr.x+50;e.y=pr.y;T.hitEnemy(e,10,0,0,true);const d0=Math.hypot(e.x-pr.x,e.y-pr.y);for(let i=0;i<6;i++)T.ccStep(e,dt);
+  ok(e.panicT>=0&&Math.hypot(e.x-pr.x,e.y-pr.y)>d0+5,'a heavy fire hit makes a minion run in panic');g.p=p}
+ {g.enemies=[];const E=[0,1,2,3,4,5,6,7].map(i=>foe(40+i*6,0));g.hitStop=0;for(const e of E)T.hitEnemy(e,1,0,10,true);ok(Math.abs(g.hitStop-C.stop.max)<1e-9,'hit stop grows with each enemy a heavy blow hits, up to 0.09')}
+ {g.enemies=[];g.fx=[];const e=foe(40,0);e.r=14;e.hp=1;T.hitEnemy(e,50,0,0,true);g.fx=g.fx.filter(f=>f.k==='brk');ok(g.fx.length===1&&g.fx[0].n>=6&&g.fx[0].n<=20,'a dying minion breaks into 6 to 20 blocks (drawn)')}
+ {g.enemies=[];const q=s.addPlayer(r,'Ranger',null,'Watcher');q.x=p.x+30;q.y=p.y;const e=foe(40,0);T.throwFoe(e,1);T.ccStep(e,.3);T.ccStep(e,.05);g.p=p;T.kitFire(p,'u');r.ev.length=0;s.step(r,1/30);
+  const sy=require('./sync'),snap=sy.snapshot(r,q,sy.newClient(),1),js=JSON.stringify(snap.e||{});
+  ok(e.az>0&&/"az":\d+/.test(js)&&!/"(airT|airM|airH|ccR|pullX|lastD)"/.test(js),'online, a second player gets the height of an enemy in the air (az) and none of the server-side bookkeeping');
+  ok(snap.v&&snap.v.some(v=>v[0]==='f'&&v[1].k==='kit'),'online, a second player sees the kit pieces')}
+ g.enemies=[]}
+// Camera Phase 8 (B3): every character's ability and ultimate use the kit, and their reactions go through the Phase 7 rules
+{const P=['rune','pillar','dome','ring','tornado','ice','meteor','summon','chain','field'],R=['throw','pull','freeze','push','slow','stun','panic'],W='saec6l';
+ const names=Object.keys(T.ABILITIES),good=names.every(n=>{const L=T.KIT_LOOK[n];if(!L||!L.u)return false;for(const k of ['f','u'])for(const q of L[k]||[])if(!P.includes(q[0])||!W.includes(q[2]))return false;for(const k of ['fr','ur'])if(L[k]&&(!R.includes(L[k][0])||!W.includes(L[k][3])))return false;return true});
+ ok(names.length===40&&good,'all 40 characters have kit pieces for their ultimate (and ability), each a known piece and reaction');
+ const r=mk(),p=s.createRoom(r,'Prodigy',null,'Slugger');T.enter(r);const g=G();g.enemies=[];g.spawnT=1e9;g.p=p;
+ const foe=(dx,o={})=>{const e=T.spawnMob(0,{x:p.x+dx,y:p.y},false);Object.assign(e,{hp:1e6,maxHp:1e6,cd:99,aware:false,sp:80},o);return e};
+ const m=foe(80);g.fx=[];p.rage=100;p.actions.push({n:'ult'});let up=0;const sent=[];for(let i=0;i<30;i++){s.step(r,1/30);for(const v of r.ev)if(v.e&&v.e[0]==='f')sent.push(v.e[1]);r.ev.length=0;up=Math.max(up,m.az||0)}
+ const kits=sent.filter(f=>f.k==='kit');ok(kits.length>=2&&kits.every(f=>f.by===(p.id||1)),'the ultimate starts kit pieces, marked with who made them ('+kits.length+')');
+ const b=foe(-90);b.kind='boss';T.kitReact(p,T.KIT_LOOK.Prodigy.ur,p);ok(up>0&&!(b.airT>0),"Prodigy's Power Play throws the minions near up (to "+up+"), never the boss");b.kind='mob';g.enemies=g.enemies.filter(e=>e!==b);
+ const said=()=>r.ev.filter(v=>v.e&&v.e[0]==='x').map(v=>({y:v.e[2],s:v.e[3],c:v.e[4]}));
+ g.enemies=[];r.ev.length=0;const e=foe(60);for(let i=0;i<7;i++)T.dmgNum(e,10+i,false,'burn');const X=said(),ys=X.slice(0,5).map(t=>t.y);
+ ok(X.length===7&&ys.every((y,i)=>i===0||Math.abs(ys[i-1]-y-14)<=1)&&X[5].s==='75'&&X[0].c==='#ffa070','damage numbers on one enemy within 0.25 s stack 14 px apart, 5 high, then roll into one total, in the element colour');
+ r.ev.length=0;const E=[0,1,2,3,4,5].map(i=>foe(40+i*4));T.blast(p.x,p.y,200,5,0,0);ok(said().some(t=>/^Total \d+/.test(t.s)),'an area hit on 5 or more enemies shows one total over the caster');r.ev.length=0;g.enemies=[]}
+
 console.log('\n'+n+' checks passed');

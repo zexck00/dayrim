@@ -15,18 +15,28 @@ export const CAM_ZONES={
   fly:{th:70*DEG,dm:2,w:4}// the start of a stage: from high above down to the play view
 };
 export const CAM_FLY=2.5,CAM_JUMP={th:4*DEG,dm:1.08};
+/* "Camera motion: Calm", the default since 2026-12-10 (VOXEL_CAMERA_PLAN 7b, Phase 5.5): the owner found Full too dizzy.
+   Tilt stays within 38° to 46°, distance within 0.92 to 1.2, zones blend over about 2.5 s, water jumps change nothing,
+   the fly-in is short and low, and shake has no roll. */
+export const CAM_SOFT={
+  open:{th:43*DEG,dm:1.04,w:1.5},forest:{th:38*DEG,dm:.92,w:1.5},haven:{th:40*DEG,dm:.96,w:1.5},
+  fight:{th:42*DEG,dm:1,w:1.5,max:1.15},boss:{th:46*DEG,dm:1.05,w:1.5,max:1.2},talk:{th:38*DEG,dm:.85,w:3},
+  fly:{th:55*DEG,dm:1.4},flyT:1.6,shake:{move:5,roll:0},hold:1};
+const ease=k=>k*k*(3-2*k);
 const lerp=(a,b,k)=>a+(b-a)*k,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 /* What the view wants. s: {calm, talk, boss:{d} (hero to boss), foes:{n,d} (foes within 300 and the farthest of them),
    haven, dense (0..1, share of wall tiles within 6 tiles), jump, fly (seconds since the stage began, or -1)}.
    Returns {th, dm, w, zone}. */
 export function camZone(s){
   if(s.calm)return Object.assign({zone:'calm'},CAM_ZONES.calm);
-  let z;
-  if(s.talk)z=Object.assign({zone:'talk'},CAM_ZONES.talk);
-  else if(s.boss){z=Object.assign({zone:'boss'},CAM_ZONES.boss);z.dm=clamp(s.boss.d/320,1.1,1.45)}
-  else if(s.foes&&s.foes.n>=3){z=Object.assign({zone:'fight'},CAM_ZONES.fight);z.dm=clamp(s.foes.d/280,1,1.25)}
-  else if(s.haven)z=Object.assign({zone:'haven'},CAM_ZONES.haven);
-  else{const k=clamp(((s.dense||0)-.15)/.3,0,1),o=CAM_ZONES.open,f=CAM_ZONES.forest;z={zone:k>.5?'forest':'open',th:lerp(o.th,f.th,k),dm:lerp(o.dm,f.dm,k),w:4}}
+  let z;const Z=s.soft?CAM_SOFT:CAM_ZONES;
+  if(s.talk)z=Object.assign({zone:'talk'},Z.talk);
+  else if(s.boss){z=Object.assign({zone:'boss'},Z.boss);z.dm=s.soft?clamp(s.boss.d/380,Z.boss.dm,Z.boss.max):clamp(s.boss.d/320,1.1,1.45)}
+  else if(s.foes&&s.foes.n>=3){z=Object.assign({zone:'fight'},Z.fight);z.dm=clamp(s.foes.d/280,1,s.soft?Z.fight.max:1.25)}
+  else if(s.haven)z=Object.assign({zone:'haven'},Z.haven);
+  else{const k=clamp(((s.dense||0)-.15)/.3,0,1),o=Z.open,f=Z.forest;z={zone:k>.5?'forest':'open',th:lerp(o.th,f.th,k),dm:lerp(o.dm,f.dm,k),w:s.soft?Z.open.w:4}}
+  delete z.max;
+  if(s.soft){if(s.fly>=0&&s.fly<CAM_SOFT.flyT){const e=ease(s.fly/CAM_SOFT.flyT),F=CAM_SOFT.fly;z={zone:'fly',th:lerp(F.th,z.th,e),dm:lerp(F.dm,z.dm,e),w:30}}return z}
   if(s.jump){z.th+=CAM_JUMP.th;z.dm*=CAM_JUMP.dm}
   // the fly-in: from 70° and twice as far, easing down to the zone over 2.5 s (the springs follow it closely)
   if(s.fly>=0&&s.fly<CAM_FLY){const e=1-Math.pow(1-s.fly/CAM_FLY,3),F=CAM_ZONES.fly;z={zone:'fly',th:lerp(F.th,z.th,e),dm:lerp(F.dm,z.dm,e),w:30}}
@@ -36,8 +46,12 @@ export function camSpring(o,k,v,g,w,dt,gv=0){const x0=o[k]-(g-gv*dt),v0=o[v]-gv,
 /* Shake from trauma (0..1): the camera moves and rolls by trauma², on a smooth wobble. Returns {x, y, roll}. */
 const wob=(t,a)=>(Math.sin(t*a)+Math.sin(t*a*1.71+1.3)*.6+Math.sin(t*a*2.93+4.1)*.3)/1.9;
 export const CAM_SHAKE={move:9,roll:1.5*DEG};
-export function camShake(trauma,t,calm){if(calm||!(trauma>0))return{x:0,y:0,roll:0};const q=Math.min(1,trauma)**2;
-  return{x:CAM_SHAKE.move*q*wob(t,31),y:CAM_SHAKE.move*q*wob(t+7,29),roll:CAM_SHAKE.roll*q*wob(t+3,23)}}
+export function camShake(trauma,t,calm,soft){if(calm||!(trauma>0))return{x:0,y:0,roll:0};const q=Math.min(1,trauma)**(soft?3:2),K=soft?CAM_SOFT.shake:CAM_SHAKE;
+  // Calm: trauma³ (it dies away about twice as fast), half the movement and no roll
+  return{x:K.move*q*wob(t,31),y:K.move*q*wob(t+7,29),roll:K.roll*q*wob(t+3,23)}}
+/* Calm Follow (Phase 5.5): the step of the view toward its goal never moves faster than cap (units a second) */
+export function camCap(o,x0,y0,cap,dt){if(!(dt>0)||!(cap>0))return false;const dx=o.x-x0,dy=o.y-y0,d=Math.hypot(dx,dy),m=cap*dt;if(d<=m)return false;
+  o.x=x0+dx/d*m;o.y=y0+dy/d*m;const v=Math.hypot(o.vx,o.vy);if(v>cap){o.vx*=cap/v;o.vy*=cap/v}return true}
 /* Foreground props (A3, follow camera only): up to 6 big clumps standing on the ground just below the bottom edge of the
    screen, tall enough to rise into the frame. They stand on a fixed grid, so they slide past faster than the ground behind
    them (parallax) as the view moves. Returns [{x,y,h,r}]: ground point, height and a 0..1 variety number. */

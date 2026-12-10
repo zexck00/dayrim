@@ -17,7 +17,7 @@ import {themeFor,STAGE_THEMES} from './stages.js';
 import {DAYRIM64,hexToRgb,nearest} from './palette.js';
 import {createHeroes,createDynBlocks,isoMatrix,isoDepth,isoInView,BILL_V,ISO_R,ISO_U,camMatrix,camDepth,camInView,CAM_NEAR,LIFE} from './voxel.js';
 export {ISO_R,ISO_U,isoProject,isoUnproject,isoScale,isoSpan,isoInView,isoDepth,ISO_TURN,ISO_ELEV,HOUSE,createPreview,CAM_FOV,camFit,camMatrix,camDepth,camProject,camUnproject,camInView,camCorners,camArea,camSpan} from './voxel.js';
-export {CAM_ZONES,CAM_FLY,camZone,camSpring,camShake,camForeground} from './camera.js';
+export {CAM_ZONES,CAM_FLY,CAM_SOFT,camZone,camSpring,camShake,camCap,camForeground} from './camera.js';
 export {GROUND} from './weather.js';
 export {BOSS_BLOCKS} from './bosses.js';
 import {camForeground} from './camera.js';

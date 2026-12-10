@@ -532,6 +532,38 @@ Rules, so it runs on the server and needs checks and the balance bot (Rule 5).
 
 **Order:** 5.5, then 6, 7 and 8. 5.5 is small and can ship on its own. 6 and 8 are drawing (8 also has a few rule rows), 7 is rules.
 
+### Phases 5.5 to 8 as built (2026-12-10, prototype)
+
+The owner asked to build all four at once ("please build 5.5 until 8"), so the review stops between them were skipped. The
+owner also set the rule for conflicts: **the finished voxel villain phases (1 to 10) always come first and the camera work is
+secondary.** Nobody has played any of it.
+
+- **5.5, calm Follow (Z-178).** `CAM_SOFT`, `camCap` and the soft shake in `three/camera.js`; `VCAM_SOFT`, `vxCamSoftAim` and
+  the 1 s zone hold in `effects3d.js`. Settings: Camera motion Calm (default) / Full / Reduced; a saved Full becomes Calm once.
+  Measured in the page (Stage 2, a zigzag at sprint speed and a 200-unit dash): fastest camera move 408 against 2253 with Full
+  (the cap is 407), mean acceleration 872 against 4647, fastest tilt change 2.4 to 5.8° a second against 15.8.
+- **6, the kit (Z-179).** The ten pieces are block pieces in `effects3d.js` (`VKIT`), not in `three/combat.js` as planned: voxel
+  effects are drawn with the block layer (`vxB`), and `combat.js` is the light and glow layer. Today's voxel effects were not
+  moved onto it, to leave the villain phases' drawing as it is; the kit draws the hero-side effects that had no block drawing
+  (`VKIT_MAP`: shield slam, flame wave, meteor hit, snare, shield, ram, hook sweep, time fan, rewind, heal link, soak) and the
+  new `k:'kit'` entries. Villain and boss kinds (`VKIT_VILLAIN`) are never handed to it. Player pieces shrink to 60% while a
+  boss warns; allies' pieces are 30% fainter. The 2D danger drawings stay above the blocks.
+- **7, reactions (Z-180).** `CC`, `throwFoe`, `ccJuggle`, `pullFoe`, `freezeFoe`, `panicFoe`, `ccStep`, `ccSlam` in `game.js`.
+  Bosses are never thrown, pulled or frozen (the plan allowed a throw in the stagger break; dropped, villain rules first), and
+  nothing in a final attack (`e.fin`) is moved. Flinch was already drawn by the villain phases (`vxFoeHit`), so nothing new.
+  `G.hitStop` only slows the browser's own loop and the server room never pauses (checked); it now grows 0.01 per enemy a heavy
+  blow hits, up to 0.09. Online only `az` (height in the air) is new in the snapshot; the internals are in `ENEMY_SKIP`. An
+  enemy in the air is drawn higher in both views (`render.js`). Minions break into 6 to 20 blocks on death (`brk`); villains'
+  and bosses' death scenes are unchanged.
+- **8, every character (Z-181).** `KIT_LOOK`, `kitFire` and `kitReact` in `game.js`: all 40 characters, called when an ability
+  lands (`ABILITY_FIRE`) and when an ultimate starts (`ultHit`). Ability numbers are unchanged; the throws, pulls, freezes,
+  pushes, slows, stuns and panics in the table are the rule changes. Meteors throw what they land on. Stacked damage numbers
+  (`dmgNum`) and the area total live in the rules, because the server sends floating text. Slow motion on a boss kill (0.4 s
+  at 30%) is single-player only: online the server keeps the room's time. The camera does not zoom for it.
+- **Checks:** see the TASKS snapshot of 2026-12-10 for the counts and the balance bot. Pictures:
+  `docs/playtests/voxel-camera/2026-12-10-phase6-kit-and-throw.jpg` and `2026-12-10-phase8-villain-final-under-calm-camera.jpg`.
+  Not done: all 40 characters were not pictured one by one, and no online check with two tabs was made.
+
 ## 8. Checks
 
 - **`test-three.mjs`:**

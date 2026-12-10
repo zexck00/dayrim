@@ -994,11 +994,14 @@ function render(){
   drawGuide(VX);
   if(D3)ctx=W3.octx;
   const list=[...G.enemies.filter(e=>!concealed(e,G.p)),...risenViews(),...G.players.filter(q=>!(q.respawnT>0)),...G.loot,...G.npcs,...G.w.props.filter(inView)].filter(inView).sort((a,b)=>a.y-b.y);
-  const lc=ctx,lm=ctx.getTransform();list.forEach(o=>{try{
+  const lc=ctx,lm=ctx.getTransform();list.forEach(o=>{
+    /* thrown up (camera Phase 7): an enemy in the air is drawn az higher in both views; bosses are never thrown */
+    const az=o.az>0&&o.kind!=='boss'?o.az:0,hn=VX?W3.heroes.length:0,bn=VX?W3.blocks.length:0;if(az){ctx.save();ctx.translate(0,-az)}try{
     /* risen===1 is a raised minion. The Sage keeps the list of them in the same field, and used to be drawn as one, flat on the ground. */
     if(o.risen===1){drawRisen(o,VX);return}if(o.stats){if(VX&&vxHero(o)){W3.skip=o;try{vxActor(o,drawPlayer,340,320,250)}finally{W3.skip=null}if(!(o.respawnT>0)){vxPushHero(o);if(riding(o))W3.heroes.push(vxTruckOf(o))}}else if(D3&&(riding(o)||batForm(o)||wolfForm(o)||o.pet))w3Boss(o,drawPlayer);else drawPlayer(o);if((G.mp||o.ai)&&o!==G.p){if(VX)W3.tags.push({o,up:72+tagLift(o),draw:()=>drawTag(o)});else drawTag(o)}if(o.deadT>0){if(VX)vxDowned(o);drawDowned(o)}}else if(typeof o.t==='string'){if(D3)w3Prop(o);else drawProp(o)}else if(o.kind==='boss'){if(VX&&vxBoss(o))vxBossDraw(o);else{if(D3)w3Boss(o,drawBoss);else drawBoss(o);drawCombatMarker(o);drawTargetMark(o)}}else if(o.kind==='rival'){if(VX&&!o.mob&&vxFoe(o))vxFoeDraw(o);else if(VX){const mob=vxMinion(o),blk=mob||vxFoe(o);if(blk){W3.heroes.push(mob?vxMinionOf(o):vxFoeOf(o));W3.skip={char:o.name}}try{vxActor(o,e=>{drawRival(e);drawCombatMarker(e);drawTargetMark(e);if(e.title)drawStoryEliteTag(e)})}finally{if(blk)W3.skip=null}}else{drawRival(o);drawCombatMarker(o);drawTargetMark(o);if(o.title)drawStoryEliteTag(o)}}else if(o.name&&o.quip!==undefined){if(VX)vxNpc(o);else drawNpc(o)}else if(VX&&vxLoot(o)){}else drawLoot(o)
     /* one actor that cannot be drawn must not stop the whole picture */
-    }catch(err){ctx=lc;ctx.setTransform(lm);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';W3.skip=null;if(!window.__actorErr){window.__actorErr=err.message;console.error(err)}}});
+    }catch(err){ctx=lc;ctx.setTransform(lm);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';W3.skip=null;if(!window.__actorErr){window.__actorErr=err.message;console.error(err)}}
+    if(az){ctx.restore();if(VX){for(let i=hn;i<W3.heroes.length;i++)W3.heroes[i].z=(W3.heroes[i].z||0)+az;for(let i=bn;i<W3.blocks.length;i+=6)W3.blocks[i+2]+=az}}});
   if(aimLock&&lockValid(aimLock)){const e=aimLock;if(VX)vxLockMark(e);else{const h=e.ah||(e.kind==='boss'?100:60),y=e.y-h-14,sp=reduced?0:G.t*3,R=14+Math.sin(G.t*6)*2;ctx.save();ctx.strokeStyle='#ff9a50';ctx.lineWidth=3;for(let i=0;i<4;i++){const a=sp+i*TAU/4;ctx.beginPath();ctx.arc(e.x,y,R,a,a+.9);ctx.stroke()}ctx.fillStyle='#ffd070';ctx.beginPath();ctx.moveTo(e.x,y+R+10);ctx.lineTo(e.x-6,y+R+2);ctx.lineTo(e.x+6,y+R+2);ctx.closePath();ctx.fill();ctx.restore()}}
   if(W3.opts.lineup==='bosses')lineBosses(D3,VX);else if(VX&&W3.opts.lineup)vxLineup();
   drawTimeFx();drawSigFx();

@@ -7,7 +7,7 @@ import {WALL_LOOK,landShape,buildLand,groundField,RELIEF} from '../three/land.js
 import {STAGE_THEMES,THEME_KEYS,themeFor} from '../three/stages.js';
 import {TREE_KINDS,EXTRA_KINDS,scatterExtras,createScatter,waterBorders,kitGeometry} from '../three/vegetation.js';
 import {WEATHER} from '../three/vfx.js';
-import {CAM_ZONES,CAM_FLY,camZone,camSpring,camShake,camForeground} from '../three/camera.js';
+import {CAM_ZONES,CAM_FLY,CAM_SOFT,camZone,camSpring,camShake,camCap,camForeground} from '../three/camera.js';
 import {isoMatrix,isoProject,isoUnproject,isoScale,isoSpan,isoInView,ISO_TURN,ISO_ELEV,ISO_R,ISO_U,hullVoxels,PROP_SHAPES,HOUSE,VX_ATTACK,camFit,camMatrix,camProject,camUnproject,camInView,camArea,camSpan,camDepth,CAM_FOV,footZ} from '../three/voxel.js';
 import {GROUND} from '../three/weather.js';
 let n=0;const ok=(c,m)=>{assert.ok(c,m);n++;console.log('  ok  '+m)};
@@ -68,6 +68,27 @@ ok(worst<1,'ground points land on the same screen pixel as in 2D (within '+worst
  const eye=[cx-P.D*P.F[0],cy-P.D*P.F[1]],far=camProject(P,cx,cy-1,0).y<camProject(P,cx,cy,0).y;
  ok(cover&&camInView(P,cx,cy)&&!camInView(P,cx+span*3,cy+span*3)&&!camInView(P,eye[0]-(cx-eye[0]),eye[1]-(cy-eye[1]))&&far,'the follow camera ground layer covers every screen corner, and far things and things behind the camera are culled');
  ok(camDepth(P,cx-50,cy-50)>0&&camDepth(P,cx+50,cy+50)<0,'follow camera depth grows away from the camera')}
+
+// Calm Follow (Phase 5.5, VOXEL_CAMERA_PLAN 7b): the same zone script as above, but tilt and distance stay in a narrow band,
+// change slowly, a water jump changes nothing, shake has no roll, and the view never outruns 1.3 × the hero's sprint
+{const D=180/Math.PI,dt=1/60,seq=[{dense:0},{dense:.9},{talk:1},{boss:{d:900}},{foes:{n:6,d:900}},{haven:1,jump:1},{dense:0},{boss:{d:100}}].map(z=>Object.assign({soft:1},z));
+ const ths=seq.map(z=>camZone(z).th*D),dms=seq.map(z=>camZone(z).dm);
+ ok(Math.min(...ths)>=38-1e-9&&Math.max(...ths)<=46+1e-9&&Math.min(...dms)>=.85&&Math.max(...dms)<=1.2+1e-9,'calm zones keep the tilt within 38° to 46° and the distance within 0.85 to 1.2 (talk 0.85), not 28° to 52° and up to 1.45 ('+ths.map(Math.round).join('°, ')+'°)');
+ const rate=soft=>{const o={th:40/D,vth:0,dm:1,vdm:0};let w=0;for(const s of seq){const z=camZone(Object.assign({},s,{soft}));for(let i=0;i<240;i++){const a=o.th;camSpring(o,'th','vth',z.th,z.w,dt);camSpring(o,'dm','vdm',z.dm,z.w,dt);w=Math.max(w,Math.abs(o.th-a)*D/dt)}}return w};
+ const rs=rate(1),rf=rate(0);ok(rs<6&&rs<rf/3,'calm tilt never changes faster than 6° a second ('+rs.toFixed(2)+'°/s; Full peaks at '+rf.toFixed(1)+'°/s)');
+ const j=camZone({soft:1,dense:0,jump:1}),n=camZone({soft:1,dense:0}),f0=camZone({soft:1,dense:0,fly:0}),fe=camZone({soft:1,dense:0,fly:CAM_SOFT.flyT});
+ ok(j.th===n.th&&j.dm===n.dm&&Math.abs(f0.th*D-55)<1e-9&&f0.dm===1.4&&fe.zone==='open','calm: a water jump changes nothing; the fly-in starts at 55° and 1.4 × and lands on the play view after '+CAM_SOFT.flyT+' s');
+ let roll=0,mv=0,tr=1,lastS=null,lastF=null;for(let i=0;i<120;i++){const a=camShake(tr,i*dt,false,true),b=camShake(tr,i*dt,false,false);roll=Math.max(roll,Math.abs(a.roll));mv=Math.max(mv,Math.hypot(a.x,a.y));tr*=Math.pow(.002,dt);if(i===20){lastS=Math.hypot(a.x,a.y);lastF=Math.hypot(b.x,b.y)}}
+ ok(roll===0&&mv<=5*Math.SQRT2+1e-9,'calm shake never rolls and moves at most '+mv.toFixed(2)+' units (Full: 9 and 1.5° of roll)');
+ // a hero zigzagging every 0.4 s at sprint speed, then a 260-unit dash: the capped calm spring against the Full one
+ const run=(w,cap)=>{const o={x:0,y:0,vx:0,vy:0};let hx=0,hy=0,hvx=0,top=0,acc=0,pvx=0,pvy=0;for(let i=0;i<600;i++){const t=i*dt;hvx=(Math.floor(t/.4)%2?-1:1)*313;hx+=hvx*dt;hy+=120*dt;if(i===400)hx+=260;
+   const x0=o.x,y0=o.y;camSpring(o,'x','vx',hx,w,dt,0);camSpring(o,'y','vy',hy,w,dt,0);if(cap)camCap(o,x0,y0,1.3*313,dt);const vx=(o.x-x0)/dt,vy=(o.y-y0)/dt;if(i>1){top=Math.max(top,Math.hypot(vx,vy));acc+=Math.hypot(vx-pvx,vy-pvy)/dt}pvx=vx;pvy=vy}return{top,acc:acc/598}};
+ const C=run(3.5,1),F=run(7,0);ok(C.top<=1.3*313+1e-6&&C.acc<F.acc/2,'calm view never outruns 1.3 × the sprint ('+C.top.toFixed(0)+' of '+(1.3*313).toFixed(0)+'), and shakes about half as hard through a zigzag and a dash (mean acceleration '+C.acc.toFixed(0)+' against '+F.acc.toFixed(0)+')')}
+
+// every camera function the page reaches through the 3D bundle (M.cam…, M.CAM_…) is exported by three/world.js
+{const fs=await import('node:fs'),src=fs.readFileSync(new URL('../src/effects3d.js',import.meta.url),'utf8'),w=fs.readFileSync(new URL('../three/world.js',import.meta.url),'utf8');
+ const used=[...new Set([...src.matchAll(/\b(?:M|FX3\.mod)\.((?:cam|CAM_)\w+)/g)].map(m=>m[1]))],miss=used.filter(n=>!new RegExp('\\b'+n+'\\b').test(w));
+ ok(used.length>5&&miss.length===0,'the page finds every camera function it uses in the 3D bundle'+(miss.length?' (missing: '+miss.join(', ')+')':' ('+used.length+')'))}
 
 // Camera zones (A2): every switch blends with no jump, the fly-in lands on the play view, shake dies away, and Reduced turns it all off
 {const dt=1/60,o={th:CAM_ZONES.open.th,vth:0,dm:1.1,vdm:0},seq=[{dense:0},{dense:.9},{talk:1},{boss:{d:500}},{foes:{n:4,d:260}},{haven:1,jump:1},{dense:0}];let jump=0,worst=0,settled=true;

@@ -106,6 +106,8 @@ Attacks apply a status for 4 seconds. When a **different player** hits that targ
 
 Each character's element is in section 12. In the current prototype, pairs without a named reaction create Resonance: 10% extra damage on the triggering hit and rage for both players. Same-element pairs also resonate.
 
+**Hit reactions (built 2026-12-10, camera Phase 7, prototype).** Separate from the element reactions above. Big hits move enemies by weight: minions are thrown up (40 to 90 units, 0.6 to 0.9 s, then a 0.35 s get-up), juggled at most twice, pulled, frozen solid (1.5 s), knocked into walls (+15% and a 0.3 s stun) or sent running from fire (0.6 s). Elites need two throws, are pulled at half speed and freeze for half as long. Control fades with use (+0.3 resistance each time, fading 0.2 a second, never below 30% of the time). **Differs from the plan on purpose:** bosses are never thrown, pulled or frozen, not even in their stagger break as the camera plan allowed, because the finished boss rules and block bodies of the villain phases come first (owner, 2026-12-10). Each of the 40 characters' abilities and ultimates adds its reaction from one table (`KIT_LOOK` in game.js).
+
 ## 6. Party chain and linked ultimates
 
 **Party chain:** kills by anyone extend one shared counter with the same 6-second window and tier names. Personal best combo stays in the side panel. The announcer calls tiers for the whole party.

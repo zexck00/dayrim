@@ -80,9 +80,13 @@ function wxGround(l,t,r,b){const v=WV;if(v.snow<.04&&v.wet<.04)return;const {map
 /* ---- sound ----
    Every weather is a mix of loops that keep playing for as long as it lasts, so any two can be heard together: rain at
    night is the rain loop and the night loop, a storm is heavy rain and wind with thunder on top. */
-/* ambA, the birds: 3.5 since 2026-12-08 (owner: "reduce a bit the sound of the bird"; was 4.6, about 2.4 dB louder) */
-const AMB_LEVEL={ambB:.25,ambA:3.5,wx_wind:.5,wx_night:.45,wx_rain_low:.45,wx_rain_medium:.55,wx_rain_high:.65,wx_snow:.5};
-function ambWant(){const w=G.wx||{k:'sun',lv:1},n=nightness(G.hour),day=1-n,o={ambB:1,ambA:day,wx_night:n};
+/* ambA, the birds: 2.2 since 2026-12-11 (owner: "reduce the overall sounds of the birds"; 3.5 before, 4.6 before 2026-12-08).
+   They no longer sing all the time: BIRDS.on seconds of song (5 min at most), then BIRDS.off seconds of quiet (20 min), and
+   so on, counted from when the game first plays them. They fade in and out over a few seconds (BIRDS.fade). */
+const BIRDS={on:300,off:1200,fade:4,t0:null};
+function birdsSinging(){const now=performance.now()/1000;if(BIRDS.t0===null)BIRDS.t0=now;return(now-BIRDS.t0)%(BIRDS.on+BIRDS.off)<BIRDS.on}
+const AMB_LEVEL={ambB:.25,ambA:2.2,wx_wind:.5,wx_night:.45,wx_rain_low:.45,wx_rain_medium:.55,wx_rain_high:.65,wx_snow:.5};
+function ambWant(){const w=G.wx||{k:'sun',lv:1},n=nightness(G.hour),day=1-n,o={ambB:1,ambA:birdsSinging()?day:0,wx_night:n};
   if(w.k==='breeze'){o.wx_wind=1;o.ambA*=.75;o.wx_night*=.7}
   else if(w.k==='rain'){o['wx_rain_'+(['','low','medium','high'][w.lv]||'medium')]=1;o.ambA*=[0,.5,.28,.12][w.lv]||.28;o.wx_night*=[0,.9,.75,.55][w.lv]||.75;if(w.lv===3)o.wx_wind=.35}
   else if(w.k==='snow'){o.wx_snow=1;o.wx_wind=.22;o.ambA*=.35;o.wx_night*=.5}
@@ -105,5 +109,5 @@ function gameAmbience(){const want=!muted&&!!ac&&!!G&&G.mode!=='title'&&!G.boss,
     const mix=ambWant();for(const k in AMB_LEVEL){const on=(mix[k]||0)*AMB_LEVEL[k]*(k==='ambA'&&songStage()?SONG.birds:1);let g=ambGains[k];
       if(!g){if(on<.004||!SOUND_BUF[k])continue;const s=ac.createBufferSource();g=ac.createGain();s.buffer=SOUND_BUF[k];const off=loopBlend(s,SOUND_BUF[k]);g.gain.value=0;g.src=s;g.want=-1;s.connect(g).connect(ambGain);s.start(now,off);ambGains[k]=g}
       if(on<.004){g.idle=g.idle||now;if(now-g.idle>9){try{g.src.stop()}catch(e){}g.disconnect();delete ambGains[k];continue}}else g.idle=0;
-      if(Math.abs(on-g.want)>.004){g.want=on;g.gain.setTargetAtTime(on,now,k==='ambA'?.6:1.4)}}}catch(e){}}
+      if(Math.abs(on-g.want)>.004){g.want=on;g.gain.setTargetAtTime(on,now,k==='ambA'?BIRDS.fade/3:1.4)}}}catch(e){}}
 function wxThunder(v){if(muted||!ac||!SOUND_BUF.wx_thunder||!G||G.mode==='title'||G.boss)return;try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF.wx_thunder;s.playbackRate.value=.88+Math.random()*.24;g.gain.value=v;s.connect(g).connect(ac.destination);s.start();(window.__soundLog=window.__soundLog||[]).push('wx_thunder')}catch(e){}}

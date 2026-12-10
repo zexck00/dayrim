@@ -293,11 +293,19 @@ function vxInView(o){const f=W3.f;return f.cam?FX3.mod.camInView(f.cam,o.x,o.y,9
 /* ---- Follow camera (VOXEL_CAMERA_PLAN.md A1). Drawing only: G.cam stays the rules camera. This one trails the hero on a
    critically damped spring (ω 7 for position, ω 4 for distance and pitch) with a dead zone, leads where they run (0.22 s of
    their speed, up to 70) and leans 12% toward the cursor (up to 60). Hits shake the camera itself (trauma², a little roll).
-   Settings: "Camera: Follow / Isometric" (dayrim-vxcam) and "Camera motion: Full / Reduced" (dayrim-cammotion; prefers
-   reduced motion picks Reduced). Light voxel (phones) keeps the isometric camera. ---- */
+   Settings: "Camera: Follow / Isometric" (dayrim-vxcam) and "Camera motion: Calm / Full / Reduced" (dayrim-cammotion; prefers
+   reduced motion picks Reduced). Light voxel (phones) keeps the isometric camera.
+   Calm (the default since 2026-12-10, Phase 5.5, because the owner found Full too dizzy): VCAM_SOFT below. The spring is half
+   as quick and never moves faster than 1.3 × the hero's sprint, the dead zone is 24 with a soft edge, look-ahead (36) waits
+   for 0.3 s of running one way and the mouse lean (24) ignores flicks; both are smoothed on their own springs, so no target
+   jerks the view. A new zone must hold 1 s before the view starts to change. ---- */
 const VCAM_K={wPos:7,wDist:4,dead:8,lead:.22,leadMax:70,lean:.12,leanMax:60,snap:400};
+const VCAM_SOFT={wPos:3.5,dead:24,lead:.12,leadMax:36,leadW:1.5,leadAfter:.3,lean:.04,leanMax:24,leanW:2,flick:1500,cap:1.3,sprint:1.9,gvK:4,drift:2};
 const VCAM={x:null,y:null,vx:0,vy:0,gx:0,gy:0,gvx:0,gvy:0,hx:0,hy:0,hvx:0,hvy:0,t:null,G:null,th:null,vth:0,dm:1,vdm:0,fov:null,vfov:0,area:null};
-let vxCamIso=store.get('dayrim-vxcam')==='iso',camMotion=store.get('dayrim-cammotion')||(reduced?'reduced':'full');
+let vxCamIso=store.get('dayrim-vxcam')==='iso',camMotion=store.get('dayrim-cammotion')||(reduced?'reduced':'calm');
+// a "full" saved before Calm existed becomes Calm once, since the owner found Full too strong (choosing Full again sticks)
+if(camMotion==='full'&&!store.get('dayrim-cammotion2')){camMotion='calm';store.set('dayrim-cammotion','calm')}store.set('dayrim-cammotion2','1');
+const CAM_MOTIONS=['calm','full','reduced'],camSoft=()=>camMotion==='calm';
 const vxFollow=()=>!vxCamIso&&!VX_SPD.light&&W3.opts.camera!=='iso';
 const camCalm=()=>camMotion==='reduced';
 /* The ground area matches the isometric view at 40°: the follow camera's scale is the isometric one times this */
@@ -313,9 +321,27 @@ function vxCamWant(){const M=FX3.mod,p=G.p,fov=M.CAM_FOV;if(!p||G.mode==='title'
   if(VCAM.flyWait&&G.mode==='play'){VCAM.flyWait=false;VCAM.flyAt=performance.now()}
   if(VCAM.hold&&(p.dashT>0||p.chg>0))return VCAM.hold;
   let foes=null,boss=null;if(!camCalm()){let n=0,d=0;for(const e of G.enemies){if(e.dead||e.hp<=0)continue;const k=Math.hypot(e.x-p.x,e.y-p.y);if(e===G.boss&&G.arena)boss={d:k};else if(k<300){n++;d=Math.max(d,k)}}foes={n,d}}
-  const z=M.camZone({calm:camCalm(),talk:G.mode==='talk'||(typeof DLG!=='undefined'&&DLG.on),boss,foes,haven:!!p.nearSafe,dense:camCalm()?0:vxDense(p),
+  const z=M.camZone({calm:camCalm(),soft:camSoft(),talk:G.mode==='talk'||(typeof DLG!=='undefined'&&DLG.on),boss,foes,haven:!!p.nearSafe,dense:camCalm()?0:vxDense(p),
     jump:typeof jumpOf==='function'&&jumpOf(p)>=0,fly:camCalm()?-1:(performance.now()-VCAM.flyAt)/1000});
-  z.fov=fov;return VCAM.hold=z}
+  z.fov=fov;
+  // Calm: a new zone must hold for 1 s before the view starts to change (forest and open don't flicker at their edge);
+  // talk, the fly-in and the title change at once, and inside one zone its numbers (a fight widening) follow straight away
+  if(camSoft()&&VCAM.zw&&z.zone!==VCAM.zw.zone&&!/^(talk|fly|title)$/.test(z.zone)&&!/^(talk|fly|title)$/.test(VCAM.zw.zone)){const now=G.t;
+    if(VCAM.zn!==z.zone){VCAM.zn=z.zone;VCAM.znT=now}if(now-VCAM.znT<M.CAM_SOFT.hold)return VCAM.hold=VCAM.zw}
+  VCAM.zn=null;VCAM.zw=z;return VCAM.hold=z}
+/* Calm look-ahead and mouse lean (Phase 5.5): each on its own critically damped spring. Look-ahead starts only after
+   0.3 s of running the same way, so a quick left-right dodge never swings the view; the lean holds still while the cursor
+   is flicked faster than 1500 px a second. */
+function vxCamSoftAim(p,dt){const K=VCAM_SOFT,M=FX3.mod;if(VCAM.lx===undefined)Object.assign(VCAM,{lx:0,ly:0,lvx:0,lvy:0,mx:0,my:0,mvx:0,mvy:0,runT:0});
+  const vx=VCAM.hvx,vy=VCAM.hvy,v=Math.hypot(vx,vy);
+  if(v>40){const d=VCAM.rdx!==undefined?(vx*VCAM.rdx+vy*VCAM.rdy)/v:0;VCAM.runT=d>.8?VCAM.runT+dt:0;VCAM.rdx=vx/v;VCAM.rdy=vy/v}else VCAM.runT=0;
+  let gx=0,gy=0;if(VCAM.runT>=K.leadAfter){gx=vx*K.lead;gy=vy*K.lead;const l=Math.hypot(gx,gy);if(l>K.leadMax){gx*=K.leadMax/l;gy*=K.leadMax/l}}
+  let ax=VCAM.max0||0,ay=VCAM.may0||0;
+  if(!touchMode&&mouse.sx!==undefined&&G.mode==='play'){const fs=dt>0&&VCAM.msx!==undefined?Math.hypot(mouse.sx-VCAM.msx,mouse.sy-VCAM.msy)/dt:0;VCAM.msx=mouse.sx;VCAM.msy=mouse.sy;
+    if(fs<K.flick){ax=(mouse.x-p.x)*K.lean;ay=(mouse.y-p.y)*K.lean;const m=Math.hypot(ax,ay);if(m>K.leanMax){ax*=K.leanMax/m;ay*=K.leanMax/m}}}else{ax=ay=0}
+  VCAM.max0=ax;VCAM.may0=ay;
+  if(dt>0){const sp=M.camSpring;sp(VCAM,'lx','lvx',gx,K.leadW,dt);sp(VCAM,'ly','lvy',gy,K.leadW,dt);sp(VCAM,'mx','mvx',ax,K.leanW,dt);sp(VCAM,'my','mvy',ay,K.leanW,dt)}
+  return{x:VCAM.lx+VCAM.mx,y:VCAM.ly+VCAM.my}}
 ['keydown','pointerdown'].forEach(n=>addEventListener(n,()=>{if(VCAM.flyAt>0&&performance.now()-VCAM.flyAt<FX3_FLY_MS)VCAM.flyAt=-1e9},{capture:true,passive:true}));
 const FX3_FLY_MS=2500;
 function vxCamStep(rc){const M=FX3.mod,p=G.p,t=G.t,first=VCAM.x===null||VCAM.G!==G;let dt=first||VCAM.t===null?0:Math.min(.1,Math.max(0,t-VCAM.t));VCAM.t=t;
@@ -324,17 +350,22 @@ function vxCamStep(rc){const M=FX3.mod,p=G.p,t=G.t,first=VCAM.x===null||VCAM.G!=
   if(dt>0&&!jump){const k=Math.min(1,dt*10);VCAM.hvx+=((hx-VCAM.hx)/dt-VCAM.hvx)*k;VCAM.hvy+=((hy-VCAM.hy)/dt-VCAM.hvy)*k}else if(jump||first){VCAM.hvx=VCAM.hvy=0}
   const still=dt===0&&!first&&!jump;if(!still){VCAM.hx=hx;VCAM.hy=hy}
   // where the view wants to be: the hero, led by their speed, leaning toward the cursor
-  let tx=hx,ty=hy;if(still){tx=VCAM.tx;ty=VCAM.ty}else if(play&&!camCalm()){let lx=VCAM.hvx*VCAM_K.lead,ly=VCAM.hvy*VCAM_K.lead,l=Math.hypot(lx,ly);if(l>VCAM_K.leadMax){lx*=VCAM_K.leadMax/l;ly*=VCAM_K.leadMax/l}tx+=lx;ty+=ly;
+  const soft=camSoft(),K=soft?VCAM_SOFT:VCAM_K;
+  let tx=hx,ty=hy;if(still){tx=VCAM.tx;ty=VCAM.ty}else if(play&&soft){const L=vxCamSoftAim(p,dt);tx+=L.x;ty+=L.y}else if(play&&!camCalm()){let lx=VCAM.hvx*VCAM_K.lead,ly=VCAM.hvy*VCAM_K.lead,l=Math.hypot(lx,ly);if(l>VCAM_K.leadMax){lx*=VCAM_K.leadMax/l;ly*=VCAM_K.leadMax/l}tx+=lx;ty+=ly;
     if(!touchMode&&mouse.sx!==undefined&&G.mode==='play'){let mx=(mouse.x-p.x)*VCAM_K.lean,my=(mouse.y-p.y)*VCAM_K.lean,m=Math.hypot(mx,my);if(m>VCAM_K.leanMax){mx*=VCAM_K.leanMax/m;my*=VCAM_K.leanMax/m}tx+=mx;ty+=my}}
   VCAM.tx=tx;VCAM.ty=ty;const want=vxCamWant();
-  if(first||jump){Object.assign(VCAM,{x:tx,y:ty,gx:tx,gy:ty,vx:0,vy:0,gvx:0,gvy:0,G,th:want.th,vth:0,dm:want.dm,vdm:0,fov:want.fov,vfov:0});dt=0}
-  // the dead zone: small moves of the goal inside it leave the view still
-  {const ox=VCAM.gx,oy=VCAM.gy,dx=tx-ox,dy=ty-oy,d=Math.hypot(dx,dy);if(d>VCAM_K.dead){VCAM.gx=tx-dx/d*VCAM_K.dead;VCAM.gy=ty-dy/d*VCAM_K.dead}
-    if(dt>0){const k=Math.min(1,dt*12);VCAM.gvx+=((VCAM.gx-ox)/dt-VCAM.gvx)*k;VCAM.gvy+=((VCAM.gy-oy)/dt-VCAM.gvy)*k}}
-  if(dt>0){const sp=M.camSpring;sp(VCAM,'x','vx',VCAM.gx,VCAM_K.wPos,dt,VCAM.gvx);sp(VCAM,'y','vy',VCAM.gy,VCAM_K.wPos,dt,VCAM.gvy);
+  if(first||jump){Object.assign(VCAM,{x:tx,y:ty,gx:tx,gy:ty,vx:0,vy:0,gvx:0,gvy:0,G,th:want.th,vth:0,dm:want.dm,vdm:0,fov:want.fov,vfov:0,lx:0,ly:0,lvx:0,lvy:0,mx:0,my:0,mvx:0,mvy:0,runT:0});dt=0}
+  // the dead zone: small moves of the goal inside it leave the view still. Calm adds a soft edge: past half the zone the
+  // goal drifts gently toward the hero, so the hard edge is rarely reached and the view starts moving slowly
+  {const ox=VCAM.gx,oy=VCAM.gy,dx=tx-ox,dy=ty-oy,d=Math.hypot(dx,dy);
+    if(soft&&dt>0&&d>K.dead*.5){const m=(d-K.dead*.5)*(1-Math.exp(-K.drift*dt));VCAM.gx+=dx/d*m;VCAM.gy+=dy/d*m}
+    {const ex=tx-VCAM.gx,ey=ty-VCAM.gy,e=Math.hypot(ex,ey);if(e>K.dead){VCAM.gx=tx-ex/e*K.dead;VCAM.gy=ty-ey/e*K.dead}}
+    if(dt>0){const k=Math.min(1,dt*(soft?K.gvK:12));VCAM.gvx+=((VCAM.gx-ox)/dt-VCAM.gvx)*k;VCAM.gvy+=((VCAM.gy-oy)/dt-VCAM.gvy)*k}}
+  if(dt>0){const sp=M.camSpring,x0=VCAM.x,y0=VCAM.y;sp(VCAM,'x','vx',VCAM.gx,K.wPos,dt,VCAM.gvx);sp(VCAM,'y','vy',VCAM.gy,K.wPos,dt,VCAM.gvy);
+    if(soft&&play)M.camCap(VCAM,x0,y0,K.cap*K.sprint*((p.s&&p.s.speed)||165),dt);
     const wd=want.w||VCAM_K.wDist;sp(VCAM,'th','vth',want.th,wd,dt);sp(VCAM,'dm','vdm',want.dm,wd,dt);sp(VCAM,'fov','vfov',want.fov,wd,dt)}
   // shake: hits add trauma (G.shake, up to 12, fading fast); the camera moves by trauma² and rolls a little
-  const sh=M.camShake(G.shake>.05?G.shake/10:0,performance.now()/1000,camCalm()||reduced),ox=sh.x,oy=sh.y,roll=sh.roll;VCAM.zone=want.zone;
+  const sh=M.camShake(G.shake>.05?G.shake/10:0,performance.now()/1000,camCalm()||reduced,soft),ox=sh.x,oy=sh.y,roll=sh.roll;VCAM.zone=want.zone;
   const s=vxScale()*vxAreaK(vxScale())/VCAM.dm;
   return M.camFit({cx:VCAM.x+ox,cy:VCAM.y+oy,s,th:VCAM.th,roll,persp:true,fov:VCAM.fov,W,H})}
 /* ---- Ground marks (A5): footprints in sand, snow and mud, scorch after fire, cracks after slams, frost after big icy rings
@@ -959,7 +990,76 @@ function vxCombat(inView){const tm=G.t;
       for(const o of G.players)if(o!==q&&!(o.deadT>0)&&dist(o,q)<TANK.r){vxDots(q.x,q.y,30,o.x,o.y,30,9,1.6,col);for(let j=0;j<10;j++){const an=j*TAU/10+tm*2;vxB(o.x+Math.cos(an)*16,o.y+Math.sin(an)*16,8+Math.sin(an*2+tm*4)*6,1.8,col,1)}}}}
   for(const f of G.fx){if(f.t<=0)continue;
     if(f.k==='spark'){const w=1-f.t/f.m,n=f.crit?8:5,R=4+w*(f.crit?22:14),gx=f.x,gy=f.y+24,col=VXC(f.c);for(let i=0;i<n;i++){const an=i*TAU/n+(f.a||0);vxB(gx+Math.cos(an)*R,gy+Math.sin(an)*R,24+Math.sin(an*3)*R*.4,(f.crit?3:2.2)*(1-w)+.5,i%2?col:0xffffff,1)}}
-    else if(f.k==='nova'&&!f.kit){const w=1-f.t/f.m,R=10+w*70,col=VXC(f.c||'200,160,255');for(let i=0;i<24;i++){const an=i*TAU/24;vxB(f.x+Math.cos(an)*R,f.y+Math.sin(an)*R,2+w*6,3*(1-w)+.8,col,1)}}}}
+    else if(f.k==='nova'&&!f.kit){const w=1-f.t/f.m,R=10+w*70,col=VXC(f.c||'200,160,255');for(let i=0;i<24;i++){const an=i*TAU/24;vxB(f.x+Math.cos(an)*R,f.y+Math.sin(an)*R,2+w*6,3*(1-w)+.8,col,1)}}}
+  vxKitPieces(inView)}
+/* ---- The battle effects kit (VOXEL_CAMERA_PLAN B1, camera Phase 6, 2026-12-10). Ten reusable block pieces, drawing
+   only, each started from a G.fx entry the rules push, so online players see them too (the server sends every G.fx entry).
+   A piece takes {x, y, r, c (colour), by (the player who made it)} and u, 0 to 1 through its life.
+   - Villain and boss effects come first: kinds the villain phases already draw (vxBossFx, vxFinDraw, vxSigFx, vxKitFx, the
+     KO scenes) are never handed to the kit, and the kit never draws on a boss's own effects (VKIT_VILLAIN).
+   - Readability: while a boss warns (a wind-up, an aimed line or a final attack), player pieces shrink to 60%; allies'
+     pieces are 30% fainter than your own. The kit never shakes or flashes the screen; Reduced motion keeps pieces still.
+   - Light voxel (phones) draws about half the blocks. ---- */
+const VKIT_VILLAIN=new Set(['bossult','bossdie','finalfx','cyberGrid','hgAsh','hgHit','ko','kitdie','threadCut','ultStyle']);
+const vkN=n=>Math.max(3,Math.round(n*(VX_SPD.light?.5:1)));
+const vkEase=u=>1-(1-u)*(1-u);
+function vkK(f){let k=1;const b=G.boss;if(b&&!b.dead&&(b.fin||b.wind>0||b.aimT>0||b.tel))k*=.6;if(f&&f.by!==undefined&&G.p&&f.by!==G.p.id)k*=.7;return k}
+const VKIT={
+  // a circle of runes drawing itself in, turning and glowing; enemy runes are always red
+  rune(x,y,r,u,c,k){const sw=Math.min(1,u*3),n=vkN(40),spin=reduced?0:G.t*1.2,fade=u>.8?(1-u)/.2:1;
+    for(let i=0;i<n*sw;i++){const an=i*TAU/n+spin;vxB(x+Math.cos(an)*r,y+Math.sin(an)*r,.6,2.6*k*fade+.4,i%5?c:0xffffff,1)}
+    for(let i=0;i<vkN(24)*sw;i++){const an=-i*TAU/24-spin*1.4;vxB(x+Math.cos(an)*r*.72,y+Math.sin(an)*r*.72,.5,1.8*k*fade+.3,c,1)}
+    for(let i=0;i<6;i++){const an=i*TAU/6+spin*.5,pu=reduced?.6:.5+.5*Math.sin(G.t*6+i);vxB(x+Math.cos(an)*r*.86,y+Math.sin(an)*r*.86,1,(3+2*pu)*k*fade*sw,0xffffff,1)}},
+  // a beam from the sky with a hot shimmer at its base
+  pillar(x,y,r,u,c,k){const w=(u<.15?u/.15:u>.7?(1-u)/.3:1)*k,top=240;for(let z=0;z<top;z+=7)vxB(x+(reduced?0:Math.sin(G.t*30+z)*1.2),y,z,(r*.22*w+1)*(1-z/top*.3),z%14?c:0xffffff,1);
+    for(let i=0;i<vkN(14);i++){const an=i*TAU/14+G.t*3,j=reduced?0:vxFr(G.t*2+i/14)*8;vxB(x+Math.cos(an)*(r*.4+j),y+Math.sin(an)*(r*.4+j),2+j,2.4*w+.3,i%2?c:0xffffff,1)}},
+  // a half sphere growing fast with a bright rim, then fading
+  dome(x,y,r,u,c,k){const R=r*vkEase(Math.min(1,u*1.6)),f=(1-u)*k,rows=5;for(let j=0;j<rows;j++){const el=j/rows*Math.PI/2,rr=R*Math.cos(el),z=R*Math.sin(el)*.8,n=vkN(Math.max(6,Math.round(26*Math.cos(el))));
+      for(let i=0;i<n;i++){const an=i*TAU/n+j*.3;vxB(x+Math.cos(an)*rr,y+Math.sin(an)*rr,z,(j?2.2:3.4)*f+.3,j?c:0xffffff,1)}}},
+  // a flat ring rolling outward, kicking up dust
+  ring(x,y,r,u,c,k){const R=10+(r-10)*vkEase(u),f=(1-u)*k,n=vkN(36);for(let i=0;i<n;i++){const an=i*TAU/n;vxB(x+Math.cos(an)*R,y+Math.sin(an)*R,.6,3.2*f+.4,i%4?c:0xffffff,1)}
+    if(!reduced)for(let i=0;i<vkN(12);i++){const an=i*2.4,d=R*(.85+vxFr(i*.37)*.2);vxB(x+Math.cos(an)*d,y+Math.sin(an)*d,4+u*14*vxFr(i*.71),3*f+.4,0x9a8a74,0)}},
+  // a spiral funnel moving along a line (a: its heading, len: how far it travels)
+  tornado(x,y,r,u,c,k,a=0,len=0){const cx=x+Math.cos(a)*len*u,cy=y+Math.sin(a)*len*u,f=(u<.1?u/.1:u>.85?(1-u)/.15:1)*k,n=vkN(46),sp=reduced?0:G.t*9;
+    for(let i=0;i<n;i++){const h=i/n,an=h*TAU*4+sp,rr=(8+h*r*.6)*f;vxB(cx+Math.cos(an)*rr,cy+Math.sin(an)*rr*.8,h*120,2.4*f+.4,i%3?c:0xffffff,1)}},
+  // a crystal block grows round the spot, then shatters into shards
+  ice(x,y,r,u,c,k){if(u<.75){const g=vkEase(Math.min(1,u/.35))*k;for(let i=0;i<7;i++){const an=i*TAU/7,d=r*.35;vxB(x+Math.cos(an)*d,y+Math.sin(an)*d,8+i%3*10*g,(7+i%2*4)*g+.4,i%2?0xbff0ff:0x8fe0ff,1)}vxB(x,y,22*g,13*g+.4,0xdcfcff,1)}
+    else{const v=(u-.75)/.25;for(let i=0;i<vkN(12);i++){const an=i*2.4,d=r*.3+v*r*.9;vxB(x+Math.cos(an)*d,y+Math.sin(an)*d,20+Math.sin(v*Math.PI)*30-i%4*4,4*(1-v)*k+.4,i%2?0xdcfcff:0x8fe0ff,1)}}},
+  // a falling rock with a trail, then a crater with flung rocks
+  meteor(x,y,r,u,c,k){const fall=.4;if(u<fall){const v=u/fall,hx=x-120*(1-v),hz=300*(1-v);vxB(hx,y,hz,14*k,0x6a5040,0);for(let i=1;i<8;i++)vxB(hx-i*9,y,hz+i*18,(9-i)*k+.4,i%2?c:0xffd080,1)}
+    else{const v=(u-fall)/(1-fall);vxCracks(x,y,r,v,8,c,0x2a2a30);vxRocks(x,y,r*.9,v,vkN(16),[0x6a6e78,0x44474f,0x8a5038]);VKIT.ring(x,y,r,v,c,k)}},
+  // a large creature made of motes over a casting circle at the caster's feet
+  summon(x,y,r,u,c,k){VKIT.rune(x,y,r*.6,u,c,k);const rise=vkEase(Math.min(1,u*2))*(u>.8?(1-u)/.2:1)*k,t=reduced?0:G.t;if(rise<=0)return;
+    const P=[[0,0,40,18],[0,14,62,12],[0,22,80,9],[-26,0,58,10],[26,0,58,10],[-44,-4,70,6],[44,-4,70,6]];for(const [dx,dy,z,sz] of P)for(let i=0;i<vkN(5);i++){const an=i*TAU/5+t*2;vxB(x+dx*rise+Math.cos(an)*sz*.5,y+dy*.3+Math.sin(an)*sz*.3,z*rise+Math.sin(t*3+i)*3,sz*.35*rise+.4,i%2?c:0xffffff,1)}},
+  // lightning jumping between points (pts: [[x,y],...])
+  chain(pts,u,c,k){const f=(1-u)*k;for(let j=1;j<pts.length;j++){const [x0,y0]=pts[j-1],[x1,y1]=pts[j],d=Math.hypot(x1-x0,y1-y0),n=Math.max(3,Math.floor(d/12));
+      for(let i=0;i<=n;i++){const v=i/n,jit=reduced?0:(vxFr(Math.sin(i*12.9+j*7+Math.floor(G.t*20))*43758)-.5)*14;vxB(x0+(x1-x0)*v-(y1-y0)/d*jit,y0+(y1-y0)*v+(x1-x0)/d*jit,26+jit*.5,2.4*f+.4,i%2?c:0xffffff,1)}}},
+  // a lasting patch with edge motes (fire, poison, frost, void)
+  field(x,y,r,u,c,k){const f=(u<.1?u/.1:u>.85?(1-u)/.15:1)*k,n=vkN(26);for(let i=0;i<n;i++){const an=i*2.39996,d=r*Math.sqrt((i+.5)/n);vxB(x+Math.cos(an)*d,y+Math.sin(an)*d,.3,5*f+.4,i%3?c:0x000000|c>>1&0x7f7f7f,0)}
+    if(!reduced)for(let i=0;i<vkN(14);i++){const an=i*TAU/14+G.t*.4,v=vxFr(G.t*.8+i/14);vxB(x+Math.cos(an)*r*.95,y+Math.sin(an)*r*.95,v*30,2.4*(1-v)*f+.3,c,1)}}
+};
+/* the kit pieces for effects the rules already push that had no block drawing (hero side only) */
+const VKIT_MAP={
+  shieldslam:f=>[['ring',f.x,f.y,f.r,0xffe178],['dome',f.x,f.y,f.r*.35,0xffe178]],
+  flamewave:f=>[['ring',f.x,f.y,f.r,0xff7a30],['field',f.x,f.y,f.r*.45,0xff5a20]],
+  meteorhit:f=>[['dome',f.x,f.y,f.r*.8,0xff8c40],['ring',f.x,f.y,f.r,0xffb060]],
+  snare:f=>[['rune',f.x,f.y,f.r,0x7fe08a]],
+  shieldFx:f=>[['dome',f.x,f.y+24,26,0x9bc5d5]],
+  ram:f=>[['ring',f.x,f.y,70,0xff6040]],
+  hooksweep:f=>[['ring',f.x,f.y,f.r,0xc8a070]],
+  timefan:f=>[['rune',f.x,f.y,f.r*.5,0x70ddff]],
+  rewind:f=>[['rune',f.x0,f.y0,30,0x70ddff],['rune',f.x1,f.y1,30,0x70ddff]],
+  healLink:f=>[['chain',[[f.x,f.y],[f.x2,f.y2]],0x7fe08a]],
+  soak:f=>[['field',f.x1,f.y1,34,0x5ab0ff]]
+};
+/* camera Phase 7: a minion's block body breaks into 6 to 20 blocks flung along the last hit, gone in 1.5 s */
+function vxBreak(f){const u=clamp(1-f.t/f.m,0,1),g=1-u*u,n=VX_SPD.light?Math.ceil(f.n/2):f.n,cols=[0x6a5a4a,0x8a7a64,0x4a3e36,0xa08a70];
+  for(let i=0;i<n;i++){const sp=(.6+vxFr(i*.618+f.x*.01)*.8)*(f.big?150:110),an=(f.a||0)+(vxFr(i*.37)-.5)*1.6,tt=u*1.5,z=Math.max(0,20+i%4*6+tt*(160+i%3*40)-tt*tt*420);
+    vxB(f.x+Math.cos(an)*sp*Math.min(tt,.9),f.y+Math.sin(an)*sp*Math.min(tt,.9),z,(f.big?7:5)*g*(1-i%3*.15)+.4,cols[i%4],0)}}
+function vxKitPieces(inView){for(const f of G.fx)if(f.k==='brk'&&f.t>0&&(!inView||inView(f)))vxBreak(f);for(const f of G.fx){if(!(f.t>0)||!(f.m>0)||VKIT_VILLAIN.has(f.k))continue;const u0=f.u0||0,u=u0+(1-u0)*clamp(1-f.t/f.m,0,1);
+    let L=null;if(f.k==='kit'){if(!VKIT[f.p])continue;L=[[f.p,f.x,f.y,f.r||40,typeof f.c==='number'?f.c:VXC(f.c)]];if(f.p==='chain')L=[['chain',f.pts||[[f.x,f.y],[f.x2,f.y2]],typeof f.c==='number'?f.c:VXC(f.c)]]}
+    else if(VKIT_MAP[f.k])L=VKIT_MAP[f.k](f);if(!L)continue;
+    const k=vkK(f);for(const P of L){const [n,a,b,c,d]=P;if(n==='chain'){VKIT.chain(a,u,b,k);continue}if(inView&&!inView({x:a,y:b}))continue;VKIT[n](a,b,c,u,d,k,f.a||0,f.len||0)}}}
 /* ---- Phase 8: around the hero ----
    Loot is built from blocks and floats over a glowing pickup ring (items in their rarity colour stand in a column of
    light, weapons are the weapon itself turning in the air); names stand up on a card. Status shows on the body:

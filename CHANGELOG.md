@@ -6,6 +6,13 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ### 10 December 2026
 
+- The Follow camera is calmer. It glides after you instead of snapping, ignores small steps, looks ahead less and only when you keep running one way, barely leans toward the mouse, changes height and distance less and more slowly, and shakes without rolling. "Camera motion: Calm" is the new default; Full and Reduced are still in Settings.
+- Big hits now move enemies in voxel and classic: minions are thrown up and juggled, pulled in, frozen solid, slammed into walls or sent running from fire. Elites take more to move, and bosses only flinch. The more you control one enemy, the shorter it lasts.
+- Every character's ability and ultimate has new block effects in voxel: runes, light pillars, domes, rolling rings, tornadoes, ice, meteors, summoned shapes, chain lightning and lasting fields. Your party's effects are a little fainter than yours, and they shrink while a boss is warning.
+- Minions break into blocks when they die in voxel.
+- Damage numbers on one enemy stack upward in the element's colour, then roll into one total. An area hit on 5 or more enemies shows one total over you.
+- Killing a boss slows the game for a moment in single-player.
+- The birds are quieter and no longer sing all the time: up to 5 minutes of song, then 20 minutes of quiet.
 - The haven is now a castle, twice as big, with room for four. Heroes rest in Haven Castle, bright stone with towers, banners, a banquet hall and flower beds. Villains rest in Dread Keep, black stone with spikes, skulls, a throne, cages and an ember moat.
 - Players can no longer walk through enemies, bosses, villagers or each other. Bodies push apart instead. A dodge still slips past.
 - New party chat under the quest list. Press Enter to type and send, and Escape to close it. Online, your party sees it.
