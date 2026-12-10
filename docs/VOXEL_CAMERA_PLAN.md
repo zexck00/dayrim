@@ -580,7 +580,9 @@ then for half-size bodies in that view. Nobody has played it.
   pictures are loaded). The third-person view sees about 22° of sky, so the sun and moon ride at most 21° up, the planet and
   the broken moon sit low, and the Milky Way waves along the low sky. Five stages are mysterious (`SKY_MYST`).
 - **Half size (Z-187).** `vxShrink`: bodies and the cards on them are halved in third person, easing with the swap.
-- **Checks:** 13 Pixel 3D checks (`test-three.mjs`); browser checks listed in the TASKS snapshot of 2026-12-11.
+- **Checks:** 13 Pixel 3D checks (`test-three.mjs`); browser checks listed in the TASKS snapshot of 2026-12-11. Pictures:
+  `docs/playtests/voxel-camera/2026-12-11-third-person-*.jpg` (day, starry night, night with snow, storm, mysterious day and
+  night, half-size enemies).
 
 ## 8. Checks
 
