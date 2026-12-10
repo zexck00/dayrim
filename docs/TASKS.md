@@ -21,6 +21,8 @@ The split below assumes these strengths. I don't know each person's skills, so s
 
 ## Progress snapshot — 2026-12-10, voxel camera Phases 5.5 to 8
 
+Pushed to `dev` as `9583bd7` on 2026-12-11 (a fast-forward from `387d2c2`) with Z-178 to Z-184; CI and the release passed, and dayrim-dev serves the same page byte for byte.
+
 Work on `feature/owner-requests-2026-12-10`, after `3e4d96a`, not pushed. The owner asked: "please build 5.5 until 8 (make sure it does not conflict with the finished 10 phase villains voxel ...) voxel camera view is always secondary". So the villain phases win wherever the two meet.
 
 **Landed (2026-12-10):**
