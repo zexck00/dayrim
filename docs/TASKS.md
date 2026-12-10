@@ -21,7 +21,9 @@ The split below assumes these strengths. I don't know each person's skills, so s
 
 ## Progress snapshot — 2026-12-11, third-person view, skies and half-size bodies
 
-Work on `feature/owner-requests-2026-12-10`, after `6aa41e5`, not pushed. The owner asked for a fourth view on V, "a third person view (need strong animations changes, dynamic zoom like effect, when toggling bwtween normal, close, closest and third person view)", with the camera behind the hero and above the head, the mouse turning the camera and the hero on the spot, and WASD moving; then for skies after five pictures (day, mysterious day, starry night, night with snow, mysterious night) "merge together existing weather with the best picked skies", keeping the land and its mechanics; then "for third person view, reduce all the character size into 1/2, also the npc, minions, villains and the bosses".
+Pushed to `dev` as `c092609` on 2026-12-11 (a fast-forward from `6aa41e5`) with Z-185 to Z-187. CI's server tests failed on the flaky check "stage 9: an AI teammate following its final attack answers takes 0%" (Z-144; it took 25%), which failed 2 of 6 runs here the same day and tests nothing this push changed; the release ran its own `npm test`, which passed, and deployed it; dayrim-dev serves the same page byte for byte and the new 3D bundle loads.
+
+Work on `feature/owner-requests-2026-12-10`, after `6aa41e5`. The owner asked for a fourth view on V, "a third person view (need strong animations changes, dynamic zoom like effect, when toggling bwtween normal, close, closest and third person view)", with the camera behind the hero and above the head, the mouse turning the camera and the hero on the spot, and WASD moving; then for skies after five pictures (day, mysterious day, starry night, night with snow, mysterious night) "merge together existing weather with the best picked skies", keeping the land and its mechanics; then "for third person view, reduce all the character size into 1/2, also the npc, minions, villains and the bosses".
 
 **Landed (2026-12-11):**
 
@@ -33,7 +35,7 @@ Work on `feature/owner-requests-2026-12-10`, after `6aa41e5`, not pushed. The ow
 
 **Warnings:** nobody has played it. Not tried: the pointer lock with a real mouse click (the checks called the look function directly), online with two tabs, a frame-time measurement on a real computer. Midnight Warrens is dark at night in every view (its lantern mechanic), so its mysterious night sky is mostly hidden. The sun, moon, planet and broken moon ride at most 21° up so the view, which sees about 22° of sky, can show them.
 
-**Next work:** the owner tries third person on a computer in voxel (press V until "Third person", click to look) and says whether the angle, the half-size bodies and the skies are right; a check online with two tabs; frame time on a mid computer with third person. Earlier items stay: the owner looks at the castles (Z-184), the attack shades (Z-183), the birds (Z-182) and Follow with Camera motion Calm; fix the flaky Stage 9 final-attack check (Z-144).
+**Next work:** the owner tries third person on a computer in voxel (press V until "Third person", click to look) and says whether the angle, the half-size bodies and the skies are right; a check online with two tabs; frame time on a mid computer with third person. Fix the flaky Stage 9 final-attack check (Z-144) first: it now fails about 1 run in 3 (2 of 6 on 2026-12-11) and turned CI red on `c092609`. Earlier items stay: the owner looks at the castles (Z-184), the attack shades (Z-183), the birds (Z-182) and Follow with Camera motion Calm.
 
 ## Progress snapshot — 2026-12-10, voxel camera Phases 5.5 to 8
 
