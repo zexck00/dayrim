@@ -1383,7 +1383,7 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
 {const r=mk(),p=s.createRoom(r,'Beastmaster',null,'Beast'),o=s.addPlayer(r,'Detective',null,'Watch');T.enter(r);const g=G(),W=T.BEAST.wolf;g.enemies=[];g.npcs=[];g.spawnT=1e9;g.p=p;
  const st=(k=1)=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0}};
  const foe=(dx,dy,strong)=>{const e=T.spawnMob(0,{x:p.x+dx,y:p.y+dy},!!strong);e.hp=e.maxHp=1e6;e.sp=0;e.cd=99;e.stunT=60;e.aware=false;return e};
- p.x=g.safe.x+600;p.y=g.safe.y+500;flat(p.x,p.y);// out in the open, clear of the haven castle (twice the size since 2026-12-10)
+ p.x=g.safe.x+600;p.y=g.safe.y+(g.safe.y>MH_*20?-500:500);flat(p.x,p.y);// out in the open, clear of the haven castle (twice the size since 2026-12-10), towards the middle: south of a castle at the bottom edge there is no map left
  o.x=p.x-300;o.y=p.y;p.face=0;p.weapon='spear';
  ok(T.beastSpear(p),'the Beastmaster fights with his spear');
  {const far=foe(105,0),side=foe(60*Math.cos(.8),60*Math.sin(.8));g.p=p;p.cd.slash=0;T.doAttack();ok(far.hp<far.maxHp&&side.hp===side.maxHp,'his spear thrust reaches farther straight ahead and misses to the side');g.enemies=[]}
