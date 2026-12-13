@@ -1,11 +1,11 @@
 'use strict';
 /* Builds one snapshot per client. Each client is sent only what changed since its last snapshot, and only what is near its player. */
-const AOI=1300,EVENT_AOI=1500;
-const ENEMY_SKIP=new Set(['spoke','attacking','xp','gold','dmg','sp','cd','wander','wa','still','kx','ky','spT','smT','mdT','healT','hitCd','pid','dead','id','th','tok','tokT','slotA','windMax','delayed','comboLeft','rushT','punishCd','lostT','alerted','strafeT','strafeD','hideT','hideAt','struck','reactAt','dragA','biteT','wailHit','driftTo','wardT','eyeCd','finHit','finS','finTk','finTk2','finBell','airT','airM','airH','jug','thrN','ccR','pullT','pullX','pullY','pullS','panicX','panicY','slamCd','lastD','lastA','dnT','dnN','dnS','dnY']);
+const NEAR=1300,EVENT_AOI=1500,TOWER_AOI=2200;// from the watchtower you see further
+const ENEMY_SKIP=new Set(['spoke','attacking','xp','gold','dmg','sp','cd','wander','wa','still','kx','ky','spT','smT','mdT','healT','hitCd','pid','dead','id','th','tok','tokT','slotA','windMax','delayed','comboLeft','rushT','punishCd','lostT','alerted','strafeT','strafeD','hideT','hideAt','struck','reactAt','dragA','biteT','wailHit','driftTo','wardT','eyeCd','finHit','finS','finTk','finTk2','finBell','airT','airM','airH','jug','thrN','ccR','pullT','pullX','pullY','pullS','panicX','panicY','slamCd','lastD','lastA','hiT','dnT','dnN','dnS','dnY']);
 const NPC_SKIP=new Set(['kx','ky','t','sp','scare','dead','id']);
 const LOOT_SKIP=new Set(['t','amt','id','in']);
-const OWN_SKIP=new Set(['input','actions','ack','id','clickLatch','holdT','jumpT','jumpX','jumpY','jumpP','atkBuf','combo_','x','y','vx','vy','lx','ly','toxinTick','fallT','finHitT']);
-const OTHER_KEEP=['char','pname','r','hp','lvl','face','walk','moving','moveA','mv','inv','dashT','dashX','dashY','jumpT','hitT','guard','castT','atkT','atkDur','pickT','swing','swingA','swingR','swingArc','fastT','magicT','healFx','pillT','pillC','weapon','deadT','respawnT','reviveTarget','reviveProgress','stats','carry','grabT','possT','stunT','webT','toxicLoad','loadMark','rust','fieldRust','voidMate','voidAx','voidAy','abil','abilCast','sprint','chg','beam','lungeT','lungeA','dive','sing','chgTier','timeBuffT','boost','voidF','risen','rideWith','tankPool','tankMax','tpT','empT','pet','rise','bite','owner','bootsT','ironT','fangT','emberT','hgFireT'];
+const OWN_SKIP=new Set(['input','actions','ack','id','pov','lz','lv','slam','landT','stepT','stepA','clT','csT','blow','clickLatch','holdT','jumpT','jumpX','jumpY','jumpP','atkBuf','atkQ','combo_','x','y','vx','vy','lx','ly','toxinTick','fallT','finHitT']);
+const OTHER_KEEP=['char','pname','r','hp','lvl','face','pov','lz','fz','cl','cs','cn','atkL','walk','moving','moveA','mv','inv','dashT','dashX','dashY','jumpT','hitT','guard','castT','atkT','atkDur','pickT','swing','swingA','swingR','swingArc','fastT','magicT','healFx','pillT','pillC','weapon','deadT','respawnT','reviveTarget','reviveProgress','stats','carry','grabT','possT','stunT','webT','toxicLoad','loadMark','rust','fieldRust','voidMate','voidAx','voidAy','abil','abilCast','sprint','chg','beam','lungeT','lungeA','dive','sing','chgTier','timeBuffT','boost','voidF','risen','rideWith','tankPool','tankMax','tpT','empT','pet','rise','bite','owner','bootsT','ironT','fangT','emberT','hgFireT'];
 let nextEnt=1;
 const entId=o=>o.id||(o.id=nextEnt++);
 const rnum=(k,v)=>k==='x'||k==='y'||k==='walk'?Math.round(v*10)/10:Math.round(v*100)/100;
@@ -32,14 +32,14 @@ function newClient(){return{g:{},p:new Map(),e:new Map(),n:new Map(),h:new Map()
 const near=(a,o,r)=>Math.hypot(a.x-o.x,a.y-o.y)<r;
 
 function snapshot(room,me,known,tick){
-  const G=room.G,out={t:'s',k:tick,a:me.ack};
+  const G=room.G,out={t:'s',k:tick,a:me.ack},AOI=me.fz>0?TOWER_AOI:NEAR;
   const players=diff(G.players,known.p,q=>{
     if(q===me){const f=flatten(q,OWN_SKIP);f.x=rnum('x',q.x);f.y=rnum('y',q.y);return f}
     const f={x:rnum('x',q.x),y:rnum('y',q.y),s:JSON.stringify({maxHp:Math.round(q.s.maxHp)})};for(const k of OTHER_KEEP)if(q[k]!==undefined)f[k]=val(k,q[k]);return f});
   if(players)out.p=players;
   const e=diff(G.enemies.filter(o=>o.kind==='boss'||near(me,o,AOI)),known.e,o=>flatten(o,ENEMY_SKIP));if(e)out.e=e;
   const n=diff(G.npcs.filter(o=>near(me,o,AOI)),known.n,o=>flatten(o,NPC_SKIP));if(n)out.n=n;
-  const shot=s=>{const o={x:rnum('x',s.x),y:rnum('y',s.y),vx:Math.round(s.vx),vy:Math.round(s.vy),r:s.r,from:s.from,fx:s.fx,col:s.col,a:rnum('a',s.a||0),small:s.small?1:0,spell:s.spell?1:0};if(s.piercing)o.piercing=1;if(s.tier>0)o.tier=s.tier;if(s.lob)o.lob=rnum('lob',s.lob);if(s.hopT)o.hopT=rnum('hopT',s.hopT);if(s.big)o.big=1;if(s.hs)o.hs=s.hs;if(s.missile){o.missile=1;o.target=s.target||0}if(s.voidOrb){o.voidOrb=1;o.target=s.target||0}return o};
+  const shot=s=>{const o={x:rnum('x',s.x),y:rnum('y',s.y),vx:Math.round(s.vx),vy:Math.round(s.vy),r:s.r,from:s.from,fx:s.fx,col:s.col,a:rnum('a',s.a||0),small:s.small?1:0,spell:s.spell?1:0};if(s.piercing)o.piercing=1;if(s.tier>0)o.tier=s.tier;if(s.lob)o.lob=rnum('lob',s.lob);if(s.hopT)o.hopT=rnum('hopT',s.hopT);if(s.big)o.big=1;if(s.hs)o.hs=s.hs;if(s.zd){if(s.tl)o.tl=s.tl;o.z0=s.z0;o.zd=s.zd;o.zt=s.zt;o.arc=s.arc;o.trav=Math.round(s.trav||0)}else if(s.z0)o.z0=s.z0;if(s.missile){o.missile=1;o.target=s.target||0}if(s.voidOrb){o.voidOrb=1;o.target=s.target||0}return o};
   const h=diff(G.shots.filter(o=>near(me,o,AOI)),known.h,shot,true);if(h)out.h=h;
   const hazard=z=>({x:rnum('x',z.x),y:rnum('y',z.y),r:z.r,t:rnum('t',z.t),from:z.from,col:z.col,k:z.kind||'',age:rnum('age',z.age||0),fire:z.fire?1:undefined});
   const z=diff((G.hazards||[]).filter(o=>near(me,o,AOI)),known.z,hazard,true);if(z)out.z=z;
@@ -51,7 +51,7 @@ function snapshot(room,me,known,tick){
   const g={hour:Math.round(G.hour*20)/20,wx:G.wx?G.wx.k+':'+G.wx.lv:'',kills:G.killsStage,hope:G.hope,maxHope:G.hopeMax,hopeSpent:G.hopeSpent||0,ar:G.arena?JSON.stringify({x:Math.round(G.arena.x),y:Math.round(G.arena.y),r:Math.round(G.arena.r)}):'',sd:G.sideWire||'',obj:G.obj?JSON.stringify({i:G.obj.i,d:G.obj.done?1:0,h:(G.obj.steps[G.obj.i]||{}).have||0,n:(G.obj.steps[G.obj.i]||{}).need||0,l:(G.obj.steps[G.obj.i]||{}).label||'',tg:(G.obj.wire||{}).tg||[],hn:(G.obj.wire||{}).hn||0}):'',gate:G.gate.open?1:0,boss:G.boss?entId(G.boss):0,bd:G.bossDown||0,ban:b?JSON.stringify({a:b.a,b:b.b,t:b.t0,i:b.bid}):'',time:Math.floor(G.t/3)*3,td:Math.round((G.tide||0)*20)/20,sw:G.swarm?JSON.stringify({w:G.swarm.wave,l:G.swarm.left,b:Math.ceil(G.swarm.breakT),o:G.swarm.over?1:0}):'',ch:G.chain?G.chain.n:0,ct:G.chain?Math.round(Math.max(0,G.chain.t)*10)/10:0,lk:G.link?JSON.stringify({n:G.link.ids.length,t:Math.round(G.link.t*10)/10,in:G.link.ids.indexOf(me.id)>=0?1:0}):''};
   let gd=null;for(const k in g)if(g[k]!==known.g[k]){(gd=gd||{})[k]=g[k];known.g[k]=g[k]}
   if(gd)out.g=gd;
-  const evs=[];for(const v of room.ev){if(v.to!==undefined?v.to===me.id:(v.x===undefined||Math.hypot(v.x-me.x,v.y-me.y)<EVENT_AOI))evs.push(v.e)}
+  const evs=[];for(const v of room.ev){if(v.to!==undefined?v.to===me.id:(v.x===undefined||Math.hypot(v.x-me.x,v.y-me.y)<Math.max(AOI,EVENT_AOI)))evs.push(v.e)}
   if(evs.length)out.v=evs;
   return out;
 }

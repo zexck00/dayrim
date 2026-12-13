@@ -220,8 +220,12 @@ Exorcist(M,J){const {p,A,g,I,H,L,R}=J,C=0x20222c,D=0x16171f,E=0x2a2c38,W=0xe8e0c
   const b=g(L,2.4,0,-15.6);A(b,[[4.6,2.6,6.2,0x1a1a20,0,0,0],[4.2,2.8,5.6,W,.3,0,0],[.4,2.7,3,GOLD,2.4,0,.4],[.4,2.7,1,GOLD,2.4,0,1.2],[4.8,.6,.8,0xc82828,-.4,0,-3.6]]);
   J.stance([.25,-1.15],[-.2,-.95]);
   // the censer hangs on its chain and swings; light shows through its slits and sparks drift up
-  const s=J.grip(R,{hang:1,x:1,z:-14});A(s,[[.6,.6,9,0xb8a060,0,0,-4.5],[4.6,4.6,4.4,GOLD,0,0,-11.2],[3.2,3.2,1.4,GOLD,0,0,-8.4],[1.6,1.6,1.4,GOLD,0,0,-7.2],[5,5,1,0xb8862a,0,0,-13.6],[1.2,1.4,2.6,0xffd860,2.35,0,-11.2,1],[1.4,1.2,2.6,0xffd860,0,2.35,-11.2,1],[1.4,1.2,2.6,0xffd860,0,-2.35,-11.2,1]]);
-  J.motes(s,8,(i,t,q)=>{const u=J.fr(t*.8+i/8);q.x=Math.sin(i*2.4)*2*(1+u*2);q.y=Math.cos(i*2.4)*2*(1+u*2);q.z=-10+u*12;q.s=1.2*(1-u)+.2;q.c=u<.4?0xfff0a0:0xffc040})},
+  const s=J.grip(R,{hang:1,x:1,z:-14,pv:-1});A(s,[[.6,.6,9,0xb8a060,0,0,-4.5],[4.6,4.6,4.4,GOLD,0,0,-11.2],[3.2,3.2,1.4,GOLD,0,0,-8.4],[1.6,1.6,1.4,GOLD,0,0,-7.2],[5,5,1,0xb8862a,0,0,-13.6],[1.2,1.4,2.6,0xffd860,2.35,0,-11.2,1],[1.4,1.2,2.6,0xffd860,0,2.35,-11.2,1],[1.4,1.2,2.6,0xffd860,0,-2.35,-11.2,1]]);
+  J.motes(s,8,(i,t,q)=>{const u=J.fr(t*.8+i/8);q.x=Math.sin(i*2.4)*2*(1+u*2);q.y=Math.cos(i*2.4)*2*(1+u*2);q.z=-10+u*12;q.s=1.2*(1-u)+.2;q.c=u<.4?0xfff0a0:0xffc040});
+  // third person: the censer is a flail, with a haft, a chain of links and spikes on the burning ball
+  const f=J.grip(R,{hang:1,strike:'blade',x:1.4,z:-14,pv:1});A(f,[[1.9,1.9,9,0x5a3418,0,0,1.6],[2.4,2.4,1.2,GOLD,0,0,6.2],[2.4,2.4,1.2,GOLD,0,0,-2.8]]);for(let k=0;k<4;k++)A(f,[[k%2?.7:1.9,k%2?1.9:.7,1.7,0xc8ccd4,0,0,-4.2-k*1.6]]);
+  A(f,[[5.6,5.6,5.2,GOLD,0,0,-13],[4.2,4.2,1.6,0xb8862a,0,0,-9.9],[4.2,4.2,1.6,0xb8862a,0,0,-16.2],[5.9,1.8,2.6,0xffe070,0,0,-13,1],[1.8,5.9,2.6,0xffe070,0,0,-13,1]]);for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4;A(f,[[2.6,1.5,1.5,0xe6ebf2,Math.cos(a)*4.4,Math.sin(a)*4.4,-13,0,0,0,a],[1.4,.9,.9,0xffffff,Math.cos(a)*6.2,Math.sin(a)*6.2,-13,0,0,0,a]])}A(f,[[1.5,1.5,2.4,0xe6ebf2,0,0,-18]]);
+  J.motes(f,8,(i,t,q)=>{const u=J.fr(t*.8+i/8);q.x=Math.sin(i*2.4)*2.4*(1+u*2);q.y=Math.cos(i*2.4)*2.4*(1+u*2);q.z=-12+u*13;q.s=1.3*(1-u)+.2;q.c=u<.4?0xfff0a0:0xffc040})},
 
 /* 17: swept hair, a dark purple coat with a high collar, a glowing amulet, a starry cape, stones that float round him and a black hole */
 'Gravity Mage'(M,J){const {p,A,g,I,R,live,aura}=J,C=0x2a2438,D=0x1e1a2a,PU=0x7a4ad8,PL=0xa070ff,CP=0x3a2460;
@@ -248,7 +252,10 @@ Druid(M,J){const {p,A,I,H,L,R}=J,G=0x3a6a2a,GD=0x2a5a20,GL=0x4a7a34,LE=0x6a4a2a,
   for(const s of [1,-1])A(H,[[2,2,8,AN,-2,s*6,22.4,0,s*.25],[2,2,6,AN,-2,s*8.4,28.4,0,s*.5],[2,2,5,AN,-2,s*11,31.4,0,s*.9],[1.8,1.8,5,AN,.4,s*7,28.6,0,-s*.2,.4],[1.8,1.8,4,AN,-2,s*10.4,25.4,0,s*1.2],[1.6,1.6,3.4,0xa8886a,-1.6,s*12.6,33.8,0,s*.4]]);
   const fire={n:20,r:3.2,h:15,s:3.4,cols:[0xe8ffd8,0xb8ff9a,GF,0x3ac85a,0x1a7a3a]};J.flame(L,2,0,-15.6,fire);
   J.stance([.4,-.6],[-.4,-.6]);
-  const s=J.grip(R,{x:2,z:-15.6,strike:'keep'});J.flame(s,0,0,0,fire);p(s,2.2,2.2,2.2,0xd8ffc8,0,0,.6,1)},
+  const s=J.grip(R,{x:2,z:-15.6,strike:'keep',pv:-1});J.flame(s,0,0,0,fire);p(s,2.2,2.2,2.2,0xd8ffc8,0,0,.6,1);
+  // third person: a club grown from one root, thorns all round its head and the same fire caught in it
+  const c=J.grip(R,{up:1,x:1.6,z:-14.2,carry:[.34,.3,0],reach:27,pv:1}),B1=0x6a4a2a,B2=0x4c3420,B3=0x86643c,TH=0xe4d8b0;A(c,[[2.2,2.2,12,B1,0,0,1],[2.6,2.4,3,B2,.2,0,-5.4],[2.6,2.8,7,B1,.5,.3,9.6],[3.6,3.6,6,B3,.1,-.2,14.4],[5.4,5.2,6,B1,0,0,19.4],[6.6,6.4,6,B2,.2,.2,23.6],[4.6,4.8,3,B1,0,0,27.4],[2.9,2.7,1.1,GL,0,0,4],[2.9,2.7,1.1,GL,.2,.1,8.2],[2.8,1.2,2,GL,-.4,2.2,12.4,0,.5],[2.8,1.2,2,GL,.6,-2.4,15.4,0,-.5],[6.9,2,2.2,0x8bff8b,.2,.2,21.6,1],[2,6.7,2.2,0x8bff8b,.2,.2,24.4,1]]);
+  for(let k=0;k<10;k++){const a=k*2.4,z=17.6+k*1.05,r=k<3?3.4:4.2;A(c,[[2.6,1.3,1.3,TH,Math.cos(a)*r,Math.sin(a)*r,z,0,0,0,a],[1.3,.8,.8,0xfffbe8,Math.cos(a)*(r+1.8),Math.sin(a)*(r+1.8),z,0,0,0,a]])}J.flame(c,0,0,27,{n:12,r:2.4,h:9,s:2.6,cols:fire.cols})},
 
 /* 19: a cyan visor and a headset, grey armour plates with a glowing core, a metal left arm crackling with lightning, metal fists */
 Cyborg(M,J){const {A,I,H,L,R,live}=J,K=0x5a6068,P=0x7a828c,D=0x3a4048,CY=0x6fd6ff;
@@ -261,7 +268,10 @@ Cyborg(M,J){const {A,I,H,L,R,live}=J,K=0x5a6068,P=0x7a828c,D=0x3a4048,CY=0x6fd6f
   // lightning crackles round the metal hand
   const ro=J.ropes(10,0x8adcff,1),a=J.v3(0,0,0),b=J.v3(0,0,0),q=J.v3(0,0,0),pr=J.v3(0,0,0);
   live.push((h,t)=>{const r=Math.floor(t*16);for(let k=0;k<2;k++){J.at(L,2,0,-14,a);const on=J.rnd(r+k*13)>.3;pr.copy(a);for(let i=0;i<5;i++){if(!on){ro.set(k*5+i,a,a,.01);continue}q.set(a.x+(J.rnd(r+i*3+k*7)-.5)*12,a.y+(J.rnd(r+i*5+k)-.5)*12,a.z+(J.rnd(r+i*7+k*3)-.3)*14);b.copy(pr).lerp(q,.6);ro.set(k*5+i,pr,b,.7);pr.copy(b)}}});
-  J.stance([.25,-.8],[-.25,-.8])},
+  J.stance([.25,-.8],[-.25,-.8]);
+  // third person: an arc blade that folds out of the right forearm
+  const bl=J.grip(R,{strike:'blade',x:3.4,z:-10.6,carry:[0,-.72,0],reach:24,pv:1});A(bl,[[3,5.4,7,K,-.6,0,1.4],[3.2,3.6,5,P,-.2,0,1.6],[1,1.2,5,CY,1.5,0,1.6,1],[3.4,4.6,1.6,D,0,0,-2.6],[1.5,4.2,19,0x4ab8f0,0,0,-12.6,1],[1.9,1.9,20,0xe4faff,0,0,-12.8,1],[1.3,2.8,3,0x4ab8f0,0,0,-23.2,1],[1.1,1.4,2,0xe4faff,0,0,-25.4,1]]);
+  J.motes(bl,6,(i,t,q)=>{const r=Math.floor(t*18)+i*7;q.x=(J.rnd(r)-.5)*3;q.y=(J.rnd(r+3)-.5)*6;q.z=-4-J.rnd(r+5)*20;q.s=.5+J.rnd(r+9)*.9;q.c=i%2?0xffffff:0x8adcff})},
 
 /* 20: a top hat with a red band, a curled moustache, a black tailcoat on a red waistcoat, a red bow tie, white gloves, a cape
    with a red lining and a high collar, and a fan of cards */

@@ -29,6 +29,7 @@ export {DAYRIM64,buildLut,nearest,lutLookup} from './palette.js';
 export {STAGE_THEMES,themeFor,THEME_KEYS} from './stages.js';
 export {VEG_KINDS,EXTRA_KINDS,TREE_KINDS,scatterExtras} from './vegetation.js';
 export {WEATHER} from './vfx.js';
+export {idleActs,idleInfo,idleWay,LINES as IDLE_LINES} from './idle.js';
 /* Palette weights that favour a theme's own colours, so each stage keeps its character after reduction */
 export function themeWeights(th){const w=new Array(DAYRIM64.length).fill(1),add=h=>{w[nearest(hexToRgb(h))]=1.15};
   [...th.canopy,...th.shrub,...th.grass,...th.flower,th.trunk,th.gnd,th.glow,th.water.deep,th.water.shallow].forEach(add);return w}
@@ -41,6 +42,10 @@ export function obliqueMatrix(cx,cy,vw,vh,S=SHEAR,R=DEPTH_R){
 /* Where a world point lands on screen (CSS pixels), given the same view as the 2D game */
 export function project(x,y,z,cx,cy,W,H,zoom){return{x:W/2+(x-cx)*zoom,y:H/2+(y-z*SHEAR-cy)*zoom}}
 
+/* Third person sees to the horizon, so what is far is drawn simpler (vegetation.js, voxel.js lowVox): scenery farther than LOD_NEAR from
+   the camera and once more past LOD_DIM, small plants thinning out over LOD_THIN, heads farther than LOD_HEAD, whole bodies in one piece past LOD_BODY (far.js), all of it
+   farther off as the view zooms in, and sun shadows only within LOD_SHADE of the middle */
+const LOD_NEAR=560,LOD_DIM=1400,LOD_THIN=[560,1700],LOD_HEAD=340,LOD_BODY=600,LOD_SHADE=1000,VEG_TURN=.09;
 export function createWorld(canvas){
   ColorManagement.enabled=false;
   const renderer=new WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance',stencil:false});
@@ -85,6 +90,7 @@ export function createWorld(canvas){
       // third person sees the horizon: the far land fades into the sky's own horizon colour, sooner in rain, snow and mist
       if(tp){const wf=Math.min(1,rain+snow*.7+gloom*.6+(f.stage===8?.5:0));tc.lerp(S.hor,tp);amt+=(1-amt)*tp;fy+=(380-250*wf-fy)*tp;fz+=((C.maxW||2600)-(C.focus||0)-150-1100*wf-fz)*tp}
       u.fogCol.value.set(tc.r,tc.g,tc.b)}
+    if(tp){u.invM.value.copy(cam.projectionMatrixInverse);const fl=(S.flash||0)*.35;u.skHor.value.set(S.hor.r+.6*fl,S.hor.g+.65*fl,S.hor.b+.8*fl);/* lightning, as the sky has it */u.skSun.value.copy(S.sun);u.skCol.value.set(S.sunCol.r,S.sunCol.g,S.sunCol.b);u.skK.value.set(S.warm,S.sunK*(1-S.night),tp)}else u.skK.value.z=0;
     u.fog.value.set(amt,fy,fz,0);
     // depth of field: a tilt-shift blur, sharp round the hero (off on light voxel); third person keeps more of the land sharp
     u.dof.value.set(on&&!lt&&!cut.dof?1:0,180+240*tp,320+880*tp,3*(f.rw||f.W)/f.W);
@@ -101,7 +107,7 @@ export function createWorld(canvas){
     if(fx){const b=v=>v?1:0,hm=bake.ready&&bake.of===vox;u.fxA.value.set(b(fx.ao),b(fx.detail),b(fx.sky),b(fx.lampShadow));u.fxB.value.set(b(fx.reflect),b(fx.wet),b(fx.rim),b(fx.glint));u.fxC.value.set(b(fx.lights),b(fx.bounce),b(fx.beams),b(fx.full));
       u.invM.value.copy(cam.projectionMatrixInverse);u.hmOn.value=hm?1:0;if(hm){u.hmT.value=bake.hm;u.sunT.value=bake.sun;u.hmBox.value.copy(bake.box);u.hmZ.value.copy(bake.zr)}
       tc.set(theme.sun);u.sunCol.value.set(tc.r,tc.g,tc.b);u.wetAmt.value=Math.min(1,wx.wet===undefined?rain:wx.wet);u.fxTime.value=f.time||0;u.fxDbg.value=f.fxDbg||0;
-      if(f.hero)u.heroW.value.set(f.hero.x,f.hero.y,GROUND.z(f.hero.x,f.hero.y)+34);else u.heroW.value.set(-1e6,-1e6,0)}
+      if(f.hero)u.heroW.value.set(f.hero.x,f.hero.y,GROUND.z(f.hero.x,f.hero.y)+34+(f.hero.z||0));else u.heroW.value.set(-1e6,-1e6,0)}
     if(fx&&f.sun){const R=C?C.R:ISO_R,U=C?C.U:ISO_U,d=f.sun.dir,x=d[0]*R[0]+d[1]*R[1]+d[2]*(R[2]||0),y=d[0]*U[0]+d[1]*U[1]+d[2]*(U[2]||0),l=Math.hypot(x,y)||1;u.raySun.value.set(x/l,y/l,Math.max(0,1-night));}}
   return{
     underCanvas,underCtx:underCanvas.getContext('2d'),overCanvas:post.overCanvas,overCtx:post.overCtx,post,vegKinds:VEG_KINDS,
@@ -137,7 +143,7 @@ export function createWorld(canvas){
       const fight=combat.update(dt,f);vfx.update(dt,f);
       // the stage colours the sun and sky; glowing scenery near the view joins the point lights
       const glows=(vox&&vox.userData.glows||[]).filter(g=>Math.abs(g.x-f.cx)<f.vw*.7&&Math.abs(g.y-f.cy)<f.vh*.7).map(g=>({x:g.x,y:g.y,z:g.z,col:g.col,r:120,i:.25+.5*(f.night||0)}));
-      const lsAll=light.update({cx:f.cx,cy:f.cy,vw:f.vw,vh:f.vh,sun:{dir:f.sun.dir,col:mixHex(f.sun.col,theme.sun,.35),i:f.sun.i},amb:{sky:mixHex(f.amb.sky,theme.sky,.25),ground:mixHex(f.amb.ground,theme.gnd,.5),i:f.amb.i},lights:f.lights.concat(glows,fight)});
+      const lsAll=light.update({cx:f.cx,cy:f.cy,vw:f.vw,vh:f.vh,half:C&&C.tp>.5?LOD_SHADE:0,sun:{dir:f.sun.dir,col:mixHex(f.sun.col,theme.sun,.35),i:f.sun.i},amb:{sky:mixHex(f.amb.sky,theme.sky,.25),ground:mixHex(f.amb.ground,theme.gnd,.5),i:f.amb.i},lights:f.lights.concat(glows,fight)});
       /* Voxel: Enhanced (D-69): sharper sun shadows, the stage bake (sky shade, light shadows, beams) and the effects pass.
          Standard keeps the 1024 hard shadow map and never bakes. */
       // sharper shadows come from a larger map only: changing the filter would recompile every material at once, a long stall on Direct3D
@@ -151,22 +157,27 @@ export function createWorld(canvas){
       {const d=wx.dir===undefined?1:wx.dir,h=Math.SQRT1_2;if(iso)WXU.wdir.value.set(-h*d,h*d);else WXU.wdir.value.set(-d,0)}
       if(water)water.userData.update(f.time||0,(f.dayLight===undefined?1:f.dayLight)*(1-.22*(wx.gloom||0)),iso);
       // plants and scenery: only what is near the view is drawn; the list is refreshed when the view has moved a little
-      {const S=vox,key=(iso?'v':'p')+Math.round(f.vw/40)+(C&&C.persp?'f'+Math.round(C.th*20)+(C.tp>0?'y'+Math.round(C.yaw*6):''):'');if(S&&S.userData.update&&(!vegAt||vegAt.S!==S||vegAt.key!==key||Math.hypot(vegAt.x-f.cx,vegAt.y-f.cy)>90)){vegAt={S,key,x:f.cx,y:f.cy};
-        S.userData.update(C?(x,y)=>camInView(C,x,y,(90+70)*f.s):iso?(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,(90+70)*f.s):(x,y)=>Math.abs(x-f.cx)<f.vw/2+170&&y>f.cy-f.vh/2-130&&y<f.cy+f.vh/2+210)}}
+      // third person turns with the mouse: refreshed every VEG_TURN radians, with a margin as wide, so nothing is missing at the sides meanwhile
+      const zk=C&&C.tp>.5&&C.fx?Math.max(1,.532*C.fx*2/C.H):1;
+      {const S=vox,pv=C&&C.tp>.5?C:null,tx=pv?C.W/2/C.fx:0,key=pv?'L':(iso?'v':'p')+Math.round(f.vw/40)+(C&&C.persp?'f'+Math.round(C.th*20)+(C.tp>0?'y'+Math.round(C.yaw*6):''):''),x=pv?C.E[0]:f.cx,y=pv?C.E[1]:f.cy,
+        turn=pv&&vegAt?Math.abs(Math.atan2(Math.sin(C.yaw-vegAt.yaw),Math.cos(C.yaw-vegAt.yaw)))>VEG_TURN||tx>vegAt.tx*1.03||tx<vegAt.tx*.7:false;
+        if(S&&S.userData.update&&(!vegAt||vegAt.S!==S||vegAt.key!==key||turn||Math.hypot(vegAt.x-x,vegAt.y-y)>(pv?60:90))){vegAt={S,key,x,y,yaw:C?C.yaw:0,tx};
+        const more=S.userData.update(C?(x,y)=>camInView(C,x,y,(90+70)*f.s):iso?(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,(90+70)*f.s):(x,y)=>Math.abs(x-f.cx)<f.vw/2+170&&y>f.cy-f.vh/2-130&&y<f.cy+f.vh/2+210,pv?{x,y,near:LOD_NEAR*zk,dim:LOD_DIM*zk,thin:LOD_THIN,sx:f.cx,sy:f.cy,sr:LOD_SHADE*1.15,fx:C.FU[0],fy:C.FU[1],rx:C.R0[0],ry:C.R0[1],tx:tx+(1+tx*tx)*VEG_TURN*1.1,max:C.maxW||2600}:null);if(more)vegAt=null}}
       under.position.set(f.cx,f.cy,2);under.scale.set(f.vw,f.vh,1);under.updateMatrix();underTex.needsUpdate=true;
-      if(vox)vox.userData.tide(f.tide||0);if(!iso)VX_FADE.on.value=0;
+      if(vox){vox.userData.tide(f.tide||0);if(vox.userData.under)vox.userData.under(C&&C.tp>.5?C:null,water)}if(!iso)VX_FADE.on.value=0;
       // bodies in water stir it (water.js); a splash as one hops in or out (GROUND, land.js)
-      {const U=WXU.wade.value,L=f.heroes||[],tm=f.time||0;let n=0;for(const h of L){const w=GROUND.wet(h.x,h.y),k=h.key||h,was=wetSeen.get(k);wetSeen.set(k,w);
+      {const U=WXU.wade.value,L=f.heroes||[],tm=f.time||0;let n=0;for(const h of L){const w=GROUND.wet(h.x,h.y)&&!(h.z>1.5),k=h.uid||h.key||h,was=wetSeen.get(k);wetSeen.set(k,w);
         if(was!==undefined&&was!==w&&vfx&&!f.reduced)vfx.burst(h.x,h.y,GROUND.water+1,['#e8f4f8',theme.water.hi,theme.water.foam],{n:16,power:1,up:70,life:.5,size:2,glow:false});
         if(w&&n<8){if(was===false)splashAt.set(k,tm);const s=splashAt.get(k),q=s===undefined?0:Math.max(0,1-(tm-s)/.8);U[n++].set(h.x,h.y,h.moving?1:.55,q)}}for(;n<8;n++)U[n].z=0}
-      if(iso){LIFE.off=!!f.still;heroes.update(f.heroes||[],f.time||0);heroes.xray(f.xray!==false);dyn.update(f.blocks||[]);VX_FADE.on.value=f.fade===false?0:1;if(C){VX_FADE.se.value=Math.sin(C.th);VX_FADE.ce.value=Math.cos(C.th);VX_FADE.fr.value.set(C.R0[0],C.R0[1]);VX_FADE.fu.value.set(C.FU[0],C.FU[1]);VX_FADE.back.value=C.back||1e5}if(f.hero)VX_FADE.hero.value.set(f.hero.x,f.hero.y);else VX_FADE.hero.value.set(-1e6,-1e6)}
+      if(iso){LIFE.off=!!f.still;heroes.update(f.heroes||[],f.time||0,C&&C.tp>.5?{x:C.E[0],y:C.E[1],r:LOD_HEAD*zk,far:LOD_BODY*zk}:null);heroes.xray(f.xray!==false);dyn.update(f.blocks||[]);VX_FADE.on.value=f.fade===false?0:1;if(C){VX_FADE.se.value=Math.sin(C.th);VX_FADE.ce.value=Math.cos(C.th);VX_FADE.fr.value.set(C.R0[0],C.R0[1]);VX_FADE.fu.value.set(C.FU[0],C.FU[1]);VX_FADE.back.value=C.back||1e5;VX_FADE.tp.value=C.tp>.5?1:0;VX_FADE.cone.value=C.fx?C.W/2/C.fx*.36:.3}if(f.hero)VX_FADE.hero.value.set(f.hero.x,f.hero.y);else VX_FADE.hero.value.set(-1e6,-1e6)}
       // the follow camera: cards face it and take a perspective depth from their feet (pz: on, A, B, distance)
-      cards.begin(f.cy,DEPTH_R,f.cardLight,C?{cx:C.cx,cy:C.cy,R:C.R0,V:C.V,depth:(x,y)=>camDepth(C,x,y,0),pz:C.persp?[1,(C.far+CAM_NEAR)/(C.far-CAM_NEAR),-2*C.far*CAM_NEAR/(C.far-CAM_NEAR),C.Dw]:null}:iso?{cx:f.cx,cy:f.cy,R:ISO_R,V:BILL_V,depth:isoDepth}:null);for(const c of f.cards)cards.add(c.canvas,c.q,c.footY,c.dynamic,c.sink);cards.end();
+      cards.begin(f.cy,DEPTH_R,f.cardLight,C?{cx:C.cx,cy:C.cy,R:C.R0,V:C.V,depth:(x,y)=>camDepth(C,x,y,0),pz:C.persp?[1,(C.far+CAM_NEAR)/(C.far-CAM_NEAR),-2*C.far*CAM_NEAR/(C.far-CAM_NEAR),C.Dw]:null}:iso?{cx:f.cx,cy:f.cy,R:ISO_R,V:BILL_V,depth:isoDepth}:null);for(const c of f.cards)cards.add(c.canvas,c.q,c.footY,c.dynamic,c.sink,c.z);cards.end();
       const u=post.uniforms;u.tint.value.set(f.tint[0],f.tint[1],f.tint[2],f.tint[3]);
       // ink edge: a jump of about 14 world rows in depth
       u.edge.value=14*.5/DEPTH_R;
       if(f.opts){u.usePal.value=f.opts.pal?1:0;u.useInk.value=f.opts.ink?1:0;u.useDither.value=f.opts.dither?1:0}
       u.charInk.value=iso&&f.outline!==false?Math.max(1,Math.round(f.rw/f.W*1.2)):0;u.dark.value=iso?(f.dark||0):0;
+      {const m=iso&&f.murk;u.murk.value=m?m.k:0;if(m){for(let i=0;i<6;i++){const l=m.l[i];u.lan.value[i].set(l?l[0]:0,l?l[1]:0,l?l[2]:0,0)}u.dark.value=Math.max(u.dark.value,m.k);u.invM.value.copy(cam.projectionMatrixInverse)}}
       {const l=iso&&f.lamp;u.lampOn.value=l?l.on:0;if(l){u.lamp.value.set(l.u,l.v,l.ax,l.ay);u.lampS.value.set(l.sx,l.sy)}}
       // the sky (sky.js): only while the view can see the horizon (third person and its blend); its numbers also colour the fog
       {const tp=C&&C.persp?(C.tp||0):0,S=tp>0?skyState(f.hour===undefined?12:f.hour,f.night||0,f.wx||{},SKY_MYST.has(theme.n)?1:0,theme.glow||'#c080ff'):null;
@@ -179,7 +190,7 @@ export function createWorld(canvas){
       renderer.setRenderTarget(post.rt);renderer.setClearColor(clear,1);renderer.clear();renderer.render(scene,cam);
       post.render();
     },
-    stats:()=>vfx.counts(),
+    stats:()=>Object.assign(vfx.counts(),{far:heroes.farInfo()}),
     dispose(){bake.dispose();sky.dispose();fgBox.dispose();fgLeaf.dispose();fgLeaf2.dispose();fgLeaf3.dispose();fgGrass.dispose();fgGrass2.dispose();fgStem.dispose();for(const o of [water,vox])if(o)o.userData.dispose();heroes.dispose();dyn.dispose();vfx.dispose();combat.dispose();post.dispose();light.dispose();cards.dispose();underGeo.dispose();underMat.dispose();underTex.dispose();renderer.dispose()}
   };
 }

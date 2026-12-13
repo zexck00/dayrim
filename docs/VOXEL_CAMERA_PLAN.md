@@ -584,6 +584,17 @@ then for half-size bodies in that view. Nobody has played it.
   `docs/playtests/voxel-camera/2026-12-11-third-person-*.jpg` (day, starry night, night with snow, storm, mysterious day and
   night, half-size enemies).
 
+### Playing in third person (2026-12-12 and 13, prototype, Z-188 to Z-195)
+
+The owner's list of 2026-12-12 turned the fourth view into a way to play, with its own controls, display and rules, and asked for a watchtower on
+both castles. What is in the code is in HANDOFF.md ("Current prototypes"), what is wrong or undecided in [POV_PLAN.md](POV_PLAN.md). Three things
+changed for the camera:
+
+- **One aim.** The mouse steers one direction (`TP.yaw`, `TP.el`). The camera and the head follow it together, so the crosshair always stands on the
+  hero's centre line. Up and down, the camera takes most of the turn and the crosshair the rest (`POV_AIM.lean`).
+- **10% smaller.** `TP_BODY` 0.5 to 0.45, `TP_K.pz` 60 to 54, `TP_K.pitch` 0.14 to 0.126. The distance (`TP_K.L`, 165) stays.
+- **Nothing jumps.** When a wall or a trunk is in the way the camera eases in and out (`wIn`, `wOut`), and the castle's own walls sink instead.
+
 ## 8. Checks
 
 - **`test-three.mjs`:**

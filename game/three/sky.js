@@ -42,6 +42,11 @@ export function skyState(hour,night,wx={},myst=0,glow='#c080ff'){
   return{zen,hor,sun,moon,sunCol,sunK:Math.max(0,Math.min(1,(Math.sin(th)+.08)*6))*(1-over*.9)*day,warm,cloud,lit,dark,night,over,snow,storm,flash:wx.flash||0,
     wind:new Vector2(-(wx.dir===undefined?1:wx.dir)*(.004+.012*(wx.wind||.3)),.002),myst:myst?1:0,glow:new Color(glow)}}
 
+/* The sky along the horizon, and so the colour the far land fades into (post.js): with two different ones a hard line showed where they meet. The
+   hour's own colour, the glow of dawn and dusk, and the soft light of a low sun. h: which way you look, along the ground. */
+export const LOW_SKY=`vec3 lowSky(vec2 h,vec3 hor,vec3 sun,vec3 sunCol,float warm,float sunK){
+  float r=length(vec3(h,0.)-sun);return hor+sunCol*(pow(max(dot(h,normalize(sun.xy+vec2(1e-5))),0.),4.)*warm*.53+(exp(-r*10.)*.6+exp(-r*2.8)*.22)*sunK);}
+`;
 const VERT=`varying vec3 vDir;void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 const FRAG=`precision highp float;varying vec3 vDir;
 uniform float uT,uNight,uCloud,uOver,uSunK,uWarm,uSnow,uStorm,uFlash,uMyst,uSeed;uniform vec3 uZen,uHor,uSun,uSunCol,uMoon,uLit,uDark,uGlow;uniform vec2 uWind;
@@ -118,7 +123,7 @@ vec3 aurora(vec3 d){if(d.z<.02)return vec3(0.);vec2 hz=normalize(d.xy+vec2(1e-5)
   for(int k=0;k<2;k++){float fk=float(k),base=.14+.08*fk+.07*sin(u*2.+uT*.11+fk*2.)+.05*n2(vec2(u*3.+uT*.07,fk)),h=.22+.1*fk;float x=(d.z-base)/h;if(x<0.||x>1.)continue;
     float rays=.45+.55*n2(vec2(u*55.+uT*.6,fk*9.)),fade=smoothstep(0.,.08,x)*(1.-x)*(1.-x);vec3 col=mix(mix(vec3(.2,1.,.6),uGlow,.45),mix(vec3(.75,.35,1.),uGlow,.3),x);a+=col*rays*fade*.75;}
   return a;}
-void main(){vec3 d=normalize(vDir);float el=d.z,day=1.-uNight;
+${LOW_SKY}void main(){vec3 d=normalize(vDir);float el=d.z,day=1.-uNight;
   // the gradient, darker just under the horizon (seen only where the land ends)
   vec3 col=mix(uHor,uZen,pow(clamp(el*1.8,0.,1.),.6));if(el<0.)col=mix(uHor,uHor*.82,smoothstep(0.,-.25,el));
   // dawn and dusk glow toward the sun
@@ -139,6 +144,8 @@ void main(){vec3 d=normalize(vDir);float el=d.z,day=1.-uNight;
       for(int k=0;k<3;k++){float fk=float(k);vec4 is=island(d,uSeed*.5+1.9+fk*2.1,.11+.09*fk,.07+.03*h21(vec2(fk,9.)),fk*3.7);col=mix(col,is.rgb,is.a*day);}
       vec3 mq=d*70.+vec3(0.,0.,-uT*.6);vec3 mi=floor(mq);float mh=h31(mi);if(mh>.985){vec3 mc=h33(mi)*.6+.2;col+=uGlow*1.3*smoothstep(.22,0.,length(fract(mq)-mc))*day*(.5+.5*sin(uT*3.+mh*40.));}}}
   vec4 cl=clouds(d);if(uNight>.5)cl.a*=mix(.85,1.,uOver);col=mix(col,cl.rgb,cl.a);
+  // the haze of the horizon: the lowest three degrees turn into the one colour the far land has there; the sun's disc still shows in it
+  float bd=1.-smoothstep(0.,.05,el);if(bd>0.)col=mix(col,lowSky(normalize(d.xy+vec2(1e-5)),uHor,uSun,uSunCol,uWarm,uSunK*day)+uSunCol*smoothstep(.028,.02,length(d-uSun))*1.5*uSunK*day,bd);
   // snow at night: flakes drifting down across the stars
   if(uSnow>.02){vec3 fq=d+vec3(sin(uT*.4+d.y*7.)*.01,0.,uT*.02);col+=vec3(.85,.9,1.)*(pstars(fq,160.,.965)*.8+bstars(fq,60.,.95)*.6)*uSnow*smoothstep(-.05,.1,el);}
   col+=vec3(.6,.65,.8)*uFlash*.35;// the whole sky flickers with the lightning

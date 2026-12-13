@@ -33,18 +33,18 @@ function guideRoute(){const R=ROUTE,p=G.p,T0=guideTargets();if(!T0.length||p.dea
 function alongRoute(pts,from,to,step,f){let d0=0,next=from;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],L=Math.hypot(b.x-a.x,b.y-a.y);if(L<.01)continue;const an=Math.atan2(b.y-a.y,b.x-a.x);while(next<=d0+L){if(next>to)return;const k=(next-d0)/L;f(a.x+(b.x-a.x)*k,a.y+(b.y-a.y)*k,an,next);next+=step}d0+=L}}
 const guideOn=()=>G.mode==='play'&&!!G.p&&!(G.p.deadT>0);
 /* The channel, drawn on the ground under everyone */
-function drawGuide(VX){if(!guideOn())return;const R=guideRoute();if(R.pts.length<2||R.len<GUIDE.near)return;const C=GUIDE.col,view=Math.min(R.len-22,1500),t=reduced?0:G.t;
-  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+function drawGuide(VX){if(!guideOn())return;const R=guideRoute();if(R.pts.length<2||R.len<GUIDE.near)return;const C=GUIDE.col,view=Math.min(R.len-22,1500),t=reduced?0:G.t,tp=VX&&tpWant(),S=tp?.55*Math.pow(tpMag(),-.8):1;// third person: as small as the bodies there, smaller still and faint through the zoom, and without floating blocks
+  ctx.save();if(tp)ctx.globalAlpha=1-.6*clamp(TP.zm,0,1);ctx.lineJoin='round';ctx.lineCap='round';
   // the bed: a soft wide band with two bright rails
   const path=()=>{ctx.beginPath();let d=0,first=true;for(let i=1;i<R.pts.length;i++){const a=R.pts[i-1],b=R.pts[i],L=Math.hypot(b.x-a.x,b.y-a.y);if(L<.01)continue;if(first){const k=Math.min(1,40/L);ctx.moveTo(a.x+(b.x-a.x)*k,a.y+(b.y-a.y)*k);first=false}ctx.lineTo(b.x,b.y);d+=L;if(d>view+200)break}};
-  path();ctx.strokeStyle='rgba(20,12,4,.22)';ctx.lineWidth=34;ctx.stroke();path();ctx.strokeStyle='rgba('+C+',.2)';ctx.lineWidth=28;ctx.stroke();path();ctx.strokeStyle='rgba('+C+',.13)';ctx.lineWidth=14;ctx.stroke();
+  path();ctx.strokeStyle='rgba(20,12,4,.22)';ctx.lineWidth=34*S;ctx.stroke();path();ctx.strokeStyle='rgba('+C+',.2)';ctx.lineWidth=28*S;ctx.stroke();path();ctx.strokeStyle='rgba('+C+',.13)';ctx.lineWidth=14*S;ctx.stroke();
   // arrows running along it towards the quest
-  alongRoute(R.pts,46+(t*70)%GUIDE.step,view,GUIDE.step,(x,y,a,d)=>{const f=Math.min(1,(d-30)/60)*Math.max(.35,1-d/1700);ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-3,-12);ctx.lineTo(-9,-12);ctx.lineTo(3,0);ctx.lineTo(-9,12);ctx.lineTo(-3,12);ctx.closePath();ctx.strokeStyle='rgba(40,22,4,'+(.7*f).toFixed(2)+')';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='rgba('+(G.gate.open&&R.to&&R.to.gate?'255,132,104':'255,222,120')+','+(.95*f).toFixed(2)+')';ctx.fill();ctx.restore()});
-  if(VX)alongRoute(R.pts,60+(t*70)%(GUIDE.step*3),view,GUIDE.step*3,(x,y,a,d)=>{vxB(x,y,9+(reduced?0:Math.sin(G.t*4+d*.02)*4),4.5,0xffe08a,1)});
+  alongRoute(R.pts,46+(t*70)%GUIDE.step,view,GUIDE.step,(x,y,a,d)=>{const f=Math.min(1,(d-30)/60)*Math.max(.35,1-d/1700);ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(S,S);ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-3,-12);ctx.lineTo(-9,-12);ctx.lineTo(3,0);ctx.lineTo(-9,12);ctx.lineTo(-3,12);ctx.closePath();ctx.strokeStyle='rgba(40,22,4,'+(.7*f).toFixed(2)+')';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='rgba('+(G.gate.open&&R.to&&R.to.gate?'255,132,104':'255,222,120')+','+(.95*f).toFixed(2)+')';ctx.fill();ctx.restore()});
+  if(VX&&!(tp&&TP.zm>.3))alongRoute(R.pts,60+(t*70)%(GUIDE.step*3),view,GUIDE.step*3,(x,y,a,d)=>{vxB(x,y,(9+(reduced?0:Math.sin(G.t*4+d*.02)*4))*S,4.5*S,0xffe08a,1)});
   ctx.restore();
   // the beacon: a ring on the ground and, in the voxel view, a column of light with blocks rising in it
-  for(const o of guideTargets().slice(0,6)){const on=o===R.to||(R.to&&o.x===R.to.x&&o.y===R.to.y),r=on?30:20,pu=reduced?.5:.5+.5*Math.sin(G.t*4);ctx.save();ctx.strokeStyle='rgba('+C+','+(on?.9:.5)+')';ctx.lineWidth=on?4:2.5;ctx.beginPath();ctx.arc(o.x,o.y,r+pu*5,0,TAU);ctx.stroke();ctx.fillStyle='rgba('+C+',.14)';ctx.fill();ctx.restore();
-    if(VX){const H=on?190:110;for(let z=6;z<H;z+=13)vxB(o.x,o.y,z,(on?7:4.5)*(1-z/H*.75),z%26<13?0xffe9a8:0xffc84a,1);for(let i=0;i<(on?8:4);i++){const a=(reduced?0:G.t*2)+i*TAU/(on?8:4),z=reduced?30:vxFr(G.t*.5+i*.31)*H*.8;vxB(o.x+Math.cos(a)*r*.75,o.y+Math.sin(a)*r*.75,z,4,0xfff0c0,1)}}}}
+  for(const o of guideTargets().slice(0,6)){const on=o===R.to||(R.to&&o.x===R.to.x&&o.y===R.to.y),r=(on?30:20)*(tp?.65:1),pu=reduced?.5:.5+.5*Math.sin(G.t*4);ctx.save();if(tp)ctx.globalAlpha=1-.6*clamp(TP.zm,0,1);ctx.strokeStyle='rgba('+C+','+(on?.9:.5)+')';ctx.lineWidth=(on?4:2.5)*S;ctx.beginPath();ctx.arc(o.x,o.y,r+pu*5*S,0,TAU);ctx.stroke();ctx.fillStyle='rgba('+C+',.14)';ctx.fill();ctx.restore();
+    if(VX&&!(tp&&(o.hunt||TP.zm>.3))){const H=(on?190:110)*(tp?.7:1),b=tp?.6:1;for(let z=6;z<H;z+=13)vxB(o.x,o.y,z,(on?7:4.5)*b*(1-z/H*.75),z%26<13?0xffe9a8:0xffc84a,1);for(let i=0;i<(on?8:4);i++){const a=(reduced?0:G.t*2)+i*TAU/(on?8:4),z=reduced?30:vxFr(G.t*.5+i*.31)*H*.8;vxB(o.x+Math.cos(a)*r*.75,o.y+Math.sin(a)*r*.75,z,4*b,0xfff0c0,1)}}}}
 /* ---- the pointer: name and distance over the target in view, a big arrow on the screen edge when it is not ---- */
 const metres=d=>Math.max(1,Math.round(d/40))+' m';
 function guidePlate(x,y,name,d,col){ctx.font='700 14px "Alegreya",serif';const wn=ctx.measureText(name).width;ctx.font='700 12px "IBM Plex Mono",monospace';const wd=ctx.measureText(d).width,w=wn+wd+30;x=clamp(x,w/2+8,W-w/2-8);vxuiBox(x-w/2,y-13,w,26,{edge:col,a:.95});ctx.textBaseline='middle';ctx.textAlign='left';ctx.font='700 14px "Alegreya",serif';ctx.fillStyle='#fff3d2';ctx.fillText(name,x-w/2+9,y+.5);ctx.textAlign='right';ctx.font='700 12px "IBM Plex Mono",monospace';ctx.fillStyle=col;ctx.fillText(d,x+w/2-9,y+.5);ctx.textBaseline='alphabetic'}
@@ -85,10 +85,11 @@ function miniHi(){const M=MAPHI;if(M.w===G.w&&M.cv)return M.cv;M.w=G.w;const K=M
       r+=(d[o]*.86+236*.14)*ao;gg+=(d[o+1]*.86+224*.14)*ao;bb+=(d[o+2]*.86+196*.14)*ao}
     r*=line;gg*=line;bb*=line;d[o]=r>255?255:r;d[o+1]=gg>255?255:gg;d[o+2]=bb>255?255:bb;d[o+3]=255}
   g.putImageData(img,0,0);return cv}
-function drawMiniMap(x,y,w,h,span,o={}){const p=G.p,k=w/(span*T),rot=vxOn()?Math.PI/4:0,ca=Math.cos(rot),sa=Math.sin(rot),cx=x+w/2,cy=y+h/2,cv=miniHi(),K=MAPHI.K,q=o.small?.8:1;
-  vxuiBox(x-4,y-4,w+8,h+8,{edge:'#e0b060',a:1});ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.fillStyle='#14110c';ctx.fillRect(x,y,w,h);
+/* o.oct: in third person, turned so that up is where you look, in an eight-sided window (the frame is pvMap's, povhud.js) */
+function drawMiniMap(x,y,w,h,span,o={}){const p=G.p,k=w/(span*T),oct=o.oct,rot=oct?-(TP.yaw||0)-Math.PI/2:vxOn()?Math.PI/4:0,ca=Math.cos(rot),sa=Math.sin(rot),cx=x+w/2,cy=y+h/2,cv=miniHi(),K=MAPHI.K,q=o.small?.8:1;
+  if(!oct)vxuiBox(x-4,y-4,w+8,h+8,{edge:'#e0b060',a:1});ctx.save();if(oct)pvOct(x,y,w,h,oct);else{ctx.beginPath();ctx.rect(x,y,w,h)}ctx.clip();ctx.fillStyle='#14110c';ctx.fillRect(x,y,w,h);
   ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);ctx.scale(k*T/K,k*T/K);ctx.imageSmoothingEnabled=true;ctx.drawImage(cv,-p.x/T*K,-p.y/T*K);ctx.restore();
-  const at=(ox,oy)=>{const dx=(ox-p.x)*k,dy=(oy-p.y)*k;return{x:cx+dx*ca-dy*sa,y:cy+dx*sa+dy*ca}},m=7*q,rim=P=>{const dx=P.x-cx,dy=P.y-cy,f=Math.min(1,(w/2-m)/Math.max(1e-6,Math.abs(dx)),(h/2-m)/Math.max(1e-6,Math.abs(dy)));return{x:cx+dx*f,y:cy+dy*f,out:f<1,a:Math.atan2(dy,dx)}},ink='#120b04',pu=reduced?.5:.5+.5*Math.sin(G.t*5);
+  const at=(ox,oy)=>{const dx=(ox-p.x)*k,dy=(oy-p.y)*k;return{x:cx+dx*ca-dy*sa,y:cy+dx*sa+dy*ca}},m=7*q,rim=P=>{const dx=P.x-cx,dy=P.y-cy,f=oct?Math.min(1,(w/2-m-2)/Math.max(1e-6,Math.hypot(dx,dy))):Math.min(1,(w/2-m)/Math.max(1e-6,Math.abs(dx)),(h/2-m)/Math.max(1e-6,Math.abs(dy)));return{x:cx+dx*f,y:cy+dy*f,out:f<1,a:Math.atan2(dy,dx)}},ink='#120b04',pu=reduced?.5:.5+.5*Math.sin(G.t*5);
   const inBox=P=>P.x>x-6&&P.x<x+w+6&&P.y>y-6&&P.y<y+h+6,disc=(P,r,c)=>{ctx.fillStyle=ink;ctx.beginPath();ctx.arc(P.x,P.y,r+1.5,0,TAU);ctx.fill();ctx.fillStyle=c;ctx.beginPath();ctx.arc(P.x,P.y,r,0,TAU);ctx.fill()};
   // live: water glints, and cloud shadows drifting with the wind
   {const gw=G.w.ground,mp=G.w.map,ptx=p.x/T|0,pty=p.y/T|0,n=Math.ceil(span*.75);if(gw&&!reduced){ctx.strokeStyle='#e8fbff';ctx.lineWidth=1.2*q;ctx.lineCap='round';

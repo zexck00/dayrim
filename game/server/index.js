@@ -86,9 +86,13 @@ const cleanName=s=>{const n=String(s==null?'':s).replace(/[^\p{L}\p{N} _-]/gu,''
 const CHAT={max:120,burst:5,win:8000};
 const cleanChat=s=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,' ').replace(/\s+/g,' ').trim().slice(0,CHAT.max):'';
 const finite=(v,lo,hi)=>typeof v==='number'&&Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):0;
+/* Where the player aims: a place on the map, or a little past its edge. A farther one is brought in along its own line, so the way they look
+   stays right. Only from the watchtower may it lie farther off, over the horizon (WATCH.see in game.js) */
+function aimIn(p,ax,ay){const x=finite(ax,-9999,16000),y=finite(ay,-9999,16000),dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy);if(p.fz>0){const k=d>4000?4000/d:1;return[p.x+dx*k,p.y+dy*k]}
+  let k=1;const cut=(v,o,dv,lo,hi)=>{if(v<lo)k=Math.min(k,(lo-o)/dv);else if(v>hi)k=Math.min(k,(hi-o)/dv)};cut(x,p.x,dx,-500,7000);cut(y,p.y,dy,-500,5000);k=Math.max(0,k);return[finite(p.x+dx*k,-500,7000),finite(p.y+dy*k,-500,5000)]}
 const roomList=()=>[...rooms.values()].filter(r=>!r.private&&r.clients.size<MAX_PLAYERS&&r.clients.size>0).slice(0,30).map(r=>({code:r.code,side:r.faction,stage:r.G.stage,mode:r.G.swarm?'swarm':'story',wave:r.G.swarm?r.G.swarm.wave:0,count:r.clients.size,max:MAX_PLAYERS,host:r.hostName}));
 function handle(c,m){
-  if(m.t==='i'){const p=c.player;if(!p)return;const seq=typeof m.s==='number'&&m.s>=p.input.s?m.s:p.input.s;p.input={s:seq,x:finite(m.x,-1,1),y:finite(m.y,-1,1),ax:finite(m.ax,-500,7000),ay:finite(m.ay,-500,5000),l:!!m.l,r:!!m.r,sp:!!m.sp};return}
+  if(m.t==='i'){const p=c.player;if(!p)return;const seq=typeof m.s==='number'&&m.s>=p.input.s?m.s:p.input.s,aim=aimIn(p,m.ax,m.ay);p.input={s:seq,x:finite(m.x,-1,1),y:finite(m.y,-1,1),ax:aim[0],ay:aim[1],l:!!m.l,r:!!m.r,sp:!!m.sp,pv:!!m.pv};return}
   if(m.t==='ping'){send(c.ws,{t:'pong',c:m.c});return}
   if(m.t==='hello'){
     if(c.token)return;

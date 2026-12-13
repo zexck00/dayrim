@@ -191,7 +191,7 @@ function drawStoryNpcTag(c){
   if(want){const b=reduced?0:Math.sin(G.t*4)*3;ctx.font='700 22px "Cinzel",serif';ctx.lineWidth=4;ctx.strokeText('!',c.x,y-16+b);ctx.fillStyle='#ffd23c';ctx.fillText('!',c.x,y-16+b)}
 }
 
-function drawStoryEliteTag(e){const y=e.y-markTop(e)-4;ctx.textAlign='center';ctx.font='700 13px "Cinzel",serif';ctx.lineWidth=4;ctx.strokeStyle='rgba(20,13,7,.92)';ctx.strokeText(e.title,e.x,y);ctx.fillStyle='#ff9a8a';ctx.fillText(e.title,e.x,y)}
+function drawStoryEliteTag(e){if(tagsOff)return;const y=e.y-markTop(e)-4;ctx.textAlign='center';ctx.font='700 13px "Cinzel",serif';ctx.lineWidth=4;ctx.strokeStyle='rgba(20,13,7,.92)';ctx.strokeText(e.title,e.x,y);ctx.fillStyle='#ff9a8a';ctx.fillText(e.title,e.x,y)}
 
 /* ---------- Game modes screen ---------- */
 let storyTab='hero',storyPickChar={hero:STORY_PICK.hero[0],villain:STORY_PICK.villain[0]},storyWipe=false;
@@ -309,7 +309,7 @@ const HERO_TALK={
 const TALK_GENERIC={self:['Stay sharp.','Long road ahead.','Let\'s keep moving.'],npc:[['Hello, traveller.',['Hello.','Nice to be greeted without teeth.'],['Just passing through.','Unless something needs hitting.']],['Be careful out there.',['I will.','You too. Lock the door.'],['Always.','Well. Mostly always.']],['Need help?',['Not today.','But ask me again tomorrow.'],['Maybe later.','I\'ll be around.']]]};
 const TALK_RANGE=60,LOCK_RANGE=520,LOCK_KEEP=760,SELF_T=3.4;let talkIx={},aimLock=null,selfTalk=null;
 const talkSet=ch=>HERO_TALK[ch]||TALK_GENERIC;
-function nearTalker(){const p=G.p;let best=null,bd=TALK_RANGE;for(const c of G.npcs||[]){if(c.dead||c.hp<=0)continue;const d=Math.hypot(c.x-p.x,c.y-p.y);if(d<bd){bd=d;best=c}}return best}
+function nearTalker(){const p=G.p;if(onTower())return null;let best=null,bd=TALK_RANGE;for(const c of G.npcs||[]){if(c.dead||c.hp<=0)continue;const d=Math.hypot(c.x-p.x,c.y-p.y);if(d<bd){bd=d;best=c}}return best}
 function talkTo(c){const p=G.p,set=talkSet(p.char),k=(talkIx[p.char]=(talkIx[p.char]||0)+1)%set.npc.length,[ask,a,b]=set.npc[k],who='npc_talk';
   STORY_CAST[who]={n:c.name||'Villager',art:SPECS[c.art||c.name]?(c.art||c.name):SPECS.Tourist?'Tourist':null};
   giverHp=p.hp;c.dx=p.x-c.x;c.dy=p.y-c.y;const n=Math.hypot(c.dx,c.dy)||1;c.dx/=n;c.dy/=n;
@@ -341,14 +341,22 @@ function giverTalk(g){const q=sideOf(g.q),d=sideDef(g.q);if(!q||!d||performance.
 function thinkAloud(){const p=G.p,set=talkSet(p.char),k=(talkIx['self'+p.char]=((talkIx['self'+p.char]??-1)+1))%set.self.length;selfTalk={s:set.self[k],t:SELF_T,id:p.id||1}}
 function lockValid(e){const p=G.p;return !!(e&&!e.dead&&e.hp>0&&G.enemies.includes(e)&&p&&Math.hypot(e.x-p.x,e.y-p.y)<LOCK_KEEP&&!(typeof concealed==='function'&&concealed(e,p)))}
 function lockNearest(){const p=G.p;let best=null,bd=LOCK_RANGE;for(const e of G.enemies){if(e.dead||e.hp<=0||(typeof concealed==='function'&&concealed(e,p)))continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<bd){bd=d;best=e}}return best}
-function interact(){if(!G||!G.p||G.mode!=='play'||G.p.deadT>0)return;if(G.story){if(typeof storyAct==='function')storyAct();return}
+/* the watchtower's ladder, in every view: by its foot or the gap up top, E starts the climb; on it, E turns you round. S held while you back up
+   to the gap only counts as "climb on down" once it has been let go (climbHold) */
+function climbGo(){if(!climbDir(G.p))return false;if(!G.p.cl)climbHold=keys.has('KeyS')||keys.has('ArrowDown');doAct('climb');return true}
+function interact(){if(!G||!G.p||G.mode!=='play'||G.p.deadT>0)return;if(G.p.cl){climbGo();return}if(G.story){const did=typeof storyAct==='function'&&storyAct();if(!did&&!climbGo()&&tpWant())povSlowKey();return}
+  /* third person: while you hold an attack (through the sights), or while time is slow, E is always slow motion */
+  if(tpWant()&&(mouse.left||POV_SLOW.on)){povSlowKey();return}
+  if(climbGo())return;
   /* the secret stash's gun: standing by it, E takes it; holding it, E drops it (people nearby are talked to first) */
   if(gunNear(G.p)){doAct('gun');return}
   const g=nearGiver();if(g){giverTalk(g);return}
   const c=nearTalker();if(c){talkTo(c);return}
+  // third person: with nobody by you, E slows time (owner, 2026-12-12); the crosshair is the aim there, so no target lock
+  if(tpWant()){if(hellOn(G.p)&&!(mouse.left||mouse.right))doAct('gun');else povSlowKey();return}
   if(hellOn(G.p)){doAct('gun');return}
   if(aimLock){aimLock=null;text(G.p.x,G.p.y-80,'Target unlocked','#d0d8e8');return}
   const e=lockNearest();if(e){aimLock=e;text(G.p.x,G.p.y-80,'Target locked','#ffb070');sfx('ping');return}
   thinkAloud()}
 /* each frame: while locked, the aim point follows the target's chest, so melee, shots, spells and abilities go to it */
-function lockStep(){if(!aimLock)return;if(!lockValid(aimLock)){aimLock=null;return}const tx=aimLock.x,ty=aimLock.y-(aimLock.ah?aimLock.ah*.35:20);mouse.x=tx;mouse.y=ty;if(touchMode)touchAim={x:tx,y:ty}}
+function lockStep(){if(!aimLock)return;if(tpWant()){aimLock=null;return}if(!lockValid(aimLock)){aimLock=null;return}const tx=aimLock.x,ty=aimLock.y-(G.p&&G.p.pov?0:aimLock.ah?aimLock.ah*.35:20);mouse.x=tx;mouse.y=ty;if(touchMode)touchAim={x:tx,y:ty}}

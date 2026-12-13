@@ -68,7 +68,7 @@ function groundPicture(st,th,light,shape){
       // the foot of a wall is in its own soft shade
       const m=map[i00]*(1-fx)*(1-fy)+map[i10]*fx*(1-fy)+map[i01]*(1-fx)*fy+map[i11]*fx*fy,s=1-.36*smooth(.04,.45,m),o=(py*cw+px)*4;
       d[o]=r[0]*s*255;d[o+1]=r[1]*s*255;d[o+2]=r[2]*s*255;d[o+3]=k===0?255:196}}
-  g.putImageData(img,0,0);return cv;
+  g.putImageData(img,0,0);cv.mean=G0;return cv;
 }
 
 /* The solid land as one surface, in pieces of CHUNK units so what is off screen is skipped */
@@ -115,7 +115,10 @@ function groundMesh(st,f,shape,mat){const {MW,MH,T}=st,{H,nx,ny,sx,sy}=f,pos=new
   const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(pos,3));g.setAttribute('normal',new Float32BufferAttribute(nor,3));g.setAttribute('uv',new Float32BufferAttribute(uv,2));g.setIndex(new Uint32BufferAttribute(idx,1));g.computeBoundingSphere();
   // drawn after the player's see-through outline (voxel.js XRAY_MAT, render order 5), so standing down a bank or in water
   // does not count as being hidden; trees and cliffs still do
-  const m=new Mesh(g,mat);m.receiveShadow=true;m.renderOrder=6;return m}
+  const m=new Mesh(g,mat);m.receiveShadow=true;m.renderOrder=6;
+  // the same corners, every third one, for the land past the map's edge: a ninth of the triangles (made when it is first wanted)
+  m.userData.coarse=()=>{const ix=[],K=3;for(let j=0;j<ny;j+=K)for(let i=0;i<nx;i+=K){const i1=Math.min(nx,i+K),j1=Math.min(ny,j+K);if(deep(i,j)&&deep(i1,j)&&deep(i,j1)&&deep(i1,j1)&&deep((i+i1)/2,(j+j1)/2))continue;const w=nx+1,a=j*w+i,b=j1*w+i,c=j1*w+i1,d=j*w+i1;ix.push(a,b,d,b,c,d)}
+    const q=new BufferGeometry();for(const k of ['position','normal','uv'])q.setAttribute(k,g.attributes[k]);q.setIndex(new Uint32BufferAttribute(ix,1));q.boundingSphere=g.boundingSphere;return q};return m}
 function landMass(st,th,light,shape,mat){
   const {MW,MH,T}=st,{mass,height,L}=shape,S=light?T/3:T/5,nx=Math.round(MW*T/S),ny=Math.round(MH*T/S),H=new Float32Array((nx+1)*(ny+1)),M=new Float32Array((nx+1)*(ny+1)),g=new Group();let quads=0;
   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=i*S,y=j*S,m=mass(x,y),k=j*(nx+1)+i;M[k]=m;H[k]=height(x,y,m)}
@@ -187,19 +190,41 @@ export function declutter(items,th){const CELL=48,grid=new Map(),out=[],rad=p=>p
     if(hit)continue;q.x=x;const key=Math.floor(x/CELL)+','+Math.floor(y/CELL);let l=grid.get(key);if(!l)grid.set(key,l=[]);l.push(q);out.push(p)}
   for(const p of items)if(KEEP.has(p.t))out.push(p);return out}
 
+/* The land past the map's edge, for the third-person view: which of its eight neighbours lie where, and the big plants and rocks on them, mirrored
+   from the map's own out to BEYOND units past the edge (out: 1, so the other views, which never look there, pass them over: vegetation.js) */
+const PAST=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]];
+export const BEYOND=2800;
+export function beyond(items,W,H){const out=[];for(const p of items){if(p.t!=='tree'&&p.t!=='log'&&(KEEP.has(p.t)||SMALLP.has(p.t)||(FOOT[p.t]||0)<10))continue;
+    for(const [i,j] of PAST){const x=i<0?-p.x:i>0?W*2-p.x:p.x,y=j<0?-p.y:j>0?H*2-p.y:p.y;if(Math.hypot(Math.max(-x,0,x-W),Math.max(-y,0,y-H))<BEYOND)out.push(Object.assign({},p,{x,y,out:1}))}}
+  return out}
 /* light: fewer pieces, for phones; pixel: the Pixel 3D view, whose camera lets a hill hide what is behind it, so hills are lower */
 export function buildLand(st,th,light=false,pixel=false){
   // story houses block like walls but stand on flat ground: their tiles are no hill (the house itself is a picture)
   if(st.bld&&st.bld.some(v=>v))st=Object.assign({},st,{map:st.map.map((v,i)=>v&&!st.bld[i]?1:0)});
   const {MW,MH,T}=st,root=new Group(),shape=landShape(st,th,pixel?.66:1);setKitDetail(light);shape.field=groundField(st,th,shape,light);
   Object.assign(GROUND,{z:shape.field.z,stand:shape.field.stand,water:shape.field.water,wet:shape.field.wet});
-  const tex=new CanvasTexture(groundPicture(st,th,light,shape));tex.magFilter=LinearFilter;tex.minFilter=LinearMipmapLinearFilter;tex.anisotropy=4;tex.colorSpace=NoColorSpace;
+  const pic=groundPicture(st,th,light,shape),tex=new CanvasTexture(pic);tex.magFilter=LinearFilter;tex.minFilter=LinearMipmapLinearFilter;tex.anisotropy=4;tex.colorSpace=NoColorSpace;
   const gm=landMaterial(new MeshLambertMaterial({map:tex}),{ground:true}),ground=groundMesh(st,shape.field,shape,gm),gg=ground.geometry;root.add(ground);
-  // beyond the map: the same solid land colour, so the edge of the world is not a hard line
-  const em=new MeshBasicMaterial({color:new Color((WALL_LOOK[th.tree]||WALL_LOOK.oak).side[0]).multiplyScalar(.34)}),eg=new PlaneGeometry(MW*T*3,MH*T*3).scale(1,-1,1),edge=new Mesh(eg,em);edge.position.set(MW*T/2,MH*T/2,shape.field.water*2-8);// under the water's bedsroot.add(edge);
+  // Beyond the map and under the hills the plain goes on in the stage's own ground colour, lit like the ground, so the horizon is land and a
+  // hill the camera looks through has ground in it. (A line swallowed by its own comment had kept the old dark plane out since 2026-12-08.)
+  // In third person only for now (2026-12-13): the other views keep their look.
+  const em=new MeshLambertMaterial({color:new Color(...(pic.mean||[.3,.36,.24]).map(v=>v*.82))}),eg=new PlaneGeometry(MW*T*3,MH*T*3).scale(1,-1,1),edge=new Mesh(eg,em);edge.position.set(MW*T/2,MH*T/2,shape.field.water*2-8);// under the water's beds
+  root.add(edge);edge.visible=false;
   const wm=landMaterial(new MeshLambertMaterial({vertexColors:true}),{fade:true,grain:true}),land=landMass(st,th,light,shape,wm);root.add(land);
-  const solid=landMaterial(new MeshLambertMaterial({vertexColors:true}),{sway:true,fade:true}),glow=landMaterial(new MeshBasicMaterial({vertexColors:true}),{sway:true,fade:true,lit:false});
-  const items=createScatter(Object.assign({},th,{crag:shape.L.top||shape.L.side}),landItems(st,th,light,shape),{solid,glow},{small:new Set(['grass','flower','lily','cobble','deck'])});root.add(items);setKitDetail(false);
+  const solid=landMaterial(new MeshLambertMaterial({vertexColors:true}),{sway:true,fade:true}),glow=landMaterial(new MeshBasicMaterial({vertexColors:true}),{sway:true,fade:true,lit:false}),still=landMaterial(new MeshLambertMaterial({vertexColors:true}),{fade:true});// still: plants so far off that their swaying does not show
+  const its=landItems(st,th,light,shape),items=createScatter(Object.assign({},th,{crag:shape.L.top||shape.L.side}),light||pixel?its:its.concat(beyond(its,MW*T,MH*T)),{solid,glow,still},{small:new Set(['grass','flower','lily','cobble','deck'])});root.add(items);setKitDetail(false);
+  // Past the map's edge the land goes on as its own mirror image, so from the watchtower the world does not stop at a line (2026-12-13): the same
+  // ground, hills and water drawn again the other way round (nothing new to keep in memory), and the trees and bushes of beyond() in the scatter.
+  // Third person only, made the first time that view is up. C: its camera; water: the stage's water (world.js)
+  let past=null;root.userData.under=(C,water)=>{edge.visible=!!C;if(!C){if(past)past.visible=false;return}
+    if(!past){past=new Group();root.add(past);const low=past.userData.low=ground.userData.coarse();for(const [i,j] of PAST){const g=new Group(),X=MW*T,Y=MH*T;g.position.set(i>0?X*2:0,j>0?Y*2:0,0);g.scale.set(i?-1:1,j?-1:1,1);
+      for(const m of [ground,...land.children]){const c=new Mesh(m===ground?low:m.geometry,m.material);c.receiveShadow=true;c.matrixAutoUpdate=false;g.add(c)}
+      if(water){const c=new Mesh(water.geometry,water.material);c.frustumCulled=false;c.renderOrder=water.renderOrder;g.add(c);g.userData.water=c}
+      g.updateMatrix();g.matrixAutoUpdate=false;g.userData.box=[i*X,j*Y,(i+1)*X,(j+1)*Y];past.add(g)}}
+    past.visible=true;const ex=C.E[0],ey=C.E[1],tx=C.W/2/C.fx*1.3+.05,max=(C.maxW||2600)+60;
+    for(const g of past.children){const [x0,y0,x1,y1]=g.userData.box;let on=Math.hypot(Math.max(x0-ex,0,ex-x1),Math.max(y0-ey,0,ey-y1))<max;
+      if(on){let b=0,l=0,r=0;for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const u=(x-ex)*C.FU[0]+(y-ey)*C.FU[1],v=(x-ex)*C.R0[0]+(y-ey)*C.R0[1];if(u<0)b++;if(v<-u*tx-40)l++;if(v>u*tx+40)r++}on=b<4&&l<4&&r<4}
+      g.visible=on;if(on&&g.userData.water)g.userData.water.position.z=water.position.z}};
   const tide=tidePlane(st);if(tide)root.add(tide);root.userData.tide=k=>{if(tide)tide.userData.set(k)};root.userData.pixel=!!pixel;root.userData.light=!!light;root.userData.blocks=items.userData.count+land.userData.quads;root.userData.glows=items.userData.glows;root.userData.info=items.userData.info;root.userData.update=items.userData.update;
-  root.userData.ground=shape.field;root.userData.dispose=()=>{if(GROUND.z===shape.field.z)Object.assign(GROUND,{z:()=>0,stand:()=>0,water:0,wet:()=>false});land.userData.dispose();items.userData.dispose();if(tide)tide.userData.dispose();for(const o of [gg,gm,tex,eg,em,wm,solid,glow])o.dispose()};
+  root.userData.ground=shape.field;root.userData.dispose=()=>{if(GROUND.z===shape.field.z)Object.assign(GROUND,{z:()=>0,stand:()=>0,water:0,wet:()=>false});land.userData.dispose();items.userData.dispose();if(tide)tide.userData.dispose();for(const o of [gg,gm,tex,eg,em,wm,solid,glow,still])o.dispose();if(past)past.userData.low.dispose()};
   return root}

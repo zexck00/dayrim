@@ -5,7 +5,8 @@
    of the picture when they face you, z up. */
 import {Group,Mesh,InstancedMesh,BoxGeometry,BufferGeometry,BufferAttribute,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Vector3,Quaternion,Euler,
   CustomBlending,AddEquation,SrcAlphaFactor,OneMinusSrcAlphaFactor,ZeroFactor,OneFactor} from '../vendor/three.module.js';
-import {MOVES,HERO_MOVES,FORM_MOVES,GAITS,HIT,MOVE_ROW,movePose,pointTo} from './moves.js';
+import {MOVES,HERO_MOVES,FORM_MOVES,GAITS,HIT,MOVE_ROW,movePose,pointTo,comboOf,POV_FIRST} from './moves.js';
+import {idlePose,idleProps} from './idle.js';
 
 export const flipBox=(w,d,h)=>new BoxGeometry(w,d,h).scale(1,-1,1);
 /* Characters write a number into the picture's spare alpha channel; the post pass finds them by it and outlines them. Enemies
@@ -25,6 +26,8 @@ const GEO=new Map();/* one geometry per villain and body part, shared by every c
    LITE.now set: boxes under LITE.min across that do not glow are left out, and a boss's round body has fewer slabs (bosses.js).
    A light body has its own geometry and cache key (~lite), so switching views builds the other one once */
 export const LITE={on:false,now:false,min:1.3};
+/* PVW.on: the third-person view is up (set by createHeroes.update). A weapon with pv:1 is drawn only there, one with pv:-1 everywhere else */
+export const PVW={on:false},gripOn=q=>!q.o.pv||(q.o.pv>0)===PVW.on;
 const E=new Euler(),Q=new Quaternion(),V=new Vector3(),C=new Color();
 /* tone: how bright the body's and the head's own colours are drawn (glowing boxes keep theirs) */
 export function joinGeo(list,tone){if(LITE.now)list=list.filter(r=>r.g||Math.max(r.w,r.d,r.h)>=LITE.min);
@@ -105,40 +108,61 @@ export function joinRig(M,key){
      its long point leads). hang: it dangles and swings (a lantern). late: the part of an attack (0 to 1) before which it stays as it is
      carried. reach: how far its head is from the hand; in a swing the head is kept above the ground. */
   const STRIKE={along:new Quaternion().setFromEuler(new Euler(0,Math.PI,0)),blade:new Quaternion(),scythe:new Quaternion(Math.SQRT1_2,Math.SQRT1_2,0,0),keep:null};
-  const grip=(a,o={})=>{const G=g(a,o.x===undefined?1:o.x,o.y||0,o.z===undefined?-13.6:o.z),c=new Quaternion().setFromEuler(new Euler(...(o.carry||[0,0,0])));grips.push({G,a,c,o,k:0,s:STRIKE[o.strike||'along']});return G};
+  const grip=(a,o={})=>{const G=g(a,o.x===undefined?1:o.x,o.y||0,o.z===undefined?-13.6:o.z),c=new Quaternion().setFromEuler(new Euler(...(o.carry||[0,0,0])));grips.push({G,a,c,o,k:0,s:STRIKE[o.strike||'along']});if(o.pv>0)G.visible=false;return G};
   const stance=(L,R)=>{M.stance={L,R}};
   const QA=new Quaternion(),QB=new Quaternion(),QC=new Quaternion(),QD=new Quaternion(),VA=new Vector3(),VB=new Vector3(),VC=new Vector3();
   const clear=q=>{VA.set(q.o.x===undefined?1:q.o.x,q.o.y||0,q.o.z===undefined?-13.6:q.o.z);at(q.a,VA.x,VA.y,VA.z,VB);QC.copy(q.a.quaternion);for(let o=q.a.parent;o&&o!==M.root;o=o.parent)QC.premultiply(o.quaternion);
     VA.set(0,0,q.o.strike==='blade'?-1:1).applyQuaternion(QA).applyQuaternion(QC);const z=(2.4-VB.z)/q.o.reach;if(VA.z>=z||z>=.98)return;
     const f=Math.hypot(VA.x,VA.y),k=Math.sqrt(1-z*z);if(f<.05)VC.set(k,0,z);else VC.set(VA.x/f*k,VA.y/f*k,z);QD.setFromUnitVectors(VA,VC);QA.premultiply(QC);QA.premultiply(QD);QA.premultiply(QC.invert())};
   /* the villain's own fighting and walking (moves.js). V0 is the pose shown now, chasing the pose asked for; mv is how much of it shows */
-  const mo=MOVES[key.replace(/-$/,'')]||HERO_MOVES[key.replace(/-$/,'')]||FORM_MOVES[key.replace(/-$/,'')],V0=new Array(MOVE_ROW).fill(0),V1=new Array(MOVE_ROW).fill(0),QW=new Quaternion(),QL=new Quaternion(),QX=new Quaternion();M.mv=0;M.wk=0;M.gather=0;M.burst=0;
+  const who=key.replace(/-$/,''),mo=MOVES[who]||HERO_MOVES[who]||FORM_MOVES[who],V0=new Array(MOVE_ROW).fill(0),V1=new Array(MOVE_ROW).fill(0),QW=new Quaternion(),QL=new Quaternion(),QX=new Quaternion();M.mv=0;M.wk=0;M.gather=0;M.burst=0;
   const hand=(a,S)=>{a.quaternion.slerp(S,M.mv)};
+  /* A combo move's legs: an angle each from straight down in the world, so the standing leg stays under a body that leans back. A leg
+     the move does not use keeps walking */
+  const legs=(h,w,cm,rest)=>{const lift=Math.abs(V0[17])+Math.abs(V0[18])+Math.abs(V0[19])+Math.abs(V0[20]);if(!cm&&!rest&&lift<.02)return;const k=w*(rest?h.moving?clamp(lift*2,0,1):1:cm?clamp(lift*2,h.moving?0:.6,1):clamp(lift*3,0,1)),t=M.body.rotation.y,sp=V0[16];
+    M.legL.rotation.y=lerp(M.legL.rotation.y,-(V0[17]+sp)-t,k);M.legR.rotation.y=lerp(M.legR.rotation.y,-(V0[18]-sp)-t,k);M.legL.rotation.x=V0[19]*w;M.legR.rotation.x=-V0[20]*w;M.body.rotation.x+=V0[21]*w};
+  /* its hop, turn, flip and cartwheel: done (k is 1) when the blow lands. In a real jump the hop is small, and Reduced motion keeps only a little of it */
+  const tumble=(h,w,cm,k0=h.k)=>{const k=clamp(k0===undefined?1:k0,0,1),s=k*k*(3-2*k),calm=h.still?.35:1;if(cm.hop)M.body.position.z+=Math.sin(Math.min(1,k)*Math.PI)*cm.hop*(h.air>=0?.3:1)*calm;if(h.still||k>=1)return;
+    if(cm.spin){M.inner.rotation.z+=s*Math.PI*2*cm.spin;M.head.rotation.z*=1-Math.sin(k*Math.PI)}if(cm.flip)M.body.rotation.y+=s*Math.PI*2*cm.flip;if(cm.roll)M.body.rotation.x+=s*Math.PI*2*cm.roll};
   const fight=(h,t,e,first,down)=>{
     // the character screen has no fight behind it, only the attack's progress
     let act=h.act,u=h.u||0;if(act===undefined){if(h.anim==='attack'){act=(h.q||0)<.2?'wind':'hit';u=act==='wind'?1:((h.q||0)-.2)/.8}else if(h.anim==='cast')act='cast';else if(h.anim==='charge'){act='hold';u=h.chg||0}}
-    if(down||!mo)act=null;const fast=act==='hit',want=act?movePose(mo,act,u,t,V1):0,flip=mo&&mo.swap&&(h.n||0)%2===1&&(act==='wind'||act==='hit');
+    if(down||!mo)act=null;
+    // five minutes without a key, in third person: an act of its own (idle.js). A key ends it: the pose fades, and a spin or a flip is finished quickly
+    const rest=act==='idle';let show=0;if(rest){show=h.idle?idlePose(who,h.idle.id,h.idle.t,V1,IS):0;M.tum=show&&(IS.cm.hop||IS.cm.spin||IS.cm.flip||IS.cm.roll)?{cm:IS.cm,k:IS.k}:null}else if(M.tum&&(act||(M.tum.k+=M.dt*6)>=1))M.tum=null;if(act){M.aimW=!rest||IS.aim;M.rest=rest}
+    // third person: the second and third click have moves of their own, with legs, hops, turns and flips (COMBO_MOVES in moves.js)
+    const go=act==='wind'||act==='hit',cm=h.cs>0&&go?comboOf(who,h):null,mv=cm||go&&PVW.on&&!h.act0&&M.mine!==false&&POV_FIRST[who]||mo;if(act&&cm)M.cmLast=cm;
+    const fast=act==='hit'||!!cm,want=rest?show:act?movePose(mv,act,u,t,V1):0,flip=mv&&mv.swap&&(h.n||0)%2===1&&(act==='wind'||act==='hit');
     if(flip){for(let i=0;i<3;i++){const r=V1[i],l=V1[3+i];V1[i]=i===1?l:-l;V1[3+i]=i===1?r:-r}V1[9]*=-1;const x=V1[13];V1[13]=V1[14];V1[14]=x;V1[16]*=-1}
-    if(want){if(first||M.mv<.03)for(let i=0;i<MOVE_ROW;i++)V0[i]=V1[i];else{const k=e(fast?48:15);for(let i=0;i<MOVE_ROW;i++)V0[i]+=(V1[i]-V0[i])*k}}
-    M.mv=first?want:M.mv+(want-M.mv)*e(want?fast?40:15:8);if(M.mv<.004)M.mv=0;
+    if(want){if(first||rest||M.mv<.03)for(let i=0;i<MOVE_ROW;i++)V0[i]=V1[i];else{const k=e(fast?48:15);for(let i=0;i<MOVE_ROW;i++)V0[i]+=(V1[i]-V0[i])*k}}
+    M.mv=first||rest?want:M.mv+(want-M.mv)*e(want?fast?40:15:8);if(M.mv<.004)M.mv=0;
     // for the floating pieces in villains.js: gather while winding up, burst when it lets go
     const gw=act==='wind'||act==='hold';M.gather=first?(gw?u:0):M.gather+((gw?Math.min(1,u*1.4):0)-M.gather)*e(gw?12:30);M.burst=act==='hit'&&!down?Math.sin(Math.min(1,u/HIT.rest)*Math.PI):0;
-    const w=M.mv;M.inner.position.x=V0[12]*w;M.armL.position.x=V0[14]*w;M.legL.rotation.z=M.legR.rotation.z=0;if(!w)return null;
-    M.inner.rotation.z=lerp(M.inner.rotation.z,V0[9],w);M.body.rotation.y+=V0[10]*w;M.inner.position.z+=V0[11]*w;M.armR.position.x+=V0[13]*w;M.head.rotation.y+=V0[15]*w;M.head.rotation.z=lerp(M.head.rotation.z,-V0[9]*.8,w);
+    const w=M.mv;M.inner.position.x=V0[12]*w;M.armL.position.x=V0[14]*w;M.legL.rotation.z=M.legR.rotation.z=0;M.legL.rotation.x=M.legR.rotation.x=0;if(!w)return null;
+    M.inner.rotation.z=lerp(M.inner.rotation.z,V0[9],w);M.body.rotation.y+=V0[10]*w;M.inner.position.z+=V0[11]*w;M.armR.position.x+=V0[13]*w;M.head.rotation.y+=V0[15]*w;M.head.rotation.z=lerp(M.head.rotation.z,-V0[9]*.8,w)+V0[22]*w;M.head.rotation.x+=V0[23]*w;M.body.position.z+=V0[24]*w;
     const tz=-V0[9]*.7*w,sp=V0[16]*w*(h.moving?.3:1);M.legL.rotation.z=M.legR.rotation.z=tz;M.legL.rotation.y-=sp;M.legR.rotation.y+=sp;
-    if(mo.spin&&act==='hit'&&!h.still){const k=clamp(u/.5,0,1),s=(1-(1-k)*(1-k))*Math.PI*2;M.inner.rotation.z+=s;M.head.rotation.z*=1-Math.sin(k*Math.PI)}
+    legs(h,w,cm,M.rest);if(cm)tumble(h,w,cm);else if(M.tum)tumble(h,w,M.tum.cm,M.tum.k);
+    if(!cm&&mo.spin&&act==='hit'&&!h.still){const k=clamp(u/.5,0,1),s=(1-(1-k)*(1-k))*Math.PI*2;M.inner.rotation.z+=s;M.head.rotation.z*=1-Math.sin(k*Math.PI)}
     pointTo(QX,V0[0],V0[1],V0[2]);hand(M.armR,QX);pointTo(QW,V0[6],V0[7],V0[8]);
-    const tw=act==='hold'?mo.twoHold:act==='wind'?mo.two[0]:act==='hit'?mo.two[u<HIT.land?0:1]:act==='cast'?mo.twoCast:M.lastTwo;M.lastTwo=tw;
+    const tw=rest?(IS.two===undefined&&M.twk>.02?M.lastTwo:IS.two):act==='hold'?mo.twoHold:act==='wind'?mv.two[0]:act==='hit'?mv.two[u<HIT.land?0:1]:act==='cast'?mo.twoCast:M.lastTwo;M.lastTwo=tw;M.now=mv;M.twk=rest?(M.twk||0)+((IS.two===undefined?0:1)-(M.twk||0))*e(12):tw===undefined?0:1;pointTo(QL,V0[3],V0[4],V0[5]);
     // the left hand goes to the shaft of a weapon held in both
-    if(tw!==undefined&&act!=='stun'&&act!=='scared'){const q=grips.find(x=>x.a===M.armR);VA.set(q&&q.o.x!==undefined?q.o.x:1,0,q&&q.o.z!==undefined?q.o.z:-13.6).applyQuaternion(M.armR.quaternion).add(M.armR.position);VB.set(0,0,-tw).applyQuaternion(QW).add(VA).sub(M.armL.position);
-      const d=Math.hypot(VB.x,VB.y);M.armL.position.x+=clamp(VB.length()-13.6,-3,5)*w*VB.x/(VB.length()||1);pointTo(QX,Math.atan2(VB.y,VB.x),Math.atan2(VB.z,d),0)}else pointTo(QX,V0[3],V0[4],V0[5]);
-    hand(M.armL,QX);pointTo(QL,V0[3],V0[4],V0[5]);return act};
-  M.tick=(h,t0)=>{const first=M.lt===undefined,dt=first?1:clamp(t0-M.lt,0,.1);M.lt=t0;const t=h.still?0:t0,e=k=>1-Math.exp(-dt*k),down=!!(h.dead||h.dash>=0);
+    if(tw!==undefined&&act!=='stun'&&act!=='scared'){const q=grips.find(x=>x.a===M.armR&&x.G.visible)||grips.find(x=>x.a===M.armR);VA.set(q&&q.o.x!==undefined?q.o.x:1,0,q&&q.o.z!==undefined?q.o.z:-13.6).applyQuaternion(M.armR.quaternion).add(M.armR.position);VB.set(0,0,-tw).applyQuaternion(QW).add(VA).sub(M.armL.position);
+      const d=Math.hypot(VB.x,VB.y);M.armL.position.x+=clamp(VB.length()-13.6,-3,5)*w*VB.x/(VB.length()||1);pointTo(QX,Math.atan2(VB.y,VB.x),Math.atan2(VB.z,d),0);if(M.twk<.99)QX.slerp(QL,1-M.twk)}else QX.copy(QL);
+    hand(M.armL,QX);return act};
+  /* the small things that go with an idle act (a butterfly, a marshmallow): two lots of cubes in the body's own frame, lit and glowing, made the first
+     time one is wanted */
+  const IS={cm:{},k:1,two:undefined,aim:false},VH=new Vector3(),THINGS=190;let bits=null;
+  const D={n:[0,0],put(x,y,z,s,c,g){const k=g?1:0,i=D.n[k],O=bits.o;if(i>=THINGS)return;D.n[k]++;O.position.set(x,y,z);if(s.length)O.scale.set(Math.max(s[0],.01),Math.max(s[1],.01),Math.max(s[2],.01));else O.scale.setScalar(Math.max(s,.01));O.updateMatrix();bits.m[k].setMatrixAt(i,O.matrix);bits.m[k].setColorAt(i,C.setHex(c))},
+    hand(s,l,up,left){at(s==='R'?M.armR:M.armL,up||0,left||0,-l,VH);return[VH.x,VH.y,VH.z]},foot(s){at(s==='R'?M.legR:M.legL,1,0,-11.7,VH);return[VH.x,VH.y,VH.z]}};
+  const things=h=>{const id=h.act==='idle'&&!h.dead&&h.idle;if(!id&&!(bits&&bits.on))return;
+    if(!bits){bits={o:new Object3D(),m:[new MeshLambertMaterial({color:0xffffff}),new MeshBasicMaterial({color:0xffffff})].map(q=>{const mat=loose(q),m=new InstancedMesh(UNIT,mat,THINGS);mats.push(mat);C.setHex(0xffffff);for(let i=0;i<THINGS;i++)m.setColorAt(i,C);m.frustumCulled=false;m.userData.motes=1;M.root.add(m);(M.vmeshes||(M.vmeshes=[])).push(m);return m})}}
+    D.n[0]=D.n[1]=0;bits.on=!!id;if(id)idleProps(who,id.id,id.t,D,M.root.scale.x,id.m,id.g);bits.m.forEach((m,k)=>{m.count=D.n[k];m.visible=D.n[k]>0;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true})};
+  M.tick=(h,t0)=>{const first=M.lt===undefined,dt=first?1:clamp(t0-M.lt,0,.1);M.lt=t0;M.dt=dt;const t=h.still?0:t0,e=k=>1-Math.exp(-dt*k),down=!!(h.dead||h.dash>=0);
     if(!!h.foe!==M.foe||M.foeW!==M.wpnG){M.foe=!!h.foe;M.foeW=M.wpnG;setFoe(M,M.foe)}
     // how far the cloth lifts back: a spring (rate 7, damping .5), so capes and tails swing a little past and settle when a run
     // starts or stops, plus the forward swing from the body's own speed changes (M.swF, poseLife in voxel.js)
     {const ft=(h.moving&&!h.dead?(h.anim==='run'||h.sprint?1:.55):h.dash>=0?.8:0)+(M.swF||0)*.35;if(first){M.flow=ft;M.flowV=0}else{M.flowV=(M.flowV||0)+(49*(ft-M.flow)-7*(M.flowV||0))*dt;M.flow=clamp(M.flow+M.flowV*dt,-.35,1.4)}}
-    const wk=h.moving&&!down&&!(h.jump>=0)&&h.anim!=='hit'?1:0;M.wk=first?wk:M.wk+(wk-M.wk)*e(9);
+    const wk=h.moving&&!down&&!(h.jump>=0)&&!(h.air>=0)&&h.anim!=='hit'?1:0;M.wk=first?wk:M.wk+(wk-M.wk)*e(9);
     const w=down?0:STANCE[h.anim]||0;M.sw=first?w:(M.sw||0)+(w-(M.sw||0))*e(11);
     if(M.stance)for(const [a,s] of [[M.armL,M.stance.L],[M.armR,M.stance.R]]){const r=a.rotation;r.set(lerp(r.x,s[0],M.sw),lerp(r.y,s[1]+r.y*.3,M.sw),lerp(0,s[2]||0,M.sw))}
     if(mo&&!down)GAITS[mo.gait](M,M.wk,h.ph!==undefined?h.ph:(h.walk||0)/4*Math.PI*2,t);
@@ -146,14 +170,15 @@ export function joinRig(M,key){
     if(h.foe&&h.hit>0&&!down)M.body.rotation.y-=Math.min(.2,h.hit)*1.1;
     fight(h,t,e,first,down);
     const hit=!mo&&!down&&(h.anim==='attack'||h.anim==='charge'||h.anim==='beam'||h.atk&&!h.anim),busy=(h.anim==='charge'||h.anim==='beam')&&!h.act;
-    for(const q of grips){const own=mo&&!down&&!busy,on=!!(down||(mo?busy:hit)&&!(q.o.calm&&(h.mk==='cast'||!h.mk))&&!(q.o.late&&(h.q||0)<q.o.late));q.k=first?+on:q.k+((on?1:0)-q.k)*e(16);QA.copy(q.c);
+    for(const q of grips){if(q.o.pv){q.G.visible=M.mine!==false&&gripOn(q);if(!q.G.visible)continue}const own=mo&&!down&&!busy,on=!!(down||(mo?busy:hit)&&!(q.o.calm&&(h.mk==='cast'||!h.mk))&&!(q.o.late&&(h.q||0)<q.o.late));q.k=first?+on:q.k+((on?1:0)-q.k)*e(16);QA.copy(q.c);
       if(q.o.hang){const s=Math.sin(t*2.1)*.1+M.flow*Math.sin(t*9)*.14-M.burst*.5;QA.multiply(QB.setFromEuler(E.set(Math.sin(t*1.6)*.12,s,0)))}
       if(q.o.up||q.o.hang){QB.copy(q.a.quaternion).invert();QA.premultiply(QB)}if(q.s)QA.slerp(q.s,q.k);
-      if(own&&M.mv&&q.s&&!q.o.hang&&!(h.act==='stun'||h.act==='scared')){QB.copy(q.a.quaternion).invert().multiply(q.a===M.armR?QW:QL);QB.multiply(q.s);QA.slerp(QB,M.mv)}
+      // a flail (hang and pv) flies out along the swing while the blow lasts, and drops back
+      const sw=q.o.hang?q.o.pv>0?M.mv*Math.min(1,M.burst*1.8):0:M.mv;if(own&&sw&&q.s&&!(h.act==='stun'||h.act==='scared')&&M.aimW!==false){QB.copy(q.a.quaternion).invert().multiply(q.a===M.armR?QW:QL);QB.multiply(q.s);QA.slerp(QB,sw)}
       if(q.o.reach&&(q.k>.01||M.mv>.01)&&!down)clear(q);q.G.quaternion.copy(QA);
       // a thrown flask is out of the hand for a moment
-      if(own&&mo.throws&&q.a===M.armR&&h.act==='hit'&&q.G.visible)q.G.visible=(h.u||0)<HIT.land||(h.u||0)>.85}
-    aura.visible=!h.dead;for(const f of live)f(h,t)};
+      if(own&&(M.now||mo).throws&&q.a===M.armR&&h.act==='hit'&&q.G.visible)q.G.visible=(h.u||0)<HIT.land||(h.u||0)>.85}
+    aura.visible=!h.dead;for(const f of live)f(h,t);things(h)};
   M.join=()=>{let i=0;const mesh=(map,kind,mat)=>map.forEach((l,pa)=>{const k=key+(LITE.now?'~lite':'')+'|'+kind+(i++);let geo=GEO.get(k);if(!geo){geo=joinGeo(l,M.tone);GEO.set(k,geo)}const m=new Mesh(geo,mat);m.castShadow=kind==='s';pa.add(m)});
     mesh(lists,'s',opaque);if(veils.size){const v=veilMat(M.veilO||.62);mats.push(v);mesh(veils,'v',v)}(M.vmats||(M.vmats=[])).push(opaque);M.boxes=0;lists.forEach(l=>{M.boxes+=l.length});lists.clear();veils.clear();
     const kill=M.dispose;M.dispose=()=>{kill();mats.forEach(m=>m.dispose())}};

@@ -1,0 +1,77 @@
+# Third-person play: problems found and plan
+
+The owner asked on 2026-12-12 for an overall check of the game: "tell what's the problems, all details all the plan to fix". This is that
+list, written on 2026-12-13. It was made by an agent playing in the app's browser pane, by measuring, and by reading the code. **No person has
+played any of it yet.** What was built is in [TASKS.md](TASKS.md), rows Z-188 to Z-195. The check itself is Z-196.
+
+"POV" below means the third-person view (V, the fourth view). The owner's rule of 2026-12-12 holds: "this fix apply to pov". The Normal, Close
+and Closest views keep their look and controls, except for the watchtower, which is part of the castle.
+
+## 1. Still open, with a plan
+
+Ordered by how much a player would notice.
+
+| # | Problem | Where | Plan |
+|---|---|---|---|
+| 1 | The picture stops for 70 to 170 ms at the first few kills of a run. | All voxel views | Likely cause, not proven: `setAlpha` in `three/voxel.js` makes a falling body see-through, and each kind of body then needs a new shader. Compare `renderer.info.programs.length` before and after the first kills. If it grows, prepare those shaders while the stage loads. |
+| 2 | One drawing error switches the whole game to Classic 2D, with only a line in the console. | All 3D views | Show a short note with a "Try again" button, and keep the first error for the report. |
+| 3 | POV hits harder and reaches farther than the other views, also online. | Rules | Bots clear about one run in twelve more in POV (115 against 103 of 144, section 4). The owner decides after playing: keep it, or lower `POVK` and `COMBO3` in `game.js`. |
+| 4 | In a storm the fog ends at about 1,200 units, so the longest shots can't be aimed. | POV | Decide whether storms should limit shooters. If not, let the fog start farther away while zoomed. |
+| 5 | Leaves hide a target through the scope although shots pass through them. | POV | Thin out plants near the line of sight while zoomed. |
+| 6 | Outside POV, the haven's floor burns out to white at noon. | Normal, Close, Closest | Use the darker stone of POV (`HOUSE_PV`) in every view. |
+| 7 | Outside POV, shots pass over the castle walls. | Rules | Check `havenWall` for every shot, then repeat the bot trial. |
+| 8 | Outside POV, the castle closes over you when you go down inside it. | Normal, Close, Closest | Keep the roof open while a downed player is inside, as POV does. |
+| 9 | Outside POV, the life text can show more than the maximum, such as "170/169". | `hudBody` | Round both numbers the same way. |
+| 10 | Outside POV, the stamina tonic (key 4) isn't shown on computers. | `hudBody` | Add the slot. |
+| 11 | Stages 8 and 10 say "11:00 · Sunny" while it is dark. | Clock | Show the stage's own words there, such as "Lights out". |
+| 12 | Two overlapping lantern circles turn dark where they overlap. | Stage 8, outside POV | Draw the dark once and cut all circles out of it together. |
+| 13 | Quest givers always face the same way. | All views | Turn them to the nearest player within 200 units. |
+| 14 | The shop's floating red bottle sign can stand large in front of the camera at the start of a stage. | POV | Fade signs that are closer than 80 units to the camera. |
+| 15 | The goal pointer loses a villain who walks around. | Outside POV | Follow the nearest living target, as the POV compass does. |
+| 16 | Pale triangles beside hills, where the ground is missing under them and past the edge of the map. | Outside POV | Draw the ground plane there too, as POV does. |
+| 17 | Bone Goliath and Void Goliath showed no face in comparison pictures. | Enemy bodies | Look at both up close. Check the head texture. |
+| 18 | In Pixel 3D the haven's name plate looks blank. | Pixel 3D | Look at it and fix the text. |
+| 19 | Some rule checks fail now and then: "a boss cannot be pushed or walked through", "the wolf runs to a strong enemy and bites it", "its armoured charge hits on contact, once: 25%", "the seed: four players together share it, 40% each" and the Stage 9 final-attack check (Z-144). They failed at random on the old code too, except the charge and the seed, which were only seen failing on the new code. All passed in the last full run. | `test-rules.js` | Give each its own flat ground and fixed start, as the new checks have. |
+| 20 | With Voxel: Enhanced and nearly every effect on, the view from the watchtower ran at 38.6 fps at 2560×1600. | Enhanced, on a computer | Lower the effects' picture size while on top. |
+
+Seen once and never again, cause unknown: a gold "seen through walls" hero on the ladder (Close view), and a purple disc with something
+yellow on it on the ground (POV, Stage 1).
+
+## 2. Choices the owner should confirm
+
+These follow my reading of the list. Each one is easy to change.
+
+- **Space jumps in POV only.** Dodge is a quick tap of Shift there. Holding Shift still sprints.
+- **E is slow motion** when nobody is there to talk to, for up to 3 seconds at 30% speed. It works in single player only, because online everybody shares one clock. The old lock on an enemy (E) is off in POV.
+- **Holding left click zooms:** a little closer after 0.5 s, through the sights after 1.2 s. Casters and the Gunslinger's two guns get only the first step.
+- **Second and third clicks** are stronger only for melee. Shooters and casters get other moves with the same damage.
+- **10% smaller** means the bodies, and the camera's height and tilt. The camera's distance stays, or the hero would look as big as before.
+- **Idle acts** start after five minutes, only on your own screen. They wait while enemies are near.
+- **In POV the castle's walls stop shots.** In the other views shots still pass over them.
+- **On the watchtower nothing can hurt you**, and enemies you hit from there run away for 6 seconds. Close-range powers don't reach the ground. In the Swarm the ladder is shut during a wave.
+
+## 3. Fixed while building (2026-12-12 and 13)
+
+- **Camera:** jumped when something was in the way; left POV by itself on slow frames; climbed over the castle; was blocked by stone when leaving it.
+- **Aim:** the crosshair stood up to 383 pixels away from the hero; every voxel view aimed 22 units off (fixed in POV); the first click was lost to the mouse lock; quick clicks were lost; zooming drifted off the target; shots started on the wrong side of the body and landed 24 units past the crosshair.
+- **Hits:** melee blows landed before the weapon arrived; shots passed through the castle's walls in POV; a shot high overhead broke an egg or rang a bell below it.
+- **Labels and marks:** far enemies had labels; labels covered each other in a crowd; big callouts covered the fight; empty outlines stood in the fog; "Locked" hung over the gate from far away.
+- **Bodies:** the werewolf and the bat form were drawn at full size; heads could spin; six melee characters had no weapon.
+- **Land and sky:** a black band and later a hard line at the horizon; empty green past the edge of the map; "Light beams" washed out the land; Stage 8's light was a flat disc on the screen.
+- **Speed:** 5.7 million triangles in POV came down to 1.7 million; each castle went from about 200 separate pieces to about 50.
+- **Online:** a spoken thought never went away.
+
+## 4. Measured (2026-12-13)
+
+- **Bot trial**, Stages 1 to 3, 1, 2 and 4 players, plain and skilled bots, 8 maps each, 144 runs: 115 of 144 runs cleared in third person (35, 39 and 41 of 48 on Stages 1, 2 and 3) and 103 in the other views (29, 38 and 36), against 99 on `3b06ad6`. So third person is somewhat easier for the bots, mostly for the plain one (45 against 35 of 72); part of it can be chance.
+- **Speed** on an M3 at 2560×1600: 60 frames a second on the watchtower and on the ground. With other programs busy it fell to about 40 and 51.
+- **Range:** a held shot hit an enemy at 900 units in the open, and at 1,900 from the watchtower.
+- **Online ladder**, three players in one room: the height on the screen matched the server's. When the computer was overloaded the server stood still for seconds at a time, and the screen then jumped to the server's height. One server step takes about 0.35 ms, so that was the computer, not the game.
+
+## 5. Not checked yet
+
+- A person playing it, with a real mouse and the real mouse lock.
+- A real wait of five minutes for the idle acts, their sounds, and the acts with reduced motion.
+- The Swarm and AI teammates at the watchtower in the browser (rule tests only).
+- A long shot online in the open. Phones and touch, where POV isn't offered but the ladder has a button.
+- The sounds of the ladder by ear. The hidden strip of ground behind the tall tower in the other three views.

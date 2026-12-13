@@ -346,6 +346,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   .roster{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 .settings-actions{display:flex;flex-wrap:wrap;gap:12px;padding:12px 0}.settings-actions button{min-height:44px}
+.set-range{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,280px);gap:2px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.set-range b{color:var(--lichen)}.set-range input{width:100%;min-height:32px;accent-color:#e8b04a;cursor:pointer}.set-range em{grid-column:1/-1;font-style:normal;font-size:13px;color:var(--mist)}
 @media(max-width:640px) and (orientation:portrait){
   .screen{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
   .screen.touch-playing>.sound{display:none}
@@ -499,7 +500,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .ov.pick .card.cs .cs-go .warn{color:#fff!important;background:linear-gradient(180deg,#c03020,#6a120a)!important}
 .cs-foot .cont{flex-basis:100%;margin:0}
 .cs-keys{position:absolute;z-index:20;right:22px;bottom:84px;width:min(560px,calc(100% - 44px));max-height:calc(100% - 120px);overflow:auto;padding:16px 18px;background:linear-gradient(180deg,#2a1e13,#120b06);box-shadow:inset 0 0 0 1px #0d0906,inset 0 0 0 2px #c9a26a,inset 0 0 0 4px #24180e,0 18px 50px #000}
-.cs-keys[hidden]{display:none}.cs-keys h3{margin:0 0 10px;font:900 18px "Cinzel",serif;color:#ffe2a0}.cs-keys dl{display:grid;grid-template-columns:1fr 1fr;gap:7px 20px;margin:0 0 14px}.cs-keys dl div{display:flex;gap:10px;align-items:center}.cs-keys dt{flex:0 0 92px;display:flex;gap:3px;justify-content:flex-end}.cs-keys dd{margin:0;font-size:15px;color:#ecdfc4}
+.cs-keys[hidden]{display:none}.cs-keys h3{margin:0 0 10px;font:900 18px "Cinzel",serif;color:#ffe2a0}.cs-keys h4{margin:0 0 7px;padding-top:9px;border-top:1px solid #5c4426;font:700 15px "Cinzel",serif;color:#ffe2a0}.cs-keys dl{display:grid;grid-template-columns:1fr 1fr;gap:7px 20px;margin:0 0 14px}.cs-keys dl div{display:flex;gap:10px;align-items:center}.cs-keys dt{flex:0 0 92px;display:flex;gap:3px;justify-content:flex-end}.cs-keys dd{margin:0;font-size:15px;color:#ecdfc4}
 .cs-keys kbd{display:inline-block;min-width:20px;padding:2px 6px;text-align:center;font:700 12px "Cinzel",serif;color:#1a1006;background:linear-gradient(180deg,#f0dcae,#b8935a);box-shadow:0 2px 0 #4a3010,0 0 0 1px #0d0906;white-space:nowrap}
 /* the wooden sword pointer, outside play only */
 .swordptr{position:absolute;left:0;top:0;z-index:60;width:40px;height:40px;pointer-events:none;will-change:transform}.swordptr[hidden]{display:none}
@@ -600,6 +601,14 @@ html.swordcur .screen,html.swordcur .screen *{cursor:none!important}
 .ch-form button{font:700 10px 'Cinzel',serif;letter-spacing:.04em;color:#efe2c8;background:linear-gradient(180deg,#3e2f20,#22180e);border:1px solid #6a4a28;padding:2px 7px;cursor:pointer;border-radius:0}
 .chat:not(.typing) .ch-form button{display:none}
 .screen.touch .chat .ch-form button{display:block}
+/* Third person (povhud.js). bare: the game has the mouse, so what can only be clicked is out of the way until it is free again (Esc); the chat keeps its
+   lines, and its input (Enter opens it, so it must stay able to take the keys). resting: the idle acts are on */
+.screen.bare>.sound,.screen.bare>.story-act{display:none}.screen.bare .fpsm{top:calc(179px*var(--k,1));right:18px;padding:0;background:none;border:0;font:600 calc(12px*var(--k,1)) "Alegreya",serif;color:#d8cba8;text-shadow:0 1px 2px #000,0 0 3px #000}
+.screen.bare .chat:not(.typing){background:none!important;border-color:transparent!important;box-shadow:none!important;pointer-events:none}
+.screen.bare .chat:not(.typing) .ch-form{height:0;opacity:0;overflow:hidden}
+.screen.bare .chat:not(.typing) .ch-log{overflow:hidden;text-shadow:0 1px 2px #000,0 0 3px #000}
+.screen>.sound,.screen>.party{transition:opacity .35s}
+.screen.resting>.sound,.screen.resting>.party,.screen.resting>.story-act{opacity:0}
 .pr-head{display:flex;justify-content:space-between;align-items:baseline;font:700 11px 'Cinzel',serif;letter-spacing:.06em;color:#e8c27a;padding:0 2px 4px;border-bottom:1px solid rgba(184,135,67,.35);margin-bottom:4px}
 .pr-head em{font:600 11px 'Alegreya',serif;font-style:normal;color:#8fe0ff;letter-spacing:0}
 .pr{display:flex;align-items:center;gap:7px;padding:3px 2px;border-radius:3px}

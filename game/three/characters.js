@@ -25,12 +25,12 @@ export function createCards(scene){
     begin(cy,R,l,isoView){used=0;camY=cy;depthR=R;iso=isoView||null;if(l)light.set(l[0],l[1],l[2])},
     /* canvas: the image; q: 4 corners [x0,y0,...] in 2D world space, clockwise from top-left;
        footY: depth row; dynamic: canvas changes every frame (re-upload) */
-    add(canvas,q,footY,dynamic,sink){
+    add(canvas,q,footY,dynamic,sink,z0=0){// z0: the floor it stands on (the watchtower)
       const m=pool[used]||(pool[used]=card());used++;m.visible=true;
       const a=m.geometry.attributes.position.array;
       // a 2D point (X,Y) on an upright card at row footY sits at height z = footY - Y
       // voxel preview: the card turns to face the isometric camera and takes its depth from its feet
-      let fx=0;if(iso){fx=(q[0]+q[2]+q[4]+q[6])/4;const R=iso.R,V=iso.V;for(let i=0;i<4;i++){const o=q[i*2]-fx,h=footY-q[i*2+1];a[i*3]=fx+o*R[0]+h*V[0];a[i*3+1]=footY+o*R[1]+h*V[1];a[i*3+2]=h*V[2]}}
+      let fx=0;if(iso){fx=(q[0]+q[2]+q[4]+q[6])/4;const R=iso.R,V=iso.V;for(let i=0;i<4;i++){const o=q[i*2]-fx,h=footY-q[i*2+1];a[i*3]=fx+o*R[0]+h*V[0];a[i*3+1]=footY+o*R[1]+h*V[1];a[i*3+2]=h*V[2]+z0}}
       else for(let i=0;i<4;i++){a[i*3]=q[i*2];a[i*3+1]=footY;a[i*3+2]=footY-q[i*2+1]}
       m.geometry.attributes.position.needsUpdate=true;
       const u=m.material.uniforms;u.map.value=texOf(canvas,dynamic);u.footY.value=iso?-iso.depth(fx,footY,iso.cx,iso.cy):footY;u.sink.value=sink||0;u.camY.value=iso?0:camY;u.depthR.value=depthR;const z=iso&&iso.pz;if(z)u.pz.value.set(z[0],z[1],z[2],z[3]);else u.pz.value.x=0;

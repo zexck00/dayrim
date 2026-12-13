@@ -19,11 +19,11 @@ export function createLighting(scene,{shadowSize=1024}={}){
   const points=[];for(let i=0;i<MAX_POINT_LIGHTS;i++){const p=new PointLight(0xffd090,0,160,2);scene.add(p);points.push(p)}
   const tmp=new Color();
   return{sun,hemi,points,
-    /* state: {cx,cy,vw,vh, sun:{dir:[x,y,z],col,i}, amb:{sky,ground,i}, lights:[{x,y,z,col,r,i}]} */
+    /* state: {cx,cy,vw,vh,half (the half-width of the shadowed square, when the view gives its own), sun:{dir:[x,y,z],col,i}, amb:{sky,ground,i}, lights:[{x,y,z,col,r,i}]} */
     update(s){
       const d=s.sun.dir,L=Math.hypot(d[0],d[1],d[2])||1;
       target.position.set(s.cx,s.cy,0);sun.position.set(s.cx+d[0]/L*1500,s.cy+d[1]/L*1500,d[2]/L*1500);
-      const half=Math.max(s.vw,s.vh)*.75,c=sun.shadow.camera;
+      const half=s.half||Math.max(s.vw,s.vh)*.75,c=sun.shadow.camera;
       if(c.right!==half){c.left=-half;c.right=half;c.top=half;c.bottom=-half;c.updateProjectionMatrix()}
       sun.color.set(s.sun.col);sun.intensity=s.sun.i;
       hemi.color.set(s.amb.sky);hemi.groundColor.set(s.amb.ground);hemi.intensity=s.amb.i;

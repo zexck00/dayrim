@@ -4,6 +4,28 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ## [Unreleased]
 
+### 13 December 2026
+
+- Both castles have a watchtower now. Go to the ladder in the corner of the hall and press E to climb. On top you stand in the open air, at the tallest point of the castle, and see the land, the enemies and the sky all round. You can attack from there, and nothing can hurt you. Enemies you hit from the top run away for a moment. Press E at the gap in the wall to climb down. In the Swarm the ladder is shut during a wave.
+- The corners of the castle hall are safe too. Enemies no longer hunt you there.
+
+The changes below are for the third-person view (press V until "Third person"):
+
+- The mouse now turns the view, your hero's head and the crosshair together, smoothly, and the crosshair stays in line with your hero. You can look up at the sky and down at the ground. Your hero stays put until you press a movement key or attack.
+- Space jumps, also into water. You can steer, aim and attack in the air. Tap Shift to dodge, hold it to sprint.
+- Click once, twice, three times: three different attacks for every character. For melee the third hits hardest.
+- Attacks hit harder and reach farther. Shots fly along a curve and land where you aim.
+- Hold left click to zoom in. Let go to fire a long shot, which hits harder the farther it flies. Enemies hit from far away are knocked about, with a mark for you.
+- Press E with nobody to talk to for a few seconds of slow motion (single player).
+- Set the mouse speed with [ and ] or in the pause menu under Settings.
+- Names and life bars show only on enemies near you, and your own is small. The werewolf, the bat form and other big bodies are drawn smaller.
+- Everything is 10% smaller, with the camera to match. The camera no longer jumps when something stands in its way.
+- The Cyborg, Mecha Tyrant, Druid, Plague Doctor, Cyber Priest and Exorcist carry proper weapons.
+- Leave your hero alone for five minutes and see what happens. All 40 characters have their own acts and their own words. Any key ends it.
+- A new display: your life and attacks in the corners, a compass on top, a map that turns with you, and a boss's life below the compass.
+- The land goes on past the edge of the map, and meets the sky without a line.
+- The haven castle's walls stop shots.
+
 ### 11 December 2026
 
 - New third-person view on computers in voxel: press V a fourth time. The camera sits behind and above your hero, looking a little down, with your hero low in the frame. Click the game to look around with the mouse: the camera turns and your hero turns on the spot. WASD walks where the camera faces. Press V again to go back to the normal view.

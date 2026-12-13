@@ -203,23 +203,51 @@ const hash=(x,y,k)=>{let h=(x*374761393+y*668265263+k*2246822519)|0;h=Math.imul(
 export const setKitDetail=q=>{QL=q?1:0};
 const builderOf=(th,t,v,k)=>t==='tree'?()=>TREES[TREES[k]?k:th.tree](th,v):t==='ruin'?()=>EXTRAS.column(th,v):SMALL[t]?()=>SMALL[t](th,v):EXTRAS[t]?()=>EXTRAS[t](th,v):null;
 /* Many copies of the kits, of which only those near the view are drawn. items: [{t,x,y,v,z,rot,sc}] (rot and sc are picked
-   from the spot when left out). mats: {solid,glow}. update(inView) refills the visible copies; call it when the view moves. */
+   from the spot when left out). mats: {solid,glow}. update(inView,lod) refills the visible copies; call it when the view moves.
+   lod (the third-person view, which sees to the horizon: 25,000 pieces, 6 million triangles a frame before this, 2026-12-12):
+   {x,y: the camera's spot; near, dim; thin: [from,to]; sx,sy,sr: the sun's shadow area}. Farther than near, a piece takes the simple
+   shape phones get, and farther than dim one simpler still that stands without swaying; small plants thin out from thin[0] and are gone by thin[1]; and what stands outside the shadow area is left
+   out of the shadow pass. The simple shapes are built a few at a time; update returns true while some are still missing.
+   That view turns with every move of the mouse, so there the list is made from map squares of CELL units (lod.fx, fy, rx, ry: ahead and to the
+   right; tx: how wide the view opens; max: how far): a square out of view is passed over whole, and nothing is created on the way
+   (2026-12-13: one refresh took 3 to 8 ms, at every tenth of a turn). Items with out:1 lie past the map's edge and show only there; they come last. */
+const THIN=new Set(['grass','flower','fern','mush','lily','rock','cobble','reed','shore','leafpile','bones']);
+const CELL=320,EDGE=205;// EDGE: how far outside the view a piece is still kept (its crown and its shadow reach in)
 export function createScatter(th,items,mats,{small=new Set(['grass','flower','lily']),tint=.1}={}){
-  const g=new Group(),buckets=new Map(),glows=[],m=new Matrix4(),q=new Quaternion(),s=new Vector3(),pos=new Vector3(),zAxis=new Vector3(0,0,1);let tris=0,count=0;
-  for(const p of items){const v=((p.v|0)%3+3)%3,tk=p.t==='tree'?(TREES[p.k]?p.k:th.tree):'',k=p.t+'|'+v+'|'+tk;let b=buckets.get(k);if(!b){const build=builderOf(th,p.t,v,tk);if(!build)continue;b={kind:p.t,tk,v,build,list:[]};buckets.set(k,b)}b.list.push(p)}
+  const ql=QL,g=new Group(),buckets=new Map(),glows=[],m=new Matrix4(),q=new Quaternion(),s=new Vector3(),pos=new Vector3(),zAxis=new Vector3(0,0,1);let tris=0,count=0;
+  for(const p of items){const v=((p.v|0)%3+3)%3,tk=p.t==='tree'?(TREES[p.k]?p.k:th.tree):'',k=p.t+'|'+v+'|'+tk;let b=buckets.get(k);if(!b){const build=builderOf(th,p.t,v,tk);if(!build)continue;b={kind:p.t,tk,v,build,list:[],inn:0};buckets.set(k,b)}b.list.push(p);if(!p.out)b.inn++}
   for(const b of buckets.values()){const n=b.list.length,parts=b.build(),geos=[[merge(parts.filter(p=>!p.glow)),mats.solid],[merge(parts.filter(p=>p.glow)),mats.glow]].filter(x=>x[0]);
-    b.mat=new Float32Array(n*16);b.xy=new Float32Array(n*2);b.col=new Float32Array(n*3);count+=n;
+    b.mat=new Float32Array(n*16);b.xy=new Float32Array(n*2);b.col=new Float32Array(n*3);b.r=THIN.has(b.kind)?new Float32Array(n):null;count+=b.inn;
     b.list.forEach((p,i)=>{const h=hash(p.x|0,p.y|0,7),sc=p.sc||(.85+hash(p.x|0,p.y|0,3)*.3),c=p.rot===undefined?1+(hash(p.x|0,p.y|0,5)-.5)*2*tint:1+(hash(p.x|0,p.y|0,5)-.5)*tint;
-      q.setFromAxisAngle(zAxis,p.rot===undefined?h*Math.PI*2:p.rot);s.set(sc,sc,sc);pos.set(p.x,p.y,p.z||0);m.compose(pos,q,s);b.mat.set(m.elements,i*16);b.xy[i*2]=p.x;b.xy[i*2+1]=p.y;b.col[i*3]=c*(1+(h-.5)*tint*.6);b.col[i*3+1]=c;b.col[i*3+2]=c*(1-(h-.5)*tint*.6);
-      if(b.kind==='tree'&&GLOW_TREES.has(b.tk))glows.push({x:p.x,y:p.y,z:30+(p.z||0),col:b.tk==='ashen'?'#ff6a5f':th.glow});
+      q.setFromAxisAngle(zAxis,p.rot===undefined?h*Math.PI*2:p.rot);s.set(sc,sc,sc);pos.set(p.x,p.y,p.z||0);m.compose(pos,q,s);b.mat.set(m.elements,i*16);b.xy[i*2]=p.x;b.xy[i*2+1]=p.y;if(b.r)b.r[i]=hash(p.x|0,p.y|0,9);b.col[i*3]=c*(1+(h-.5)*tint*.6);b.col[i*3+1]=c;b.col[i*3+2]=c*(1-(h-.5)*tint*.6);
+      if(p.out)return;if(b.kind==='tree'&&GLOW_TREES.has(b.tk))glows.push({x:p.x,y:p.y,z:30+(p.z||0),col:b.tk==='ashen'?'#ff6a5f':th.glow});
       else if((b.kind==='glowshroom'||b.kind==='crystal'||b.kind==='voidpool'||b.kind==='lava')&&i%2===0)glows.push({x:p.x,y:p.y,z:12,col:th.glow})});
-    b.list=null;b.ims=geos.map(([geo,mat])=>{const im=new InstancedMesh(geo,mat,n);im.castShadow=mat===mats.solid&&!small.has(b.kind);im.receiveShadow=mat===mats.solid;if(!XR_BIG.has(b.kind))im.renderOrder=6;im.frustumCulled=false;im.count=0;im.setColorAt(0,tmpC.set('#fff'));tris+=n*geo.attributes.position.count/3;g.add(im);return im})}
+    {const sq=new Map();for(let i=0;i<n;i++){const c=Math.floor(b.xy[i*2]/CELL)+','+Math.floor(b.xy[i*2+1]/CELL);let l=sq.get(c);if(!l)sq.set(c,l=[]);l.push(i)}
+      b.at=new Int32Array(sq.size*2);b.from=new Uint32Array(sq.size+1);b.ord=new Uint32Array(n);let c=0,o=0;for(const [k,l] of sq){const [x,y]=k.split(',').map(Number);b.at[c*2]=(x+.5)*CELL;b.at[c*2+1]=(y+.5)*CELL;b.from[c++]=o;for(const i of l)b.ord[o++]=i}b.from[c]=o}
+    b.list=null;b.ims=geos.map(([geo,mat])=>{const im=new InstancedMesh(geo,mat,n);im.castShadow=mat===mats.solid&&!small.has(b.kind);im.receiveShadow=mat===mats.solid;if(!XR_BIG.has(b.kind))im.renderOrder=6;im.frustumCulled=false;im.count=0;im.setColorAt(0,tmpC.set('#fff'));tris+=b.inn*geo.attributes.position.count/3;g.add(im);return im})}
   let seen=0;
-  g.userData.update=inView=>{seen=0;for(const b of buckets.values()){const n=b.xy.length/2,[a]=b.ims;let k=0;const M=a.instanceMatrix.array,C=a.instanceColor.array;
-      for(let i=0;i<n;i++){if(!inView(b.xy[i*2],b.xy[i*2+1]))continue;M.set(b.mat.subarray(i*16,i*16+16),k*16);C.set(b.col.subarray(i*3,i*3+3),k*3);k++}
-      for(const im of b.ims){if(im!==a){im.instanceMatrix.array.set(M.subarray(0,k*16));im.instanceColor.array.set(C.subarray(0,k*3))}im.count=k;im.visible=k>0;im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true}seen+=k}};
+  // the simple shapes of one kind, its own instanced copies; a shadow pass draws only the first userData.cast of them
+  const simple=(b,q,solid)=>{const was=QL,n=b.xy.length/2;QL=q;try{const parts=b.build();return[[merge(parts.filter(p=>!p.glow)),solid],[merge(parts.filter(p=>p.glow)),mats.glow]].filter(x=>x[0]).map(([geo,mat])=>{const im=new InstancedMesh(geo,mat,n),o=b.ims[0];im.castShadow=q<2&&mat===mats.solid&&!small.has(b.kind);im.receiveShadow=mat===solid&&q<2;im.renderOrder=o.renderOrder;im.frustumCulled=false;im.count=0;im.visible=false;im.setColorAt(0,tmpC.set('#fff'));
+      if(q<2){im.onBeforeShadow=()=>{im.count=im.userData.cast||0};im.onAfterShadow=()=>{im.count=im.userData.all||0}}g.add(im);return im})}finally{QL=was}};
+  const fill=(ims,k)=>{const [a]=ims,M=a.instanceMatrix.array,C=a.instanceColor.array;for(const im of ims){if(im!==a){im.instanceMatrix.array.set(M.subarray(0,k*16));im.instanceColor.array.set(C.subarray(0,k*3))}im.count=k;im.visible=k>0;if(!k)continue;
+      for(const [t,w] of [[im.instanceMatrix,16],[im.instanceColor,3]]){t.clearUpdateRanges();t.addUpdateRange(0,k*w);t.needsUpdate=true}}};
+  const late=[];
+  g.userData.update=(inView,lod)=>{seen=0;let made=0,todo=false;const past=!!lod;if(ql)lod=null;for(const b of buckets.values()){const n=b.xy.length/2,[a]=b.ims,M=a.instanceMatrix.array,C=a.instanceColor.array;let k=0,f=0,z=0;
+      if(lod&&(!b.far||!b.dim&&!b.r)){if(made<5){if(!b.far)b.far=simple(b,1,mats.solid);else b.dim=simple(b,2,mats.still||mats.solid);made++;if(!b.dim&&!b.r)todo=true}else todo=true}
+      const F=lod&&b.far?b.far[0]:null,FM=F&&F.instanceMatrix.array,FC=F&&F.instanceColor.array,Z=lod&&lod.dim&&b.dim?b.dim[0]:null,ZM=Z&&Z.instanceMatrix.array,ZC=Z&&Z.instanceColor.array,X=b.mat,K=b.col,put=(A,B,i,j)=>{i*=16;j*=16;for(let q=0;q<16;q++)A[j+q]=X[i+q];i=i/16*3;j=j/16*3;B[j]=K[i];B[j+1]=K[i+1];B[j+2]=K[i+2]};late.length=0;
+      const one=(i,x,y)=>{if(lod){const d=Math.sqrt((x-lod.x)*(x-lod.x)+(y-lod.y)*(y-lod.y));if(b.r&&d>lod.thin[0]&&b.r[i]<(d-lod.thin[0])/(lod.thin[1]-lod.thin[0]))return;
+          if(Z&&d>lod.dim){put(ZM,ZC,i,z++);return}
+          if(F&&d>lod.near){if((x-lod.sx)*(x-lod.sx)+(y-lod.sy)*(y-lod.sy)<lod.sr*lod.sr)put(FM,FC,i,f++);else late.push(i);return}}
+        put(M,C,i,k++)};
+      if(lod&&lod.tx){const {x:ex,y:ey,fx,fy,rx,ry,tx,max}=lod,R=CELL*.7072+EDGE,S=R*Math.sqrt(1+tx*tx);
+        for(let c=0;c<b.from.length-1;c++){const dx=b.at[c*2]-ex,dy=b.at[c*2+1]-ey,w=dx*fx+dy*fy;if(w<-R||w>max+R||Math.abs(dx*rx+dy*ry)-w*tx>S)continue;
+          for(let j=b.from[c];j<b.from[c+1];j++){const i=b.ord[j],x=b.xy[i*2],y=b.xy[i*2+1],ux=x-ex,uy=y-ey,v=ux*fx+uy*fy;if(v<4||v>max+EDGE||Math.abs(ux*rx+uy*ry)>v*tx+EDGE)continue;one(i,x,y)}}}
+      else for(let i=0,e=past?n:b.inn;i<e;i++){const x=b.xy[i*2],y=b.xy[i*2+1];if(inView(x,y))one(i,x,y)}
+      fill(b.ims,k);seen+=k;if(b.dim){fill(b.dim,z);seen+=z}
+      if(b.far){const cast=f;if(F)for(const i of late)put(FM,FC,i,f++);fill(b.far,f);for(const im of b.far){im.userData.cast=cast;im.userData.all=f}seen+=f}}
+    return todo};
   g.userData.glows=glows;g.userData.count=count;g.userData.tris=tris;g.userData.info=()=>({items:count,drawn:seen});
-  g.userData.dispose=()=>{for(const b of buckets.values())for(const im of b.ims){im.geometry.dispose();im.dispose()}};
+  g.userData.dispose=()=>{for(const b of buckets.values())for(const im of b.ims.concat(b.far||[],b.dim||[])){im.geometry.dispose();im.dispose()}};
   return g}
 /* Every edge where open ground or a bridge meets water, as kits: rails on bridges, stones on the shore, and the bridge
    planks themselves. The rules block and jump at exactly these edges (rimAt in game.js). */

@@ -54,13 +54,14 @@ function netJoined(m){if(typeof announce==='function')announce('start',2);
 function netStage(m){
   const me=G.p;G.stage=m.stage;setMapSize(STAGE_MW,STAGE_MH);G.w=genCitySeeded(m.seed);const bin=atob(m.map);for(let i=0;i<bin.length;i++)G.w.map[i]=bin.charCodeAt(i);
   G.killsStage=m.kills||0;G.enemies=[];G.shots=[];G.loot=[];G.fx=[];G.texts=[];G.npcs=[];G.hazards=[];G.decals=[];G.boss=null;G.banner=null;net.bossId=0;placeInStage(m.stage);
-  net.ents=mkEnts();net.ents.p.set(me.id,me);G.players=[me];net.pending=[];net.dash=0;me.tx=undefined;
+  net.ents=mkEnts();net.ents.p.set(me.id,me);G.players=[me];net.pending=[];net.dash=0;net.fz=net.cl=net.climbT=0;me.fz=me.cl=0;me.tx=undefined;
   G.cam=G.cam||{x:me.x,y:me.y};dirty();if(m.t==='stage'&&(G.mode==='clear'||G.mode==='talk'))setMode('play');
 }
 
 /* Apply what the server says changed */
-const OWN_PREDICTED=new Set(['face','walk','moving','moveA','sprint','sprintT','jumpT']);
-function patch(o,d,glide,own){for(const k in d){if(k==='id')continue;if(own&&OWN_PREDICTED.has(k))continue;let v=d[k];if(typeof v==='string'&&(v[0]==='{'||v[0]==='['))v=JSON.parse(v);
+const OWN_PREDICTED=new Set(['face','walk','moving','moveA','sprint','sprintT','jumpT','pov','lz','lv','landT']);
+/* the watchtower's ladder: your own climb runs here at once, the server's numbers are kept beside it (net.fz, net.cl) and win if they stay different */
+function patch(o,d,glide,own){for(const k in d){if(k==='id')continue;if(own&&OWN_PREDICTED.has(k))continue;if(own&&(k==='fz'||k==='cl')){net[k]=d[k]||0;continue}let v=d[k];if(typeof v==='string'&&(v[0]==='{'||v[0]==='['))v=JSON.parse(v);
   if(k==='x'&&glide){o.tx=v;continue}if(k==='y'&&glide){o.ty=v;continue}o[k]=v===null?undefined:v}}
 function applyList(rec,map,kind){if(!rec)return false;const [upd,rm]=rec;let changed=rm.length>0;
   for(const d of upd){let o=map.get(d.id);const fresh=!o;if(fresh){o=kind==='p'?Object.assign(freshPlayer(d.char||G.p.char),{s:{maxHp:1}}):{};o.id=d.id;map.set(d.id,o);changed=true}
@@ -84,11 +85,11 @@ function netSnapshot(m){
   if(m.v)for(const v of m.v)netEvent(v);
   // Your own position: trust the server, add back the moves it has not seen yet, and ease toward that
   if(me.rideWith&&me.tx!==undefined){net.pending=[];me.x=me.tx;me.y=me.ty}
-  else if(me.tx!==undefined){const a=m.a;while(net.pending.length&&net.pending[0].s<=a)net.pending.shift();let x=me.tx,y=me.ty;for(const q of net.pending){x+=q.dx;y+=q.dy}const ex=x-me.x,ey=y-me.y,err=Math.hypot(ex,ey);if(err>110){me.x=x;me.y=y;G.cam.x=x;G.cam.y=y;net.down=false}else{me.x+=ex*.22;me.y+=ey*.22}}
+  else if(me.tx!==undefined){const a=m.a;while(net.pending.length&&net.pending[0].s<=a)net.pending.shift();let x=me.tx,y=me.ty;for(const q of net.pending){x+=q.dx;y+=q.dy}const ex=x-me.x,ey=y-me.y,err=Math.hypot(ex,ey);if(err>110){me.x=x;me.y=y;me.fz=net.fz||0;me.cl=net.cl||0;net.climbT=0;G.cam.x=x;G.cam.y=y;net.down=false}else{me.x+=ex*.22;me.y+=ey*.22}}
 }
 function netEvent(v){switch(v[0]){
   case's':sfx(v[1]);break;case'v':voice(v[1]);break;case't':tone(v[1],v[2],v[3],v[4],v[5],v[6]);break;case'o':noiseHit(v[1],v[2]);break;case'g':stinger(v[1]);break;case'k':(v[2]===2?gunKick:v[2]?quake:shake)(v[1]);break;
-  case'l':addLog(v[1]);break;case'x':text(v[1],v[2],v[3],v[4],!!v[5]);break;case'b':burst(v[1],v[2],v[3],v[4],v[5]);break;case'w':glowP(v[1],v[2],v[3],v[4],v[5],v[6],v[7]);break;
+  case'l':addLog(v[1]);break;case'x':text(v[1],v[2],v[3],v[4],!!v[5],v[6]||0);break;case'b':burst(v[1],v[2],v[3],v[4],v[5]);break;case'w':glowP(v[1],v[2],v[3],v[4],v[5],v[6],v[7]);break;
   case'e':bleed(v[1],v[2],v[3],v[4],v[5]);break;case'd':addDecal(v[1],v[2],v[3],!!v[4],v[5]||undefined);break;case'f':G.fx.push(v[1]);break;
   case'achievement':showAchievement(v[1]);break;case'clear':if(G.mode==='play'||G.mode==='talk'||G.mode==='menu'||G.mode==='pause')setMode('clear');break;case'clearDone':if(G.mode==='clear')setMode('play');break}}
 
@@ -99,19 +100,21 @@ function netUpdate(dt){
   /* a passenger sits behind the driver as drawn on this screen, every frame, so the view follows the truck smoothly */
   if(me.rideWith){const f=G.players.find(q=>(q.id||1)===me.rideWith);if(f&&f!==me){const o=seatPos(f);me.x=o.x;me.y=o.y;me.moving=false}}
   G.enemies.forEach(glide);G.npcs.forEach(glide);G.players.forEach(q=>{if(q!==me)glide(q)});
-  for(const s of G.shots){if(s.missile||s.voidOrb){const t=G.players.find(q=>(q.id||1)===s.target&&!(q.deadT>0||q.respawnT>0));if(t){const cur=Math.atan2(s.vy,s.vx),want=Math.atan2(t.y-22-s.y,t.x-s.x),da=((want-cur+Math.PI)%TAU+TAU)%TAU-Math.PI,turn=s.voidOrb?WEAVER.orbTurn:CYBER.missileTurn,sp=s.voidOrb?WEAVER.orbSpeed:CYBER.missileSpeed,a=cur+clamp(da,-turn*dt,turn*dt);s.vx=Math.cos(a)*sp;s.vy=Math.sin(a)*sp;s.a=a}}s.x+=s.vx*dt;s.y+=s.vy*dt;trail(s,dt)}
+  for(const s of G.shots){if(s.missile||s.voidOrb){const t=G.players.find(q=>(q.id||1)===s.target&&!(q.deadT>0||q.respawnT>0));if(t){const cur=Math.atan2(s.vy,s.vx),want=Math.atan2(t.y-22-s.y,t.x-s.x),da=((want-cur+Math.PI)%TAU+TAU)%TAU-Math.PI,turn=s.voidOrb?WEAVER.orbTurn:CYBER.missileTurn,sp=s.voidOrb?WEAVER.orbSpeed:CYBER.missileSpeed,a=cur+clamp(da,-turn*dt,turn*dt);s.vx=Math.cos(a)*sp;s.vy=Math.sin(a)*sp;s.a=a}}s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.zd)s.trav=(s.trav||0)+Math.hypot(s.vx,s.vy)*dt;trail(s,dt)}
   for(const h of G.hazards)h.t-=dt;for(const l of G.loot)l.t+=dt;
   if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null}
   if(me.ult)me.ult.t+=dt;
   // Your character answers at once. The server corrects it if it disagrees.
-  const playing=G.mode==='play'&&!(me.deadT>0||me.respawnT>0),v=G.mode==='play'&&!(me.respawnT>0)?moveVec():{x:0,y:0},guard=playing&&(mouse.right||touchHold.guard);
-  if(touchMode){const n=nearestEnemy();if(n)me.face=Math.atan2(n.y-me.y,n.x-me.x);else if(v.x||v.y)me.face=Math.atan2(v.y,v.x)}else if(playing)me.face=Math.atan2(mouse.y-(me.y-22),mouse.x-me.x);
-  const bx=me.x,by=me.y;if(me.deadT>0||me.respawnT>0)net.dash=0;
+  const playing=G.mode==='play'&&!(me.deadT>0||me.respawnT>0),v=G.mode==='play'&&!(me.respawnT>0)?moveVec():{x:0,y:0},guard=playing&&!me.cl&&(mouse.right||touchHold.guard);
+  if(touchMode){const n=nearestEnemy();if(n)me.face=Math.atan2(n.y-me.y,n.x-me.x);else if(v.x||v.y)me.face=Math.atan2(v.y,v.x)}else if(playing)me.face=Math.atan2(mouse.y-(me.y-aimLift(me)),mouse.x-me.x);
+  const bx=me.x,by=me.y;if(me.deadT>0||me.respawnT>0)net.dash=0;watchFix(me,true);if(G.mode==='play')jumpStep(me,dt,false);
+  {const off=Math.abs((net.fz||0)-(me.fz||0)),un=off>90||!me.cl!==!net.cl||!me.cl&&off>1;net.climbT=un?(net.climbT||0)+dt:0;if(net.climbT>.8){me.fz=net.fz||0;me.cl=net.cl||0;me.clT=1;net.climbT=0}}
   if(me.webT>0||me.rideWith)net.dash=0;if(me.deadT>0||me.respawnT>0||me.rideWith)me.jumpT=0;if(!(v.x||v.y))me.jumpP=0;
-  if(!(me.deadT>0)&&net.dash>0){const ds=dashSpeed(net.dash)*Math.min(dt,net.dash);net.dash-=dt;move(me,net.dx*ds,net.dy*ds)}
+  if(me.cl){net.dash=me.jumpT=0;climbStep(me,dt,v)}
+  else if(!(me.deadT>0)&&net.dash>0){const ds=dashSpeed(net.dash)*Math.min(dt,net.dash);net.dash-=dt;move(me,net.dx*ds,net.dy*ds)}
   else if(me.jumpT>0&&!me.rideWith&&!(me.deadT>0||me.respawnT>0))walkStep(me,0,0,dt);
   else if(!me.rideWith&&(v.x||v.y)){me.sprint=canSprint(me,v);me.sprintT=me.sprint?(me.sprintT||0)+dt:0;const sp=me.deadT>0?me.s.speed*.25:paceOf(me,guard,archKey(me.char)==='scout'&&me.reviveTarget);if(me.deadT>0)move(me,v.x*sp*dt,v.y*sp*dt);else walkStep(me,v.x*sp*dt,v.y*sp*dt,dt);me.walk+=dt*11*STAMINA.walk*(me.sprint?SPRINT.stride*(1+.12*(runTier(me)-1)):1);me.moveA=Math.atan2(v.y,v.x)}
-  me.moving=!!(v.x||v.y);if(!me.moving){me.sprint=false;me.sprintT=0}
+  if(!me.cl)me.moving=!!(v.x||v.y);if(!me.moving){me.sprint=false;me.sprintT=0}
   // solid bodies: part your own player from what this screen shows, as the server does (bodyStep in game.js)
   if(playing&&bodyFree(me)){for(const e of G.enemies)if(bodySolid(e))bodyPart(me,e,0);for(const c of G.npcs)if(!c.dead)bodyPart(me,c,0);for(const o of G.props||[])if(o.kind==='sq_giver'&&!o.done)bodyPart(me,o,0);for(const q of G.players)if(q!==me&&bodyFree(q))bodyPart(me,q,0)}
   if(me.x!==bx||me.y!==by)net.pending.push({s:net.seq+1,dx:me.x-bx,dy:me.y-by});if(net.pending.length>240)net.pending.shift();
@@ -121,13 +124,14 @@ function netUpdate(dt){
 function netSendInput(force,v,playing){
   const me=G.p;if(playing===undefined)playing=G.mode==='play'&&!(me.deadT>0||me.respawnT>0);v=v||(G.mode==='play'&&!(me.respawnT>0)?moveVec():{x:0,y:0});const aim=touchMode?(me.abil?abilAim(me):{x:me.x+Math.cos(me.face)*120,y:me.y-22+Math.sin(me.face)*120}):mouse;
   const l=playing&&!!(mouse.left||mouse.tap||touchHold.slash),r=playing&&!!(mouse.right||touchHold.guard);
-  const body={x:+v.x.toFixed(3),y:+v.y.toFixed(3),ax:Math.round(aim.x||0),ay:Math.round(aim.y||0),l,r,sp:playing&&sprintKey},str=JSON.stringify(body),same=str===net.last;
+  const body={x:+v.x.toFixed(3),y:+v.y.toFixed(3),ax:Math.round(aim.x||0),ay:Math.round(aim.y||0),l,r,sp:playing&&sprintKey,pv:!!me.pov},str=JSON.stringify(body),same=str===net.last;
   if(same&&!force&&!(v.x||v.y)&&net.dash<=0&&net.idleT<.25)return;
   net.idleT=0;net.last=str;mouse.tap=false;net.seq++;netSend(Object.assign({t:'i',s:net.seq},body));
 }
 function netAct(n,v){
   if(!net.inRoom)return;netSendInput(true);
-  if(n==='dash'){const me=G.p;if(me.cd.dash<=0&&!(me.deadT>0)&&net.dash<=0){const q=moveVec(),a=(q.x||q.y)?Math.atan2(q.y,q.x):me.face;net.dash=DASH.t;net.dx=Math.cos(a);net.dy=Math.sin(a);sfx('dash')}}
+  if(n==='dash'){const me=G.p;if(me.cd.dash<=0&&!me.cl&&!(me.deadT>0)&&net.dash<=0){const q=moveVec(),a=(q.x||q.y)?Math.atan2(q.y,q.x):me.face;net.dash=DASH.t;net.dx=Math.cos(a);net.dy=Math.sin(a);sfx('dash')}}
+  if(n==='jump')doJump();if(n==='climb')doClimb(true);// felt at once; the server runs the same rule
   netSend({t:'a',n,v});
   if(G.mode==='menu')setTimeout(()=>{if(net.inRoom&&G.mode==='menu')renderMenu()},160);
 }

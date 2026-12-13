@@ -34,9 +34,9 @@ Open http://localhost:8080, choose a character and press **Play online**. To try
 | C | Ready your ability: lock a target, pick an ally, aim a spot or line, grab an enemy, or start a buff. Left click uses it. C again cancels an aimed ability, or fires the finisher of a buff or grab. It hits for ten basic attacks; 60 second cooldown (Max Heal: 90). |
 | Z | Heal |
 | B | Ultimate, when the rage gauge is full |
-| E | Talk to people, or lock on to the nearest enemy |
+| E | Talk to people, climb the castle's watchtower, or lock on to the nearest enemy |
 | F | Talk to a quest giver, hold to revive, otherwise the flashlight (Voxel graphics) |
-| V | Camera view: Normal, Close up, Closest |
+| V | Camera view: Normal, Close up, Closest, and Third person (on a computer in Voxel) |
 | Space | Dodge |
 | Hold Shift | Sprint: 1.5 times as fast, costs mana, stops while attacking or shielding. On touch, drag the stick far out. |
 | Tab or mouse wheel | Change weapon |
@@ -49,6 +49,17 @@ Open http://localhost:8080, choose a character and press **Play online**. To try
 | M | Sound on or off |
 | L | Fullscreen. Esc leaves it. |
 | Esc or P | Pause alone, room menu online. Both have Return to menu. |
+
+In the third-person view some keys differ. Click the game to look around with the mouse; Esc frees the mouse.
+
+| Key | Action |
+|---|---|
+| Space | Jump, also into water |
+| Tap Shift | Dodge. Holding it still sprints. |
+| Left click, up to three times | Three different attacks |
+| Hold left click | Zoom, then let go for a long shot |
+| E, with nobody to talk to | Slow motion (single player) |
+| [ and ] | Mouse speed |
 
 Touch controls appear on phones and tablets in portrait and landscape. Drag on the game view to move; a temporary stick shows the direction. Aim is automatic. Hold Attack or Shield to keep using it, and hold Revive beside a downed ally or the wounded scout. The combat buttons show cooldowns, ultimate charge and common unavailable states; the nearby Revive button is highlighted. Every character gets an **Ability** button above the others: tap it to ready the ability, then tap it again to use it. While a spot or line is armed, drag with a second finger (or on the right half of the screen) to place it. Tap More for Weapon and Special, or Menu for skills and other options. The **2× damage** button consumes a Magic Pill and doubles damage for 20 seconds. **Spell** uses mana for an attack; the three asset villains use their moderate attack instead.
 

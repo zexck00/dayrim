@@ -3,6 +3,7 @@
 import {WebGLRenderTarget,DepthTexture,NearestFilter,UnsignedIntType,DataTexture,RGBAFormat,UnsignedByteType,
   ShaderMaterial,Mesh,PlaneGeometry,Scene,OrthographicCamera,CanvasTexture,Vector2,Vector3,Vector4,SRGBColorSpace,NoColorSpace,LinearFilter,Matrix4,Color} from '../vendor/three.module.js';
 import {buildLut,LUT_N} from './palette.js';
+import {LOW_SKY} from './sky.js';
 
 const VERT=`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 const RAY_LIB=`// the ray loops read at an explicit level (these targets have no mipmaps, so it is the same texel) so drivers can keep their branches real
@@ -33,9 +34,13 @@ const FRAG=`precision highp float;
 uniform sampler2D tScene,tDepth,tOver,tLut;uniform vec2 res;uniform vec3 ink,grade,lift;uniform vec4 tint;uniform float spread,edge,usePal,useInk,useDither,sat;
 // voxel view: the hero outline, the darker night and the flashlight (lamp: hero on screen and aim, lampS: ground units across the screen)
 uniform float charInk,dark,lampOn;uniform vec4 lamp;uniform vec2 lampS;
+// third person: the dark of the Midnight Warrens and of a boss's lights out (murk: how much; lan: the lights on the ground, x, y, radius)
+uniform float murk;uniform vec4 lan[6];
 // skies (sky.js, 2026-12-11): skyOn while the sky dome shows; its pixels (nothing nearer drawn, depth 1) keep their own colours.
 // zb: the zoom blur of a view change (amount, centre on screen)
 uniform float skyOn;uniform vec3 zb;
+// third person: the sky along the horizon (lowSky in sky.js), where the far land ends: its colour, the sun, the sun's colour; skK: dawn or dusk, sunlight, how much
+uniform vec3 skHor,skSun,skCol,skK;
 // voxel light and air (VOXEL_CAMERA_PLAN.md A4): the camera's depth (cam: perspective on, near, far, distance; depthR the
 // isometric range), fog (fogCol, fog: amount, start, end beyond the hero), depth of field (dof: amount, sharp half-width, ramp,
 // radius in pixels), light shafts (shaft: amount, screen direction, time), a grade for weather and hour, and a small glow
@@ -52,11 +57,13 @@ vec3 lut(vec3 c){c=clamp(c,0.,1.);float n=${LUT_N}.;vec3 i=floor(c*(n-1.)+.5);
   vec2 uv=vec2((i.b*n+i.r+.5)/(n*n),(i.g+.5)/n);return texture2D(tLut,uv).rgb;}
 float depthAt(vec2 uv){return texture2D(tDepth,uv).x;}
 // depth beyond the point the view centres on, in world units (negative is nearer the camera)
+// how much of this spot the fog has taken; outlines go with it in third person only (skyOn)
+float relDepth(vec2 uv);
+float haze(vec2 uv){return skyOn>0.&&fog.x>0.?fog.x*smoothstep(fog.y,fog.z,relDepth(uv)):0.;}
 float relDepth(vec2 uv){float z=texture2D(tDepth,uv).x*2.-1.;if(cam.x>.5){float n=cam.y,f=cam.z;return 2.*f*n/((f+n)-z*(f-n))-cam.w;}return z*depthR;}
 float h1(float x){return fract(sin(x*127.1)*43758.5453);}
 float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
-${RAY_LIB}
-// the first sample nearer than the water and not water itself is the reflection; the colour is read only for samples that pass the depth test
+${RAY_LIB}${LOW_SKY}// the first sample nearer than the water and not water itself is the reflection; the colour is read only for samples that pass the depth test
 vec3 rayReflect(vec2 uv,float z,vec3 base){
   vec2 px=1./res;
   for(int i=0;i<18;i++){float k=float(i+1),side=sin(uv.y*70.+k*.7)*.45*k;vec2 q=uv+vec2(side*px.x,k*2.5*px.y);
@@ -88,7 +95,9 @@ void main(){
   // the stage's colour grade (sprites keep their own colours)
   if(!card&&!sky)col=(mix(vec3(dot(col,vec3(.299,.587,.114))),col,sat)*grade+lift)*grade2+lift2;
   // fog beyond the hero: thicker in rain and mist, its colour set by the stage, the weather and the hour
-  if(fog.x>0.&&!sky)col=mix(col,fogCol,fog.x*smoothstep(fog.y,fog.z,rd));
+  // (in third person it ends in the sky's own colour that way; off: how much, for what must not darken or tint it again further down)
+  float off=0.;if(fog.x>0.&&!sky){float f=fog.x*smoothstep(fog.y,fog.z,rd);vec3 fc=fogCol;
+    if(skK.z>0.){off=f*skK.z;vec3 lo=min(lowSky(normalize(vec2(1e-5)-wview(vUv).xy),skHor,skSun,skCol,skK.x,skK.y),1.);lo*=1.+4.*bloom*max(0.,dot(lo,vec3(.299,.587,.114))-.8);fc=mix(fc,lo,off);}col=mix(col,fc,f);}// lo: with the glow a bright sky gets above
   // light shafts: soft slanting beams by day on forest and ruin stages, drifting slowly
   if(shaft.x>0.){vec2 p=vUv*vec2(res.x/res.y,1.);float a=dot(p,vec2(-shaft.z,shaft.y)),beam=smoothstep(.55,1.,n1(a*7.+shaft.w*.06))*smoothstep(.35,1.,n1(a*2.3-shaft.w*.03+5.));
     col+=shaftCol*beam*shaft.x*(.35+.65*vUv.y)*(1.-smoothstep(200.,900.,rd));}
@@ -98,15 +107,18 @@ void main(){
     if(water){if(fxB.x>0.)col=rayReflect(vUv,rd,col);
       if(fxB.w>0.){vec2 g=floor(P.xy/3.);float tw=fract(sin(dot(g,vec2(12.9898,78.233)))*43758.5453),sp=smoothstep(.94,1.,tw)*smoothstep(.5,1.,n1(tw*40.+fxTime*(1.5+tw*2.)));col+=sunCol*sp*.6*raySun.z;}}
     else if(fxB.y>0.&&wetAmt>0.){vec3 N=wnrm(vUv,P);if(N.z>.75){col*=1.-.16*wetAmt;col=mix(col,wetReflect(vUv,rd,col),min(1.,wetAmt*1.5));}}
-    if(fxC.z>0.&&hmOn>0.&&raySun.z>0.){vec3 V=wview(vUv);float t=(P.z<260.&&V.z>.05)?(260.-P.z)/V.z:0.,lit=0.;
+    if(fxC.z>0.&&hmOn>0.&&raySun.z>0.){vec3 V=wview(vUv);float t=(P.z<260.&&V.z>.05)?(260.-P.z)/V.z:0.,lit=0.,thin=.5;
+      // third person: only the air up to the camera, thinner, and none in the fog; taken on to 260 it turned all the land under the horizon pale
+      if(skyOn>0.){vec4 e=invM*vec4(vUv*2.-1.,-1.,1.);t=P.z<260.?min((260.-P.z)/max(V.z,.001),length(e.xyz/e.w-P)):0.;thin=.2*(1.-haze(vUv));}
       for(int k=0;k<10;k++){vec3 q=P+V*t*(float(k)+.5)/10.;lit+=step(sunH(q.xy),q.z);}
-      col+=sunCol*(lit/10.-.35)*min(1.,t/700.)*fog.x*.5*raySun.z;}
+      col+=sunCol*(lit/10.-.35)*min(1.,t/700.)*fog.x*thin*raySun.z;}
   }}
-  // Ink: this pixel sits just outside something nearer (and not a sprite, which brings its own outline)
+  // Ink: this pixel sits just outside something nearer (and not a sprite, which brings its own outline). In third person it fades with the
+  // fog over that thing: in heavy rain, trees the fog has taken kept a hard dark line in the sky
   if(useInk>.5&&!card){
     vec2 px=1./res;float d=depthAt(vUv),hit=0.;
     for(int k=0;k<4;k++){vec2 off=k==0?vec2(px.x,0.):k==1?vec2(-px.x,0.):k==2?vec2(0.,px.y):vec2(0.,-px.y);
-      float dn=depthAt(vUv+off);vec4 sn=texture2D(tScene,vUv+off);if(d-dn>edge&&abs(sn.a-.5)>.2)hit=1.;}
+      float dn=depthAt(vUv+off);vec4 sn=texture2D(tScene,vUv+off);if(d-dn>edge&&abs(sn.a-.5)>.2)hit=max(hit,1.-haze(vUv+off));}
     col=mix(col,ink,hit*.9);
   }
   col=mix(col,o.rgb,o.a);
@@ -117,19 +129,24 @@ void main(){
   bool me=charInk>0.&&WHO(s.a);
   if(charInk>0.){vec2 px=charInk/res;
     if(me&&ray>0.&&fxB.z>0.){float sa=textureLod(tScene,vUv+raySun.xy*px*1.5,0.).a;if(!WHO(sa))col+=sunCol*.2*raySun.z;}
-    if(me){float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,1.16);col=(col-.5)*1.08+.515;float up=texture2D(tScene,vUv+vec2(0.,px.y)).a;if(!WHO(up))col=FOE(s.a)?mix(col*1.15,vec3(1.,.3,.22),.5):col*1.2+.05;}
+    if(me){vec3 was=col;float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,1.16);col=(col-.5)*1.08+.515;float up=texture2D(tScene,vUv+vec2(0.,px.y)).a;if(!WHO(up))col=FOE(s.a)?mix(col*1.15,vec3(1.,.3,.22),.5):col*1.2+.05;col=mix(col,was,haze(vUv)*(FOE(s.a)?.75:1.));}
     else if(s.a<.95||s.a>.982){float n=0.,f=0.;// not over sparks and strings (.965)
       for(int k=0;k<8;k++){vec2 d=k<4?(k==0?vec2(px.x,0.):k==1?vec2(-px.x,0.):k==2?vec2(0.,px.y):vec2(0.,-px.y)):.7*(k==4?px:k==5?-px:k==6?vec2(px.x,-px.y):vec2(-px.x,px.y));
-      float a=texture2D(tScene,vUv+d).a;if(WHO(a)){n=1.;if(FOE(a))f=1.;}}
+      float a=texture2D(tScene,vUv+d).a;if(WHO(a)){bool foe=FOE(a);if(foe)f=1.;n=max(n,1.-haze(vUv+d)*(foe?.75:1.));}}
       col=mix(col,f>.5?vec3(.36,.02,.05):ink*.45,.86*n);}}
   vec3 base=col;
-  if(!sky)col=mix(col,tint.rgb,tint.a);
+  if(!sky)col=mix(col,tint.rgb,tint.a*(1.-off));
   // night is darker; the flashlight gives the real colours back inside its cone, and everything outside it goes a little darker still
-  if(dark>0.&&!sky){bool who=me;col*=1.-(who?.08:.27)*dark;if(who)col=mix(col,base,.22*dark);
+  float torch=0.;
+  if(dark>0.&&!sky){bool who=me;col*=1.-(who?.08:.27)*dark*(1.-off);if(who)col=mix(col,base,.22*dark);
     if(lampOn>0.){vec2 d=(vUv-lamp.xy)*lampS;float L=length(d),ca=dot(d/max(L,1.),lamp.zw),
-      cone=smoothstep(.8,.93,ca)*(1.-smoothstep(300.,560.,L)),pool=.6*(1.-smoothstep(30.,120.,L)),lit=max(cone,pool)*lampOn;
+      cone=smoothstep(.8,.93,ca)*(1.-smoothstep(300.,560.,L)),pool=.6*(1.-smoothstep(30.,120.,L)),lit=max(cone,pool)*lampOn;torch=lit;
       if(ray>0.){if(fxA.w>0.&&hmOn>0.&&lit>.01&&!who)lit*=mix(.2,1.,lampVis(wpos(vUv)+vec3(0.,0.,2.),heroW));if(fxC.z>0.)col+=base*vec3(1.,.96,.82)*cone*lampOn*dark*(.05+fog.x*.3);}
-      col*=1.-.3*dark*lampOn*(1.-lit);col=mix(col,base*vec3(1.1,1.02,.84)+vec3(.035,.028,.01),lit*min(1.,dark*1.2));}}
+      col*=1.-.3*dark*lampOn*(1.-lit)*(1.-off);col=mix(col,base*vec3(1.1,1.02,.84)+vec3(.035,.028,.01),lit*min(1.,dark*1.2));}}
+  // black but for the land round each light, worked out from where every pixel stands, so the light lies on the ground and on what is in it.
+  // The sky keeps half, your side stays readable, an enemy shows faintly, and the flashlight cuts through
+  if(murk>0.){float L=0.;if(!sky){vec3 P=wpos(vUv);for(int i=0;i<6;i++){if(lan[i].z>0.)L=max(L,1.-smoothstep(lan[i].z*.6,lan[i].z*1.03,distance(P.xy,lan[i].xy)));}}
+    vec3 dk=col*(sky?.5:me?(FOE(s.a)?.2:.55):mix(.12,.5,off)),li=base*vec3(1.12,1.02,.84)+vec3(.045,.03,.005);col=mix(col,mix(dk,li,max(L,torch*.8)),murk);}
   // Sprites keep their hand-picked colours; the world and the effects go through dither and palette
   if(usePal>.5&&!(card&&o.a<.5)){
     if(useDither>.5)col+=(bayer(vUv*res)-.5)*spread;
@@ -177,7 +194,7 @@ export function createPost(renderer){
     res:{value:new Vector2(4,4)},ink:{value:new Vector3(.1,.08,.14)},tint:{value:new Vector4(0,0,0,0)},
     spread:{value:.045},edge:{value:.002},usePal:{value:1},useInk:{value:1},useDither:{value:1},
     grade:{value:new Vector3(1,1,1)},lift:{value:new Vector3(0,0,0)},sat:{value:1},
-    charInk:{value:0},dark:{value:0},lampOn:{value:0},skyOn:{value:0},zb:{value:new Vector3()},lamp:{value:new Vector4(0,0,1,0)},lampS:{value:new Vector2(1,1)},
+    charInk:{value:0},dark:{value:0},murk:{value:0},lan:{value:Array.from({length:6},()=>new Vector4())},lampOn:{value:0},skyOn:{value:0},zb:{value:new Vector3()},skHor:{value:new Vector3()},skSun:{value:new Vector3(0,0,1)},skCol:{value:new Vector3()},skK:{value:new Vector3()},lamp:{value:new Vector4(0,0,1,0)},lampS:{value:new Vector2(1,1)},
     cam:{value:new Vector4(0,10,4000,0)},fog:{value:new Vector4(0,300,1200,0)},dof:{value:new Vector4(0,160,260,3)},shaft:{value:new Vector4(0,.6,.8,0)},
     fogCol:{value:new Vector3(.7,.75,.8)},grade2:{value:new Vector3(1,1,1)},lift2:{value:new Vector3(0,0,0)},shaftCol:{value:new Vector3(1,.92,.7)},depthR:{value:4000},bloom:{value:0},ray:{value:0},raySun:{value:new Vector3(0,1,0)},
     tFx:{value:null},hmT:{value:null},sunT:{value:null},invM:{value:new Matrix4()},fxA:{value:new Vector4()},fxB:{value:new Vector4()},fxC:{value:new Vector4()},
