@@ -21,7 +21,9 @@ The split below assumes these strengths. I don't know each person's skills, so s
 
 ## Progress snapshot — 2026-12-13, playing in third person, and the watchtower
 
-Work on `feature/aurora-horizon`, made from `3b06ad6`. Not pushed to `dev`. The owner played the third-person view on 2026-12-12, sent a screen recording and a long list, and limited it to that view: "this fix apply to pov". On 2026-12-13 two more requests came: the crosshair must stay in line with the hero and turn smoothly, and both castles get a ladder to an open-air watchtower, "the tallest structure". On the same day the owner asked to finish the tower and end sooner: "I will test later". So a longer play-check was dropped, and what is wrong or undecided is written down in [POV_PLAN.md](POV_PLAN.md).
+Pushed to `dev` as `f3d52ea` on 2026-12-13 (a fast-forward from `3b06ad6`) with Z-188 to Z-196; the release passed and deployed it, and dayrim-dev serves the page and the new 3D bundle byte for byte; CI passed on the branch, but its server tests failed once on `dev`, most likely on "the wolf runs to a strong enemy and bites it" (the log ends about where that check stands; its text needs admin rights): it put its enemy outside the map when the castle stood at the bottom edge, in 5 of 150 tries. Fixed in the commit after it, 400 of 400 tries pass.
+
+Work on `feature/aurora-horizon`. The owner played the third-person view on 2026-12-12, sent a screen recording and a long list, and limited it to that view: "this fix apply to pov". On 2026-12-13 two more requests came: the crosshair must stay in line with the hero and turn smoothly, and both castles get a ladder to an open-air watchtower, "the tallest structure". On the same day the owner asked to finish the tower and end sooner: "I will test later". So a longer play-check was dropped, and what is wrong or undecided is written down in [POV_PLAN.md](POV_PLAN.md).
 
 **Landed (2026-12-13):**
 
