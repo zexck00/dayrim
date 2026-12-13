@@ -1227,7 +1227,7 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
 {T.FINAL.on=true;const sync=require('./sync'),F=T.FINAL,TAU=Math.PI*2,lost=q=>1-q.hp/q.s.maxHp,near=(a,v,t=.03)=>Math.abs(a-v)<=t,pc=v=>Math.round(v*100)+'%';
  let rid=0;
  const go=(n,chars=['Detective'])=>{const tag='FA'+n+'-'+(rid++),rr=mk(),list=[s.createRoom(rr,chars[0],null,tag)];for(let i=1;i<chars.length;i++)list.push(s.addPlayer(rr,chars[i],null,tag+'-'+i));T.enter(rr);const p=list[0];p.maxStage=10;p.nearSafe=true;s.hostAction(rr,p,'travel',String(n));T.enter(rr);
-   const W=T.G.w;for(let y=2;y<MH_-2;y++)for(let x=2;x<MW_-2;x++){const k=y*MW_+x;W.map[k]=0;W.ground[k]=0;W.thicket[k]=0}T.G.enemies=[];T.G.spawnT=1e9;T.G.villT=1e9;
+   const W=T.G.w;for(let y=2;y<MH_-2;y++)for(let x=2;x<MW_-2;x++){const k=y*MW_+x;W.map[k]=0;W.ground[k]=0;W.thicket[k]=0}T.G.enemies=[];T.G.loot=[];T.G.spawnT=1e9;T.G.villT=1e9;// no loot: an Iron Skin Tonic picked up on the way takes a quarter off a hit
    for(const q of list){q.lvl=T.recLevel(n);T.G.p=q;T.recalc(q);q.hp=q.s.maxHp;q.inv=0;q.x=1400+list.indexOf(q)*40;q.y=1000;q.input.ax=q.x;q.input.ay=q.y+100}
    T.G.gate.open=true;T.G.gate.x=1400;T.G.gate.y=800;T.G.p=p;T.summonBoss();const b=T.G.boss;b.act='walk';b.actT=99;b.cd=99;b.hp=b.maxHp*.2;b.phase=(T.BOSS_PHASES[n]||[]).length;b.cyberShield=0;
    const step=(k=1)=>{for(let i=0;i<k;i++){s.step(rr,1/30);rr.ev.length=0;T.enter(rr)}};return{rr,p,list,b,step}};
@@ -1589,8 +1589,8 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
  ok(H.w===420&&H.d===340&&H.door>=2*14*2,'the haven castle is twice the old house (420 by 340) with a door two players wide');
  const ids=[0,1,2,3].map(i=>({x:g.safe.x+60-i*30,y:g.safe.y+30,r:14}));ok(ids.every(o=>T.havenInside(o)&&!T.blocked(o.x,o.y,14))&&ids.every((a,i)=>ids.every((b,j)=>i===j||Math.hypot(a.x-b.x,a.y-b.y)>=a.r+b.r+T.BODY.gap)),'four players start inside the castle without touching each other or a wall');
  {let bad=0;for(let k=0;k<6;k++){const w=T.genCitySeeded(1000+k*7919),sx=(w.start.x+6)*40,sy=(w.start.y+5)*40;for(let y=sy-H.d/2;y<sy+H.d/2;y+=20)for(let x=sx-H.w/2;x<sx+H.w/2;x+=20){const c=(y/40|0)*MW_+(x/40|0);if(w.map[c]||w.ground[c]===3)bad++}}ok(bad===0,'the castle floor is open, dry ground on every map ('+bad+' blocked samples in 6 maps)')}
- // out in the open for the push tests
- const at=(o,x,y)=>{o.x=x;o.y=y};const ox=g.safe.x+700,oy=g.safe.y+500;flat(ox,oy);at(p,ox,oy);at(q,ox-400,oy);p.input={s:0,x:0,y:0,ax:0,ay:0,l:false,r:false,sp:false};q.input=Object.assign({},p.input);
+ // out in the open for the push tests, towards the middle of the map: south of a castle at the bottom edge there is none left
+ const at=(o,x,y)=>{o.x=x;o.y=y};const ox=g.safe.x+700,oy=g.safe.y+(g.safe.y>MH_*20?-500:500);flat(ox,oy);at(p,ox,oy);at(q,ox-400,oy);p.input={s:0,x:0,y:0,ax:0,ay:0,l:false,r:false,sp:false};q.input=Object.assign({},p.input);
  const mob=T.spawnMob(0,{x:ox+60,y:oy},false);mob.sp=0;mob.stunT=0;mob.cd=99;mob.aware=false;mob.hp=mob.maxHp=1e6;
  p.input.x=1;st(45);p.input.x=0;const dm=Math.hypot(p.x-mob.x,p.y-mob.y);ok(dm>=p.r+mob.r-1,'walking into a minion stops at its body instead of passing through ('+dm.toFixed(1)+' apart, '+(p.r+mob.r)+' to touch)');
  g.enemies=[];const B={kind:'boss',x:ox+60,y:oy,r:40,hp:1e6,maxHp:1e6,sp:60};g.enemies.push(B);at(p,ox+40,oy);for(let i=0;i<10;i++){p.x+=4;T.bodyStep()}ok(B.x===ox+60&&B.y===oy&&Math.hypot(p.x-B.x,p.y-B.y)>=p.r+B.r-1,'a boss cannot be pushed or walked through');
