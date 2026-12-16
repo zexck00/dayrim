@@ -731,6 +731,26 @@ html.swordcur .screen,html.swordcur .screen *{cursor:none!important}
 }
 @keyframes rot{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (prefers-reduced-motion:reduce){.rotate b{animation:none}}
+.arrowpick{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);display:flex;gap:14px;flex-wrap:wrap;justify-content:center;z-index:30;pointer-events:auto}
+.arrowpick button{position:relative;width:96px;height:118px;padding:10px 6px 8px;border:2px solid var(--c);border-radius:14px;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--c) 30%,transparent),rgba(12,10,8,.9) 70%);color:#f2e6c8;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;transition:transform .12s,box-shadow .12s}
+.arrowpick svg{width:46px;height:46px;margin-bottom:auto;fill:none;stroke:var(--c);stroke-width:3.4;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--c))}
+.arrowpick button b{color:var(--c);font-size:16px;letter-spacing:.04em}.arrowpick button span{font-size:11px;opacity:.75}
+.arrowpick button i{position:absolute;top:5px;left:8px;font-style:normal;font-size:10px;opacity:.5}
+.arrowpick button.on,.arrowpick button:hover{transform:translateY(-4px) scale(1.06);box-shadow:0 0 0 3px rgba(255,233,160,.6),0 0 22px var(--c)}
+.arrowpick .ap-note{flex-basis:100%;text-align:center;font-size:11px;color:#e8dcc0;opacity:.8;text-shadow:0 1px 2px #000}
+/* Dialogue as speech balloons (owner request 2026-12-17: "now it look like boxy, create a natural balloon"): the portrait sits in a
+   round frame and the words in a soft rounded balloon whose tail points at it; narration is a plain rounded caption with no tail */
+html body #dlg.dlg{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0 6px 4px!important;gap:20px;align-items:end}
+html body #dlg .dlg-p{border-radius:50%;border:3px solid #f3e6c8;box-shadow:0 0 0 2px #5a3c1c,0 6px 18px rgba(0,0,0,.55);background:radial-gradient(circle at 50% 40%,#3a4466,#141a2c)}
+html body #dlg .dlg-b{position:relative;background:linear-gradient(180deg,#fbf3e1,#f0e2c2);color:#2a1a0c;border-radius:26px;padding:12px 20px 9px;box-shadow:0 0 0 2px #5a3c1c,0 8px 26px rgba(0,0,0,.5);margin-bottom:10px}
+html body #dlg .dlg-b::before{content:'';position:absolute;left:-17px;bottom:16px;width:26px;height:22px;background:#f2e5c7;clip-path:path('M26 0 C18 9 9 15 0 20 C11 20 20 18 26 14 Z');filter:drop-shadow(-2px 0 0 #5a3c1c)}
+html body #dlg.noart .dlg-b::before,html body #dlg.narr .dlg-b::before{display:none}
+html body #dlg .dlg-n{color:#8a4e16;font-size:16px}html body #dlg.mine .dlg-n{color:#2f7a4a}
+html body #dlg .dlg-t{color:#2a1a0c}html body #dlg .dlg-h{color:#8a6a48}
+html body #dlg.narr .dlg-b{background:rgba(14,16,28,.82);color:#dfe6f4;border-radius:18px;box-shadow:0 6px 22px rgba(0,0,0,.45)}html body #dlg.narr .dlg-t{color:#dfe6f4}
+html body #dlg .dlg-opt{border-radius:16px!important;border:2px solid #8a5a24!important;box-shadow:none!important;background:#fffaf0;color:#2a1a0c}
+html body #dlg .dlg-opt:hover,html body #dlg .dlg-opt:focus-visible{background:#f3dcae}
+html body #dlg #dlgskip{border-radius:14px!important;border:1px solid rgba(255,255,255,.25)!important;box-shadow:none!important}
 </style>
 
 <div class="rotate" id="rotate" role="alert"><b aria-hidden="true">&#x21bb;</b><p>Turn your phone sideways to play</p></div>
@@ -753,7 +773,6 @@ html.swordcur .screen,html.swordcur .screen *{cursor:none!important}
           <button type="button" data-a="potion"><span class="touch-icon" aria-hidden="true">⚗</span><span class="touch-label">Potion</span></button>
           <button type="button" data-a="ult"><span class="touch-icon" aria-hidden="true">✹</span><span class="touch-label">Ult</span></button>
           <button type="button" data-a="dash"><span class="touch-icon" aria-hidden="true">➤</span><span class="touch-label">Dodge</span></button>
-          <button type="button" data-a="spell"><span class="touch-icon" aria-hidden="true">✧</span><span class="touch-label">Spell</span></button>
           <button type="button" data-a="slash" class="big" aria-label="Hold to attack"><span class="touch-icon" aria-hidden="true">⚔</span><span class="touch-label">Attack</span></button>
           <button type="button" data-a="guard" aria-label="Hold to shield"><span class="touch-icon" aria-hidden="true">⬟</span><span class="touch-label">Shield</span></button>
         </div>

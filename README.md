@@ -30,8 +30,8 @@ Open http://localhost:8080, choose a character and press **Play online**. To try
 | Mouse | Aim |
 | Left click | Attack. Hold to charge (blue at 1.2 s; keep holding for green at 2 s, twice as strong, and red at 4 s, four times as strong), let go to fire: casters fire a beam, marksmen fire a charged shot that suits their gun (shotgun, arrow volley, overcharged plasma, gale burst), melee fighters lunge. |
 | Hold right click | Shield |
-| Q | Spell |
-| C | Ready your ability: lock a target, pick an ally, aim a spot or line, grab an enemy, or start a buff. Left click uses it. C again cancels an aimed ability, or fires the finisher of a buff or grab. It hits for ten basic attacks; 60 second cooldown (Max Heal: 90). |
+| Q | Zoom in or out, in third person, for shooters and casters (the old spell on Q is gone) |
+| C | Ready your ability: lock a target, pick an ally, aim a spot or line, grab an enemy, or start a buff. Left click uses it. C again cancels an aimed ability, or fires the finisher of a buff or grab. It hits for ten basic attacks; 60 second cooldown (Max Heal: 90). The Ranger's C offers a fire, ice or poison arrow for 20 seconds (click one, or E to switch); after five, the next press makes her Berserk until she falls or the stage ends. |
 | Z | Heal |
 | B | Ultimate, when the rage gauge is full |
 | E | Talk to people, climb the castle's watchtower, or lock on to the nearest enemy |
@@ -57,8 +57,12 @@ In the third-person view some keys differ. Click the game to look around with th
 | Space | Jump, also into water |
 | Tap Shift | Dodge. Holding it still sprints. |
 | Left click, up to three times | Three different attacks |
-| Hold left click | Zoom, then let go for a long shot |
+| Hold left click | Charge: blue, green, red, and gold after 8 s for shooters and casters (+15%, and one hit in ten stuns for 2 s), 6 s for melee (+10% and a dash) and staffs (a burning blast where you aim). Let go to fire |
+| Q | Zoom in or out (shooters and casters) |
+| Look up past the reach | Shots and spells fly up in an arc and fall far away |
 | E, with nobody to talk to | Slow motion (single player) |
+
+The camera holds its angle when something stands behind you: whatever is in the way turns see-through instead.
 | [ and ] | Mouse speed |
 
 Touch controls appear on phones and tablets in portrait and landscape. Drag on the game view to move; a temporary stick shows the direction. Aim is automatic. Hold Attack or Shield to keep using it, and hold Revive beside a downed ally or the wounded scout. The combat buttons show cooldowns, ultimate charge and common unavailable states; the nearby Revive button is highlighted. Every character gets an **Ability** button above the others: tap it to ready the ability, then tap it again to use it. While a spot or line is armed, drag with a second finger (or on the right half of the screen) to place it. Tap More for Weapon and Special, or Menu for skills and other options. The **2× damage** button consumes a Magic Pill and doubles damage for 20 seconds. **Spell** uses mana for an attack; the three asset villains use their moderate attack instead.

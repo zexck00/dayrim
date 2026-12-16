@@ -371,7 +371,7 @@ const FX3_FLY_MS=2500;
    Since 2026-12-13 (owner: the crosshair "aligned at the center of the character") the camera stands straight behind the hero at every zoom, and
    its place and where it looks are two things: it circles the hero at a pitch of pMin at least (tpLow) and the lens tilts up from there
    (C.tn, the level lens of camFit), so the mouse can look up at the sky; duck: how much lower it stands then, so the hero stays in the picture. */
-const TP_K={L:165,pz:54,fov:56*Math.PI/180,pitch:.126,idleP:.17,idleZ:25,pMin:.03,pMax:.85,pCol:.42,wallH:115,blend:.85,sens:.0032,maxW:2600,aimMin:40,aimMax:560,under:900,ahead:600,punch:.22,minF:.74,
+const TP_K={L:165,pz:54,fov:56*Math.PI/180,pitch:.126,idleP:.17,idleZ:25,pMin:.03,pMax:.85,pCol:.42,wallH:115,blend:.85,sens:.0032,maxW:2600,aimMin:40,aimMax:560,under:900,ahead:600,punch:.22,minF:.74,hold:1,
   wUp:2,wDown:1.4,wIn:2,wOut:1.4,zL:[165,86,62],zPz:[54,47,44],zTop:[26,34,46],topW:1400,duck:15,soft:.03,zFov:[56,33,15].map(d=>d*Math.PI/180)};
 const TP_RAYS=[[0,.36],[-.16,.2],[.16,.2],[-.34,.12],[.34,.12]];
 /* yaw, el: where the aim looks (radians; el down from the horizon), pitch: the camera's part of el, ax, ay: the crosshair from the middle of the
@@ -415,6 +415,10 @@ function tpCam(fc,ox,oy){const M=FX3.mod,dt=TP.ft;
   const hi=povSoft(clamp(TP.fl/WATCH.h*3.3-2.3,0,1));
   // something behind the hero: the camera rises a little to look over it and comes in where it is too close for that
   const L0=tpMix(TP_K.zL)*(1-.3*io)*(1-.1*hi*(1-zi)),pz=(tpMix(TP_K.zPz)+tpMix(TP_K.zTop)*hi+TP.jz-TP_K.duck*povSoft(clamp(up/.3,0,1))*(1-zi))*(1-io)+TP_K.idleZ*io,bx=TP.px+I.cx*io,by=TP.py+I.cy*io;let gl=0,gf=0;for(const [o,w] of TP_RAYS){const q=tpWall(a+o,pit,L0);gl+=w*Math.max(0,q[0]-pit);gf+=w*q[1]}
+  /* the camera holds its angle and distance when something stands behind the hero (owner request 2026-12-17: "dont change the camera angle,
+     make the obstruction passed by turning it invisible"): whatever is between it and the hero thins out (the see-through cone, FADE in
+     three/weather.js), so the view, the crosshair and the walk are never pushed about. TP_K.hold:0 brings back the old lift and pull-in */
+  if(TP_K.hold){gl=0;gf=1}
   if(fresh){TP.lift=gl;TP.fr=gf;TP.vl=TP.vf=0}else if(dt>0){M.camSpring(TP,'lift','vl',gl,gl>TP.lift?TP_K.wUp:TP_K.wDown,dt);M.camSpring(TP,'fr','vf',gf,gf<TP.fr?TP_K.wIn:TP_K.wOut,dt)}
   // zoomed in it stands close enough to the hero to need no lift, only less distance: raised, the scope could not look at the horizon
   const ph=clamp(pit+Math.max(0,TP.lift)*(1-zi),TP_K.pMin-.012,TP_K.pMax+.2),lh=L0*Math.cos(ph)*clamp(TP.fr,TP_K.minF*(1-.5*zi),1);
@@ -921,17 +925,25 @@ const VX_GUNHAND=s=>s==='arrow'?3:10;// how far to the right of the middle the w
 function vxArc(s){const a=Math.atan2(s.vy,s.vx),dx=Math.cos(a),dy=Math.sin(a),tr=s.trav||0,hd=Math.max(0,1-tr/190),off=(s.from==='p'?VX_GUNHAND(s.fx):0)*hd*hd,x=s.x-dy*off,y=s.y+VX_CHEST+dx*off,/* it leaves the weapon in the right hand and comes in to the line of aim */at=d=>povZ({trav:d,zd:s.zd,z0:s.z0,zt:s.zt,arc:s.arc}),z=Math.max(1.2,at(tr)),
     tan=(at(tr+6)-at(tr-6))/12,far=1+Math.min(1.1,tr/1000),col=HEX(s.col),held=!!s.big||s.tier>2,thin=s.fx==='arrow'||s.fx==='bullet'||s.fx==='tracer'||s.fx==='pellet';
   ctx.fillStyle='rgba(10,14,20,.2)';ctx.beginPath();ctx.ellipse(x,y,3.4*far,1.8*far,0,0,TAU);ctx.fill();
-  if(!reduced){const n=Math.round((held?20:thin?11:9)*(VX_SPD.light?.6:1)),st=held?13:9;for(let i=1;i<=n;i++){const d=tr-i*st;if(d<0)break;const u=i/n,w=(held?2.6:thin?1.5:2)*(1-u)*far+.3,sw=held?Math.sin(G.t*26+i*.8)*2.2*u*3:0;vxRaw(x-dx*i*st+dy*sw,y-dy*i*st-dx*sw,at(d)+(held?Math.cos(G.t*26+i*.8)*2.2*u*3:0),w,i%3?col:0xffffff,1)}}
+  if(!reduced){const n=Math.round((thin?6:held?20:9)*(VX_SPD.light?.6:1)),st=thin?10:held?13:9,hw=held&&!thin;for(let i=1;i<=n;i++){const d=tr-i*st;if(d<0)break;const u=i/n,w=(thin?(held?1.3:.9):hw?2.6:2)*(1-u)*far+.25,sw=hw?Math.sin(G.t*26+i*.8)*2.2*u*3:0;vxRaw(x-dx*i*st+dy*sw,y-dy*i*st-dx*sw,at(d)+(hw?Math.cos(G.t*26+i*.8)*2.2*u*3:0),w,thin?0xe4e0d4:i%3?col:0xffffff,thin?0:1)}}
   const was=VXZ;VXZ={x,y,z,dx,dy,tan,k:(s.tl>1?1.2:.6)*far*(held?1.15:1)};/* tl: the other views, where bodies are twice as large */try{vxShot(Object.assign({},s,{x,y:y-VX_CHEST,zd:0,hopT:0,lob:0}))}finally{VXZ=was}}
-function vxShot(s){if(s.zd)return vxArc(s);const up=VXU?0:vxDrop(s);if(up>0)return vxHigh(up,()=>vxShot(s));const own=s.fx!=='hellfire'&&s.hs&&VX_SHOT[s.hs];if(own){const a=Math.atan2(s.vy,s.vx),lift=thrownLift(s)||0,tier=Math.max(0,Math.min(5,s.tier||0)),o={x:s.x,y:s.y+VX_CHEST,z:VX_HAND+lift*(s.from==='p'?.4:1),dx:Math.cos(a),dy:Math.sin(a),px:-Math.sin(a),py:Math.cos(a),c:HEX(s.col),k:(s.fx==='comet'?1.45:1)*(1+tier*.07),t:G.t+(s.id||0)*.37};
+/* Bullets, pellets and arrows are things, not light (owner request 2026-12-16: "for pistol please make bullets, not aura like attack, same
+   with shotgun, arrow, multiple arrows"): they skip the heroes' own glowing looks and are drawn as a slug, shot or arrow with a thin pale
+   streak of air behind. A staff's current is its own kind too. */
+const VX_PHYS=new Set(['bullet','tracer','pellet','arrow']);
+function vxShot(s){if(s.zd)return vxArc(s);const up=VXU?0:vxDrop(s);if(up>0)return vxHigh(up,()=>vxShot(s));const own=s.fx!=='hellfire'&&!VX_PHYS.has(s.fx)&&s.fx!=='current'&&s.hs&&VX_SHOT[s.hs];if(own){const a=Math.atan2(s.vy,s.vx),lift=thrownLift(s)||0,tier=Math.max(0,Math.min(5,s.tier||0)),o={x:s.x,y:s.y+VX_CHEST,z:VX_HAND+lift*(s.from==='p'?.4:1),dx:Math.cos(a),dy:Math.sin(a),px:-Math.sin(a),py:Math.cos(a),c:HEX(s.col),k:(s.fx==='comet'?1.45:1)*(1+tier*.07),t:G.t+(s.id||0)*.37};
     if(!VXZ){ctx.fillStyle='rgba(10,14,20,.22)';ctx.beginPath();ctx.ellipse(o.x,o.y,7,3.4,0,0,TAU);ctx.fill()}own(o);
     if(tier){const ac=tier>=5?0xffbe5a:tier>=3?0x9bb4ff:0x82e1ff,n=2+tier*2,r=13+tier*1.6;for(let i=0;i<n;i++){const q=o.t*(4+tier)+i*TAU/n;vxB(o.x+Math.cos(q)*r,o.y+Math.sin(q)*r,o.z-1,1.8+tier*.2,ac,1)}}return}
   const f=s.fx||'bullet',a=Math.atan2(s.vy,s.vx),dx=Math.cos(a),dy=Math.sin(a),lift=thrownLift(s)||0,x=s.x,y=s.y+VX_CHEST,z=VX_HAND+lift,c=HEX(s.col),big=(s.big?1.6:1)*(s.from==='p'?1.25:1),t=G.t;
   // thrown and lobbed shots keep their shadow on the ground track
   if(lift>0||s.hopT||s.lob){ctx.fillStyle='rgba(10,14,20,.28)';ctx.beginPath();ctx.ellipse(x,y,7+lift*.04,3,0,0,TAU);ctx.fill()}
   if(f==='hellfire'){vxB(x,y,z-3,6,0xfff0c0,1);vxLine(x-dx*5,y-dy*5,z,dx,dy,8,4.6,5.6,1.4,k=>k<.3?0xffa030:k<.7?0xe84010:0x8a1008,1);if(!reduced)for(let i=0;i<3;i++){const u=vxFr(t*6+i/3+(s.id||0)*.13);vxB(x-dx*(10+u*26),y-dy*(10+u*26),z+u*8,1.8*(1-u)+.4,0xff7a20,1)}}
-  else if(f==='bullet'||f==='tracer'||f==='pellet'){const n=f==='tracer'?9:f==='pellet'?3:5;vxB(x,y,z-2*big,4*big,0xffffff,1);vxLine(x-dx*4,y-dy*4,z,dx,dy,n+1,4,3.4*big,1.2,c,1)}
-  else if(f==='arrow'){vxB(x,y,z-1.4,2.8,0xc8ccd4,0);vxLine(x-dx*3,y-dy*3,z,dx,dy,7,2.4,1.6,1.6,0x8a6a40,0);vxB(x-dx*20,y-dy*20,z-1,2.4,0xeeeae0,0)}
+  else if(f==='bullet'||f==='tracer'){const b=Math.min(1.6,big);vxB(x+dx*1.6*b,y+dy*1.6*b,z-.9*b,1.8*b,0x9a8a6a,0);vxLine(x,y,z,dx,dy,2,1.8*b,2.6*b,2.6*b,0xc8a050,0);if(!reduced)vxLine(x-dx*5*b,y-dy*5*b,z,dx,dy,f==='tracer'?6:4,3.2*b,1.1*b,.4,0xe6e2d6,0)}
+  else if(f==='pellet'){vxB(x,y,z-1.1*big,2.2*big,0x8e9096,0);if(!reduced)vxLine(x-dx*3,y-dy*3,z,dx,dy,2,2.6,.9,.4,0xe0ddd2,0)}
+  else if(f==='arrow'){const b=Math.min(1.5,big);vxB(x+dx*1.5,y+dy*1.5,z-1.3*b,2.6*b,0xb8bcc4,0);vxLine(x-dx*2,y-dy*2,z,dx,dy,8,2.6*b,1.4*b,1.4*b,0x8a6a40,0);for(const q of[-1,1])vxB(x-dx*19*b-dy*q*1.6,y-dy*19*b+dx*q*1.6,z-1,2*b,s.from==='p'&&s.col?c:0xeeeae0,0)}
+  else if(f==='current'){// a staff's magic current: a crackling line of light in the caster's colour, brightest at its head
+    const k=Math.floor(t*30);vxB(x,y,z-2.6*big,5.2*big,0xffffff,1);for(let i=1;i<10;i++){const w=((i+k)%2?1:-1)*(1.4+i*.35)*big;vxB(x-dx*i*4*big-dy*w,y-dy*i*4*big+dx*w,z+Math.sin(i*2.3+k)*1.6-1.4*big,(3.4-i*.25)*big,i%3?c:0xffffff,1)}
+    if(!reduced)for(let i=0;i<2;i++){const q=vxFr(t*9+i*.5);vxB(x-dx*q*30+Math.sin(t*40+i)*5,y-dy*q*30+Math.cos(t*40+i)*5,z+Math.sin(t*33+i)*5,1.4,c,1)}}
   else if(f==='wind'){for(let i=-2;i<=2;i++){const k=i*.42,r=9*big;vxB(x+Math.cos(a+k)*r-dx*6,y+Math.sin(a+k)*r-dy*6,z-2,3*big,i?c:0xffffff,1)}vxLine(x-dx*10,y-dy*10,z,dx,dy,4,5,2,1,c,1)}
   else if(f==='card'){vxB(x,y,z-2,4,(Math.floor(t*12)%2)?0xeeeae0:0xa01818,0);vxB(x-dx*6,y-dy*6,z-1,2,c,1)}
   else if(f==='flask'){vxB(x,y,z-3,6,c,0);vxB(x,y,z+3,2.4,0xd8d4c8,0);vxB(x-dx*7,y-dy*7,z-1,2,c,1)}
@@ -941,6 +953,7 @@ function vxShot(s){if(s.zd)return vxArc(s);const up=VXU?0:vxDrop(s);if(up>0)retu
     const R=(f==='comet'?8:6)*big;vxB(x,y,z-R/2,R,f==='skull'?0xe4dcc4:c,1);
     for(let i=0;i<3;i++){const q=t*7+i*TAU/3;vxB(x+Math.cos(q)*R*.95,y+Math.sin(q)*R*.95,z-1+Math.sin(q*1.3)*2,2,0xffffff,1)}
     vxLine(x-dx*R,y-dy*R,z,dx,dy,f==='comet'?6:3,R*.7,R*.6,R*.2,c,1)}
+  if(VX_PHYS.has(f))return;
   if(s.piercing)vxLine(x-dx*8,y-dy*8,z,dx,dy,reduced?3:7,4,1.6,.8,0x87ebff,1);
   if(s.vpush||s.kb){const r=8*big;for(let i=0;i<4;i++){const q=t*9+i*TAU/4;vxB(x+Math.cos(q)*r,y+Math.sin(q)*r,z-1,1.8,0xeef6ff,1)}}
   const tier=s.from==='p'?Math.max(0,Math.min(5,s.tier||0)):0;
@@ -984,16 +997,17 @@ function vxAttackFx(p){if(reduced||p.deadT>0)return;const face=p.face||0,c=Math.
 const VX_CHG=new WeakMap();
 /* third person, while the attack is held: the path of the coming shot as marching dots from the hand to what the crosshair is on, and a
    ring where it would come down */
-function vxAimArc(p,ok){const d=Math.max(40,TP.ad||200),fx=p.weapon==='bow'?'arrow':{book:'arcane',flask:'flask',candle:'ember',staff:'skull',cards:'card',orb:'orb',blaster:'plasma',wind:'wind'}[p.weapon]||'bullet',z0=POVK.hand+(p.lz||0)+(p.fz||0),zt=TP.foe?foeTall(TP.foe)*.55:TP.sky?z0:0,arc=Math.min(80,(SHOT_ARC[fx]||.02)*d),a=Math.atan2(mouse.y-p.y,mouse.x-p.x),c=Math.cos(a),s=Math.sin(a),
-    col=ok?0xffe9a0:0xb8a878,n=Math.min(46,Math.round(d/15)),mv=reduced?0:vxFr(performance.now()/420),back=165*Math.max(0,1-TP.zm/2),kz=Math.pow(tpMag(),-.75);// back: how far behind the hero the camera is, so a dot looks the same size near and far
+function vxAimArc(p,ok){const L=p.la>0?lobPath(povReach(p),p.la,POVK.hand+(p.lz||0)):null,d=L?L.d:Math.max(40,TP.ad||200),fx=p.weapon==='bow'?'arrow':{book:'arcane',flask:'flask',candle:'ember',staff:'skull',cards:'card',orb:'orb',blaster:'plasma',wind:'wind'}[p.weapon]||'bullet',z0=POVK.hand+(p.lz||0)+(p.fz||0),zt=TP.foe?foeTall(TP.foe)*.55:TP.sky&&!L?z0:0,arc=L?L.arc:0,a=Math.atan2(mouse.y-p.y,mouse.x-p.x),c=Math.cos(a),s=Math.sin(a),
+    col=ok?0xffe9a0:0xb8a878,n=Math.min(L?70:46,Math.round(d/15)),mv=reduced?0:vxFr(performance.now()/420),back=165*Math.max(0,1-TP.zm/2),kz=Math.pow(tpMag(),-.75);// back: how far behind the hero the camera is, so a dot looks the same size near and far
   for(let i=0;i<n;i++){const u=(i+mv)/n,r=u*d,off=6*Math.max(0,1-r/160);if(r<16||r+back<90)continue;vxRaw(p.x+c*r+s*off,p.y+s*r-c*off,z0+(zt-z0)*u+4*arc*u*(1-u),(ok?1.7:1.25)*Math.min(3,(r+back)/300)*kz,col,1)}
-  if(!TP.foe&&!TP.sky)for(let i=0;i<14;i++){const q=i*TAU/14+G.t*2,R=(9+d*.012)*kz;vxRaw(p.x+c*d+Math.cos(q)*R,p.y+s*d+Math.sin(q)*R,1.5,(1.4+d/700)*kz,col,1)}}
+  if(!TP.foe&&(!TP.sky||L))for(let i=0;i<14;i++){const q=i*TAU/14+G.t*2,R=(9+d*.012)*kz;vxRaw(p.x+c*d+Math.cos(q)*R,p.y+s*d+Math.sin(q)*R,1.5,(1.4+d/700)*kz,col,1)}}
 function vxChargeFx(p,face,c,sn){let m=VX_CHG.get(p);if(!m){m={chg:0,tier:0,burst:null};VX_CHG.set(p,m)}
   const k=p.chg||0,t=p.chgTier||0,tm=G.t;
   // the release burst: blocks flying out in the tier colour (white-gold for an untiered release)
   if(m.chg>=CHARGE.min&&k<=0){m.burst={t0:tm,tier:m.tier,x:p.x+c*18,y:p.y+sn*18}}m.chg=k;m.tier=t;
   if(m.burst){const b=m.burst,u=(tm-b.t0)/.35;if(u>=1)m.burst=null;else{const col=b.tier?rgbHex(TIER_COL[b.tier]):0xfff0b4,n=10+b.tier*4;
     for(let i=0;i<n;i++){const a=i*TAU/n+b.t0,r=6+u*(26+b.tier*10);vxB(b.x+Math.cos(a)*r,b.y+Math.sin(a)*r,VX_HAND-2+Math.sin(i*1.7)*6*u,(3.6+b.tier*.4)*(1-u)+.4,i%3?col:0xffffff,1)}}}
+  if(p.bzk)vxBerserk(p);
   vxAuraRing(p,k,t);
   if(k<=0||p.beam)return;
   const hx=p.x+c*20,hy=p.y+sn*20;
@@ -1013,10 +1027,18 @@ function vxChargeFx(p,face,c,sn){let m=VX_CHG.get(p);if(!m){m={chg:0,tier:0,burs
    colour (blue, green, red) turns the other way and pulses, and motes of the hero's colour rise faster as the charge
    grows; each attack sends a short ripple of the hero's colour out from the feet. */
 const VX_AURA=new WeakMap();
+/* Berserk (the Ranger's, for now; owner, 2026-12-16): the hero burns with dark green and black flames the whole time, with a ring at her feet */
+function vxBerserk(p){const tm=G.t,few=reduced;
+  // the flames: tongues licking up from the feet to over the head, black at the edge, dark green inside, a pale green core low down
+  const n=few?18:44;for(let i=0;i<n;i++){const u=vxFr(tm*1.2+i*.618),a=i*2.39996+tm*.9,r=(30-u*12)*(1+.2*Math.sin(tm*7+i)),h=u*96,w=(8.5-u*6)+.8,
+    col=i%3===0?(u<.5?0x9dff6a:0x2fd858):u<.55?0x050a06:(i%2?0x0c2a12:0x020402);vxB(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r,h+Math.sin(tm*11+i)*2,w,col,i%3===0?1:0)}
+  if(!few)for(let i=0;i<6;i++){const u=vxFr(tm*.8+i/6);vxB(p.x+Math.sin(tm*3+i*2)*8,p.y+Math.cos(tm*3+i*2)*8,84+u*34,3.4*(1-u)+.6,0x050a06,0)}
+  // the ring at her feet, breathing (the rising wall was taken out on the owner's request, 2026-12-17)
+  vxRingFlat(p.x,p.y,26+Math.sin(tm*5)*3,'40,170,70',.6);vxRingFlat(p.x,p.y,34+Math.sin(tm*5+1.5)*3,'10,40,16',.45)}
 function vxAuraRing(p,k,t){const tm=G.t,col=rgbHex(spellCol(p.char,'orb')),lite=((Math.min(255,((col>>16)&255)+90))<<16)|((Math.min(255,((col>>8)&255)+90))<<8)|Math.min(255,(col&255)+90);
   let a=VX_AURA.get(p);if(!a){a={atk:0,rip:-9};VX_AURA.set(p,a)}const at=p.atkT||0;if(at>a.atk+.01)a.rip=tm;a.atk=at;
-  if(k<=0||p.beam)return;
-  if(t&&k>=1){const tc=rgbHex(TIER_COL[t]),pul=reduced?0:Math.sin(tm*(6+t*3))*.5+.5,R=20+t*6+pul*3,n=26+t*4;
+  if(p.gAura)t=4;if((k<=0&&!p.gAura)||p.beam)return;
+  if(t&&(k>=1||p.gAura)){const tc=rgbHex(TIER_COL[t]),pul=reduced?0:Math.sin(tm*(6+t*3))*.5+.5,R=20+t*6+pul*3,n=26+t*4;
     for(let i=0;i<n;i++){const q=i*TAU/n-tm*(.9+t*.35);vxB(p.x+Math.cos(q)*R,p.y+Math.sin(q)*R,.4,2.2+t*.5+pul*1.2,i%4?tc:0xffffff,1)}
     // red: a crown of short flames standing on the outer ring
     if(t>=3&&!reduced)for(let i=0;i<8;i++){const q=i*TAU/8-tm*1.6,u=vxFr(tm*2+i/8);vxB(p.x+Math.cos(q)*R,p.y+Math.sin(q)*R,1+u*10,3*(1-u)+.8,u<.5?0xffe080:tc,1)}}
@@ -1452,6 +1474,8 @@ function vxFoeHit(e,s){const fl=e.flash||0;if(fl>(s.fl||0)+.01){s.spark=G.t;s.sa
 function vxFoeState(e){const bl=e.kind==='rival'&&!e.mob&&vxFoe(e),top=bl?vxFoeTop(e):(e.ah||60)*1.05+6,R=(e.r||14),t=G.t;
   const wait=e.tiedT>0?'Tied '+Math.ceil(e.tiedT)+'s':e.voidT>0?Math.ceil(e.voidT)+'s':e.frozenT>0&&e.tsBy?Math.ceil(e.frozenT)+'s':'';
   if(wait)W3.tags.push({o:e,own:1,up:top,min:.92,draw(){ctx.font='700 11px "Alegreya",serif';ctx.textAlign='left';ctx.lineWidth=3;ctx.strokeStyle='rgba(20,13,7,.9)';const x=e.x+R*1.4+7,y=e.y-top+6;ctx.strokeText(wait,x,y);ctx.fillStyle=e.tiedT>0?'#e8d4a8':e.voidT>0?'#d8b8ff':'#9ff0ff';ctx.fillText(wait,x,y)}});
+  // annoyed and hunting (e.annoy, AI.mad): a red anger mark over its head that throbs
+  if(e.annoy&&!(e.stunT>0)){const s=1+(reduced?0:Math.max(0,Math.sin(t*9))*.35),x=e.x+R*.7,y=e.y,z=top+8;for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){vxB(x+a*3.2*s,y,z+b*3.2*s,2.6*s,0xff3a2a,1);vxB(x+a*1.6*s,y,z+b*4.6*s,2*s,0xff3a2a,1);vxB(x+a*4.6*s,y,z+b*1.6*s,2*s,0xff3a2a,1)}}
   if(e.tiedT>0)vxTied(e);
   if(e.frozenT>0&&e.tsBy)for(let i=0;i<12;i++){const a=i*TAU/12;vxB(e.x+Math.cos(a)*(R+9),e.y+Math.sin(a)*(R+9),top*.45,i%3?2.4:4,i%3?0x70ddff:0xffffff,1)}
   if(e.frozenT>0&&!e.tsBy)for(let i=0;i<9;i++){const a=i*TAU/9+.2,h=top*(.3+i%3*.12);for(let z=0;z<h;z+=6)vxB(e.x+Math.cos(a)*(R+5-z*.12),e.y+Math.sin(a)*(R+5-z*.12),z,7-z/h*4.6,z>h*.6?0xffffff:(i+z)%2?0x8ad8ff:0xc0f0ff,1)}

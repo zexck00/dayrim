@@ -4,6 +4,28 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ## [Unreleased]
 
+### 17 December 2026
+
+- In third person the camera no longer moves when something stands behind you. Whatever is in the way turns see-through.
+- Enemies you hit get annoyed and come looking for you, with a red mark over their heads. After 10 seconds without finding anyone they calm down.
+- Rain splashes land on the ground only, not in the sky.
+- Speech is shown in rounded balloons, and conversations come from a round portrait.
+
+### 16 December 2026
+
+- Holding the attack no longer breaks off by itself.
+- Hold for 8 seconds as a shooter or caster and your charge turns gold: 15% stronger, and an enemy that survives may be stunned for 2 seconds. Melee turns gold after 6 seconds: 10% stronger, with a dash toward your aim. Red melee hits harder.
+- The Gunslinger's held shotgun fires heavy short-range blasts, twice as hard in gold.
+- Q zooms in and out in third person for shooters and casters. The old spell on Q is gone.
+- Staffs cast: the Necromancer, the Ice Archmage and anyone with a staff shoot a magic current from the staff that can stun. Hold for 6 seconds for a burning blast wherever you aim.
+- Bullets, pellets and arrows look like real bullets and arrows, not glowing light.
+- The Ranger's C now offers a fire, ice or poison arrow for 20 seconds. Click one, or press E to switch. After five, the next press makes her Berserk until she falls or the stage ends: faster attacks, faster feet and dark arrows that burst on impact.
+
+In the third-person view:
+
+- Look up past the crosshair's reach and your shots and spells fly up in an arc and come down far away. The higher you look, the higher and farther they go, and holding the attack throws them farthest. They fly over walls and enemies and hit where they land. While you hold, the dots show the arc and a ring shows where it lands.
+- Aimed level or at the ground, shots fly in a straight line.
+
 ### 13 December 2026
 
 - Both castles have a watchtower now. Go to the ladder in the corner of the hall and press E to climb. On top you stand in the open air, at the tallest point of the castle, and see the land, the enemies and the sky all round. You can attack from there, and nothing can hurt you. Enemies you hit from the top run away for a moment. Press E at the gap in the wall to climb down. In the Swarm the ladder is shut during a wave.
@@ -14,7 +36,7 @@ The changes below are for the third-person view (press V until "Third person"):
 - The mouse now turns the view, your hero's head and the crosshair together, smoothly, and the crosshair stays in line with your hero. You can look up at the sky and down at the ground. Your hero stays put until you press a movement key or attack.
 - Space jumps, also into water. You can steer, aim and attack in the air. Tap Shift to dodge, hold it to sprint.
 - Click once, twice, three times: three different attacks for every character. For melee the third hits hardest.
-- Attacks hit harder and reach farther. Shots fly along a curve and land where you aim.
+- Attacks hit harder and reach farther. Shots land where you aim.
 - Hold left click to zoom in. Let go to fire a long shot, which hits harder the farther it flies. Enemies hit from far away are knocked about, with a mark for you.
 - Press E with nobody to talk to for a few seconds of slow motion (single player).
 - Set the mouse speed with [ and ] or in the pause menu under Settings.

@@ -32,7 +32,7 @@ window.runBot=function(char,opts={}){
         if(d<300&&A.los(p,tgt)){bx=Math.sign(tgt.x-p.x)*(Math.abs(tgt.x-p.x)>10?1:0);by=Math.sign(tgt.y-p.y)*(Math.abs(tgt.y-p.y)>10?1:0)}
         if(bx>0)A.keys.add('KeyD');if(bx<0)A.keys.add('KeyA');if(by>0)A.keys.add('KeyS');if(by<0)A.keys.add('KeyW')}
       A.mouse.x=tgt.x;A.mouse.y=tgt.y-22;A.mouse.sx=undefined;A.mouse.left=d<(shootM?400:R0+tgt.r+10)&&tgt!==G.gate;A.mouse.right=false;
-      if(tgt!==G.gate&&d<320&&p.mana>40)A.doSpell();}
+      }
     // reactions a decent player would have
     const danger=G.enemies.some(e=>(e.wind>0&&e.wind<.2&&A.dist(e,p)<70)||(e.kind==='boss'&&((e.act==='slam'&&e.actT<.2)||e.act==='charge'&&A.dist(e,p)<120)));
     if(danger&&Math.random()<(opts.skill||.5)){A.keys.clear();A.keys.add(Math.random()<.5?'KeyA':'KeyD');A.doDash()}

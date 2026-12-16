@@ -124,7 +124,7 @@ function netUpdate(dt){
 function netSendInput(force,v,playing){
   const me=G.p;if(playing===undefined)playing=G.mode==='play'&&!(me.deadT>0||me.respawnT>0);v=v||(G.mode==='play'&&!(me.respawnT>0)?moveVec():{x:0,y:0});const aim=touchMode?(me.abil?abilAim(me):{x:me.x+Math.cos(me.face)*120,y:me.y-22+Math.sin(me.face)*120}):mouse;
   const l=playing&&!!(mouse.left||mouse.tap||touchHold.slash),r=playing&&!!(mouse.right||touchHold.guard);
-  const body={x:+v.x.toFixed(3),y:+v.y.toFixed(3),ax:Math.round(aim.x||0),ay:Math.round(aim.y||0),l,r,sp:playing&&sprintKey,pv:!!me.pov},str=JSON.stringify(body),same=str===net.last;
+  const body={x:+v.x.toFixed(3),y:+v.y.toFixed(3),ax:Math.round(aim.x||0),ay:Math.round(aim.y||0),l,r,sp:playing&&sprintKey,pv:!!me.pov,la:me.pov&&me.la>0?me.la:0},str=JSON.stringify(body),same=str===net.last;
   if(same&&!force&&!(v.x||v.y)&&net.dash<=0&&net.idleT<.25)return;
   net.idleT=0;net.last=str;mouse.tap=false;net.seq++;netSend(Object.assign({t:'i',s:net.seq},body));
 }

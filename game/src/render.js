@@ -213,8 +213,8 @@ function drawSing(S){const R=60+20*Math.sin(G.t*6),sp=reduced?0:G.t*5;ctx.save()
    Charging: a ball of the character's colour grows and pulses at the hands while sparks gather into it; a ring
    turns once it is strong enough to fire. Beam: a start ball, a glowing body that reaches out, and an end cap. */
 /* Unique quick attack: the charge glows blue, then green (3 s), then red (6 s) */
-const TIER_COL=['','111,180,255','111,220,138','255,90,74'];
-function drawChargeTier(p){const t=p.chgTier||0;if(!t||!(p.chg>=1))return;const col=TIER_COL[t],pul=reduced?0:Math.sin(G.t*(6+t*3))*.5+.5,R=20+t*6+pul*3;
+const TIER_COL=['','111,180,255','111,220,138','255,90,74','255,208,64'];// the last: gold (p.gAura)
+function drawChargeTier(p){const t=p.gAura?4:p.chgTier||0;if(!t||!(p.chg>=1||p.gAura))return;const col=TIER_COL[t],pul=reduced?0:Math.sin(G.t*(6+t*3))*.5+.5,R=20+t*6+pul*3;
   ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(p.x,p.y-26,4,p.x,p.y-26,R*1.9);g.addColorStop(0,'rgba('+col+','+(.18+.1*t)+')');g.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(p.x,p.y-26,R*1.5,R*1.9,0,0,TAU);ctx.fill();
   ctx.strokeStyle='rgba('+col+','+(.55+.35*pul)+')';ctx.lineWidth=2+t;ctx.beginPath();ctx.ellipse(p.x,p.y+2,R,R*.4,0,0,TAU);ctx.stroke();
   if(t>=2&&!reduced)for(let i=0;i<t*3;i++){const q=(G.t*1.2+i/(t*3))%1;ctx.fillStyle='rgba('+col+','+(1-q).toFixed(2)+')';ctx.fillRect(p.x+Math.sin(i*2.4+G.t*3)*R,p.y-q*70,2,3)}ctx.restore()}
@@ -403,7 +403,14 @@ function drawSigFx(){ctx.save();const VXS=vxOn();
     if(e.blazeT>0&&!reduced){const h=e.ah||60;for(let i=0;i<6;i++){const u=(G.t*2+i/6)%1,x=e.x+Math.sin(i*2.3+G.t*3)*(e.r||14)*.8,y=e.y-h*.2-u*h*.7;ctx.fillStyle=u<.3?'rgba(255,240,170,.9)':u<.7?'rgba(255,140,40,.8)':'rgba(200,50,20,.6)';ctx.fillRect(x-2,y-3,4,6*(1-u)+2)}}
     if(e.scaredT>0&&!reduced){const y=e.y-(e.ah||60)-8,j=Math.sin(G.t*30)*1.5;ctx.fillStyle='#d8b8ff';ctx.fillRect(e.x-8+j,y-10,3,8);ctx.fillRect(e.x-8+j,y,3,3);ctx.fillRect(e.x+5-j,y-10,3,8);ctx.fillRect(e.x+5-j,y,3,3)}}
   ctx.restore()}
-function drawChargeFx(p){drawChargeTier(p);
+/* Berserk: dark green and black flames on the hero the whole time, and a ring at her feet */
+function drawBerserk(p){if(!p.bzk)return;const t=G.t;ctx.save();
+  const g=ctx.createRadialGradient(p.x,p.y-20,4,p.x,p.y-20,44);g.addColorStop(0,'rgba(40,140,60,.35)');g.addColorStop(.6,'rgba(8,30,12,.35)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y-20,44,0,TAU);ctx.fill();
+  const n=reduced?8:22;for(let i=0;i<n;i++){const u=(t*1.3+i*.618)%1,x=p.x+Math.sin(i*2.4+t*4)*(14-u*9),y=p.y-2-u*58,s=(7-u*5)+1;
+    ctx.fillStyle=u<.25?'rgba(100,255,122,'+(.8*(1-u)).toFixed(2)+')':u<.6?'rgba(25,110,45,.75)':'rgba(5,10,6,'+(.8*(1-u)).toFixed(2)+')';ctx.beginPath();ctx.moveTo(x-s,y);ctx.quadraticCurveTo(x,y-s*2.2,x+s,y);ctx.fill()}
+  ctx.lineWidth=3;ctx.strokeStyle='rgba(40,170,70,.6)';ctx.beginPath();ctx.ellipse(p.x,p.y,26+Math.sin(t*5)*3,(26+Math.sin(t*5)*3)*.5,0,0,TAU);ctx.stroke();
+  ctx.restore()}
+function drawChargeFx(p){drawBerserk(p);drawChargeTier(p);
   const col=spellCol(p.char,'orb'),c=Math.cos(p.face),sn=Math.sin(p.face);
   /* Marksmen aim instead: the fan of the coming charged shot grows and brightens; a ring turns once it is ready. */
   if(p.chg>0&&shotUser(p)){const C=CHARGED_SHOT[p.weapon]||CHARGED_SHOT.pistol,k=p.chg,ok=k>=CHARGE.min,hx=p.x+c*20,hy=p.y-24+sn*20,L=(C.flash?C.flash.range:Math.min(260,C.sp*(C.life||.5)))*(.35+.65*k),n=C.flash?5:Math.max(1,Math.min(C.n,7)),sp=C.flash?C.flash.arc*2:C.spread;
@@ -512,6 +519,13 @@ function watchUpgrades(p){const n=upgradeSnap(p),o=MY_TAG.snap;
   MY_TAG.snap=n}
 /* A rounded pill behind tag text */
 /* a small voxel plate (tags, notes): pixel-cut corners, bevel and corner studs */
+/* A speech balloon (2026-12-17): rows of words in a soft rounded cream balloon with a curved tail down to whoever speaks.
+   x: the speaker's middle; y: where the tail's tip is; rows: lines already split. The caller sets the font and alpha. */
+function speechBalloon(x,y,rows,o={}){const lh=o.lh||15,n=rows.length,tw=Math.min(o.max||240,Math.max(...rows.map(s=>ctx.measureText(s).width)))+24,th=n*lh+12,r=Math.min(14,th/2),x0=x-tw/2,y1=y-11,y0=y1-th,side=o.side||0;
+  ctx.save();ctx.beginPath();ctx.moveTo(x0+r,y0);ctx.arcTo(x0+tw,y0,x0+tw,y1,r);ctx.arcTo(x0+tw,y1,x0,y1,r);ctx.lineTo(x+7+side,y1);ctx.quadraticCurveTo(x+3+side,y-4,x-2+side*1.6,y);ctx.quadraticCurveTo(x-1+side,y-6,x-7+side,y1);ctx.arcTo(x0,y1,x0,y0,r);ctx.arcTo(x0,y0,x0+tw,y0,r);ctx.closePath();
+  ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=6;ctx.shadowOffsetY=2;ctx.fillStyle=o.fill||'#fbf3e1';ctx.fill();ctx.shadowColor='transparent';ctx.lineWidth=1.6;ctx.strokeStyle=o.edge||'#6a4622';ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.ellipse(x0+r+6,y0+4,Math.min(18,tw/5),1.6,0,0,TAU);ctx.fill();
+  ctx.fillStyle=o.ink||'#2a1a0c';ctx.textAlign='center';ctx.textBaseline='middle';rows.forEach((s,i)=>ctx.fillText(s,x,y0+6+lh/2+i*lh,(o.max||240)-4));ctx.restore()}
 function tagPill(x,y,w,h,fill,edge){const x0=Math.round(x-w/2),y0=Math.round(y-h/2);w=Math.round(w);h=Math.round(h);ctx.fillStyle='rgba(8,5,2,.92)';ctx.fillRect(x0+2,y0-1,w-4,h+2);ctx.fillRect(x0-1,y0+2,w+2,h-4);ctx.fillRect(x0,y0,w,h);ctx.fillStyle=fill;ctx.fillRect(x0+1,y0+1,w-2,h-2);ctx.fillStyle='rgba(255,230,180,.18)';ctx.fillRect(x0+1,y0+1,w-2,2);ctx.fillStyle='rgba(0,0,0,.32)';ctx.fillRect(x0+1,y0+h-3,w-2,2);if(edge){ctx.fillStyle=edge;for(const [a,b] of [[x0,y0],[x0+w-3,y0],[x0,y0+h-3],[x0+w-3,y0+h-3]])ctx.fillRect(a,b,3,3)}}
 function drawMyTag(p,lift=0,k=1,bare=false){watchUpgrades(p);const now=performance.now(),name=p.pname||label(p.char),lv='LVL '+p.lvl;
   const q=clamp((now-MY_TAG.pulse)/700,0,1),pop=q<1?1+.22*Math.sin(q*Math.PI):1,glow=q<1?1-q:0;
@@ -525,7 +539,7 @@ function drawMyTag(p,lift=0,k=1,bare=false){watchUpgrades(p);const now=performan
   ctx.textAlign='center';ctx.font='700 11px "Alegreya",serif';ctx.fillStyle='#2a1608';ctx.fillText(lv,bx+bw/2,1);ctx.restore()}
   /* thinking aloud (E with nobody around): a voxel speech plate above the label */
   if(selfTalk&&selfTalk.id===(p.id||1)){ctx.save();ctx.font='600 12px "Alegreya",serif';ctx.textAlign='center';ctx.textBaseline='middle';const L=selfRows(selfTalk.s),n=L.length-1,tw=Math.min(240,Math.max(...L.map(s=>ctx.measureText(s).width)))+18,by=y-34*k,a=Math.min(1,selfTalk.t*2,((selfTalk.T||SELF_T)-selfTalk.t)*6);ctx.globalAlpha=a;
-    ctx.translate(p.x,by);ctx.scale(k,k);tagPill(0,-n*7.5,tw,24+n*15,'#efe2c4','#8a6430');ctx.fillStyle='#efe2c4';ctx.fillRect(-4,11,8,4);ctx.fillRect(-2,15,4,3);ctx.fillStyle='#2a1608';L.forEach((s,i)=>ctx.fillText(s,0,1-(n-i)*15,230));ctx.restore()}
+    ctx.translate(p.x,by);ctx.scale(k,k);speechBalloon(0,18,L,{max:240});ctx.restore()}
   /* Upgrade notes stack above the tag: fade in, hold, then fade out over the last second of their 10 */
   MY_TAG.notes=MY_TAG.notes.filter(n=>now-n.at<NOTE_LIFE);let ny=y-17;
   for(let i=MY_TAG.notes.length-1;i>=0;i--){const n=MY_TAG.notes[i],age=now-n.at,a=Math.min(1,age/250,(NOTE_LIFE-age)/1000),rise=Math.min(1,age/250)*4;
@@ -602,13 +616,16 @@ function drawSpiritWolf(p){if(W3.skip===p)return;const W=BEAST.wolf,k=p.rise>0?c
   if(p.lungeT>0&&!reduced)for(let i=3;i>=1;i--)wolfShape(c,p,p.x-Math.cos(p.lungeA||p.face)*i*13,p.y-Math.sin(p.lungeA||p.face)*i*13,fl,.16/i*k,ph,true,0,false);
   if(p.moving&&!reduced&&Math.random()<(run?.7:.3))G.fx.push({k:'p',x:p.x-fl*rnd(10,22),y:p.y-rnd(10,26),vx:-fl*20,vy:-18,t:.45,m:.45,c:'#9fdcff',s:rnd(2,3.5)});
   const sy=.35+.65*k;c.save();c.translate(p.x,p.y);c.scale(1,sy);c.translate(-p.x,-p.y);wolfShape(c,p,p.x,p.y,fl,(.55+.25*pul)*k*(blink?.5:1),ph,run,bite,p.hitT>0);c.restore()}
+/* an annoyed enemy (AI.mad): a throbbing red anger mark by its head */
+function drawAnnoy(e,size){const s=(1+(reduced?0:Math.max(0,Math.sin(G.t*9))*.35))*size,x=e.x+12*size,y=e.y-58*size;ctx.save();ctx.strokeStyle='#ff3a2a';ctx.lineWidth=2.4*s;ctx.lineCap='round';
+  for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ctx.beginPath();ctx.moveTo(x+a*1.5*s,y+b*5*s);ctx.quadraticCurveTo(x+a*1.5*s,y+b*1.5*s,x+a*5*s,y+b*1.5*s);ctx.stroke()}ctx.restore()}
 /* Minions use the same pixel rig as the cast; strong ones are drawn larger. */
 const MINION_SIZE=1.4;
 function drawMinion(e){const size=e.mob==='strong'?MINION_SIZE:1;
   let anim='idle',f=Math.floor((G.t+e.ph)*2.4)%2;
   if(e.stunT>0){anim='hit';f=0}else if(e.wind>0||e.atkShow>0){anim='attack';f=enemyAttackFrame(e)}else if(e.moving){anim='walk';f=walkFrame(e.walk)}
   const dir=dirOf(e.ang),flip=dir===2&&Math.cos(e.ang)<0,mo=motionOf(e,{anim,walk:e.walk,moveA:e.ang,face:e.ang,q:anim==='attack'?f/(ATTACK_N-1):0});
-  drawActor(e.name,e,dir,anim,f,flip,0,undefined,undefined,size,mo);hitSpark(e);
+  drawActor(e.name,e,dir,anim,f,flip,0,undefined,undefined,size,mo);hitSpark(e);if(e.annoy&&!(e.stunT>0))drawAnnoy(e,size);
   if(e.flash>0){ctx.globalCompositeOperation='lighter';blit(ctx,e.name,e.x,e.y,dir,anim,f,flip,0,.7,undefined,size,mo);ctx.globalCompositeOperation='source-over'}}
 /* The Sage's raised minions (p.risen, synced with the player): drawn as pale, glowing minions in both views. One view
    object per raised minion (by id) keeps its animation and its effect card steady between frames. */
@@ -843,7 +860,7 @@ function drawBossDeath(f){
 }
 function drawNpc(c){shadow(c.x,c.y,9);const a=(c.dx||c.dy)?Math.atan2(c.dy,c.dx):Math.PI/2,dir=dirOf(a),walking=c.dx||c.dy,hurt=c.flash>0;blit(ctx,c.art||c.name,c.x,c.y,dir,hurt?'hit':walking?'walk':'idle',hurt?0:walking?walkFrame(c.walk):Math.floor(G.t*2)%2,dir===2&&c.dx<0,0,undefined,undefined,1,motionOf(c,{anim:hurt?'hit':walking?'walk':'idle',walk:c.walk,moveA:a,face:a}));
   if(c.hp<c.maxHp){const w=24,y=c.y-74;ctx.fillStyle='rgba(20,13,7,.8)';ctx.fillRect(c.x-w/2,y,w,3);ctx.fillStyle='#6fdca0';ctx.fillRect(c.x-w/2,y,w*Math.max(0,c.hp/c.maxHp),3)}
-  if(c.qt>0){ctx.font='600 12px "Alegreya",serif';ctx.textAlign='center';const tw=ctx.measureText(c.quip).width;ctx.fillStyle='#2a1a0c';ctx.fillRect(c.x-tw/2-7,c.y-92,tw+14,21);ctx.fillStyle='#efe2c4';ctx.fillRect(c.x-tw/2-5,c.y-90,tw+10,17);ctx.fillStyle='#c9a26a';ctx.fillRect(c.x-tw/2-5,c.y-90,tw+10,1);ctx.fillStyle='#3a2410';ctx.fillText(c.quip,c.x,c.y-77)}if(c.fixed)drawStoryNpcTag(c)}
+  if(c.qt>0){ctx.save();ctx.font='600 12px "Alegreya",serif';ctx.globalAlpha=Math.min(1,c.qt*3,(2.6-c.qt)*8+.2);speechBalloon(c.x,c.y-66,selfRows(c.quip),{max:220});ctx.restore()}if(c.fixed)drawStoryNpcTag(c)}
 /* A tumbling potion bottle: glass body with liquid, neck and cork. */
 function drawFlask(x,y,rot,c,k=1){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(k,k);
   ctx.fillStyle='rgba(215,235,245,.85)';ctx.beginPath();ctx.arc(0,2,7,0,TAU);ctx.fill();ctx.fillRect(-2.5,-8,5,6);
@@ -1331,8 +1348,8 @@ function hudBody(){
   // buffs
   let bx=12+bw+6;[[p.fastT,'FAST','#6fb4ff'],[p.magicT,'POWER','#c88cff'],[p.bootsT,'SWIFT','#9be3ff'],[p.ironT,'IRON','#c8ccd8'],[p.fangT,'FANG','#ff6b7a'],[p.emberT,'EMBER','#ffb040']].forEach(([v,l,c])=>{if(v>0){ctx.fillStyle='rgba(20,13,7,.82)';ctx.fillRect(bx,barY,54,22);ctx.font='500 10px "IBM Plex Mono",monospace';ctx.textAlign='center';ctx.fillStyle=c;ctx.fillText(l+' '+Math.ceil(v),bx+27,barY+15);bx+=58}});
   if(!touchMode&&W>=660){
-    const kit=kitOf(p),WP=WEAPONS[p.weapon],slots=kit?[['LMB','Small',p.mv&&p.mv.id==='small'?1:0,false],['Q','Moder',p.mv&&p.mv.id==='moderate'?1:0,false],['X',(p.specT||0)>0?Math.ceil(p.specT)+'s':'SPECIAL',(p.specT||0)/SPECIAL_CD,(p.specT||0)>0],['RMB','Shield',p.guard?1:0,false],['Z','Heal',p.cd.pull/5,p.mana<22],['E',climbDir(p)?'Climb':gunNear(p)?'Take':hellOn(p)?'Drop':aimLock?'Locked':'Talk',0,false],['Space','Dodge',p.cd.dash/p.s.dashCd,false],['1','Pot '+p.potions,p.cd.potion,p.potions<=0],['2','Fast '+p.fast,p.fastT>0?1:0,p.fast<=0],['3','Pill '+p.magic,p.magicT>0?1:0,p.magic<=0]]:[['LMB',{unarmed:'Punch',melee:'Melee',shoot:'Shoot',spell:'Cast',shield:'Sword',heal:'Mend'}[WP.m],p.cd.slash/(WP.cd*p.s.cdMul),WP.m==='spell'&&p.mana<WP.cost],['RMB','Shield',p.guard?1:0,false],['Q','Spell',p.cd.bolt/.7,p.mana<p.s.spellCost],['Z','Heal',p.cd.pull/5,p.mana<22],['E',climbDir(p)?'Climb':gunNear(p)?'Take':hellOn(p)?'Drop':aimLock?'Locked':'Talk',0,false],['Space','Dodge',p.cd.dash/p.s.dashCd,false],['1','Pot '+p.potions,p.cd.potion,p.potions<=0],['2','Fast '+p.fast,p.fastT>0?1:0,p.fast<=0],['3','Pill '+p.magic,p.magicT>0?1:0,p.magic<=0]];
-    {const ab=abilityOf(p);if(ab){const cd=p.abilT||0;slots.splice(1,0,['C',p.abil?'CLICK':petOf(p)?'WOLF OUT':cd>0?Math.ceil(cd)+'s':ab.n,p.abilCast?1-p.abilCast.t/p.abilCast.m:cd/SPECIAL_CD,cd>0&&!p.abil])}}
+    const kit=kitOf(p),WP=WEAPONS[p.weapon],slots=kit?[['LMB','Small',p.mv&&p.mv.id==='small'?1:0,false],['Q','Moder',p.mv&&p.mv.id==='moderate'?1:0,false],['X',(p.specT||0)>0?Math.ceil(p.specT)+'s':'SPECIAL',(p.specT||0)/SPECIAL_CD,(p.specT||0)>0],['RMB','Shield',p.guard?1:0,false],['Z','Heal',p.cd.pull/5,p.mana<22],['E',climbDir(p)?'Climb':gunNear(p)?'Take':hellOn(p)?'Drop':aimLock?'Locked':'Talk',0,false],['Space','Dodge',p.cd.dash/p.s.dashCd,false],['1','Pot '+p.potions,p.cd.potion,p.potions<=0],['2','Fast '+p.fast,p.fastT>0?1:0,p.fast<=0],['3','Pill '+p.magic,p.magicT>0?1:0,p.magic<=0]]:[['LMB',{unarmed:'Punch',melee:'Melee',shoot:'Shoot',spell:'Cast',shield:'Sword',heal:'Mend'}[WP.m],p.cd.slash/(WP.cd*p.s.cdMul),WP.m==='spell'&&p.mana<WP.cost],['RMB','Shield',p.guard?1:0,false],...(povZoomer(p)&&tpWant()?[['Q',POV_Q.on?'Zoom out':'Zoom',POV_Q.on?1:0,false]]:[]),['Z','Heal',p.cd.pull/5,p.mana<22],['E',climbDir(p)?'Climb':gunNear(p)?'Take':hellOn(p)?'Drop':aimLock?'Locked':'Talk',0,false],['Space','Dodge',p.cd.dash/p.s.dashCd,false],['1','Pot '+p.potions,p.cd.potion,p.potions<=0],['2','Fast '+p.fast,p.fastT>0?1:0,p.fast<=0],['3','Pill '+p.magic,p.magicT>0?1:0,p.magic<=0]];
+    {const ab=abilityOf(p);if(ab){const cd=p.abilT||0;slots.splice(1,0,['C',p.abil?'CLICK':petOf(p)?'WOLF OUT':quiverLabel(p)?quiverLabel(p).toUpperCase():cd>0?Math.ceil(cd)+'s':ab.n,p.abilCast?1-p.abilCast.t/p.abilCast.m:cd/SPECIAL_CD,cd>0&&!p.abil])}}
     const sw=Math.min(50,(W-bw-40)/slots.length-4),gap=4;let x=W-(slots.length*(sw+gap)-gap)-10;const y=H-54;
     slots.forEach(s=>{ctx.fillStyle='rgba(20,13,7,.82)';ctx.fillRect(x,y,sw,44);ctx.strokeStyle=s[3]?'#7b4a3d':'#30446e';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,sw-1,43);
       if(s[2]>0){ctx.fillStyle='rgba(111,180,255,.3)';const hh=42*clamp(s[2],0,1);ctx.fillRect(x+1,y+43-hh,sw-2,hh)}

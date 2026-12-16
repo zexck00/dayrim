@@ -1,5 +1,26 @@
 # Third-person play: problems found and plan
 
+**Updated 2026-12-17.** Section 0 is what the owner's lists of 2026-12-16 and 17 changed, section 1 the open problems, and section 1a
+the order to fix them in, one phase at a time. Each phase ends with `npm test` and a look in the browser, and the owner plays it before
+the next one starts.
+
+## 0. The owner's lists of 2026-12-16 and 17
+
+All built on `feature/aurora-horizon` (rows in [TASKS.md](TASKS.md)). Rule checks and agent looks only: **nobody has played them.**
+
+| Item | What was asked | What is built | Row |
+|---|---|---|---|
+| 1 | Shots aimed up fly in an arc and fall | Past the straight reach a shot is thrown up and lands up to 1.7 times farther, more when held; a level shot flies straight | Z-197 |
+| 2 | Holding the attack keeps breaking; gold after 8 s for shooters and casters | A mouse-move without the button no longer lets go of a hold (best guess: never reproduced). Gold after 8 s: +15%, and a hit enemy that lives has 1 chance in 10 to be stunned 2 s. The Gunslinger's held shotgun fires heavy short blasts, twice as hard in gold | Z-198 |
+| 3 | Q zooms, E slows; remove the spell | Q toggles zoom for shooters and casters (holding no longer zooms); E stays slow motion. The spell on Q is gone in every view | Z-199 |
+| 4 | Melee: stronger red, gold after 6 s with +10% and +5 reach | Red ×1.25 for melee; gold after 6 s: +10% and a 200-unit dash toward the aim | Z-198 |
+| 5–7 | The staff casts; four fighting styles; bullets that look like bullets | Staff users (Necromancer, Ice Archmage, anyone holding a staff) shoot a crackling current from the staff's head that stuns 1 hit in 8. Gold after 6 s: a burning blast where you aim. Bullets, pellets and arrows are solid things with a pale streak, not glows | Z-200 |
+| 8 | The Ranger's trick arrows and Berserk | C offers fire, ice or poison arrows for 20 s; after five, the next press is Berserk (+5 attack speed, +2 speed, dark arrows that burst) until she falls or the stage ends. Flames and a ring; the rising wall was removed on 2026-12-17 | Z-201 |
+| 9 | The camera must not move when something is in the way | It holds its angle and distance; what is between it and the hero turns see-through | Z-202 |
+| 10 | Hit enemies get annoyed and look for you | They go where the blow came from and look round, with a red anger mark; after 10 s with nobody in sight they calm down | Z-203 |
+| 11 | Rain splashes on the ground only | In the 3D views the splashes sit on real ground round the hero, never in the sky | Z-204 |
+| 12 | Dialogue looks boxy | Rounded balloons with a tail for villagers and thoughts; the story panel is a balloon from a round portrait | Z-205 |
+
 The owner asked on 2026-12-12 for an overall check of the game: "tell what's the problems, all details all the plan to fix". This is that
 list, written on 2026-12-13. It was made by an agent playing in the app's browser pane, by measuring, and by reading the code. **No person has
 played any of it yet.** What was built is in [TASKS.md](TASKS.md), rows Z-188 to Z-195. The check itself is Z-196.
@@ -34,8 +55,29 @@ Ordered by how much a player would notice.
 | 19 | AI teammates sometimes step from one of the Void Weaver's threads onto another and take 25%. So the check "stage 9: an AI teammate following its final attack answers takes 0%" (Z-144) fails now and then, on the old code too: 8 of 150 and 6 of 60 tries on 2026-12-13. It can turn CI red on any push. | `offLine` in `finGoalAt` (`game.js`) steps off the first thread with one sideways step and never looks at the others | Let `offLine` try a few spots around the teammate and take the nearest one that is clear of every thread and inside the arena. The other unsteady checks were test slips and are fixed (2026-12-13): the wolf and the boss check stood outside the map when the castle was at the bottom edge (5 of 150 and 3 of 150 tries, now 0 of 400 each), and the seed check failed when a hero picked up an Iron Skin Tonic (17 of 400 tries, now 0 of 400). The charge and storm checks share that setup and did not fail in 60 tries after the fix. |
 | 20 | With Voxel: Enhanced and nearly every effect on, the view from the watchtower ran at 38.6 fps at 2560×1600. | Enhanced, on a computer | Lower the effects' picture size while on top. |
 
+| 21 | The new numbers are guesses: gold +15% and +10%, the stun chances (1 in 10 gold, 1 in 8 staff, 1 in 10 ice), the staff blast (2.8× in 140 units), Berserk (+5 attack speed, dark arrows ×3.5 on the target and ×2.5 next to it, read from "+5 spread damage"). | `GOLD`, `STAFF`, `ARROWS`, `BERSERK` in `game.js` | The owner plays and says; then a bot trial with the Ranger and a staff user. |
+| 22 | The still camera may look into a wall or a house when you back into it, since it no longer comes in. | POV | Try backing into the castle wall and a cliff. If it looks wrong, let it come in only for walls, not for scenery (`TP_K.hold`). |
+| 23 | Annoyed enemies hunt for 10 s, so a crowd you hit can follow you farther than before. | Rules (`AI.mad`, `madHunt`) | Watch a stage with many enemies; shorten the time or the walk if it feels unfair. |
+| 24 | The fix for holds breaking was a guess; the cause was never seen. | `mouseButtons` in `ui.js` | The owner holds for 8 s many times with a real mouse and says if it still breaks. |
+| 25 | Vanish, the Ranger's old ability, is unused code now. | `shade` in `game.js` | Give it to someone else or take it out. |
+| 26 | The arrow on the trick-arrow cards looks like a double-headed arrow. | `PICK` in `ui.js` | Draw a proper arrowhead and fletching. |
+
 Seen once and never again, cause unknown: a gold "seen through walls" hero on the ladder (Close view), and a purple disc with something
 yellow on it on the ground (POV, Stage 1).
+
+## 1a. Phases: the order to fix them
+
+Numbers are the rows of section 1. One phase at a time; each ends with the full suite, a browser look and the owner playing it.
+
+| Phase | What | Rows | Done when |
+|---|---|---|---|
+| 1. Steady | The stutter at the first kills, the silent switch to 2D, and the check that fails at random | 1, 2, 19 | No pause over 50 ms at the first ten kills; an error shows a note with Try again; Z-144 passes 200 tries in a row |
+| 2. Play the new lists | The owner plays section 0 and says what feels wrong: hold and gold, Q zoom, the staff, bullets, trick arrows and Berserk, the still camera, annoyed enemies | 21 to 26 | Each item kept, retuned or undone on the owner's word |
+| 3. Aim and view in third person | Fog in storms, leaves in the scope, the shop sign at the camera, the see-through camera inside buildings | 4, 5, 14, 22 | The longest shot can be aimed in any weather, and nothing blocks the scope or the camera |
+| 4. Fair numbers | Third person hits harder than the other views; the new gold, staff and Berserk numbers; shots over the walls outside third person | 3, 7, 21 | A bot trial on every view within a few clears of each other, and the owner happy with the feel |
+| 5. The other three views | The white floor, the closing roof, life text, the tonic slot, lantern circles, the goal pointer, the missing ground | 6, 8, 9, 10, 12, 15, 16 | Each fixed with a picture before and after |
+| 6. Details | Clock words, quest givers facing you, Goliath faces, the Pixel 3D plate, the watchtower's speed on Enhanced, the arrow card icon | 11, 13, 17, 18, 20, 26 | Each fixed or dropped by the owner |
+| 7. Not checked yet | Section 5: a person with a real mouse, idle acts, the Swarm at the tower, online, phones, sounds | section 5 | Each tried once and written down |
 
 ## 2. Choices the owner should confirm
 

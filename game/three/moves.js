@@ -18,8 +18,8 @@ const move=(gait,wind,hit,end,o={})=>({gait,wind:row(wind),hit:row(hit),end:row(
   two:[wind.two,hit.two,end.two],twoCast:(o.cast||{}).two,twoHold:o.hold?o.hold.two:wind.two,aim:!!(wind.W||hit.W),spin:o.spin||0,flip:o.flip||0,roll:o.roll||0,hop:o.hop||0,swap:!!o.swap,throws:!!o.throws});
 const STAFF={R:[-.2,1.15,0],W:[0,HP,0],L:[.55,1.05,0],ln:-.1,dz:1};
 export const MOVES={
-  // the staff rises, then its skull is thrust at you while the open hand pushes
-  Necromancer:move('glide',{R:[-.55,.6,0],W:[-.1,1.95,0],L:[.75,.2,0],ln:-.1},{R:[.1,.15,0],W:[.05,.6,0],L:[.15,.3,0],lx:3,ln:.18,fx:2},{R:[.05,-.05,0],W:[0,.95,0],L:[.35,.1,0],ln:.08},{cast:STAFF}),
+  // the staff rises and its skull is pointed at you, the current leaving it, while the open hand pushes (a cast, not a thrust: owner, 2026-12-16)
+  Necromancer:move('glide',{R:[-.55,.6,0],W:[-.1,1.95,0],L:[.75,.2,0],ln:-.1},{R:[.05,.55,0],W:[0,.95,0],L:[.5,.45,0],lx:1,ln:-.02},{R:[.05,-.05,0],W:[0,.95,0],L:[.35,.1,0],ln:.08},{cast:STAFF}),
   // a level sweep with the whole scythe, from behind his right side to his left
   'Blood Reaper':move('prowl',{R:[-1.05,-.1,0],W:[-1.3,.1,-HP],two:-9,tw:-.4,ln:.04,dz:-1.4,sp:.3},{R:[-.05,-.2,0],W:[.25,-.04,-HP],two:-9,tw:.35,ln:.14,fx:4,dz:-1.4,sp:.35},{R:[.75,-.2,0],W:[1.6,.04,-HP],two:-9,tw:.75,ln:.1,fx:3,dz:-1,sp:.3}),
   // an overarm throw; the flask leaves the hand
@@ -46,8 +46,8 @@ export const MOVES={
   'Chrono Thief':move('prowl',{R:[-.1,.35,0],L:[.9,-.5,0],ln:-.06,tw:-.15},{R:[.02,.15,0],L:[.1,.3,0],rx:3,lx:2,ln:.14,fx:3,tw:.1},{R:[0,0,0],L:[.5,-.1,0],rx:1,ln:.06}),
   // all four arms up, then down at you, and the swarm goes
   'Swarm Queen':move('fly',{R:[-.9,1,0],L:[.9,1,0],ln:-.16,dz:2},{R:[-.1,.02,0],L:[.1,.02,0],ln:.28,fx:3},{R:[-.5,-.2,0],L:[.5,-.2,0],ln:.12}),
-  // the crystal staff swings up and points, and the shards follow it
-  'Ice Archmage':move('glide',{R:[-.6,.65,0],W:[-.15,1.95,0],L:[.7,.35,0],ln:-.12},{R:[.08,.2,0],W:[.05,.45,0],L:[.2,.3,0],lx:2,ln:.18,fx:2},{R:[.05,0,0],W:[0,.85,0],L:[.4,.1,0],ln:.08},{cast:STAFF}),
+  // the crystal staff swings up and points, and the current follows it
+  'Ice Archmage':move('glide',{R:[-.6,.65,0],W:[-.15,1.95,0],L:[.7,.35,0],ln:-.12},{R:[.06,.55,0],W:[0,.9,0],L:[.45,.4,0],lx:1,ln:-.02},{R:[.05,0,0],W:[0,.85,0],L:[.4,.1,0],ln:.08},{cast:STAFF}),
   // the trident is drawn back level in both hands and driven forward
   'Deep Siren':move('swim',{R:[-1.1,-.85,0],W:[.45,.03,0],two:15,rx:-6,tw:-.45,ln:-.06},{R:[-.12,-.35,0],W:[-.25,-.02,0],two:9,rx:8,tw:.25,ln:.18,fx:7},{R:[-.2,-.5,0],W:[-.1,-.04,0],two:10,rx:4,tw:.1,ln:.12,fx:5}),
   // the burning staff comes down in front of him; he heals with it held upright over his head
@@ -190,7 +190,7 @@ export const COMBOS={
   Sage:['left','heave'],Patriot:['gust','clap'],Phantom:['across','float'],Pyromancer:['kickcast','slam'],Chronomancer:['across','whip'],Beastmaster:['vault','plunge'],Voidwalker:['left','open'],Exorcist:['palm','lash'],
   'Gravity Mage':['lift','slam'],Druid:['stamp','pound'],Cyborg:['round','upper'],Illusionist:['across','turnshot'],
   // villains
-  Necromancer:['scythe','plant'],'Blood Reaper':['haft','reap'],'Toxin Alchemist':['under','heave'],'Soul Stealer':['under','whip'],'Shadow Monarch':['back','rise'],Puppeteer:['left','whip'],'Void Empress':['open','float'],'Plague Doctor':['knee','drill'],
+  Necromancer:['lift','plant'],'Blood Reaper':['haft','reap'],'Toxin Alchemist':['under','heave'],'Soul Stealer':['under','whip'],'Shadow Monarch':['back','rise'],Puppeteer:['left','whip'],'Void Empress':['open','float'],'Plague Doctor':['knee','drill'],
   'Mad Scientist':['kneel','hopshot'],'Demon Knight':['ram','flip'],'Gravity Weaver':['across','lift'],'Mecha Tyrant':['stamp','drop'],'Chrono Thief':['turnshot','kneel'],'Swarm Queen':['lift','float'],'Ice Archmage':['left','plant'],'Deep Siren':['sweep','drill'],
   'Ash Shaman':['haft','whirl'],'Soul Forger':['butt','smash'],'Mirror Jester':['cart','heel'],'Cyber Priest':['palm','axe'],'Wolf Form':['clawL','pounce']
 };

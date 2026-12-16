@@ -713,7 +713,7 @@ function objStep(dt){const o=G.obj;if(!o||o.done||G.story)return;const st=o.step
   if(!(st.met!==undefined?st.met:st.have>=st.need))return;o.i++;const next=o.steps[o.i];if(!next){o.done=true;openGate()}else onStepStart(next)}
 /* The wounded scout the Stage 1 objective asks for. Revived only by a player holding F beside them. */
 function spawnScout(){const o=randomOpen(320,900)||randomOpen(0,2200)||{x:G.safe.x+140,y:G.safe.y+40};const hp=40*stageScale(G.stage),c={name:'Scout',x:o.x,y:o.y,r:9,dx:0,dy:1,t:0,walk:0,quip:null,qt:0,sp:0,hp,maxHp:hp,scare:0,kx:0,ky:0,flash:0,wounded:true,reviveT:0,art:'Tourist'};G.npcs.push(c);G.banner={t:3.2,a:'A scout is down',b:'Find the scout and hold F or Revive nearby'};return c}
-function enterStage(n,keepKills){wolvesLeave();for(const q of G.players){q.abil=null;q.abilCast=null;q.beam=null;q.burst=null;q.flurry=null;q.lungeT=0;q.chg=0;q.holdT=0;q.jumpT=0;q.jumpP=0;q.lz=q.lv=q.slam=q.landT=q.stepT=q.fz=q.cl=0;q.csT=undefined;q.blow=null}
+function enterStage(n,keepKills){wolvesLeave();for(const q of G.players){q.bzk=0;q.arrow=null;q.abil=null;q.abilCast=null;q.beam=null;q.burst=null;q.flurry=null;q.lungeT=0;q.chg=0;q.holdT=0;q.jumpT=0;q.jumpP=0;q.lz=q.lv=q.slam=q.landT=q.stepT=q.fz=q.cl=0;q.csT=undefined;q.blow=null}
   const kept=keepKills?G.killsStage:0;
   G.stage=n;G.seed=Math.random()*2147483647|0;if(G.story)setMapSize(STORY_MW,STORY_MH);else setMapSize(STAGE_MW,STAGE_MH);G.w=G.story?storyMap(G.story.ci):genCitySeeded(G.seed);G.enemies=[];G.shots=[];G.loot=[];G.fx=[];G.texts=[];G.npcs=[];G.props=[];G.shadeUp=false;G.shadeDone=false;G.boss=null;G.arena=null;G.flesh=null;G.tide=0;G.tideT=0;G.valeT=VALE.first;G.chain={n:0,t:0,tier:null};G.link=null;G.killsStage=kept;G.spawnT=0;G.clearPending=0;G.hopeMax=G.mp?Math.max(3,partyScale().hope):0;G.hopeSpent=0;G.hope=G.hopeMax;
   const st=STAGES[n-1];G.hour=st.h;G.wx=wxStageRoll();G.wxN=wxNight(G.hour);G.wxT=0;placeInStage(n);sideInit();springInit();
@@ -740,11 +740,15 @@ function partyToughen(e){e.hp*=ENEMY_BOOST.hp;e.maxHp*=ENEMY_BOOST.hp;e.dmg*=ENE
 function offerBoons(){for(const p of G.players){const b=p.runBoons||{};if((b.wide||0)<3||(b.opening||0)<3)p.boonPending=true}addLog('Checkpoint choice ready: open Skills.')};
 function rescaleParty(){if(G.mp){const max=Math.max(3,partyScale().hope);G.hopeMax=max;G.hope=Math.max(0,max-(G.hopeSpent||0))}for(const e of G.enemies){if(e.dead)continue;const life=enemyScale(e),damage=e.mob?1:partyScale().difficulty;e.hp*=life/(e.partyLife||1);e.maxHp*=life/(e.partyLife||1);e.dmg*=damage/(e.partyDamage||1);e.partyLife=life;e.partyDamage=damage}if(G.gate&&!G.gate.open&&G.obj&&G.obj.done)openGate();}
 const alivePlayers=()=>{const a=G.players.filter(q=>!(q.deadT>0)&&!(q.respawnT>0));return a.length?a:G.players};
+/* an annoyed enemy that has lost sight of whoever hit it: it goes to where the blow came from, then turns about looking (e.madLook) */
+function madHunt(e,dt){const dx=e.madX-e.x,dy=e.madY-e.y,L=Math.hypot(dx,dy);e.wind=0;
+  if(L>30&&!(e.madLook>0)){e.ang=Math.atan2(dy,dx);const v=e.sp*.85*(e.slowT>0?.5:1)*dt;if(move(e,dx/L*v,dy/L*v)){e.madLook=1}e.walk+=dt*7;e.moving=true}
+  else{e.madLook=(e.madLook||0)+dt;e.ang+=Math.sin(e.madLook*1.7)*dt*2.4;if(e.madLook>2.4){e.madLook=0;const a=rnd(TAU),r=rnd(80,200),x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r;if(!blocked(x,y,e.r||14)){e.madX=x;e.madY=y}}}}
 function rusherTarget(e){if(e.role!=='rusher'||!e.aware)return null;const a=G.players.filter(q=>!q.deadT&&!q.respawnT&&dist(q,e)<600&&['shooter','medic'].includes(archKey(q.char)));return a.sort((a,b)=>dist(a,e)-dist(b,e))[0]||null}
 function nearestPlayer(o,human,low){let b=null,bd=Infinity;for(const q of alivePlayers()){if(human&&q.ai&&G.players.some(h=>!h.ai)||low&&q.fz>0)continue;const d=dist(q,o);if(d<bd){bd=d;b=q}}return b}
 const ownerOf=s=>G.players.find(q=>q.id===s.pid)||G.players[0];
 function shareXp(x){const me=G.p;for(const q of G.players){if(q.ai)continue;G.p=q;gainXp(x)}G.p=me}
-function playerDown(p,wind=false){if(hellOn(p))gunDrop(p,true);sfx('downed');p.beam=null;p.burst=null;p.flurry=null;p.lungeT=0;p.chg=0;p.holdT=0;if(p.carry&&(p.carry.kind==='canister'||p.carry.kind==='lantern')){p.carry.by=0;p.carry=null}p.windDown=wind;p.downCount=G.t-p.lastDown<=60?p.downCount+1:0;p.lastDown=G.t;p.deadT=wind?3:Math.max(8,20-p.downCount*5);p.respawnT=0;p.ult=null;p.mv=null;p.guard=false;p.combo=0;p.comboT=0;p.comboTier=null;p.dashT=0;p.reviveHold=0;p.reviveTarget=0;p.reviveProgress=0;p.breakReady=0;p.tauntGuard=0;p.mendT=0;p.moving=false;bleed(p.x,p.y-20,rnd(-1,1),rnd(-1,1),wind?8:16);burst(p.x,p.y-20,'#f0805c',wind?10:24,200);addLog(wind?'Second Wind: getting up in 3 seconds.':'You are down. An ally can revive you.')}
+function playerDown(p,wind=false){p.bzk=0;p.arrow=null;if(hellOn(p))gunDrop(p,true);sfx('downed');p.beam=null;p.burst=null;p.flurry=null;p.lungeT=0;p.chg=0;p.holdT=0;if(p.carry&&(p.carry.kind==='canister'||p.carry.kind==='lantern')){p.carry.by=0;p.carry=null}p.windDown=wind;p.downCount=G.t-p.lastDown<=60?p.downCount+1:0;p.lastDown=G.t;p.deadT=wind?3:Math.max(8,20-p.downCount*5);p.respawnT=0;p.ult=null;p.mv=null;p.guard=false;p.combo=0;p.comboT=0;p.comboTier=null;p.dashT=0;p.reviveHold=0;p.reviveTarget=0;p.reviveProgress=0;p.breakReady=0;p.tauntGuard=0;p.mendT=0;p.moving=false;bleed(p.x,p.y-20,rnd(-1,1),rnd(-1,1),wind?8:16);burst(p.x,p.y-20,'#f0805c',wind?10:24,200);addLog(wind?'Second Wind: getting up in 3 seconds.':'You are down. An ally can revive you.')}
 function revive(p){sfx('revive_done');p.deadT=0;p.respawnT=0;p.hp=p.s.maxHp*.35;p.inv=1.5;p.moving=false;burst(p.x,p.y-20,'#6fdca0',18,120)}
 function respawn(p){p.deadT=0;p.respawnT=0;{const to=homeSpot(p);p.x=to.x;p.y=to.y;p.fz=p.cl=0}fillUp(p);p.inv=2;p.fastT=p.magicT=0}
 function restartCheckpoint(){if(G.swarm){endSwarm();return}const gate=G.gate.open;G.shadeUp=false;G.enemies=[];G.shots=[];G.hazards=[];G.fx=[];G.boss=null;G.arena=null;G.flesh=null;clearBells();clearBossEggs();clearSporeBoss();clearGhoul();clearCyber();clearWeaver();clearVale();clearScrap();if(G.stage===9&&!G.blightBurned)blightInit();for(const q of G.players)clearEncounterStatus(q);G.clearPending=0;G.spawnT=3;G.villT=60;G.hopeSpent=0;G.hope=G.hopeMax;if(!gate)G.killsStage=0;for(const [i,p] of G.players.entries()){p.deadT=0;p.respawnT=0;p.windDown=false;fillUp(p);p.inv=3;p.dashT=0;p.ult=null;p.mv=null;p.guard=false;p.reviveHold=0;p.reviveTarget=0;p.reviveProgress=0;p.downCount=0;p.lastDown=-100;p.fastT=0;p.magicT=0;p.x=gate?G.gate.x+(i-1.5)*28:G.safe.x+60-i*30;p.y=gate?G.gate.y+100:G.safe.y+30}resetStepState();G.banner={t:4,a:'Party wiped',b:gate?'Retry from the boss gate':'Retry from the latest objective checkpoint'};writeSave()}
@@ -1225,7 +1229,8 @@ function reactionCoverage(){const names=Object.keys(ELEMENT),miss=[],same=[];let
 function expose(e,duration=2){if(e.dead)return;e.exposedT=Math.max(e.exposedT||0,duration);text(e.x,e.y-100,'OPEN','#ffe27a',true)}
 /* Hit-stop: heavy hits freeze the action for a moment so they land with weight. Solo only; the main loop slows time while it runs. */
 const HIT_STOP=.06;
-function hitEnemy(e,base,ang,kb,heavy=false){if(heavy&&kb>0){if(G.hsT!==G.t){G.hsT=G.t;G.hsN=0}G.hsN++;G.hitStop=Math.max(G.hitStop||0,Math.min(CC.stop.max,HIT_STOP+CC.stop.step*(G.hsN-1)))}
+function hitEnemy(e,base,ang,kb,heavy=false){const r=hitEnemy0(e,base,ang,kb,heavy);goldLock(e);shotStun(e);shotArrow(e,base);return r}
+function hitEnemy0(e,base,ang,kb,heavy=false){if(heavy&&kb>0){if(G.hsT!==G.t){G.hsT=G.t;G.hsN=0}G.hsN++;G.hitStop=Math.max(G.hitStop||0,Math.min(CC.stop.max,HIT_STOP+CC.stop.step*(G.hsN-1)))}
   if(e.dead||e.buried||e.fleshDown||e.scrapDown)return;const p=G.p,fz0=e.frozenT>0;if(p&&p.fz>0)e.hiT=G.t;if((e.dodgeUntil||0)>G.t)return;if(e.shade){e.lastHit=G.t;if(e.lives===1)base*=SHADE.lastTake}if(p&&p.char==='Chronomancer'&&e.frozenT>0&&e.tsBy===(p.id||1))base*=1+CHRONO.bonus;if(!heavy&&kb>0&&tryDodge(e,ang))return;if(!heavy&&kb>0&&p&&p.char==='Chronomancer')chronoRewind(e);if(bossWarded(e)){if(!(e.wardT>G.t)){e.wardT=G.t+1;text(e.x,e.y-110,'UNTOUCHABLE','#c8b8ff',true)}return}if(e.role==='lurker'&&e.grab&&(soloPlay()||(p.id||1)!==e.grab))lurkRelease(e,true);if(e.eyeT>0&&eyeBehind(e,p)&&!(e.eyeCd>G.t)){e.eyeCd=G.t+.4;bossGuard(e,BOSS_GUARD_GAIN.eye);base*=1.5;text(e.x,e.y-e.ah,'EYE HIT','#ffd860',true)}let justBroke=false;if(p.breakReady>0){p.breakReady=0;e.brokenT=5;e.brokenBy=p.id||0;justBroke=true;if(e.wind>0||e.healWind>0){e.wind=0;e.healWind=0;e.healT=3;e.castT=0;e.cd=1;expose(e)}text(e.x,e.y-80,'BROKEN','#ffd860',true)}else if(heavy&&e.healWind>0){e.healWind=0;e.healT=3;e.castT=0;e.cd=1;expose(e);text(e.x,e.y-80,'INTERRUPTED','#ffd860',true)}
   if(heavy&&!justBroke&&e.brokenT>0&&(soloPlay()||(e.brokenBy||0)!==(p.id||0))){e.brokenT=0;base*=1.5;text(e.x,e.y-98,'BREAK STRIKE','#ffe27a',true)}
   if(justBroke)bossGuard(e,BOSS_GUARD_GAIN.break);
@@ -1234,7 +1239,7 @@ function hitEnemy(e,base,ang,kb,heavy=false){if(heavy&&kb>0){if(G.hsT!==G.t){G.h
   else if(el){e.statusType=el;e.statusT=4;e.statusBy=p.id||0}
   base*=elemTime(el);if(e.shatterT>0)base*=1.25;if((e.staggerT||0)>0)base*=BOSS_STAGGER_DMG;if((e.wornT||0)>0)base*=FINAL.wornTake;if(e.fin)finOnHit(e,p);
   base*=shellBlock(e,p);base*=((e.exposedT||0)>0?1.25:1)*((e.markT||0)>0?1.25:1);const crit=Math.random()<p.s.crit+(auraHas(p,'striker')?.04:0),facing=Math.abs(Math.atan2(Math.sin(ang-e.ang-Math.PI),Math.cos(ang-e.ang-Math.PI))),block=(e.guarding&&facing<1.05)?.45:1,d=base*(crit?2*(p.emberT>0?1+LOOT_BUFF.ember:1):1)*rnd(.9,1.1)*block;
-  e.hp-=d;e.lastD=d;e.lastA=ang;e.flash=.11;e.aware=true;
+  e.hp-=d;e.lastD=d;e.lastA=ang;e.flash=.11;e.aware=true;if(G.p&&e.kind!=='boss'){if(!(e.mad>0)&&!e.dead&&e.hp>0)text(e.x,e.y-(e.ah||60)-14,'!','#ff6a4a',true);e.mad=AI.mad;e.madX=G.p.x;e.madY=G.p.y}
   if(e.airT>0)ccJuggle(e);if(heavy&&fz0&&e.frozenT>0&&!e.tsBy&&e.kind!=='boss'){e.frozenT=0;G.fx.push({k:'kit',p:'ice',x:e.x,y:e.y,r:30,t:.5,m:.5,u0:.75,c:'#bff0ff'})}if(heavy&&el==='burn')panicFoe(e,p);if(p&&p.char==='Void Empress'&&(WEAPONS[p.weapon]||{}).m==='spell')e.slowT=Math.max(e.slowT||0,1.5);if(e.hp>0)enemySfx(e,'hurt');threatAdd(e,p.id||0,100*d/Math.max(1,e.maxHp));bossPhaseCheck(e);if(e.kind==='boss')e.recoil=.16;const res=e.kind==='boss'?.15:1;e.kx+=Math.cos(ang)*kb*res;e.ky+=Math.sin(ang)*kb*res;
   G.fx.push({k:'spark',x:e.x,y:e.y-24,a:ang,t:crit?.26:.18,m:crit?.26:.18,crit:crit?1:0,c:heavy||crit?'255,220,120':'255,250,235'});
   dmgNum(e,d,crit,el);if(crit||(e.exposedT||0)>0)G.fx.push({k:'ring',x:e.x,y:e.y-20,r:6,to:e.r*1.6,t:.22,m:.22,c:crit?'#ffd86b':'#f2ecd8'});goreSpray(e,ang,d/Math.max(1,e.maxHp),crit);burst(e.x,e.y-20,'#f0805c',crit?4:1);if(crit||heavy)goreChunks(e,ang,crit?2:1);
@@ -1440,22 +1445,35 @@ const CLICK_KEEP=.25;
    long as that attack takes: a fast double or triple click always gives the second and the third move. */
 function keepClick(p){if(!p.pov){p.atkBuf=CLICK_KEEP;return}p.atkQ=Math.min(p.cs===2?1:2,(p.atkQ||0)+1);p.atkBuf=1.2}
 function keptClicks(p,dt){if(!(p.atkBuf>0)){p.atkQ=0;return}p.atkBuf-=dt;if(p.cd.slash>0)return;p.atkQ=Math.max(0,(p.atkQ||0)-1);p.atkBuf=p.pov&&p.atkQ?1.2:0;doAttack()}
-function chargeStep(p,held,dt){
+function chargeStep(p,held,dt){if(!held&&!p.chg)p.gAura=0;
   if(riding(p)){p.boost=held?1:0;p.holdT=0;p.chg=0;p.chgTier=0;return}p.boost=0;
   if(wolfForm(p)||shadeForm(p)||lassoOn(p)){if(held){if(!p.holdT)doAttack();p.holdT=(p.holdT||0)+dt;if(p.holdT>=.3){if(wolfForm(p))wolfPounce(p);else if(shadeForm(p))arrowShower(p);else ropeSnare(p)}}else p.holdT=0;p.chg=0;p.chgTier=0;return}
   if(hellOn(p)){hellHold(p,held&&!(p.carry||p.stunT>0||p.guard||p.dashT>0||p.ult||p.webT>0),dt);return}
-  if(slinger(p)&&!(p.carry||p.stunT>0||p.guard||p.dashT>0||p.ult)){if(p.pov)keptClicks(p,dt);if(held){if(!(p.cd.slash>0))doAttack();else if(p.pov&&!p.holdT)keepClick(p);p.holdT=(p.holdT||0)+dt}else p.holdT=0;p.chg=0;p.chgTier=0;return}
+  if(slinger(p)&&!(p.carry||p.stunT>0||p.guard||p.dashT>0||p.ult)){if(p.pov)keptClicks(p,dt);if(held){if(!(p.cd.slash>0))doAttack();else if(p.pov&&!p.holdT)keepClick(p);p.holdT=(p.holdT||0)+dt;p.gAura=p.holdT>=GOLD.shoot?1:0}else{p.holdT=0;p.gAura=0}p.chg=0;p.chgTier=0;return}
   if(p.beam||p.lungeT>0||p.burst||p.flurry){if(!held){p.holdT=0;p.chg=0}return}
-  if(p.carry||p.stunT>0||p.guard||p.dashT>0||p.ult){p.holdT=held?.001:0;p.chg=0;if(p.pov)p.atkBuf=0;return}
+  if(p.carry||p.stunT>0||p.guard||p.dashT>0||p.ult){p.holdT=held?.001:0;p.chg=0;p.gAura=0;if(p.pov)p.atkBuf=0;return}
   keptClicks(p,dt);
-  if(held){if(!p.holdT){if(p.cd.slash>0)keepClick(p);else doAttack()}p.holdT=(p.holdT||0)+dt;p.chg=p.holdT>CHARGE.delay?Math.min(1,(p.holdT-CHARGE.delay)/CHARGE.time):0;p.chgTier=chargeTier(p);return}
-  const c=p.chg||0,tier=chargeTier(p);p.holdT=0;p.chg=0;p.chgTier=0;if(c>=CHARGE.min)releaseCharge(p,c,tier)}
+  if(held){if(!p.holdT){if(p.cd.slash>0)keepClick(p);else doAttack()}p.holdT=(p.holdT||0)+dt;p.chg=p.holdT>CHARGE.delay?Math.min(1,(p.holdT-CHARGE.delay)/CHARGE.time):0;p.chgTier=chargeTier(p);p.gAura=p.chgTier===3&&p.holdT>=goldAt(p)?1:0;return}
+  const c=p.chg||0,tier=chargeTier(p),gold=p.gAura;p.holdT=0;p.chg=0;p.chgTier=0;p.gAura=0;if(c>=CHARGE.min)releaseCharge(p,c,tier,gold)}
 /* ---------- Unique quick attack: how long you hold the attack sets the charge colour ----------
    Blue (a full charge, about 1.2 s): the usual charged attack. Green (2 s): twice as strong. Red (4 s): four times.
    Green and red came 1 and 2 s sooner on the owner's request (2026-12-07: "reduce all the holding in 2 seconds less";
    blue was already near the shortest a hold can be, so it stays).
    The Chronomancer's charged attack is a time-stop fan instead, and the colour sets how long time stops. */
 const CHARGE_TIER={green:2,red:4,mul:[1,1,2,4],name:['','Blue','Green','Red']};
+/* Gold (owner request 2026-12-16): keep holding past red and the aura turns gold. Shooters and casters at 8 s: 15% more damage, and an
+   enemy the gold attack leaves alive is stunned for 2 s one time in ten (lock). Melee at 6 s: 10% more, and you dash 5 m (200 units)
+   towards the aim as you let go. The same request made red 25% stronger for melee. The Gunslinger has no charge: after 8 s of steady
+   held fire his blasts turn gold and do double damage. p.gAura is only a flag, so the four-step tables of each character stay as they are. */
+const GOLD={shoot:8,melee:6,mulShoot:1.15,mulMelee:1.1,redMelee:1.25,lock:.1,lockT:2,dash:200,dashV:900,slinger:2,keep:.8};
+const rangedArm=p=>!!kitOf(p)||['shoot','spell'].includes((WEAPONS[p.weapon]||{}).m);
+/* The magic staff (owner request 2026-12-16): its own kind of attack, not a blow and not a bolt from the hand. A tap sends a magic current
+   from the staff's head (fx 'current', fast, a chance in stun to stun for stunT); holding gives the beam as before; gold comes at 6 s
+   and calls a burning blast (nova) on the spot under the crosshair, within range, 10% stronger than red, that sets enemies ablaze and
+   leaves the ground burning. tip: how much higher than the hand the current leaves (the staff's head). */
+const STAFF={stun:.12,stunT:.6,sp:720,gold:6,mul:1.1,r:140,range:480,povRange:1250,nova:2.8,burn:.3,burnT:3,tip:24};
+const staffUser=p=>!!p&&p.weapon==='staff'&&!kitOf(p);
+const goldAt=p=>staffUser(p)?STAFF.gold:rangedArm(p)?GOLD.shoot:GOLD.melee;
 const chargeTier=p=>!(p.chg>=1)?0:(p.holdT||0)>=CHARGE_TIER.red?3:(p.holdT||0)>=CHARGE_TIER.green?2:1;
 /* ---------- Chronomancer ----------
    Basic shots rewind the enemy two steps (back where it was a moment ago). The charged attack is a fan of stopped
@@ -1512,13 +1530,17 @@ const GUN_BASIC={hit:1,kb:200};
    in a short fan; the gun hero push back and Rapid fire apply as for the Detective. He has no charged attack: holding is the
    combo. Dual Guns (ability, 8 s): a second shotgun, +3 speed, and both guns fire at once, turning round him by SLINGER.spin
    each blast so the shots circle all the way round; a purple aura. The finisher, Bullet Storm, rings him with shots. */
-const SLINGER={combo:[2,2,3],reset:.9,pellets:3,spread:.22,sp:640,life:.38,r:4,kb:200,speed:3,spin:.7,storm:{n:18,mul:.3}};
+const SLINGER={combo:[2,2,3],reset:.9,pellets:3,spread:.22,sp:640,life:.38,r:4,kb:200,speed:3,spin:.7,storm:{n:18,mul:.3},
+ /* held (owner request 2026-12-16: "not like machine gun... continuous stack of bullets, short range but highly damage"): slower, heavier
+    blasts of a tight stack of pellets that stop what they hit, every cd seconds, mul times a combo blast; gold after 8 s doubles them */
+ held:{cd:.6,pellets:7,spread:.3,life:.28,mul:1.6,kb:300}};
 const slinger=p=>!!p&&p.char==='Gunslinger'&&ownWeapon(p,p.weapon),dualOn=p=>abilBuff(p,'dual');
-function slingerBlast(p,a,dmg,i){const C=SLINGER,fx=Math.cos(a),fy=Math.sin(a);for(let k=0;k<C.pellets;k++){const b=a+(C.pellets>1?-C.spread/2+C.spread*k/(C.pellets-1):0),sp=C.sp*rnd(.92,1.08);
-  G.shots.push({x:p.x+fx*24,y:p.y-24+fy*24,vx:Math.cos(b)*sp,vy:Math.sin(b)*sp,r:C.r,from:'p',life:C.life,dmg:dmg/C.pellets,fx:'pellet',col:dualOn(p)?'200,150,255':'255,214,140',a:b,kb:C.kb,small:true,tier:i===2?3:0})}
+function slingerBlast(p,a,dmg,i){const C=SLINGER,H=slingerHeld(p)?C.held:null,n=H?H.pellets:C.pellets,sw=H?H.spread:C.spread,fx=Math.cos(a),fy=Math.sin(a);for(let k=0;k<n;k++){const b=a+(n>1?-sw/2+sw*k/(n-1):0),sp=C.sp*rnd(.92,1.08);
+  G.shots.push({x:p.x+fx*24,y:p.y-24+fy*24,vx:Math.cos(b)*sp,vy:Math.sin(b)*sp,r:C.r,from:'p',life:H?H.life*rnd(.9,1.1):C.life,dmg:dmg/n,fx:'pellet',col:p.gAura?'255,208,64':dualOn(p)?'200,150,255':'255,214,140',a:b,kb:H?H.kb:C.kb,small:true,stag:H?1:0,tier:i===2?3:0})}
   muzzle(p.x+fx*30,p.y-24+fy*30,a,'pellet')}
 /* one combo step: the blast (two at once in Dual Guns, circling) and the next step */
-function slingerShot(p,base){const C=SLINGER;if(G.t-(p.gsT||-9)>C.reset)p.gsI=0;const i=p.gsI||0;if(p.pov)p.cs=i;const dmg=base*C.combo[i];p.gsI=(i+1)%C.combo.length;p.gsT=G.t;
+const slingerHeld=p=>(p.holdT||0)>CHARGE.delay;
+function slingerShot(p,base){const C=SLINGER,H=slingerHeld(p);if(G.t-(p.gsT||-9)>C.reset)p.gsI=0;const i=p.gsI||0;if(p.pov)p.cs=i;const dmg=base*C.combo[i]*(H?C.held.mul*(p.gAura?GOLD.slinger:1):1);if(H)p.cd.slash=Math.max(p.cd.slash,C.held.cd);p.gsI=(i+1)%C.combo.length;p.gsT=G.t;
   if(dualOn(p)){p.spin=((p.spin||0)+C.spin)%TAU;const a=p.face+p.spin;slingerBlast(p,a,dmg,i);slingerBlast(p,a+Math.PI,dmg,i)}else slingerBlast(p,p.face,dmg,i);
   if(i===2){text(p.x,p.y-80,'×'+C.combo[2],'#e0c8ff');shake(2)}sfx(i===2?'boom':'shot')}
 const gunHero=p=>!!p&&!!ROSTER.hero[p.char]&&WEAPONS[weaponOf(p.char)].m==='shoot';
@@ -1717,7 +1739,7 @@ const tierMul=(p,t)=>((sigOf(p)||{}).tier||CHARGE_TIER.mul)[t||0];
 const sigHit=(p,id)=>{const S=sigOf(p);if(S&&S.hit&&ownWeapon(p,id))return plus(S.hit);return gunHero(p)&&ownWeapon(p,id)?plus(GUN_BASIC.hit):1};
 const riding=p=>abilBuff(p,'truck'),batForm=p=>abilBuff(p,'bat'),keepsAttack=p=>riding(p)||batForm(p)||abilBuff(p,'raise')||abilBuff(p,'aegis')||abilBuff(p,'anvil')||abilBuff(p,'wolf')||abilBuff(p,'shade')||abilBuff(p,'lasso')||abilBuff(p,'cyborg')||abilBuff(p,'dual');
 const batK=(p,k)=>batForm(p)?plus(SIG['Shadow Monarch'].bat[k]):1;
-const sigSpeed=p=>(petOf(p)?plus(BEAST.wolf.speed):1)*(riding(p)?plus(SIG.Firefighter.truck.speed)*(p.boost?SIG.Firefighter.truck.boostSpeed:1):1)*batK(p,'speed')*wolfK(p,'speed')*shadeK(p,'speed')*(dualOn(p)?plus(SLINGER.speed):1);
+const sigSpeed=p=>(petOf(p)?plus(BEAST.wolf.speed):1)*(riding(p)?plus(SIG.Firefighter.truck.speed)*(p.boost?SIG.Firefighter.truck.boostSpeed:1):1)*batK(p,'speed')*bzK(p,'speed')*wolfK(p,'speed')*shadeK(p,'speed')*(dualOn(p)?plus(SLINGER.speed):1);
 function stealOf(p){if(wolfForm(p))return STEAL_STEP*SIG.Detective.wolf.steal;const S=sigOf(p);if(!S||!S.steal)return 0;if(batForm(p))return STEAL_STEP*S.bat.steal;return STEAL_STEP*(p.lungeT>0?S.stealT[p.lungeTier||1]:S.steal)}
 function lifeSteal(p,d){const f=stealOf(p)+(p.fangT>0?LOOT_BUFF.fang:0);if(!(f>0)||!(d>0)||p.deadT>0)return;const h=Math.min(p.s.maxHp-p.hp,d*f);if(h<=0)return;p.hp+=h;p.stealN=(p.stealN||0)+h;
   if(!(p.stealAt>G.t)){p.stealAt=G.t+.5;text(p.x,p.y-84,'+'+Math.round(p.stealN),'#ff6b7a');p.stealN=0}}
@@ -1805,7 +1827,23 @@ function voidStep(p,dt){const F=p.voidF;F.t-=dt;F.tick-=dt;
   if(F.tick<=0&&F.left>0){F.tick=F.gap;F.left--;const list=VOID_CAUGHT.get(p)||[];
     for(const e of list){if(!foeAlive(e))continue;const a=Math.random()*TAU;hitEnemy(e,F.d,a+Math.PI,0,true);G.fx.push({k:'voidbolt',x0:e.x+Math.cos(a)*70,y0:e.y-30+Math.sin(a)*40,x1:e.x,y1:e.y-26,t:.25,m:.25})}}
   if(F.t<=0){p.voidF=null;VOID_CAUGHT.delete(p)}}
-function releaseCharge(p,c,tier=0){const k=+(chargePower(c)*tierMul(p,tier)).toFixed(2),a=p.face;p.mv=null;p.lungeTier=tier||1;
+function releaseCharge(p,c,tier=0,gold=0){const R=rangedArm(p),n0=G.shots.length;goldRelease(p,c,tier,gold,R);if(gold&&R)for(let i=n0;i<G.shots.length;i++){const s=G.shots[i];if(s.from==='p')s.gold=p.goldRel}}
+/* gold: a dash for melee before the blow, and for the ranged a short window in which what the release hits can be locked (goldLock) */
+function goldRelease(p,c,tier,gold,R){if(gold&&staffUser(p)){text(p.x,p.y-108,'GOLD','#ffd040',true);p.cd.slash=Math.max(p.cd.slash,.35);staffNova(p,+(chargePower(c)*tierMul(p,tier)*STAFF.mul).toFixed(2));return}
+  if(gold){text(p.x,p.y-108,'GOLD','#ffd040',true);if(R)p.goldRel={t:GOLD.keep,seen:new WeakSet()};else{p.goldDash=GOLD.dash/GOLD.dashV;p.goldA=p.face}}
+  releaseCharge0(p,c,tier,(gold?R?GOLD.mulShoot:GOLD.mulMelee:1)*(tier===3&&!R?GOLD.redMelee:1))}
+/* the gold staff: a burning blast where the crosshair is (within range), enemies set ablaze and the ground left burning */
+function staffNova(p,k){const to=clampRange(p,abilAim(p),p.pov?STAFF.povRange:STAFF.range),dmg=basicHit(p)*STAFF.nova*k;
+  for(const e of G.enemies.slice()){if(!foeAlive(e)||Math.hypot(e.x-to.x,e.y-to.y)>STAFF.r+(e.r||14))continue;hitEnemy(e,dmg,Math.atan2(e.y-to.y,e.x-to.x),120,true);if(!e.dead)ignite(e,p,dmg)}
+  fireGround(p,to.x,to.y,STAFF.r*.85,STAFF.burnT,basicHit(p)*STAFF.burn*k);G.fx.push({k:'flamepillar',x:Math.round(to.x),y:Math.round(to.y),r:STAFF.r,t:1.2,m:1.2,gold:1});
+  p.castT=.45;text(p.x,p.y-92,'STAFF NOVA','#ffd040',true);sfx('boom');shake(6)}
+function goldDashStep(p,dt){const t=Math.min(dt,p.goldDash);p.goldDash-=dt;move(p,Math.cos(p.goldA)*GOLD.dashV*t,Math.sin(p.goldA)*GOLD.dashV*t);p.inv=Math.max(p.inv||0,.05)}
+/* the lock: once per enemy per gold release, one time in ten, for an enemy still standing */
+let GOLD_NOW=null,SHOT_NOW=null;
+/* a staff's current: a chance to stun what it hits */
+function shotStun(e){const s=SHOT_NOW;if(s&&s.stunP&&e&&!e.dead&&foeAlive(e)&&Math.random()<s.stunP){stunFor(e,s.stunT);text(e.x,e.y-90,'STUNNED','#c8f0ff',true)}}
+function goldLock(e){const p=G.p,R=GOLD_NOW||(p&&p.goldRel&&p.goldRel.t>0?p.goldRel:null);if(!R||!e||e.dead||!foeAlive(e)||R.seen.has(e))return;R.seen.add(e);if(Math.random()>=GOLD.lock)return;stunFor(e,GOLD.lockT);text(e.x,e.y-90,'LOCKED','#ffd040',true);G.fx.push({k:'ring',x:e.x,y:e.y-24,r:12,to:44,t:.4,m:.4,c:'#ffd040'})}
+function releaseCharge0(p,c,tier,gk){const k=+(chargePower(c)*tierMul(p,tier)*gk).toFixed(2),a=p.face;p.mv=null;p.lungeTier=tier||1;
   /* from the watchtower a beam, a fan or a lunge would hit nobody: a shooter in third person keeps the long shot, the others send one strong ordinary shot */
   if(p.fz>0&&!(p.pov&&shotUser(p)&&LONG[p.weapon])){const id=p.weapon,m=povArm(p);p.cd.slash=Math.max(p.cd.slash,.35);if(m==='shoot'||m==='spell')shotOut(p,{id,dmg:weaponDamage(id)*dmgMul()*2.4*k,up:upgradeLevel(p,id),vp:0});return}
   if(sigOf(p)&&sigOf(p).area){p.cd.slash=Math.max(p.cd.slash,.35);voidArea(p,tier,k);return}
@@ -1816,8 +1854,8 @@ function releaseCharge(p,c,tier=0){const k=+(chargePower(c)*tierMul(p,tier)).toF
   if(p.char==='Guardian'){p.cd.slash=Math.max(p.cd.slash,.35);guardCharge(p,tier,k);return}
   if(p.char==='Soul Forger'){p.cd.slash=Math.max(p.cd.slash,.35);forgeCharge(p,tier,k);return}
   if(p.char==='Sage'){sageCharge(p,c,tier,k);return}
-  if(p.char==='Chronomancer'){p.cd.slash=Math.max(p.cd.slash,.35);timeFan(p,Math.max(1,tier||1),chargePower(c));return}
-  if(beastSpear(p)){p.cd.slash=Math.max(p.cd.slash,.35);spearFlurry(p,Math.max(1,tier||1),chargePower(c));return}
+  if(p.char==='Chronomancer'){p.cd.slash=Math.max(p.cd.slash,.35);timeFan(p,Math.max(1,tier||1),chargePower(c)*gk);return}
+  if(beastSpear(p)){p.cd.slash=Math.max(p.cd.slash,.35);spearFlurry(p,Math.max(1,tier||1),chargePower(c)*gk);return}
   if(shotUser(p)){p.cd.slash=Math.max(p.cd.slash,.35);chargedShot(p,k);return}
   if(CASTER_CHARGE[p.char]){p.cd.slash=Math.max(p.cd.slash,.35);CASTER_CHARGE[p.char](p,k);return}
   if(beamUser(p)){p.beam={t:BEAM.dur,a:+a.toFixed(3),len:beamReach(p,a),k,tick:0,ext:0,hit:0,full:c>=.98?1:0,col:spellCol(p.char,'orb')};sfx('boom');shake(3)}
@@ -1839,7 +1877,7 @@ function doAttack(){
   if(wolfForm(p)){wolfClaw(p);return}
   if(W.m==='spell'&&p.mana<W.cost)return;
   const cs=comboStep(p,W.cd),ranged=W.m==='shoot'||W.m==='spell';
-  if((W.m==='shoot'&&gunHero(p)||p.char==='Sage')&&ownWeapon(p,id))streakTick(p);p.cd.slash=W.cd*cdMulOf(p)/timeHaste(p)/batK(p,'haste')/streakHaste(p)/shadeK(p,'haste')/lassoHaste(p)*(p.pov&&!ranged?COMBO3.rest[cs]:1);if(W.m!=='shoot'&&p.char==='Vigilante'&&ownWeapon(p,id))streakTick(p);p.atkT=p.pov?COMBO3.atk[cs]:Math.min(.3,p.cd.slash);p.atkDur=p.atkT;const dmg=weaponDamage(id)*dmgMul()*sigHit(p,id)*(p.empT>0&&p.char==='Ranger'?plus(SIG.Ranger.emp.k):1),vp=sigOf(p)&&sigOf(p).push&&ownWeapon(p,id)?sigOf(p).push:0,up=upgradeLevel(p,id),fx=Math.cos(p.face),fy=Math.sin(p.face);
+  if((W.m==='shoot'&&gunHero(p)||p.char==='Sage')&&ownWeapon(p,id))streakTick(p);p.cd.slash=W.cd*cdMulOf(p)/timeHaste(p)/batK(p,'haste')/bzK(p,'haste')/streakHaste(p)/shadeK(p,'haste')/lassoHaste(p)*(p.pov&&!ranged?COMBO3.rest[cs]:1);if(W.m!=='shoot'&&p.char==='Vigilante'&&ownWeapon(p,id))streakTick(p);p.atkT=p.pov?COMBO3.atk[cs]:Math.min(.3,p.cd.slash);p.atkDur=p.atkT;const dmg=weaponDamage(id)*dmgMul()*sigHit(p,id)*(p.empT>0&&p.char==='Ranger'?plus(SIG.Ranger.emp.k):1),vp=sigOf(p)&&sigOf(p).push&&ownWeapon(p,id)?sigOf(p).push:0,up=upgradeLevel(p,id),fx=Math.cos(p.face),fy=Math.sin(p.face);
   if(up)G.fx.push({k:'ring',x:p.x+fx*12,y:p.y-24+fy*12,r:6,to:22+up*10,t:.24,m:.24,shape:up>=2?'diamond':'circle',c:up===1?'#ffd166':'#80eaff'});
   if(W.m==='shoot'&&slinger(p)){slingerShot(p,weaponDamage(id)*dmgMul());p.atkL=.08;return}
   if(W.m==='spell')p.mana-=W.cost;
@@ -1850,7 +1888,7 @@ function doAttack(){
 /* what leaves the hand: a gun's or a bow's shots, or a spell's */
 function shotOut(p,{id,dmg,up,vp}){const W=WEAPONS[id],fx=Math.cos(p.face),fy=Math.sin(p.face);
   if(W.m==='shoot'){sfx('shot');const sty={bow:'arrow',blaster:'plasma',tommy:'tracer',camera:'flash',wind:'wind'}[id]||'bullet',sp=sty==='arrow'?470:sty==='plasma'?430:sty==='wind'?560:640;for(const off of GUN_UP[up].angles){const a=p.face+off;G.shots.push({x:p.x+fx*24,y:p.y-24+fy*24,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:sty==='plasma'?7:sty==='wind'?8:4,from:'p',life:SHOT_LIFE.gun,hs:p.char,dmg:dmg*GUN_UP[up].damage*(W.tap||1),small:true,kb:ownWeapon(p,id)&&p.char!=='Inventor'&&(sigOf(p)&&sigOf(p).kb||(gunHero(p)?GUN_BASIC.kb:0))||undefined,slowS:ownWeapon(p,id)&&p.char==='Inventor'?SIG.Inventor.slow:undefined,emp:p.empT>0&&p.char==='Ranger'?1:undefined,tier:up,pierce:up>=2&&PIERCING_WEAPONS.has(id)?1:0,piercing:up>=2&&PIERCING_WEAPONS.has(id),fx:sty,col:sty==='wind'?'150,225,255':HERO_COL[p.char]&&ownWeapon(p,id)?HERO_COL[p.char]:sty==='plasma'?'111,220,255':'255,220,120',a})}muzzle(p.x+fx*30,p.y-24+fy*30,p.face,sty);return}
-  if(W.m==='spell'){sfx('bolt');const sage=p.char==='Sage'&&ownWeapon(p,id),sty={book:'arcane',flask:'flask',candle:'ember',staff:'skull',cards:'card'}[id]||'orb';for(const off of SPELL_UP[up].angles){const a=p.face+off;G.shots.push({x:p.x+fx*20,y:p.y-24+fy*20,vx:Math.cos(a)*450,vy:Math.sin(a)*450,r:6,from:'p',life:SHOT_LIFE.spell,hs:p.char,dmg:dmg*SPELL_UP[up].damage*(W.tap||1),blast:SPELL_UP[up].blast,tier:up,fx:sty,col:sage?SAGE.white:spellCol(p.char,sty),a,hopT:THROWN_HOP[sty]?SHOT_LIFE.spell:0,vpush:vp||undefined,kb:sage?sageKb(p):undefined})}return}
+  if(W.m==='spell'){sfx('bolt');const sage=p.char==='Sage'&&ownWeapon(p,id),sty={book:'arcane',flask:'flask',candle:'ember',staff:'current',cards:'card'}[id]||'orb',cur=sty==='current',v=cur?STAFF.sp:450;for(const off of SPELL_UP[up].angles){const a=p.face+off;G.shots.push({stunP:cur?STAFF.stun:undefined,stunT:cur?STAFF.stunT:undefined,x:p.x+fx*20,y:p.y-24+fy*20,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:6,from:'p',life:SHOT_LIFE.spell,hs:p.char,dmg:dmg*SPELL_UP[up].damage*(W.tap||1),blast:SPELL_UP[up].blast,tier:up,fx:sty,col:sage?SAGE.white:spellCol(p.char,sty),a,hopT:THROWN_HOP[sty]?SHOT_LIFE.spell:0,vpush:vp||undefined,kb:sage?sageKb(p):undefined})}return}
 }
 /* what a melee attack hits, all at once: enemies, people, a webbed ally, and things that break */
 function meleeBlow(p,{id,mdmg,reach,arc,up,kb,fin,bm}){const W=WEAPONS[id],fx=Math.cos(p.face),fy=Math.sin(p.face);p.swingArc=arc;p.swing=.17;p.swingA=p.face;p.swingR=reach;if(p.fz>0)return;let n=0,landed=false;
@@ -1866,7 +1904,7 @@ function meleeBlow(p,{id,mdmg,reach,arc,up,kb,fin,bm}){const W=WEAPONS[id],fx=Ma
 /* third person: a blow (or a second or third shot) waits until the move gets there; being stunned, downed or webbed first stops it */
 function blowAt(p,B,cs){const k=COMBO3.land[B.ranged?'r':'m'][cs];B.t=Math.min(k*p.atkT,p.cd.slash*.8);p.atkL=Math.round(B.t/p.atkT*100)/100;p.blow=B}
 function blowStep(p,dt){const B=p.blow;if(!B)return;if(p.deadT>0||p.respawnT>0||p.stunT>0||p.grabT>0||p.guard||p.dashT>0){p.blow=null;return}if((B.t-=dt)>0)return;p.blow=null;if(B.claw)clawHit(p,B.reach,B.cs);else if(B.ranged)shotOut(p,B);else meleeBlow(p,B)}
-function doSpell(){if(G.p.carry||G.p.stunT>0)return;if(kitOf(G.p)){doMove('moderate');return}const p=G.p;if(p.guard||p.cd.bolt>0||p.mana<p.s.spellCost)return;p.mana-=p.s.spellCost;p.cd.bolt=.7*cdMulOf(p);p.castT=.3;sfx('bolt');const sk=1+(p.skills.spell||0)*.1;G.shots.push({x:p.x+Math.cos(p.face)*20,y:p.y-22+Math.sin(p.face)*20,vx:Math.cos(p.face)*410,vy:Math.sin(p.face)*410,r:7,from:'p',life:1.4,hs:p.char,heavy:true,dmg:p.s.dmg*1.7*statMul(p,'mag')*sk*dmgMul(),fx:'comet',col:spellCol(p.char,'comet'),a:p.face})}
+/* The spell (Q) was removed on the owner's request (2026-12-16: "remove spell completely"); Q zooms in third person. */
 function explode(s){const p=G.p,R=s.blast||p.s.blast;impact(s,R);bellBlast(s.x,s.y+22,R,p);if(s.vpush)voidPush(s,Math.max(R,46));sfx('boom');shake(s.blast?.8:2);for(const c of G.npcs){if(!c.dead&&Math.hypot(c.x-s.x,c.y-22-s.y)<R)hitNpc(c,s.dmg,Math.atan2(c.y-s.y,c.x-s.x),true)}for(const e of G.enemies.slice()){if(!e.dead&&Math.hypot(e.x-s.x,e.y-22-s.y)<R+e.r){hitEnemy(e,s.dmg,Math.atan2(e.y-s.y,e.x-s.x),s.kb||210,!!s.heavy);if(s.slowS&&!e.dead)e.slowT=Math.max(e.slowT||0,s.slowS)}}}
 const TEAM_ABILITY={bruiser:{n:'Taunt',cd:14,d:'Draw nearby enemies and reduce damage taken.'},striker:{n:'Break',cd:12,d:'Your next hit breaks a target and can interrupt a cast.'},shooter:{n:'Mark',cd:10,d:'Mark an aimed enemy so the party deals more damage.'},medic:{n:'Mend Link',cd:8,d:'Heal the lowest-life nearby ally over time.'},scout:{n:'Rescue Dash',cd:12,d:'Dash to an ally and shield you both.'}};
 function chooseBoon(id){const p=G.p;if(!p.boonPending||(id!=='wide'&&id!=='opening'))return false;const b=p.runBoons||(p.runBoons={wide:0,opening:0});if((b[id]||0)>=3)return false;b[id]=(b[id]||0)+1;p.boonPending=false;achievementUnlock(p,'boon');addLog(id==='wide'?'Dodge protection increased.':'Dodge openings last longer.');writeSave();return true}
@@ -1944,6 +1982,36 @@ const KIT={
  toxic:{col:'140,240,70',small:{dur:.85,hits:[.55],face:-1},moderate:{dur:1.15,hits:[.5],face:-1},special:{dur:2.3,hits:[.45,.6,.75,.9],face:0,sp:1}}
 };
 const SPECIAL_CD=60;
+/* ---------- The Ranger's trick arrows and Berserk (owner request 2026-12-16; replaces Vanish) ----------
+   C offers three arrows on the screen (pick with the mouse, or E to move and a click); the one picked lasts t seconds, then the normal
+   cooldown brings the choice back. Every bow arrow while it lasts, tap, held, gold or thrown up, carries it (s.ar, tagOwned):
+   fire burns for burn seconds (a share bk of the hit every half second); ice slows for slow seconds and stuns one time in ten;
+   poison adds pk of the hit spread over pt seconds, stacking. Berserk: after every five picks the next press makes you berserk until you
+   fall or the stage changes: +haste attack speed, +speed movement, dark arrows that burst where they strike, hitting it and everything
+   within r again (spread: the burst is the arrow at +spread, less the arrow itself, so the target takes +5 in all). It is written for every character, but only those in chars have it for now. */
+const ARROWS={t:20,fire:{n:'Fire arrow',col:'255,120,40',burn:2,bk:.15},ice:{n:'Ice arrow',col:'150,225,255',slow:2,stun:.1,stunT:1},poison:{n:'Poison arrow',col:'120,230,80',pk:.5,pt:10}};
+const ARROW_KINDS=['fire','ice','poison'];
+const BERSERK={chars:new Set(['Ranger']),every:5,haste:5,speed:2,r:90,spread:5,col:'40,110,50'};
+/* the C slot's words for the trick arrows: Berserk, the arrow and its seconds left, or Berserk ready */
+const quiverLabel=p=>p.bzk?'Berserk':p.arrow?ARROWS[p.arrow.k].n.split(' ')[0]+' '+Math.ceil(p.arrow.t)+'s':berserkDue(p)&&!((p.abilT||0)>0)?'Berserk ready':'';
+const bzK=(p,k)=>p&&p.bzk?plus(BERSERK[k]):1;
+const berserkDue=p=>!!p&&BERSERK.chars.has(p.char)&&!p.bzk&&(p.abilN||0)>=BERSERK.every;
+function quiverAbility(p,k){const ab=abilityOf(p);if(p.bzk){text(p.x,p.y-70,'Already berserk','#9fe0a0');return}if((p.abilT||0)>0){addLog(ab.n+' ready in '+Math.ceil(p.abilT)+' seconds.');return}
+  if(berserkDue(p)){p.bzk=1;p.abilN=0;p.arrow=null;p.abilT=SPECIAL_CD*cdMulOf(p);text(p.x,p.y-92,'BERSERK','#3fdc6a',true);G.fx.push({k:'ring',x:p.x,y:p.y-24,r:20,to:150,t:.6,m:.6,c:'#1e5a2a'});sfx('boom');shake(5);return}
+  if(!ARROW_KINDS.includes(k)){if(!p.ai){text(p.x,p.y-70,'Choose an arrow','#ffe9a0');return}k=pick(ARROW_KINDS)}
+  p.arrow={k,t:ARROWS.t};p.abilN=(p.abilN||0)+1;p.abilT=SPECIAL_CD*cdMulOf(p);text(p.x,p.y-92,ARROWS[k].n.toUpperCase(),'rgb('+ARROWS[k].col+')',true);sfx('lock')}
+/* an arrow's effect on what it hit (base: the hit before armour). ARROW_TICK: the burn and the poison themselves carry nothing */
+let ARROW_TICK=false;
+function shotArrow(e,base){const s=SHOT_NOW;if(!s||ARROW_TICK||!e||!(s.ar||s.bz))return;const p=G.p,id=p&&p.id||1;
+  if(s.bz){ARROW_TICK=true;try{for(const o of G.enemies.slice())if(foeAlive(o)&&Math.hypot(o.x-e.x,o.y-e.y)<BERSERK.r+(o.r||14))hitEnemy0(o,base*(plus(BERSERK.spread)-1),Math.atan2(o.y-e.y,o.x-e.x),60,false)}finally{ARROW_TICK=false}
+    G.fx.push({k:'ring',x:Math.round(e.x),y:Math.round(e.y-20),r:10,to:BERSERK.r,t:.3,m:.3,c:'#2a6a34'})}
+  if(e.dead||!foeAlive(e))return;const A=ARROWS[s.ar];if(!A)return;
+  if(s.ar==='fire'){if(!(e.blazeT>0))e.blazeD=0;e.blazeT=Math.max(e.blazeT||0,A.burn);e.blazeBy=id;e.blazeD=+Math.max(e.blazeD||0,base*A.bk).toFixed(2)}
+  else if(s.ar==='ice'){e.slowT=Math.max(e.slowT||0,A.slow);if(Math.random()<A.stun){stunFor(e,A.stunT);text(e.x,e.y-90,'FROZEN','#bfefff',true)}}
+  else if(s.ar==='poison'){if(!(e.psnT>0)||e.psnBy!==id)e.psnD=0;e.psnT=A.pt;e.psnBy=id;e.psnD=+((e.psnD||0)+base*A.pk/A.pt).toFixed(2)}}
+/* once a second the poison of this player's arrows bites */
+function poisonStep(p,dt){const id=p.id||1;for(const e of G.enemies.slice()){if(!(e.psnT>0)||e.psnBy!==id)continue;if(!foeAlive(e)){e.psnT=0;continue}e.psnT-=dt;e.psnTk=(e.psnTk||0)-dt;
+  if(e.psnTk<=0){e.psnTk=1;ARROW_TICK=true;try{hitEnemy(e,e.psnD,0,0,false)}finally{ARROW_TICK=false}}if(!(e.psnT>0))e.psnD=0}}
 /* The old small/moderate/special move kit is only for the enemy villains now. Players play the Necromancer, Void Empress and
    Toxin Alchemist like everyone else: basic attack, hold to charge, ability and passive. */
 const kitOf=a=>a.char?null:(KIT_OF[a.vill?a.name:null]||null);
@@ -2028,6 +2096,7 @@ const ABILITY_FX={
  cyborg:{aim:'self',dur:10,r:150,col:'127,255,224',d:'Ready it to call in the Cyborg: an ally that fights beside you for 10 seconds with +1 on all your stats, and uses its own ability. The finisher overloads it in a blast.'},
  wolf:{aim:'self',dur:10,r:150,col:'255,200,90',d:'Ready it to turn into a werewolf for 10 seconds: +5 attack, attack speed, life steal and speed. You claw instead of shooting, and holding attack pounces on the nearest enemy (+2) and stuns it. The finisher ends it with a howl that hurts and stuns enemies nearby.'},
  dual:{aim:'self',dur:8,r:150,col:'176,124,255',d:'Ready it to draw a second shotgun for 8 seconds: you move +3 faster, and while you hold attack both guns fire at once, turning round you so the shots circle the whole way (360 degrees). The finisher ends it with Bullet Storm, a ring of shots all around you.'},
+ quiver:{aim:'self',col:'150,230,120',d:'Choose a trick arrow for 20 seconds: fire (burns for 2 seconds), ice (slows, and one hit in ten stuns) or poison (each arrow poisons for 10 seconds). After every 5 uses the next one makes you Berserk instead: +5 attack speed, +2 speed and dark arrows that also hit the enemies round what they strike, until you fall or the stage ends.'},
  shade:{aim:'self',dur:3,r:150,col:'150,230,120',d:'Ready it to vanish for 3 seconds: enemies lose you, you shoot +5 faster and move +3 faster. Hold attack to call an arrow shower (+10) on the aimed area. The finisher ends it early with a last volley.'},
  aegis:{aim:'self',dur:6,r:230,col:'255,205,94',d:'Ready it to raise the Aegis for 6 seconds: every enemy nearby turns on you, and damage to you and allies near you is soaked by a shield worth half your life, plus a quarter for each extra party member. It breaks when used up. The finisher releases what it soaked as a holy blast.'},
  anvil:{aim:'self',dur:6,r:230,col:'232,137,42',d:'Ready it to forge the Soul Anvil for 6 seconds: every enemy nearby turns on you, and damage to you and allies near you is soaked by a shield worth half your life, plus a quarter for each extra party member. A molten aura burns nearby enemies harder the more it soaks. The finisher heals allies from what it soaked.'},
@@ -2039,7 +2108,7 @@ const ABILITY_FX={
 };
 const defAbility=(fx,n,use,o={})=>Object.assign({fx},ABILITY_FX[fx],{n,use},o);
 const ABILITIES={
- Detective:defAbility('wolf','Wolf Form','Howl'),Vigilante:defAbility('lasso','Lasso','Yank'),Guardian:defAbility('aegis','Aegis','Aegis Release'),Ranger:defAbility('shade','Vanish','Last Volley'),
+ Detective:defAbility('wolf','Wolf Form','Howl'),Vigilante:defAbility('lasso','Lasso','Yank'),Guardian:defAbility('aegis','Aegis','Aegis Release'),Ranger:defAbility('quiver','Trick Arrows',null),
  Inventor:defAbility('cyborg','Cyborg Ally','Overload'),Firefighter:defAbility('truck','Fire Truck','Hose Blast'),Gunslinger:defAbility('dual','Dual Guns','Bullet Storm'),Prodigy:defAbility('hurl','Grab','Home Run'),
  Sage:defAbility('raise','Raise Dead','Last Rites'),Patriot:defAbility('dive','Falcon Dive','Triple Dive'),Phantom:defAbility('blitz','Phase Run','Phase Dash'),Pyromancer:defAbility('meteor','Meteor Storm','Call Meteors'),
  Chronomancer:defAbility('timefield','Time Field','Time Stop',{col:'112,221,255'}),Beastmaster:defAbility('spiritwolf','Spirit Wolf',null),Voidwalker:defAbility('voidfield','Void Field','Open Void'),Exorcist:defAbility('heal','Triage','Sacred Mend',{col:'255,229,159'}),
@@ -2099,7 +2168,7 @@ const abilityBlocked=p=>p.carry||p.stunT>0||p.hushT>0||p.guard||p.mv||p.ult||G.m
 function abilityEnd(p){const e=abilFoe.get(p);if(e&&p.abil&&p.abil.aim==='grab')e.stunT=Math.max(e.stunT||0,.4);p.abil=null;abilFoe.delete(p)}
 /* what can't be done on top of the watchtower: driving, grabbing, and leaping off */
 const upNo=(p,ab)=>!(p.fz>0)?'':ab.fx==='truck'?'No room up here':ab.aim==='grab'?'Nobody to grab up here':ab.fx==='leap'||ab.fx==='dive'?'Not from up here':'';
-function doAbility(){const p=G.p,ab=abilityOf(p);if(!ab||abilityBlocked(p)||p.abilCast)return;
+function doAbility(v){const p=G.p,ab=abilityOf(p);if(!ab||abilityBlocked(p)||p.abilCast)return;if(ab.fx==='quiver'){quiverAbility(p,v);return}
   if(upNo(p,ab)){if(p.abil&&ab.aim!=='self')abilityEnd(p);text(p.x,p.y-70,upNo(p,ab),'#ffb080');return}
   if(ab.fx==='spiritwolf'){if(petOf(p)){text(p.x,p.y-70,'Your wolf is already out','#9fd8ff');return}if((p.abilT||0)>0){addLog(ab.n+' ready in '+Math.ceil(p.abilT)+' seconds.');return}callWolf(p);return}
   if(p.abil){if(hasFinisher(ab))doUse();else abilityEnd(p);return}
@@ -2162,6 +2231,7 @@ function flyShot(p,ab,c,dt,d){const S=ab.shot;
 /* What Use does, for each kind. c: the cast, d: special-attack damage. */
 const ABILITY_FIRE={
  spiritwolf(p){abilityEnd(p)},
+ quiver(p){abilityEnd(p)},
  lasso(p,ab,c,d){const e=LASSO.get(p);abilityEnd(p);if(foeAlive(e)){hitEnemy(e,d*.6,Math.atan2(e.y-p.y,e.x-p.x),200,true);if(!e.dead)stunFor(e,1);text(e.x,e.y-90,'YANK','#cfd8ff',true)}shake(4)},
  raise(p,ab,c,d){const L=p.risen||[];abilityEnd(p);blast(p.x,p.y,160,d*.3,200,.5);G.fx.push({k:'ring',x:p.x,y:p.y,r:20,to:160,t:.5,m:.5,c:'#bfffdc'});for(const o of L){blast(o.x,o.y,80,d*.12,160,.4);fxAt(o.x,o.y,ab.col,8)}risenEnd(p);text(p.x,p.y-90,'LAST RITES','#bfffdc',true);shake(4)},
  cyborg(p,ab,c,d){abilityEnd(p);const q=G.players.find(o=>o.summon&&o.owner===(p.id||1));const at=q||p;blast(at.x,at.y,170,d*.6,240,.6);fxAt(at.x,at.y,'127,255,224',22);if(q)q.summonT=0;text(at.x,at.y-90,'OVERLOAD','#7fffe0',true);shake(5)},
@@ -2222,7 +2292,7 @@ function singStep(p,dt){const S=p.sing,ab=ABILITY_FX.singularity;S.t-=dt;S.tick-
   for(const e of G.enemies){if(!foeAlive(e))continue;const r=Math.hypot(e.x-S.x,e.y-S.y);if(r<ab.r&&r>12){const k=e.kind==='boss'?.25:1;move(e,(S.x-e.x)/r*190*k*dt,(S.y-e.y)/r*190*k*dt)}}
   if(S.tick<=0){S.tick=.5;for(const e of G.enemies.slice())if(foeAlive(e)&&Math.hypot(e.x-S.x,e.y-S.y)<ab.r*.6)hitEnemy(e,S.d*.08,Math.atan2(S.y-e.y,S.x-e.x),0,false)}
   if(S.t<=0){blast(S.x,S.y,120,S.d*.6,260,.6);fxAt(S.x,S.y,ab.col,30);shake(7);sfx('boom');p.sing=null}}
-function tickAbility(p,dt){p.abilT=Math.max(0,(p.abilT||0)-dt);if(p.dive)diveStep(p,dt);if(p.sing)singStep(p,dt);if(p.voidF)voidStep(p,dt);if(p.meteor)meteorStep(p,dt);if(p.risen)risenStep(p,dt);tankStep(p,dt);if(p.char==='Pyromancer')blazeStep(p,dt);if(riding(p))truckStep(p,dt);const ab=abilityOf(p);if(!ab)return;
+function tickAbility(p,dt){p.abilT=Math.max(0,(p.abilT||0)-dt);if(p.dive)diveStep(p,dt);if(p.sing)singStep(p,dt);if(p.voidF)voidStep(p,dt);if(p.meteor)meteorStep(p,dt);if(p.risen)risenStep(p,dt);tankStep(p,dt);blazeStep(p,dt);poisonStep(p,dt);if(p.arrow&&(p.arrow.t-=dt)<=0){p.arrow=null;text(p.x,p.y-80,'Arrows back to normal','#e8dcc0')}if(riding(p))truckStep(p,dt);const ab=abilityOf(p);if(!ab)return;
   const c=p.abilCast;if(c){const e=abilFoe.get(p);if(c.aim==='foe'&&foeAlive(e)&&!c.fly){c.x=e.x;c.y=e.y}
     let land=false;if(c.fly)land=flyShot(p,ab,c,dt,abilityDamage(p));else{c.t-=dt;if(c.t<=0){if(ab.shot)launchShot(p,ab,c);else land=true}}
     if(land){p.abilCast=null;const kf=abilFoe.get(p)||(typeof LASSO!=='undefined'&&LASSO.get(p))||null;ABILITY_FIRE[c.fx](p,ab,c,abilityDamage(p));kitFire(p,'f',c,kf);if(c.aim==='foe')abilFoe.delete(p);shotHits.delete(p)}}
@@ -2484,6 +2554,13 @@ const LONG={
  bow:{name:'POWER SHOT',n:1,spread:0,mul:3.4,sp:1180,life:1.95,fx:'arrow',r:6,kb:280,pierce:3,big:1},
  blaster:{name:'OVERCHARGE',n:1,spread:0,mul:3.2,sp:760,life:2.2,fx:'plasma',r:14,blast:95,big:1},
  wind:{name:'GALE LANCE',n:3,spread:.05,mul:1.25,sp:1050,life:1.9,fx:'wind',r:12,kb:260,pierce:3,big:1}};
+/* Shots aimed up (owner request 2026-12-16): in third person, with the crosshair past the weapon's straight reach (over the horizon or
+   above it), a shot or spell is thrown up and comes down by gravity, further the higher you aim and the longer you hold. Level or lower it
+   flies a straight line. la: the launch angle above level, worked out by the browser from the crosshair (povLob in pov.js) and sent with the
+   input; a0 the lowest, max the highest. far: how much further than the straight reach it gets at 45°. */
+const LOB={a0:.12,k:1.5,max:.8,far:1.7};
+/* where a shot thrown up at angle la from height z0 comes down, for a straight reach: the distance, and the height its curve rises (povZ) */
+const lobPath=(reach,la,z0)=>{const a=clamp(la,LOB.a0,LOB.max),d=Math.round(reach*(1+(LOB.far-1)*Math.sin(Math.min(2*a,Math.PI))));return{d,arc:Math.round((d*Math.tan(a)+z0)/4*10)/10}};
 const airborne=p=>!!p&&(p.lz>0||p.lv>0),povArm=p=>(WEAPONS[p.weapon]||{}).m;
 /* how far the crosshair of this player's weapon reaches: further while a held shot is ready */
 const povReach=p=>{const m=povArm(p),S=POVK.shot,K=wolfForm(p)||batForm(p)?null:m==='shoot'?S.gun:m==='spell'?S.spell:null;return!K?S.melee:p.chg>=CHARGE.min?K.hold:K.aim};
@@ -2504,7 +2581,8 @@ function povStep(p,reach,arc){if(p.fz>0)return;let bd=reach+POVK.step+60,d1=0;fo
 function povShot(p,s){const up=p.fz>0;if(up&&(s.lob||s.home)&&!s.z0)s.z0=Math.round(p.fz);if(s.lob||s.home||!(s.vx||s.vy))return;const m=povArm(p),lift=aimLift(p),tl=p.pov?1:2,K=m==='spell'||s.fx==='comet'?POVK.shot.spell:POVK.shot.gun,v0=Math.hypot(s.vx,s.vy);if(p.pov&&!s.long){s.vx*=K.v;s.vy*=K.v;s.life*=K.life;s.dmg*=POVK.shot.dmg}
   const dx=mouse.x-p.x,dy=mouse.y+lift-p.y,side=angGap(Math.atan2(s.vy,s.vx),p.face)>.7,d=side?POVK.shot.gun.aim:Math.max(40,Math.hypot(dx,dy));let t=null,bd=1e9;// side: a ring or a spread goes out level
   if(!side)for(const e of G.enemies){if(!foeAlive(e))continue;const q=Math.hypot(e.x-mouse.x,e.y-mouse.y-lift);if(q<(e.r||14)+24&&q<bd){bd=q;t=e}}
-  const z0=(p.pov?POVK.hand:38)+(p.lz||0)+(p.fz||0),sky=!t&&d>=(up?WATCH.see:povReach(p))-30;/* tl: the other views draw bodies twice as tall */if(tl>1)s.tl=tl;s.z=s.z0=Math.round(z0);/* measured from the muzzle: until 2026-12-13 from the feet, and a shot landed as far past the crosshair as the muzzle stands in front of you */const v1=Math.hypot(s.vx,s.vy)||1,o=((s.x-p.x)*s.vx+(s.y+22-p.y)*s.vy)/v1;s.zd=Math.round(Math.max(20,d-clamp(o,0,40)));s.zt=Math.round(t?foeTall(t)*.55*tl:sky?z0:0);s.arc=Math.round(Math.min(80,(SHOT_ARC[s.fx]||.02)*d)*10)/10;s.trav=0;s.hopT=0}
+  const z0=(p.pov?POVK.hand:38)+(s.fx==='current'?STAFF.tip:0)+(p.lz||0)+(p.fz||0),sky=!t&&d>=(up?WATCH.see:povReach(p))-30;/* tl: the other views draw bodies twice as tall */if(tl>1)s.tl=tl;s.z=s.z0=Math.round(z0);/* measured from the muzzle: until 2026-12-13 from the feet, and a shot landed as far past the crosshair as the muzzle stands in front of you */const v1=Math.hypot(s.vx,s.vy)||1,o=((s.x-p.x)*s.vx+(s.y+22-p.y)*s.vy)/v1;s.zd=Math.round(Math.max(20,d-clamp(o,0,40)));s.zt=Math.round(t?foeTall(t)*.55*tl:sky?z0:0);s.arc=p.pov?0:Math.round(Math.min(80,(SHOT_ARC[s.fx]||.02)*d)*10)/10;s.trav=0;s.hopT=0;
+  if(p.pov&&sky&&!up&&p.la>0){const L=lobPath(Math.max(povReach(p),s.long?K.hold:0),p.la,z0);s.zd=L.d;s.zt=0;s.arc=L.arc;s.lb=1;s.life=Math.max(s.life,L.d*1.25/v1+.3)}}
 /* how high such a shot is now: a parabola through its start and its aim, which goes on falling past it */
 const povZ=s=>{const u=(s.trav||0)/s.zd;return s.z0+(s.zt-s.z0)*u+4*s.arc*u*(1-u)};
 /* how much further a hit from here counts (0 to max), and what everyone sees of a long one */
@@ -2561,7 +2639,7 @@ function updatePlayer(p,dt){
   /* A click uses a readied ability; that click is spent and does not attack until the button is let go. */
   if(!mouse.left)p.clickLatch=0;else if(p.abil&&!keepsAttack(p)&&!p.clickLatch&&!p.cl){p.clickLatch=1;doUse()}
   /* Tap to attack; hold to charge, let go to fire. A beam keeps facing where it was fired. */
-  chargeStep(p,!p.cl&&((mouse.left&&!p.clickLatch&&(!p.abil||keepsAttack(p)))||(touchHold.slash&&(!p.abil||keepsAttack(p)))),dt);if(p.burst)burstStep(p,dt);if(p.flurry)flurryStep(p,dt);
+  chargeStep(p,!p.cl&&((mouse.left&&!p.clickLatch&&(!p.abil||keepsAttack(p)))||(touchHold.slash&&(!p.abil||keepsAttack(p)))),dt);if(p.burst)burstStep(p,dt);if(p.flurry)flurryStep(p,dt);if(p.goldDash>0)goldDashStep(p,dt);if(p.goldRel&&(p.goldRel.t-=dt)<=0)p.goldRel=null;
   if(p.blow)blowStep(p,dt);
   if(p.beam){p.face=p.beam.a;beamStep(p,dt)}
   /* Toxin Alchemist passive, Toxic Aura: poison every enemy within reach once a second */
@@ -2577,9 +2655,10 @@ function updatePlayer(p,dt){
   if(p.nearSafe&&!(G.swarm&&G.swarm.breakT<=0))p.hp=Math.min(p.s.maxHp,p.hp+p.s.maxHp*.08*dn().safeHeal*dt);
 }
 /* Shots and hazards remember who made them, so kills and leech go to the right player */
-function tagOwned(p){if(p.fz>=WATCH.h)for(const s of G.shots)if(s.from==='p'&&(s.lob||s.home)&&!s.z0&&(s.pid||0)===(p.id||0))s.z0=p.fz;for(const s of G.shots)if(s.from==='p'&&s.pid===undefined){s.pid=p.id;if((p.pov||p.fz>0)&&!s.zd)povShot(p,s)}for(const h of (G.hazards||[]))if(h.from!=='e'&&h.pid===undefined)h.pid=p.id}
+function tagOwned(p){if(p.fz>=WATCH.h)for(const s of G.shots)if(s.from==='p'&&(s.lob||s.home)&&!s.z0&&(s.pid||0)===(p.id||0))s.z0=p.fz;for(const s of G.shots)if(s.from==='p'&&s.pid===undefined){s.pid=p.id;if(s.fx==='arrow'){if(p.bzk){s.bz=1;s.col=BERSERK.col}else if(p.arrow&&p.arrow.t>0){s.ar=p.arrow.k;s.col=ARROWS[s.ar].col}}if((p.pov||p.fz>0)&&!s.zd)povShot(p,s)}for(const h of (G.hazards||[]))if(h.from!=='e'&&h.pid===undefined)h.pid=p.id}
 /* one step of one shot: its flight, then walls, people, props, enemies or players in its way */
-function shotStep(s,dt){s.life-=dt;
+function shotStep(s,dt){GOLD_NOW=s.gold||null;SHOT_NOW=s.from==='p'?s:null;try{shotStep0(s,dt)}finally{GOLD_NOW=null;SHOT_NOW=null}}
+function shotStep0(s,dt){s.life-=dt;
     if(s.from==='e'&&s.voidOrb){const t=G.players.find(q=>(q.id||1)===s.target&&!(q.deadT>0||q.respawnT>0));if(t){const cur=Math.atan2(s.vy,s.vx),want=Math.atan2(t.y-22-s.y,t.x-s.x),da=((want-cur+Math.PI)%TAU+TAU)%TAU-Math.PI,a=cur+clamp(da,-WEAVER.orbTurn*dt,WEAVER.orbTurn*dt);s.vx=Math.cos(a)*WEAVER.orbSpeed;s.vy=Math.sin(a)*WEAVER.orbSpeed;s.a=a}}
     if(s.from==='e'&&s.missile){const t=G.players.find(q=>(q.id||1)===s.target&&!(q.deadT>0||q.respawnT>0));if(t){const cur=Math.atan2(s.vy,s.vx),want=Math.atan2(t.y-22-s.y,t.x-s.x),da=((want-cur+Math.PI)%TAU+TAU)%TAU-Math.PI,a=cur+clamp(da,-CYBER.missileTurn*dt,CYBER.missileTurn*dt);s.vx=Math.cos(a)*CYBER.missileSpeed;s.vy=Math.sin(a)*CYBER.missileSpeed;s.a=a}}
     /* homing skulls turn toward the nearest enemy */
@@ -2587,7 +2666,7 @@ function shotStep(s,dt){s.life-=dt;
     const nx=s.x+s.vx*dt,ny=s.y+s.vy*dt;if(s.from==='p')G.p=ownerOf(s);
     if(s.lob){s.x=nx;s.y=ny;trail(s,dt);return}
     // from the watchtower it passes over the castle and the hills while it is high enough (one that homes in comes down in under a second)
-    if(s.z0>200&&!s.zd){s.upT=(s.upT||0)+dt;s.z=s.z0*Math.max(0,1-s.upT/.9)}const hi=s.z0>200?s.z:0;
+    if(s.z0>200&&!s.zd){s.upT=(s.upT||0)+dt;s.z=s.z0*Math.max(0,1-s.upT/.9)}const hi=s.z0>200||s.lb?s.z:0;// a shot thrown up goes over what it is higher than
     if(wall(nx/T|0,(ny+22)/T|0)&&!(hi>WATCH.hill)||s.zd&&!(hi>WATCH.wall)&&havenWall(nx,ny+22,1)){s.life=0;if(s.from==='p'&&!s.small)explode(s);else impact(s);return}
     s.x=nx;s.y=ny;trail(s,dt);let far=1;
     // third person: its height along the curve. Under the ground it has landed: a blast goes off there, a bullet kicks up dust or water
@@ -2648,7 +2727,7 @@ const thrownLift=s=>{const k=v=>Math.sin(clamp(v,0,1)*Math.PI);return s.lob?k((s
 /* Thrown objects hop as they fly (height in units) and spin; the rest fly flat. */
 const THROWN_HOP={flask:22,skull:14,card:10},THROWN_SPIN={flask:15,skull:11,card:22};
 function trail(s,dt){const c=s.col||'255,200,120',f=s.fx;s.age=(s.age||0)+dt;s.tr=(s.tr||0)-dt;s.spin=(s.spin||0)+dt*(THROWN_SPIN[f]||6);if(s.tr>0)return;s.tr=f==='comet'?.012:.03;
-  if(f==='comet'){glowP(s.x,s.y,c,2,50,.5,5);glowP(s.x,s.y,'255,255,255',1,20,.2,2)}else if(f==='orb'||f==='arcane'||f==='skull')glowP(s.x,s.y,c,1,40,.45,4);else if(f==='ember'){glowP(s.x,s.y,'255,140,50',2,60,.5,4)}else if(f==='flask'){glowP(s.x,s.y-thrownLift(s),c,1,30,.5,3.5);if(Math.random()<.5)G.fx.push({k:'p',x:s.x+rnd(-3,3),y:s.y-thrownLift(s)+4,vx:rnd(-10,10),vy:rnd(30,70),t:.35,m:.35,c:'rgb('+c+')',s:rnd(1.5,3)})}else if(f==='plasma')glowP(s.x,s.y,c,1,30,.25,3);else if(f==='card')glowP(s.x,s.y,c,1,50,.35,2.5)}
+  if(f==='comet'){glowP(s.x,s.y,c,2,50,.5,5);glowP(s.x,s.y,'255,255,255',1,20,.2,2)}else if(f==='orb'||f==='arcane'||f==='skull'||f==='current')glowP(s.x,s.y,c,1,40,.45,4);else if(f==='ember'){glowP(s.x,s.y,'255,140,50',2,60,.5,4)}else if(f==='flask'){glowP(s.x,s.y-thrownLift(s),c,1,30,.5,3.5);if(Math.random()<.5)G.fx.push({k:'p',x:s.x+rnd(-3,3),y:s.y-thrownLift(s)+4,vx:rnd(-10,10),vy:rnd(30,70),t:.35,m:.35,c:'rgb('+c+')',s:rnd(1.5,3)})}else if(f==='plasma')glowP(s.x,s.y,c,1,30,.25,3);else if(f==='card')glowP(s.x,s.y,c,1,50,.35,2.5)}
 function tickFx(dt){for(const f of G.fx){f.t-=dt;if(f.k==='p'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92}}G.fx=G.fx.filter(f=>f.t>0);
   for(const f of G.fx){if(f.k==='g'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.93;f.vy*=.93}else if(f.k==='blood'||f.k==='gib'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vz+=760*dt;f.z+=f.vz*dt;if(f.spin)f.rot+=f.spin*dt;if(f.z>=0&&f.vz>0){if(f.k==='blood'){if(Math.random()<GORE.mark)addDecal(f.x,f.y,f.s*rnd(.9,2.2),false);f.t=0}else{addDecal(f.x,f.y,f.s*.8,false);f.vz*=-.32;f.vx*=.5;f.vy*=.5;f.spin*=.5;f.z=0}}}}
   for(const x of G.texts){x.t-=dt;x.y-=34*dt}G.texts=G.texts.filter(x=>x.t>0);G.shake*=Math.pow(.002,dt);
@@ -2658,7 +2737,8 @@ function tickFx(dt){for(const f of G.fx){f.t-=dt;if(f.k==='p'){f.x+=f.vx*dt;f.y+
 const CAM_LEASH=70;
 function steer(e,dt,sp,seen){const a=seen?Math.atan2(G.p.y-e.y,G.p.x-e.x):flowAngle(e);if(a===null||a===undefined)return;const sp2=sp*(e.slowT>0?.6:1);e.ang=a;move(e,Math.cos(a)*sp2*dt,Math.sin(a)*sp2*dt);e.walk=(e.walk||0)+dt*(sp2/18);e.moving=true}
 /* Enemy behaviour, all tuned here. Every attack still shows a wind-up: tracking stops before the hit, so a late dodge always works. */
-const AI={tokens:2,engage:210,ring:125,tokenHold:3,leash:1400,forget:8,alert:260,commit:.35,turn:4.5,lunge:1.5,rusherWind:[.32,.5],bruteWind:[.7,1],comboWind:.3,combo:{rusher:.35,brute:.5,stalker:.35},delay:.24,delayChance:.6,punishR:280,punishCd:5,rush:1.5,rushT:.9,lead:.75,leadMax:140,keep:170,healerKeep:300,strafe:.55,guardTurn:2.2,camp:170,hideAfter:6,bossChain:.3,bossChainLow:.6,bossPunishCd:5};
+/* mad: a struck enemy stays annoyed this long once it sees nobody (owner request 2026-12-17), heading for where the blow came from */
+const AI={mad:10,tokens:2,engage:210,ring:125,tokenHold:3,leash:1400,forget:8,alert:260,commit:.35,turn:4.5,lunge:1.5,rusherWind:[.32,.5],bruteWind:[.7,1],comboWind:.3,combo:{rusher:.35,brute:.5,stalker:.35},delay:.24,delayChance:.6,punishR:280,punishCd:5,rush:1.5,rushT:.9,lead:.75,leadMax:140,keep:170,healerKeep:300,strafe:.55,guardTurn:2.2,camp:170,hideAfter:6,bossChain:.3,bossChainLow:.6,bossPunishCd:5};
 const turnTo=(a,b,m)=>{const d=((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;return a+clamp(d,-m,m)};
 /* Only a few enemies press one player at once. The rest circle and take over when a slot frees up. */
 function aiToken(e,p){const id=p.id||1;if(e.tok===id&&e.tokT>G.t)return true;if(e.cd>.3)return false;if(G.enemies.filter(o=>o!==e&&!o.dead&&o.tok===id&&o.tokT>G.t).length>=AI.tokens)return false;e.tok=id;e.tokT=G.t+AI.tokenHold;return true}
@@ -2816,7 +2896,10 @@ function updateEnemy(e,dt){chronoTrack(e,dt);if(e.kind==='boss'||e.shade)escapeC
   const d=dist(e,p);if(d>1400&&!e.aware)return;
   const seen=d<560&&los(e,p);
   if(!e.aware&&d<360&&seen&&havenDist(p)>HAVEN.safeR+40)e.aware=true;
-  e.lostT=seen?0:(e.lostT||0)+dt;if(e.aware&&e.kind!=='boss'&&!e.swarm&&(d>AI.leash||e.lostT>AI.forget)){e.aware=false;e.alerted=false}
+  e.lostT=seen?0:(e.lostT||0)+dt;if(e.aware&&e.kind!=='boss'&&!e.swarm&&!(e.mad>0)&&(d>AI.leash||e.lostT>AI.forget)){e.aware=false;e.alerted=false}
+  /* annoyed: while it sees the one it hunts the timer stays full; with nobody in sight it runs down, and at zero the enemy calms down */
+  e.annoy=e.mad>0&&!(seen&&e.aware)?1:0;
+  if(e.mad>0&&e.kind!=='boss'){if(seen&&e.aware){e.mad=AI.mad;e.madX=p.x;e.madY=p.y;e.madLook=0}else{e.mad-=dt;if(e.mad<=0){e.mad=0;e.annoy=0;e.aware=false;e.alerted=false;e.lostT=0}else if(e.aware&&!e.swarm&&!e.lurk&&e.role!=='mushroom'&&!(p.fz>0)){madHunt(e,dt);return}}}
   if(e.aware&&!e.alerted&&e.kind!=='boss'){e.alerted=true;for(const o of G.enemies)if(o!==e&&!o.dead&&!o.lurk&&dist(o,e)<AI.alert)o.aware=true}
   if(e.kind==='boss')return updateBoss(e,dt,d,seen);
   if(e.role==='mushroom')return;

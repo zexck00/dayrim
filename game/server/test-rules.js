@@ -886,8 +886,24 @@ const adv=r=>{G().killsStage=T.quota(G().stage);s.step(r,1/30);r.ev.length=0};
  ok(Math.abs(c.s.regen/d.s.regen-T.CASTER_REGEN)<1e-9&&Math.abs(n.s.regen/d.s.regen-T.CASTER_REGEN)<1e-9,'casters regain mana twice as fast')}
 // Every character has an Ability and Use pair, and each one lands.
 const PLAY=Object.keys(T.ROSTER.hero).concat(Object.keys(T.ROSTER.villain));
-ok(PLAY.every(n=>T.ABILITIES[n]&&T.ABILITY_FIRE[T.ABILITIES[n].fx]&&T.ABILITIES[n].n&&(T.ABILITIES[n].use||T.ABILITIES[n].fx==='spiritwolf')),'all '+PLAY.length+' playable characters have an Ability, and all but the Beastmaster (one press, a wolf) a Use');
-for(const ch of PLAY){const ab=T.ABILITIES[ch];if(ab.fx==='spiritwolf')continue;const r=mk(),p=s.createRoom(r,ch,null,'Ab');T.enter(r);G().enemies=[];G().npcs=[];G().p=p;const e=T.spawnMob(0,{x:p.x+40,y:p.y},false);e.hp=e.maxHp=1e7;e.sp=0;
+ok(PLAY.every(n=>T.ABILITIES[n]&&T.ABILITY_FIRE[T.ABILITIES[n].fx]&&T.ABILITIES[n].n&&(T.ABILITIES[n].use||T.ABILITIES[n].fx==='spiritwolf'||T.ABILITIES[n].fx==='quiver')),'all '+PLAY.length+' playable characters have an Ability, and all but the Beastmaster (one press, a wolf) and the Ranger (one press, an arrow) a Use');
+/* The Ranger's trick arrows and Berserk (2026-12-16) */
+{const r=mk(),p=s.createRoom(r,'Ranger',null,'Tr');T.enter(r);const g=G();g.enemies=[];g.npcs=[];g.spawnT=g.villT=1e9;g.p=p;p.x=3000;p.y=2000;
+ const W=g.w,cx=p.x/40|0,cy=p.y/40|0;for(let j=cy-8;j<=cy+8;j++)for(let i=cx-12;i<=cx+12;i++){const k=j*T.MW+i;W.map[k]=0;W.ground[k]=0;W.thicket[k]=0}
+ const run=k=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0;T.enter(r)}};const act=(n,v)=>{p.actions.push(v===undefined?{n}:{n,v});run(1)};
+ const foe=(dx,dy)=>{const e=T.spawnMob(0,{x:p.x+dx,y:p.y+dy},false);Object.assign(e,{sp:0,cd:99,hp:1e6,maxHp:1e6});return e};
+ const shoot=e=>{p.cd.slash=0;p.input=Object.assign({},p.input,{l:true,pv:true,ax:e.x,ay:e.y});run(1);p.input=Object.assign({},p.input,{l:false});const h=e.hp;for(let i=0;i<25&&e.hp>=h;i++)run(1);return e.hp<h};
+ act('ability');ok(!p.arrow&&!(p.abilT>0),'Ranger: the trick arrow waits for a choice (no arrow, no cooldown)');
+ act('ability','lava');ok(!p.arrow,'Ranger: an unknown arrow is refused');
+ act('ability','fire');ok(p.arrow&&p.arrow.k==='fire'&&p.arrow.t>T.ARROWS.t-.5&&p.abilT>0,'Ranger: picking the fire arrow arms it for 20 s and starts the cooldown');
+ let e=foe(250,0);ok(shoot(e)&&e.blazeT>0,'Ranger: a fire arrow sets what it hits burning');
+ p.arrow={k:'poison',t:20};e=foe(250,60);ok(shoot(e)&&e.psnT>9,'Ranger: a poison arrow poisons for 10 s');const h=e.hp;run(90);ok(e.hp<h,'Ranger: the poison keeps biting after the hit');
+ p.arrow={k:'ice',t:20};e=foe(250,-60);ok(shoot(e)&&e.slowT>0,'Ranger: an ice arrow slows what it hits');
+ run(30*21);ok(!p.arrow,'Ranger: the trick arrow ends after 20 s');
+ p.abilN=5;p.abilT=0;act('ability','ice');ok(p.bzk===1&&!p.arrow&&p.abilN===0,'Ranger: after five trick arrows the next press makes her Berserk, with no choice');
+ g.enemies=[];const a=foe(250,0),b=foe(250,50),c=foe(250,400);shoot(a);ok(b.hp<b.maxHp&&c.hp===c.maxHp&&(a.maxHp-a.hp)>(b.maxHp-b.hp),'Berserk: a dark arrow bursts on what it hits and the enemies next to it, not far ones');
+ T.enterStage(G().stage||1);ok(!p.bzk,'Berserk ends at the next stage')}
+for(const ch of PLAY){const ab=T.ABILITIES[ch];if(ab.fx==='spiritwolf'||ab.fx==='quiver')continue;const r=mk(),p=s.createRoom(r,ch,null,'Ab');T.enter(r);G().enemies=[];G().npcs=[];G().p=p;const e=T.spawnMob(0,{x:p.x+40,y:p.y},false);e.hp=e.maxHp=1e7;e.sp=0;
  const run=k=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0}};p.input.ax=e.x;p.input.ay=e.y;if(ab.fx==='heal')p.hp=p.s.maxHp*.3;
  p.actions.push({n:'ability'});run(ab.charge?Math.ceil(ab.charge*30)+2:1);const armed=!!(p.abil||p.abilCast);const x0=e.x,y0=e.y;p.actions.push({n:'use'});run(ab.fx==='meteor'?90:45);
  const landed=ab.fx==='heal'?p.hp>=p.s.maxHp-1e-6:e.hp<e.maxHp||Math.hypot(e.x-x0,e.y-y0)>20;
@@ -912,7 +928,7 @@ ok(T.hasFinisher(T.ABILITIES.Cyborg)&&T.hasFinisher(T.ABILITIES.Prodigy)&&T.hasF
  ok(T.abilSize(p)===2&&Math.abs(T.abilityDamage(p)/base-1.5)<1e-9&&T.abilGuard(p)<.7,'Titan Form doubles size, adds half again to damage and cuts damage taken');
  q.x=p.x+30;q.y=p.y;q.actions.push({n:'ability'});s.step(r,1/30);r.ev.length=0;G().p=p;p.inv=0;const h=p.hp;T.hurtPlayer(50);ok(p.hp===h&&q.tankPool<q.tankMax,'the Guardian\'s Aegis soaks damage to an ally inside')}
 {const r=mk(),p=s.createRoom(r,'Phantom',null,'Fast');T.enter(r);G().p=p;ok(T.abilSpeed(p)===1,'no speed boost before Overdrive');p.actions.push({n:'ability'});s.step(r,1/30);r.ev.length=0;ok(T.abilSpeed(p)===2&&p.abilT>0,'Overdrive doubles speed and starts its cooldown')}
-{const r=mk(),p=s.createRoom(r,'Ranger',null,'Gone');T.enter(r);G().enemies=[];G().p=p;const e=T.spawnMob(0,{x:p.x+60,y:p.y},false);e.aware=true;p.actions.push({n:'ability'});for(let i=0;i<10;i++){s.step(r,1/30);r.ev.length=0}ok(!e.aware&&p.inv>0,'enemies lose track of an invisible player, who cannot be hurt')}
+{const r=mk(),p=s.createRoom(r,'Ranger',null,'Gone');T.enter(r);G().enemies=[];G().p=p;const e=T.spawnMob(0,{x:p.x+60,y:p.y},false);e.aware=true;/* Vanish is no longer the Ranger's ability (2026-12-16); its rule is armed directly */const ab=Object.assign({fx:'shade'},T.ABILITY_FX.shade);p.abil={fx:'shade',aim:'self',t:ab.dur,armed:0,x:p.x,y:p.y};T.abilityArm(p,ab);for(let i=0;i<10;i++){s.step(r,1/30);r.ev.length=0}ok(!e.aware&&p.hp===p.s.maxHp,'enemies lose track of an invisible player, who cannot be hurt')}
 {const r=mk(),p=s.createRoom(r,'Blood Reaper',null,'Roar');T.enter(r);G().enemies=[];G().p=p;const e=T.spawnMob(0,{x:p.x+150,y:p.y},false);p.actions.push({n:'ability'});s.step(r,1/30);r.ev.length=0;ok(e.tauntT>0&&e.tauntId===(p.id||0),'a roar taunts nearby enemies')}
 // Sprint: faster with Shift held, costs mana, and stops while attacking.
 {const go=(sp,l,frames=15,setup)=>{const r=mk(),p=s.createRoom(r,'Detective',null,'Run');T.enter(r);G().enemies=[];p.mana=p.s.maxMana;p.stam=T.STAMINA.max;if(setup)setup(p);p.x=G().safe.x;p.y=G().safe.y+T.HAVEN.d/2+40;const m0=p.mana,s0=p.stam;p.input.x=1;p.input.y=0;p.input.sp=sp;p.input.l=l;p.input.ax=p.x+500;p.input.ay=p.y;let last=0,x1=p.x;for(let i=0;i<frames;i++){x1=p.x;s.step(r,1/30);r.ev.length=0;last=p.x-x1}return{p,step:last,mana:p.mana-m0,stam:p.stam-s0,sprint:p.sprint,tier:T.runTier(p)}};
@@ -1072,8 +1088,7 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
  {const {r,p,e}=setup('Detective');p.actions.push({n:'ability'});run(r,1);G().p=p;ok(p.abil&&p.abil.fx==='wolf'&&Math.abs(T.stealOf(p)-.5)<1e-9,'Detective: Wolf Form with +5 life steal');
   const far=T.freeSpot(e.x+300,e.y,14);p.x=far.x;p.y=far.y;e.stunT=0;p.input.l=true;run(r,12);p.input.l=false;run(r,1);ok(Math.hypot(p.x-e.x,p.y-e.y)<120&&e.hp<e.maxHp&&e.stunT>0,'holding attack in Wolf Form pounces on the nearest enemy and stuns it');
   run(r,10*30);ok(!p.abil,'Wolf Form lasts 10 seconds')}
- {const {r,p,e}=setup('Ranger');p.actions.push({n:'ability'});run(r,1);G().p=p;ok(p.abil&&p.abil.fx==='shade'&&T.abilStealth(p),'Ranger: Vanish makes you invisible');
-  p.input.l=true;run(r,12);p.input.l=false;run(r,1);ok(e.hp<e.maxHp,'holding attack while hidden calls an arrow shower on the aim');run(r,3*30);ok(!p.abil,'Vanish lasts 3 seconds')}}
+ /* Vanish was the Ranger's ability until 2026-12-16; trick arrows replaced it (checked with the other abilities) */}
 
 /* ---------- Vigilante, Inventor and the enemy boost ---------- */
 {const run=(r,k)=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0}};
@@ -1660,6 +1675,17 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
   const far=T.povReach(p);p.chg=1;ok(T.povReach(p)>far*1.6,'a held shot reaches much farther');p.chg=0}
  {const S=g.safe,W=T.HAVEN;p.x=S.x;p.y=S.y-40;const wx=S.x+W.w/2+120;flat(S.x,S.y,14,12);const shot=pv=>{g.enemies=[];g.shots=[];p.cd.slash=0;p.x=S.x+40;p.y=S.y-60;const e=T.spawnMob(0,{x:wx,y:p.y},false);Object.assign(e,{sp:0,cd:99,hp:1e6,maxHp:1e6});const h=e.hp;inp({pv,l:true,ax:e.x,ay:e.y-(pv?0:22)});st(2);inp({pv,ax:e.x,ay:e.y-(pv?0:22)});st(40);return h-e.hp};
   ok(shot(true)===0,"in third person the haven castle's walls stop a shot")}
+ /* shots aimed up (owner request 2026-12-16): past the straight reach a shot is thrown up and comes down by gravity; level, it flies straight */
+ {p.weapon='pistol';p.s.crit=0;p.chg=0;const fire=(la,o={})=>{inp({});st();g.enemies=[];g.shots=[];p.cd.slash=0;p.csT=-9;p.x=1200;p.y=2000;p.face=0;const R=T.povReach(p);inp(Object.assign({l:true,ax:p.x+R+20,ay:p.y,la},o));st(1);inp(Object.assign({ax:p.x+R+20,ay:p.y,la},o));return g.shots.find(q=>q.from==='p')};
+  for(let x=20;x<160;x++)for(let y=40;y<60;y++){const k=y*MW_+x;g.w.map[k]=0;g.w.ground[k]=0;g.w.thicket[k]=0}
+  let q=fire(0);ok(q&&q.arc===0&&!q.lb,'aimed level, a third-person shot flies a straight line, with no curve');
+  q=fire(.6);const L=T.lobPath(T.povReach(p),.6,q?q.z0:17),R=T.povReach(p);ok(q&&q.lb&&q.zd===L.d&&q.zt===0&&L.d>R*1.6,'aimed above the reach, it is thrown up and comes down '+(q&&q.zd)+' units away (the straight reach is '+Math.round(R)+')');
+  let hz=0,end=null;for(let i=0;i<300&&g.shots.includes(q);i++){hz=Math.max(hz,q.z||0);end={x:q.x,y:q.y};st()}ok(hz>300&&end&&Math.abs(end.x-1200-L.d)<80,'it rises '+Math.round(hz)+' units and lands where its curve says ('+Math.round(end.x-1200)+')');
+  const e=T.spawnMob(0,{x:1200+L.d,y:2000},false),mid=T.spawnMob(0,{x:1200+L.d/2,y:2000},false);for(const f of [e,mid])Object.assign(f,{sp:0,cd:99,hp:1e6,maxHp:1e6});inp({});st();g.enemies=[e,mid];g.shots=[];p.cd.slash=0;p.csT=-9;p.x=1200;p.y=2000;inp({l:true,ax:p.x+R+20,ay:p.y,la:.6});st(1);g.enemies=[e,mid];
+  inp({ax:p.x+R+20,ay:p.y,la:.6});st(200);ok(e.hp<e.maxHp&&mid.hp===mid.maxHp,'it hits the enemy where it comes down and flies over the one halfway');
+  p.chg=1;const far=T.lobPath(T.povReach(p),.6,17).d;p.chg=0;ok(far>L.d*1.6,'held, it is thrown much farther ('+far+')');
+  for(const [v,w] of [[5,T.LOB.max],['x',0],[-1,0],[NaN,0]]){p.input.la=v;st();ok(p.la===w,'a launch angle sent as '+String(v)+' is taken as '+w)}
+  g.enemies=[];g.shots=[];inp({})}
  g.enemies=[]}
 /* ---------- The watchtower on both castles ---------- */
 {const W=T.WATCH,dt=1/30,setup=(char,opts,save)=>{const r=mk(),p=s.createRoom(r,char,save||null,'Tower',opts);T.enter(r);const g=G(),S=g.safe;g.npcs=[];g.enemies=[];g.spawnT=g.villT=1e9;for(let y=2;y<MH_-2;y++)for(let x=2;x<MW_-2;x++){const k=y*MW_+x;g.w.map[k]=0;g.w.ground[k]=0;g.w.thicket[k]=0}
@@ -1696,7 +1722,7 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
   g.swarm.breakT=.05;up();let k=0;while((p.fz>0||p.cl)&&k++<300){st();G().enemies=[];}ok(p.fz===0&&ev.some(v=>v.e&&v.e[0]==='x'&&/wave is coming/.test(v.e[3]||'')),'a new wave calls everybody down')}
  {const src=require('fs').readFileSync(require('path').join(__dirname,'index.js'),'utf8').match(/function aimIn[\s\S]*?\n(?=const roomList)/)[0],fin=(v,a,b)=>typeof v==='number'&&isFinite(v)?Math.min(b,Math.max(a,v)):0,aimIn=new Function('finite','return '+src)(fin);
   const p={x:400,y:2200,fz:400},A=aimIn(p,400-2500,2200-900),B=aimIn({x:400,y:2200},400-2500,2200-900);ok(Math.abs(Math.atan2(A[1]-2200,A[0]-400)-Math.atan2(-900,-2500))<1e-6&&Math.abs(Math.atan2(B[1]-2200,B[0]-400)-Math.atan2(-900,-2500))<1e-6,'an aim far past the edge of the map keeps its direction on the server');ok(aimIn(p,NaN,'x').every(isFinite),'and a broken one is made safe')}
- {const bad=[],acts=['special','ability','ult','team','spell','heal','dash','jump'];let tries=0;for(const char of Object.keys(T.ABILITIES)){const {p,g,S,inp,st,foe,from}=setup(char);let near=[];const hp=()=>near.reduce((a,e)=>a+e.hp,0);
+ {const bad=[],acts=['special','ability','ult','team','heal','dash','jump'];let tries=0;for(const char of Object.keys(T.ABILITIES)){const {p,g,S,inp,st,foe,from}=setup(char);let near=[];const hp=()=>near.reduce((a,e)=>a+e.hp,0);
    const ready=(fz)=>{/* fresh enemies and nobody else: an ally called by the last power, or its fire, is not a reach through the air */g.players=[p];g.enemies=[];g.hazards=[];near=[[-262,-128],[-168,-222],[-100,-60]].map(q=>foe(...q));p.pet=null;p.x=S.x+W.x;p.y=S.y+(fz===W.h?W.y:W.foot);p.fz=fz;p.cl=fz===W.h?0:1;p.clT=1;p.lz=p.lv=0;p.cd={};p.abil=p.abilCast=p.ult=p.mv=p.beam=p.blow=null;p.abilT=p.teamCd=p.dashT=p.holdT=p.chg=0;p.rage=100;p.mana=p.s.maxMana;p.hp=p.s.maxHp;g.shots=[]};
    for(const [fz,list] of [[200,acts.concat('click')],[W.h,acts.concat('click','hold')]])for(const a of list){tries++;ready(fz);const h=hp();try{inp({ax:S.x+W.x,ay:S.y+W.y+420});if(a==='click'||a==='hold'){inp({l:true,ax:S.x+W.x,ay:S.y+W.y+420});st(a==='hold'?40:2);inp({ax:S.x+W.x,ay:S.y+W.y+420})}else p.actions.push({n:a});st(fz===W.h?36:12)}catch(e){bad.push(char+' '+a+': '+e.message);continue}
     if(fz!==W.h&&hp()!==h)bad.push(char+' hit somebody from the ladder with '+a);if(fz===W.h&&(p.fz!==W.h||from()>W.walk+.6))bad.push(char+' left the top with '+a);if(fz===W.h&&a!=='ult'&&a!=='ability'&&hp()!==h)bad.push(char+' reached the ground with '+a);
