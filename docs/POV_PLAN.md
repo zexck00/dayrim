@@ -1,10 +1,67 @@
 # Third-person play: problems found and plan
 
-**Updated 2026-12-17.** Section 0 is what the owner's lists of 2026-12-16 and 17 changed, section 1 the open problems, and section 1a
-the order to fix them in, one phase at a time. Each phase ends with `npm test` and a look in the browser, and the owner plays it before
-the next one starts.
+**Updated 2026-12-17.** Start with the POV Fix Phases below: they are the plan, in order. Do one phase at a time. Every
+phase ends the same way: run `npm test`, look at it in the browser, update the docs, and the owner plays it before the next phase
+starts. "Problem 21" means row 21 of section 1.
 
-## 0. The owner's lists of 2026-12-16 and 17
+## POV Fix Phases 0 to 10
+
+### POV Fix Phase 0: the owner plays
+- **Do:** play everything in section 0 in third person, and answer the questions in section 2. No code changes.
+- **On:** the game at http://localhost:8080 or on dayrim-dev.
+- **Done when:** the owner's notes are written down: what to keep, what to change, what to undo.
+
+### POV Fix Phase 1: smooth frames
+- **Do:** stop the short freeze at the first kills of a run (problem 1). Count the shaders before and after the first kills; if they grow, prepare them while the stage loads.
+- **On:** `setAlpha` in `game/three/voxel.js`.
+- **Done when:** no pause over 50 ms in the first ten kills, measured in the browser.
+
+### POV Fix Phase 2: no silent failures
+- **Do:** when the 3D view breaks, show a short note with a "Try again" button instead of switching to 2D quietly (problem 2). Fix the test that fails at random (problem 19).
+- **On:** the 3D error handling in `game/src/effects3d.js`; `offLine` in `finGoalAt` in `game/src/game.js`.
+- **Done when:** the note shows on a forced error, and the Z-144 check passes 200 times in a row.
+
+### POV Fix Phase 3: holding and gold
+- **Do:** make sure a long hold never breaks (problem 24). Set the gold numbers from the owner's notes: +15% and +10%, the stun chances, the staff blast, the Gunslinger's blasts (problem 21).
+- **On:** `mouseButtons` in `game/src/ui.js`; `GOLD`, `STAFF`, `SLINGER.held` in `game/src/game.js`.
+- **Done when:** the owner holds for 8 s twenty times with a real mouse and it never breaks, and agrees with the numbers.
+
+### POV Fix Phase 4: the Ranger
+- **Do:** set the trick arrow and Berserk numbers from the owner's notes (problem 21), draw a proper arrow on the cards (problem 26), and give Vanish to someone else or take it out (problem 25).
+- **On:** `ARROWS`, `BERSERK`, `shade` in `game/src/game.js`; `PICK` in `game/src/ui.js`.
+- **Done when:** the owner plays the Ranger through a stage and is happy with it.
+
+### POV Fix Phase 5: the camera
+- **Do:** check the still camera against walls, cliffs and houses; if it looks into a wall, let it come in for walls only (problem 22). Fade the shop's sign when it is close to the camera (problem 14).
+- **On:** `TP_K.hold` and `tpCam` in `game/src/effects3d.js`.
+- **Done when:** backing into any wall shows the hero, and nothing large blocks the start of a stage.
+
+### POV Fix Phase 6: aiming far
+- **Do:** let the longest shots be aimed in a storm (problem 4), thin leaves in the scope's line of sight (problem 5), and set how high and far shots aimed up go (`LOB`).
+- **On:** the fog and plants in `game/three/`; `LOB` in `game/src/game.js`.
+- **Done when:** a zoomed shot at full range can be aimed in any weather, and the owner likes the arc.
+
+### POV Fix Phase 7: enemies
+- **Do:** watch annoyed enemies in a crowded stage; shorten the 10 s or the walk if it feels unfair (problem 23).
+- **On:** `AI.mad` and `madHunt` in `game/src/game.js`.
+- **Done when:** the owner plays a crowded stage and says it feels right.
+
+### POV Fix Phase 8: fair numbers
+- **Do:** decide whether third person may stay stronger than the other views (problem 3), and make shots stop at the castle walls in every view (problem 7). Run the bot trial on all views.
+- **On:** `POVK`, `COMBO3`, `havenWall` in `game/src/game.js`; `game/tools/ai-trial.js`.
+- **Done when:** the bot trial clears about the same number of runs in every view, or the owner accepts the difference.
+
+### POV Fix Phase 9: the other three views
+- **Do:** the white floor at noon (6), the roof closing over a downed player (8), life text over the maximum (9), the missing tonic slot (10), dark lantern overlaps (12), the goal pointer losing a villain (15), the missing ground beside hills (16).
+- **On:** `HOUSE_PV`, `hudBody` and the lantern drawing in `game/src/`; the ground in `game/three/land.js`.
+- **Done when:** each has a picture before and after.
+
+### POV Fix Phase 10: details and the last check
+- **Do:** the clock words on dark stages (11), quest givers facing you (13), the Goliath faces (17), the Pixel 3D name plate (18), the watchtower's speed on Enhanced (20). Then everything in section 5 that nobody has checked: a real mouse, idle acts, the Swarm at the tower, online, phones, sounds.
+- **On:** across `game/src/` and `game/three/`.
+- **Done when:** section 1 is empty or every row left is a task in TASKS.md, and Z-196 is closed.
+
+## 0. The owner's lists of 2026-12-16 and 17 (played in POV Fix Phase 0)
 
 All built on `feature/aurora-horizon` (rows in [TASKS.md](TASKS.md)). Rule checks and agent looks only: **nobody has played them.**
 
@@ -64,20 +121,6 @@ Ordered by how much a player would notice.
 
 Seen once and never again, cause unknown: a gold "seen through walls" hero on the ladder (Close view), and a purple disc with something
 yellow on it on the ground (POV, Stage 1).
-
-## 1a. Phases: the order to fix them
-
-Numbers are the rows of section 1. One phase at a time; each ends with the full suite, a browser look and the owner playing it.
-
-| Phase | What | Rows | Done when |
-|---|---|---|---|
-| 1. Steady | The stutter at the first kills, the silent switch to 2D, and the check that fails at random | 1, 2, 19 | No pause over 50 ms at the first ten kills; an error shows a note with Try again; Z-144 passes 200 tries in a row |
-| 2. Play the new lists | The owner plays section 0 and says what feels wrong: hold and gold, Q zoom, the staff, bullets, trick arrows and Berserk, the still camera, annoyed enemies | 21 to 26 | Each item kept, retuned or undone on the owner's word |
-| 3. Aim and view in third person | Fog in storms, leaves in the scope, the shop sign at the camera, the see-through camera inside buildings | 4, 5, 14, 22 | The longest shot can be aimed in any weather, and nothing blocks the scope or the camera |
-| 4. Fair numbers | Third person hits harder than the other views; the new gold, staff and Berserk numbers; shots over the walls outside third person | 3, 7, 21 | A bot trial on every view within a few clears of each other, and the owner happy with the feel |
-| 5. The other three views | The white floor, the closing roof, life text, the tonic slot, lantern circles, the goal pointer, the missing ground | 6, 8, 9, 10, 12, 15, 16 | Each fixed with a picture before and after |
-| 6. Details | Clock words, quest givers facing you, Goliath faces, the Pixel 3D plate, the watchtower's speed on Enhanced, the arrow card icon | 11, 13, 17, 18, 20, 26 | Each fixed or dropped by the owner |
-| 7. Not checked yet | Section 5: a person with a real mouse, idle acts, the Swarm at the tower, online, phones, sounds | section 5 | Each tried once and written down |
 
 ## 2. Choices the owner should confirm
 
