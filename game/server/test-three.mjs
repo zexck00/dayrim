@@ -109,7 +109,7 @@ ok(worst<1,'ground points land on the same screen pixel as in 2D (within '+worst
 {const fs=await import('node:fs'),fx=fs.readFileSync(new URL('../src/effects3d.js',import.meta.url),'utf8'),rd=fs.readFileSync(new URL('../src/render.js',import.meta.url),'utf8'),{WXU}=await import('../three/weather.js');
  ok(/VX_MARK_K=\{life:12,foot:6,max:64,lite:16\}/.test(fx)&&/while\(VX_MARK\.length>=max\)VX_MARK\.shift\(\)/.test(fx)&&/drawDecals\(inView\);if\(VX\)vxMarks\(\)/.test(rd)&&/marks/.test(fx.match(/VX_CUTS=\[[^\]]*\]/)[0]),'ground marks are pooled at 64 (16 on light voxel), fade over 12 s, are drawn on the voxel ground, and the speed check can turn them off');
  ok((fx.match(/function vxPuffs\(/g)||[]).length===1&&/function vxDust\(/.test(fx)&&/vxDust\(\);vxBlobs\(\)/.test(fx),'running and dodge dust draws (no other function shares its name), and every body gets a contact shadow');
- ok(WXU.push.value.length===8&&WXU.push.value.every(v=>v.w===0)&&/slice\(0,8\)/.test(fx),'plants are pushed aside by at most 8 pushers, none when nobody is near')}
+ ok(WXU.push.value.length===16&&WXU.push.value.every(v=>v.w===0)&&/slice\(0,16\)/.test(fx)&&/for\(const e of G\.enemies\|\|\[\]\)body\(e,/.test(fx)&&/for\(const c of G\.npcs\|\|\[\]\)body\(c,/.test(fx),'plants are pushed aside by at most 16 pushers (players, enemies, villagers and animals), none when nobody is near')}
 
 // Chibi art to voxels: a 4×4 square seen from the front (red) and side (green) becomes a 4×4×4 block, front red
 {const w=8,h=8,img=(r,g,b)=>{const d=new Uint8ClampedArray(w*h*4);for(let y=2;y<6;y++)for(let x=2;x<6;x++){const i=(y*w+x)*4;d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255}return d};
@@ -410,6 +410,27 @@ ok(['lootGold','lootPotion','lootFast','lootMagic','lootStamina','lootGem'].ever
   const st={map,ground,MW,MH,T,chunks:[{tx0:0,ty0:0,tx1:MW,ty1:MH,canvas:cv(MW*T,MH*T)}],props,avoid:[],biome:null};
   try{const full=buildLand(st,STAGE_THEMES[0],false),lite=buildLand(st,STAGE_THEMES[0],true),a=full.userData.blocks,b=lite.userData.blocks;
     ok(b>0&&b<a*.5&&lite.userData.light&&!full.userData.light,'the phone landscape uses under half the pieces ('+b+' of '+a+')')}finally{globalThis.document=keep}}
+// GRAPHIC_UP_PLAN Phase 2 (2026-12-17): a stage packed with plants, seen in third person with every stage's theme, stays inside the scenery budget
+// (world.js BUDGET.scenery), and far trees become flat cards once the world can make them (cards.js; here a stand-in, as node has no GPU)
+{const cv=(w=4,h=4)=>({width:w,height:h,getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(90)}),putImageData(){},fillRect(){},drawImage(){}})});
+  const {LOD,BUDGET}=await import('../three/world.js'),{CARD}=await import('../three/vegetation.js'),{InstancedMesh,BufferGeometry,BufferAttribute,MeshBasicMaterial}=await import('../vendor/three.module.js');
+  const keep=globalThis.document;globalThis.document={createElement:()=>cv()};
+  const MW=150,MH=100,T=40,map=new Uint8Array(MW*MH),ground=new Uint8Array(MW*MH);
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=y*MW+x;if(x<2||y<2||x>=MW-2||y>=MH-2)map[i]=1;ground[i]=Math.abs(x-75+Math.sin(y*.2)*4)<3?3:Math.abs(y-50)<2?1:0}
+  let h=1;const rnd=()=>(h=Math.imul(h^h>>>15,2246822519)+0x9e3779b9|0,(h>>>0)/4294967296),props=[];
+  for(const [t,n] of Object.entries({tree:2600,shrub:1400,grass:6000,flower:900,rock:500,fern:600}))for(let i=0;i<n;i++){const x=(3+rnd()*(MW-6))*T,y=(3+rnd()*(MH-6))*T;if(ground[(x/T|0)+(y/T|0)*MW]!==3)props.push({t,v:i,x,y})}
+  const st={map,ground,MW,MH,T,chunks:[{tx0:0,ty0:0,tx1:MW,ty1:MH,canvas:cv(MW*T,MH*T)}],props,avoid:[],biome:null};
+  const lodAt=(sx,sy,fx,fy)=>{const x=sx*T,y=sy*T,tx=1;return{x,y,near:LOD.near,dim:LOD.dim,card:LOD.card,thin:LOD.thin,sx:x+fx*300,sy:y+fy*300,sr:LOD.shade*1.15,fx,fy,rx:-fy,ry:fx,tx:tx+(1+tx*tx)*LOD.turn*1.1,max:2600}};
+  const cost=(root,lod)=>{for(let k=0;k<80&&root.userData.update(()=>true,lod);k++);let calls=0,tris=0,cards=0;
+    root.traverse(o=>{if(!o.isMesh||!o.visible)return;for(let p=o.parent;p;p=p.parent)if(!p.visible)return;const g=o.geometry,c=o.isInstancedMesh?o.count:1;if(!c)return;calls++;tris+=(g.index?g.index.count:g.attributes.position.count)/3*c;if(o.userData.card)cards+=c});return{calls,tris,cards}};
+  const spots=[[20,50,1,0],[75,95,0,-1]];
+  try{let worst={calls:0,tris:0},over='',base=null;
+    for(const th of STAGE_THEMES){const root=buildLand(st,th,false);for(const s of spots){const c=cost(root,lodAt(...s));base=base||c;worst.calls=Math.max(worst.calls,c.calls);worst.tris=Math.max(worst.tris,c.tris);if(c.calls>BUDGET.scenery.calls||c.tris>BUDGET.scenery.tris)over=over||th.n}root.userData.dispose()}
+    ok(!over,'a stage packed with plants stays inside the scenery budget in third person on all 10 stages (worst '+worst.calls+' draws and '+(worst.tris/1e6).toFixed(2)+'M triangles, budget '+BUDGET.scenery.calls+' and '+(BUDGET.scenery.tris/1e6).toFixed(1)+'M)'+(over?', over on '+over:''));
+    const q=new BufferGeometry();q.setAttribute('position',new BufferAttribute(new Float32Array(12),3));q.setIndex([0,1,2,0,2,3]);CARD.make=(b,n)=>{const im=new InstancedMesh(q,new MeshBasicMaterial(),n);im.userData.card=1;return im};
+    const root=buildLand(st,STAGE_THEMES[0],false),c=cost(root,lodAt(...spots[0]));root.userData.dispose();
+    ok(c.cards>100&&c.tris<base.tris,'far trees become flat cards ('+c.cards+' cards, '+Math.round((base.tris-c.tris)/1000)+'k fewer triangles)')}
+  finally{CARD.make=null;globalThis.document=keep}}
 // Phase 10: voxel is a saved graphics choice (Classic 2D, Pixel 3D, Voxel); the old separate voxel button is gone
 {const fs=await import('node:fs');const h=fs.readFileSync(new URL('../dayrim.html',import.meta.url),'utf8');
   ok(!h.includes('id="voxbtn"')&&/const GFX_MODES=\['classic','pixel3d','voxel'\]/.test(h)&&h.includes("VX={on:false,end:Infinity,starting:false,want:gfxMode()==='voxel'}"),'voxel is the third Graphics choice and the old voxel button is gone');
@@ -423,7 +444,7 @@ ok(['lootGold','lootPotion','lootFast','lootMagic','lootStamina','lootGem'].ever
     ok(lib.length>500&&fxs.length>500&&!/texture2D\(/.test(lib)&&!/texture2D\(/.test(fxs)&&(post.match(/if\(ray>0\.\)\{/g)||[]).length>=3,'the Enhanced ray work reads at an explicit level and sits behind its own uniform test')}
   {const bake=fs.readFileSync(new URL('../three/bake.js',import.meta.url),'utf8');
     ok(/export function createBake/.test(bake)&&/const SKY=/.test(bake)&&/const SUN=/.test(bake)&&/overrideMaterial=onlyDepth/.test(bake),'the stage bake draws the land from above and traces sky shade and sun shadow heights through it');
-    ok(/light\.shadowRes\(fx&&fx\.shadowMax\?4096:big\?2048:1024\)/.test(world)&&/fx&&vox&&lastSt&&\(fx\.sky\|\|fx\.lampShadow\|\|fx\.beams\)/.test(world),'Standard keeps the 1024 hard sun shadow map and never bakes; Enhanced asks for sharper shadows and the bake only when an effect needs them')}
+    ok(/light\.shadowRes\(fx&&fx\.shadowMax\?4096:big\|\|hd\?2048:1024\)/.test(world)&&/fx&&vox&&lastSt&&\(fx\.sky\|\|fx\.lampShadow\|\|fx\.beams\)/.test(world),'Standard keeps the 1024 sun shadow map (2048 in HD third person) and never bakes; Enhanced asks for sharper shadows and the bake only when an effect needs them')}
   const h=fs.readFileSync(new URL('../dayrim.html',import.meta.url),'utf8');
   ok(/function vxStepDown\(\)\{\s*if\(hybridRays\(\)\)\{vxSpeedReset\(\);if\(!VX_SPD\.rayTip&&G&&G\.mode==='play'\)\{VX_SPD\.rayTip=true;G\.banner=\{[^}]*\}\}return\}/.test(h)&&!/store\.set\('dayrim-voxfx'/.test(h.slice(h.indexOf('function vxStepDown'),h.indexOf('function vxButton'))),'the speed check never turns Enhanced off or cuts other voxel extras under it; it shows a tip once');
   // FPS meter (owner request 2026-12-09): hidden by default, fed only by voxel frames, hidden again when the voxel view stops

@@ -587,7 +587,7 @@ then for half-size bodies in that view. Nobody has played it.
 ### Playing in third person (2026-12-12 and 13, prototype, Z-188 to Z-195)
 
 The owner's list of 2026-12-12 turned the fourth view into a way to play, with its own controls, display and rules, and asked for a watchtower on
-both castles. What is in the code is in HANDOFF.md ("Current prototypes"), what is wrong or undecided in [POV_PLAN.md](POV_PLAN.md). Three things
+both castles. What is in the code is in HANDOFF.md ("Current prototypes"), what is wrong or undecided in [GRAPHIC_UP_PLAN.md](GRAPHIC_UP_PLAN.md). Three things
 changed for the camera:
 
 - **One aim.** The mouse steers one direction (`TP.yaw`, `TP.el`). The camera and the head follow it together, so the crosshair always stands on the

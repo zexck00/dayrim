@@ -30,6 +30,12 @@ let voxFxSaved=store.get('dayrim-voxfx')==='enhanced';
 const voxFx=()=>voxFxSaved&&!coarsePointer()?'enhanced':'standard';
 function setVoxFx(v){voxFxSaved=v==='enhanced';store.set('dayrim-voxfx',voxFxSaved?'enhanced':'')}
 const hybridRays=()=>W3.opts.ray!==undefined?!!W3.opts.ray:voxFx()==='enhanced';
+/* Third person in HD (GRAPHIC_UP_PLAN Phase 1, owner 2026-12-17): third person is drawn smooth, with soft shadows and smoothed edges;
+   the other views keep the voxel look. dayrim-tphd = 'on' or 'off', unset for the default: on, except on touch screens.
+   DAYRIM_GFX.hd=true/false forces it. The setting also picks the shadow type for every view (world.js setHD). */
+let tpHdSaved=store.get('dayrim-tphd');
+const tpHd=()=>W3.opts.hd!==undefined?!!W3.opts.hd:tpHdSaved==='on'?true:tpHdSaved==='off'?false:!coarsePointer();
+function setTpHd(on){tpHdSaved=on?'on':'off';store.set('dayrim-tphd',tpHdSaved);if(FX3.layer)FX3.layer.setHD(tpHd())}
 /* Enhanced presets (D-69, owner request 2026-12-09): Low, Medium, High and Max switch on a growing set of effects, cheapest
    first; changing any single effect in Settings makes it Custom. dayrim-voxq holds the preset, dayrim-voxfeat the Custom list.
    Low: nearly free each frame (sharper sun shadows, sky shade baked once per stage, a sun rim on characters, water glint).
@@ -53,7 +59,7 @@ function vxFx(){if(!hybridRays())return null;const o=W3.opts.fx,key=voxQSaved+(o
 async function setFx3(on){
   FX3.enabled=on;fx3Button.textContent=gfxLabel();fx3Button.setAttribute('aria-pressed',String(on));
   if(!on){fx3Canvas.hidden=true;return}if(FX3.layer||FX3.loading)return;FX3.loading=true;
-  try{const mod=await import(new URL(THREE_WORLD_URL,document.baseURI).href);FX3.mod=mod;FX3.layer=mod.createWorld(fx3Canvas);FX3.layer.setVoxel(false,vxLight());FX3.failed=false;W3.w=null}
+  try{const mod=await import(new URL(THREE_WORLD_URL,document.baseURI).href);FX3.mod=mod;FX3.layer=mod.createWorld(fx3Canvas);FX3.layer.setHD(tpHd());FX3.layer.setVoxel(false,vxLight());FX3.failed=false;W3.w=null}
   catch(e){console.warn('Pixel 3D unavailable',e);FX3.failed=true;FX3.enabled=false;fx3Button.textContent=gfxLabel();fx3Button.setAttribute('aria-pressed','false');fx3Canvas.hidden=true}
   finally{FX3.loading=false}
 }
@@ -86,7 +92,7 @@ function w3Stage(){
   W3.props.clear();W3.veg=new Set(FX3.layer.vegKinds);
   // the stage picks its theme, plants, scattered extras and water; the safehouse and gate stay clear
   const avoid=[G.safe&&{x:G.safe.x,y:G.safe.y,r:300,w:HAVEN.w/2+8,h:HAVEN.d/2+8},G.gate&&{x:G.gate.x,y:G.gate.y,r:120}].filter(Boolean);
-  W3.theme=FX3.layer.setStage({isle:G.w.isle,bld:G.w.bld,deckEW:deckWays(),map:G.w.map,ground:G.w.ground,MW,MH,T,chunks,edge:(look?BIOMES[STAGES[look-1].biome]:G.w.biome).w[2],stage:look||G.stage,story:!look&&!!G.story,ci:G.story?G.story.ci:0,props:G.w.props,avoid,biome:G.w.biome});
+  W3.theme=FX3.layer.setStage({isle:G.w.isle,bld:G.w.bld,deckEW:deckWays(),map:viewMap(),ground:G.w.ground,fall:G.w.fall||null,bridges:G.w.bridges||null,river:G.w.river||null,MW,MH,T,chunks,edge:(look?BIOMES[STAGES[look-1].biome]:G.w.biome).w[2],stage:look||G.stage,story:!look&&!!G.story,ci:G.story?G.story.ci:0,props:G.w.props,avoid,biome:G.w.biome});
   W3.w=G.w;W3.look=look;
 }
 
@@ -182,7 +188,7 @@ function w3End(lt){
   // back to the screen with the usual world transform, for damage numbers and callouts
   ctx.setTransform(zoom*dpr,0,0,zoom*dpr,(W/2-W3.f.cx*zoom)*dpr,(H/2-W3.f.cy*zoom)*dpr);
   if(W3.f.iso){vxShrink();vxDust();vxBlobs()}
-  W3.frame=Object.assign({W,H,dpr,cards:W3.cards,opts:W3.f.iso?{pal:false,ink:false,dither:false}:W3.opts,heroes:W3.heroes,blocks:W3.blocks,hero:W3.f.iso&&G.p&&!(G.p.deadT>0)?{x:G.p.x,y:G.p.y,z:G.p.fz||0}:null,fade:W3.opts.wallFade!==false&&!(G.p&&G.p.fz>150),tide:G.tide||0,wx:{snow:WV.snow,wet:WV.wet,rain:WV.rain,wind:WV.wind,dir:WV.dir,gloom:Math.min(1,WV.gloom),storm:WV.storm||0,flash:WV.flash||0}},W3.f,lt,W3.f.iso?{fx:vxFx(),fxDbg:W3.opts.fxDebug||0,dark:lt.night,lamp:vxLamp(),outline:W3.opts.outline!==false,xray:W3.opts.xray!==false,fg:vxFgKind(),still:camCalm()||reduced,fgSeed:G.stage||1,hour:G.stage===8&&!G.story&&W3.f.cam&&W3.f.cam.tp>.5?0:G.hour,murk:vxMurk(),stage:G.stage,cut:vxCuts(),push:vxPushers(),tp:W3.f.cam&&W3.f.cam.tp||0,zb:vxBlur()}:{});
+  W3.frame=Object.assign({W,H,dpr,cards:W3.cards,opts:W3.f.iso?{pal:false,ink:false,dither:false}:W3.opts,heroes:W3.heroes,blocks:W3.blocks,hero:W3.f.iso&&G.p&&!(G.p.deadT>0)?{x:G.p.x,y:G.p.y,z:G.p.fz||0}:null,fade:W3.opts.wallFade!==false&&!(G.p&&G.p.fz>150),tide:G.tide||0,wx:{snow:WV.snow,wet:WV.wet,rain:WV.rain,wind:WV.wind,dir:WV.dir,gloom:Math.min(1,WV.gloom),storm:WV.storm||0,flash:WV.flash||0}},W3.f,lt,W3.f.iso?{fx:vxFx(),fxDbg:W3.opts.fxDebug||0,dark:lt.night,lamp:vxLamp(),outline:W3.opts.outline!==false,xray:W3.opts.xray!==false,fg:vxFgKind(),still:camCalm()||reduced,fgSeed:G.stage||1,hour:G.stage===8&&!G.story&&W3.f.cam&&W3.f.cam.tp>.5?0:G.hour,murk:vxMurk(),stage:G.stage,cut:vxCuts(),push:vxPushers(),tp:W3.f.cam&&W3.f.cam.tp||0,zb:vxBlur(),hd:tpHd()}:{});
   // text held back from the pixel layer is drawn here at full screen resolution
   const o=FX3.layer.overCtx,S=ctx.getTransform(),list=W3.f.iso?(FX3.layer.underCtx.__txt||[]):(o.__txt||[]);ctx.save();
   let far=1;for(const t of list){if(W3.f.iso){const m=W3.baseInv.multiply(t.m),p=m.transformPoint(new DOMPoint(t.x,t.y)),a=vxAnchor(p.x,p.y),P=vxScreen(a.x,a.y,a.z+(a.f||0)),pv=W3.f.cam&&W3.f.cam.tp>.5&&G.p,k=pv?clamp(.4+P.k*.22,.7,1.25):W3.f.s;far=pv?clamp((720-Math.hypot(a.x-G.p.x,a.y-G.p.y))/160,0,1):1;if(far<=0||pv&&P.w<CAM_NEAR_TP)continue;
@@ -204,7 +210,9 @@ function fpsTick(now,on){
   const d=FPS.last?now-FPS.last:0;FPS.last=now;
   if(!d||d>5000){FPS.from=now;FPS.n=FPS.worst=0;return}// the first frame, or a hidden tab (menus reset it above), starts a fresh count
   FPS.n++;if(d>FPS.worst)FPS.worst=d;const t=now-FPS.from;if(t<500)return;
-  const f=FPS.n*1000/t;fpsEl.textContent=(f<10?f.toFixed(1):Math.round(f))+' fps · worst '+Math.round(FPS.worst)+' ms · '+(hybridRays()?'Enhanced '+voxQSaved:'Standard');fpsEl.hidden=false;FPS.from=now;FPS.n=FPS.worst=0}
+  // GRAPHIC_UP_PLAN Phase 2: the frame's draw calls and triangles, with a mark when they pass the budget (world.js BUDGET)
+  const st=FX3.layer&&FX3.layer.stats?FX3.layer.stats().draw:null,dr=st?' · '+st.calls+' draws'+(st.calls>st.budget.calls?' (over)':'')+' · '+(st.tris/1e6).toFixed(1)+'M triangles'+(st.tris>st.budget.tris?' (over)':''):'';
+  const f=FPS.n*1000/t;fpsEl.textContent=(f<10?f.toFixed(1):Math.round(f))+' fps · worst '+Math.round(FPS.worst)+' ms · '+(hybridRays()?'Enhanced '+voxQSaved:'Standard')+(W3.frame&&W3.frame.tp>.5&&tpHd()?' HD':'')+dr;fpsEl.hidden=false;FPS.from=now;FPS.n=FPS.worst=0}
 function drawFx3(now){
   const show=!!(W3.frame&&w3On());fx3Canvas.hidden=!show;if(!show){fpsTick(0,false);W3.frame=null;return}
   const t0=performance.now();fpsTick(t0,!!W3.frame.iso);if(W3.frame.iso)vxSpeed(t0);
@@ -502,10 +510,13 @@ function vxMarks(){if(!W3.f||!W3.f.iso)return;vxMarksScan();if(!VX_MARK.length)r
 const VX_NOBLOB=new Set(['prop','house','wpn']);
 function vxBlobs(){const g=W3.uctx;if(!g)return;g.save();g.setTransform(W3.base);for(const h of W3.heroes){if(VX_NOBLOB.has(h.kind)||h.x===undefined||h.dead||h.up>0)continue;const r=(h.blob||12*(h.size||1))*(h.z>4?.7:1),q=g.createRadialGradient(h.x,h.y,0,h.x,h.y,r);
     q.addColorStop(0,'rgba(10,8,6,.34)');q.addColorStop(1,'rgba(10,8,6,0)');g.fillStyle=q;g.fillRect(h.x-r,h.y-r,r*2,r*2)}g.restore()}
-/* Plants push aside (A5): up to 8 pushers for the plant shader, the nearest players first, then blasts while they spread */
+/* Plants push aside (A5): up to 16 pushers for the plant shader, the nearest first: players, then enemies, villagers and animals
+   (owner, 2026-12-17: grass moves when any body crosses it), each by its size, then blasts while they spread */
 function vxPushers(){const out=[],p=G.p;if(!p||reduced)return out;for(const q of G.players||[p]){if(q.deadT>0||q.respawnT>0||q.fz>0)continue;out.push([q.x,q.y,44,1])}
+  const body=(o,r)=>{if(!o||o.dead||o.hp<=0||o.fz>0||o.x===undefined||Math.abs(o.x-p.x)>900||Math.abs(o.y-p.y)>900)return;out.push([o.x,o.y,Math.min(110,Math.max(26,r*2.6)),1])};
+  for(const e of G.enemies||[])body(e,e.r||12);for(const c of G.npcs||[])body(c,c.r||9);if(G.boss&&!(G.enemies||[]).includes(G.boss))body(G.boss,G.boss.r||30);
   for(const f of G.fx){if(f.k!=='ring'||!(f.to>=60)||!(f.m>0))continue;const u=1-f.t/f.m;if(u<0||u>1)continue;out.push([f.x,f.y,f.r+(f.to-f.r)*u+20,1.5*(1-u)])}
-  out.sort((a,b)=>Math.hypot(a[0]-p.x,a[1]-p.y)-Math.hypot(b[0]-p.x,b[1]-p.y));return out.slice(0,8)}
+  out.sort((a,b)=>Math.hypot(a[0]-p.x,a[1]-p.y)-Math.hypot(b[0]-p.x,b[1]-p.y));return out.slice(0,16)}
 /* foreground clumps for the follow camera: branches where the trees are thick, tall grass elsewhere (A3) */
 const vxFgKind=()=>W3.f&&W3.f.cam&&W3.f.cam.persp&&!(W3.f.cam.tp>0)&&!VX_SPD.light&&W3.opts.foreground!==false&&!VX_SPD.noFg&&G.mode!=='title'?(VCAM.dense>.3?'branch':'grass'):null;
 /* HUD markers use the same formula as the classic view, so this keeps their scale */

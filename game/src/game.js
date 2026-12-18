@@ -353,6 +353,16 @@ const salvage=it=>Math.max(2,Math.round(it.score*.25*(it.rar+1)));
 
 /* ---------- City generation ---------- */
 /* Procedural wilderness: cellular-automata cliffs, carved clearings joined by winding trails, then scattered vegetation. */
+/* GRAPHIC_UP_PLAN Phase 3 (owner 2026-12-17). RIVER.bridges: how many bridges cross the river on Stages 1 to 10 (the look sheet); end: no bridge
+   within this many rows of the waterfall's pool or the locked end; apart: bridges keep this share of the map's height between them. LAKE: n, how many lakes
+   (times the map's scale); rx, ry: their half-widths in tiles (the low end keeps every lake at least 10 by 8 tiles); clear: tiles kept free
+   round the start and the boss clearing, beyond the lake's own size; shore: tiles kept between a lake and the river; tries: spots tried each. */
+const RIVER={bridges:[1,2,2,1,1,2,1,2,1,2],end:4,apart:.3},LAKE={n:[1,2],rx:[5,8],ry:[4,6],clear:8,shore:4,tries:50};
+/* Phase 4 (owner 2026-12-17). FALL: the waterfall at the river's head, by the north edge. face: the row of the cliff's face; cliff: how far the
+   cliff reaches each side of the fall, in tiles; cave: the cave's half-width and half-depth behind the face; pool: the plunge pool's
+   half-width and half-depth. END: the locked end by the south edge. rows: the rows above the border where the river runs on out of reach;
+   gorge: the rock each side of it there. */
+const FALL={face:12,cliff:11,cave:[6,3],pool:[5,3]},END={rows:4,gorge:2};
 function genCity(){
   /* K scales routes, branches and counts with the map (1 at 78 tiles wide, 2 at 156) */
   const N=MW*MH,K=MW/78,map=new Uint8Array(N),ground=new Uint8Array(N),deco=new Uint8Array(N),bld=new Uint8Array(N),props=[],lamps=[];
@@ -369,17 +379,66 @@ function genCity(){
   for(let i=0;i<Math.round(4*K*K*.75);i++){const a=pick(nodes),bx=clamp(a.x+irnd(-14,14)*K,6,MW-7),by=clamp(a.y+irnd(-12,12)*K,6,MH-7);blob(bx,by,irnd(3,6),irnd(2,5));trail(a.x,a.y,bx,by)}
   // the haven castle stands at the corner of tile s (G.safe), so its whole floor and a ring round it are paved open ground, after the trails so no dirt path runs through it (the voxel ground stays flat on paving)
   {const hx=Math.ceil(HAVEN.w/2/T)+2,hy=Math.ceil(HAVEN.d/2/T)+2;for(let y=s.y-hy;y<s.y+hy;y++)for(let x=s.x-hx;x<s.x+hx;x++)open(x,y,2)}
-  /* A winding river across the middle of the map; trails cross it on bridges */
-  if(K>1){let x=irnd(Math.round(MW*.38),Math.round(MW*.62));const w=irnd(2,3),ph=rnd(0,TAU);
-    for(let y=2;y<MH-2;y++){x=clamp(Math.round(x+Math.sin(y*.18+ph)*.9+rnd(-.5,.5)),6,MW-7);
-      for(let a=-w;a<=w;a++){const tx=x+a,i=idx(tx,y);if(ground[i]===2)continue;map[i]=0;ground[i]=ground[i]===1?4:3}}}
+  /* The river (GRAPHIC_UP_PLAN Phase 3, owner 2026-12-17): one winding river runs across every map from north to south; the waterfall at its
+     head comes with Phase 4. It is shallow and can be waded anywhere, as before, but a trail no longer turns into a bridge where it meets
+     the water: each stage has its own number of bridges (RIVER.bridges, from the look sheet), each a straight deck from bank to bank with
+     a trail at both ends. rx: the river's middle on every row; rw: how far it reaches each side of it. */
+  const rx=new Int16Array(MH),rw=K>1?irnd(2,3):irnd(1,2),span=y=>[rx[y]-rw,rx[y]+rw];
+  {let x=irnd(Math.round(MW*.38),Math.round(MW*.62));const ph=rnd(0,TAU);for(let y=0;y<MH;y++){x=clamp(Math.round(x+Math.sin(y*.18+ph)*.9+rnd(-.5,.5)),6,MW-7);rx[y]=x}}
+  // Phase 4: the river starts in the waterfall's pool (centre wx, py) under the cliff's face (row fy) and is locked from row lockY down;
+  // sd: the side the ledge behind the fall comes in from (-1 west, 1 east); top, bot: the rows bridges may use
+  const fy=FALL.face,[pa,pb]=FALL.pool,[ca,cb]=FALL.cave,py=fy+2+pb,wx=rx[py],sd=rnd(0,1)<.5?-1:1,lockY=MH-2-END.rows,top=py+pb+RIVER.end,bot=lockY-RIVER.end;
+  for(let y=0;y<py;y++)rx[y]=wx;
+  const nb=RIVER.bridges[(((G&&G.stage)||1)-1)%RIVER.bridges.length]||1,trailAt=y=>{let n=0;const [a,b]=span(y);for(let x=a;x<=b;x++){const i=idx(x,y);if(!map[i]&&ground[i]===1)n++}return n};
+  // where the trails meet the river: runs of rows, the busiest first; bridges keep RIVER.apart of the map's height between them
+  const runs=[];for(let y=top;y<bot;y++)if(trailAt(y)){let e=y,n=0;while(e+1<bot&&trailAt(e+1))e++;for(let j=y;j<=e;j++)n+=trailAt(j);runs.push({y:Math.round((y+e)/2),n});y=e}
+  runs.sort((a,b)=>b.n-a.n);const rows=[],apart=y=>rows.every(v=>Math.abs(v-y)>=MH*RIVER.apart);
+  for(const q of runs)if(rows.length<nb&&apart(q.y))rows.push(q.y);
+  // too few crossings: a bridge where there is none, with a trail to it from the nearest clearing on each side
+  for(let t=0;rows.length<nb&&t<60;t++){const y=irnd(top,bot-1);if(!apart(y))continue;rows.push(y);const [a,b]=span(y),near=L=>L.reduce((m,n)=>!m||Math.hypot(n.x-a,n.y-y)<Math.hypot(m.x-a,m.y-y)?n:m,null),A=near(nodes.filter(n=>n.x<a-3)),B=near(nodes.filter(n=>n.x>b+3));
+    if(A)trail(A.x,A.y,a-3,y);if(B)trail(b+3,y,B.x,B.y)}
+  // each bridge is three rows wide, from the river's west bank to its east bank over those rows, all deck (Phase 6: a whole bridge is drawn
+  // over the rectangle), with two tiles of trail at each end
+  const bridges=rows.sort((a,b)=>a-b).map(y0=>{let a=MW,b=0;for(let y=y0-1;y<=y0+1;y++){const q=span(y);a=Math.min(a,q[0]);b=Math.max(b,q[1])}return{x0:a,x1:b,y0:y0-1,y1:y0+1}});
+  const lay=()=>{for(let y=py;y<lockY;y++){const [a,b]=span(y);for(let x=a;x<=b;x++){const i=idx(x,y);if(ground[i]===2)continue;map[i]=0;ground[i]=3}}
+    for(const B of bridges)for(let y=B.y0;y<=B.y1;y++){for(let x=B.x0;x<=B.x1;x++){const i=idx(x,y);map[i]=0;ground[i]=ground[i]===2?2:4}for(const x of [B.x0-1,B.x0-2,B.x1+1,B.x1+2]){const i=idx(x,y);map[i]=0;if(ground[i]!==2)ground[i]=1}}};
+  lay();
+  /* The waterfall (Phase 4): a cliff across the river's head, from row 2 down to the face and FALL.cliff tiles each side of the fall, that
+     nobody can climb. The water falls from its top into the pool. A ledge one tile wide runs along the foot of the face, behind the falling
+     water, from the bank on side sd to the cave's mouth, with the pool square against the face below it; the cave is a hollow behind the fall that you can walk round in. The locked end:
+     the river runs on past the bottom of the map in a gorge, out of reach (lock: water nobody can enter, drawn as water). fixed: tiles the
+     dug trails and the lakes keep off. */
+  const fixed=new Uint8Array(N),lock=new Uint8Array(N),ledge={y:fy+1,x0:Math.min(wx-1,wx+sd*(pa+2)),x1:Math.max(wx+1,wx+sd*(pa+2))};
+  for(let y=2;y<=fy+1;y++)for(let x=wx-FALL.cliff;x<=wx+FALL.cliff;x++){const i=idx(x,y);if(y===ledge.y&&x>=ledge.x0&&x<=ledge.x1){map[i]=0;ground[i]=2}else{map[i]=1;ground[i]=0;fixed[i]=1}}
+  for(let y=fy-1-2*cb;y<=fy;y++)for(let x=wx-ca;x<=wx+ca;x++){const i=idx(x,y);if(y===fy?Math.abs(x-wx)<=1:((x-wx)/(ca+.5))**2+((y-(fy-1-cb))/(cb+.5))**2<1){map[i]=0;ground[i]=2}}
+  for(let y=py-pb;y<=py+pb;y++)for(let x=wx-pa;x<=wx+pa;x++){const i=idx(x,y);if(y<=py?Math.abs(x-wx)<=pa:((x-wx)/(pa+.5))**2+((y-py)/(pb+.5))**2<1){map[i]=0;ground[i]=3;fixed[i]=1}}
+  for(let y=lockY;y<MH;y++){const [a,b]=span(y);for(let x=a-END.gorge;x<=b+END.gorge;x++){const i=idx(x,y);map[i]=1;fixed[i]=1;if(x>=a&&x<=b){ground[i]=3;lock[i]=1}else ground[i]=0}}
+  /* Dry ways (Phase 3): from the haven to every bridge's west end and from its east end to the boss clearing, and (Phase 4) from the ledge's
+     outer end to its bank, never through water. Where there is none, a trail is dug from there along the shortest way through land and
+     walls (never the cliff, the pool or the gorge) to ground that has one. keep: the tiles of these ways, which the lakes stay off. */
+  const keep=new Uint8Array(N),wet=c=>ground[c]===3||ground[c]===4,wayFrom=n=>{const par=new Int32Array(N).fill(-1),st=idx(n.x,n.y),q=[st];par[st]=st;
+    for(let h=0;h<q.length;h++){const c=q[h];for(const o of[c-1,c+1,c-MW,c+MW])if(par[o]<0&&!map[o]&&!wet(o)){par[o]=c;q.push(o)}}return par};
+  const dig=(c,to)=>{const par=new Int32Array(N).fill(-1),q=[c];par[c]=c;
+    for(let h=0;h<q.length;h++){const k=q[h];if(to[k]>=0){for(let j=k;;j=par[j]){const x=j%MW,y=j/MW|0;for(const [a,b] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const o=idx(x+a,y+b);if(!wet(o)&&!fixed[o])open(x+a,y+b,ground[o]===2?2:1)}if(j===c)break}return}
+      for(const o of[k-1,k+1,k-MW,k+MW]){const x=o%MW,y=o/MW|0;if(par[o]<0&&x>1&&y>1&&x<MW-2&&y<MH-2&&!wet(o)&&!fixed[o]){par[o]=k;q.push(o)}}}};
+  const way=(n,c)=>{let par=wayFrom(n);if(par[c]<0){dig(c,par);par=wayFrom(n)}if(par[c]>=0)for(let k=c;par[k]!==k;k=par[k])keep[k]=1};
+  way(sd<0?s:e,idx(sd<0?ledge.x0:ledge.x1,ledge.y));
+  for(const B of bridges){const m=(B.y0+B.y1)>>1;way(s,idx(B.x0-1,m));way(e,idx(B.x1+1,m))}
   // keep only ground that can be walked to from the start
   const seen=new Uint8Array(N),q=[idx(s.x,s.y)];seen[q[0]]=1;for(let h=0;h<q.length;h++){const c=q[h];for(const n of[c-1,c+1,c-MW,c+MW])if(n>=0&&n<N&&!map[n]&&!seen[n]){seen[n]=1;q.push(n)}}
   for(let i=0;i<N;i++)if(!seen[i])map[i]=1;
-  // shallow ponds you can wade through; where the path crosses one, it becomes a wooden bridge
-  const pond=(cx,cy,rx,ry)=>{for(let y=cy-ry-1;y<=cy+ry+1;y++)for(let x=cx-rx-1;x<=cx+rx+1;x++){if(x<2||y<2||x>=MW-2||y>=MH-2)continue;const i=idx(x,y),d=((x-cx)/rx)**2+((y-cy)/ry)**2+rnd(-.15,.15);if(d<1&&!map[i]&&ground[i]!==2)ground[i]=ground[i]===1||ground[i]===4?4:3}};
-  {const mids=nodes.slice(1,-1);for(let k=Math.min(mids.length,Math.round(K));k>0;k--){const n=pick(mids);pond(n.x,n.y,irnd(2,3+Math.round(K)),irnd(2,2+Math.round(K)))}
-   for(let k=Math.round(irnd(1,3)*K*1.5);k>0;k--){for(let t=0;t<30;t++){const x=irnd(4,MW-5),y=irnd(4,MH-5);if(!map[idx(x,y)]&&Math.hypot(x-s.x,y-s.y)>10&&Math.hypot(x-e.x,y-e.y)>10){pond(x,y,irnd(2,3+Math.round(K*1.5)),irnd(1,2+Math.round(K)));break}}}}
+  for(const n of [s,e])keep[idx(n.x,n.y)]=1;
+  /* Lakes (Phase 3): big and shallow, never a puddle: at least LAKE.rx[0]*2 by LAKE.ry[0]*2 tiles. Each is placed where it covers the fewest
+     trail tiles (none when it can) and never on paving, a bridge, a dry way, the cliff, the pool or the gorge, away from the start, the boss and the river; walls
+     inside it are opened, so it is whole. A trail it does cover simply runs into the water: lakes have no bridges. */
+  const lakes=[],inLake=(x,y,L,g)=>((x-L.x)/(L.a+g))**2+((y-L.y)/(L.b+g))**2<1;
+  for(let k=Math.max(1,Math.round(irnd(LAKE.n[0],LAKE.n[1])*K*.75));k>0;k--){let best=null;
+    for(let t=0;t<LAKE.tries;t++){const L={x:irnd(8,MW-9),y:irnd(8,MH-9),a:irnd(LAKE.rx[0],LAKE.rx[1]+Math.round(K)),b:irnd(LAKE.ry[0],LAKE.ry[1]+Math.round(K))};
+      if(map[idx(L.x,L.y)]||Math.hypot(L.x-s.x,L.y-s.y)<LAKE.clear+L.a||Math.hypot(L.x-e.x,L.y-e.y)<LAKE.clear+L.a||rx.some((v,y)=>Math.abs(y-L.y)<=L.b+1&&Math.abs(L.x-v)<L.a+rw+LAKE.shore)||L.x-L.a<4||L.y-L.b<4||L.x+L.a>MW-5||L.y+L.b>MH-5||lakes.some(o=>Math.hypot(o.x-L.x,o.y-L.y)<o.a+L.a+3))continue;
+      let n=0;for(let y=L.y-L.b-1;y<=L.y+L.b+1;y++)for(let x=L.x-L.a-1;x<=L.x+L.a+1;x++){const i=idx(x,y),g=ground[i];if((g===1||g===2||g===4||keep[i]||fixed[i])&&inLake(x,y,L,1))n+=g===1&&!keep[i]?1:50}
+      L.n=n;if(!best||n<best.n)best=L;if(!n)break}
+    if(!best||best.n>=50)continue;lakes.push(best);
+    for(let y=best.y-best.b-1;y<=best.y+best.b+1;y++)for(let x=best.x-best.a-1;x<=best.x+best.a+1;x++){const i=idx(x,y);if(ground[i]!==2&&ground[i]!==4&&((x-best.x)/best.a)**2+((y-best.y)/best.b)**2+rnd(-.06,.06)<1){map[i]=0;ground[i]=3}}}
   const biome=BIOMES[STAGES[((G&&G.stage)||1)-1].biome];
   const put=(t,x,y,v)=>props.push({t,x:(x+rnd(.1,.9))*T,y:(y+rnd(.1,.9))*T,v});
   for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){const i=idx(x,y),d=deco[i],nearWall=map[idx(x-1,y)]||map[idx(x+1,y)]||map[idx(x,y-1)]||map[idx(x,y+1)];
@@ -403,11 +462,15 @@ function genCity(){
     const rx=irnd(2,3),ry=irnd(1,2);for(let y=Math.max(2,c.y-ry);y<=Math.min(MH-3,c.y+ry);y++)for(let x=Math.max(2,c.x-rx);x<=Math.min(MW-3,c.x+rx);x++){const i=idx(x,y);if(!map[i]&&!ground[i]&&((x-c.x)/rx)**2+((y-c.y)/ry)**2<=1.1)isle[i]=1}}
   const openList=[];for(let i=0;i<N;i++)if(!map[i])openList.push(i);
   mctx.fillStyle='#14181c';mctx.fillRect(0,0,MW,MH);
-  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=idx(x,y);if(map[i])continue;mctx.fillStyle=thicket[i]?biome.leaf[0]:ground[i]===1?biome.d:ground[i]===2?'#a89a7c':ground[i]===3?biome.wa[1]:ground[i]===4?'#7a5a38':biome.g[0];mctx.fillRect(x,y,1,1)}
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=idx(x,y);if(map[i]&&!lock[i])continue;mctx.fillStyle=thicket[i]?biome.leaf[0]:ground[i]===1?biome.d:ground[i]===2?'#a89a7c':ground[i]===3?biome.wa[1]:ground[i]===4?'#7a5a38':biome.g[0];mctx.fillRect(x,y,1,1)}
 
-  return{map,ground,deco,bld,props,lamps,thicket,cover,isle:STAGES[((G&&G.stage)||1)-1].islands?isle:null,cars:[],open:openList,biome,start:{x:s.x-6,y:s.y-5},boss:{x:e.x-6,y:e.y-5},flow:new Int16Array(N),queue:new Int32Array(N)};
+  return{map,ground,deco,bld,props,lamps,thicket,cover,isle:STAGES[((G&&G.stage)||1)-1].islands?isle:null,cars:[],open:openList,biome,start:{x:s.x-6,y:s.y-5},boss:{x:e.x-6,y:e.y-5},flow:new Int16Array(N),queue:new Int32Array(N),river:{x:rx,w:rw},bridges,lakes,
+    fall:{x:wx,face:fy,cliff:FALL.cliff,pool:{x:wx,y:py,a:pa,b:pb},ledge,cave:{x:wx,y:fy-1-cb,a:ca,b:cb}},lock,lockY};
 }
 const wall=(tx,ty)=>tx<0||ty<0||tx>=MW||ty>=MH||G.w.map[idx(tx,ty)]===1;
+/* The cave behind the waterfall (Phase 4), the zone for its song (Phase 8): any open tile inside the waterfall's cliff, which holds only the
+   cave and its mouth. Maps are built from the seed on both sides, so nothing is sent. */
+const inCave=o=>{const W=G&&G.w,f=W&&W.fall;if(!f||!o)return false;const tx=o.x/T|0,ty=o.y/T|0;return ty>=2&&ty<=f.face&&Math.abs(tx-f.x)<=FALL.cliff&&!W.map[idx(tx,ty)]};
 /* The haven's house (owner request 2026-11-30): solid walls round G.safe with a wide door gap in the south wall, so
    nobody (players, teammates, enemies, shots) passes through them. Keep in step with HOUSE in three/voxel.js (w, d,
    doorW); test-three checks it. Anyone inside the house counts as at the haven, so every station's menu works.

@@ -108,7 +108,7 @@ function loopBlend(s,b){let q=BLENDED.get(b);if(!q){const off=loopTrim(s,b),i=Ma
   s.loop=true;s.loopStart=q.a;s.loopEnd=q.z;return q.off}
 /* Under the victory music the ambience comes back softly (AMB_UNDER), then rises to full when the music ends (2026-12-08) */
 const AMB_UNDER=.35;
-function gameAmbience(){const want=!muted&&!!ac&&!!G&&G.mode!=='title'&&!G.boss,now=ac?ac.currentTime:0,lvl=victoryOn()?AMB_UNDER:1;
+function gameAmbience(){const want=!muted&&!!ac&&!!G&&G.mode!=='title'&&!G.boss,now=ac?ac.currentTime:0,lvl=victoryOn()?AMB_UNDER:caveSrc?CAVE.under:1;
   if(!want){if(!ambGain)return;const m=ambGain,ss=Object.values(ambGains);ambGain=null;ambGains={};try{m.gain.cancelScheduledValues(now);m.gain.setValueAtTime(m.gain.value,now);m.gain.linearRampToValueAtTime(0,now+1);ss.forEach(g=>g.src.stop(now+1.05))}catch(e){}return}
   try{if(!ambGain){ambGain=ac.createGain();ambGain.gain.setValueAtTime(0,now);ambGain.gain.linearRampToValueAtTime(lvl,now+2.5);ambGain.lvl=lvl;ambGain.connect(ac.destination)}
     else if(ambGain.lvl!==lvl){ambGain.lvl=lvl;ambGain.gain.cancelScheduledValues(now);ambGain.gain.setValueAtTime(ambGain.gain.value,now);ambGain.gain.linearRampToValueAtTime(lvl,now+2.5)}
@@ -116,4 +116,20 @@ function gameAmbience(){const want=!muted&&!!ac&&!!G&&G.mode!=='title'&&!G.boss,
       if(!g){if(on<.004||!SOUND_BUF[k])continue;const s=ac.createBufferSource();g=ac.createGain();s.buffer=SOUND_BUF[k];const off=loopBlend(s,SOUND_BUF[k]);g.gain.value=0;g.src=s;g.want=-1;s.connect(g).connect(ambGain);s.start(now,off);ambGains[k]=g}
       if(on<.004){g.idle=g.idle||now;if(now-g.idle>9){try{g.src.stop()}catch(e){}g.disconnect();delete ambGains[k];continue}}else g.idle=0;
       if(Math.abs(on-g.want)>.004){g.want=on;g.gain.setTargetAtTime(on,now,k==='ambA'?BIRDS.fade/3:1.4)}}}catch(e){}}
+/* The waterfall's roar (GRAPHIC_UP_PLAN Phase 8): made here from noise, nothing recorded. It grows as you come to the falling water: full
+   within ROAR.near of where it lands, gone past ROAR.far. In the cave behind it, it is muffled (ROAR.cave: the filter's top) and a little
+   louder. It drops with the ambience under the cave song, stops in a boss fight and with the sound off. The fall's place is from the map. */
+const ROAR={vol:.5,near:110,far:1150,open:1500,cave:620,rise:.5,len:4};let roarSrc=null;
+function roarBuffer(){const n=Math.round(ac.sampleRate*ROAR.len),b=ac.createBuffer(2,n,ac.sampleRate),x=Math.round(ac.sampleRate*.12);
+  for(let c=0;c<2;c++){const d=b.getChannelData(c);let b0=0,b1=0,b2=0,br=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099046;b1=.963*b1+w*.2965164;b2=.57*b2+w*1.0526913;br=(br+.02*w)/1.02;d[i]=(b0+b1+b2+w*.1848)*.16+br*2.2}
+    // the end runs into the start, so the loop has no seam
+    for(let i=0;i<x;i++){const k=i/x;d[n-x+i]=d[n-x+i]*(1-k)+d[i]*k}}
+  return b}
+function fallRoar(){const F=G&&G.w&&G.w.fall,now=ac?ac.currentTime:0,p=G&&G.p;let v=0,top=ROAR.open;
+  if(ac&&!muted&&F&&p&&G.mode!=='title'&&!G.boss){const cx=(F.x+.5)*T,y=(F.face+2.2)*T,dx=Math.max(0,Math.abs(p.x-cx)-80),d=Math.hypot(dx,p.y-y),inside=inCave(p);
+    v=ROAR.vol*Math.pow(clamp(1-(d-ROAR.near)/(ROAR.far-ROAR.near),0,1),2)*(inside?1.15:1)*(caveSrc?CAVE.under:1)*(G.mode==='dead'?.5:1);if(inside)top=ROAR.cave}
+  if(!roarSrc){if(v<.004||!ac)return;try{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=roarBuffer();s.loop=true;f.type='lowpass';f.frequency.value=top;f.Q.value=.4;g.gain.value=0;
+      s.connect(f).connect(g).connect(ac.destination);s.start();roarSrc={s,f,g,want:-1,top,idle:0};(window.__soundLog=window.__soundLog||[]).push('fall_roar')}catch(e){return}}
+  const o=roarSrc;try{if(Math.abs(v-o.want)>.003){o.want=v;o.g.gain.setTargetAtTime(v,now,ROAR.rise)}if(o.top!==top){o.top=top;o.f.frequency.setTargetAtTime(top,now,.35)}
+    if(v<.004){o.idle=o.idle||now;if(now-o.idle>4){o.s.stop();o.g.disconnect();roarSrc=null}}else o.idle=0}catch(e){roarSrc=null}}
 function wxThunder(v){if(muted||!ac||!SOUND_BUF.wx_thunder||!G||G.mode==='title'||G.boss)return;try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF.wx_thunder;s.playbackRate.value=.88+Math.random()*.24;g.gain.value=v;s.connect(g).connect(ac.destination);s.start();(window.__soundLog=window.__soundLog||[]).push('wx_thunder')}catch(e){}}

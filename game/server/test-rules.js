@@ -1729,4 +1729,51 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
     for(const q of g.players)if(q!==p&&q.fz>0)bad.push(char+': an ally in the air after '+a);if(a==='ability'||a==='ult')st(75)}}
   ok(!bad.length,'all 40 characters: no power, blow or dodge throws them off the tower or reaches through the air ('+tries+' tries)'+(bad.length?': '+bad.slice(0,6).join('; '):''))}}
 
+/* ---------- The river, its bridges and the lakes (GRAPHIC_UP_PLAN Phase 3, 2026-12-17) ---------- */
+{const r=mk();s.createRoom(r,'Detective',null,'River');T.enter(r);const g=G(),keep=g.stage,R=T.RIVER,N=200,bad={river:[],count:[],ends:[],way:[],small:[],lakes:[],reach:[]};let pieces=0,least=1e9;
+ try{for(let k=0;k<N;k++){g.stage=1+k%10;const seed=1000+k*7919,w=T.genCitySeeded(seed),at=(x,y)=>y*MW_+x,wet=i=>!w.map[i]&&w.ground[i]===3,s0={x:w.start.x+6,y:w.start.y+5},e0={x:w.boss.x+6,y:w.boss.y+5};
+   // one river from the waterfall's pool to the locked end, never broken: water or a bridge on every row
+   for(let y=w.fall.pool.y;y<w.lockY;y++){let n=0;for(let x=w.river.x[y]-w.river.w;x<=w.river.x[y]+w.river.w;x++){const c=at(x,y);if(!w.map[c]&&(w.ground[c]===3||w.ground[c]===4))n++}if(!n){bad.river.push(seed);break}}
+   if(w.bridges.length!==R.bridges[g.stage-1]||w.ground.filter(v=>v===4).length>w.bridges.reduce((a,b)=>a+(b.x1-b.x0+1)*(b.y1-b.y0+1),0))bad.count.push(seed);
+   // each bridge touches dry land at both ends, with a way there from the haven (west) and on to the boss clearing (east) that never wades
+   const way=(sx,sy,tx,ty)=>{const seen=new Uint8Array(MW_*MH_),q=[at(sx,sy)];seen[q[0]]=1;for(let h=0;h<q.length;h++){const c=q[h];if(Math.abs(c%MW_-tx)<2&&Math.abs((c/MW_|0)-ty)<2)return true;for(const o of [c-1,c+1,c-MW_,c+MW_])if(!seen[o]&&!w.map[o]&&w.ground[o]!==3&&w.ground[o]!==4){seen[o]=1;q.push(o)}}return false};
+   for(const b of w.bridges){const m=(b.y0+b.y1)>>1,L=at(b.x0-1,m),E=at(b.x1+1,m);if(w.map[L]||w.map[E]||wet(L)||wet(E))bad.ends.push(seed);else if(!way(s0.x,s0.y,b.x0-1,m)||!way(e0.x,e0.y,b.x1+1,m))bad.way.push(seed)}
+   // every other water is a lake of at least 50 tiles: no ponds
+   const lab=new Uint8Array(MW_*MH_);for(let i=0;i<lab.length;i++)if(wet(i)&&!lab[i]){const q=[i];lab[i]=1;let river=false;for(let h=0;h<q.length;h++){const c=q[h],x=c%MW_,y=c/MW_|0;if(Math.abs(x-w.river.x[y])<=w.river.w)river=true;for(const o of [c-1,c+1,c-MW_,c+MW_])if(wet(o)&&!lab[o]){lab[o]=1;q.push(o)}}if(!river){pieces++;least=Math.min(least,q.length);if(q.length<50)bad.small.push(seed)}}
+   if(!w.lakes.length)bad.lakes.push(seed);
+   // the haven, the boss clearing and all open ground join up (wading counts)
+   {const seen=new Uint8Array(MW_*MH_),q=[at(s0.x,s0.y)];seen[q[0]]=1;for(let h=0;h<q.length;h++){const c=q[h];for(const o of [c-1,c+1,c-MW_,c+MW_])if(!seen[o]&&!w.map[o]){seen[o]=1;q.push(o)}}if(!seen[at(e0.x,e0.y)]||w.open.some(i=>!seen[i]))bad.reach.push(seed)}}}
+ finally{g.stage=keep}
+ const say=k=>bad[k].length?' (fails on seeds '+bad[k].slice(0,5).join(', ')+')':'';
+ ok(!bad.river.length,'on '+N+' maps one river runs unbroken from the waterfall to the locked end'+say('river'));
+ ok(!bad.count.length,'each stage has its own number of bridges (one on Stages 1, 4, 5, 7 and 9, two on the rest), and no trail makes more'+say('count'));
+ ok(!bad.ends.length&&!bad.way.length,'every bridge reaches dry land at both ends, with a dry way from the haven and on to the boss'+say('ends')+say('way'));
+ ok(!bad.small.length&&!bad.lakes.length,'every map has lakes, and no water outside the river is under 50 tiles ('+pieces+' lakes, the smallest '+least+' tiles)'+say('small')+say('lakes'));
+ ok(!bad.reach.length,'the haven, the boss clearing and every open tile can be reached'+say('reach'))}
+
+/* ---------- The waterfall, its cave and the locked end (GRAPHIC_UP_PLAN Phase 4, 2026-12-17) ---------- */
+{const r=mk(),p=s.createRoom(r,'Detective',null,'Fall');T.enter(r);const g=G(),keep=g.stage,F=T.FALL,N=200,bad={cave:[],dry:[],cliff:[],out:[],lock:[]};let least=1e9;
+ try{for(let k=0;k<N;k++){g.stage=1+k%10;const seed=1000+k*7919,w=T.genCitySeeded(seed),at=(x,y)=>y*MW_+x,f=w.fall,s0=at(w.start.x+6,w.start.y+5),e0=at(w.boss.x+6,w.boss.y+5);
+   const reach=(st,ok)=>{const seen=new Uint8Array(MW_*MH_),q=[st];seen[st]=1;for(let h=0;h<q.length;h++){const c=q[h];for(const o of [c-1,c+1,c-MW_,c+MW_])if(!seen[o]&&ok(o)){seen[o]=1;q.push(o)}}return seen};
+   const all=reach(s0,o=>!w.map[o]),dry=n=>reach(n,o=>!w.map[o]&&w.ground[o]!==3&&w.ground[o]!==4),mouth=at(f.x,f.face);
+   // inside the cliff the only open ground is the cave and its mouth; all of it can be reached, and the mouth by a way that never wades
+   let n=0;for(let y=2;y<=f.face;y++)for(let x=f.x-F.cliff;x<=f.x+F.cliff;x++){const i=at(x,y);if(w.map[i])continue;n++;if(!all[i])bad.cave.push(seed);
+     if(!(y===f.face?Math.abs(x-f.x)<=1:((x-f.cave.x)/(f.cave.a+.5))**2+((y-f.cave.y)/(f.cave.b+.5))**2<1))bad.cliff.push(seed)}
+   least=Math.min(least,n);if(n<40)bad.cave.push(seed);if(!dry(s0)[mouth]&&!dry(e0)[mouth])bad.dry.push(seed);
+   // the falling water lands in the pool, in front of the ledge: open water against the ledge, behind it the cliff
+   if(w.ground[at(f.x,f.face+2)]!==3||w.map[at(f.x,f.face+2)]||w.ground[at(f.x,f.ledge.y)]!==2||!w.map[at(f.x,f.face-1-2*f.cave.b-1)])bad.cliff.push(seed);
+   // the locked end: the river's last rows are water nobody can enter, and no open ground touches the map's edge
+   let L=0;for(let i=0;i<MW_*MH_;i++){const y=i/MW_|0;if(w.lock[i]){L++;if(!w.map[i]||w.ground[i]!==3||y<w.lockY)bad.lock.push(seed)}if(!w.map[i]&&(y>=MH_-2||y<2||i%MW_<2||i%MW_>=MW_-2))bad.out.push(seed)}
+   if(L<(MH_-w.lockY)*(2*w.river.w+1))bad.lock.push(seed)}}
+ finally{g.stage=keep}
+ const say=k=>bad[k].length?' (fails on seeds '+[...new Set(bad[k])].slice(0,5).join(', ')+')':'';
+ ok(!bad.cave.length&&!bad.dry.length,'on '+N+' maps the cave behind the waterfall can be reached, its mouth without wading (the smallest cave '+least+' tiles)'+say('cave')+say('dry'));
+ ok(!bad.cliff.length,'the waterfall\'s cliff is solid but for the cave, with the ledge behind the falling water'+say('cliff'));
+ ok(!bad.lock.length&&!bad.out.length,'the river runs on to the map\'s edge as water nobody can enter, and no open ground reaches the edge'+say('lock')+say('out'));
+ // in the room's own map: walk and wade down the river as far as you can, and try the cliff
+ const w=g.w,f=w.fall,y0=w.lockY-3;p.x=(w.river.x[y0]+.5)*40;p.y=(y0+.5)*40;for(let i=0;i<400;i++)T.moveBody(p,0,6);
+ ok(p.y<w.lockY*40,'walking down the river stops before its locked end (at row '+(p.y/40).toFixed(1)+', locked from '+w.lockY+')');
+ p.x=(f.x+F.cliff+1.5)*40;p.y=(f.face+3.5)*40;for(let i=0;i<120;i++)T.moveBody(p,0,-6);ok(T.blocked((f.x+.5)*40,(f.cave.y-f.cave.b-1.5)*40,13)&&p.y>3*40&&!T.inCave(p),'nobody climbs the waterfall\'s cliff');
+ ok(T.inCave({x:(f.cave.x+.5)*40,y:(f.cave.y+.5)*40})&&T.inCave({x:(f.x+.5)*40,y:(f.face+.5)*40})&&!T.inCave({x:(f.x+.5)*40,y:(f.ledge.y+.5)*40})&&!T.inCave(g.safe),'the cave and its mouth count as the cave for its song; the ledge and the haven don\'t')}
+
 console.log('\n'+n+' checks passed');

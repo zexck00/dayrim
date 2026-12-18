@@ -4,8 +4,25 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ## [Unreleased]
 
+### 18 December 2026
+
+- The night music while you explore is now "Reaching Mid-dream".
+- In third person the grass comes in ten kinds, from fine blades and clover to feathery plumes and seed heads. It grows in patches with open lawn and bare earth between.
+- Grass sways in waves of wind and lies down wherever a player, enemy, villager or animal walks through it. Bushes and small plants now bend for all of them too.
+- Bushes come in three shapes, covered in leaves. Ferns, big-leaf plants, mossy rocks and tree roots grow across the stages.
+
 ### 17 December 2026
 
+- Every map has a river. It starts at a waterfall at the top of the map and runs out at the bottom edge, where you can see it flow on but can't follow it.
+- Each map has one or two bridges, from bank to bank, and two or three big lakes instead of small ponds. There is always a dry way to every bridge.
+- A ledge runs behind the waterfall to a cave. Walking in plays the cave song once, in full, and the music of the moment carries on after it.
+- The waterfall pours into a foaming pool with mist and spray, and you hear it louder as you come close.
+- Rivers and lakes are clear, with a sandy bed, stones, water weed and fish that dart away when you wade near.
+- Hills and shores are smooth curves, and the ground rises to meet them. Each stage has its own kind of bridge, and paths have worn edges, ruts and pebbles. Paths near the castle are paved.
+- Third person is drawn in HD: smooth edges, soft shadows and faint outlines. Settings has a switch for it, on by default on computers.
+- Far trees are drawn as flat pictures, so big stages draw faster. The FPS meter also shows draw calls and triangles.
+- In third person the meadows are full of grass and flowers.
+- A night song plays now and then while you explore at night.
 - In third person the camera no longer moves when something stands behind you. Whatever is in the way turns see-through.
 - Enemies you hit get annoyed and come looking for you, with a red mark over their heads. After 10 seconds without finding anyone they calm down.
 - Rain splashes land on the ground only, not in the sky.

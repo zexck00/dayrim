@@ -41,6 +41,9 @@ function drawBushes(l,t,r,b){const {map,deco,bld,biome}=G.w,S=bushSprites(biome)
    railing along a bridge. The 3D views build theirs, so the baked ground (tileBake) leaves them out. */
 let tileBake=false;
 const waterTile=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&!G.w.map[y*MW+x]&&G.w.ground[y*MW+x]===3;
+/* The map as it is drawn (GRAPHIC_UP_PLAN Phase 4): the locked end of the river is a wall to the rules but water you can see, so it is drawn open */
+const lockedAt=i=>!!(G.w.lock&&G.w.lock[i]);
+function viewMap(){const w=G.w;if(!w.lock)return w.map;const m=w.map.slice();for(let i=0;i<m.length;i++)if(w.lock[i])m[i]=0;return m}
 /* Which way each bridge runs, one answer for the whole deck (1 = east-west): from the land its ends touch and the water at its sides */
 function deckWays(){const w=G.w;if(w.deckEW)return w.deckEW;const E=w.deckEW=new Uint8Array(MW*MH),seen=new Uint8Array(MW*MH),D=[[1,0,1],[-1,0,1],[0,1,0],[0,-1,0]];
   for(let s=0;s<E.length;s++){if(seen[s]||w.map[s]||w.ground[s]!==4)continue;const q=[s];seen[s]=1;let vote=0;for(let h=0;h<q.length;h++){const i=q[h],x=i%MW,y=i/MW|0;for(const[dx,dy,ew]of D){const X=x+dx,Y=y+dy,j=Y*MW+X;if(X<0||Y<0||X>=MW||Y>=MH||w.map[j])continue;const g=w.ground[j];if(g===4){if(!seen[j]){seen[j]=1;q.push(j)}}else vote+=(g===3?-1:g===1||g===2?3:2)*(ew?1:-1)}}if(vote>0)for(const i of q)E[i]=1}
@@ -55,7 +58,7 @@ function drawTiles(l,t,r,b){
     const px=x*T,py=y*T;
     if(x<0||y<0||x>=MW||y>=MH){ctx.fillStyle=biome.w[2];ctx.fillRect(px,py,T+.5,T+.5);continue}
     const i=idx(x,y),d=deco[i];
-    if(map[i]){
+    if(map[i]&&!lockedAt(i)){
       if(G.w.bld[i]){drawStoryTile(0,px,py,x,y,d,biome);continue}
       const open=y+1<MH&&!map[idx(x,y+1)];
       ctx.fillStyle=open?biome.w[0]:biome.w[2];ctx.fillRect(px,py,T+.5,T+.5);
@@ -64,7 +67,7 @@ function drawTiles(l,t,r,b){
     }else{
       const g=ground[i];
       if(g>=5)drawStoryTile(g,px,py,x,y,d,biome);
-      else if(g===3||g===4){const wa=biome.wa,isW=n=>{const k=ground[n];return !map[n]&&(k===3||k===4)};
+      else if(g===3||g===4){const wa=biome.wa,isW=n=>{const k=ground[n];return (!map[n]||lockedAt(n))&&(k===3||k===4)};
         ctx.fillStyle=wa[0];ctx.fillRect(px,py,T+.5,T+.5);
         // slow ripples, then a pale shore where the water meets land
         const ph=tm*1.6+d*.05;ctx.fillStyle=wa[1];ctx.fillRect(px+((d+tm*6)%34),py+6+(d%22),8,2);ctx.fillRect(px+((d*3+tm*4)%30),py+22+(d%12),6,2);

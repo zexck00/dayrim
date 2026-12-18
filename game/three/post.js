@@ -1,5 +1,7 @@
 /* Pixel-art post pass: the 3D scene is drawn small, then this pass adds ink outlines, the 2D effects layer,
-   the day/night tint, a 4×4 ordered dither and the DAYRIM-64 palette, and scales up with hard pixels. */
+   the day/night tint, a 4×4 ordered dither and the DAYRIM-64 palette, and scales up with hard pixels.
+   HD (GRAPHIC_UP_PLAN Phase 1, 2026-12-17): in third person the scene is read with smooth filtering, its edges are smoothed
+   (FXAA), the outline round characters is thin and faint, and a gentle curve gives livelier colour and richer greens. */
 import {WebGLRenderTarget,DepthTexture,NearestFilter,UnsignedIntType,DataTexture,RGBAFormat,UnsignedByteType,
   ShaderMaterial,Mesh,PlaneGeometry,Scene,OrthographicCamera,CanvasTexture,Vector2,Vector3,Vector4,SRGBColorSpace,NoColorSpace,LinearFilter,Matrix4,Color} from '../vendor/three.module.js';
 import {buildLut,LUT_N} from './palette.js';
@@ -33,7 +35,7 @@ float lampVis(vec3 P,vec3 L){float v=1.;for(int k=1;k<12;k++){vec3 q=mix(P,L,flo
 const FRAG=`precision highp float;
 uniform sampler2D tScene,tDepth,tOver,tLut;uniform vec2 res;uniform vec3 ink,grade,lift;uniform vec4 tint;uniform float spread,edge,usePal,useInk,useDither,sat;
 // voxel view: the hero outline, the darker night and the flashlight (lamp: hero on screen and aim, lampS: ground units across the screen)
-uniform float charInk,dark,lampOn;uniform vec4 lamp;uniform vec2 lampS;
+uniform float charInk,dark,lampOn,hd;uniform vec4 lamp;uniform vec2 lampS;
 // third person: the dark of the Midnight Warrens and of a boss's lights out (murk: how much; lan: the lights on the ground, x, y, radius)
 uniform float murk;uniform vec4 lan[6];
 // skies (sky.js, 2026-12-11): skyOn while the sky dome shows; its pixels (nothing nearer drawn, depth 1) keep their own colours.
@@ -56,6 +58,13 @@ float bayer(vec2 p){p=floor(p);return (4.*b2(mod(p,2.))+b2(mod(floor(p/2.),2.))+
 vec3 lut(vec3 c){c=clamp(c,0.,1.);float n=${LUT_N}.;vec3 i=floor(c*(n-1.)+.5);
   vec2 uv=vec2((i.b*n+i.r+.5)/(n*n),(i.g+.5)/n);return texture2D(tLut,uv).rgb;}
 float depthAt(vec2 uv){return texture2D(tDepth,uv).x;}
+// HD: smoothed edges (FXAA, after Lottes): where the light changes sharply, blend along the edge with smooth reads of the scene
+vec3 fxaa(vec2 uv){vec2 px=1./res;vec3 L=vec3(.299,.587,.114),m=texture2D(tScene,uv).rgb;
+  float nw=dot(texture2D(tScene,uv+vec2(-px.x,-px.y)).rgb,L),ne=dot(texture2D(tScene,uv+vec2(px.x,-px.y)).rgb,L),sw=dot(texture2D(tScene,uv+vec2(-px.x,px.y)).rgb,L),se=dot(texture2D(tScene,uv+px).rgb,L),lm=dot(m,L);
+  float lo=min(lm,min(min(nw,ne),min(sw,se))),hi=max(lm,max(max(nw,ne),max(sw,se)));if(hi-lo<max(.03,hi*.125))return m;
+  vec2 d=vec2(-((nw+ne)-(sw+se)),(nw+sw)-(ne+se));float red=max((nw+ne+sw+se)*.03125,1./128.);d=clamp(d/(min(abs(d.x),abs(d.y))+red),-8.,8.)*px;
+  vec3 a=.5*(texture2D(tScene,uv-d/6.).rgb+texture2D(tScene,uv+d/6.).rgb),b=a*.5+.25*(texture2D(tScene,uv-d*.5).rgb+texture2D(tScene,uv+d*.5).rgb);
+  float lb=dot(b,L);return lb<lo||lb>hi?a:b;}
 // depth beyond the point the view centres on, in world units (negative is nearer the camera)
 // how much of this spot the fog has taken; outlines go with it in third person only (skyOn)
 float relDepth(vec2 uv);
@@ -81,7 +90,7 @@ float sunH(vec2 xy){vec2 uv=hmUv(xy);if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)retur
 void main(){
   vec4 s=texture2D(tScene,vUv);vec4 o=texture2D(tOver,vUv);
   bool water=abs(s.a-.34)<.03,card=abs(s.a-.5)<.2&&!water,sky=skyOn>0.&&depthAt(vUv)>=1.;
-  vec3 col=s.rgb;
+  vec3 col=hd>0.?fxaa(vUv):s.rgb;
   float rd=(fog.x>0.||dof.x>0.||ray>0.)?relDepth(vUv):0.;
   // depth of field: sharp round the hero's depth, softer far up the view and near the bottom (the sky stays sharp, for its stars)
   if(dof.x>0.&&!sky){float b=dof.x*smoothstep(dof.y,dof.y+dof.z,abs(rd));if(b>.03){vec2 px=b*dof.w/res;vec3 acc=col;
@@ -94,6 +103,10 @@ void main(){
   if(ray>0.){if(!card&&fxOn>0.){vec4 F=textureLod(tFx,vUv,0.);col=col*F.a+col*F.rgb*2.;}}
   // the stage's colour grade (sprites keep their own colours)
   if(!card&&!sky)col=(mix(vec3(dot(col,vec3(.299,.587,.114))),col,sat)*grade+lift)*grade2+lift2;
+  // HD: dull colours gain the most saturation, greens get a little richer, and a soft S-curve adds depth
+  if(hd>0.&&!card&&!sky){float l=dot(col,vec3(.299,.587,.114)),mx=max(col.r,max(col.g,col.b)),mn=min(col.r,min(col.g,col.b));
+    col=mix(vec3(l),col,1.+.22*(1.-clamp((mx-mn)*2.5,0.,1.)));float gd=clamp((col.g-max(col.r,col.b))*5.,0.,1.);col*=mix(vec3(1.),vec3(.97,1.07,.95),gd*.7);
+    col=clamp(col,0.,1.);col=mix(col,col*col*(3.-2.*col),.18);}
   // fog beyond the hero: thicker in rain and mist, its colour set by the stage, the weather and the hour
   // (in third person it ends in the sky's own colour that way; off: how much, for what must not darken or tint it again further down)
   float off=0.;if(fog.x>0.&&!sky){float f=fog.x*smoothstep(fog.y,fog.z,rd);vec3 fc=fogCol;
@@ -133,7 +146,7 @@ void main(){
     else if(s.a<.95||s.a>.982){float n=0.,f=0.;// not over sparks and strings (.965)
       for(int k=0;k<8;k++){vec2 d=k<4?(k==0?vec2(px.x,0.):k==1?vec2(-px.x,0.):k==2?vec2(0.,px.y):vec2(0.,-px.y)):.7*(k==4?px:k==5?-px:k==6?vec2(px.x,-px.y):vec2(-px.x,px.y));
       float a=texture2D(tScene,vUv+d).a;if(WHO(a)){bool foe=FOE(a);if(foe)f=1.;n=max(n,1.-haze(vUv+d)*(foe?.75:1.));}}
-      col=mix(col,f>.5?vec3(.36,.02,.05):ink*.45,.86*n);}}
+      col=mix(col,f>.5?vec3(.36,.02,.05):ink*.45,.86*n*(hd>0.?.45:1.));}}
   vec3 base=col;
   if(!sky)col=mix(col,tint.rgb,tint.a*(1.-off));
   // night is darker; the flashlight gives the real colours back inside its cone, and everything outside it goes a little darker still
@@ -194,7 +207,7 @@ export function createPost(renderer){
     res:{value:new Vector2(4,4)},ink:{value:new Vector3(.1,.08,.14)},tint:{value:new Vector4(0,0,0,0)},
     spread:{value:.045},edge:{value:.002},usePal:{value:1},useInk:{value:1},useDither:{value:1},
     grade:{value:new Vector3(1,1,1)},lift:{value:new Vector3(0,0,0)},sat:{value:1},
-    charInk:{value:0},dark:{value:0},murk:{value:0},lan:{value:Array.from({length:6},()=>new Vector4())},lampOn:{value:0},skyOn:{value:0},zb:{value:new Vector3()},skHor:{value:new Vector3()},skSun:{value:new Vector3(0,0,1)},skCol:{value:new Vector3()},skK:{value:new Vector3()},lamp:{value:new Vector4(0,0,1,0)},lampS:{value:new Vector2(1,1)},
+    charInk:{value:0},hd:{value:0},dark:{value:0},murk:{value:0},lan:{value:Array.from({length:6},()=>new Vector4())},lampOn:{value:0},skyOn:{value:0},zb:{value:new Vector3()},skHor:{value:new Vector3()},skSun:{value:new Vector3(0,0,1)},skCol:{value:new Vector3()},skK:{value:new Vector3()},lamp:{value:new Vector4(0,0,1,0)},lampS:{value:new Vector2(1,1)},
     cam:{value:new Vector4(0,10,4000,0)},fog:{value:new Vector4(0,300,1200,0)},dof:{value:new Vector4(0,160,260,3)},shaft:{value:new Vector4(0,.6,.8,0)},
     fogCol:{value:new Vector3(.7,.75,.8)},grade2:{value:new Vector3(1,1,1)},lift2:{value:new Vector3(0,0,0)},shaftCol:{value:new Vector3(1,.92,.7)},depthR:{value:4000},bloom:{value:0},ray:{value:0},raySun:{value:new Vector3(0,1,0)},
     tFx:{value:null},hmT:{value:null},sunT:{value:null},invM:{value:new Matrix4()},fxA:{value:new Vector4()},fxB:{value:new Vector4()},fxC:{value:new Vector4()},
@@ -219,6 +232,9 @@ export function createPost(renderer){
     /* Internal pixel size of the low-resolution frame */
     size(iw,ih){if(iw===w&&ih===h)return;w=iw;h=ih;rt.setSize(iw,ih);overCanvas.width=iw;overCanvas.height=ih;mat.uniforms.res.value.set(iw,ih);overTex.dispose()},
     setLut(weights){lutTex.image.data.set(buildLut(weights));lutTex.needsUpdate=true},
+    /* HD on: the scene is read with smooth filtering (for the edge smoothing, and a smooth scale-up when it is drawn smaller than
+       the screen); off: hard pixels. The target is rebuilt with the new filter on its next use, only when this changes */
+    hd(on){on=on?1:0;if(U.hd.value===on)return;U.hd.value=on;rt.texture.minFilter=rt.texture.magFilter=on?LinearFilter:NearestFilter;rt.dispose()},
     render(){overTex.needsUpdate=true;if(U.fxOn.value>0&&U.ray.value>0){renderer.setRenderTarget(fxRT);renderer.render(fxScene,cam)}renderer.setRenderTarget(null);renderer.render(scene,cam)},
     dispose(){rt.dispose();rt.depthTexture.dispose();lutTex.dispose();overTex.dispose();mat.dispose();quad.geometry.dispose();fxRT.dispose();fxMat.dispose();fxQuad.geometry.dispose()}
   };

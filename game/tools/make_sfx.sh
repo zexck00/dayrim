@@ -33,6 +33,11 @@ afconvert -f m4af -d aac -b 80000 "$A/boss enter.mp3" "$O/mus-boss.m4a"
 afconvert -f m4af -d aac -b 96000 "$A/boss victory loop.wav" "$O/mus-victory.m4a"
 # Stage song for stages 2, 4, 6, 8 and 10 (the owner's "For the King"; keep the original as ASSETS/audio/for the king.ogg)
 [ -f "$A/for the king.ogg" ] && afconvert -f m4af -d aac -b 96000 "$A/for the king.ogg" "$O/mus-for-the-king.m4a"
+# Background music from ASSETS/audio/background music: "Exploring (night)", played at night while exploring (owner 2026-12-18:
+# night-1-AJ1 Reaching Mid-dream, 3 min 37 s, in place of Bucket of Stardust)
+afconvert -f m4af -d aac -b 128000 "$A/background music/night-1-AJ1 Reaching Mid-dream 3m37s.mp3" "$O/mus-night.m4a"
+# "Waterfall" (owner 2026-12-17): played once, in full, when you walk into the cave behind the waterfall (GRAPHIC_UP_PLAN Phase 8)
+afconvert -f m4af -d aac -b 128000 "$A/background music/waterfall-1-AJ4 Bucket of Stardust 0m18s.mp3" "$O/mus-cave.m4a"
 afconvert -f WAVE -d LEI16@44100 "$A/when boss not defeatede yet 1 minute.flac" "$T/late.wav"; afconvert -f m4af -d aac -b 72000 "$T/late.wav" "$O/mus-boss-late.m4a"; rm -r "$T"
 du -ch "$O"/an-* "$O"/sfx-* "$O"/mus-* | tail -1
 # Weather: wind, night, three strengths of rain, snow and thunder, cut into seamless loops at one loudness
