@@ -532,6 +532,12 @@ function watchMove(p,dx,dy){if(p.cl||p.fz<WATCH.h)return true;const cx=G.safe.x+
 const RIM={pad:9,push:.13,t:.32,v:98,side:.7,h:17};
 const rimAt=(x,y,w)=>{const W=G.w;if(x<0||y<0)return false;const tx=x/T|0,ty=y/T|0;if(tx>=MW||ty>=MH||!W.ground)return false;const i=idx(tx,ty);return !W.map[i]&&(W.ground[i]===3)!==w};
 const wetAt=(x,y)=>rimAt(x,y,false);
+/* Starting and stopping (Phase 16, 2026-12-20): the speed you walk at (gvx, gvy) closes on the speed you want (target) over PACE.up
+   when speeding up or turning and PACE.down when slowing, so a run builds over a few steps and a stop slides a little (about speed ×
+   PACE.down). Turning takes the shorter time when the new way is wide of the old one. Nothing else changes: the top speed is the same. */
+const PACE={up:.09,down:.06,turn:.05};
+function paceStep(p,tx,ty,dt){const vx=p.gvx||0,vy=p.gvy||0,want=Math.hypot(tx,ty),now=Math.hypot(vx,vy),turn=want>0&&now>0&&(tx*vx+ty*vy)/(want*now)<.5;
+  const k=1-Math.exp(-dt/(turn?PACE.turn:want>=now?PACE.up:PACE.down));let x=vx+(tx-vx)*k,y=vy+(ty-vy)*k;if(!want&&Math.hypot(x,y)<4)x=y=0;p.gvx=x;p.gvy=y;return{x,y}}
 function walkStep(p,dx,dy,dt){
   if(p.fz>0){p.jumpT=0;p.jumpP=0;if(dx||dy)move(p,dx,dy);return}
   if(p.lz>0||p.lv>0){p.jumpT=0;p.jumpP=0;if(dx||dy)move(p,dx*JUMP.air,dy*JUMP.air);return}// a third-person jump: steered, over borders
@@ -2605,7 +2611,9 @@ function nearestEnemy(){let b=null,bd=380;for(const e of G.enemies){if(e.dead||e
    Shots: each flies a real curve from the hand to what the crosshair is on (povZ), so an arrow drops and a flask is lobbed; it can pass
    over someone's head and it stops where it meets the ground. Tapped shots fly further and hit harder; held ones are single long shots
    (LONG). From far.from on, distance adds up to half again. */
-const JUMP={v:255,g:780,air:1.05,land:.16,stam:4,wet:.86,clear:20,slam:{r:[62,92],mul:[.35,.85],kb:[150,280]}};
+/* crouch (Phase 16, 2026-12-20): the knees bend for this long before you leave the ground; landSlow: how fast you walk while the landing
+   (land) settles */
+const JUMP={v:255,g:780,air:1.05,land:.16,crouch:.07,landSlow:.6,stam:4,wet:.86,clear:20,slam:{r:[62,92],mul:[.35,.85],kb:[150,280]}};
 const COMBO3={win:.7,toss:.45,dmg:[1,1.1,1.75],reach:[1,1.04,1.16],arc:[1,1.1,1.4],kb:[1,1.3,2.4],rest:[1,1,1.5],atk:[.34,.4,.64],land:{m:[.34,.36,.42],r:[0,.26,.3]},stop:.03};
 const POVK={reach:1.25,dmg:1.15,air:1.1,step:34,stepV:330,hand:17,body:36,strong:50,
   shot:{dmg:1.25,gun:{v:1.35,life:1.26,aim:1180,hold:2300},spell:{v:1.2,life:1.4,aim:820,hold:1250},melee:560},far:{from:380,full:1200,max:.5,note:560}};
@@ -2628,10 +2636,12 @@ const airborne=p=>!!p&&(p.lz>0||p.lv>0),povArm=p=>(WEAPONS[p.weapon]||{}).m;
 /* how far the crosshair of this player's weapon reaches: further while a held shot is ready */
 const povReach=p=>{const m=povArm(p),S=POVK.shot,K=wolfForm(p)||batForm(p)?null:m==='shoot'?S.gun:m==='spell'?S.spell:null;return!K?S.melee:p.chg>=CHARGE.min?K.hold:K.aim};
 const foeTall=e=>(e.kind==='boss'?Math.max(48,(e.ah||110)*.42):e.mob==='strong'?POVK.strong:POVK.body)+(e.az>0?e.az:0);
-function doJump(){const p=G.p;if(!p||!p.pov||p.cl||p.deadT>0||p.respawnT>0||p.rideWith||riding(p)||p.grabT>0||p.webT>0||p.stunT>0||p.beam||batForm(p)||airborne(p)||p.jumpT>0||p.landT>.06)return false;
-  p.lz=.01;p.lv=JUMP.v*(!(p.fz>0)&&wetAt(p.x,p.y)?JUMP.wet:1);p.slam=0;p.jumpP=0;p.stam=Math.max(0,(p.stam===undefined?stamMax(p):p.stam)-JUMP.stam);p.stamRest=0;sfx('jump');return true}
+function doJump(){const p=G.p;if(!p||!p.pov||p.cl||p.deadT>0||p.respawnT>0||p.rideWith||riding(p)||p.grabT>0||p.webT>0||p.stunT>0||p.beam||batForm(p)||airborne(p)||p.jcT>0||p.jumpT>0||p.landT>.06)return false;
+  p.jcT=JUMP.crouch;p.slam=0;p.jumpP=0;p.stam=Math.max(0,(p.stam===undefined?stamMax(p):p.stam)-JUMP.stam);p.stamRest=0;return true}
+/* the crouch is over: up you go */
+function jumpOff(p){p.jcT=0;if(p.deadT>0||p.cl||p.grabT>0||p.rideWith||riding(p)||p.stunT>0||p.webT>0||batForm(p))return;p.lz=.01;p.lv=JUMP.v*(!(p.fz>0)&&wetAt(p.x,p.y)?JUMP.wet:1);sfx('jump')}
 /* one step of a jump; sim is false in the browser's own prediction, which must not deal damage */
-function jumpStep(p,dt,sim=true){p.landT=Math.max(0,(p.landT||0)-dt);if(!airborne(p))return;if(p.grabT>0||p.rideWith||riding(p)||batForm(p)){p.lz=p.lv=p.slam=0;return}
+function jumpStep(p,dt,sim=true){p.landT=Math.max(0,(p.landT||0)-dt);if(p.jcT>0){p.jcT-=dt;if(p.jcT<=0)jumpOff(p);return}if(!airborne(p))return;if(p.grabT>0||p.rideWith||riding(p)||batForm(p)){p.lz=p.lv=p.slam=0;return}
   p.lz+=p.lv*dt-JUMP.g*dt*dt/2;p.lv-=JUMP.g*dt;if(p.lz>0||p.lv>0)return;p.lz=p.lv=0;p.landT=JUMP.land;const n=p.slam||0,wet=!(p.fz>0)&&wetAt(p.x,p.y);p.slam=0;if(!sim)return;sfx(wet?'splash':'land');if(!n||p.deadT>0||p.fz>0)return;
   const S=JUMP.slam,R=S.r[n-1];for(const e of G.enemies.slice()){if(!foeAlive(e)||dist(e,p)>R+(e.r||14))continue;hitEnemy(e,basicHit(p)*S.mul[n-1],Math.atan2(e.y-p.y,e.x-p.x),S.kb[n-1],n>1);if(n>1&&!e.dead)throwFoe(e,COMBO3.toss)}
   G.fx.push({k:'kit',p:'ring',x:p.x,y:p.y,r:R,t:.34,m:.34,c:wet?'#cfeaf6':'#c8b48a'});shake(n>1?4:2)}
@@ -2693,10 +2703,11 @@ function updatePlayer(p,dt){
   p.mana=Math.min(p.s.maxMana,p.mana+p.s.regen*dt*chainBonus().mana);if(p.s.lifeRegen>0&&p.hp>0)p.hp=Math.min(p.s.maxHp,p.hp+p.s.lifeRegen*dt);if(auraHas(p,'medic'))p.hp=Math.min(p.s.maxHp,p.hp+p.s.maxHp*.006*dt);
   p.unstuckT=Math.max(0,(p.unstuckT||0)-dt);p.empT=Math.max(0,(p.empT||0)-dt);p.pounceCd=Math.max(0,(p.pounceCd||0)-dt);p.showerCd=Math.max(0,(p.showerCd||0)-dt);p.tpT=Math.max(0,(p.tpT||0)-dt);p.specT=Math.max(0,(p.specT||0)-dt);tickAbility(p,dt);p.healFx=Math.max(0,(p.healFx||0)-dt);p.pillT=Math.max(0,(p.pillT||0)-dt);updateMove(p,dt);const v=moveVec();p.sprint=!p.cl&&canSprint(p,v);staminaStep(p,dt);const drag=archKey(p.char)==='scout'&&p.reviveTarget?G.players.find(q=>q.id===p.reviveTarget&&q.deadT>0):null,ox=p.x,oy=p.y,sp=paceOf(p,p.guard,drag);p.timeBuffT=Math.max(0,(p.timeBuffT||0)-dt);p.moving=!!(v.x||v.y)&&!p.beam;
   if(p.stepT>0&&!p.cl&&!(p.dashT>0)&&!(p.lungeT>0)){const s=Math.min(dt,p.stepT);p.stepT-=dt;move(p,Math.cos(p.stepA)*POVK.stepV*s,Math.sin(p.stepA)*POVK.stepV*s)}
+  if(p.cl||p.lungeT>0||p.dashT>0&&!(p.webT>0))p.gvx=p.gvy=0;// a climb, a lunge or a dodge starts and ends from standing
   if(p.cl)climbStep(p,dt,v);
   else if(p.lungeT>0)lungeStep(p,dt);
   else if(p.dashT>0&&!(p.webT>0)){const ds=dashSpeed(p.dashT)*Math.min(dt,p.dashT);p.dashT-=dt;move(p,p.dashX*ds,p.dashY*ds)}
-  else{walkStep(p,v.x*sp*dt,v.y*sp*dt,dt);if(p.moving){p.walk+=dt*11*STAMINA.walk*(p.sprint?SPRINT.stride*(1+.12*(runTier(p)-1)):1);p.moveA=Math.atan2(v.y,v.x)}}
+  else{const g=paceStep(p,v.x*sp*(p.landT>0?JUMP.landSlow:1),v.y*sp*(p.landT>0?JUMP.landSlow:1),dt);walkStep(p,g.x*dt,g.y*dt,dt);if(p.moving){p.walk+=dt*11*STAMINA.walk*(p.sprint?SPRINT.stride*(1+.12*(runTier(p)-1)):1);p.moveA=Math.atan2(v.y,v.x)}}
   if(drag)move(drag,p.x-ox,p.y-oy);
   if(touchMode){const gz=G.boss&&G.boss.fin&&G.boss.fin.k==='gaze',n=gz?null:nearestEnemy();if(n)p.face=Math.atan2(n.y-p.y,n.x-p.x);else if(p.moving)p.face=Math.atan2(v.y,v.x);else if(gz)p.face=Math.atan2(p.y-G.boss.y,p.x-G.boss.x)}else p.face=Math.atan2(mouse.y-(p.y-aimLift(p)),mouse.x-p.x);
   /* A click uses a readied ability; that click is spent and does not attack until the button is let go. */

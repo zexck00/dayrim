@@ -30,7 +30,29 @@ export const LITE={on:false,now:false,min:1.3};
 export const PVW={on:false},gripOn=q=>!q.o.pv||(q.o.pv>0)===PVW.on;
 const E=new Euler(),Q=new Quaternion(),V=new Vector3(),C=new Color();
 /* tone: how bright the body's and the head's own colours are drawn (glowing boxes keep theirs) */
-export function joinGeo(list,tone){if(LITE.now)list=list.filter(r=>r.g||Math.max(r.w,r.d,r.h)>=LITE.min);
+/* Smooth bodies (GRAPHIC_UP_PLAN Phase 18, 2026-12-20): the owner's trial of 5 heroes and 5 villains. Their boxes have rounded edges
+   and corners (radius SMOOTH.k of the box's thinnest side, at most SMOOTH.max) and normals that turn round them, so the light rolls
+   over a shoulder instead of breaking on an edge. The designs and colours are the same. Thin parts (under SMOOTH.min), glowing parts,
+   boxes with hidden sides (f) and the light phone bodies stay sharp. Once the owner approves, every body goes in SMOOTH.who. */
+export const SMOOTH={who:new Set(['Ranger','Gunslinger','Guardian','Pyromancer','Cyborg','Necromancer','Demon Knight','Plague Doctor','Deep Siren','Mecha Tyrant']),k:.38,max:3.2,min:1.4};
+const RTPL=[];
+/* the unit box cut seg times a side, flipped as flipBox is */
+const roundTpl=seg=>{let t=RTPL[seg];if(!t){const g=new BoxGeometry(1,1,1,seg,seg,seg).scale(1,-1,1);t=RTPL[seg]={P:g.attributes.position.array,N:g.attributes.normal.array,I:g.index.array,n:g.attributes.position.count};g.dispose()}return t};
+const smoothOf=r=>!r.g&&r.f===undefined&&!LITE.now&&Math.min(r.w,r.d,r.h)>=SMOOTH.min;
+function joinRound(list,tone){let nv=0,ni=0;const flat=[],round=[];for(const r of list)(smoothOf(r)?round:flat).push(r);
+  const g0=flat.length?joinGeo(flat,tone):null,n0=g0?g0.attributes.position.count:0;
+  for(const r of round){const T=roundTpl(Math.min(r.w,r.d,r.h)>=3?3:2);nv+=T.n;ni+=T.I.length}
+  const P=new Float32Array((n0+nv)*3),N=new Int8Array((n0+nv)*3),K=new Uint8Array((n0+nv)*3),L=new Uint8Array((n0+nv)*2),I=new Uint32Array((g0?g0.index.count:0)+ni);
+  if(g0){P.set(g0.attributes.position.array);N.set(g0.attributes.normal.array);K.set(g0.attributes.color.array);L.set(g0.attributes.lit.array);I.set(g0.index.array);g0.dispose()}
+  let a=n0,q=g0?I.length-ni:0;
+  for(const r of round){const T=roundTpl(Math.min(r.w,r.d,r.h)>=3?3:2),turn=r.rx||r.ry||r.rz,hx=r.w/2,hy=r.d/2,hz=r.h/2,R=Math.min(SMOOTH.max,Math.min(r.w,r.d,r.h)*SMOOTH.k);if(turn)Q.setFromEuler(E.set(r.rx,r.ry,r.rz));
+    C.setHex(r.c);const tn=tone?tone[r.lit===undefined?0:1]:1,cr=C.r*255*tn,cg=C.g*255*tn,cb=C.b*255*tn,lit=(r.lit===undefined?BODY_LIT:r.lit)*255;
+    for(let v=0;v<T.n;v++){const x=T.P[v*3]*r.w,y=T.P[v*3+1]*r.d,z=T.P[v*3+2]*r.h,ix=clamp(x,-hx+R,hx-R),iy=clamp(y,-hy+R,hy-R),iz=clamp(z,-hz+R,hz-R),dx=x-ix,dy=y-iy,dz=z-iz,l=Math.hypot(dx,dy,dz),d=(a+v)*3;
+      if(l>1e-6){V.set(ix+dx/l*R,iy+dy/l*R,iz+dz/l*R)}else V.set(x,y,z);if(turn)V.applyQuaternion(Q);P[d]=V.x+r.x;P[d+1]=V.y+r.y;P[d+2]=V.z+r.z;
+      if(l>1e-6)V.set(dx/l,dy/l,dz/l);else V.set(T.N[v*3],T.N[v*3+1],T.N[v*3+2]);if(turn)V.applyQuaternion(Q);N[d]=V.x*127;N[d+1]=V.y*127;N[d+2]=V.z*127;K[d]=cr;K[d+1]=cg;K[d+2]=cb;L[(a+v)*2]=lit;L[(a+v)*2+1]=0}
+    for(let i=0;i<T.I.length;i++)I[q++]=T.I[i]+a;a+=T.n}
+  const g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(P,3));g.setAttribute('normal',new BufferAttribute(N,3,true));g.setAttribute('color',new BufferAttribute(K,3,true));g.setAttribute('lit',new BufferAttribute(L,2,true));g.setIndex(new BufferAttribute(I,1));return g}
+export function joinGeo(list,tone,smooth){if(smooth&&!LITE.now)return joinRound(list,tone);if(LITE.now)list=list.filter(r=>r.g||Math.max(r.w,r.d,r.h)>=LITE.min);
   let n=0;for(const r of list)for(let f=0;f<6;f++)if(r.f===undefined||r.f>>SIDE[f]&1)n++;
   const P=new Float32Array(n*12),N=new Int8Array(n*12),K=new Uint8Array(n*12),L=new Uint8Array(n*8),I=new Uint32Array(n*6);let a=0,q=0;
   for(const r of list){const turn=r.rx||r.ry||r.rz;if(turn)Q.setFromEuler(E.set(r.rx,r.ry,r.rz));C.setHex(r.c);const tn=tone&&!r.g?tone[r.lit===undefined?0:1]:1,cr=C.r*255*tn,cg=C.g*255*tn,cb=C.b*255*tn,lit=(r.lit===undefined?BODY_LIT:r.lit)*255,gl=r.g?255:0;
@@ -179,7 +201,7 @@ export function joinRig(M,key){
       // a thrown flask is out of the hand for a moment
       if(own&&(M.now||mo).throws&&q.a===M.armR&&h.act==='hit'&&q.G.visible)q.G.visible=(h.u||0)<HIT.land||(h.u||0)>.85}
     aura.visible=!h.dead;for(const f of live)f(h,t);things(h)};
-  M.join=()=>{let i=0;const mesh=(map,kind,mat)=>map.forEach((l,pa)=>{const k=key+(LITE.now?'~lite':'')+'|'+kind+(i++);let geo=GEO.get(k);if(!geo){geo=joinGeo(l,M.tone);GEO.set(k,geo)}const m=new Mesh(geo,mat);m.castShadow=kind==='s';pa.add(m)});
+  M.join=()=>{let i=0;const mesh=(map,kind,mat)=>map.forEach((l,pa)=>{const k=key+(LITE.now?'~lite':'')+'|'+kind+(i++);let geo=GEO.get(k);if(!geo){geo=joinGeo(l,M.tone,SMOOTH.who.has(String(key).replace(/-$/,'')));GEO.set(k,geo)}const m=new Mesh(geo,mat);m.castShadow=kind==='s';pa.add(m)});
     mesh(lists,'s',opaque);if(veils.size){const v=veilMat(M.veilO||.62);mats.push(v);mesh(veils,'v',v)}(M.vmats||(M.vmats=[])).push(opaque);M.boxes=0;lists.forEach(l=>{M.boxes+=l.length});lists.clear();veils.clear();
     const kill=M.dispose;M.dispose=()=>{kill();mats.forEach(m=>m.dispose())}};
   return{M,p,A,g,I,get H(){return M.head},get L(){return M.armL},get R(){return M.armR},aura,live,veil,pix,hull,cape,robe,sleeve,arm,hood,skull,motes,flame,ropes,at,grip,stance,own:(...n)=>own.push(...n),eyes:(...c)=>{M.eyeCols=c},lerp,fr,rnd,v3:(x,y,z)=>new Vector3(x,y,z)}}

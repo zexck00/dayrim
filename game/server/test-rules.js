@@ -455,8 +455,8 @@ const adv=r=>{G().killsStage=T.quota(G().stage);s.step(r,1/30);r.ev.length=0};
  ok(Math.abs(cd30/ca.s.cdMul-.8)<1e-9,'the cooldown bonus reaches every ability timer');
  ok(Math.abs(T.cdMulOf(ca)/ca.s.cdMul-1)<1e-9,'and it is gone once the chain is');
  ca.x=G().safe.x;ca.y=G().safe.y;ca.input.x=1;s.step(cr,1/30);cr.ev.length=0;const x0=ca.x;
- ca.x=x0;ca.mana=0;T.chainReset();s.step(cr,1/30);cr.ev.length=0;const dx0=ca.x-x0,mg0=ca.mana;
- ca.x=x0;ca.mana=0;for(let i=0;i<5;i++)T.chainAdd();s.step(cr,1/30);cr.ev.length=0;
+ ca.x=x0;ca.gvx=ca.gvy=0;ca.mana=0;T.chainReset();s.step(cr,1/30);cr.ev.length=0;const dx0=ca.x-x0,mg0=ca.mana;
+ ca.x=x0;ca.gvx=ca.gvy=0;ca.mana=0;for(let i=0;i<5;i++)T.chainAdd();s.step(cr,1/30);cr.ev.length=0;
  ok(Math.abs((ca.x-x0)/dx0-1.05)<1e-6,'five kills really move the party 5 percent faster');
  ok(Math.abs(ca.mana/mg0-1)<1e-9,'five kills leave mana regeneration alone');
  ca.mana=0;while(G().chain.n<20)T.chainAdd();s.step(cr,1/30);cr.ev.length=0;
@@ -1666,6 +1666,19 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
  inp({pv:false});st();p.actions.push({n:'jump'});st();ok(!(p.lz>0),'outside the third-person view nobody jumps');
  inp({});st();p.actions.push({n:'jump'});let top=0,air=0;st(40,()=>{top=Math.max(top,p.lz);if(p.lz>0)air++});ok(top>36&&top<46&&air>=17&&air<=21&&p.lz===0,'a jump rises about 41 units and lasts about 0.65 s ('+top.toFixed(0)+', '+(air*dt).toFixed(2)+' s)');
  {const x0=p.x;inp({x:1});p.actions.push({n:'jump'});st(12);ok(p.lz>0&&p.x>x0+30,'you steer in the air');inp({});st(20)}
+ /* Phase 16 (2026-12-20): starting, stopping, the jump's crouch and landing */
+ {inp({});st(30);p.gvx=p.gvy=0;p.actions.push({n:'jump'});st();const crouched=p.jcT>0&&!(p.lz>0);st(3);ok(crouched&&p.lz>0,'a jump crouches for a moment (0.07 s), then leaves the ground');st(40);
+  const run=()=>{const x=p.x;st();return p.x-x};inp({x:1});p.gvx=p.gvy=0;const f1=run();st(20);const full=run();
+  ok(f1>0&&f1<full*.45,'from standing you speed up over a few steps (first step '+f1.toFixed(1)+' of '+full.toFixed(1)+')');
+  st(10);let t=0;const xs=p.x;inp({});while(Math.hypot(p.gvx||0,p.gvy||0)>0&&t<60){st();t++}const slide=p.x-xs,sp=full/dt;
+  ok(slide>2&&slide<sp*.1&&t*dt<.5,'letting go stops you in a short slide ('+slide.toFixed(1)+' units, '+(t*dt).toFixed(2)+' s)');
+  inp({x:1});st(20);inp({x:-1});const xb=p.x;st();ok(p.x-xb>-full*.9,'turning round takes a moment, not one frame');
+  inp({});st(30);p.gvx=p.gvy=0;p.actions.push({n:'jump'});let k=0;while(!(p.lz>0)&&k++<10)st();k=0;while(p.lz>0&&k++<40)st();ok(p.landT>0,'a jump lands with a moment of landing');
+  inp({x:1});p.gvx=full/dt;st(3);const landed=p.gvx*dt;st(20);ok(landed<full*.75&&p.gvx*dt>full*.95,'you walk slower while the landing settles, then at full speed again ('+(landed/full*100).toFixed(0)+'%)');inp({});st(30)}
+ /* two players in one room: one jumping, speeding up and stopping does not touch the other */
+ {const q=s.addPlayer(r,'Ranger',null,'Pov2');T.enter(r);q.x=p.x+300;q.y=p.y;q.input={s:0,x:0,y:0,ax:q.x+300,ay:q.y,l:false,r:false,sp:false,pv:true};st(5);const qx=q.x;
+  inp({x:1});p.actions.push({n:'jump'});st(30);ok(!(q.lz>0)&&!(q.jcT>0)&&!(q.gvx)&&Math.abs(q.x-qx)<1e-6&&p.x>qx-300+20,'with two players, one jumping and running leaves the other standing still');
+  q.input.x=-1;st(15);ok(q.x<qx-40&&q.gvx<0,'and the other speeds up on their own');inp({});q.input.x=0;st(30);g.players=g.players.filter(o=>o!==q)}
  for(const v of [1,'x',{},[]]){p.input.pv=v;st();}ok(p.pov===true,'whatever the view flag is sent as, it is only ever yes or no');inp({});st();
  {p.weapon='fists';const e=foe(30),D=[];const hit=()=>{const h=e.hp;e.x=p.x+30;e.y=p.y;inp({l:true,ax:e.x,ay:e.y});st(2);inp({ax:e.x,ay:e.y});let k=0;while(e.hp===h&&k++<20)st();D.push(h-e.hp);let q=0;while(p.cd.slash>0&&q++<60)st()};g.flowT=99;p.s.crit=0;/* no lucky hits: the three are compared */hit();hit();hit();
   ok(D.every(d=>d>0)&&D[2]>D[0]*1.25&&D[2]>D[1]*1.15,'three clicks: the third blow is clearly the strongest ('+D.map(d=>Math.round(d)).join(', ')+')');g.enemies=[]}

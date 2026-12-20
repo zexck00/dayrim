@@ -110,7 +110,7 @@ function loopBlend(s,b){let q=BLENDED.get(b);if(!q){const off=loopTrim(s,b),i=Ma
 const AMB_UNDER=.35;
 function gameAmbience(){const want=!muted&&!!ac&&!!G&&G.mode!=='title'&&!G.boss,now=ac?ac.currentTime:0,lvl=victoryOn()?AMB_UNDER:caveSrc?CAVE.under:1;
   if(!want){if(!ambGain)return;const m=ambGain,ss=Object.values(ambGains);ambGain=null;ambGains={};try{m.gain.cancelScheduledValues(now);m.gain.setValueAtTime(m.gain.value,now);m.gain.linearRampToValueAtTime(0,now+1);ss.forEach(g=>g.src.stop(now+1.05))}catch(e){}return}
-  try{if(!ambGain){ambGain=ac.createGain();ambGain.gain.setValueAtTime(0,now);ambGain.gain.linearRampToValueAtTime(lvl,now+2.5);ambGain.lvl=lvl;ambGain.connect(ac.destination)}
+  try{if(!ambGain){ambGain=ac.createGain();ambGain.gain.setValueAtTime(0,now);ambGain.gain.linearRampToValueAtTime(lvl,now+2.5);ambGain.lvl=lvl;ambGain.connect(bgOut())}
     else if(ambGain.lvl!==lvl){ambGain.lvl=lvl;ambGain.gain.cancelScheduledValues(now);ambGain.gain.setValueAtTime(ambGain.gain.value,now);ambGain.gain.linearRampToValueAtTime(lvl,now+2.5)}
     const mix=ambWant();for(const k in AMB_LEVEL){const on=(mix[k]||0)*AMB_LEVEL[k]*(k==='ambA'&&songStage()?SONG.birds:1);let g=ambGains[k];
       if(!g){if(on<.004||!SOUND_BUF[k])continue;const s=ac.createBufferSource();g=ac.createGain();s.buffer=SOUND_BUF[k];const off=loopBlend(s,SOUND_BUF[k]);g.gain.value=0;g.src=s;g.want=-1;s.connect(g).connect(ambGain);s.start(now,off);ambGains[k]=g}
@@ -129,7 +129,7 @@ function fallRoar(){const F=G&&G.w&&G.w.fall,now=ac?ac.currentTime:0,p=G&&G.p;le
   if(ac&&!muted&&F&&p&&G.mode!=='title'&&!G.boss){const cx=(F.x+.5)*T,y=(F.face+2.2)*T,dx=Math.max(0,Math.abs(p.x-cx)-80),d=Math.hypot(dx,p.y-y),inside=inCave(p);
     v=ROAR.vol*Math.pow(clamp(1-(d-ROAR.near)/(ROAR.far-ROAR.near),0,1),2)*(inside?1.15:1)*(caveSrc?CAVE.under:1)*(G.mode==='dead'?.5:1);if(inside)top=ROAR.cave}
   if(!roarSrc){if(v<.004||!ac)return;try{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=roarBuffer();s.loop=true;f.type='lowpass';f.frequency.value=top;f.Q.value=.4;g.gain.value=0;
-      s.connect(f).connect(g).connect(ac.destination);s.start();roarSrc={s,f,g,want:-1,top,idle:0};(window.__soundLog=window.__soundLog||[]).push('fall_roar')}catch(e){return}}
+      s.connect(f).connect(g).connect(bgOut());s.start();roarSrc={s,f,g,want:-1,top,idle:0};(window.__soundLog=window.__soundLog||[]).push('fall_roar')}catch(e){return}}
   const o=roarSrc;try{if(Math.abs(v-o.want)>.003){o.want=v;o.g.gain.setTargetAtTime(v,now,ROAR.rise)}if(o.top!==top){o.top=top;o.f.frequency.setTargetAtTime(top,now,.35)}
     if(v<.004){o.idle=o.idle||now;if(now-o.idle>4){o.s.stop();o.g.disconnect();roarSrc=null}}else o.idle=0}catch(e){roarSrc=null}}
-function wxThunder(v){if(muted||!ac||!SOUND_BUF.wx_thunder||!G||G.mode==='title'||G.boss)return;try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF.wx_thunder;s.playbackRate.value=.88+Math.random()*.24;g.gain.value=v;s.connect(g).connect(ac.destination);s.start();(window.__soundLog=window.__soundLog||[]).push('wx_thunder')}catch(e){}}
+function wxThunder(v){if(muted||!ac||!SOUND_BUF.wx_thunder||!G||G.mode==='title'||G.boss)return;try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF.wx_thunder;s.playbackRate.value=.88+Math.random()*.24;g.gain.value=v;s.connect(g).connect(bgOut());s.start();(window.__soundLog=window.__soundLog||[]).push('wx_thunder')}catch(e){}}

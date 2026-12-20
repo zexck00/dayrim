@@ -4,8 +4,26 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ## [Unreleased]
 
+### 20 December 2026
+
+- The game no longer freezes with a blank world on phones and tablets.
+- Music and ambience play at 70% of their old volume.
+- In third person, trees have bark and fuller, layered crowns. Some grow out of hills and cliffs with their roots showing, and a tree standing alone grows bigger.
+- Hills and mountains fade into haze along the horizon in each stage's own colours. Past the edge of the map there are wooded hills, and the river runs on in its valley.
+- Chests, bells, signs and the other props have rounded edges.
+- In third person inside the castle hall or the cave, the camera stays in the room. The roof stays on and the hall has a beamed ceiling.
+- Each stage has its own far view: snowy peaks, giant mushrooms, ruined towers or burning mountains.
+- Your hero speeds up and slows down smoothly, crouches before a jump and slows for a moment after landing.
+- Heroes shift their weight while standing, step back when hit and fall in stages when they go down.
+- Ten characters have smooth, rounded bodies as a trial: Ranger, Gunslinger, Guardian, Pyromancer, Cyborg, Necromancer, Demon Knight, Plague Doctor, Deep Siren and Mecha Tyrant.
+- Classic 2D shows the waterfall, its foam and the wet cave floor behind it.
+- Only the marsh and the fen lay plank walks along their low paths.
+- The waterfall in the Midnight Warrens glows and lights its pool in the dark.
+- Third person draws faster: the land takes fewer draw calls.
+
 ### 18 December 2026
 
+- The flag on the Dread Keep's tower now carries the villains' mark, a horned skull with glowing eyes, on a dark red flag with a black hem and a swallowtail. It ripples as one cloth.
 - The night music while you explore is now "Reaching Mid-dream".
 - In third person the grass comes in ten kinds, from fine blades and clover to feathery plumes and seed heads. It grows in patches with open lawn and bare earth between.
 - Grass sways in waves of wind and lies down wherever a player, enemy, villager or animal walks through it. Bushes and small plants now bend for all of them too.

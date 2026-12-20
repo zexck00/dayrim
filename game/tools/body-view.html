@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Body viewer</title>
+<!-- Looks at the 3D bodies side by side, for the owner's approval of the smooth bodies (GRAPHIC_UP_PLAN Phase 18). Serve the repository
+     root with any local web server (node, or python3 -m http.server 8765; in Claude Code the "repo-static" launch entry), then open http://localhost:8765/game/tools/body-view.html
+     ?names=Ranger,Gunslinger  picks the bodies (default: the 10 in the smooth trial, SMOOTH.who in three/joined.js)
+     &sharp=1                  draws them as they were, with sharp boxes, to compare
+     &turn=0.6                 turns them (radians); &zoom=2 comes closer; &anim=run and &walk=1.3 pose them. Drawing only, nothing is saved. -->
+<style>body{margin:0;background:#3a4450;color:#e8e4d0;font:14px sans-serif}#msg{position:fixed;left:10px;top:8px}canvas{display:block}</style>
+<div id="msg">Loading</div>
+<script type="module">
+import {WebGLRenderer,Scene,PerspectiveCamera,HemisphereLight,DirectionalLight,Group,Color} from '../vendor/three.module.js';
+import {VX_POSE_TEST as P} from '../three/voxel.js';
+import {SMOOTH} from '../three/joined.js';
+import {HEROES} from '../three/heroes.js';
+const Q=new URLSearchParams(location.search),names=(Q.get('names')||[...SMOOTH.who].join(',')).split(',').map(s=>s.trim()).filter(Boolean);
+if(Q.get('sharp'))SMOOTH.who.clear();
+const W=innerWidth,H=innerHeight,r=new WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.setPixelRatio(devicePixelRatio);document.body.appendChild(r.domElement);
+const sc=new Scene();sc.background=new Color(0x3a4450);sc.add(new HemisphereLight(0xdfe8ff,0x4a3a2a,1.1));const sun=new DirectionalLight(0xfff2dc,2.2);sun.position.set(300,-260,500);sc.add(sun);
+// the bodies are built mirrored for the game's mirrored view (flipBox): one more mirror here puts them the right way round
+const all=new Group();all.scale.y=-1;sc.add(all);
+const cols=Math.min(5,names.length),gap=150,Ms=[];
+names.forEach((n,i)=>{const M=P.rigModel(HEROES[n]?{w:'own'}:{w:'sword',wv:'sword'},n,{});const c=i%cols,row=Math.floor(i/cols);
+  const h={name:n,spec:{},art:{},weapon:HEROES[n]?'own':'sword',size:1.55,x:(c-(cols-1)/2)*gap,y:0,row,face:+(Q.get('turn')||.5),hit:0,dash:-1,getup:1,rise:1,uid:i+1,anim:Q.get('anim')||'idle',walk:+(Q.get('walk')||0),moving:!!Q.get('anim'),jump:-1,still:1};
+  P.poseHero(M,h,5);M.root.position.x=h.x;M.root.position.y=-h.y;M.root.position.z+=-row*175;all.add(M.root);Ms.push(M)});
+const rows=Math.ceil(names.length/cols),cam=new PerspectiveCamera(28,W/H,10,5000);cam.up.set(0,0,1);const zm=+(Q.get('zoom')||1);cam.position.set(0,-(780+cols*60)/zm,120-(rows-1)*87);cam.lookAt(0,0,60-(rows-1)*87);
+r.render(sc,cam);document.getElementById('msg').textContent=(Q.get('sharp')?'Sharp (as before): ':'Smooth: ')+names.join(', ');window.__ready=1;
+</script>

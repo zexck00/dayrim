@@ -15,6 +15,8 @@ import {buildWater} from './water.js';
 import {FALLU} from './waterfall.js';
 import {createSky,skyState,SKY_MYST} from './sky.js';
 export {skyState,SKY_MYST,SKY_KEYS} from './sky.js';
+/* Phase 12: the colour of a stage's far hills: its darkest leaves with some of its ground, or its ground where nothing grows (sky.js ridges) */
+const FAR_LAND=new Map();export const farLand=th=>{let h=FAR_LAND.get(th);if(!h){const f=th.far||{};h={col:'#'+new Color((th.canopy||['#2a5f38'])[0]).lerp(new Color(th.gnd||'#6a6a5a'),.35).getHexString(),back:f.back||null,far:f};FAR_LAND.set(th,h)}return h};
 import {createVfx} from './vfx.js';
 import {createCombat} from './combat.js';
 import {themeFor,STAGE_THEMES} from './stages.js';
@@ -23,6 +25,7 @@ import {createHeroes,createDynBlocks,isoMatrix,isoDepth,isoInView,BILL_V,ISO_R,I
 export {ISO_R,ISO_U,isoProject,isoUnproject,isoScale,isoSpan,isoInView,isoDepth,ISO_TURN,ISO_ELEV,ISO_YAW,HOUSE,createPreview,CAM_FOV,camFit,camMatrix,camDepth,camProject,camUnproject,camInView,camCorners,camArea,camSpan} from './voxel.js';
 export {CAM_ZONES,CAM_FLY,CAM_SOFT,camZone,camSpring,camShake,camCap,camForeground} from './camera.js';
 export {GROUND} from './weather.js';
+export {caveZone,FALLS} from './waterfall.js';
 export {BOSS_BLOCKS} from './bosses.js';
 import {camForeground} from './camera.js';
 import {LITE} from './joined.js';
@@ -212,7 +215,7 @@ export function createWorld(canvas){
       {const m=iso&&f.murk;u.murk.value=m?m.k:0;if(m){for(let i=0;i<6;i++){const l=m.l[i];u.lan.value[i].set(l?l[0]:0,l?l[1]:0,l?l[2]:0,0)}u.dark.value=Math.max(u.dark.value,m.k);u.invM.value.copy(cam.projectionMatrixInverse)}}
       {const l=iso&&f.lamp;u.lampOn.value=l?l.on:0;if(l){u.lamp.value.set(l.u,l.v,l.ax,l.ay);u.lampS.value.set(l.sx,l.sy)}}
       // the sky (sky.js): only while the view can see the horizon (third person and its blend); its numbers also colour the fog
-      {const tp=C&&C.persp?(C.tp||0):0,S=tp>0?skyState(f.hour===undefined?12:f.hour,f.night||0,f.wx||{},SKY_MYST.has(theme.n)?1:0,theme.glow||'#c080ff'):null;
+      {const tp=C&&C.persp?(C.tp||0):0,S=tp>0?skyState(f.hour===undefined?12:f.hour,f.night||0,f.wx||{},SKY_MYST.has(theme.n)?1:0,theme.glow||'#c080ff',farLand(theme)):null;
         sky.update(C,tp,S,f.time||0,(f.stage||1)*1.37);skyUp=!!S;if(S)skyHor.copy(S.hor);u.skyOn.value=S?1:0;const z=iso&&f.zb;u.zb.value.set(z?z[0]:0,z?z[1]:.5,z?z[2]:.5);air(C,f,u,S)}
       {const sp=C&&C.persp&&f.fg?camForeground(C,f.fgSeed||1):[];for(let i=0;i<fgSlots.length;i++){const o=fgSlots[i],q=sp[i];o.g.visible=!!q;if(!q)continue;const br=f.fg==='branch',w=br?85+45*q.r:90+50*q.r;
         // it leans with the wind like the plants behind it (three/weather.js)

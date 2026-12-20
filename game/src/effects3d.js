@@ -176,7 +176,10 @@ function w3Light(n,tint,inView){
    the picture (drawWarrenDark, drawFinalDark); here it is worked out on the land itself (post.js). {k: how far into third person, l: lights} */
 function vxMurk(){const k=W3.f&&W3.f.cam&&W3.f.cam.tp||0,e=G.boss;if(!(k>0)||G.story)return null;
   if(e&&!e.dead&&e.fin&&e.fin.dark)return{k,l:finFolk().map(q=>[q.x,q.y,120]).slice(0,5).concat([[e.x,e.y,e.r+60]])};
-  /* from the watchtower the land below shows dimly, as by moonlight */return G.stage===8?{k:k*(1-.36*clamp((TP.fl-90)/(WATCH.h-90),0,1)),l:lanternLights().sort((a,b)=>dist(a,G.p)-dist(b,G.p)).slice(0,6).map(o=>[o.x,o.y,WARREN.light])}:null}
+  /* from the watchtower the land below shows dimly, as by moonlight */return G.stage===8?{k:k*(1-.36*clamp((TP.fl-90)/(WATCH.h-90),0,1)),l:lanternLights().map(o=>[o.x,o.y,WARREN.light]).concat(vxFallLight()).sort((a,b)=>dist({x:a[0],y:a[1]},G.p)-dist({x:b[0],y:b[1]},G.p)).slice(0,6)}:null}
+/* Phase 20 (2026-12-20): the Warrens' waterfall shimmers with crystal light (the look sheet), so its pool is lit like a lantern's ring. Only
+   this picture: the rules' lights (lanternLights) are unchanged */
+function vxFallLight(){const F=G.w&&G.w.fall;return F?[[(F.x+.5)*T,(F.face+1.2)*T,WARREN.light*1.4]]:[]}
 /* The flashlight (F): a cone from the hero towards the aim, worked out on the ground. Seen only on this screen. */
 function vxLamp(){const p=G.p;if(!torchOn||!p||p.deadT>0||p.respawnT>0)return null;const f=W3.f,P=vxScreen(p.x,p.y,18+(p.fz||0)),a=p.face,R=f.cam&&f.cam.R0||FX3.mod.ISO_R,U=f.cam&&f.cam.FU||FX3.mod.ISO_U,cx=Math.cos(a),cy=Math.sin(a),k=P.k||f.s;
   return{on:1,u:P.x/W,v:1-P.y/H,ax:cx*R[0]+cy*R[1],ay:cx*U[0]+cy*U[1],sx:W/k,sy:H/k/Math.sin(f.cam?f.cam.th:FX3.mod.ISO_ELEV)}}
@@ -188,7 +191,7 @@ function w3End(lt){
   // back to the screen with the usual world transform, for damage numbers and callouts
   ctx.setTransform(zoom*dpr,0,0,zoom*dpr,(W/2-W3.f.cx*zoom)*dpr,(H/2-W3.f.cy*zoom)*dpr);
   if(W3.f.iso){vxShrink();vxDust();vxBlobs()}
-  W3.frame=Object.assign({W,H,dpr,cards:W3.cards,opts:W3.f.iso?{pal:false,ink:false,dither:false}:W3.opts,heroes:W3.heroes,blocks:W3.blocks,hero:W3.f.iso&&G.p&&!(G.p.deadT>0)?{x:G.p.x,y:G.p.y,z:G.p.fz||0}:null,fade:W3.opts.wallFade!==false&&!(G.p&&G.p.fz>150),tide:G.tide||0,wx:{snow:WV.snow,wet:WV.wet,rain:WV.rain,wind:WV.wind,dir:WV.dir,gloom:Math.min(1,WV.gloom),storm:WV.storm||0,flash:WV.flash||0}},W3.f,lt,W3.f.iso?{fx:vxFx(),fxDbg:W3.opts.fxDebug||0,dark:lt.night,lamp:vxLamp(),outline:W3.opts.outline!==false,xray:W3.opts.xray!==false,fg:vxFgKind(),still:camCalm()||reduced,fgSeed:G.stage||1,hour:G.stage===8&&!G.story&&W3.f.cam&&W3.f.cam.tp>.5?0:G.hour,murk:vxMurk(),stage:G.stage,cut:vxCuts(),push:vxPushers(),tp:W3.f.cam&&W3.f.cam.tp||0,zb:vxBlur(),hd:tpHd()}:{});
+  W3.frame=Object.assign({W,H,dpr,cards:W3.cards,opts:W3.f.iso?{pal:false,ink:false,dither:false}:W3.opts,heroes:W3.heroes,blocks:W3.blocks,hero:W3.f.iso&&G.p&&!(G.p.deadT>0)?{x:G.p.x,y:G.p.y,z:G.p.fz||0}:null,fade:W3.opts.wallFade!==false&&!(G.p&&G.p.fz>150)&&!(tpWant()&&tpRoom()),tide:G.tide||0,wx:{snow:WV.snow,wet:WV.wet,rain:WV.rain,wind:WV.wind,dir:WV.dir,gloom:Math.min(1,WV.gloom),storm:WV.storm||0,flash:WV.flash||0}},W3.f,lt,W3.f.iso?{fx:vxFx(),fxDbg:W3.opts.fxDebug||0,dark:lt.night,lamp:vxLamp(),outline:W3.opts.outline!==false,xray:W3.opts.xray!==false,fg:vxFgKind(),still:camCalm()||reduced,fgSeed:G.stage||1,hour:G.stage===8&&!G.story&&W3.f.cam&&W3.f.cam.tp>.5?0:G.hour,murk:vxMurk(),stage:G.stage,cut:vxCuts(),push:vxPushers(),tp:W3.f.cam&&W3.f.cam.tp||0,zb:vxBlur(),hd:tpHd()}:{});
   // text held back from the pixel layer is drawn here at full screen resolution
   const o=FX3.layer.overCtx,S=ctx.getTransform(),list=W3.f.iso?(FX3.layer.underCtx.__txt||[]):(o.__txt||[]);ctx.save();
   let far=1;for(const t of list){if(W3.f.iso){const m=W3.baseInv.multiply(t.m),p=m.transformPoint(new DOMPoint(t.x,t.y)),a=vxAnchor(p.x,p.y),P=vxScreen(a.x,a.y,a.z+(a.f||0)),pv=W3.f.cam&&W3.f.cam.tp>.5&&G.p,k=pv?clamp(.4+P.k*.22,.7,1.25):W3.f.s;far=pv?clamp((720-Math.hypot(a.x-G.p.x,a.y-G.p.y))/160,0,1):1;if(far<=0||pv&&P.w<CAM_NEAR_TP)continue;
@@ -404,6 +407,17 @@ function vxRise(){const p=G.p,z=p&&!(p.respawnT>0)&&p.fz||0,t=G.t,dt=Math.min(.1
 function tpWall(a,pitch,L){const cx=Math.cos(a),cy=Math.sin(a),e=L*Math.cos(pitch);let need=0;for(let d=20;d<=e;d+=10){const x=TP.px-cx*d,y=TP.py-cy*d,hw=wall(x/T|0,y/T|0)?TP_K.wallH:0;if(!hw)continue;/* the castle's walls sink instead (vxCastleLow) */
     const t=Math.atan2(hw-TP_K.pz-TP.gz-TP.fl,Math.max(4,d-8));if(t>TP_K.pCol)return[TP_K.pCol,clamp((d-18)/e,TP_K.minF,1)];if(t>need)need=t}return[need,1]}
 /* the follow camera fc ({cx,cy,s,th,roll,fov,W,H}) blended with the third-person camera by the eased TP.k; ox, oy: the shake */
+/* Phase 13 (owner 2026-12-18, Z-210): the room the hero stands in, for the inside view: the castle's hall or the cave behind the waterfall, as
+   {k, x0,y0,x1,y1: its inner walls, top: its ceiling over the floor}, or null outside, dead or up above the walls (the watchtower). The one
+   test for it, so the barracks can join here. Inside, the camera stays in the room: it stands lower (pz: a share of the room's height), no
+   farther back than the walls behind it (pad) and no higher than the ceiling (under); its walls and roof stay solid and nothing thins out */
+const TP_ROOM={pad:16,under:10,pz:.56,min:34,ease:7};
+function tpRoom(){const p=G.p,H=FX3.mod&&FX3.mod.HOUSE;if(!p||p.deadT>0||!vxOn()||!H)return null;
+  if(G.safe&&!(p.fz>H.wall-8)){const s=G.safe,hx=H.w/2-8,hy=H.d/2-8;if(Math.abs(p.x-s.x)<hx&&Math.abs(p.y-s.y)<hy)return{k:'castle',x0:s.x-hx,x1:s.x+hx,y0:s.y-hy,y1:s.y+hy,top:H.wall}}
+  const F=G.w&&G.w.fall,C=F&&F.cave;if(C){const x0=(C.x-C.a)*T,x1=(C.x+C.a+1)*T,y0=(C.y-C.b)*T,y1=F.face*T;if(p.x>x0&&p.x<x1&&p.y>y0&&p.y<y1)return{k:'cave',x0,x1,y0,y1,top:FX3.mod.FALLS?FX3.mod.FALLS.mouth*.9:64}}
+  return null}
+/* how far the camera can stand behind (x,y), looking along a, before it reaches the room's wall */
+function tpRoomBack(R,x,y,a){const dx=-Math.cos(a),dy=-Math.sin(a);let t=1e9;if(dx<-1e-6)t=Math.min(t,(x-R.x0)/-dx);if(dx>1e-6)t=Math.min(t,(R.x1-x)/dx);if(dy<-1e-6)t=Math.min(t,(y-R.y0)/-dy);if(dy>1e-6)t=Math.min(t,(R.y1-y)/dy);return Math.max(0,t)}
 function tpCam(fc,ox,oy){const M=FX3.mod,dt=TP.ft;
   const want=tpWant()?1:0,k0=TP.k,p=G.p;
   if(want&&k0===0){TP.yaw=p?p.face||0:0;TP.el=TP_K.pitch;TP.px=TP.cx=null;TP.ax=TP.ay=TP.mx=TP.my=TP.nx=TP.ny=TP.zm=TP.ar=0}povZoom(dt);povWatch(dt);povLadder(dt);tpSteer(dt);
@@ -422,14 +436,18 @@ function tpCam(fc,ox,oy){const M=FX3.mod,dt=TP.ft;
   // on top of the watchtower (hi: 0 to 1 over the last stretch of the climb) it stands a little higher and closer, so the parapet hides less of the land, and it sees farther
   const hi=povSoft(clamp(TP.fl/WATCH.h*3.3-2.3,0,1));
   // something behind the hero: the camera rises a little to look over it and comes in where it is too close for that
-  const L0=tpMix(TP_K.zL)*(1-.3*io)*(1-.1*hi*(1-zi)),pz=(tpMix(TP_K.zPz)+tpMix(TP_K.zTop)*hi+TP.jz-TP_K.duck*povSoft(clamp(up/.3,0,1))*(1-zi))*(1-io)+TP_K.idleZ*io,bx=TP.px+I.cx*io,by=TP.py+I.cy*io;let gl=0,gf=0;for(const [o,w] of TP_RAYS){const q=tpWall(a+o,pit,L0);gl+=w*Math.max(0,q[0]-pit);gf+=w*q[1]}
+  const L0=tpMix(TP_K.zL)*(1-.3*io)*(1-.1*hi*(1-zi)),pz0=(tpMix(TP_K.zPz)+tpMix(TP_K.zTop)*hi+TP.jz-TP_K.duck*povSoft(clamp(up/.3,0,1))*(1-zi))*(1-io)+TP_K.idleZ*io,bx=TP.px+I.cx*io,by=TP.py+I.cy*io;let gl=0,gf=0;for(const [o,w] of TP_RAYS){const q=tpWall(a+o,pit,L0);gl+=w*Math.max(0,q[0]-pit);gf+=w*q[1]}
   /* the camera holds its angle and distance when something stands behind the hero (owner request 2026-12-17: "dont change the camera angle,
      make the obstruction passed by turning it invisible"): whatever is between it and the hero thins out (the see-through cone, FADE in
      three/weather.js), so the view, the crosshair and the walk are never pushed about. TP_K.hold:0 brings back the old lift and pull-in */
   if(TP_K.hold){gl=0;gf=1}
   if(fresh){TP.lift=gl;TP.fr=gf;TP.vl=TP.vf=0}else if(dt>0){M.camSpring(TP,'lift','vl',gl,gl>TP.lift?TP_K.wUp:TP_K.wDown,dt);M.camSpring(TP,'fr','vf',gf,gf<TP.fr?TP_K.wIn:TP_K.wOut,dt)}
   // zoomed in it stands close enough to the hero to need no lift, only less distance: raised, the scope could not look at the horizon
-  const ph=clamp(pit+Math.max(0,TP.lift)*(1-zi),TP_K.pMin-.012,TP_K.pMax+.2),lh=L0*Math.cos(ph)*clamp(TP.fr,TP_K.minF*(1-.5*zi),1);
+  const ph=clamp(pit+Math.max(0,TP.lift)*(1-zi),TP_K.pMin-.012,TP_K.pMax+.2);let lh=L0*Math.cos(ph)*clamp(TP.fr,TP_K.minF*(1-.5*zi),1),pz=pz0;
+  // inside a room (tpRoom) the camera comes in to stay inside its walls and under its ceiling, blended in and out over a moment (TP.rk)
+  {const R=tpRoom();if(R)TP.rm=R;TP.rk=fresh?(R?1:0):(TP.rk||0)+((R?1:0)-(TP.rk||0))*Math.min(1,dt*TP_ROOM.ease);const Q=TP.rm;
+    if(Q&&TP.rk>.001){const k=TP.rk,z=Math.min(pz,Q.top*TP_ROOM.pz),back=tpRoomBack(Q,bx,by,a)-TP_ROOM.pad,roof=Math.tan(ph)>.01?(Q.top-TP_ROOM.under-z)/Math.tan(ph):1e9;
+      pz+=(z-pz)*k;lh+=(Math.min(lh,Math.max(TP_ROOM.min,Math.min(back,roof)))-lh)*k}}
   const L=lh/Math.cos(ph),h=TP.gz+TP.fl,Ez=pz+L*Math.sin(ph),ahead=(pz+h)/Math.tan(ph),D=(Ez+h)/Math.sin(ph),fov=tpFov()*(1+TP.kick*.05),st=fc.H/(2*D*Math.tan(fov/2));
   const tx=bx+fu[0]*ahead+ox*.6,ty=by+fu[1]*ahead+oy*.6;
   // the blend: the centre, the scale (by its log), the pitch and the turn (the short way round), plus the punch
@@ -495,7 +513,7 @@ function vxMarksScan(){const now=G.t;for(const f of G.fx){if(VX_FXSEEN.has(f))co
 /* a footprint on every step on soft ground, left and right: snow when it has settled, mud when wet, else sandy paths */
 function vxFootMark(p){const s=strideOf(p);if(!s.step||!p.moving||p.dashT>0||!G.w||!G.w.ground||(typeof jumpOf==='function'&&jumpOf(p)>=0))return;
   const tx=p.x/T|0,ty=p.y/T|0,gk=G.w.ground[ty*MW+tx]||0;if(gk===2||gk===3||gk===4||wall(tx,ty))return;const k=WV.snow>.35?'snow':WV.wet>.45?'mud':gk===1?'sand':null;if(!k)return;
-  const a=p.moveA||0;vxMark('foot',p.x+Math.sin(a)*4*s.side,p.y-Math.cos(a)*4*s.side,k==='snow'?1.2:1,a);VX_MARK[VX_MARK.length-1].g=k}
+  const a=p.moveA||0,n=VX_MARK.length;vxMark('foot',p.x+Math.sin(a)*4*s.side,p.y-Math.cos(a)*4*s.side,k==='snow'?1.2:1,a);/* 21.19: vxMark adds nothing when the speed check has cut the marks (or with Reduced motion); a full list stays as long, so look at the last one's time */const m=VX_MARK[VX_MARK.length-1];if(m&&(VX_MARK.length>n||m.t===G.t&&m.k==='foot'))m.g=k}
 function vxMarks(){if(!W3.f||!W3.f.iso)return;vxMarksScan();if(!VX_MARK.length)return;const g=W3.uctx,now=G.t;g.save();
   for(let i=VX_MARK.length-1;i>=0;i--){const m=VX_MARK[i],age=now-m.t,life=m.k==='foot'?VX_MARK_K.foot:VX_MARK_K.life;if(age>life||age<-1){VX_MARK.splice(i,1);continue}
     const al=Math.min(1,Math.max(0,age)*5)*(1-age/life),R=m.r,sd=m.s;g.globalAlpha=al;
@@ -538,7 +556,7 @@ function vxTruckOf(p){const a=rideAng(p);return{kind:'form',key:'truck',art:vxFo
    the get-up and respawn timers, so the block body takes the same pose at the same moment as the 2D sprite */
 const VX_MOTION={fists:'punch',fist:'punch',knife:'thrust',spear:'thrust',trident:'thrust',hammer:'heavy',axe:'heavy',scythe:'heavy',shovel:'heavy',flask:'throw',cards:'throw',bow:'bow',shield:'guardsword'};
 const vxMotionKind=w=>VX_MOTION[w]||({shoot:'shoot',spell:'cast',heal:'cast',unarmed:'punch',shield:'bash'})[(WEAPONS[w]||{}).m]||'swing';
-const VX_UP=new WeakMap(),VX_GETUP=.45,VX_RISE=.6;
+const VX_UP=new WeakMap(),VX_GETUP=.45,VX_RISE=.6,VX_FALL=.55;// VX_FALL (Phase 16): the knees buckle and the body tips over when you go down
 const vxOnLadder=p=>!!p.cl&&p.fz>0&&p.fz<WATCH.h;
 function vxAnimOf(p){if(vxOnLadder(p))return{anim:'climb'};
   if(p.dashT>0)return{anim:'dodge'};if(p.beam)return{anim:'beam'};
@@ -552,9 +570,9 @@ const VX_AIR=new WeakMap();
 function vxAir(p){const z=p.lz||0;if(!(z>0)){VX_AIR.delete(p);return-1}const H=JUMP.v*JUMP.v/(2*JUMP.g);let s=VX_AIR.get(p);if(!s){s={z:0,up:true};VX_AIR.set(p,s)}if(p===G.p)s.up=p.lv>0;else if(z<s.z-.2)s.up=false;else if(z>s.z+.2)s.up=true;s.z=z;
   const q=.5*Math.sqrt(Math.max(0,1-Math.min(1,z/H)));return s.up?.5-q:.5+q}
 /* down → up (revive) eases the body upright; a respawn rises out of the ground */
-function vxUpOf(p){let u=VX_UP.get(p);if(!u){u={dead:p.deadT>0,gone:p.respawnT>0,g:-9,r:-9};VX_UP.set(p,u)}
-  const dead=p.deadT>0,gone=p.respawnT>0;if(u.dead&&!dead&&!gone)u.g=G.t;if(u.gone&&!gone)u.r=G.t;u.dead=dead;u.gone=gone;
-  return{getup:clamp((G.t-u.g)/VX_GETUP,0,1),rise:clamp((G.t-u.r)/VX_RISE,0,1)}}
+function vxUpOf(p){let u=VX_UP.get(p);if(!u){u={dead:p.deadT>0,gone:p.respawnT>0,g:-9,r:-9,f:-9};VX_UP.set(p,u)}
+  const dead=p.deadT>0,gone=p.respawnT>0;if(u.dead&&!dead&&!gone)u.g=G.t;if(u.gone&&!gone)u.r=G.t;if(dead&&!u.dead)u.f=G.t;u.dead=dead;u.gone=gone;
+  return{getup:clamp((G.t-u.g)/VX_GETUP,0,1),rise:clamp((G.t-u.r)/VX_RISE,0,1),fall:dead?clamp((G.t-u.f)/VX_FALL,0,1):1}}
 /* the hero record plus lunge ghosts: three fading copies behind a lunge, as in 2D */
 /* Dust: a puff of ground blocks thrown back by each running step, and by the start and end of a dodge */
 const VX_PUFF=[],VX_DASHED=new WeakMap();
@@ -616,7 +634,7 @@ function vxHeroOf(p){if(p.pet==='wolf')return vxWolfOf(p);const lad=vxOnLadder(p
   if(bat&&!lad&&(A.anim==='walk'||A.anim==='run'||A.anim==='idle'||A.anim==='jump'))A.anim='fly';
   return{kind,key:wolf?'wolf':kind==='rig'?'hero:'+p.char:kind,uid:'p'+(p.id||1),name:p.char,spec:sp,art:wolf?{}:{head:vxHeadArt(p.char)},weapon:wolf?undefined:lad?'fists':p.weapon,wc,wart:wolf?undefined:lad?null:vxWeaponArt(p.weapon,wc,sp.s),offArt:lad?null:!wolf&&p.weapon==='shield'?vxWeaponArt('glowsword','#d9a22a',sp.s):!wolf&&typeof dualOn==='function'&&dualOn(p)&&p.weapon==='shotgun'?vxWeaponArt('shotgun',wc,sp.s):null,
     size:wolf?1.75:1.55*(typeof abilSize==='function'?abilSize(p):1)*(bat?1.12:1),bat,air:vxAir(p),up:p.fz||0,clD:p.cl||0,z:(p.lz||0)+(p.fz||0)+(ride?18:bat&&!lad?batLift(p):0)+(p.dive?Math.sin((1-clamp(p.dive.t/.38,0,1))*Math.PI)*36:0),seated:ride,dome:tank?{r:TANK.r,col:p.abil.fx==='aegis'?0xffe178:0xff963c}:null,x:p.x,y:p.y,face,moving:!!p.moving,sprint:!!p.sprint,atk:p.atkT>0||p.chg>0||!!p.beam,guard:!!p.guard,hit:p.hitT>0?p.hitT:0,dash:p.dashT>0?1-p.dashT/DASH.t:-1,dead:p.deadT>0,still:reduced,
-    jump:p.lz>0?-1:jumpOf(p),blink:p.inv>0&&p.dashT<=0&&Math.floor(G.t*22)%2===0,sink:typeof inWater==='function'&&inWater(p),
+    jump:p.lz>0?-1:jumpOf(p),crouch:p.jcT>0?1:p.landT>0?clamp(p.landT/JUMP.land,0,1):0,blink:p.inv>0&&p.dashT<=0&&Math.floor(G.t*22)%2===0,sink:typeof inWater==='function'&&inWater(p),
     ...(reduced?{}:vxUpOf(p)),...A,...vxActOf(p,A),mk:vxMotionKind(p.weapon),walk:p.walk||0,ph:strideOf(p).ph,tier:p.sprint?runTier(p):0,chg:p.chg>0?Math.min(1,p.chg):0,stealth:typeof abilStealth==='function'&&abilStealth(p),...(look||{})}}
 /* Minions and rivals are painted with their bars and markers onto a small picture that stands up as one card */
 /* Pixels per world unit for the voxel camera; DAYRIM_GFX.vxZoom changes it for screenshots only (above 1 a close-up, down to
@@ -738,13 +756,13 @@ function vxSafe(){const s=G.safe,me=G.p,on=me&&me.nearSafe,Hs=FX3.mod.HOUSE,hx=H
   const dx=s.x,dy=s.y+hy;let door=0,best=VX_HOUSE.doorR;
   for(const q of G.players){if(!live(q))continue;const d=Math.hypot(q.x-dx,q.y-dy);if(d<best){best=d;door=q.y<dy-4?-1:1}}
   for(const c of G.npcs||[])if(!door&&Math.hypot(c.x-dx,c.y-dy)<VX_HOUSE.doorR*.6)door=c.y<dy?-1:1;
-  const inside=live(me)&&inHouse(me)&&!(me.fz>VX_HOUSE.roofZ),low=vxCastleLow(s,hx,hy),open=inside||low!==undefined&&(low>0||!!me&&inHouse(me)&&!(me.fz>VX_HOUSE.roofZ));// third person: the roof stays up while the camera looks through the castle
+  const room=tpWant()?tpRoom():null,shut=!!room&&room.k==='castle',inside=live(me)&&inHouse(me)&&!(me.fz>VX_HOUSE.roofZ),low=shut?0:vxCastleLow(s,hx,hy),open=inside||low!==undefined&&(low>0||!!me&&inHouse(me)&&!(me.fz>VX_HOUSE.roofZ));// third person: the roof stays up while the camera looks through the castle
   // stations: step on a glowing tile to open that menu of the haven; the diskette asks before saving
   // running, dodging or sprinting as a beast over a tile does not open it (that used to stop a sprint dead with a menu)
   const rush=me&&(me.dashT>0||(me.moving&&(me.sprinting||sprintKey||wolfForm(me)||batForm(me)||riding(me))));
   let st=null;if(inside&&!(me.fz>0||me.cl)&&G.mode==='play'&&(!rush||VX_ST.at))for(const o of Hs.stations){const d=Math.hypot(me.x-(s.x+o.x),me.y-(s.y+o.y));if(d<(VX_ST.at===o.k?VX_HOUSE.offR:VX_HOUSE.onR)){st=o.k;break}}
   if(st!==VX_ST.at){VX_ST.at=st;if(st)vxStation(st)}
-  const fac=havenEvil()?'villain':'hero';W3.heroes.push({kind:'house',key:'house:'+fac,fac,x:s.x,y:s.y,door,inside:open,low,station:st});
+  const fac=havenEvil()?'villain':'hero';W3.heroes.push({kind:'house',key:'house:'+fac,fac,x:s.x,y:s.y,door,inside:open,shut,low,station:st});
   const cx=Hs.hearth,cy=-hy+4.5,cz=Hs.wall+34,n=reduced?3:6;for(let i=0;i<n;i++){const u=vxFr(G.t*.22+i/n);vxB(s.x+cx+Math.sin(G.t*.7+i*1.9)*u*8,s.y+cy-u*10,cz+u*50,5+u*5,u<.5?0xb8b8c0:0x8a8a94,0)}
   if(!open)vxLabel(s,G.story?storySafeName():havenName(),170,fac==='villain'?'#ffb0a0':'#f0e2c4');
   // inside, a station's name shows only when the hero is close to it, so the room stays readable

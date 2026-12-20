@@ -52,6 +52,19 @@ function drawRails(x,y,px,py){const R=(c,a,b,w,h)=>{ctx.fillStyle=c;ctx.fillRect
   for(const dy of [-1,1])if(waterTile(x,y+dy)){const b=dy<0?-7:T-13;R('rgba(16,10,6,.35)',0,b+12,T+.5,3);R('#5a4028',0,b+2,T+.5,4);R('#a07c50',0,b+2,T+.5,1.5);for(const a of [2,21]){R('#3e2a18',a,b-3,6,16);R('#8a6840',a+1,b-3,3,15);R('#c09a68',a,b-4,6,2)}}
   for(const dx of [-1,1])if(waterTile(x+dx,y)){const a=dx<0?0:T-6;R('rgba(16,10,6,.35)',dx<0?6:-3+a,0,3,T+.5);R('#5a4028',a+1,0,4,T+.5);R('#a07c50',a+1,0,1.5,T+.5);for(const b of [2,22]){R('#3e2a18',a-1,b-7,8,13);R('#8a6840',a,b-7,4,12);R('#c09a68',a-1,b-8,8,2)}}}
 function drawKerb(x,y,px,py,d){for(const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0]]){if(!waterTile(x+dx,y+dy))continue;for(let k=0;k<4;k++){const q=(d*(k+3)+k*37)%7,s=5.2+q*.35,a=5+k*10+(q-3)*.4,X=px+(dx?(dx<0?4:T-4):a),Y=py+(dy?(dy<0?3:T-4):a);ctx.fillStyle='rgba(14,16,20,.4)';ctx.beginPath();ctx.ellipse(X,Y+3,s+.8,s*.72,0,0,TAU);ctx.fill();ctx.fillStyle=['#7c7a72','#8c887c','#6e6c68'][q%3];ctx.beginPath();ctx.ellipse(X,Y,s,s*.82,0,0,TAU);ctx.fill();ctx.fillStyle='rgba(255,250,232,.3)';ctx.beginPath();ctx.ellipse(X-1.4,Y-1.8,s*.5,s*.32,0,0,TAU);ctx.fill()}}}
+/* Classic 2D's waterfall (GRAPHIC_UP_PLAN Phase 19, 2026-12-20): the 3D views build it in three/waterfall.js; here, seen from above, it is
+   a sheet of water falling over the ledge in moving streaks, white foam where it lands in the pool, and the cave behind it darker and wet
+   (its floor is the ledge's paving, ground 2). Drawn each frame over the tiles, from the map's st.fall. */
+function drawFall2D(l,t,r,b){const F=G.w&&G.w.fall;if(!F)return;const C=F.cave,tm=G.t,wa=G.w.biome.wa;
+  if(C&&C.x+C.a>=l&&C.x-C.a<=r&&C.y+C.b>=t&&C.y-C.b<=b){const cx=(C.x+.5)*T,cy=(C.y+.5)*T,g=ctx.createRadialGradient(cx,cy,T,cx,cy,(C.a+1.5)*T);g.addColorStop(0,'rgba(8,14,20,.55)');g.addColorStop(1,'rgba(8,14,20,.18)');
+    for(let y=C.y-C.b-1;y<=F.face;y++)for(let x=C.x-C.a-1;x<=C.x+C.a+1;x++){const i=y*MW+x;if(x<0||y<0||x>=MW||y>=MH||G.w.map[i]||G.w.ground[i]!==2)continue;ctx.fillStyle=g;ctx.fillRect(x*T,y*T,T+.5,T+.5);
+      if((x*7+y*13)%5===0){const k=(tm*.9+x*.37+y*.61)%1;ctx.fillStyle='rgba(170,210,230,'+(.35*(1-k)).toFixed(3)+')';ctx.beginPath();ctx.ellipse(x*T+20,y*T+20,3+9*k,2+5*k,0,0,TAU);ctx.fill()}}}// drips ring the wet floor
+  const x0=(F.x-1)*T+4,x1=(F.x+2)*T-4,y0=(F.face-.6)*T,y1=(F.face+2.2)*T;if(F.x+2<l||F.x-1>r||F.face+3<t||F.face-1>b)return;
+  const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,wa[1]);g.addColorStop(.35,'#cfe9f2');g.addColorStop(1,'#f4fbff');ctx.fillStyle=g;ctx.globalAlpha=.88;ctx.fillRect(x0,y0,x1-x0,y1-y0);ctx.globalAlpha=1;
+  for(let k=0;k<18;k++){const x=x0+((k*37)%(x1-x0-3)),sp=150+(k*53)%90,len=14+(k*29)%22,yy=y0+((tm*sp+k*71)%(y1-y0+len))-len;ctx.fillStyle=k%3?'rgba(255,255,255,.75)':'rgba(120,170,200,.5)';ctx.fillRect(x,Math.max(y0,yy),2+(k%2),Math.min(len,y1-Math.max(y0,yy)))}
+  ctx.fillStyle='rgba(20,40,50,.25)';ctx.fillRect(x0,y0,x1-x0,4);// the lip
+  for(let k=0;k<14;k++){const a=k/14*TAU+tm*.7,rr=(x1-x0)*.55+Math.sin(tm*3+k)*6,ex=(x0+x1)/2+Math.cos(a)*rr,ey=y1+6+Math.sin(a)*rr*.32;ctx.fillStyle='rgba(255,255,255,'+(.55+.3*Math.sin(tm*5+k*1.7)).toFixed(2)+')';ctx.beginPath();ctx.arc(ex,ey,5+3*Math.sin(tm*4+k),0,TAU);ctx.fill()}
+  ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.ellipse((x0+x1)/2,y1+6,(x1-x0)*.5,(x1-x0)*.16,0,0,TAU);ctx.fill()}
 function drawTiles(l,t,r,b){
   const {map,ground,deco,biome}=G.w,tm=G.t,tide=tileBake?0:G.tide||0;
   for(let y=t;y<=b;y++)for(let x=l;x<=r;x++){
@@ -1040,7 +1053,7 @@ function render(){
   else{ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#22262e';ctx.fillRect(0,0,W,H);
   ctx.setTransform(zoom*dpr,0,0,zoom*dpr,(W/2-(cam.x+sx)*zoom)*dpr,(H/2-(cam.y+sy)*zoom)*dpr)}
   const l=Math.floor((cam.x-vw/2)/T)-1,r=Math.ceil((cam.x+vw/2)/T)+1,t=Math.floor((cam.y-vh/2)/T)-1,b=Math.ceil((cam.y+vh/2)/T)+1;
-  wxView();if(!D3){ctx.imageSmoothingEnabled=false;drawTiles(l,t,r,b);drawBushes(l,t,r,b);wxGround(l,t,r,b)}
+  wxView();if(!D3){ctx.imageSmoothingEnabled=false;drawTiles(l,t,r,b);drawBushes(l,t,r,b);wxGround(l,t,r,b);drawFall2D(l,t,r,b)}
   const inView=VX?vxInView:o=>o.x>cam.x-vw/2-90&&o.x<cam.x+vw/2+90&&o.y>cam.y-vh/2-60&&o.y<cam.y+vh/2+150;
   G.w.cars.forEach(c=>{if(inView(c))drawCar(c)});
   drawDecals(inView);if(VX)vxMarks();

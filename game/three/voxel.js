@@ -1,7 +1,7 @@
 /* Voxel preview (proof of concept, Stage 1 with the Detective): an isometric camera, block ground and walls,
    block trees and a block-built Detective. Drawing only: the map, collisions and rules are the game's own.
    World axes as everywhere: x east, y south, z up, one unit = one 2D pixel. */
-import {Group,Box3,InstancedMesh,BufferGeometry,BufferAttribute,IcosahedronGeometry,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Mesh,PlaneGeometry,CanvasTexture,NearestFilter,NoColorSpace,Vector2,
+import {BoxGeometry,Group,Box3,InstancedMesh,BufferGeometry,BufferAttribute,IcosahedronGeometry,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Mesh,PlaneGeometry,CanvasTexture,NearestFilter,NoColorSpace,Vector2,
   WebGLRenderer,Scene,Camera,DirectionalLight,HemisphereLight,PointLight,ColorManagement,LinearSRGBColorSpace,BasicShadowMap,
   GreaterDepth,CustomBlending,AddEquation,SrcAlphaFactor,OneMinusSrcAlphaFactor,ZeroFactor,OneFactor} from '../vendor/three.module.js';
 import {flipBox,markChar,joinRig,joinMat,setFoe,LITE,PVW,gripOn} from './joined.js';
@@ -444,7 +444,17 @@ function poseGhostWolf(M,h,t){const dt=M.lastT===undefined?0:Math.min(.1,Math.ma
 /* a weapon lying in the world: the chibi weapon drawing given thickness, floating and turning (h.wart) */
 function weaponModel(art){const root=new Group(),M={root,lootWpn:1,vmeshes:[],vmats:[],dispose(){M.vmeshes.forEach(m=>{m.material.dispose();m.dispose()})}};
   if(art){let v=HULL.get(art);if(!v){v=extrudeVoxels(art);HULL.set(art,v)}const g=new Group();g.rotation.x=Math.PI/2;g.position.z=12;const m=voxMesh(M,v);g.add(m);root.add(g);M.spin=g}return M}
+/* Phase 13 (2026-12-20): the stage props (chests, bells, eggs, shrines, braziers, lanterns, signs, loot) are no longer sharp blocks: each block
+   has its edges and corners rounded (radius a fifth of its thinnest side, at most 1.8), so they read as made things, smooth and solid. The
+   rounded box is built once per size and shared. Mirrored like flipBox (this view's picture is mirrored). */
+const RBOX=new Map();
+function roundBox(w,d,h){const key=w+','+d+','+h;let g=RBOX.get(key);if(g)return g;const r=Math.min(1.8,Math.min(w,d,h)*.2),hx=w/2,hy=d/2,hz=h/2;
+  g=new BoxGeometry(w,d,h,3,3,3);const P=g.attributes.position,N=g.attributes.normal;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),
+      ix=Math.max(-hx+r,Math.min(hx-r,x)),iy=Math.max(-hy+r,Math.min(hy-r,y)),iz=Math.max(-hz+r,Math.min(hz-r,z)),nx=x-ix,ny=y-iy,nz=z-iz,l=Math.hypot(nx,ny,nz);
+    if(l>1e-6){P.setXYZ(i,ix+nx/l*r,iy+ny/l*r,iz+nz/l*r);N.setXYZ(i,nx/l,ny/l,nz/l)}}
+  g.scale(1,-1,1);g.userData.shared=1;RBOX.set(key,g);return g}
 function propModel(name,cols){if(name==='sheep')return sheepModel();const M=rigBase(),anims=[];M.prop=1;M.inner.position.z=0;M.body.position.z=0;
+  {const part=M.part;M.part=(parent,w,d,h,c,x,y,z,glow)=>{const m=part(parent,w,d,h,c,x,y,z,glow),old=m.geometry;m.geometry=roundBox(w,d,h);old.dispose();return m}}
   for(const b of PROP_SHAPES[name]||[]){const c=typeof b[3]==='string'?(cols&&cols[b[3]])||0x888888:b[3];
     if(b[7]==='lid'){if(!M.lid){M.lid=new Group();M.lid.position.set(CHEST_HINGE[0],0,CHEST_HINGE[1]);M.inner.add(M.lid)}M.part(M.lid,b[0],b[1],b[2],c,b[4]-CHEST_HINGE[0],b[5],b[6]+b[2]/2-CHEST_HINGE[1],b[8]);continue}
     if(b[7]==='swing'){if(!M.swing){M.swing=new Group();M.swing.position.z=BELL_BEAM;M.inner.add(M.swing)}M.part(M.swing,b[0],b[1],b[2],c,b[4],b[5],b[6]+b[2]/2-BELL_BEAM,b[8]);continue}
@@ -496,6 +506,15 @@ function mergeParts(group,mats,floor=[],keep){const by=new Map(),made=[];
     const geo=new BufferGeometry();geo.setAttribute('position',new BufferAttribute(P,3));geo.setAttribute('normal',new BufferAttribute(N,3));geo.setAttribute('color',new BufferAttribute(K,3,true));geo.setAttribute('lit',new BufferAttribute(L,2,true));geo.setIndex(new BufferAttribute(I,1));
     const one=new Mesh(geo,mats[kind]);one.castShadow=kind<2;group.add(one);made.push(geo)}
   return made}
+/* The Dread Keep's flag (owner request 2026-12-18, laid out in Sculta first): ten strips of dark red cloth with a black hem and a swallowtail,
+   and the villains' mark on both faces, a horned skull with burning eyes (H horn, S bone, E eye). Each block keeps its strip as userData.k
+   (0 to 4, the old five-strip scale) so poseHouse ripples the cloth and the mark together. Until then five loose slabs and a white square. */
+const DREAD_MARK=['H......H','HH....HH','.HSSSSH.','SSSSSSSS','SEESSEES','SEESSEES','SSS..SSS','.SSSSSS.','.S.SS.S.','..SSSS..'];
+// the blocks go in one group per strip, and houseModel joins each strip (about a dozen meshes, not 87)
+function dreadFlag(part,f){const sw=3.7,c=1.85,hem=0x1a0808,S=[];for(let i=0;i<10;i++){const g=new Group();g.userData.k=i*4/9;f.add(g);S.push(g)}
+  for(let i=0;i<10;i++){const x=2+sw*i+sw/2,g=S[i];for(const [t,b] of i<9?[[11,-11]]:[[11,3.2],[-3.2,-11]]){part(g,sw+.05,1.2,t-b,i%2?0x5a0c0c:0x7a1010,x,0,(t+b)/2);
+    if(t===11)part(g,sw+.05,1.5,1.4,hem,x,0,10.3);if(b===-11)part(g,sw+.05,1.5,1.4,hem,x,0,-10.3)}}
+  DREAD_MARK.forEach((row,r)=>[...row].forEach((ch,k)=>{if(ch==='.')return;const x=2+sw*3+k*c+c/2;part(S[Math.floor((x-2)/sw)],c+.02,1.7,c+.02,{H:0xc8b48a,S:0xe8e0d0,E:0xff2a1a}[ch],x,0,8.925-r*c,ch==='E'?1:0)}))}
 function houseModel(fac){
   const M=rigBase(),{part,inner}=M,L=HOUSE.looks[fac==='villain'?'villain':'hero'],evil=L===HOUSE.looks.villain;M.house=1;M.fac=evil?'villain':'hero';M.inner.position.z=0;M.body.position.z=0;M.doorA=0;M.roofK=0;M.lastT=null;M.flames=[];
   const {w,d,wall,course,doorW,doorH}=HOUSE,hx=w/2,hy=d/2,T=8,st=L.stone;
@@ -569,7 +588,7 @@ function houseModel(fac){
     // (it leans out over the parapet: standing up straight it was between the camera and whoever looked the other way)
     {const a=Q*-1.5,n0=46,s0=.62,ux=Math.cos(a)*Math.cos(s0),uy=Math.sin(a)*Math.cos(s0),uz=Math.sin(s0),ox=x+Math.cos(a)*(C-1),oy=y+Math.sin(a)*(C-1),st0=part(g,n0,2.4,2.4,evil?dark:L.metal,ox+ux*n0/2,oy+uy*n0/2,H-7+uz*n0/2);st0.rotation.set(0,-s0,a,'ZYX');put(a,C+1,4,7,8,evil?dark:L.metal,H-7);
       const tx=ox+ux*n0,ty=oy+uy*n0,tz=H-7+uz*n0;part(g,4.4,4.4,4.4,evil?0xe8e0d0:L.trim,tx,ty,tz,evil?0:1);
-      const f=new Group();f.position.set(ox+ux*n0*.86,oy+uy*n0*.86,tz-18);f.rotation.z=a;g.add(f);for(let k=0;k<5;k++)part(f,7.4,1.2,24-k*(evil?3.4:1.2),k%2?L.banner:(evil?0x5a0c0c:0x35589e),5+k*7,0,evil?k*1.4:0);part(f,8,1.8,8,evil?0xe8e0d0:L.emblem,12,0,0);M.flag=f}
+      const f=new Group();f.position.set(ox+ux*n0*.86,oy+uy*n0*.86,tz-18);f.rotation.z=a;g.add(f);if(evil)dreadFlag(part,f);else{for(let k=0;k<5;k++)part(f,7.4,1.2,24-k*1.2,k%2?L.banner:0x35589e,5+k*7,0,0);part(f,8,1.8,8,L.emblem,12,0,0)}M.flag=f}
     {const a=-.62;if(evil){put(a,C-2.6,4,7,4.6,0x14141c,H+13);put(a,C-3.6,3.4,3.4,3.4,0x14141c,H+17);put(a,C-6.2,2,1.2,1.2,0xc8a040,H+16.8);put(a,C-5.3,.6,2.2,.8,0xff2a1a,H+17.8,1)}
       else{put(a,C-5.2,1.8,1.8,12,L.wood,H+6);put(a,C-3.6,13,2.8,2.8,L.trim,H+13.4).rotation.y=.12;put(a,C+2.6,2.6,3.6,3.6,0x3a3a40,H+12.6)}}}
   // smaller towers in the middle of the north, west and east walls
@@ -658,6 +677,9 @@ function houseModel(fac){
   // ---- the upper castle over the hall (it lifts away inside): roofed ranges of rooms round a tall round keep (heroes) or a
   // stepped gothic tower (villains), with tower clusters of mixed height between them, so the outline climbs to the middle ----
   part(roof,w-2*T-6,d-2*T-6,3,L.base,0,0,wall+1.5);const Z=wall+3;
+  // Phase 13 (Z-210): the hall's ceiling, seen from inside in third person: heavy beams across the hall on two long girders, under the deck
+  {const iw=w-2*T-6,id=d-2*T-6,bm=evil?0x1c1612:0x5a3e24,gd=evil?0x14100e:0x4a321c;for(const y of [-id*.22,id*.22])part(roof,iw,7,6,gd,0,y,wall-3);
+    for(let x=-iw/2+18;x<iw/2-10;x+=34)if(Math.abs(x-HOUSE.tower.x)>22)part(roof,5,id,4.5,bm,x,0,wall-1.5)}// none across the ladder's way up
   // the ladder's way through: a dark opening in the deck with a wooden frame
   {const W=HOUSE.tower,fy=W.foot+3;part(roof,30,26,.6,0x0a0806,W.x,fy,Z+.4);for(const s of [-1,1]){part(roof,3,32,5,L.wood,W.x+s*16.5,fy,Z+2.5);part(roof,36,3,5,L.wood,W.x,fy+s*14.5,Z+2.5)}}
   // a range of rooms: stone courses, a band, windows on every face, a stepped pitched roof along its long side, dormers, a chimney
@@ -698,7 +720,7 @@ function houseModel(fac){
   // join everything that never moves: the walls, the hall, the grounds, the gate (which turns as one) and each icon; the flames and the flag stay
   // apart. The roof has materials of its own, so it can fade without touching the walls
   const keep=new Set(M.flames),own=[joinMat(),joinMat(),joinMat()],top=[joinMat(),joinMat(),joinMat()];top.forEach(m=>{m.transparent=true});M.tint=own;
-  const made=[].concat(...[...M.sides.flatMap(q=>q.g),inner,grounds,door,...M.icons.map(q=>q.g)].map(g=>mergeParts(g,own,L.floor,keep)),mergeParts(roof,top)),d0=M.dispose;M.dispose=()=>{d0();made.forEach(g=>g.dispose());own.concat(top).forEach(m=>m.dispose())};
+  const made=[].concat(...[...M.sides.flatMap(q=>q.g),inner,grounds,door,...M.icons.map(q=>q.g),...(evil?M.flag.children:[])].map(g=>mergeParts(g,own,L.floor,keep)),mergeParts(roof,top)),d0=M.dispose;M.dispose=()=>{d0();made.forEach(g=>g.dispose());own.concat(top).forEach(m=>m.dispose())};
   return M}
 /* in the third-person view the light stone fills the picture, and in full sun it burned out to white: darker there (floor, the rest) */
 const HOUSE_PV={hero:[.56,.86],villain:[1,1]};
@@ -708,11 +730,11 @@ function poseHouse(M,h,t){M.root.position.set(h.x,h.y,0);M.root.rotation.z=0;M.r
   // the gate swings in for someone coming in and out for someone leaving, then swings shut behind them
   M.doorA+=((h.door||0)-M.doorA)*ease(5);M.door.rotation.z=-M.doorA*1.7;
   // h.low (third person only): the sides between the camera and the hero, one bit each, in the order of M.sides
-  const tp=h.low!==undefined;M.roofK+=((h.inside?1:0)-M.roofK)*ease(tp?11:7);const k=M.roofK;M.frontK=(M.frontK||0)+((h.inside&&!tp?1:0)-(M.frontK||0))*ease(7);
+  const tp=h.low!==undefined;M.roofK+=((h.inside&&!h.shut?1:0)-M.roofK)*ease(tp?11:7);/* shut (Phase 13): in third person inside the hall the roof stays on */const k=M.roofK;M.frontK=(M.frontK||0)+((h.inside&&!tp?1:0)-(M.frontK||0))*ease(7);
   M.sides.forEach((q,i)=>{q.k+=((tp?h.low>>i&1:0)-q.k)*ease(11);for(const g of q.g)g.scale.z=1-q.s*q.k});
   M.roof.position.z=k*24;M.roof.visible=k<.98;M.roof.traverse(o=>{if(o.isMesh){o.material.opacity=1-k;o.material.depthWrite=k<.05;o.castShadow=k<.5}});
   M.front.scale.z=1-.78*M.frontK;// the gate sinks with the front walls it hangs in
-  if(M.flag)M.flag.children.forEach((c,i)=>{const k=Math.min(4,i===5?1:i);c.position.y=Math.sin(t*4.2-k*.9)*(.4+k*.9)});
+  if(M.flag)M.flag.children.forEach((c,i)=>{const k=c.userData.k??Math.min(4,i===5?1:i);c.position.y=Math.sin(t*4.2-k*.9)*(.4+k*.9)});
   for(let i=0;i<M.flames.length;i++){const f=M.flames[i];f.scale.set(1,1,.75+.4*Math.abs(Math.sin(t*(9+i%3)+i*1.7)))}
   for(const {g,s} of M.icons){const on=h.station===s.k,sc=on?1.9:1.4;g.visible=k>.3;g.position.z=48+Math.sin(t*2.2+s.x)*2.5;g.rotation.z=t*(on?2.4:1.1);g.scale.setScalar(g.scale.x+(sc-g.scale.x)*ease(8))}}
 /* ---- Phase 3: the rig's poses on the block body ----
@@ -768,7 +790,10 @@ function poseAnim(M,h,t){
   if(an==='walk'||run){const sw=Math.cos(ph),sn=Math.sin(ph),air=Math.abs(sn),g=run?1+.07*((h.tier||1)-1):1,stride=(run?1.08:.72)*g,arm=(run?1.15:.6)*g;
     lL=sw*stride;lR=-sw*stride;upL=Math.max(0,sn)*(run?4.4:2.2);upR=Math.max(0,-sn)*(run?4.4:2.2);aL=-sw*arm;aR=sw*arm;out=run?.16:.06;
     tw=sw*(run?.2:.1);sway=sn*(run?.045:.035);z+=air*(run?3:1.3)-(run?1:0);tilt=run?.2+.05*((h.tier||1)-1)+.03*air:.045;headY-=run?.1:0;sq=1-(1-air)*(run?.05:.025)}
-  else if(an==='idle'){const b=Math.sin(t*2.4+(M.phase||0));z+=b*.5;aL=b*.04;aR=-b*.04}
+  // standing (Phase 17): the breath lifts the shoulders, and every few seconds the weight moves from one foot to the other, the hip
+  // dropping on the free side with that knee loose; the arms hang and swing a little with it
+  else if(an==='idle'){const ph0=(M.phase||0)*5,b=Math.sin(t*2.4+ph0),w=Math.sin(t*.42+ph0),ws=w*w*w;z+=b*.5-Math.abs(ws)*.8;aL=b*.04+ws*.05;aR=-b*.04+ws*.05;out=.03+.02*b;
+    sway=.035*ws;lL=ws>0?.12*ws:0;lR=ws<0?.12*ws:0;upL=ws>0?ws*.9:0;upR=ws<0?-ws*.9:0;tw=.04*ws}
   else if(an==='attack'){const K=VX_ATTACK[h.mk]||VX_ATTACK.swing,q=Math.max(0,Math.min(1,h.q||0));aR=AF(keyAt(K.f,q));aL=AF(keyAt(K.b,q));tilt=keyAt(LEAN_K,q)*.035*K.lean;const st=keyAt(STRIDE_K,q)*.05;lL=-st;lR=st;
     if(K.reach)reach=K.reach*Math.sin(Math.min(1,q*1.6)*Math.PI)}
   // jumping a water border: push off, knees up and arms out at the top, legs reaching down to land
@@ -781,7 +806,8 @@ function poseAnim(M,h,t){
   // Vampire Form: off the ground, leaning into the flight with the legs trailing
   else if(an==='fly'){const f=h.moving?1:0;tilt=.1+.3*f;lL=.22+.3*f+Math.sin(t*2.3)*.07;lR=.36+.3*f-Math.sin(t*2.1)*.07;aL=-.5-.2*f;aR=-.25;out=.3;headY-=.2*f}
   else if(an==='guard'){aR=AF(-.15);aL=AF(-.25);z-=1;lL=-.2;lR=.2}
-  else if(an==='hit'){const k=Math.min(1,(h.hit||.2)*5);tilt=-.45*k;aR=AF(-.6)*k;aL=AF(-2.5)*k;headY-=.3*k;lL=-.1;lR=.1}
+  // hit (Phase 17): knocked back at the shoulders, a foot steps back to catch it, the body dips, and the head snaps back
+  else if(an==='hit'){const k=Math.min(1,(h.hit||.2)*5),j=Math.sin(Math.min(1,k)*Math.PI*.5);tilt=-.45*k;aR=AF(-.6)*k;aL=AF(-2.5)*k;headY-=.3*k+.12*j;lL=-.1-.15*k;lR=.1+.38*k;upR=1.2*j;z-=1.6*k;sway=.06*j;tw=-.08*j}
   else if(an==='pickup'){if((h.f||0)<2){z-=6;tilt=.35;aR=AF(1.2);aL=AF(1.9);lL=-.5;lR=.4}else{aR=AF(-1.45);aL=AF(HP)}}
   // attacking, charging, guarding or casting on the move: the legs keep walking under it
   if(h.air>=0&&an!=='jump'&&!h.dead){const u=Math.sin(Math.min(1,h.air)*Math.PI);lL=-1.05*u;lR=.6*u;upL=2.8*u;upR=1.8*u}// busy in the air: the legs tuck under it
@@ -790,7 +816,15 @@ function poseAnim(M,h,t){
   // dodge: a front flip in the dodge direction (the body already faces the dodge), eased in and out, with a small lift
   // at the top so the head clears the ground
   if(h.dash>=0){const k=vxRoll(h.dash);tilt=k.tilt;bodyZ+=k.lift;lL=lR=-1.5*k.tuck;upL=upR=3*k.tuck;aL=aR=-1.9*k.tuck;headY+=.5*k.tuck;sq=1-.1*k.tuck}
-  if(h.dead){tilt=-HP;bodyZ=7;aR=AF(.4);aL=AF(2.7);lL=-.2;lR=.2}
+  // the jump's crouch and its landing (Phase 16): knees bent, body lower, arms back
+  if(h.crouch>0&&!h.dead&&!(h.dash>=0)){const c=h.crouch;bodyZ-=5*c;lL=lR=-.55*c;upL=upR=1.8*c;tilt+=.12*c;if(an!=='attack'&&an!=='cast'&&an!=='charge'&&an!=='beam'){aL+=.5*c;aR+=.5*c}}
+  if(h.dead){tilt=-HP;bodyZ=7;aR=AF(.4);aL=AF(2.7);lL=-.2;lR=.2;
+    // falling (Phase 16): the knees buckle first, then the body tips over faster and faster and gives a small bounce as it lands
+    // dying (Phases 16 and 17): a stagger back (a foot behind, arms thrown up), the knees buckle, it tips over faster and faster, bounces
+    // once as it lands, then lies still
+    if(h.fall>=0&&h.fall<1){const k=h.fall,st=Math.sin(Math.min(1,k/.3)*Math.PI),dn=k<.3?0:Math.pow((k-.3)/.7,2),bn=k>.86?Math.sin((k-.86)/.14*Math.PI)*.08:0;
+      tilt=k<.3?-.28*st:-HP*(dn-bn);bodyZ=k<.3?24-6*k/.3:18-11*dn;lL=k<.3?-.25*st:-.6*(1-dn);lR=k<.3?.55*st:-.6*(1-dn);upL=upR=k<.3?st:2*(1-dn);headY=k<.3?-.35*st:headY;
+      aR=AF(.4)*dn+AF(-.6-.3*st)*(1-dn);aL=AF(2.7)*dn+AF(.6-.5*st)*(1-dn);sway=k<.3?.06*st:0}}
   // getting up after a revive, or rising out of the ground on respawn
   if(h.getup>0&&h.getup<1){const k=h.getup;tilt=-HP*(1-k)*(1-k);bodyZ=7+17*k}
   if(h.offArt&&h.weapon!=='shield'&&!h.dead&&h.atk)aL=aR;// two guns: both arms aim

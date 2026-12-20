@@ -1,7 +1,7 @@
-# Graphic Up Plan: third person in HD (Phases 11 to 20 left)
+# Graphic Up Plan: third person in HD (Phase 21 left)
 
-This file was docs/POV_PLAN.md until 2026-12-17; the owner renamed it. Phases 0 to 10 are built (2026-12-17 and 18), so the
-phases left, 11 to 20, come first and the finished ones are kept below them. The look sheet for the 10 stages is its own file since
+This file was docs/POV_PLAN.md until 2026-12-17; the owner renamed it. Phases 0 to 20 are built (2026-12-17 to 20). Phase 21, the
+bug list from the single-player test, is left; Phases 11 to 21 come first and the finished Phases 0 to 10 are kept below them. The look sheet for the 10 stages is its own file since
 2026-12-18: [LOOK_SHEET.md](LOOK_SHEET.md).
 
 The owner's request of 2026-12-17, with two reference pictures: redraw the world in HD for the third-person view (V), with big water,
@@ -73,22 +73,64 @@ Twelve pictures of a misty forest, sent for the idea, not to copy. What to take 
 | 8 | Waterfalls, the cave and its song | 4 | Built |
 | 9 | Grass and flowers | 3 | Built |
 | 10 | Bushes, ferns and rocks | 3 | Built |
-| 11 | Trees | 3 | **Next** |
-| 12 | The far view | 1 | Left |
-| 13 | Castles, props and the inside view | 1 | Left |
-| 14 | Stage looks, Stages 1 to 5 | 1, 3 | Left |
-| 15 | Stage looks, Stages 6 to 10 | 1, 3 | Left |
-| 16 | Moving, jumping and climbing (rules) | 5 | Left |
-| 17 | Animations | 5 | Left |
-| 18 | Smooth bodies, 5 heroes and 5 villains first | 1 | Left |
-| 19 | The other views, phones and online | All | Left |
-| 20 | Finish | All | Left |
+| 11 | Trees | 3 | Built |
+| 12 | The far view | 1 | Built |
+| 13 | Castles, props and the inside view | 1 | Built |
+| 14 | Stage looks, Stages 1 to 5 | 1, 3 | Built |
+| 15 | Stage looks, Stages 6 to 10 | 1, 3 | Built |
+| 16 | Moving, jumping and climbing (rules) | 5 | Built |
+| 17 | Animations | 5 | Built |
+| 18 | Smooth bodies, 5 heroes and 5 villains first | 1 | Trial of 10 built; the other 30 bodies wait for the owner's approval |
+| 19 | The other views, phones and online | All | Built |
+| 20 | Finish | All | Built; the owner said go ahead on 2026-12-20 |
+| 21 | Bugs from the single-player test of Stages 1 to 10 | All | **Next**: 24 items listed, 4 fixed and 3 eased by Phases 13 to 20 |
 
-**Where the phases stand (2026-12-18):** Phases 0 to 10 are built (Phase 0 without its "before" pictures) and pushed to `dev`; nobody has
-played them yet. The owner asked to skip the tests and docs between phases, so they were done together on 2026-12-18 (see docs/TASKS.md,
-Z-207 to Z-210). Left: Phases 11 to 20, starting with Phase 11 when the owner says so.
+**Where the phases stand (2026-12-20):** Phases 0 to 20 are built (Phase 0 without its "before" pictures; Phase 18 as its trial of 10
+bodies) and pushed to `dev`. Phases 11 to 20 were built on 2026-12-20, one a request, with the docs held until the end at the owner's
+word ("dont update tasks yet"); see docs/TASKS.md, Z-207 and Z-210 to Z-213. The owner said to go ahead after Phase 20 ("ok proceed",
+2026-12-20); the movement (16), the animations (17) and the 10 trial bodies (18) still wait for the owner's own verdict. Left: Phase 21.
 
-## Phases left: 11 to 20
+**What Phases 11 to 20 built (2026-12-20):**
+- **11 Trees:** bark furrows on the trunks, crowns in layers (a dark mass inside, two leafy shells), tall forest trees with bare lower
+  trunks, trees growing out of hills and cliffs with roots showing, and lone trees a quarter bigger (`three/vegetation.js`, `three/land.js`).
+- **12 The far view:** four ranges of hills and mountains along the horizon in the stage's colours, lit by the hour and the weather
+  (`three/sky.js`); the land past the map's edge is now made for it (`three/edge.js`, the owner's "Replace it"), a ring of wooded hills
+  2800 units deep with the river running on in its valley, where it used to be the map mirrored.
+- **13 Castles, props and the inside view (Z-210):** props with rounded blocks; in third person inside the castle hall or the cave the
+  camera stays in the room, the roof stays on and the hall has a beamed ceiling (`TP_ROOM` in `effects3d.js`).
+- **14 and 15 Stage looks:** each stage's far view from the look sheet (hills, peaks, snow, haze, woods, giant far shapes, burning tops),
+  and the water, grass and shrub colours it asks for.
+- **16 Moving (rules):** a short speed-up and slow-down (`PACE`, `paceStep`), a crouch before a jump and a slow step after landing
+  (`JUMP.crouch`, `landSlow`); 8 rule checks, two players included.
+- **17 Animations:** idle weight shifts, a step back when hit, the jump's crouch and landing, a staged fall when going down; checked on
+  6 characters and forms.
+- **18 Smooth bodies, the trial:** Ranger, Gunslinger, Guardian, Pyromancer, Cyborg, Necromancer, Demon Knight, Plague Doctor, Deep
+  Siren and Mecha Tyrant with rounded boxes (`SMOOTH` in `three/joined.js`); viewer: `game/tools/body-view.html`.
+- **19 The other views:** Classic 2D draws the waterfall, its foam and the wet cave floor (`drawFall2D` in `render.js`); only the wet
+  stages lay every path in a hollow with planks. Checked in Normal, Close and Closest views, Classic 2D, a phone (740×360, touch), the
+  Swarm, a story chapter and an online room of two. **Found on the phone and fixed:** the game froze with a blank world on every touch
+  screen since `c920fff`, because the Spell button had left the page and the touch-button update threw each frame.
+- **20 Finish:** see "Results of Phase 20" below.
+
+**Results of Phase 20 (2026-12-20):**
+- **Speed:** the land was drawn in 69 pieces and the land past the edge in 120, all on screen at once in third person; the pieces are
+  now three times wider (`CHUNK` 1920 in `land.js`, `EDGE.chunk` 72). Draw calls at the castle door and the first bridge, all 10 stages,
+  Voxel third person at 1920×1080: 284 to 572 before, 265 to 423 after (only Stage 8's door over the 420 budget); triangles 1.9M to 2.3M
+  (limit 3.2M). Each body costs 20 to 49 calls, so a crowd still passes the budget (553 once on Stage 5's bridge). Frame rate in the pane
+  41 to 50 fps, but the pane drew 3840×2160 with the game's light setting on: 60 fps at 1080p on the M3 is still not measured.
+- **Fixed:** the footstep drawing error (21.19); Stage 8's waterfall now shimmers and lights its pool in the Warrens' dark (third person
+  only, the rules' lights unchanged); Stage 5's falling water has a paler foam (`water.fall`).
+- **Tests:** `npm test` passed: 1539 rule checks, 1014 story checks, 216 3D checks, 60 networking checks. In separate rule runs the
+  known flaky "stage 9: an AI teammate following its final attack" check failed 1 time in 5 (also on `161e54d`), and "Berserk: a dark
+  arrow bursts" failed once in 5 (this work changes no combat rules).
+- **AI trial** (`--stages 1,2,3 --players 1,2,4 --bot plain,skilled --seeds 8`): 97 of 144 clears, 98 of 144 on `161e54d`; 80 of 96 on
+  both with 1 and 2 players. The new movement does not change the bots' results.
+- **"After" pictures:** there were no "before" pictures, so 30 were taken at three spots on every stage, the castle door, the first
+  bridge and the waterfall pool, in Voxel third person at 1920×1080, 11:00, clear weather: [graphic-up-after/](graphic-up-after/).
+- **Seen, not fixed:** Stage 5's waterfall still reads as glowing lime green (its look sheet asks for a green glow; the owner decides);
+  the camera still passes into big trees and mushrooms beside a few bridges (21.4).
+
+## Phases 11 to 21 (11 to 20 built 2026-12-20, 21 left)
 
 ### Phase 11: Trees
 - **Do:** single trees and groups of trees; trees growing out of hills and cliffs, with roots showing; trunks with bark; big round crowns
@@ -170,6 +212,97 @@ Z-207 to Z-210). Left: Phases 11 to 20, starting with Phase 11 when the owner sa
 - **Do:** a speed pass, the full test suite, a bot trial on the new maps, "after" pictures of all 10 stages from the Phase 0 spots, the
   owner plays every stage, then the docs, the changelog, and a push to `dev`.
 - **Done when:** the owner signs it off.
+
+### Phase 21: Bugs found in a single-player test of Stages 1 to 10
+The owner asked on 2026-12-18 for a single-player test of Stages 1 to 10, listing every problem found and how to fix it. Each problem
+has an ID (21.1 to 21.24). Fix them one at a time; the fixes for 21.1, 21.2, 21.15, 21.16 and 21.18 change rules, so they need rule checks and `npm test`.
+
+**How it was tested (2026-12-18, on `161e54d`):**
+- `npm test` passed: 1531 rule checks, 1014 story checks, 203 Pixel 3D and voxel checks and 60 networking checks.
+- The AI trial played solo on every stage, 4 runs each of up to 600 s: plain and skilled bots, then skilled bots in third person (`--pov`).
+- Scripts over 200 maps (20 a stage) checked whether the boss gate can be reached and what stands in water.
+- An agent looked at every stage in the app's browser pane: Ranger at level 1, Voxel graphics, third person, 11:00 and sunny, at the
+  castle door, on the first bridge and at the waterfall pool, and inside the cave on Stage 1. The hero was kept alive by script, so nothing
+  here is about difficulty. No human has played these stages since Phases 0 to 10.
+- **With one AI companion (owner, the same day):** the same trial with one AI companion added as in the game (`addCompanions(1)`;
+  a scratch copy of `ai-trial.js`, not yet in the repo), with the companion's distance, time down and time in water measured. In the pane,
+  a Guardian companion was left at the near end of the first bridge on Stages 1, 3, 5, 7 and 9 with the hero past the far end.
+- **With two and three AI companions, the boss fights and the other modes (owner, the same day):** the same trial with 2 and 3
+  companions; boss fights from the start of the boss at 30% of its life (`--boss`, 6 runs a stage) alone and with 1, 2 and 3 companions;
+  with 3 companions also with the boss at a third of its life (the same as 3 times the damage to it, as the owner allowed); the Swarm alone
+  and with 3 companions (3 runs a stage, up to 900 s). In the pane, with 3 companions: a boss fight on each of the 10 stages (the boss at a
+  third, 15 to 18 s each, the hero kept alive), the Swarm on Stage 1 (the only one offered to a new character), the 3 story chapters, and
+  Stages 1, 3, 5, 8 and 10 in Classic 2D, Pixel 3D and the Voxel Normal view.
+- **Not checked:** sound (the cave song, footsteps), the Normal, Close and Closest views, Classic 2D, phones, online, the story maps,
+  the Swarm and fighting by hand.
+
+**Rules (found by the scripts, with numbers):**
+
+| ID | Problem | Cause | How to fix |
+|---|---|---|---|
+| 21.1 | **Villagers, enemies and quest pieces start in water.** Over 200 maps: 6 to 11% of villagers (13 to 25 of 220 to 260 a stage) and 2 to 6% of enemies. Side-quest givers in water on every stage (1 to 6 a stage, 48 in all); 11 of Stage 5's springs; 2 of Stage 8's lanterns. Seen in the pane on Stages 3, 5, 6, 7, 9 and 10 (Stage 7: two chefs and an old man in the river). | `randomOpen` in `game.js` picks any open tile, water included. It was written before the big water of Phase 3. `propSpot`, `spawnNpc`, `spawnScout`, `sideInit` and `springInit` all use it. `chestSpots` already skips water (`ground===3`). | Make `randomOpen` skip tiles where `G.w.ground[c]===3`, as `chestSpots` does, and keep walking villagers out of water. Add a rule check: over 200 maps, nobody and no prop starts in water. **Rules: yes.** |
+| 21.2 | **The Stage 7 generator is never repaired by a solo bot.** 0 of 12 solo runs cleared Stage 7 (plain, skilled, and skilled in third person); every run ended at "generator 0/1". In a closer look one bot stood carrying the fuel and never moved; others stood at the generator with the repair at 0 to 0.2 of 8 s. | Unclear. The repair takes 8 s (`RUST.repair`), and every hit on the repairer takes 1 s off it (`beaconHit`). The alarm (`beaconAlarm`) sends enemies, so one player may never finish. The bot may also be at fault. | First play Stage 7 solo by hand. If a human can't finish either: alone, let a hit pause the repair instead of taking time off, or send fewer alarm enemies. If only the bot fails: fix its carry and hold in `ai-trial.js`. **Rules: yes, if the game changes.** |
+| 21.3 | **The solo trial clears few later stages.** Skilled bots: Stages 1 to 4, 13 of 16 runs (16 of 16 in third person); Stages 5 and 6, 2 of 8 (2 of 8); Stages 7 to 10, 0 of 16 (0 of 16). Many runs end with the gate open but not entered. | The gate can be reached on all 200 maps, so the map is not at fault. The bot fights the nearest enemy before going to the gate, and plays at the recommended level with no upgrades. | Make the bot go for the open gate first, then run the trial again as the new solo baseline. Not a proven game bug. |
+
+**Drawing (seen in the pane, third person):**
+
+| ID | Problem | Where | How to fix |
+|---|---|---|---|
+| 21.4 | **The camera goes inside big props.** A mushroom cap fills the right of the screen on Stage 5's bridge; a bush covers the hero at Stage 2's waterfall; a tree trunk covers the left side at Stage 6's waterfall. Close to a boss, the boss's body covers the hero (Stage 1's Crystal Scurrier). | `tpWall` in `effects3d.js` pulls the camera in only for walls (`wall()`); the see-through cone (`VX_FADE`, `three/weather.js`) doesn't cover these. | Fade tall props, trees and mushrooms between the camera and the hero, or pull the camera in for them. Belongs with Phases 11 and 13. |
+| 21.5 | **The castle has no ceiling:** the sky shows from inside (Stage 1). | Known: the inside view in Phase 13 (Z-210). | Phase 13. |
+| 21.6 | **The cave shows the map outside through its top edge, and its walls look like rippling water.** | `caveZone` and the cave in `three/waterfall.js`. | A solid rock roof and walls with a rock texture, as part of Phase 13's inside view. |
+| 21.7 | **Stray pieces in the water:** a long yellow pole across the water near the bridge or the pool on Stages 6, 9 and 10; loose planks over Stage 5's pool; a boardwalk on Stage 7 that ends in the water. | Not found yet: maybe the river bed's logs (`bed:['log']` in `three/river.js`) or a deck piece from `three/bridges.js`. | Find the mesh by picking it in the pane, then put it on the bank or take it out. |
+| 21.8 | **Stage 8 is almost black at 11:00:** the bridge, the river and the waterfall can't be seen. | A dark stage with no light on the new water and bridges. | Lanterns on the bridges and at the waterfall, and a little more light in third person (Phase 15). |
+| 21.9 | **The pools on Stages 9 and 10 look flat and solid** (pale purple, muddy brown); they are hard to tell from the ground. | The water colours of the look sheet. | Clearer water with ripples and reflections there (Phases 14 and 15). |
+| 21.10 | **Stages 1 and 2 have the same waterfall** (same cliff and water). | Not given their own looks yet. | Phase 14. |
+| 21.11 | **Draw calls go over the budget** (420, `BUDGET` in `three/world.js`) at the castle door or the first bridge on 8 of 10 stages (every stage but 7 and 9), up to 508 on Stage 6. | Every villager, prop and plant drawn on its own. | Merge or instance the props and villagers, or draw less detail at a distance. Do it before Phase 20's speed pass. |
+| 21.12 | **Speed:** 42 to 47 fps in the pane, against the 60 fps rule. The game's speed check turned on lighter scenery and a lower resolution by itself during the test. The worst frame on entering a stage was 107 to 119 ms, once 2.5 s after the death card. | The pane was 1024×768 at 2× (2048×1536 pixels), more than 1080p, and timings in the pane can be off. | Measure on the M3 at 1920×1080 in a real browser first. Then build the next stage's scene in steps, not all in one frame. |
+| 21.13 | **The stage title banner covers the fps meter** for a few seconds. | HUD layout. | Move the meter down while a banner shows. Small. |
+| 21.14 | **A fish showed at the surface** at the edge of Stage 1's pool (seen once). | `three/fish.js`: depth at the edge of the pool. | Keep fish below the surface where the water is shallow. Small. |
+
+**With one AI companion (2026-12-18):**
+
+| ID | Problem | Cause | How to fix |
+|---|---|---|---|
+| 21.15 | **A companion makes the game harder, not easier.** Skilled bots with one companion cleared Stages 1 to 4 in 10 of 16 runs (13 of 16 alone) and Stages 5 to 10 in 0 of 24 (2 of 24 alone). In third person: 11 of 16 (16 of 16 alone) and 0 of 24 (2 of 24 alone). On Stage 1 skilled bots cleared 0 of 4 with a companion (4 of 4 alone), the boss left at 66 to 100% of its life. The hero goes down more: Stage 6 in third person 17.5 times a run (6 alone), Stage 5 14.5 (7 alone). | One AI companion makes the stage scale as for a party of two (`partySize`, `PARTY_SCALE` in `game.js`): villains hit twice as hard, minions have 1.6 times the life, 1.3 times as many enemies come and the kill quota is 1.4 times higher. The companion has only 85% of a hero's life and damage, is slower, attacks more slowly and plays one level lower (`AI_MATE`). | Scale for an AI companion by less than for a human, for example half a player each, or keep solo numbers and let the companion only help. Then run the companion trial again until a companion clears at least as often as solo. **Rules: yes**, with a rule check on the scale for one, two and three companions. |
+| 21.16 | **The companion is down for much of the fight.** In third person it was down 16 to 44% of the time (Stage 1: 44%, Stages 5, 6 and 10: 38 to 39%), 2 to 13 times in a 400 s run. | The same as 21.15: weaker than a hero against party-sized enemies, and it waits for the player to revive it. | Fix 21.15 first and measure again. If it is still down often: let it get up on its own after some seconds, or give it more life. **Rules: yes.** |
+| 21.17 | **Following is fine (no fix needed).** In the pane the companion crossed the bridge to the hero within about 2 s on all 5 stages and never stepped into water. In the trial it was more than 500 units from the hero for 6 to 15% of the time it was up, for 18 s at the longest, and in water 0 to 2% of the time. | | Nothing. Check again after Phase 16 changes movement. |
+
+**With two and three AI companions, and the boss fights (2026-12-18):**
+
+How often skilled bots cleared (whole stages: 4 runs a stage; from the boss: 6 runs a stage):
+
+| Companions | Stages 1–4, normal view | Stages 5–10, normal view | Stages 1–4, third person | Stages 5–10, third person | From the boss, normal view | From the boss, third person |
+|---|---|---|---|---|---|---|
+| None | 13 of 16 | 2 of 24 | 16 of 16 | 2 of 24 | 56 of 60 | 57 of 60 |
+| 1 | 10 of 16 | 0 of 24 | 11 of 16 | 0 of 24 | 26 of 60 | 26 of 60 |
+| 2 | 8 of 16 | 0 of 24 | 10 of 16 | 0 of 24 | 18 of 60 | 20 of 60 |
+| 3 | 4 of 16 | 0 of 24 | 3 of 16 | 0 of 24 | 11 of 60 | 14 of 60 |
+| 3, boss at a third | | | 9 of 16 | 0 of 24 | | 25 of 60 (Stages 1 to 4: 24 of 24; 5 to 10: 1 of 36) |
+
+| ID | Problem | Cause | How to fix |
+|---|---|---|---|
+| 21.18 | **Every companion makes it worse (21.15 and 21.16 grow with each one).** See the table: each companion lowers the clears, from the boss too. With 2 or 3 companions they are down 13 to 52% of the time, up to 55 times in a run. With 3, the hero goes down 16 to 18 times on some stages. Even with the boss at a third of its life, 3 companions cleared none of Stages 5 to 10 (in the pane on Stage 1, all three were down within 12 s, and the boss had lost 16%). A boss fight that goes wrong wipes the party, and the boss comes back at full life. | A boss's life and damage double with each player, AI or human: Stage 10's boss has 1.44 million life alone, 2.9 with 1 companion, 5.8 with 2 and 11.5 with 3; enemies hit 2, 4 and 8 times as hard (`PARTY_SCALE`). Each companion adds about 0.85 of a hero. | The same fix as 21.15: count a companion as much less than a player when scaling enemies and bosses. Then the table above should rise with each companion, not fall. **Rules: yes.** |
+| 21.19 | **A drawing error on every footstep when the game runs light.** `TypeError: Cannot set properties of undefined (setting 'g')` in `vxFootMark` (`effects3d.js`), seen twice in the pane. Each time it throws, the rest of that frame is not drawn. | `vxMark` returns without adding a mark when the speed check has cut the marks (`vxCuts().marks`) or with reduced motion, but `vxFootMark` then writes to `VX_MARK[VX_MARK.length-1]`, which is missing or is an older mark. The speed check turned on in this test, so machines that run light hit it. | Let `vxMark` return the mark it added, and set `.g` only on that. Small. |
+| 21.20 | **One error in the wrong place stops the game for good.** After a chapter failed to start, `storyNear` (`story.js`) read the props of an empty map on the next frame, and the game froze with a blank screen. That chapter was a 4th one asked for by the test script (story mode has 3), so players can't cause this, but any error there would do the same. | `tick` in `ui.js` guards only the rules and the drawing; `storyButton`, `questGlowStep`, `footsteps`, `soundWatch`, `povDom` and the panel run outside both guards, and one error skips `requestAnimationFrame(tick)`. | Wrap the rest of `tick` in a guard as well, and let `storyNear` return when there is no map. Small. |
+| 21.21 | **The Swarm stops at wave 5 on Stages 5 to 10.** Alone, all 18 runs there stopped at wave 5, the first boss wave (Stages 1 to 4 reached waves 11 to 17). The boss went from 96% to 56% and back to 100% again and again. With 3 companions the Swarm reached waves 1.3 to 5.7 (Stage 9: 1.3) against 5 to 17 alone. | Crystal pillars heal the boss 1% a second each (`PILLAR_REGEN`); alone, only a charged hit breaks one. The bot taps and never charges, and on later stages the boss's life outweighs its damage. With companions, also 21.18. | Teach the bot to break pillars with a charged hit, then measure again. Play one Stage 5 Swarm by hand: if the pillars are not clear, keep their hint on screen while any stand. |
+| 21.22 | **An empty "Stage goal" box** in the quest panel during the Swarm and during boss fights. | The tracker shows the goal heading with no text when there is no step. | Hide the box, or write the wave or "Defeat the boss" in it. Small. |
+| 21.23 | **The story maps have none of the new water:** no river, bridges or waterfall in chapters 1 to 3. Story mode also offers no AI companions (the game only adds them in a new game, on Continue and in the Swarm). With 3 forced in, the chapters ran without errors. | The story maps are built apart (`storyMap`), and Phases 3 and 4 only changed the stage maps. | The owner decides whether the story maps get water (Phase 19 already checks them) and whether story mode should offer companions. |
+| 21.24 | **A saved third-person camera stays in Classic 2D and Pixel 3D,** which have only 3 views (`camMode` stays 3). Nothing went wrong in the test. | `dayrim-cam` is kept between graphics settings. | Check that nothing third-person-only (the stronger attacks, the jump into water) applies there; if not, leave it. Small. |
+
+Checked and fine: three companions crossed bridges and never started in water in the pane; no errors in Classic 2D, Pixel 3D or the
+Voxel Normal view on Stages 1, 3, 5, 8 and 10 with 3 companions; the Swarm on Stage 1 with 3 companions; the 3 story chapters.
+Not tested: online play (not single player).
+
+The trial runs the rules in a server room. It adds the companion as the game does, then plays as a room, so a few solo-only details
+(saving, the F key) may differ from the browser. The scaling in 21.15 is the same in both.
+
+**Fixed or eased since (2026-12-20, Phases 13 to 20):** 21.5 (the hall has a ceiling, Phase 13); 21.10 (Stages 1 and 2 have
+their own looks, Phase 14); 21.19 (Phase 20); 21.11 eased (draw calls 265 to 423 at the same spots, Phase 20); 21.8 eased (Stage 8's
+waterfall lights its pool; the rest stays dark by design); 21.12 eased (fewer draw calls, not measured at 1080p). Still open: the rest.
+
+**Done when:** each item is fixed or the owner drops it, rule checks are added for 21.1, 21.15, 21.16, 21.18 and, if it changes,
+21.2, and the solo, companion, boss and Swarm trials and the pane check are run again with their results written here.
 
 ## Done: Phases 0 to 10
 

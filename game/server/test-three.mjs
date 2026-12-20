@@ -3,9 +3,9 @@
 import assert from 'node:assert';
 import {DAYRIM64,buildLut,lutLookup,nearest,hexToRgb} from '../three/palette.js';
 import {obliqueMatrix,project,SHEAR} from '../three/world.js';
-import {WALL_LOOK,landShape,buildLand,groundField,RELIEF} from '../three/land.js';
+import {WALL_LOOK,landShape,buildLand,groundField,RELIEF,lone,LONE} from '../three/land.js';
 import {STAGE_THEMES,THEME_KEYS,themeFor} from '../three/stages.js';
-import {TREE_KINDS,EXTRA_KINDS,scatterExtras,createScatter,waterBorders,kitGeometry} from '../three/vegetation.js';
+import {TREE_KINDS,EXTRA_KINDS,scatterExtras,createScatter,waterBorders,kitGeometry,setKitDetail} from '../three/vegetation.js';
 import {WEATHER} from '../three/vfx.js';
 import {CAM_ZONES,CAM_FLY,CAM_SOFT,camZone,camSpring,camShake,camCap,camForeground} from '../three/camera.js';
 import {isoMatrix,isoProject,isoUnproject,isoScale,isoSpan,isoInView,ISO_TURN,ISO_ELEV,ISO_R,ISO_U,hullVoxels,PROP_SHAPES,HOUSE,VX_ATTACK,camFit,camMatrix,camProject,camUnproject,camInView,camArea,camSpan,camDepth,CAM_FOV,footZ} from '../three/voxel.js';
@@ -122,9 +122,14 @@ ok(worst<1,'ground points land on the same screen pixel as in 2D (within '+worst
 ok(STAGE_THEMES.length===10&&STAGE_THEMES.every(t=>THEME_KEYS.every(k=>t[k]!==undefined)),'all 10 stages have a complete theme');
 ok(new Set(STAGE_THEMES.map(t=>t.tree)).size===10,'each stage grows its own kind of tree');
 ok(STAGE_THEMES.every(t=>TREE_KINDS.includes(t.tree)&&t.extras.every(([k])=>EXTRA_KINDS.includes(k))),'every tree and scenery kind a theme names exists');
-const colours=STAGE_THEMES.flatMap(t=>[...t.canopy,...t.shrub,...t.grass,...t.flower,t.trunk,t.gnd,t.glow,t.ink,t.sun,t.sky,...Object.values(t.water)]);
+const colours=STAGE_THEMES.flatMap(t=>[...t.canopy,...t.shrub,...t.grass,...t.flower,t.trunk,t.gnd,t.glow,t.ink,t.sun,t.sky,...Object.values(t.water),...(t.fallGlow?[t.fallGlow[0]]:[])]);
 ok(colours.every(h=>DAYRIM64.includes(h)),'theme colours are all DAYRIM-64 entries, so the palette keeps them exact');
 ok(themeFor(1)===STAGE_THEMES[0]&&themeFor(10)===STAGE_THEMES[9]&&themeFor(99)===STAGE_THEMES[9],'stage numbers pick their theme');
+// Phases 14 and 15 (2026-12-20): every stage has its own far view from the look sheet, in palette colours, and the sky takes it
+{const {FAR_DEF,skyState}=await import('../three/sky.js'),F=STAGE_THEMES.map(t=>t.far);
+  ok(F.every(f=>f&&DAYRIM64.includes(f.back)&&Object.keys(f).every(k=>k==='back'||k in FAR_DEF))&&new Set(F.map(f=>JSON.stringify(f))).size===10&&new Set(F.slice(0,5).map(f=>f.shape)).size===5,'all 10 stages have their own far view (ranges, haze and giant shapes; Phases 14 and 15), in palette colours');
+  ok(F[5].shape===5&&F[8].shape===6&&F[9].fire===1&&!F.slice(0,9).some(f=>f.fire),'the look sheet\'s far sights: ruined towers on Stage 6, a dead giant tree on Stage 9, volcanoes and a burning tree only on Stage 10');
+  const s=skyState(12,0,{},0,'#fff',{col:'#2a5f38',back:'#2c4470',far:F[1]});ok(s.far.snow===1&&s.far.hill===1.15&&s.ridge2.b>s.ridge2.g,'the sky takes a stage\'s far view: Stage 2 has snow on blue far ranges')}
 {const MW=20,MH=20,N=MW*MH,map=new Uint8Array(N),ground=new Uint8Array(N);for(let i=0;i<N;i++){if(i%7===0)map[i]=1;if(i%MW>14)ground[i]=3}
  const st={map,ground,MW,MH,T:40},ex=scatterExtras(STAGE_THEMES[2],st,[{x:400,y:400,r:120}]);
  const tile=o=>(Math.floor(o.y/40))*MW+Math.floor(o.x/40);
@@ -321,6 +326,31 @@ ok(['lootGold','lootPotion','lootFast','lootMagic','lootStamina','lootGem'].ever
     ok(a&&b,'a hero shows the weapon from the card, and any other weapon when it holds one')}}
 // Weight and life on all 40 block bodies (VOXEL_CAMERA_PLAN A6): lean into turns, tilt when speeding up, squash on landing,
 // cloth that swings past and settles, breathing and looking round. Each body runs, turns, stops, stands and jumps.
+/* Phase 18 (2026-12-20): the smooth-body trial. The 10 bodies in SMOOTH.who get rounded boxes with normals that turn round them, for
+   a few thousand more triangles each; everyone else is built as before */
+{const {VX_POSE_TEST:P}=await import('../three/voxel.js'),{HEROES}=await import('../three/heroes.js'),{SMOOTH}=await import('../three/joined.js');
+  const look=n=>{const M=P.rigModel(HEROES[n]?{w:'own'}:{w:'sword',wv:'sword'},n,{});let tri=0;const nr=new Set();M.root.traverse(o=>{if(o.isMesh&&o.geometry.index&&o.geometry.attributes.lit){tri+=o.geometry.index.count/3;const N=o.geometry.attributes.normal.array;for(let i=0;i<N.length;i+=3)nr.add(N[i]+','+N[i+1]+','+N[i+2])}});M.dispose();return{tri,nr:nr.size}};
+  const trial=[...SMOOTH.who],round=trial.map(look),flat=look('Detective');
+  ok(trial.length===10&&round.every(r=>r.nr>60)&&flat.nr<=6&&round.every(r=>r.tri<20000),'the smooth trial: 10 bodies (5 heroes, 5 villains) are rounded, with normals that turn round their edges, under 20k triangles a body, and the others stay as they were')}
+/* Phase 17 (2026-12-20): every movement, on five characters (heroes and villains) and a form, posed one at a time with the body's own life
+   turned off (still) so only the pose is measured */
+{const {VX_POSE_TEST:P}=await import('../three/voxel.js'),{HEROES}=await import('../three/heroes.js');
+  const w=64,hh=64,img=(r,q,b)=>{const d=new Uint8ClampedArray(w*hh*4);for(let y=10;y<34;y++)for(let x=20;x<44;x++){const i=(y*w+x)*4;d[i]=r;d[i+1]=q;d[i+2]=b;d[i+3]=255}return d},head={w,h:hh,front:img(90,60,40),side:img(60,90,40),back:img(40,40,90),cx:32,sx:32,top:34,k:.75,face:4};
+  const names=['Detective','Ranger','Firefighter','Necromancer','Druid','Wolf Form'],bad={};const fail=(k,n)=>(bad[k]=bad[k]||[]).push(n);
+  for(const n of names){const M=P.rigModel(HEROES[n]?{w:'own'}:{w:'sword',wv:'sword'},n,{head});
+    const at=(o,t=5)=>{P.poseHero(M,{name:n,spec:{},art:{head},weapon:HEROES[n]?'own':'sword',size:1,x:0,y:0,face:0,hit:0,dash:-1,getup:1,rise:1,uid:1,anim:'idle',jump:-1,still:1,...o},t);
+      return{tilt:M.body.rotation.y,bz:M.body.position.z,sway:M.inner.rotation.x,lL:M.legL.rotation.y,lR:M.legR.rotation.y,aL:M.armL.rotation.y,aR:M.armR.rotation.y,z:M.inner.position.z}};
+    const st=at({});let lo=0,hi=0;for(let t=0;t<16;t+=.25){const q=at({},t);lo=Math.min(lo,q.sway);hi=Math.max(hi,q.sway)}if(!(lo<-.015&&hi>.015))fail('idle',n);
+    const wk=at({anim:'walk',moving:true,walk:1}),rn=at({anim:'run',moving:true,walk:1,tier:3});if(!(rn.tilt>wk.tilt+.1&&Math.abs(rn.lL)>Math.abs(wk.lL)))fail('run',n);
+    let a0=at({anim:'climb',up:0}),a1=at({anim:'climb',up:(16+24)/4});if(!(Math.abs((a0.lL-a0.lR)-(a1.lL-a1.lR))>.5&&a1.aL<-1&&a1.aR<-1))fail('climb',n);
+    const cr=at({crouch:1});if(!(cr.bz<st.bz-4))fail('crouch',n);
+    const air=at({anim:'jump',air:.5});if(!(Math.abs(air.lL)>.5))fail('jump',n);
+    const hit=at({anim:'hit',hit:.2});if(!(hit.tilt<-.3&&hit.lR>.3))fail('hit',n);
+    const f0=at({dead:true,fall:.15}),f1=at({dead:true,fall:.6}),f2=at({dead:true,fall:1});
+    if(!(f0.tilt<0&&f0.tilt>-.4&&f0.lR>.2&&f1.tilt<-.2&&f1.tilt>-1.5&&Math.abs(f2.tilt+Math.PI/2)<.01&&f2.bz<8))fail('die',n);
+    M.dispose()}
+  const B=Object.entries(bad).map(([k,v])=>k+': '+v.join(', ')).join('; ');
+  ok(!B,'every movement on 5 characters and Wolf Form: standing shifts its weight, running leans and strides more than walking, climbing goes hand over hand, a jump crouches and tucks, a hit knocks back onto a foot, and dying staggers, falls and lies flat'+(B?' ('+B+')':''))}
 {const {VX_POSE_TEST:P,LIFE}=await import('../three/voxel.js'),{HEROES}=await import('../three/heroes.js'),{VILLAINS}=await import('../three/villains.js');
   const w=64,h=64,img=(r,q,b)=>{const d=new Uint8ClampedArray(w*h*4);for(let y=10;y<34;y++)for(let x=20;x<44;x++){const i=(y*w+x)*4;d[i]=r;d[i+1]=q;d[i+2]=b;d[i+3]=255}return d},head={w,h,front:img(90,60,40),side:img(60,90,40),back:img(40,40,90),cx:32,sx:32,top:34,k:.75,face:4};
   const names=[...Object.keys(HEROES),...Object.keys(VILLAINS)],bad={tilt:[],roll:[],settle:[],land:[],look:[],flow:[],off:[],jump:[],still:[]};
@@ -388,12 +418,15 @@ ok(['lootGold','lootPotion','lootFast','lootMagic','lootStamina','lootGem'].ever
    const {Vector3}=await import('../vendor/three.module.js'),v=new Vector3(),tops=(R=W.crown+80)=>{let a=-1e9,b=-1e9;for(const o of root.children)if(o.visible){o.updateMatrixWorld(true);o.traverse(q=>{if(!q.isMesh||!q.visible)return;const P=q.geometry.attributes.position;for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(q.matrixWorld);if(Math.hypot(v.x-W.x,v.y-W.y)<R)a=Math.max(a,v.z)/* with its flag, which leans out */;else b=Math.max(b,v.z)}})}return[a,b]};
    for(const fac of ['hero','villain']){const at=(low,t)=>H.update([Object.assign({kind:'house',key:'house:'+fac,fac,x:0,y:0,door:0,inside:0},low===undefined?{}:{low})],t,undefined,low!==undefined);at(undefined,50);const [a,b]=tops();ok(a>=W.h&&a>b+20,'the watchtower is the tallest part of the '+fac+' castle ('+Math.round(a)+' against '+Math.round(b)+')');
     const high=q=>{let z=-1e9;const P=q.geometry.attributes.position;for(let i=0;i<P.count;i++)z=Math.max(z,v.fromBufferAttribute(P,i).applyMatrix4(q.matrixWorld).z);return z},own=l=>{for(const o of root.children)o.updateMatrixWorld(true);return Math.max(...l.map(high))},shaft=[];for(const o of root.children)if(o.visible)o.traverse(q=>{if(q.isMesh&&q.visible&&high(q)>=W.h-10)shaft.push(q)});// the tower's own pieces
-    for(let i=0;i<40;i++)at(16,51+i*.05);const c=own(shaft);ok(shaft.length&&c<W.h*.2,'in third person it sinks nearly flat when it stands between the camera and the hero (to '+Math.round(c)+')');for(let i=0;i<40;i++)at(0,60+i*.05);ok(tops()[0]>=W.h-1,'and comes up again')}}}
+    for(let i=0;i<40;i++)at(16,51+i*.05);const c=own(shaft);ok(shaft.length&&c<W.h*.2,'in third person it sinks nearly flat when it stands between the camera and the hero (to '+Math.round(c)+')');for(let i=0;i<40;i++)at(0,60+i*.05);ok(tops()[0]>=W.h-1,'and comes up again');
+    // Phase 13 (Z-210): inside the hall in third person (shut) the roof and its ceiling stay; without shut the roof lifts away as before
+    const shown=(q,r)=>{for(let x=q;x&&x!==r.parent;x=x.parent)if(!x.visible)return false;return true},roofOp=()=>{let o=1;for(const r of root.children)if(r.visible)r.traverse(q=>{if(q.isMesh&&q.material.transparent&&q.material.opacity!==undefined)o=Math.min(o,shown(q,r)?q.material.opacity:0)});return o};
+    for(let i=0;i<40;i++)H.update([{kind:'house',key:'house:'+fac,fac,x:0,y:0,door:0,inside:1,shut:true,low:0}],70+i*.05,undefined,true);const kept=roofOp();
+    for(let i=0;i<40;i++)H.update([{kind:'house',key:'house:'+fac,fac,x:0,y:0,door:0,inside:1,low:0}],80+i*.05,undefined,true);const gone=roofOp();
+    ok(kept>.99&&gone<.2,'in third person inside the '+fac+' hall the roof stays on over a ceiling (opacity '+kept.toFixed(2)+'), and lifts away only in the other views ('+gone.toFixed(2)+')')}}}
 // Third person: people far away in one piece, the land past the map's edge, the idle acts, the weapons drawn only there
-{const {farPose}=await import('../three/far.js'),{beyond,BEYOND}=await import('../three/land.js'),{IDLE_NAMES,SETS,LINES,idleActs,idleInfo,idleWay}=await import('../three/idle.js'),e={kind:'rig',uid:'e4',anim:'walk',getup:1};
+{const {farPose}=await import('../three/far.js'),{IDLE_NAMES,SETS,LINES,idleActs,idleInfo,idleWay}=await import('../three/idle.js'),e={kind:'rig',uid:'e4',anim:'walk',getup:1};
  ok(farPose(e)==='walk'&&farPose({...e,anim:'idle'})==='idle'&&[{uid:'p1'},{atk:true},{act:'wind'},{dead:true},{dash:.4},{getup:.5},{rise:.4},{ghost:1},{stealth:1},{kind:'gwolf'},{anim:'cast'}].every(o=>farPose({...e,...o})===null),'far away only somebody standing or walking is drawn in one piece: never a player, an attack, a fall or a see-through body');
- const L=beyond([{t:'tree',x:100,y:100,sc:1},{t:'grass',x:50,y:60},{t:'tree',x:3000,y:2200,sc:1}],6240,4400),out=p=>Math.hypot(Math.max(-p.x,0,p.x-6240),Math.max(-p.y,0,p.y-4400));
- ok(L.length>=3&&L.every(p=>p.t==='tree'&&p.out===1&&out(p)>0&&out(p)<BEYOND)&&L.some(p=>p.x===-100&&p.y===100),"past the map's edge the land is its own mirror image: big plants only, none inside the map, none beyond "+BEYOND+' units');
  const all=IDLE_NAMES.flatMap(n=>LINES[n]||[]);ok(IDLE_NAMES.length===40&&new Set(IDLE_NAMES.map(n=>SETS[n].join())).size===40&&all.length===160&&new Set(all).size===160,'left alone, all 40 characters have their own set of idle acts and their own four lines');
  let bad='';for(const n of IDLE_NAMES)for(const id of idleActs(n)){const A=idleInfo(n,id);if(!A||!(A.T>1)){bad=bad||n+' '+id;continue}const w=idleWay(n,id,A.T+.01,{});if(Math.hypot(w.x,w.y)>1)bad=bad||n+' '+id+' ends '+Math.round(Math.hypot(w.x,w.y))+' away'}ok(!bad,'every idle act ends where it began'+(bad?' ('+bad+')':''));
  const {VX_POSE_TEST:P}=await import('../three/voxel.js'),{PVW}=await import('../three/joined.js'),w=64,h=64,d=new Uint8ClampedArray(w*h*4).fill(120),head={w,h,front:d,side:d,back:d,cx:32,sx:32,top:34,k:.75,face:4},low=[];let seen=0;PVW.on=true;
@@ -549,4 +582,23 @@ ok(new Set(STAGE_THEMES.map(t=>t.weather)).size===10,'each stage has its own wea
   sky.update(C,1,noon,3,1.4);const shown=dome.visible&&Math.hypot(dome.position.x-C.E[0],dome.position.y-C.E[1],dome.position.z-C.E[2])<1e-6;
   sky.update(C,0,noon,3,1.4);const hid0=!dome.visible;sky.update(camFit({cx,cy,s:1.3,th:ISO_ELEV,W,H}),1,noon,3,1.4);const hidIso=!dome.visible;
   ok(shown&&hid0&&hidIso,'the sky dome shows round the eye in third person and hides otherwise');sky.dispose();ok(!sc.children.includes(dome),'the sky dome is removed when the world is')}
+// Trees, Phase 11 (2026-12-20): lone trees grow bigger with their roots, crowns are layered near and plain far, trunks carry bark
+{const L=lone([{t:'tree',x:100,y:100,sc:1},{t:'tree',x:150,y:110,sc:1},{t:'tree',x:900,y:900,sc:1},{t:'tree',x:2000,y:400,sc:1,hill:1},{t:'roots',x:900,y:900,v:0,sc:1}],false),[a,b,c,h]=L;
+  ok(a.sc===1&&b.sc===1&&!a.lone&&c.sc===1.25&&c.lone&&h.sc===1&&L.filter(p=>p.t==='roots').length===1&&L.find(p=>p.t==='roots').sc===1.25,'a tree with no other within '+LONE+' units grows a quarter bigger and its roots with it; a pair, and a tree on a hill, stay as they are');
+  const th=STAGE_THEMES[0],tri=q=>{setKitDetail(q);const g=kitGeometry('tree',th,0,'oak');setKitDetail(0);return g.solid.attributes.position.count/3},near=tri(0),far=tri(1);
+  ok(near>far*3,'an oak near the camera has layers of leaves ('+near+' triangles), its simple copy does not ('+far+')');
+  const g=kitGeometry('tree',STAGE_THEMES[1],0,'pine').solid,P=g.attributes.position.array,C=g.attributes.color.array;let lo=1e9;for(let i=0;i<P.length;i+=3)if(C[i+1]>C[i]*1.15&&P[i+2]<lo)lo=P[i+2];
+  ok(lo>15,'a pine is bare for its lowest '+Math.round(lo)+' units, like the tall pines in the owner\'s pictures')}
+// The land past the map's edge, Phase 12 (2026-12-20): made for it, no longer the map mirrored
+{const {edgeLand,edgeItems,EDGE}=await import('../three/edge.js'),{noise}=await import('../three/land.js'),smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+  const MW=60,MH=50,T=40,map=new Uint8Array(MW*MH),ground=new Uint8Array(MW*MH);
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=y*MW+x,r=x>=28&&x<=31&&y>30;if(r){ground[i]=3;continue}if(x<2||y<2||x>=MW-2||y>=MH-2)map[i]=1}
+  const st={map,ground,MW,MH,T},th=STAGE_THEMES[0],shape=landShape(st,th);shape.field=groundField(st,th,shape,false);
+  const E=edgeLand(st,shape,{noise,smooth}),W=MW*T,H=MH*T;let seam=0;for(let k=0;k<40;k++){const x=40+k*55;seam=Math.max(seam,Math.abs(E.height(x,-.01)-E.surf(x,1)),Math.abs(E.height(-.01,40+k*45)-E.surf(1,40+k*45)))}
+  ok(seam<1.5,'past the edge the land starts at the height the map ends at (worst step '+seam.toFixed(2)+' units)');
+  let up=0,n=0;for(let k=0;k<60;k++){const x=-300-k*37,y=200+k*61;n++;if(E.height(x-1800,y)>E.height(x,y))up++}
+  ok(up/n>.7,'and climbs away from the map into hills ('+up+' of '+n+' spots higher farther out)');
+  ok(E.rivers.length===1&&E.rivers[0].x0===28*T&&E.rivers[0].x1===32*T&&E.inRiver(30*T,H+1500)&&Math.abs(E.height(30*T,H+1500)-E.surf(30*T,H-1))<.01,'the river leaves the south edge and runs on in its valley, its bed level with the bed where it left');
+  const I=edgeItems(st,th,shape,{noise,smooth}),o=p=>E.out(p.x,p.y);
+  ok(I.length>500&&I.every(p=>p.out===1&&o(p)>0&&o(p)<EDGE.D)&&I.some(p=>p.t==='tree')&&!I.some(p=>p.t==='tree'&&E.valley(p.x,p.y,o(p))>.25),'woods grow on it ('+I.filter(p=>p.t==='tree').length+' trees), none inside the map, past '+EDGE.D+' units or in the river valley')}
 console.log('\n'+n+' checks passed');

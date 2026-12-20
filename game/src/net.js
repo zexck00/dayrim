@@ -59,7 +59,7 @@ function netStage(m){
 }
 
 /* Apply what the server says changed */
-const OWN_PREDICTED=new Set(['face','walk','moving','moveA','sprint','sprintT','jumpT','pov','lz','lv','landT']);
+const OWN_PREDICTED=new Set(['face','walk','moving','moveA','sprint','sprintT','jumpT','pov','lz','lv','landT','jcT','gvx','gvy']);
 /* the watchtower's ladder: your own climb runs here at once, the server's numbers are kept beside it (net.fz, net.cl) and win if they stay different */
 function patch(o,d,glide,own){for(const k in d){if(k==='id')continue;if(own&&OWN_PREDICTED.has(k))continue;if(own&&(k==='fz'||k==='cl')){net[k]=d[k]||0;continue}let v=d[k];if(typeof v==='string'&&(v[0]==='{'||v[0]==='['))v=JSON.parse(v);
   if(k==='x'&&glide){o.tx=v;continue}if(k==='y'&&glide){o.ty=v;continue}o[k]=v===null?undefined:v}}

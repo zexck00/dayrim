@@ -27,10 +27,10 @@ function merge(parts){
   const pos=[],nor=[],col=[],sw=[];
   for(const p of parts){// flat normals first (soft parts keep their smooth ones), then the mirror (which also turns the normals the right way)
     const g=(p.geo.index?p.geo.toNonIndexed():p.geo);if(!p.soft)g.computeVertexNormals();g.applyMatrix4(TO_GAME);
-    const a=g.attributes.position.array,n=g.attributes.normal.array;tmpC.set(p.col);if(p.moss)mossC.set(p.moss[0]);
+    const a=g.attributes.position.array,n=g.attributes.normal.array,sh=g.attributes.shade&&g.attributes.shade.array;tmpC.set(p.col);if(p.moss)mossC.set(p.moss[0]);
     for(let i=0;i<a.length;i+=3){pos.push(a[i],a[i+1],a[i+2]);nor.push(n[i],n[i+1],n[i+2]);
-      // lit: a lighter or darker part; round: leaves are lighter on top and darker underneath, a little uneven
-      const k=1+p.lit+(p.round?.17*n[i+2]-.04+.09*(hs(Math.round(a[i]),Math.round(a[i+1]*3+a[i+2]))-.5):0);
+      // lit: a lighter or darker part; round: leaves are lighter on top and darker underneath, a little uneven; sh: the furrows in bark
+      const k=(sh?sh[i/3]:1)*(1+p.lit)+(p.round?.17*n[i+2]-.04+.09*(hs(Math.round(a[i]),Math.round(a[i+1]*3+a[i+2]))-.5):0);
       // moss (Phase 10): [colour, amount] grows on what faces up, in uneven patches
       let r=tmpC.r,gg=tmpC.g,b=tmpC.b;if(p.moss){const w=Math.min(1,Math.max(0,(n[i+2]-.3+(hs(Math.round(a[i]*.6),Math.round(a[i+1]*.6+a[i+2]*.4))-.5)*.55)/.32))*p.moss[1];r+=(mossC.r-r)*w;gg+=(mossC.g-gg)*w;b+=(mossC.b-b)*w}
       col.push(Math.min(1,r*k),Math.min(1,gg*k),Math.min(1,b*k));sw.push(p.sway)}
@@ -51,9 +51,13 @@ function blob(r,seed=0,wob=.14,d=2){const g=new IcosahedronGeometry(1,Math.max(0
 /* a rock: the same ball, coarser and faceted, with a flat foot */
 function rockGeo(r,seed=0,wob=.3,d=1){const g=blob(r,seed,wob,d+QL),p=g.attributes.position;for(let i=0;i<p.count;i++)if(p.getY(i)<-r*.35)p.setY(i,-r*.35);g.userData.soft=false;return g}
 /* a trunk or branch: tapered, bent, with a root flare when it stands on the ground */
-function trunkGeo(r0,r1,h,{bend=0,seed=0,flare=.7,seg=8}={}){const g=new CylinderGeometry(r1,r0,h,Math.max(5,seg-QL*2),4),p=g.attributes.position,a=hs(seed,5)*6.28;
-  for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getZ(i);const y=p.getY(i)+h/2,u=y/h,th=Math.atan2(z,x),f=1+flare*Math.exp(-u*9)*(1+.35*Math.cos(th*3+a))+.05*Math.sin(th*5+u*7+a);x=x*f+Math.cos(a)*bend*u*u;z=z*f+Math.sin(a)*bend*u*u;p.setXYZ(i,x,y,z)}
-  g.computeVertexNormals();g.userData.soft=true;return g}
+/* Phase 11 (2026-12-20): bark. Furrows run up the trunk and wander a little; each is cut into the shape and darker in its colour
+   (the shade attribute, read by merge), with a few rings across it. Near trunks get 12 sides and 6 rings so the furrows show. */
+function trunkGeo(r0,r1,h,{bend=0,seed=0,flare=.7,seg=8,bark=1}={}){const sides=Math.max(5,Math.max(seg,bark&&r0>2.8?12:seg)-QL*3),g=new CylinderGeometry(r1,r0,h,sides,QL?4:6),p=g.attributes.position,a=hs(seed,5)*6.28,nf=Math.max(3,Math.round(sides/2)),sh=new Float32Array(p.count);
+  for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getZ(i);const y=p.getY(i)+h/2,u=y/h,th=Math.atan2(z,x),gr=bark?Math.pow(1-Math.abs(Math.sin(th*nf*.5+.5*Math.sin(u*6+a)+a)),3):0,
+      f=1+flare*Math.exp(-u*9)*(1+.35*Math.cos(th*3+a))+.05*Math.sin(th*5+u*7+a)-.09*gr;x=x*f+Math.cos(a)*bend*u*u;z=z*f+Math.sin(a)*bend*u*u;p.setXYZ(i,x,y,z);
+    sh[i]=1-bark*(.3*gr+.08*Math.max(0,Math.sin(u*h*.9+th*2+a)-.6)*2.5)}
+  g.setAttribute('shade',new Float32BufferAttribute(sh,1));g.computeVertexNormals();g.userData.soft=true;return g}
 /* a blade of grass or a leaf frond: a thin curved strip, seen from both sides, lit from above like the ground */
 function bladeGeo(w,h,lean,turn,up=.75){const pos=[],nor=[],N=QL?2:3,c=Math.cos(turn),s=Math.sin(turn),at=(u,k)=>{const ww=w*(1-u*u)*.5*k,out=lean*u*u,y=h*u*(1-.18*u*Math.min(1,Math.abs(lean)/h));return[out*c-ww*s,y,out*s+ww*c]};
   const tri=(a,b,d)=>{for(const q of [a,b,d,a,d,b]){pos.push(...q);nor.push(c*(1-up),up,s*(1-up))}};
@@ -70,7 +74,13 @@ function capGeo(r,h,seed=0,wob=.05){const g=new SphereGeometry(1,Math.max(8,16-Q
 const tufts=(n,R,cx,cy,cz,cols,seed,{flat=1,size=3.6,sway=1}={})=>QL?[]:Array.from({length:n},(_,i)=>{const u=hs(seed,i),a=i*2.39996,y=1-1.65*u,q=Math.sqrt(Math.max(0,1-y*y)),s=size*(.7+.7*hs(i,seed));
   return P(new OctahedronGeometry(s,0),cols[i%cols.length],cx+Math.cos(a)*q*R,cy+y*R*flat,cz+Math.sin(a)*q*R,{sy:.55,rz:Math.cos(a)*.7*q,rx:-Math.sin(a)*.7*q,sway,lit:.12*y})});
 /* a canopy: lumps of leaves in the stage's colours; list of [radius, x, y, z] */
-const crown=(t,v,list,o={})=>list.flatMap(([r,x,y,z],i)=>[P(blob(r,v*7+i,o.wob||.13),t.canopy[(v+i)%3],x,y,z,{sy:o.sy||.88,sway:o.sway,round:1}),...tufts(o.n||Math.round(r*1.1),r*1.02,x,y,z,t.canopy,v*3+i,{flat:o.sy||.88,size:r*.21,sway:o.sway})]);
+/* Phase 11 (2026-12-20): a crown in layers, like the trees in the owner's river picture: a darker mass inside, then two shells of
+   leaves over it, the inner one in the lump's own shade and the outer one larger, lighter and sparser, so light falls between them.
+   Simpler copies (QL: phones, middle distance) keep the old ragged tufts, and the farthest a ball (then a card). */
+const crown=(t,v,list,o={})=>list.flatMap(([r,x,y,z],i)=>{const sy=o.sy||.88,sw=o.sway,ball=P(blob(r*(QL?1:.9),v*7+i,o.wob||.13),t.canopy[(v+i)%3],x,y,z,{sy,sway:sw,round:1,lit:QL?0:-.1});
+  if(QL)return[ball,...tufts(o.n||Math.round(r*1.1),r*1.02,x,y,z,t.canopy,v*3+i,{flat:sy,size:r*.21,sway:sw})];
+  const n=Math.round((o.n||r*1.1)*1.6+r*.9),c=[t.canopy[(v+i)%3],t.canopy[(v+i+1)%3],t.canopy[(v+i+2)%3]],s=sw===undefined?1:sw;
+  return[ball,...leaves(n,r*.97,x,y,z,c,v*5+i,{flat:sy,size:r*.36,sway:s,low:-.45}),...leaves(Math.round(n*.55),r*1.1,x,y+r*.06,z,[c[2],c[0]],v*5+i+31,{flat:sy,size:r*.44,sway:s,low:-.1,lit:.06})]});
 const limb=(r0,r1,h,col,x,y,z,rz,rx=0,o={})=>P(trunkGeo(r0,r1,h,{flare:0,bend:o.bend||2,seed:o.seed||h,seg:6}),col,x,y,z,{rz,rx,sway:o.sway===undefined?.3:o.sway});
 
 /* ---- leaves, fronds, big leaves and roots (GRAPHIC_UP_PLAN Phase 10, 2026-12-17) ---- */
@@ -115,12 +125,14 @@ const bushCols=t=>[mixc(mixc(t.shrub[0],t.canopy[2],.6),t.grass[0],.25),mixc(t.c
 const TREES={
   oak:(t,v)=>[P(trunkGeo(5,3.2,32,{bend:3,seed:v}),t.trunk,0,0,0,{sway:0}),limb(2,1,17,t.trunk,0,20,0,.8),limb(1.8,.9,15,t.trunk,0,22,0,-.85,.3),
     ...crown(t,v,[[18,0,44,0],[13,-14,38,5],[12.5,13,39,-4],[11,3,36,12],[10.5,-3,37,-12],[11,1,57,1]])],
-  pine:(t,v)=>{const p=[P(trunkGeo(3.8,1.4,56,{bend:1.5,seed:v}),t.trunk,0,0,0,{sway:0})];for(let i=0;i<6;i++){const u=i/5;p.push(P(skirtGeo(20-u*14.5,17-u*4,v*9+i),t.canopy[(v+i)%3],Math.sin(i*2+v)*.8,10+i*9.6,Math.cos(i*2+v)*.8,{sway:.35+u*.65,ry:i*.7,lit:-.05+u*.14}))}return p},
+  // Phase 11: tall and straight with a bare lower trunk and a few dead stubs on it, like the owner's misty-forest pictures
+  pine:(t,v)=>{const p=[P(trunkGeo(4,1.3,64,{bend:1.5,seed:v}),t.trunk,0,0,0,{sway:0})],b=20+v*3;for(let i=0;i<4;i++){const a=i*2.3+v,y=9+i*(b-12)/4;p.push(limb(.8,.25,6+2*hs(i,v),t.trunk,Math.cos(a)*1.6,y,Math.sin(a)*1.6,-Math.cos(a)*1.15,Math.sin(a)*1.15,{sway:0,seed:i}))}
+    for(let i=0;i<6;i++){const u=i/5;p.push(P(skirtGeo(18-u*13.5,16-u*4,v*9+i),t.canopy[(v+i)%3],Math.sin(i*2+v)*.8,b+i*(62-b)/6,Math.cos(i*2+v)*.8,{sway:.35+u*.65,ry:i*.7,lit:-.05+u*.14}))}return p},
   willow:(t,v)=>{const p=[P(trunkGeo(6.4,4,30,{bend:6,seed:v+2}),t.trunk,0,0,0,{sway:0}),limb(2.4,1.2,18,t.trunk,0,22,0,.9),limb(2.2,1.1,18,t.trunk,0,22,0,-.9,.4),...crown(t,v,[[19,0,44,0],[13,-12,40,7],[13,12,41,-6]],{sy:.62})];
     for(let i=0;i<26;i++){const a=i*2.39996,R=13+9*hs(i,v),h=20+14*hs(v,i);p.push(P(bladeGeo(4.2,h,4,a,.4),t.canopy[(v+i)%3],Math.cos(a)*R,43-R*.18,Math.sin(a)*R,{rx:Math.PI,sway:1.2,lit:-.04}))}return p},
   dead:(t,v)=>{const p=[P(trunkGeo(5,2,42,{bend:7,seed:v+1}),t.trunk,0,0,0,{sway:0})],a0=hs(v,3)*6;for(let i=0;i<6;i++){const a=a0+i*1.9,y=18+i*4.4,L=20-i*1.6,c=Math.cos(a),s=Math.sin(a);p.push(limb(1.9-i*.2,.6,L,t.canopy[(v+i)%3],0,y,0,-c*.95,s*.95,{bend:4,seed:i+v}));
       p.push(limb(.9,.3,L*.55,t.trunk,c*L*.5,y+L*.42,s*L*.5,-c*.2+.5,s*.3,{bend:2,seed:i}))}return p},
-  shroom:(t,v)=>{const p=[P(trunkGeo(7.5,5,36,{bend:4,seed:v,flare:.5,seg:10}),t.trunk,0,0,0,{sway:0}),P(capGeo(26,19,v),t.canopy[v],2,32,1,{sway:.2,round:1}),P(cyl(22,15,2.5,14),'#e8dcc4',2,31,1,{sway:.2}),P(capGeo(9,7,v+3),t.canopy[(v+1)%3],-13,13,8,{sway:.1}),P(trunkGeo(2.4,1.8,14,{bend:2,flare:.3}),t.trunk,-13,0,8,{sway:0})];
+  shroom:(t,v)=>{const p=[P(trunkGeo(7.5,5,36,{bark:0,bend:4,seed:v,flare:.5,seg:10}),t.trunk,0,0,0,{sway:0}),P(capGeo(26,19,v),t.canopy[v],2,32,1,{sway:.2,round:1}),P(cyl(22,15,2.5,14),'#e8dcc4',2,31,1,{sway:.2}),P(capGeo(9,7,v+3),t.canopy[(v+1)%3],-13,13,8,{sway:.1}),P(trunkGeo(2.4,1.8,14,{bark:0,bend:2,flare:.3}),t.trunk,-13,0,8,{sway:0})];
     for(let i=0;i<9;i++){const a=i*2.4+v,R=6+i*1.9,y=33+19*Math.sqrt(Math.max(0,1-(R/26)**2));p.push(P(blob(2.1+hs(i,v)*1.6,i,0,1),t.glow,2+Math.cos(a)*R,y,1+Math.sin(a)*R,{sy:.4,glow:true,sway:.2}))}return p},
   cypress:(t,v)=>[P(trunkGeo(3.4,2.4,14,{bend:0,seed:v}),t.trunk,0,0,0,{sway:0}),...[[10.5,0,20,0,1.25],[10,1,36,1,1.4],[8,-.5,52,0,1.5],[5,0,67,0,1.8]].flatMap(([r,x,y,z,s],i)=>[P(blob(r,v*5+i,.12),t.canopy[(v+i)%3],x,y,z,{sy:s,sway:.3+i*.15,round:1}),...tufts(9,r,x,y,z,t.canopy,i+v,{flat:s,size:2.2,sway:.3+i*.15})])],
   maple:(t,v)=>[P(trunkGeo(4.4,2.6,32,{bend:4,seed:v+4}),t.trunk,0,0,0,{sway:0}),...[0,1,2,3].map(i=>P(blob(1.5,i,.2,1),'#2a211a',Math.cos(i*2.2)*3.5,6+i*6,Math.sin(i*2.2)*3.5,{sy:.55,sway:0})),limb(1.8,.8,16,t.trunk,0,20,0,.8),limb(1.6,.8,15,t.trunk,0,21,0,-.8,-.4),
@@ -150,9 +162,9 @@ const TREES={
     return[P(trunkGeo(1.6,.8,22,{bend:3,seed:v+9,flare:.3}),t.trunk,0,0,0,{sway:.15}),limb(.6,.3,8,t.trunk,0,14,0,.8,0,{sway:.4}),
       ...crown(Object.assign({},t,{canopy:L}),v,[[7,0,26,0],[5,-5,22,3],[5,5,23,-2]],{sway:1.2,n:8})]},
   // fir: tall and narrow, stiff tiers of needles and a spike at the top
-  fir:(t,v)=>{const p=[P(trunkGeo(3,1,66,{bend:.8,seed:v+2}),t.trunk,0,0,0,{sway:0})];
-    for(let i=0;i<8;i++){const u=i/7;p.push(P(skirtGeo(13-u*10,12-u*3,v*7+i),t.canopy[(v+i)%3],0,8+i*7.6,0,{sway:.3+u*.6,ry:i*1.1,lit:-.1+u*.16}))}
-    p.push(P(cone(1.6,9,5),t.canopy[v],0,71,0,{sway:1}));return p},
+  fir:(t,v)=>{const p=[P(trunkGeo(3.2,1,74,{bend:.8,seed:v+2}),t.trunk,0,0,0,{sway:0})],b=16+v*4;for(let i=0;i<3;i++){const a=i*2.1+v*1.3;p.push(limb(.6,.2,5,t.trunk,Math.cos(a)*1.3,8+i*(b-10)/3,Math.sin(a)*1.3,-Math.cos(a)*1.2,Math.sin(a)*1.2,{sway:0,seed:i+3}))}
+    for(let i=0;i<8;i++){const u=i/7;p.push(P(skirtGeo(13-u*10,12-u*3,v*7+i),t.canopy[(v+i)%3],0,b+i*(71-b)/8,0,{sway:.3+u*.6,ry:i*1.1,lit:-.1+u*.16}))}
+    p.push(P(cone(1.6,9,5),t.canopy[v],0,78,0,{sway:1}));return p},
   // twist: windswept, its trunk bent hard to one side, flat pads of leaves
   twist:(t,v)=>{const a=hs(v+11,5)*6.28,c=Math.cos(a),s=Math.sin(a);
     return[P(trunkGeo(4.4,2,30,{bend:14,seed:v+11}),t.trunk,0,0,0,{sway:0}),limb(2,.9,20,t.trunk,c*8,22,s*8,-c*1.1,s*1.1,{bend:5,seed:v}),limb(1.6,.7,14,t.trunk,c*4,18,s*4,c*1.2,-s*1.2,{bend:3,seed:v+2}),
@@ -162,7 +174,7 @@ const TREES={
     for(let i=0;i<7;i++){const a=i/7*6.283+hs(v)*2,R=8+3*hs(i,v);p.push(P(new TorusGeometry(R,1.1,4,Math.max(4,7-QL*3),Math.PI/2),t.trunk,0,0,0,{rz:Math.PI/2,ry:a,sway:0}))}
     return p.concat(crown(t,v,[[15,0,40,0],[10,-11,35,5],[10,11,36,-5],[9,2,46,-6]],{sy:.7,wob:.16}))},
   // stalk: a tall thin fungus with stacked caps and glowing gills
-  stalk:(t,v)=>{const a=hs(v+4,5)*6.28,p=[P(trunkGeo(2.6,1.8,48,{bend:6,seed:v+4,flare:.6}),t.trunk,0,0,0,{sway:.1})];
+  stalk:(t,v)=>{const a=hs(v+4,5)*6.28,p=[P(trunkGeo(2.6,1.8,48,{bark:0,bend:6,seed:v+4,flare:.6}),t.trunk,0,0,0,{sway:.1})];
     for(let i=0;i<3;i++){const y=22+i*12,b=6*(y/48)**2,r=12-i*3.2,sw=.2+i*.15;p.push(P(capGeo(r,r*.55,v+i),t.canopy[(v+i)%3],Math.cos(a)*b,y,Math.sin(a)*b,{sway:sw,round:1}),P(cyl(r*.85,r*.6,1.2,10),t.glow,Math.cos(a)*b,y-.4,Math.sin(a)*b,{glow:true,sway:sw}))}return p},
   // crystal: a bare dark trunk that grows glowing shards instead of leaves
   crystal:(t,v)=>{const p=[P(trunkGeo(4,1.8,34,{bend:5,seed:v+6}),t.trunk,0,0,0,{sway:0}),limb(1.6,.6,16,t.trunk,0,22,0,.9,.3,{seed:v}),limb(1.5,.6,15,t.trunk,0,25,0,-.85,-.4,{seed:v+1})];
@@ -191,7 +203,7 @@ const SMALL={
   fern:(t,v)=>{const c=[mixc(t.grass[0],t.canopy[2],.2),mixc(t.grass[1]||t.grass[0],t.canopy[1],.25),mixc(t.grass[0],t.shrub[0],.18)],n=7+v;
     return Array.from({length:n},(_,i)=>{const a=i/n*6.283+v*.7+hs(i,v)*.4;return P(frondGeo(13+5*hs(v,i),3.1+.8*hs(i,v+1),1.05+.3*hs(i,v+2),11),c[(v+i)%3],0,.3,0,{ry:-a,short:1,lit:.05*(i%3)-.04})})},
   flower:(t,v)=>[0,1,2].flatMap(k=>{const a=k*2.1+v,x=Math.cos(a)*3.6,z=Math.sin(a)*3.6,y=7+k*1.6;return[P(cyl(.4,.5,y,4),t.grass[0],x,y/2,z,{short:1}),P(bladeGeo(1.8,5,3.4,a),t.grass[1],x,0,z,{short:1}),...petals(5,1.9,t.flower[(v+k)%3],x,y,z,2.3,1),P(blob(1.05,k,0,1),t.flower[(v+k+1)%3],x,y+.4,z,{sy:.7,short:1})]}),
-  mush:(t,v)=>{const c=['#a8302a','#c88a30','#6a4c9a'][v];return[P(trunkGeo(1.7,1.1,5.5,{bend:.6,flare:.3}),'#e8e4d0',0,0,0,{sway:0}),P(capGeo(5.2,4.2,v),c,0,5,0,{sway:0}),P(trunkGeo(1.1,.8,3.4,{bend:.4,flare:.3}),'#e8e4d0',5,0,2.5,{sway:0}),P(capGeo(3.1,2.6,v+1),c,5,3,2.5,{sway:0}),...[0,1,2,3].map(i=>P(blob(.75,i,0,1),'#f8f4e4',Math.cos(i*1.7)*2.6,8.1-i*.3,Math.sin(i*1.7)*2.6,{sy:.5,sway:0}))]},
+  mush:(t,v)=>{const c=['#a8302a','#c88a30','#6a4c9a'][v];return[P(trunkGeo(1.7,1.1,5.5,{bark:0,bend:.6,flare:.3}),'#e8e4d0',0,0,0,{sway:0}),P(capGeo(5.2,4.2,v),c,0,5,0,{sway:0}),P(trunkGeo(1.1,.8,3.4,{bark:0,bend:.4,flare:.3}),'#e8e4d0',5,0,2.5,{sway:0}),P(capGeo(3.1,2.6,v+1),c,5,3,2.5,{sway:0}),...[0,1,2,3].map(i=>P(blob(.75,i,0,1),'#f8f4e4',Math.cos(i*1.7)*2.6,8.1-i*.3,Math.sin(i*1.7)*2.6,{sy:.5,sway:0}))]},
   // Phase 10: mossy rocks: a boulder with two small ones, a split slab, and a tall stone leaning on its fellows
   rock:(t,v)=>{const c=['#7c7886','#928e80','#625e6e'][v],m=mossOf(t),o={sway:0,moss:m};
     if(v===1)return[P(rockGeo(8,4,.22),c,-4.4,1.8,0,Object.assign({sy:.42,sz:1.1,ry:.3,lit:.04},o)),P(rockGeo(7.4,5,.22),c,5,1.6,1,Object.assign({sy:.4,sz:1.05,ry:-.2},o)),P(rockGeo(2.4,9,.2),c,1,.6,9,Object.assign({sy:.7},o)),P(rockGeo(1.8,11,.2),c,-9,.4,7,Object.assign({sy:.7,lit:-.06},o))];
@@ -223,7 +235,7 @@ const EXTRAS={
   mound:(t,v)=>[P(capGeo(27,10,v,.08),t.gnd,0,0,0,{sway:0,round:1}),P(rockGeo(4.4,v,.2),'#7c7886',4,13,0,{sy:1.7,sway:0}),...bladesAt(t,v,8,20,9,1.8)],
   web:(t,v)=>[P(trunkGeo(1.5,.9,25,{bend:3,seed:v}),'#4a3524',-13,0,0,{sway:0}),P(trunkGeo(1.5,.9,25,{bend:3,seed:v+2}),'#4a3524',13,0,0,{sway:0}),...[0,1,2,3].map(i=>P(cyl(.3,.3,27,4),'#e8e4d0',0,15,0,{rz:Math.PI/2+i*Math.PI/4,sway:.2})),...[4,7.5,11].map(r=>P(new TorusGeometry(r,.28,4,10),'#e8e4d0',0,15,0,{sway:.2}))],
   bones:(t,v)=>[P(blob(3.6,v,.08,2),'#ece6d4',0,3,0,{sway:0}),P(blob(.9,1,0,1),'#2a2430',1.3,3.2,3,{sway:0}),P(blob(.9,1,0,1),'#2a2430',-1.3,3.2,3,{sway:0}),...[[6,2,.5+v,9],[-5,-2,-.4,7]].flatMap(([x,z,r,L])=>[P(cyl(.7,.7,L,6),'#d4cebc',x,1,z,{rz:Math.PI/2,ry:r,sway:0}),P(blob(1.2,1,0,1),'#d4cebc',x+Math.cos(r)*L/2,1,z-Math.sin(r)*L/2,{sway:0}),P(blob(1.2,1,0,1),'#d4cebc',x-Math.cos(r)*L/2,1,z+Math.sin(r)*L/2,{sway:0})])],
-  glowshroom:(t,v)=>[[0,0,7.5,6],[6,3,4,3.6],[-5,4,5.5,4]].flatMap(([x,z,h,r],i)=>[P(trunkGeo(1.7*r/6+.4,1.1*r/6+.3,h,{bend:.8,seed:i+v,flare:.3}),'#e8e4d0',x,0,z,{sway:0}),P(capGeo(r,r*.75,i+v),i===1?t.flower[v]:t.glow,x,h,z,{glow:true,sway:0})]),
+  glowshroom:(t,v)=>[[0,0,7.5,6],[6,3,4,3.6],[-5,4,5.5,4]].flatMap(([x,z,h,r],i)=>[P(trunkGeo(1.7*r/6+.4,1.1*r/6+.3,h,{bark:0,bend:.8,seed:i+v,flare:.3}),'#e8e4d0',x,0,z,{sway:0}),P(capGeo(r,r*.75,i+v),i===1?t.flower[v]:t.glow,x,h,z,{glow:true,sway:0})]),
   column:(t,v)=>{const h=v===2?40:v===1?28:18,p=[P(cyl(8,8.6,4,14),'#b8b09c',0,2,0,{sway:0})];for(let i=0;i<Math.round(h/9);i++)p.push(P(cyl(5.9,6.1,8.4,12),i%2?'#b0a48a':'#a69a80',Math.sin(i*5+v)*.5,8+i*8.8,Math.cos(i*3+v)*.5,{ry:i*.4,sway:0}));
     p.push(v===2?P(cyl(8.4,6.4,4,14),'#c8c0ac',0,h+6,0,{sway:0}):P(rockGeo(5.8,v,.22),'#b0a48a',0,h+3,0,{sy:.5,sway:0}),P(cyl(5,5.4,8,12),'#a69a80',13,4,7,{rz:Math.PI/2,ry:.7,sway:0}),P(blob(4.6,v,.2,1),t.shrub[v],-5,2,5,{sy:.6,sway:.1}));return p},
   rubble:(t,v)=>[0,1,2,3,4].map(i=>P(rockGeo(5-i*.7,i+v*5,.24),['#928e80','#b0a48a','#7a7684'][(v+i)%3],Math.cos(i*2.4)*i*3.2,1,Math.sin(i*2.4)*i*2.6,{sy:.75,ry:i+v,sway:0,moss:mossOf(t)})),

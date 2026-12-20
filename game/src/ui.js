@@ -306,10 +306,14 @@ function frontWant(){const sc=frontScreen();if(!sc)return null;const slot=frontO
 function frontStop(fade){const s=frontSrc,g=frontGain;frontSrc=frontGain=frontKey=null;if(!s)return;const now=ac.currentTime;try{g.gain.cancelScheduledValues(now);g.gain.setValueAtTime(g.gain.value,now);g.gain.linearRampToValueAtTime(0,now+fade);s.stop(now+fade+.05)}catch(e){}}
 function frontNext(){frontI++;if(frontI>=frontOrder.length){frontOrder=frontShuffle(frontOrder[frontOrder.length-1]);frontI=0}frontMusic()}
 function frontMusic(){const k=!muted&&ac?frontWant():null;if(k===frontKey)return;if(frontSrc)frontStop(k?1.2:.8);const b=k&&SOUND_BUF[k];if(!b)return;
-  try{const now=ac.currentTime,s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;const t0=loopTrim(s,b);s.loop=false;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(FRONT_VOL[k]||.6,now+2);s.connect(g).connect(ac.destination);
+  try{const now=ac.currentTime,s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;const t0=loopTrim(s,b);s.loop=false;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(FRONT_VOL[k]||.6,now+2);s.connect(g).connect(bgOut());
     s.onended=()=>{if(frontSrc===s){frontSrc=frontGain=frontKey=null;frontNext()}};s.start(now,t0);frontSrc=s;frontGain=g;frontKey=k;(window.__soundLog=window.__soundLog||[]).push('song:'+k)}catch(e){}}
 /* the old names, still called from the title, the menus and the Sound button */
 const titleMusic=frontMusic,menuMusic=frontMusic;
+/* Music and ambience volume (owner 2026-12-20: "too loud", 70%): every song, the boss and victory music, the ambience, the weather and
+   night loops and the waterfall's roar go through this one gain, so they all sit at MUSIC_VOL of what they were. Effects and voices don't. */
+const MUSIC_VOL=.7;let bgBus=null;
+function bgOut(){if(!bgBus){bgBus=ac.createGain();bgBus.gain.value=MUSIC_VOL;bgBus.connect(ac.destination)}return bgBus}
 /* Encoders add a sliver of silence at each end, so loops skip it to avoid a gap */
 function loopTrim(s,b){const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<j&&Math.abs(d[i])<1e-4)i++;while(j>i&&Math.abs(d[j])<1e-4)j--;s.loop=true;s.loopStart=i/b.sampleRate;s.loopEnd=(j+1)/b.sampleRate;return i/b.sampleRate}
 /* The in-game background (both ambience tracks, and the weather and night loops) is mixed in weather.js */
@@ -324,7 +328,7 @@ const songStage=()=>{if(!G||G.story||G.mode==='title')return false;if(G.w&&(song
 let musQuiet=0;const musBusy=()=>!!ac&&ac.currentTime<musQuiet;
 function stageSong(){const want=!muted&&!!ac&&!!SOUND_BUF[SONG.k]&&!!G&&G.mode!=='title'&&!G.boss&&!victoryOn()&&!caveSrc&&songStage()&&(!!songSrc||!musBusy());
   if(want===!!songSrc)return;const now=ac?ac.currentTime:0;
-  if(want){try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF[SONG.k];s.loop=true;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(SONG.vol,now+2.5);s.connect(g).connect(ac.destination);s.start();songSrc={s,g}}catch(e){songSrc=null}}
+  if(want){try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF[SONG.k];s.loop=true;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(SONG.vol,now+2.5);s.connect(g).connect(bgOut());s.start();songSrc={s,g}}catch(e){songSrc=null}}
   else{const o=songSrc,f=!G||G.mode==='title'?1:SONG.fade;songSrc=null;try{o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.linearRampToValueAtTime(0,now+f);o.s.stop(now+f+.05)}catch(e){}}}
 /* Night song, "Exploring (night)" in the music list (owner 2026-12-18: night-1-AJ1 Reaching Mid-dream, 3 min 37 s, from
    ASSETS/audio/background music, made by tools/make_sfx.sh): once it is night while you explore, it plays once in full, then again after NIGHT.gap seconds
@@ -423,7 +427,7 @@ function lateBurst(on){if(!ac||on===!!lateMus)return;const now=ac.currentTime;
    music starts 0.3 s after; a new stage or the menu cuts the victory music in 1 s (fade), and the stage song waits for it
    (musQuiet). All boss music goes through musDuck, which drops to 30% under the "You fell" card. */
 const MUS_CUT={boss:.4,victoryIn:.3,stage:1};let musDuck=null;
-const musOut=()=>{if(!musDuck){musDuck=ac.createGain();musDuck.connect(ac.destination)}return musDuck};
+const musOut=()=>{if(!musDuck){musDuck=ac.createGain();musDuck.connect(bgOut())}return musDuck};
 function setBossMusic(k,fade){if(bossMus&&bossMus.k===k)return;const now=ac.currentTime;if(bossMus){const o=bossMus,f=fade!==undefined?fade:o.k==='mus_victory'?VICTORY_FADE:k==='mus_victory'?MUS_CUT.boss:1.5;try{o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.linearRampToValueAtTime(0,now+f);o.s.stop(now+f+.05)}catch(e){}bossMus=null;musQuiet=Math.max(musQuiet,now+f)}
   if(k&&SOUND_BUF[k]){try{const s=ac.createBufferSource(),g=ac.createGain(),at=now+(k==='mus_victory'?MUS_CUT.victoryIn:0);s.buffer=SOUND_BUF[k];loopTrim(s,SOUND_BUF[k]);g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(BOSS_MUS[k],at+(k==='mus_victory'?.3:1.5));s.connect(g).connect(musOut());s.start(at);bossMus={k,s,g}}catch(e){}}}
 const isDown=q=>q.deadT>0||q.downed||q.hp<=0;
@@ -478,8 +482,8 @@ function updateTouchStatus(){if(!touchMode||G.mode!=='play'||!G.p)return;touchAb
   dash:wait(cd.dash),team:wait(p.teamCd),ability:p.abilCast?'Casting':p.abil?'Tap again':petOf(p)?'Wolf out':wait(p.abilT),ult:p.rage<100?Math.floor(p.rage)+'%':'',special:kit?wait(p.specT):'—',
   spell:kit&&p.mv?'Busy':'',heal:wait(cd.pull)||(p.mana<22?'Mana':low?'Full':''),
   potion:wait(cd.potion)||(!p.potions?'Empty':low?'Full':''),fast:wait(p.fastT)||(!p.fast?'Empty':''),magic:wait(p.magicT)||(!p.magic?'Empty':''),tonic:!p.stamina?'Empty':(p.stam>=stamMax(p)?'Full':'')};
-  const near=!(p.deadT>0||p.respawnT>0)&&((G.players||[]).some(q=>q!==p&&q.deadT>0&&dist(p,q)<=(archKey(p.char)==='medic'?120:60))||(G.npcs||[]).some(q=>q.wounded&&!q.dead&&dist(p,q)<=Math.max(archKey(p.char)==='medic'?120:60,80)));$('touch').querySelector('[data-a=revive]').classList.toggle('nearby',near);
-  for(const [id,status] of Object.entries(states)){const b=$('touch').querySelector('[data-a="'+id+'"]'),value=status||'';if(b.dataset.status===value)continue;b.dataset.status=value;b.dataset.state=value?'waiting':id==='ult'?'ready':'';b.setAttribute('aria-label',b.querySelector('.touch-label').textContent+(value?', '+value:''))}}
+  const near=!(p.deadT>0||p.respawnT>0)&&((G.players||[]).some(q=>q!==p&&q.deadT>0&&dist(p,q)<=(archKey(p.char)==='medic'?120:60))||(G.npcs||[]).some(q=>q.wounded&&!q.dead&&dist(p,q)<=Math.max(archKey(p.char)==='medic'?120:60,80)));{const rv=$('touch').querySelector('[data-a=revive]');if(rv)rv.classList.toggle('nearby',near)}
+  for(const [id,status] of Object.entries(states)){const b=$('touch').querySelector('[data-a="'+id+'"]'),value=status||'';/* a button this hero doesn't have (spell, 2026-12-20: its absence threw here every frame and stopped the whole game on phones) */if(!b||b.dataset.status===value)continue;b.dataset.status=value;b.dataset.state=value?'waiting':id==='ult'?'ready':'';b.setAttribute('aria-label',b.querySelector('.touch-label').textContent+(value?', '+value:''))}}
 $('touch').addEventListener('pointerdown',ev=>{const b=ev.target.closest('button');if(!b)return;ev.preventDefault();const a=b.dataset.a;
   if(a==='more'){const panel=$('touch-extra');panel.hidden=!panel.hidden;b.setAttribute('aria-expanded',String(!panel.hidden));return}if(b.closest('#touch-extra'))closeTouchExtra();
   if(['slash','guard','revive'].includes(a)){touchPointers.set(ev.pointerId,a);touchHold[a]=true;b.classList.add('held');b.setPointerCapture(ev.pointerId);if(a==='revive'&&netOn())netAct('revive',true)}if(a==='swap')doAct('cycle',1);if(a==='quests')toggleQuests();if(a==='track')trackNext();if(a==='unstuck')doAct('unstuck');if(a==='view')cycleCam();if(a==='torch')toggleTorch();if(a==='ride')doAct('ride');if(a==='ability'){if(G.p&&G.p.abil)doAct('use');else abilityKey()}if(['ult','team','special','heal','dash','potion','fast','magic','tonic'].includes(a))doAct(a);if(a==='interact')interact();if(a==='menu'){menuTab=G.p.nearSafe?'shop':'skills';setMode('menu')}});

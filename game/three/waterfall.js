@@ -43,7 +43,7 @@ return uFadeOn*step(.5,uFTp)*step(u,-9.)*max(1.-smoothstep(c*.75+6.,c*1.2+20.,a)
 /* The falling sheet: s from the lip (0) to the pool (1), u across (-1 to 1). The water speeds up as it falls, so its streaks stretch out
    (w: time along the fall); clear and glassy over the lip, white lower down, ragged at the sides */
 const SHEET_V=`attribute vec2 aU;varying vec2 vU;varying vec3 vP;void main(){vU=aU;vec4 p=modelMatrix*vec4(position,1.);vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`;
-const SHEET_F=`varying vec2 vU;varying vec3 vP;uniform float uT,uD,uHW,uDay;uniform vec3 uLight,uSky,uShal,uFoam;${NOISE_GLSL}${CONE}
+const SHEET_F=`varying vec2 vU;varying vec3 vP;uniform float uT,uD,uHW,uDay;uniform vec3 uLight,uSky,uShal,uFoam;uniform vec4 uGlow;${NOISE_GLSL}${CONE}
 void main(){float s=vU.y,u=vU.x,d=uD*s*s,w=sqrt(d+4.)*.9-uT*1.9,x=u*uHW;
   float a1=wxn(vec2(x*.19,w*.42)),a2=wxn(vec2(x*.47+11.,w*.9)),a3=wxn(vec2(x*.08+3.,w*.2)),st=a1*.45+a2*.3+a3*.25;
   float cl=smoothstep(.55,.85,wxn(vec2(x*.11+5.,w*1.7)));
@@ -52,6 +52,7 @@ void main(){float s=vU.y,u=vU.x,d=uD*s*s,w=sqrt(d+4.)*.9-uT*1.9,x=u*uHW;
   float a=edge*clamp(.3+.55*white+.25*st,0.,1.);
   vec3 c=mix(uShal*.75+uSky*.3,uFoam,white)*uLight;
   c+=uLight*(smoothstep(.62,.9,a2)*.25+lip*.3);
+  c+=uGlow.rgb*uGlow.a*(.35+.65*smoothstep(.45,.9,a1*.6+cl*.6))*(.6+.4*white);
   a=min(a,1.)*(1.-.55*cone(vP));
   gl_FragColor=vec4(c*a,a);}`;
 
@@ -121,7 +122,7 @@ totalEmissiveRadiance+=uCaveL*near*(lam*(.2+.55*cs)+gl*.6);}`)};m.customProgramC
 export function buildFall(st,th,field,shape,light){const F=st.fall,Z=caveZone(st);if(!F||!Z)return null;
   const T=st.T,k3=shape.k3,L=shape.L,g=new Group(),C=F.cave,cx=Z.cx,S=light?T/3:T/5,yf=Z.front(S),WZ=field.water,c3=x=>new Color(x),q=light?.5:1;
   const bed=channelBed(k3,L.h,shape.cliffH),lipZ=bed+FALLS.chan.deep*k3,D=lipZ-WZ,hw=FALLS.chan.w*T,out=FALLS.out,land=yf+out,wat=th.water;
-  const U={t:WXU.time,light:FALLU.light,sky:FALLU.sky,day:FALLU.day,shal:{value:c3(wat.shallow)},foam:{value:c3(wat.foam||'#ffffff')},deep:{value:c3(wat.deep)},
+  const U={t:WXU.time,light:FALLU.light,sky:FALLU.sky,day:FALLU.day,shal:{value:c3(wat.shallow)},foam:{value:c3(wat.fall||wat.foam||'#ffffff')},glow:{value:th.fallGlow?new Vector4(...c3(th.fallGlow[0]).toArray(),th.fallGlow[1]):new Vector4(0,0,0,0)},deep:{value:c3(wat.deep)},
     mouth:{value:new Vector4(cx,yf+18,field.z(cx,yf-T)+FALLS.mouth*k3*.45,120)},H:{value:1080},wind:{value:WXU.wdir.value}};
   const add=(m,o)=>{m.renderOrder=o;m.frustumCulled=false;g.add(m);return m};
 
@@ -130,7 +131,7 @@ export function buildFall(st,th,field,shape,light){const F=st.fall,Z=caveZone(st
       pos.push(cx+u*w,yf+2+out*s+Math.cos(u*1.6)*4*s,lipZ-D*s*s);uv.push(u,s)}}
     for(let i=0;i<NV;i++)for(let j=0;j<NU;j++){const a=i*(NU+1)+j,b=a+NU+1;idx.push(a,b,a+1,a+1,b,b+1)}
     const geo=new BufferGeometry();geo.setAttribute('position',new Float32BufferAttribute(pos,3));geo.setAttribute('aU',new Float32BufferAttribute(uv,2));geo.setIndex(idx);
-    add(new Mesh(geo,new ShaderMaterial(Object.assign({vertexShader:SHEET_V,fragmentShader:SHEET_F,side:DoubleSide,uniforms:Object.assign({uT:U.t,uD:{value:D},uHW:{value:hw},uDay:U.day,uLight:U.light,uSky:U.sky,uShal:U.shal,uFoam:U.foam},FADE_U())},OVER))),4)}
+    add(new Mesh(geo,new ShaderMaterial(Object.assign({vertexShader:SHEET_V,fragmentShader:SHEET_F,side:DoubleSide,uniforms:Object.assign({uT:U.t,uD:{value:D},uHW:{value:hw},uDay:U.day,uLight:U.light,uSky:U.sky,uShal:U.shal,uFoam:U.foam,uGlow:U.glow},FADE_U())},OVER))),4)}
 
   // the stream on top, from its spring to the lip
   {const NV=light?8:16,pos=[],uv=[],idx=[],y0=(F.face-FALLS.chan.len-.2)*T;for(let i=0;i<=NV;i++){const s=i/NV,y=y0+(yf+2-y0)*s;for(const u of [-1,0,1])pos.push(cx+u*hw*1.06,y,lipZ),uv.push(u,s)}

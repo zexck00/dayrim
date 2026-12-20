@@ -7,7 +7,7 @@
    Milky Way and flakes drifting across it. Mysterious day (eerie stages): a pastel sky with a ringed planet, floating
    islands with waterfalls and rising motes. Mysterious night: a nebula, aurora curtains and a shattered moon with glowing
    cracks and drifting pieces. Both take their colours from the stage's own glow. */
-import {SphereGeometry,ShaderMaterial,Mesh,DoubleSide,Vector2,Vector3,Color} from '../vendor/three.module.js';
+import {SphereGeometry,ShaderMaterial,Mesh,DoubleSide,Vector2,Vector3,Vector4,Color} from '../vendor/three.module.js';
 
 /* the stages whose sky is mysterious: the dark and magic lands (Webbed Barrow, Sporefall Marsh, Midnight Warrens,
    Blightmoor, The Last Night) */
@@ -20,7 +20,13 @@ function keyAt(h){h=((h%24)+24)%24;let i=0;while(i<SKY_KEYS.length-2&&SKY_KEYS[i
   return[tc.set(a[1]).lerp(tc2.set(b[1]),e).clone(),tc.set(a[2]).lerp(tc2.set(b[2]),e).clone()]}
 /* The sky's numbers for a moment: hour, night (0 to 1), wx {rain,snow,gloom,storm,flash,wind,dir}, myst (0 or 1), glow (the
    stage's glow colour). Kept apart from Three.js drawing so the tests can check them, and so fog can take the horizon. */
-export function skyState(hour,night,wx={},myst=0,glow='#c080ff'){
+/* Phase 14 (2026-12-20): each stage's far view, from the look sheet (stages.js far): hill, how high the ranges stand; peak, how sharp the back
+   ones are (0: round barrows, 1: mountains); snow on their tops; haze, how much more the air hides them; woods, how ragged the front ones are
+   with tree tops; giant: how many giant shapes stand on the nearest range, and which (0 a tree, 1 a willow, 2 a mushroom, 3 a standing stone,
+   4 a pine; Phase 15: 5 a ruined tower, 6 a dead tree); fire: the back ranges burn at their tops like volcanoes and the giant shapes burn,
+   in the stage's glow colour */
+export const FAR_DEF={hill:1,peak:.5,snow:0,haze:0,woods:1,giant:6,shape:0,fire:0};
+export function skyState(hour,night,wx={},myst=0,glow='#c080ff',land='#2a5f38'){
   const [zen,hor]=keyAt(hour),rain=Math.min(1,wx.rain||0),snow=Math.min(1,wx.snow||0),gloom=Math.min(1,wx.gloom||0),storm=Math.min(1,wx.storm||0),day=1-night;
   const over=Math.min(1,rain*.85+gloom*.6+storm*.4);
   // mysterious: the stage's glow through a deep violet zenith and a luminous horizon
@@ -39,7 +45,10 @@ export function skyState(hour,night,wx={},myst=0,glow='#c080ff'){
   const lit=new Color(myst?'#fff0fa':'#ffffff').lerp(tc.set('#ffb48a'),warm*.7).lerp(tc.set('#9aa0aa'),over*.75).lerp(tc.set('#28324a'),night*.85);
   const dark=new Color(myst?'#a890d0':'#9fb4d8').lerp(tc.set('#7a5a8a'),warm*.6).lerp(tc.set('#4a505c'),over*.85).lerp(tc.set('#0b1120'),night*.9);
   if(myst){lit.lerp(tc.set(glow),.12);dark.lerp(tc.set(glow).multiplyScalar(.6),.2)}
-  return{zen,hor,sun,moon,sunCol,sunK:Math.max(0,Math.min(1,(Math.sin(th)+.08)*6))*(1-over*.9)*day,warm,cloud,lit,dark,night,over,snow,storm,flash:wx.flash||0,
+  // Phase 12: the far ridges, in the stage's own land colour, lit as the hour and the weather light the clouds (dimmer, as they lie in shade)
+  const L0=typeof land==='string'?{col:land}:land||{},litK=tc3.copy(lit).lerp(tc2.set('#ffffff'),.25*(1-night)).clone(),shade=c=>new Color(c).lerp(tc.set(myst?glow:'#ffffff'),myst?.18:0).multiply(litK).multiplyScalar(.82-.1*over);
+  const ridge=shade(L0.col||'#2a5f38'),ridge2=shade(L0.back||L0.col||'#2a5f38'),far=Object.assign({},FAR_DEF,L0.far||{});
+  return{zen,hor,sun,moon,sunCol,ridge,ridge2,far,sunK:Math.max(0,Math.min(1,(Math.sin(th)+.08)*6))*(1-over*.9)*day,warm,cloud,lit,dark,night,over,snow,storm,flash:wx.flash||0,
     wind:new Vector2(-(wx.dir===undefined?1:wx.dir)*(.004+.012*(wx.wind||.3)),.002),myst:myst?1:0,glow:new Color(glow)}}
 
 /* The sky along the horizon, and so the colour the far land fades into (post.js): with two different ones a hard line showed where they meet. The
@@ -49,7 +58,7 @@ export const LOW_SKY=`vec3 lowSky(vec2 h,vec3 hor,vec3 sun,vec3 sunCol,float war
 `;
 const VERT=`varying vec3 vDir;void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 const FRAG=`precision highp float;varying vec3 vDir;
-uniform float uT,uNight,uCloud,uOver,uSunK,uWarm,uSnow,uStorm,uFlash,uMyst,uSeed;uniform vec3 uZen,uHor,uSun,uSunCol,uMoon,uLit,uDark,uGlow;uniform vec2 uWind;
+uniform float uT,uNight,uCloud,uOver,uSunK,uWarm,uSnow,uStorm,uFlash,uMyst,uSeed,uRidgeOn;uniform vec4 uFar,uFar2;uniform vec3 uZen,uHor,uSun,uSunCol,uMoon,uLit,uDark,uGlow,uRidge,uRidge2;uniform vec2 uWind;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 vec3 h33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
@@ -123,7 +132,42 @@ vec3 aurora(vec3 d){if(d.z<.02)return vec3(0.);vec2 hz=normalize(d.xy+vec2(1e-5)
   for(int k=0;k<2;k++){float fk=float(k),base=.14+.08*fk+.07*sin(u*2.+uT*.11+fk*2.)+.05*n2(vec2(u*3.+uT*.07,fk)),h=.22+.1*fk;float x=(d.z-base)/h;if(x<0.||x>1.)continue;
     float rays=.45+.55*n2(vec2(u*55.+uT*.6,fk*9.)),fade=smoothstep(0.,.08,x)*(1.-x)*(1.-x);vec3 col=mix(mix(vec3(.2,1.,.6),uGlow,.45),mix(vec3(.75,.35,1.),uGlow,.3),x);a+=col*rays*fade*.75;}
   return a;}
-${LOW_SKY}void main(){vec3 d=normalize(vDir);float el=d.z,day=1.-uNight;
+${LOW_SKY}
+/* Phase 12 (2026-12-20): the far view, like the owner's misty-forest pictures: four ranges of hills along the whole horizon, mountains at the
+   back and wooded hills in front, each one hazier than the one before it and misty in its valleys, so they fade into the horizon's own colour
+   (lowSky, which the far land's fog ends in too: no line where the land stops). A few giant trees stand on the nearest range. Noise is taken
+   round the circle of the horizon, so there is no seam behind you. Painted in the sky, so it costs no shapes and always sits on the horizon. */
+// uFar: hill, peak, snow, haze; uFar2: woods, giant, shape, fire (Phases 14 and 15, FAR_DEF)
+float range(vec2 hz,float fk){vec2 q=hz*(2.2+fk*1.1)+vec2(uSeed*(1.+fk),fk*7.3);float r=fbm(q),m=1.-abs(2.*n2(q*1.7+3.)-1.);
+  float h=(.006+.0075*fk+(.012+.017*fk)*r+(.004+.015*fk)*m*m*(.4+.8*uFar.y))*uFar.x;
+  return fk<.5?h+(.0035*n2(hz*520.+uSeed)+.002*n2(hz*170.))*uFar2.x:fk<1.5?h+.002*n2(hz*300.+uSeed)*uFar2.x:h;}// the front two are wooded: a ragged line of tree tops
+vec3 ridges(vec3 d,vec3 col){if(uRidgeOn<.5||d.z>.3)return col;vec2 hz=normalize(d.xy+vec2(1e-5));
+  vec3 lo=lowSky(hz,uHor,uSun,uSunCol,uWarm,uSunK*(1.-uNight));
+  for(int k=3;k>=0;k--){float fk=float(k),h=range(hz,fk);if(d.z>h)continue;
+    float hz0=.3+.19*fk,mist=1.-smoothstep(-.004,h*.75+.004,d.z),haze=mix(hz0,1.,mist*(.75-.1*fk));haze+=(1.-haze)*uFar.w*(.4+.15*fk);
+    vec3 rc=mix(uRidge,uRidge2,smoothstep(.5,2.5,fk))*(.85+.3*smoothstep(h-.006,h,d.z));// a lighter rim along the top, where the light catches it; the far ones in the back colour
+    // snow on the tops of the back ranges, lit as the ridges are
+    if(uFar.z>0.&&fk>1.5){float sn=smoothstep(h*.72,h*.8,d.z+.004*n2(hz*240.+fk))*smoothstep(.035,.06,h)*uFar.z;rc=mix(rc,vec3(.92,.94,.97)*min(1.,dot(uRidge2,vec3(.333))*2.6+.2),sn);}
+    // fire (Phase 15): the tops of the back ranges glow like volcanoes, the glow less hazed than the rock
+    if(uFar2.w>0.&&fk>1.5){float fg=smoothstep(h-.006,h,d.z)*smoothstep(.03,.05,h)*uFar2.w*(.6+.4*n2(hz*300.+fk));col=mix(rc,lo,haze);col=mix(col,uGlow*1.5,fg*.8);continue;}
+    col=mix(rc,lo,haze);}
+  // giant trees far off on the nearest range: a tall bare trunk and a ragged crown above the tree tops
+  // the kind (uFar2.z): 0 a tree, 1 a willow, 2 a giant mushroom, 3 a standing stone, 4 a pine
+  float sk=uFar2.z;for(int i=0;i<6;i++){float fi=float(i);if(fi>=uFar2.y)continue;float az=fi*1.047+uSeed*2.3+.4*h21(vec2(fi,uSeed)),a=atan(hz.y,hz.x),dx=mod(a-az+3.14159,6.28318)-3.14159;if(abs(dx)>.06)continue;
+    vec2 b=vec2(cos(az),sin(az));float g0=range(b,0.)-.003,H=(.026+.016*h21(vec2(fi,4.)))*(sk>2.5&&sk<3.5?.6:sk>1.5&&sk<2.5?1.5:1.),w=H*(sk>1.5&&sk<2.5?.13:.07),cy=g0+H*.78,ry=H*.28,rx=H*.34,ns=.18*n2(vec2(dx,d.z)*900.+fi)+.12*n2(vec2(dx,d.z)*240.);
+    bool on=abs(dx)<w*(1.-.4*(d.z-g0)/H)&&d.z<cy&&d.z>g0-.01;
+    if(sk<.5)on=on||length(vec2(dx/rx,(d.z-cy)/ry))-ns<1.;
+    else if(sk<1.5){float cw=H*.5,c2=g0+H*.62;on=on||length(vec2(dx/cw,(d.z-c2)/(H*.26)))-ns<1.||abs(dx)<cw*.95&&d.z<c2&&d.z>c2-H*(.35+.25*n2(vec2(dx*700.,fi)))&&fract(dx*900.+fi)>.35;}// drooping curtains
+    else if(sk<2.5){float c2=g0+H*.74;on=on||d.z>c2-H*.06&&length(vec2(dx/(H*.6),(d.z-c2)/(H*.3)))<1.;}// a stalk under a broad cap
+    else if(sk<3.5)on=abs(dx)<H*.3*(1.-.25*(d.z-g0)/H)&&d.z<g0+H*(.9+.2*h21(vec2(fi,9.)))&&d.z>g0-.01;// a standing stone
+    else if(sk<4.5)on=on||d.z>g0+H*.18&&d.z<g0+H*1.05&&abs(dx)<H*.3*(1.-(d.z-g0-H*.18)/(H*.87))*(.85+.15*sin((d.z-g0)/H*40.));// a pine, its tiers
+    else if(sk<5.5){float top=g0+H*(1.15-.3*step(0.,dx)-.1*n2(vec2(dx*900.,fi)));on=abs(dx)<H*.17&&d.z<top&&d.z>g0-.01&&!(d.z>top-H*.07&&fract(dx/(H*.085))<.5);}// a ruined tower, broken on one side
+    else{on=abs(dx)<H*.05*(1.-.5*(d.z-g0)/H)&&d.z<g0+H*.85&&d.z>g0-.01;for(int k=0;k<4;k++){float fk2=float(k),s2=mod(fk2,2.)*2.-1.;vec2 a0=vec2(0.,g0+H*(.38+.12*fk2)),a1=vec2(s2*H*(.28+.05*fk2),g0+H*(.7+.1*fk2)),pa=vec2(dx,d.z)-a0,ba=a1-a0;
+      float t=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);if(length(pa-ba*t)<H*.022*(1.-.6*t))on=true;}}// a dead tree: a bare trunk and crooked limbs
+    if(on){float haze=mix(.36,1.,1.-smoothstep(-.004,g0*.75+.004,d.z))*.92;haze+=(1.-haze)*uFar.w*.4;col=mix(uRidge*(.8+.25*smoothstep(cy,cy+ry,d.z)),lo,haze);
+      if(uFar2.w>0.)col=mix(col,uGlow*1.5,smoothstep(g0+H*.45,g0+H*.9,d.z)*uFar2.w*(.5+.5*n2(vec2(dx*1500.,d.z*1500.+uT*3.))));}}// burning
+  return col;}
+void main(){vec3 d=normalize(vDir);float el=d.z,day=1.-uNight;
   // the gradient, darker just under the horizon (seen only where the land ends)
   vec3 col=mix(uHor,uZen,pow(clamp(el*1.8,0.,1.),.6));if(el<0.)col=mix(uHor,uHor*.82,smoothstep(0.,-.25,el));
   // dawn and dusk glow toward the sun
@@ -146,6 +190,7 @@ ${LOW_SKY}void main(){vec3 d=normalize(vDir);float el=d.z,day=1.-uNight;
   vec4 cl=clouds(d);if(uNight>.5)cl.a*=mix(.85,1.,uOver);col=mix(col,cl.rgb,cl.a);
   // the haze of the horizon: the lowest three degrees turn into the one colour the far land has there; the sun's disc still shows in it
   float bd=1.-smoothstep(0.,.05,el);if(bd>0.)col=mix(col,lowSky(normalize(d.xy+vec2(1e-5)),uHor,uSun,uSunCol,uWarm,uSunK*day)+uSunCol*smoothstep(.028,.02,length(d-uSun))*1.5*uSunK*day,bd);
+  col=ridges(d,col);// in front of the sky, the sun and the horizon's clouds; the land is drawn over them
   // snow at night: flakes drifting down across the stars
   if(uSnow>.02){vec3 fq=d+vec3(sin(uT*.4+d.y*7.)*.01,0.,uT*.02);col+=vec3(.85,.9,1.)*(pstars(fq,160.,.965)*.8+bstars(fq,60.,.95)*.6)*uSnow*smoothstep(-.05,.1,el);}
   col+=vec3(.6,.65,.8)*uFlash*.35;// the whole sky flickers with the lightning
@@ -153,7 +198,7 @@ ${LOW_SKY}void main(){vec3 d=normalize(vDir);float el=d.z,day=1.-uNight;
 
 export function createSky(scene){
   const geo=new SphereGeometry(1,48,24),U={uT:{value:0},uNight:{value:0},uCloud:{value:.4},uOver:{value:0},uSunK:{value:1},uWarm:{value:0},uSnow:{value:0},uStorm:{value:0},uFlash:{value:0},uMyst:{value:0},uSeed:{value:0},
-    uZen:{value:new Vector3()},uHor:{value:new Vector3()},uSun:{value:new Vector3(0,0,1)},uSunCol:{value:new Vector3(1,1,1)},uMoon:{value:new Vector3(0,0,1)},uLit:{value:new Vector3(1,1,1)},uDark:{value:new Vector3(.6,.7,.85)},uGlow:{value:new Vector3(.75,.5,1)},uWind:{value:new Vector2()}};
+    uRidgeOn:{value:0},uRidge:{value:new Vector3(.2,.3,.2)},uRidge2:{value:new Vector3(.2,.3,.2)},uFar:{value:new Vector4(1,.5,0,0)},uFar2:{value:new Vector4(1,6,0,0)},uZen:{value:new Vector3()},uHor:{value:new Vector3()},uSun:{value:new Vector3(0,0,1)},uSunCol:{value:new Vector3(1,1,1)},uMoon:{value:new Vector3(0,0,1)},uLit:{value:new Vector3(1,1,1)},uDark:{value:new Vector3(.6,.7,.85)},uGlow:{value:new Vector3(.75,.5,1)},uWind:{value:new Vector2()}};
   const mat=new ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,uniforms:U,side:DoubleSide,depthTest:false,depthWrite:false});// both sides: this view mirrors the picture (voxel.js)
   const dome=new Mesh(geo,mat);dome.frustumCulled=false;dome.renderOrder=-1000;dome.visible=false;scene.add(dome);
   const v3=(u,c)=>u.value.set(c.r,c.g,c.b);let last=null;
@@ -161,7 +206,7 @@ export function createSky(scene){
     /* C: the camera (its eye, C.E), on: how much of the sky shows (0 hides it), s: skyState(...), time in seconds, seed */
     update(C,on,s,time,seed){dome.visible=!!(C&&C.persp&&on>.01&&s);if(!dome.visible)return;last=s;dome.position.set(C.E[0],C.E[1],C.E[2]);dome.scale.setScalar(2400);dome.updateMatrix();dome.updateMatrixWorld();
       U.uT.value=time||0;U.uNight.value=s.night;U.uCloud.value=s.cloud;U.uOver.value=s.over;U.uSunK.value=s.sunK;U.uWarm.value=s.warm;U.uSnow.value=s.snow;U.uStorm.value=s.storm;U.uFlash.value=s.flash;U.uMyst.value=s.myst;U.uSeed.value=seed||0;
-      v3(U.uZen,s.zen);v3(U.uHor,s.hor);U.uSun.value.copy(s.sun);U.uMoon.value.copy(s.moon);v3(U.uSunCol,s.sunCol);v3(U.uLit,s.lit);v3(U.uDark,s.dark);v3(U.uGlow,s.glow);U.uWind.value.copy(s.wind)},
+      U.uRidgeOn.value=s.ridge?1:0;if(s.ridge){v3(U.uRidge,s.ridge);v3(U.uRidge2,s.ridge2||s.ridge);const f=s.far||FAR_DEF;U.uFar.value.set(f.hill,f.peak,f.snow,f.haze);U.uFar2.value.set(f.woods,f.giant,f.shape,f.fire||0)}v3(U.uZen,s.zen);v3(U.uHor,s.hor);U.uSun.value.copy(s.sun);U.uMoon.value.copy(s.moon);v3(U.uSunCol,s.sunCol);v3(U.uLit,s.lit);v3(U.uDark,s.dark);v3(U.uGlow,s.glow);U.uWind.value.copy(s.wind)},
     last:()=>last,
     dispose(){scene.remove(dome);geo.dispose();mat.dispose()}};
 }
