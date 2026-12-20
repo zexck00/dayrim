@@ -1789,4 +1789,57 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
  p.x=(f.x+F.cliff+1.5)*40;p.y=(f.face+3.5)*40;for(let i=0;i<120;i++)T.moveBody(p,0,-6);ok(T.blocked((f.x+.5)*40,(f.cave.y-f.cave.b-1.5)*40,13)&&p.y>3*40&&!T.inCave(p),'nobody climbs the waterfall\'s cliff');
  ok(T.inCave({x:(f.cave.x+.5)*40,y:(f.cave.y+.5)*40})&&T.inCave({x:(f.x+.5)*40,y:(f.face+.5)*40})&&!T.inCave({x:(f.x+.5)*40,y:(f.ledge.y+.5)*40})&&!T.inCave(g.safe),'the cave and its mouth count as the cave for its song; the ledge and the haven don\'t')}
 
+/* ---------- Relax mode (owner request 2026-12-20) ---------- */
+{const r=mk();s.createRoom(r,'Detective',null,'Relax');T.enter(r);const RX=T.RELAX,d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),go=(sec,inp)=>{for(let i=0;i<Math.round(sec*30);i++)T.relaxUpdate(1/30,Object.assign({x:0,y:0,up:false,down:false},inp))};
+ const N=40,bad={world:[],bike:[],mate:[],spot:[]};let near=1e9,far=0;
+ for(let k=0;k<N;k++){T.relaxRun('Detective');const g=G(),R=g.relax,b=R.bike,m=R.mate,p=g.p;
+   if(g.enemies.length||g.npcs.length||g.loot.length||g.side.length||g.boss||g.props.length)bad.world.push(k);
+   const db=d(p,b),dm=Math.min(d(p,m),d(b,m));near=Math.min(near,db);far=Math.max(far,db);
+   if(db<RX.place.bikeMin-1||db>RX.place.bikeMax+1)bad.bike.push(k);if(dm<RX.place.mateMin*.8)bad.mate.push(Math.round(dm));
+   for(const o of [p,b,m])if(T.blocked(o.x,o.y,13)||T.inCave(o)||T.wetAt(o.x,o.y))bad.spot.push(k)}
+ ok(!bad.world.length,'relax mode: '+N+' starts with no enemies, villagers, boss, loot, quests or props');
+ ok(!bad.bike.length&&!bad.mate.length,'relax mode: the bike starts a short walk away ('+Math.round(near)+' to '+Math.round(far)+' units) and the friend far from both'+(bad.mate.length?' (friend at '+bad.mate.slice(0,4)+')':''));
+ ok(!bad.spot.length,'relax mode: C1, the bike and the friend start on open dry ground, out of the cave');
+ const g=G(),R=g.relax,b=R.bike,m=R.mate,p=g.p;
+ ok(!T.havenWall(g.safe.x+T.HAVEN.w/2,g.safe.y,4)&&!T.blocked(g.safe.x+T.HAVEN.w/2,g.safe.y,4)||T.blocked(g.safe.x+T.HAVEN.w/2,g.safe.y,0),'relax mode: no castle walls');
+ go(5);ok(g.hour===RX.hour&&Math.abs(T.nightness(g.hour)-RX.night)<1e-9,'relax mode: it stays night ('+g.hour+':00), drawn at '+RX.night+' of full dark');
+ // walking, and the bike out of reach
+ flat(p.x,p.y,6,6);const x0=p.x;go(1,{x:1});ok(p.x-x0>RX.walk*.8&&p.x-x0<RX.walk*1.05,'relax mode: C1 walks ('+Math.round(p.x-x0)+' units in 1 s)');
+ {flat(p.x,p.y,6,6);go(.2,{up:true});const up1=p.lz>0;go(1.2,{up:true});const held=!(p.lz>0)&&!(p.lv>0);go(.1);go(.2,{up:true});ok(up1&&held&&p.lz>0&&!b.rider,'relax mode: Space jumps on foot, once for each press (holding it does not jump again)');go(1)}
+ p.x=b.x+RX.bike.reach+20;p.y=b.y;ok(T.relaxRide()==='far'&&!b.rider&&!p.bike,'relax mode: E does nothing away from the bike');
+ // riding alone: faster than walking, and no flying
+ b.x=Math.min(b.x,40*(T.MW-40));flat(b.x+560,b.y,30,3);p.x=b.x+20;p.y=b.y;b.a=0;ok(T.relaxRide()==='on'&&b.rider&&p.bike&&p.x===b.x,'relax mode: E near the bike gets on');
+ const bx=b.x;go(2,{x:1});ok(b.v>RX.bike.top*.9&&b.x-bx>RX.walk*2,'relax mode: the bike rides at '+Math.round(b.v)+' units a second');
+ const v1=b.v;go(1.5,{x:1,up:true});ok(b.v>v1*1.4&&b.z===0,'relax mode: Space pedals fast ('+Math.round(v1)+' to '+Math.round(b.v)+' units a second)');
+ const taps=(n=3)=>{for(let i=0;i<n;i++){go(.1,{up:true});go(.1)}};taps();go(1,{up:true});ok(!b.fly&&b.z===0&&p.fz===0,'relax mode: three taps of Space do not fly alone');
+ b.x=Math.max(b.x-600,40*20);p.x=b.x;go(6);ok(b.v<1,'relax mode: let go and the bike rolls to a stop');
+ // finding the friend
+ flat(p.x,p.y,8,4);m.x=p.x+RX.mate.callR+40;m.y=p.y;m.home={x:m.x,y:m.y};ok(T.relaxCall()==='far'&&!m.follow&&!R.found,'relax mode: F does nothing far from the friend');
+ m.x=p.x+70;m.y=p.y;m.home={x:m.x,y:m.y};ok(T.relaxCall()==='follow'&&m.follow&&R.found&&R.cue==='found'&&T.relaxCall()==='already','relax mode: F near the friend makes them follow, once, and cues the finding song');
+ R.cue=null;go(1);ok(b.mate&&m.seat&&R.together&&R.cue==='together','relax mode: the friend hops on a slow bike beside them');
+ // flying together
+ R.cue=null;go(2,{up:true});ok(b.z===0&&!b.fly,'relax mode: together, holding Space does not take off on its own');
+ taps(2);go(.6);ok(!b.fly&&b.z===0,'relax mode: two taps are not enough');
+ taps(3);go(2,{up:true});const z2=b.z;ok(b.fly&&z2>40&&p.fz===b.z&&m.z===b.z,'relax mode: together, three taps of Space fly, and holding it climbs (to '+Math.round(z2)+' in 2 s)');
+ go(30,{up:true,x:1});ok(Math.abs(b.z-RX.fly.ceil)<1e-6,'relax mode: it climbs no higher than '+RX.fly.ceil);
+ const z3=b.z;go(1);ok(b.z<z3-20&&b.z>z3-RX.fly.glide*1.5,'relax mode: let go of Space and it glides down slowly ('+Math.round(z3-b.z)+' units in 1 s)');go(.5,{up:true});
+ // over a wall it flies on, and it never comes down onto one
+ b.x=40*20.5;b.y=40*20.5;b.a=0;b.v=0;const W=g.w,row=20,MW_=T.MW;for(let i=22;i<30;i++)for(let j=17;j<24;j++)W.map[j*MW_+i]=1;
+ go(1.2,{x:1});ok(b.x>40*22.5&&T.blocked(b.x,b.y,16),'relax mode: high up it flies over walls');b.v=0;go(6,{down:true});ok(b.z>=RX.fly.clear-1e-6,'relax mode: it will not come down onto a wall (it hovers at '+Math.round(b.z)+')');
+ // E over the wall: it drifts by itself to open ground and comes down there (it never lands on the wall)
+ {const sx=b.x,sy=b.y,sz=b.z,sv=b.v;ok(T.relaxRide()==='land'&&b.landing,'relax mode: E over a wall starts the landing');let onWall=false;for(let i=0;i<300&&b.rider;i++){go(1/30);if(b.z<RX.fly.clear-1&&T.blocked(b.x,b.y,16))onWall=true}
+  ok(!b.rider&&!onWall&&!T.blocked(p.x,p.y,13),'relax mode: landing over a wall drifts to open ground and lands there ('+Math.round(Math.hypot(b.x-sx,b.y-sy))+' units over)');
+  // back up over the wall with the friend on, for the landing below
+  b.x=sx;b.y=sy;b.z=sz;b.v=sv;b.rider=1;b.fly=true;b.flyT=1;b.vz=0;b.landing=false;b.landTo=null;p.bike=true;p.x=b.x;p.y=b.y;T.relaxSeat()}
+ // E in the air lands, then both get off on open ground
+ for(let i=22;i<30;i++)for(let j=17;j<24;j++)W.map[j*MW_+i]=0;flat(b.x,b.y,6,6);ok(T.relaxRide()==='land'&&b.landing,'relax mode: E in the air starts the landing');
+ go(8);ok(!b.rider&&!p.bike&&p.fz===0&&!m.seat&&m.follow&&!T.blocked(p.x,p.y,13)&&!T.blocked(m.x,m.y,9),'relax mode: on landing both get off on open ground, and the friend keeps following');
+ // the friend catches up, or comes over when left far behind
+ p.x=m.x+600;p.y=m.y;flat(p.x,p.y,20,4);flat(m.x,m.y,4,4);const d0=d(p,m);go(1.5);ok(d(p,m)<d0-300,'relax mode: the friend runs to catch up ('+Math.round(d0)+' to '+Math.round(d(p,m))+' units)');
+ m.x=p.x+RX.mate.lost+400;go(1/30);ok(d(p,m)<300,'relax mode: a friend left far behind comes over');
+ // stuck behind a wall the friend steps round to a free spot beside you
+ flat(p.x,p.y,8,8);{const tx=(p.x/40|0)+3,ty=p.y/40|0;for(let j=ty-3;j<=ty+3;j++)W.map[j*MW_+tx]=1;m.x=(tx+2.5)*40;m.y=p.y;m.stuck=0;go(2.5);
+  ok(m.x<tx*40&&d(p,m)<RX.mate.keep*2&&!T.blocked(m.x,m.y,9),'relax mode: a friend stuck behind a wall steps round to you');for(let j=ty-3;j<=ty+3;j++)W.map[j*MW_+tx]=0}
+ T.enter(room)}
+
 console.log('\n'+n+' checks passed');

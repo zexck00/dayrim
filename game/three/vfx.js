@@ -24,6 +24,10 @@ export const WEATHER={
   embers:{n:150,cols:['#e8463f','#ff6a5f','#f0a040'],size:[1,3],glow:true,z:[0,90],move:'rise'}
 };
 const BURST_MAX=900;
+/* Rain, snow and fireflies in the world itself (relax mode, owner 2026-12-20; f.fall {rain, snow, fire from 0 to 1, wind, dir}): how many
+   of each at full strength in a view of 820 by 470, how high they start (top), how fast rain and snow fall, a raindrop's streak (seg
+   pixels, gap apart), and how often a drop that lands splashes */
+export const FALL={rain:340,snow:300,fire:46,top:300,rainV:760,snowV:38,seg:4,gap:5,splash:.12,max:1700};
 const rnd=(a,b)=>a+Math.random()*(b-a);
 
 function makePoints(n,glow){
@@ -39,6 +43,7 @@ function makePoints(n,glow){
 export function createVfx(scene){
   const soft=makePoints(BURST_MAX+260,false),glow=makePoints(BURST_MAX+260,true);scene.add(soft,glow);
   const col=new Color();let weather=null,wx=[],bursts=[];
+  const fallS=makePoints(FALL.max,false),fallG=makePoints(80,true);scene.add(fallS,fallG);const fall={rain:[],snow:[],fire:[]};
   const put=(pts,i,x,y,z,c,s,a)=>{const g=pts.geometry.attributes;g.position.array.set([x,y,z],i*3);col.set(c);g.color.array.set([col.r,col.g,col.b],i*3);g.size.array[i]=s;g.alpha.array[i]=a};
   return{
     setWeather(kind){weather=WEATHER[kind]||null;wx=[]},
@@ -68,8 +73,26 @@ export function createVfx(scene){
       for(const b of bursts){b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.vz-=b.grav*dt;if(b.z<(b.fl||0)){b.z=b.fl||0;b.vz*=-.3;b.vx*=.6;b.vy*=.6}
         const a=Math.min(1,b.t/b.m*1.5);if(b.g)put(glow,gi++,b.x,b.y,b.z,b.c,b.s,a);else put(soft,si++,b.x,b.y,b.z,b.c,b.s,a)}
       for(const [pts,n] of [[soft,si],[glow,gi]]){const g=pts.geometry;g.setDrawRange(0,n);for(const k of ['position','color','size','alpha'])g.attributes[k].needsUpdate=true}
+      fallStep(dt,f);
     },
-    counts:()=>({weather:wx.length,bursts:bursts.length}),
-    dispose(){for(const p of [soft,glow]){p.geometry.dispose();p.material.dispose()}}
+    counts:()=>({weather:wx.length,bursts:bursts.length,rain:fall.rain.length,snow:fall.snow.length,fire:fall.fire.length}),
+    dispose(){for(const p of [soft,glow,fallS,fallG]){p.geometry.dispose();p.material.dispose()}}
   };
+  /* Each falls in a box round the camera that reaches further south (the sky over the ground in view stands there) and keeps its place
+     in the world: one that leaves the box comes back in at its other side. A raindrop is a short slanting streak, a flake one pixel
+     that sways, a firefly a glow that wanders and blinks. */
+  function fallStep(dt,f){const F=f.fall;let si=0,gi=0;
+    if(F){const k=(f.reduced?.35:1)*Math.min(1.6,f.vw*f.vh/(820*470)),bw=f.vw*1.15,bh=f.vh+FALL.top*1.4,x0=f.cx-bw/2,y0=f.cy-f.vh/2-40,tm=f.time||0,wx=-(F.dir||1)*(40+160*(F.wind===undefined?.3:F.wind));
+      const wrap=p=>{p.x=x0+(((p.x-x0)%bw)+bw)%bw;p.y=y0+(((p.y-y0)%bh)+bh)%bh},at=()=>({x:x0+Math.random()*bw,y:y0+Math.random()*bh}),fit=(a,n,mk)=>{while(a.length<n)a.push(mk());if(a.length>n)a.length=n};
+      fit(fall.rain,Math.round(FALL.rain*(F.rain||0)*k),()=>Object.assign(at(),{z:Math.random()*FALL.top,s:rnd(.8,1.2)}));
+      fit(fall.snow,Math.round(FALL.snow*(F.snow||0)*k),()=>Object.assign(at(),{z:Math.random()*FALL.top,s:rnd(.6,1.4),ph:Math.random()*6.28,sz:Math.random()<.3?1:2}));
+      fit(fall.fire,Math.round(FALL.fire*(F.fire||0)*k),()=>Object.assign(at(),{z:rnd(6,46),s:rnd(.6,1.4),ph:Math.random()*6.28,c:Math.random()<.5?'#f0e070':'#c8e070',sz:Math.random()<.4?3:2}));
+      for(const p of fall.rain){p.z-=FALL.rainV*p.s*dt;p.x+=wx*dt;wrap(p);
+        if(p.z<=0){if(Math.random()<FALL.splash&&bursts.length<BURST_MAX*.8&&!f.reduced)bursts.push({x:p.x,y:p.y,z:2,fl:0,vx:rnd(-40,40),vy:rnd(-25,25),vz:rnd(30,55),t:.16,m:.16,c:'#c8d8ec',s:1,g:false,grav:420});
+          p.z+=FALL.top*rnd(.85,1.15);const q=at();p.x=q.x;p.y=q.y}
+        for(let i=0;i<FALL.seg&&si<FALL.max;i++)put(fallS,si++,p.x-wx*.012*i,p.y,p.z+i*FALL.gap,'#a8bcd8',1,.55*(1-i/(FALL.seg+1)))}
+      for(const p of fall.snow){p.z-=FALL.snowV*p.s*dt;p.x+=(wx*.35+Math.sin(tm*.9*p.s+p.ph)*14)*dt;wrap(p);if(p.z<=0){p.z+=FALL.top;const q=at();p.x=q.x;p.y=q.y}if(si<FALL.max)put(fallS,si++,p.x,p.y,p.z,'#eef3ff',p.sz,.9)}
+      for(const p of fall.fire){wrap(p);const b=Math.max(0,Math.sin(tm*2*p.s+p.ph));if(b<.05||gi>=80)continue;put(fallG,gi++,p.x+Math.sin(tm*.4*p.s+p.ph)*30,p.y+Math.cos(tm*.33*p.s+p.ph)*24,p.z+Math.sin(tm*.8+p.ph)*5,p.c,p.sz,b*Math.min(1,F.fire*1.4))}}
+    else for(const a of Object.values(fall))a.length=0;
+    for(const [pts,n] of [[fallS,si],[fallG,gi]]){const g=pts.geometry;g.setDrawRange(0,n);for(const k of ['position','color','size','alpha'])g.attributes[k].needsUpdate=true}}
 }

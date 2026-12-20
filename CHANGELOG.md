@@ -6,6 +6,13 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ### 20 December 2026
 
+- New Relax mode on the modes screen. It opens with a dark screen and a spoken line, then puts you in the first stage at night with no castle, villagers, monsters or boss.
+- In Relax mode you walk to a bike and press E to ride it. Hold Space to pedal fast. Find your friend and press F to ask them to follow. With your friend on the back, tap Space three times to fly, hold Space to stay up, Shift to come down and E to land.
+- Relax mode plays the night song the whole time over quieter weather and ambience, with no birds. The waterfall song plays when you find your friend.
+- Relax mode now has the boy, the girl and the bike, with smooth walking, riding and flying, and a sound for each move.
+- In Relax mode the bike starts close by. Space jumps when you walk, F turns the flashlight on and off (it comes on when you ride), and V shows a far view.
+- Relax mode has a map that shows the bike. If you haven't found your friend after 30 minutes, it shows them too.
+- In Relax mode rain, snow and fireflies also fall in the 3D world, and pressing E over trees glides the bike to open ground to land.
 - The game no longer freezes with a blank world on phones and tablets.
 - Music and ambience play at 70% of their old volume.
 - In third person, trees have bark and fuller, layered crowns. Some grow out of hills and cliffs with their roots showing, and a tree standing alone grows bigger.

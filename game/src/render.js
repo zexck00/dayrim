@@ -1024,7 +1024,7 @@ const stamNow=p=>p.stam===undefined?stamMax(p):p.stam;
 const stamCol=p=>{const k=stamNow(p)/stamMax(p),t=p.sprint?runTier(p):0;return k<=0?(Math.floor(G.t*6)%2?'#e8463f':'#7a2420'):k<.25?'#e8a03a':['#5fae3a','#7bc24a','#98d65a','#b8ea6e'][t]};
 function stamStrip(p,x,y,w,h){const k=clamp(stamNow(p)/stamMax(p),0,1),t=p.sprint?runTier(p):0;
   ctx.fillStyle='rgba(10,8,4,.85)';ctx.fillRect(x,y,w,h);ctx.fillStyle=k<=0?(Math.floor(G.t*6)%2?'#e8463f':'#7a2420'):k<.25?'#e8a03a':['#8fd65e','#a8e86e','#c6f282','#e6ff9c'][t];ctx.fillRect(x,y,w*k,h)}
-function drawSafe(){if(W3.d3&&W3.f&&W3.f.iso){vxSafe();return}const s=G.safe,on=G.p.nearSafe;ctx.fillStyle=on?'rgba(111,220,160,.5)':'rgba(111,220,160,.28)';ctx.beginPath();ctx.ellipse(s.x,s.y,120,76,0,0,TAU);ctx.fill();ctx.strokeStyle='#6fdca0';ctx.lineWidth=3;ctx.stroke();/* the haven castle's walls seen from above (solid in the rules), with towers at the corners and the gate gap in the south
+function drawSafe(){if(G.relax)return;if(W3.d3&&W3.f&&W3.f.iso){vxSafe();return}const s=G.safe,on=G.p.nearSafe;ctx.fillStyle=on?'rgba(111,220,160,.5)':'rgba(111,220,160,.28)';ctx.beginPath();ctx.ellipse(s.x,s.y,120,76,0,0,TAU);ctx.fill();ctx.strokeStyle='#6fdca0';ctx.lineWidth=3;ctx.stroke();/* the haven castle's walls seen from above (solid in the rules), with towers at the corners and the gate gap in the south
      wall: pale stone for heroes, black stone with red for villains (2026-12-10) */{const C=havenLook(),hx=HAVEN.w/2,hy=HAVEN.d/2,t=HAVEN.t,dw=HAVEN.door/2,wl=(x0,y0,x1,y1)=>{ctx.fillStyle=C[0];ctx.fillRect(s.x+x0-1,s.y+y0-1,x1-x0+2,y1-y0+2);ctx.fillStyle=C[1];ctx.fillRect(s.x+x0,s.y+y0,x1-x0,y1-y0);ctx.fillStyle=C[2];ctx.fillRect(s.x+x0,s.y+y0,x1-x0,2);ctx.fillStyle=C[0];for(let x=x0+4;x<x1-4;x+=14)if(y1-y0<x1-x0)ctx.fillRect(s.x+x,s.y+y0+2,5,2);for(let y=y0+4;y<y1-4;y+=14)if(y1-y0>x1-x0)ctx.fillRect(s.x+x0+2,s.y+y,2,5)};wl(-hx,-hy,hx,-hy+t);wl(-hx,-hy,-hx+t,hy);wl(hx-t,-hy,hx,hy);wl(-hx,hy-t,-dw,hy);wl(dw,hy-t,hx,hy);
      for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const x=s.x+a*(hx-16),y=s.y+b*(hy-16);ctx.fillStyle=C[0];ctx.fillRect(x-23,y-23,46,46);ctx.fillStyle=C[3];ctx.fillRect(x-21,y-21,42,42);ctx.fillStyle=C[4];ctx.fillRect(x-12,y-12,24,24);ctx.fillStyle=C[5];ctx.fillRect(x-3,y-3,6,6)}
      // the watchtower over the north-west corner: a round top, its floor inside the parapet, and the ladder up to the gap in its south side
@@ -1035,7 +1035,7 @@ function drawSafe(){if(W3.d3&&W3.f&&W3.f.iso){vxSafe();return}const s=G.safe,on=
 const havenEvil=()=>!!(G&&G.p)&&factionOf(G.p.char)==='villain';
 const havenLook=()=>havenEvil()?['#0c0810','#2c2833','#3d3645','#26222c','#2a1e30','#ff3a24']:['#5a5040','#c9bfa8','#e4dccb','#bfb59e','#3d5a9c','#d9a22a'];
 const havenName=()=>havenEvil()?'Dread Keep':'Haven Castle';
-function drawGate(){const g=G.gate;if(G.boss||G.swarm)return;const o=g.open,t=G.t;ctx.fillStyle=o?'rgba(232,70,63,.4)':'rgba(40,44,58,.65)';ctx.beginPath();ctx.ellipse(g.x,g.y,48,30,0,0,TAU);ctx.fill();ctx.strokeStyle=o?'#ff6a5f':'#5a6070';ctx.lineWidth=4;ctx.stroke();
+function drawGate(){const g=G.gate;if(G.boss||G.swarm||G.relax)return;const o=g.open,t=G.t;ctx.fillStyle=o?'rgba(232,70,63,.4)':'rgba(40,44,58,.65)';ctx.beginPath();ctx.ellipse(g.x,g.y,48,30,0,0,TAU);ctx.fill();ctx.strokeStyle=o?'#ff6a5f':'#5a6070';ctx.lineWidth=4;ctx.stroke();
   if(o){ctx.strokeStyle='rgba(255,200,190,.8)';ctx.lineWidth=2;for(let i=0;i<3;i++){const a=t*2+i*2.1;ctx.beginPath();ctx.ellipse(g.x,g.y,32,18,0,a,a+1.4);ctx.stroke()}}
   if(tpWant()&&TP.k>.5)return;/* its word stands over it there: pov.js povGate */ctx.fillStyle='#223040';ctx.fillRect(g.x-52,g.y-60,104,20);ctx.fillStyle=o?'#ff8f80':'#a0a8b8';ctx.font='700 14px "Cinzel",serif';ctx.textAlign='center';ctx.fillText(o?'BOSS GATE':G.story?'SEALED':'LOCKED',g.x,g.y-45)}
 function drawWarrenDark(cam,vw,vh,D3){if(G.stage!==8||G.story||(G.boss&&G.boss.fin&&G.boss.fin.dark))return;const ls=lanternLights(),tk=D3&&W3.f&&W3.f.cam&&W3.f.cam.tp||0;if(tk>.99)return;// third person has its own dark (vxMurk)
@@ -1066,12 +1066,12 @@ function render(){
   G.fx.forEach(f=>{if(f.k==='ko'&&!(VX&&vxKo(f)))blit(ctx,f.name,f.x,f.y,2,'ko',0,false,Math.PI/2,clamp(f.t/f.m,0,1))});
   drawGuide(VX);
   if(D3)ctx=W3.octx;
-  const list=[...G.enemies.filter(e=>!concealed(e,G.p)),...risenViews(),...G.players.filter(q=>!(q.respawnT>0)),...G.loot,...G.npcs,...G.w.props.filter(inView)].filter(inView).sort((a,b)=>a.y-b.y);
+  const list=[...G.enemies.filter(e=>!concealed(e,G.p)),...risenViews(),...G.players.filter(q=>!(q.respawnT>0)&&!(q===G.p&&G.relax&&relaxOwnView(VX))),...G.loot,...G.npcs,...(G.relax?relaxViews(VX):[]),...G.w.props.filter(inView)].filter(inView).sort((a,b)=>a.y-b.y);
   const lc=ctx,lm=ctx.getTransform();list.forEach(o=>{
     /* thrown up (camera Phase 7): an enemy in the air is drawn az higher in both views; bosses are never thrown */
-    const az=o.az>0&&o.kind!=='boss'?o.az:!VX&&o.stats&&o.fz>0?/* on the watchtower's ladder, in the flat pictures */o.fz/WATCH.h*clamp(o.y-G.safe.y-WATCH.top,0,WATCH.foot-WATCH.top):0,hn=VX?W3.heroes.length:0,bn=VX?W3.blocks.length:0;if(az){ctx.save();ctx.translate(0,-az)}RICH.on=(o.stats||G.enemies.includes(o))?1:0;try{
+    const az=o.az>0&&o.kind!=='boss'?o.az:!VX&&o.stats&&G.relax?relaxLift2D(o):!VX&&o.stats&&o.fz>0?/* on the watchtower's ladder, in the flat pictures */o.fz/WATCH.h*clamp(o.y-G.safe.y-WATCH.top,0,WATCH.foot-WATCH.top):0,hn=VX?W3.heroes.length:0,bn=VX?W3.blocks.length:0;if(az){ctx.save();ctx.translate(0,-az)}RICH.on=(o.stats||G.enemies.includes(o))?1:0;try{
     /* risen===1 is a raised minion. The Sage keeps the list of them in the same field, and used to be drawn as one, flat on the ground. */
-    if(o.risen===1){drawRisen(o,VX);return}if(o.stats){if(VX&&vxHero(o)){W3.skip=o;try{vxActor(o,drawPlayer,340,320,250)}finally{W3.skip=null}if(!(o.respawnT>0)){vxPushHero(o);if(riding(o))W3.heroes.push(vxTruckOf(o))}}else if(D3&&(riding(o)||batForm(o)||wolfForm(o)||o.pet))w3Boss(o,drawPlayer);else drawPlayer(o);if((G.mp||o.ai)&&o!==G.p){if(VX)W3.tags.push({o,kind:'ally',up:72+tagLift(o),draw:()=>drawTag(o)});else drawTag(o)}if(o.deadT>0){if(VX)vxDowned(o);if(!tpWant())drawDowned(o)/* third person: the name tag and the display say it */}}else if(typeof o.t==='string'){if(D3)w3Prop(o);else drawProp(o)}else if(o.kind==='boss'){if(VX&&vxBoss(o))vxBossDraw(o);else{if(D3)w3Boss(o,drawBoss);else drawBoss(o);drawCombatMarker(o);drawTargetMark(o)}}else if(o.kind==='rival'){if(VX&&!o.mob&&vxFoe(o))vxFoeDraw(o);else if(VX){const mob=vxMinion(o),blk=mob||vxFoe(o);if(blk){W3.heroes.push(mob?vxMinionOf(o):vxFoeOf(o));W3.skip={char:o.name}}const pv=tpWant();try{tagsOff=pv;vxActor(o,e=>{drawRival(e);drawCombatMarker(e);drawTargetMark(e);if(e.title)drawStoryEliteTag(e)})}finally{tagsOff=false;if(blk)W3.skip=null}if(pv)W3.tags.push({o,up:0,draw(){}})}else{drawRival(o);drawCombatMarker(o);drawTargetMark(o);if(o.title)drawStoryEliteTag(o)}}else if(o.name&&o.quip!==undefined){if(VX)vxNpc(o);else drawNpc(o)}else if(VX&&vxLoot(o)){}else drawLoot(o)
+    if(o.relax){relaxDraw(o,VX);if(az)ctx.restore();RICH.on=0;return}/* relax mode's bike, friend and light (relax.js); voxel lifts them itself, so az is 0 there */if(o.risen===1){drawRisen(o,VX);return}if(o.stats){if(VX&&vxHero(o)){W3.skip=o;try{vxActor(o,drawPlayer,340,320,250)}finally{W3.skip=null}if(!(o.respawnT>0)){vxPushHero(o);if(riding(o))W3.heroes.push(vxTruckOf(o))}}else if(D3&&(riding(o)||batForm(o)||wolfForm(o)||o.pet))w3Boss(o,drawPlayer);else drawPlayer(o);if((G.mp||o.ai)&&o!==G.p){if(VX)W3.tags.push({o,kind:'ally',up:72+tagLift(o),draw:()=>drawTag(o)});else drawTag(o)}if(o.deadT>0){if(VX)vxDowned(o);if(!tpWant())drawDowned(o)/* third person: the name tag and the display say it */}}else if(typeof o.t==='string'){if(D3)w3Prop(o);else drawProp(o)}else if(o.kind==='boss'){if(VX&&vxBoss(o))vxBossDraw(o);else{if(D3)w3Boss(o,drawBoss);else drawBoss(o);drawCombatMarker(o);drawTargetMark(o)}}else if(o.kind==='rival'){if(VX&&!o.mob&&vxFoe(o))vxFoeDraw(o);else if(VX){const mob=vxMinion(o),blk=mob||vxFoe(o);if(blk){W3.heroes.push(mob?vxMinionOf(o):vxFoeOf(o));W3.skip={char:o.name}}const pv=tpWant();try{tagsOff=pv;vxActor(o,e=>{drawRival(e);drawCombatMarker(e);drawTargetMark(e);if(e.title)drawStoryEliteTag(e)})}finally{tagsOff=false;if(blk)W3.skip=null}if(pv)W3.tags.push({o,up:0,draw(){}})}else{drawRival(o);drawCombatMarker(o);drawTargetMark(o);if(o.title)drawStoryEliteTag(o)}}else if(o.name&&o.quip!==undefined){if(VX)vxNpc(o);else drawNpc(o)}else if(VX&&vxLoot(o)){}else drawLoot(o)
     /* one actor that cannot be drawn must not stop the whole picture */
     }catch(err){ctx=lc;ctx.setTransform(lm);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';W3.skip=null;if(!window.__actorErr){window.__actorErr=err.message;console.error(err)}}
     RICH.on=0;if(az){ctx.restore();if(VX){for(let i=hn;i<W3.heroes.length;i++)W3.heroes[i].z=(W3.heroes[i].z||0)+az;for(let i=bn;i<W3.blocks.length;i+=6)W3.blocks[i+2]+=az}}});
@@ -1081,7 +1081,7 @@ function render(){
   for(const q of G.players)if((q.abil||q.abilCast)&&!(q.deadT>0))drawAbility(q);
   for(const q of G.players)if(q.sing&&inView(q.sing))drawSing(q.sing);
   {const me=G.p;if(me&&me.char==='Toxin Alchemist'&&!(me.deadT>0)&&!(me.fz>0)&&!reduced){ctx.save();ctx.strokeStyle='rgba(140,240,70,'+(.18+.08*Math.sin(G.t*3)).toFixed(3)+')';ctx.lineWidth=2;ctx.setLineDash([4,6]);ctx.beginPath();ctx.ellipse(me.x,me.y,TOXIC_AURA.r,TOXIC_AURA.r*(VX?1:.6),0,0,TAU);ctx.stroke();ctx.restore();if(VX)vxToxicAura(me)}}
-  {const me=G.p;if(me&&me.stats&&!(me.deadT>0)&&!(me.respawnT>0)&&inView(me)){if(VX)W3.tags.push({o:me,kind:'me',up:74+tagLift(me),draw:()=>drawMyTag(me,2)});else drawMyTag(me)}}
+  {const me=G.p;if(me&&me.stats&&!G.relax&&!(me.deadT>0)&&!(me.respawnT>0)&&inView(me)){if(VX)W3.tags.push({o:me,kind:'me',up:74+tagLift(me),draw:()=>drawMyTag(me,2)});else drawMyTag(me)}}
   if(VX)G.shots.forEach(s=>{if(inView(s))vxSmall(null,()=>vxShot(s))});else G.shots.forEach(drawShot);
   drawFxTop();
   /* Single-player props carry kind and done; the network shape is k and d. Draw both the same way. */
@@ -1101,7 +1101,7 @@ function render(){
   if(n>.25){ctx.globalCompositeOperation='lighter';(G.shots||[]).forEach(s=>{if(inView(s)){const R=46,g0=ctx.createRadialGradient(s.x,s.y,1,s.x,s.y,R);g0.addColorStop(0,'rgba('+(s.col||'255,200,120')+','+(.35*n).toFixed(2)+')');g0.addColorStop(1,'rgba('+(s.col||'255,200,120')+',0)');ctx.fillStyle=g0;ctx.fillRect(s.x-R,s.y-R,R*2,R*2)}});const glow=(x,y,R,c,a)=>{const g=ctx.createRadialGradient(x,y,2,x,y,R);g.addColorStop(0,'rgba('+c+','+a+')');g.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=g;ctx.fillRect(x-R,y-R,R*2,R*2)};
     G.w.lamps.forEach(o=>{if(inView(o))glow(o.x+10,o.y-20,130,'255,210,130',(.28*n).toFixed(2))});
     G.w.cars.forEach(c=>{if(inView(c))glow(c.x+(c.v?0:Math.sign(c.s)*44),c.y+(c.v?Math.sign(c.s)*44:0),60,'255,245,190',(.28*n).toFixed(2))});
-    glow(G.p.x,G.p.y-24,150,'170,190,230',(.2*n).toFixed(2));glow(G.safe.x,G.safe.y,200,'111,220,160',(.22*n).toFixed(2));if(G.gate.open&&!G.boss)glow(G.gate.x,G.gate.y,120,'255,90,80',(.3*n).toFixed(2));
+    glow(G.p.x,G.p.y-24,150,'170,190,230',(.2*n).toFixed(2));if(G.relax)relaxGlows(glow,n);else glow(G.safe.x,G.safe.y,200,'111,220,160',(.22*n).toFixed(2));if(G.gate.open&&!G.boss)glow(G.gate.x,G.gate.y,120,'255,90,80',(.3*n).toFixed(2));
     ctx.globalCompositeOperation='source-over'}
   }
   drawWarrenDark(cam,vw,vh,D3);drawFinalDark(cam,vw,vh,D3);
@@ -1112,7 +1112,7 @@ function render(){
   hud();drawTrackNote();
   if(G.p.ult)drawUlt(G.p.ult);
   {const bu=G.fx.find(f=>f.k==='bossult');if(bu)drawBossUlt(bu)}
-  if(aimHidden()&&mouse.sx!==undefined&&!(tpWant()&&POV_IDLE.of>.02))drawCrosshair();if(tpWant())povOverlay();
+  if(!G.relax){if(aimHidden()&&mouse.sx!==undefined&&!(tpWant()&&POV_IDLE.of>.02))drawCrosshair();if(tpWant())povOverlay()}
 }
 /* ---- Crosshairs (owner art, packed by tools/crosshairs.py into CROSSHAIR_URL) ----
    While playing with a mouse the system cursor is hidden and the game draws a crosshair of the hero's own: every hero
@@ -1269,7 +1269,7 @@ function drawPartyPanel(x,y,w,rowH=22,scale=1,offY=0){const el=$('party'),me=G.p
     {const ic=row.querySelector('.pr-ico'),fk=q.char+'|'+partyForm(q)+'|'+(down?1:0);if(ic&&ic.dataset.k!==fk){ic.dataset.k=fk;partyIcon(ic,q,partyForm(q),down)}}
     const b=row.querySelector('.pr-tp');if(b){const ok=canTeleportTo(me,q);if(b.disabled===ok)b.disabled=!ok;const e=b.querySelector('em'),et=cd?String(cd):'';if(e.textContent!==et)e.textContent=et}});
   PARTY_H=el.offsetHeight+6;return PARTY_H}
-function hud(){if(portraitHud())return hudPortrait();if(mobileLand())return hudLandscape();const w0=W,h0=H;W=w0/hudK;H=h0/hudK;try{if(tpWant())hudPov();else hudBody()}finally{W=w0;H=h0}}
+function hud(){if(G.relax)return relaxHud();if(portraitHud())return hudPortrait();if(mobileLand())return hudLandscape();const w0=W,h0=H;W=w0/hudK;H=h0/hudK;try{if(tpWant())hudPov();else hudBody()}finally{W=w0;H=h0}}
 /* Bronze-edged panels keep mobile text readable over the world. */
 function mobilePanel(x,y,w,h){vxuiBox(x,y,w,h,{a:.95})}
 /* Draw the player's current gold as a coin and a number inside a HUD panel. */

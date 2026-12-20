@@ -29,6 +29,8 @@ export {caveZone,FALLS} from './waterfall.js';
 export {BOSS_BLOCKS} from './bosses.js';
 import {camForeground} from './camera.js';
 import {LITE} from './joined.js';
+import {createRiders} from './riders.js';
+export {parseRig,createRiderPainter,SPLIT as RIDER_SPLIT} from './riders.js';
 import {Group,MeshLambertMaterial} from '../vendor/three.module.js';
 export {DAYRIM64,buildLut,nearest,lutLookup} from './palette.js';
 export {STAGE_THEMES,themeFor,THEME_KEYS} from './stages.js';
@@ -78,7 +80,7 @@ export function createWorld(canvas){
   const underSize=[0,0],under=new Mesh(underGeo,underMat);under.frustumCulled=false;under.renderOrder=1;scene.add(under);
   let vegAt=null,water=null,theme=STAGE_THEMES[0],lastSt=null,vox=null,voxOn=false,voxLight=false;
   // voxel preview: block stage built on demand, block heroes
-  const heroRoot=new Group();scene.add(heroRoot);const heroes=createHeroes(heroRoot),dyn=createDynBlocks(heroRoot);
+  const heroRoot=new Group();scene.add(heroRoot);const heroes=createHeroes(heroRoot),dyn=createDynBlocks(heroRoot),riders=createRiders(heroRoot);
   // foreground clumps (follow camera only, A3): branches in forests, tall grass elsewhere, standing just below the bottom edge
   const wetSeen=new Map(),splashAt=new Map(),wSky=new Color(),wSun=new Color(),skyHor=new Color(),wSkyL=new Color();let skyUp=false;
   const fg=new Group();scene.add(fg);const fgBox=new BoxGeometry(1,1,1),fgLeaf=new MeshLambertMaterial({color:0x1a2a18,side:2}),fgLeaf2=new MeshLambertMaterial({color:0x22341e,side:2}),fgLeaf3=new MeshLambertMaterial({color:0x2a4024,side:2}),fgGrass=new MeshLambertMaterial({color:0x3a5a2a,side:2}),fgGrass2=new MeshLambertMaterial({color:0x4a6a32,side:2}),fgStem=new MeshLambertMaterial({color:0x1c1610,side:2}),fgSlots=[];
@@ -146,6 +148,8 @@ export function createWorld(canvas){
     setHD(on){const t=on?PCFShadowMap:BasicShadowMap;if(renderer.shadowMap.type!==t){renderer.shadowMap.type=t;renderer.shadowMap.needsUpdate=true}return !!on},
     voxInfo:()=>({on:voxOn,light:voxLight,blocks:vox?vox.userData.blocks:0,...(vox?vox.userData.info():{})}),
     voxTop:key=>heroes.top(key),
+    /* relax mode's riders (riders.js): the three .glb files once, then f.riders each voxel frame */
+    riders:bufs=>{riders.set(bufs);return riders.ready()},
     debug:()=>({scene,vox,light,heroRoot,renderer}),
     /* f: {W,H,iw,ih,cx,cy,vw,vh,sun,amb,lights,tint,cardLight,cards:[{canvas,q,footY,dynamic}]} */
     frame(f){
@@ -202,6 +206,7 @@ export function createWorld(canvas){
       {const U=WXU.wade.value,L=f.heroes||[],tm=f.time||0;let n=0;for(const h of L){const w=GROUND.wet(h.x,h.y)&&!(h.z>1.5),k=h.uid||h.key||h,was=wetSeen.get(k);wetSeen.set(k,w);
         if(was!==undefined&&was!==w&&vfx&&!f.reduced)vfx.burst(h.x,h.y,GROUND.water+1,['#e8f4f8',theme.water.hi,theme.water.foam],{n:16,power:1,up:70,life:.5,size:2,glow:false});
         if(w&&n<8){if(was===false)splashAt.set(k,tm);const s=splashAt.get(k),q=s===undefined?0:Math.max(0,1-(tm-s)/.8);U[n++].set(h.x,h.y,h.moving?1:.55,q)}}for(;n<8;n++)U[n].z=0}
+      riders.update(iso?f.riders:null);
       if(iso){LIFE.off=!!f.still;heroes.update(f.heroes||[],f.time||0,C&&C.tp>.5?{x:C.E[0],y:C.E[1],r:LOD_HEAD*zk,far:LOD_BODY*zk}:null);heroes.xray(f.xray!==false);dyn.update(f.blocks||[]);VX_FADE.on.value=f.fade===false?0:1;if(C){VX_FADE.se.value=Math.sin(C.th);VX_FADE.ce.value=Math.cos(C.th);VX_FADE.fr.value.set(C.R0[0],C.R0[1]);VX_FADE.fu.value.set(C.FU[0],C.FU[1]);VX_FADE.back.value=C.back||1e5;VX_FADE.tp.value=C.tp>.5?1:0;VX_FADE.cone.value=C.fx?C.W/2/C.fx*.36:.3;if(C.persp&&C.E)VX_FADE.eye.value.set(C.E[0],C.E[1],C.E[2],1);else VX_FADE.eye.value.set(0,.55,.83,0)}else VX_FADE.eye.value.set(0,.55,.83,0);if(f.hero)VX_FADE.hero.value.set(f.hero.x,f.hero.y);else VX_FADE.hero.value.set(-1e6,-1e6);
         // the cave behind the waterfall (waterfall.js): in the views from above its roof opens while the hero is inside (weather.js FADE)
         {const R=vox&&vox.userData.caveRect,h=f.hero,O=VX_FADE.caveOn;if(R){VX_FADE.cave.value.set(R[0],R[1],R[2],R[3]);const want=h&&!(C&&C.tp>.5)&&h.x>R[0]&&h.x<R[2]&&h.y>R[1]&&h.y<R[3]+12?1:0;O.value+=(want-O.value)*Math.min(1,dt*5);if(Math.abs(want-O.value)<.01)O.value=want}else{VX_FADE.cave.value.set(0,0,-1,-1);O.value=0}}}
@@ -226,6 +231,6 @@ export function createWorld(canvas){
       post.render();
     },
     stats:()=>Object.assign(vfx.counts(),{far:heroes.farInfo(),draw:{calls:drawn.calls,tris:drawn.tris,budget:BUDGET}}),
-    dispose(){CARD.make=null;cardMk.dispose();bake.dispose();sky.dispose();fgBox.dispose();fgLeaf.dispose();fgLeaf2.dispose();fgLeaf3.dispose();fgGrass.dispose();fgGrass2.dispose();fgStem.dispose();for(const o of [water,vox])if(o)o.userData.dispose();heroes.dispose();dyn.dispose();vfx.dispose();combat.dispose();post.dispose();light.dispose();cards.dispose();underGeo.dispose();underMat.dispose();underTex.dispose();renderer.dispose()}
+    dispose(){CARD.make=null;cardMk.dispose();bake.dispose();sky.dispose();fgBox.dispose();fgLeaf.dispose();fgLeaf2.dispose();fgLeaf3.dispose();fgGrass.dispose();fgGrass2.dispose();fgStem.dispose();for(const o of [water,vox])if(o)o.userData.dispose();heroes.dispose();dyn.dispose();riders.dispose();vfx.dispose();combat.dispose();post.dispose();light.dispose();cards.dispose();underGeo.dispose();underMat.dispose();underTex.dispose();renderer.dispose()}
   };
 }

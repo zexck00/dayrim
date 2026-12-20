@@ -142,7 +142,7 @@ const POV_IDLE={t:0,wait:300,on:false,id:null,at:0,gap:0,bag:[],first:true,own:0
 function povWake(){const I=POV_IDLE;I.t=0;if(!I.on)return;I.back=I.id?1:0;I.bx=I.ox;I.by=I.oy;I.bf=I.f+I.way.turn;I.on=false;I.id=null;I.ox=I.oy=0;I.way.walk=I.way.turn=0;if(selfTalk&&selfTalk.idle)selfTalk.t=Math.min(selfTalk.t,.25)}
 for(const n of ['keydown','pointerdown','wheel'])addEventListener(n,povWake,{capture:true,passive:true});
 /* may it start, or go on? Only standing still on dry land in its own body, with nothing to do and no enemy about */
-function povIdleOk(p){if(G.mode!=='play'||p.cl||p.deadT>0||p.respawnT>0||p.moving||p.dashT>0||p.lz>0||p.stunT>0||p.hitT>0||p.atkT>0||p.chg>0||p.castT>0||p.beam||p.guard||p.carry||p.abil||p.pet||p.rideWith||p.reviveTarget||wolfForm(p)||batForm(p)||riding(p)||hellOn(p)||inWater(p)||TP.zm>0||TP.k<1)return false;
+function povIdleOk(p){if(G.mode!=='play'||p.bike||p.cl||p.deadT>0||p.respawnT>0||p.moving||p.dashT>0||p.lz>0||p.stunT>0||p.hitT>0||p.atkT>0||p.chg>0||p.castT>0||p.beam||p.guard||p.carry||p.abil||p.pet||p.rideWith||p.reviveTarget||wolfForm(p)||batForm(p)||riding(p)||hellOn(p)||inWater(p)||TP.zm>0||TP.k<1)return false;
   for(const e of G.enemies){if(e.dead||e.buried||!foeAlive(e))continue;const d=dist(e,p);if(d<150||e.aware&&d<420)return false}return true}
 /* is there room? Every stop of the act and the way between them must be dry, free ground (m: the way round) */
 function povRoom(p,stops,m){const c=Math.cos(POV_IDLE.f),s=Math.sin(POV_IDLE.f);let x0=0,y0=0;for(const [a,b] of [...stops,[0,0]]){const y=b*m,n=Math.max(1,Math.ceil(Math.hypot(a-x0,y-y0)/9));for(let i=1;i<=n;i++){const u=x0+(a-x0)*i/n,v=y0+(y-y0)*i/n,X=p.x+c*u-s*v,Y=p.y+s*u+c*v;if(blocked(X,Y,12)||wetAt(X,Y))return false}x0=a;y0=y}return true}

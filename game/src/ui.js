@@ -48,12 +48,13 @@ function setMode(m){
   /* a lost connection, a new stage or the victory card ends a talk that is still open, or its box would stay and swallow every later talk */
   if(DLG.on){DLG.on=false;DLG.done=null;$('dlg').hidden=true}
   resetTouch();G.mode=m;mouse.left=mouse.right=false;keys.clear();const ov=$('ov'),c=$('card');
-  $('touch').hidden=!(touchMode&&m==='play');$('screen').classList.toggle('touch-playing',touchMode&&m==='play');
+  $('touch').hidden=!(touchMode&&m==='play');$('screen').classList.toggle('touch-playing',touchMode&&m==='play');$('screen').classList.toggle('relaxing',!!G.relax);
   if(m==='play'){ov.hidden=true;return}$('story-act').hidden=true;
   ov.hidden=false;ov.classList.toggle('pick',m==='title'||m==='menu');c.classList.toggle('sel',m==='title'||m==='menu');c.classList.remove('notice','cs');delete c.dataset.tone;delete ov.dataset.tone;
   if(m==='title')renderSelect();
   else if(m==='menu')renderMenu();
   else if(netOn()&&netOverlay(m,c))return;
+  else if(m==='pause'&&G.relax){gameCard(c,'pause',{kicker:TXT.pauseK,title:TXT.pause,line:'Relax mode. Take your time.',buttons:'<button class="go" id="go" type="button">'+TXT.resume+'</button><button class="ghost" id="tomenu" type="button">'+TXT.toMenu+'</button>'});$('go').onclick=()=>setMode('play');$('tomenu').onclick=returnToMenu}
   else if(m==='pause'){gameCard(c,'pause',{kicker:TXT.pauseK,title:TXT.pause,line:(G.story?esc(storyTitle()):'Stage '+G.stage+' · '+esc(STAGES[G.stage-1].n))+'. '+TXT.pauseLine,chips:[['Level',G.p.lvl],['Gold',Math.floor(G.p.gold)],['Foes slain',G.p.kills||0]],buttons:'<button class="go" id="go" type="button">'+TXT.resume+'</button><button class="ghost" id="tomenu" type="button">'+TXT.toMenu+'</button>'});$('go').onclick=()=>setMode('play');$('tomenu').onclick=returnToMenu}
   else if(m==='dead'){gameCard(c,'dead',{kicker:TXT.deadK,title:TXT.dead,line:esc(theName(G.p.char))+' '+TXT.deadLine(G.story),chips:[['Gold lost','20%'],['Stage',G.stage],['Level',G.p.lvl]],buttons:'<button class="go" id="go" type="button">'+TXT.wake+'</button><button class="ghost" id="tomenu" type="button">'+TXT.toMenu+'</button>'});$('tomenu').onclick=returnToMenu;$('go').onclick=()=>{const p=G.p;enterStage(G.stage,true);p.hp=p.s.maxHp;p.mana=p.s.maxMana;p.fastT=p.magicT=0;setMode('play')}}
   else if(m==='clear'&&G.story)storyCard(c);
@@ -255,6 +256,7 @@ const GAME_CODES=new Set(['Tab','Space','ArrowUp','ArrowDown','ArrowLeft','Arrow
 addEventListener('keydown',ev=>{if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
   if(ev.code==='KeyL'&&!ev.repeat&&ev.target.tagName!=='INPUT'){toggleFullscreen();return}
   if(splashOn()){if((ev.code==='Enter'||ev.code==='Space')&&!ev.repeat){ev.preventDefault();leaveSplash()}return}
+  if(relaxIntroOn()){relaxIntroKey(ev);return}
   if(modesOn()){if(ev.code==='Escape'){const b=$('mdpanel').querySelector('.mp-back');if(b)b.click()}return}
   if(G.mode==='talk'){if(ev.target.closest&&ev.target.closest('.dlg-opt,.dlg-skip'))return;if(ev.code==='Escape')dlgSkip();else if(['Space','Enter','KeyF','KeyE'].includes(ev.code)&&!ev.repeat){ev.preventDefault();dlgNext()}return}
   if(PICK.on&&(ev.code==='Escape'||ev.code==='Enter')&&G.mode==='play'){if(ev.code==='Enter')pickChoose(PICK.i);else pickOpen(false);return}
@@ -263,6 +265,7 @@ addEventListener('keydown',ev=>{if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
   if(G.mode==='menu'&&(ev.code==='KeyT'||ev.code==='KeyR')){writeSave();setMode('play');return}
   if(G.mode==='play'&&(ev.code==='Enter'||ev.code==='NumpadEnter')&&!ev.repeat&&chatEl&&!chatEl.hidden){ev.preventDefault();chatOpen();return}
   if(G.mode!=='play')return;if(GAME_CODES.has(ev.code))ev.preventDefault();if(ev.repeat)return;keys.add(ev.code);
+  if(G.relax&&relaxKey(ev))return;
   if(ev.code==='KeyF'&&G.story&&storyAct())return;
   if(ev.code==='KeyJ'){trackNext();return}
   if(ev.code==='KeyK'){toggleQuests();return}
@@ -279,13 +282,13 @@ addEventListener('keydown',ev=>{if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
   if(ev.code==='KeyT'){menuTab='skills';setMode('menu')}
   if(ev.code==='KeyR'&&G.p.nearSafe){menuTab='shop';setMode('menu')}});
 let shiftAt=0;
-addEventListener('keyup',ev=>{keys.delete(ev.code);if(ev.code==='ShiftLeft'||ev.code==='ShiftRight'){sprintKey=false;if(tpWant()&&G.mode==='play'&&performance.now()-shiftAt<POV_TAP)doAct('dash')}if(ev.code==='KeyF'&&netOn())netAct('revive',false)});
+addEventListener('keyup',ev=>{keys.delete(ev.code);if(ev.code==='ShiftLeft'||ev.code==='ShiftRight'){sprintKey=false;if(tpWant()&&G.mode==='play'&&!G.relax&&performance.now()-shiftAt<POV_TAP)doAct('dash')}if(ev.code==='KeyF'&&netOn())netAct('revive',false)});
 addEventListener('blur',()=>{keys.clear();sprintKey=false;resetTouch();mouse.left=mouse.right=false;if(G&&G.mode==='play'&&!window.__botOn&&!netOn())setMode('pause')});
 function toggleSound(){muted=!muted;$('sound').textContent=muted?'Sound off':'Sound on';titleMusic();menuMusic();caveSong();gameAmbience();stageSong();nightSong();fallRoar()}
 /* Menu music and the browse sounds. The files are the owner's, from ASSETS/audio, converted by tools/make_sfx.sh. */
 const SOUND_BUF={},SOUND_WAIT={};let browseSrc=null;
 /* Sounds load in priority order: the title song and menu music first, then the browse sounds and start line, then everything else */
-const SOUND_FIRST=['titleSong','menu','tm1','tm2','tm3','heroBrowse','villainBrowse','an_start','ambA','ambB'];
+const SOUND_FIRST=['titleSong','menu','tm1','tm2','tm3','heroBrowse','villainBrowse','an_start','an_relax','ambA','ambB'];
 function soundLoaded(k,b){SOUND_BUF[k]=b;if(k.startsWith('an_')&&SOUND_WAIT[k]>0&&performance.now()-SOUND_WAIT[k]<900){SOUND_WAIT[k]=0;announce(k.slice(3))}if(FRONT_KEYS.includes(k))frontMusic();else if(k==='ambA'||k==='ambB')gameAmbience();else if(SOUND_WAIT[k]>0&&performance.now()-SOUND_WAIT[k]<900)playSound(k);SOUND_WAIT[k]=0}
 function loadSounds(){if(!ac)return;const ks=Object.keys(SOUND_CLIPS).sort((a,b)=>{const ia=SOUND_FIRST.indexOf(a),ib=SOUND_FIRST.indexOf(b);return(ia<0?99:ia)-(ib<0?99:ib)});
   ks.forEach(k=>{if(SOUND_BUF[k]||SOUND_WAIT[k]===-1)return;SOUND_WAIT[k]=SOUND_WAIT[k]||-1;queueAudio(SOUND_CLIPS[k],b=>soundLoaded(k,b),()=>{SOUND_WAIT[k]=0})})}
@@ -324,7 +327,7 @@ const SONG={k:'mus_for_the_king',ms:10000,fade:2.5,vol:.16,birds:.5};let songSrc
 /* The song plays once for each new stage of a run: waking on the same stage after a fall builds a new map but does not
    start it again (2026-12-08). It waits until any music before it has faded (musQuiet), so two songs never overlap. */
 let songKey=null;
-const songStage=()=>{if(!G||G.story||G.mode==='title')return false;if(G.w&&(songStageSeen!==G||songKey!==G.stage)){songStageSeen=G;songKey=G.stage;songAt=performance.now()}return performance.now()-songAt<SONG.ms};
+const songStage=()=>{if(!G||G.story||G.relax||G.mode==='title')return false;if(G.w&&(songStageSeen!==G||songKey!==G.stage)){songStageSeen=G;songKey=G.stage;songAt=performance.now()}return performance.now()-songAt<SONG.ms};
 let musQuiet=0;const musBusy=()=>!!ac&&ac.currentTime<musQuiet;
 function stageSong(){const want=!muted&&!!ac&&!!SOUND_BUF[SONG.k]&&!!G&&G.mode!=='title'&&!G.boss&&!victoryOn()&&!caveSrc&&songStage()&&(!!songSrc||!musBusy());
   if(want===!!songSrc)return;const now=ac?ac.currentTime:0;
@@ -338,10 +341,10 @@ const NIGHT={k:'mus_night',at:.75,vol:.24,gap:50,fade:1.2};let nightSrc=null,nig
 function nightSong(){if(!ac)return;const now=ac.currentTime,ok=!muted&&!!SOUND_BUF[NIGHT.k]&&!!G&&G.mode!=='title'&&!!G.w&&!G.boss&&!victoryOn()&&!songStage()&&!caveSrc;
   if(nightSrc){if(ok)return;const o=nightSrc,f=G&&G.boss?MUS_CUT.boss:NIGHT.fade;nightSrc=null;if(caveSrc&&!G.boss)nightFrom=(now-o.at)%o.s.buffer.duration;else musQuiet=Math.max(musQuiet,now+f);
     try{o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.linearRampToValueAtTime(0,now+f);o.s.stop(now+f+.05)}catch(e){}return}
-  if(!(nightness(G&&G.hour)>=NIGHT.at))nightFrom=0;
-  if(!ok||G.mode!=='play'||!(nightness(G.hour)>=NIGHT.at)||now<nightNext&&!nightFrom||musBusy()||songSrc)return;
-  try{const s=ac.createBufferSource(),g=ac.createGain(),from=nightFrom;nightFrom=0;s.buffer=SOUND_BUF[NIGHT.k];g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(NIGHT.vol,now+1.5);s.connect(g).connect(musOut());
-    s.onended=()=>{if(nightSrc&&nightSrc.s===s){nightSrc=null;nightNext=ac.currentTime+NIGHT.gap}};s.start(now,from);nightSrc={s,g,at:now-from};(window.__soundLog=window.__soundLog||[]).push('song:night')}catch(e){}}
+  const rx=!!G&&!!G.relax,dark=rx||nightness(G&&G.hour)>=NIGHT.at;if(!dark)nightFrom=0;
+  if(!ok||G.mode!=='play'||!dark||now<nightNext&&!nightFrom&&!rx||musBusy()||songSrc)return;
+  try{const s=ac.createBufferSource(),g=ac.createGain(),from=nightFrom;nightFrom=0;s.buffer=SOUND_BUF[NIGHT.k];g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(rx?RELAX_SND.night:NIGHT.vol,now+1.5);s.connect(g).connect(musOut());
+    s.onended=()=>{if(nightSrc&&nightSrc.s===s){nightSrc=null;nightNext=ac.currentTime+(G&&G.relax?0:NIGHT.gap)}};s.start(now,from);nightSrc={s,g,at:now-from};(window.__soundLog=window.__soundLog||[]).push('song:night')}catch(e){}}
 /* Cave song (GRAPHIC_UP_PLAN Phase 8, owner 2026-12-17: "waterfall-1-AJ4 Bucket of Stardust", from ASSETS/audio/background music, made by
    tools/make_sfx.sh). Walking into the cave behind the waterfall (inCave, game.js) plays it once, in full. The music of that moment steps
    aside: the night song fades out and the new-stage song stops, and the ambience and the roar of the falling water drop to CAVE.under.
@@ -350,11 +353,11 @@ function nightSong(){if(!ac)return;const now=ac.currentTime,ok=!muted&&!!SOUND_B
    for that fade, musQuiet). Only this screen's player counts, so online only whoever walks in hears it. */
 const CAVE={k:'mus_cave',vol:.3,fade:1.2,under:.35};let caveSrc=null,caveIn=false;
 function caveSong(){if(!ac)return;const now=ac.currentTime,play=!!G&&G.mode!=='title'&&!!G.w,ok=!muted&&play&&!!SOUND_BUF[CAVE.k]&&!G.boss&&!victoryOn();
-  const inside=play&&G.mode==='play'&&!!G.p&&!(G.p.deadT>0)&&inCave(G.p),enter=inside&&!caveIn;caveIn=inside;
+  const inside=play&&G.mode==='play'&&!!G.p&&!(G.p.deadT>0)&&inCave(G.p),enter=G&&G.relax?relaxSongDue():inside&&!caveIn;caveIn=inside;
   if(caveSrc){if(ok)return;const o=caveSrc,f=G&&G.boss?MUS_CUT.boss:CAVE.fade;caveSrc=null;musQuiet=Math.max(musQuiet,now+f);
     try{o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.linearRampToValueAtTime(0,now+f);o.s.stop(now+f+.05)}catch(e){}return}
   if(!enter||!ok)return;
-  try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF[CAVE.k];g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(CAVE.vol,now+.8);s.connect(g).connect(musOut());
+  try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF[CAVE.k];g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(G.relax?RELAX_SND.found:CAVE.vol,now+.8);s.connect(g).connect(musOut());
     s.onended=()=>{if(caveSrc&&caveSrc.s===s)caveSrc=null};s.start(now);caveSrc={s,g};(window.__soundLog=window.__soundLog||[]).push('song:cave')}catch(e){caveSrc=null}
   stageSong();nightSong()}
 abilShake=store.get('dayrim-shake')==='1';
@@ -383,7 +386,7 @@ function playStep(set,vol,o={}){const ks=stepTakes(set);if(!ks.length)return;let
     (window.__stepLog=window.__stepLog||[]).push(set)}catch(e){}}
 function footsteps(){if(muted||!ac||!G||!G.w||G.mode!=='play')return;const me=G.p;
   for(const q of G.players){const n=q.cl&&q.fz>0&&q.fz<WATCH.h?Math.floor(q.fz/26)+1:0;if(n&&q._rung&&n!==q._rung){const d=q===me?0:dist(q,me);if(d<500)playStep('wood',.34*(q===me?1:.5*(1-d/500)),{side:n%2?1:-1})}q._rung=n}
-  for(const q of G.players){const st=strideOf(q).steps;if(!q.moving||q.deadT>0||q.dashT>0||q.downed||riding(q)||q.rideWith){q._st=st;continue}if(q._st===undefined||st===q._st){q._st=st;continue}q._st=st;
+  for(const q of G.players){const st=strideOf(q).steps;if(!q.moving||q.deadT>0||q.dashT>0||q.downed||riding(q)||q.rideWith||q.bike){q._st=st;continue}if(q._st===undefined||st===q._st){q._st=st;continue}q._st=st;
     const d=q===me?0:dist(q,me);if(d>650)continue;const g=G.w.ground[idx(clamp(q.x/T|0,0,MW-1),clamp(q.y/T|0,0,MH-1))]||0,set=STEP_OF[g]||'dirt';playStep(set,STEP_VOL[set]*(q===me?1:.5*(1-d/650)),{run:q.sprint?runTier(q)||1:0,side:strideOf(q).side,heavy:HEAVY.has(q.char)})}}
 /* The owner's announcer lines share one voice, so they never talk over each other. A more important line interrupts a less important one. */
 let annPrio=0,annUntil=0;
@@ -557,7 +560,7 @@ function joyHome(){if(!mobileLand()||joy.on)return;const el=$('joystick'),x=Math
 const CAM=[{n:'Normal view',k:.64,touch:.78},{n:'Close up',k:.82,touch:.9},{n:'Closest view',k:1,touch:1},{n:'Third person',k:1,touch:1}];
 let camMode=clamp(parseInt(store.get('dayrim-cam')||'0',10)||0,0,3),zoomBase=1,camK=1,camV=0;
 /* up on the watchtower the pictures without a tilting camera show more (the others rise with the hero: vxCamStep, tpCam) */
-const camGoal=()=>CAM[Math.min(camMode,2)][touchMode?'touch':'k']*(G&&G.p&&G.p.fz>200&&!(vxOn()&&(vxFollow()||tpWant()))?.72:1),camViews=()=>vxOn()&&!touchMode?4:3;camK=camGoal();
+const camGoal=()=>CAM[Math.min(camMode,2)][touchMode?'touch':'k']*(G&&G.p&&G.p.fz>200&&!(vxOn()&&(vxFollow()||tpWant()))?.72:1)*(1-RX_FAR.zoom*relaxFarK())/* relax mode's far view (V) */,camViews=()=>vxOn()&&!touchMode?4:3;camK=camGoal();
 function cycleCam(){const n=camViews(),g0=camGoal();camMode=camMode>=n-1?0:camMode+1;store.set('dayrim-cam',String(camMode));G.camNote={t:1.6,s:CAM[camMode].n,i:camMode,n};
   if(reduced||camCalm()){camK=camGoal();camV=0}else camV-=(camGoal()-g0)*2.5;if(camMode===3)tpLock();else tpUnlock()}
 function camStep(dt){const g=camGoal();if(camK!==g||camV){const w=10;camV+=((g-camK)*w*w-1.2*w*camV)*dt;camK+=camV*dt;if(Math.abs(camK-g)<.002&&Math.abs(camV)<.01){camK=g;camV=0}}CAMFX.zoomV=camV;
@@ -595,7 +598,7 @@ function tick(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;T
   /* a mistake in one frame of the rules must never stop the game: it is reported once and the next frame carries on */
   try{tickPlay(now,dt)}catch(err){if(!window.__updErr){window.__updErr=err.message;console.error(err)}}
   {const hide=aimHidden()?'none':'';if(canvas.style.cursor!==hide)canvas.style.cursor=hide}
-  questGlowStep();footsteps();soundWatch();
+  questGlowStep();footsteps();relaxTick(dt);soundWatch();
   touchStatusT-=dt;if(touchStatusT<=0){touchStatusT=.1;updateTouchStatus();updateScoutButton();storyButton()}
   {const pe=$('party');if(pe&&!pe.hidden&&G.mode!=='play')pe.hidden=true;if(qlist&&!qlist.hidden&&G.mode!=='play'){qlist.hidden=true;QLIST_H=0}if(chatEl&&!chatEl.hidden&&G.mode!=='play'){chatEl.hidden=true;CHAT_H=0;if(chatTyping())chatIn.blur()}}
   {const hb=$('hopbtn'),me=G.p;if(hb){const drv=!!me&&riding(me),seat=drv&&seatedWith(me),on=G.mode==='play'&&!!me&&(!!me.rideWith||canHopIn(me)||(drv&&(!!seat||!!pickUpTarget(me))));const way=!on&&G.mode==='play'&&me&&!(me.deadT>0||me.respawnT>0)?climbDir(me):0,show=on||!!way,cw=way?'1':'';if((hb.dataset.climb||'')!==cw)hb.dataset.climb=cw;if(hb.hidden===show)hb.hidden=!show;const t=!me?'':way?(way>0?'Climb up (E)':'Climb down (E)'):me.rideWith?'In the fire truck · Hop out (H or Space)':drv?(seat?'Drop off (H)':'Pick up (H)'):'Hop in (H)';if(show&&hb.textContent!==t)hb.textContent=t}}
@@ -632,5 +635,5 @@ function splashTick(now){if(!splashOn())return;const dt=Math.min(.05,(now-(spLas
   drawEmbers($('spfx'),spEmbers,dt);requestAnimationFrame(splashTick)}
 demoScene();resize();setMode('title');
 initModes();initSplash();
-window.__dayrim={get state(){return G},get vcam(){return VCAM},get tp(){return TP},get tpK(){return TP_K},get pov(){return{aim:POV_AIM,sens:POV_SENS,idle:POV_IDLE,slow:POV_SLOW,hold:POV_HOLD,tag:POV_TAG}},doJump,doAttack,COMBO3,JUMP,povReach,vxHeroOf,weaponOf,WATCH,HAVEN,doClimb,climbDir,climbGo,onTower,doAct,hud:{pvFace,pvWeapon,pvIcon},addCompanions,get fx3(){return FX3},tpLook,cycleCam,get camMode(){return camMode},get cam(){return W3.f&&W3.f.cam},get camMotion(){return camMotion},set camMotion(v){if(CAM_MOTIONS.includes(v))camMotion=v},net,objTargets,get sound(){return{song:!!songSrc,victory:victoryOn(),duck:musDuck?+musDuck.gain.value.toFixed(2):1,songWait:musBusy(),quiet:ac?+(musQuiet-ac.currentTime).toFixed(2):0,t:ac?+ac.currentTime.toFixed(2):0,late:!!lateMus,birds:ambGains.ambA?+ambGains.ambA.gain.value.toFixed(2):null,boss:bossMus&&bossMus.k,announced:[...(window.__annLog||[])],ambiencePlaying:!!ambGain,layers:Object.fromEntries(Object.entries(ambGains).map(([k,g])=>[k,+g.gain.value.toFixed(3)])),steps:(window.__stepLog||[]).length,loaded:Object.keys(SOUND_BUF),menuPlaying:frontKey==='menu'||(!!frontKey&&!splashOn()),frontSong:frontKey,frontOrder:frontOrder.slice(),frontI,firstBloodAt:firstBloodAt===-Infinity?null:Math.round(firstBloodAt),titlePlaying:!!frontKey&&splashOn(),titleGain:frontGain&&+frontGain.gain.value.toFixed(2),ambiencePlaying:!!ambGain,layers:Object.fromEntries(Object.entries(ambGains).map(([k,g])=>[k,+g.gain.value.toFixed(3)])),context:ac&&ac.state,muted}},enterStage,summonBoss,recalc,frame,SPECS,update,keys,mouse,doDash,usePotion,useFast,useMagic,setMode,newRun,gymCost,shopCost,SKILLS,dropLoot,VOICE_BUF,voice,doUlt,addRage,doMove,KIT_OF,KIT,spawnVillainPair,spawnMob,SHOP,GYM,recLevel,quota,xpNeed,STAGES,idx,MW,MH,T,dist,los,drawBossSprite,bossPose,drawBossDeath,doHeal,wearBest,equipWeapon,weaponDamage,WEAPONS,METHODS,STATS,guardArmor,ROSTER,STORY,storyBegin,storyMap,storyDone,storyAct,dlgNext,dlgSkip,showModes,killEnemy};
+window.__dayrim={get state(){return G},get vcam(){return VCAM},get tp(){return TP},get tpK(){return TP_K},get pov(){return{aim:POV_AIM,sens:POV_SENS,idle:POV_IDLE,slow:POV_SLOW,hold:POV_HOLD,tag:POV_TAG}},doJump,doAttack,COMBO3,JUMP,povReach,vxHeroOf,weaponOf,WATCH,HAVEN,doClimb,climbDir,climbGo,onTower,doAct,hud:{pvFace,pvWeapon,pvIcon},addCompanions,get fx3(){return FX3},tpLook,cycleCam,get relax(){return{M:RXM,A:RXA,U:RXU,S:RXS,K:RX_MODEL,begin:relaxBegin,intro:relaxIntro,ride:relaxRide,call:relaxCall,far:relaxFar,torch:relaxTorch,own:relaxOwnView,torchOn}},get camMode(){return camMode},get cam(){return W3.f&&W3.f.cam},get camMotion(){return camMotion},set camMotion(v){if(CAM_MOTIONS.includes(v))camMotion=v},net,objTargets,get sound(){return{song:!!songSrc,victory:victoryOn(),duck:musDuck?+musDuck.gain.value.toFixed(2):1,songWait:musBusy(),quiet:ac?+(musQuiet-ac.currentTime).toFixed(2):0,t:ac?+ac.currentTime.toFixed(2):0,late:!!lateMus,birds:ambGains.ambA?+ambGains.ambA.gain.value.toFixed(2):null,boss:bossMus&&bossMus.k,announced:[...(window.__annLog||[])],ambiencePlaying:!!ambGain,layers:Object.fromEntries(Object.entries(ambGains).map(([k,g])=>[k,+g.gain.value.toFixed(3)])),steps:(window.__stepLog||[]).length,loaded:Object.keys(SOUND_BUF),menuPlaying:frontKey==='menu'||(!!frontKey&&!splashOn()),frontSong:frontKey,frontOrder:frontOrder.slice(),frontI,firstBloodAt:firstBloodAt===-Infinity?null:Math.round(firstBloodAt),titlePlaying:!!frontKey&&splashOn(),titleGain:frontGain&&+frontGain.gain.value.toFixed(2),ambiencePlaying:!!ambGain,layers:Object.fromEntries(Object.entries(ambGains).map(([k,g])=>[k,+g.gain.value.toFixed(3)])),context:ac&&ac.state,muted}},enterStage,summonBoss,recalc,frame,SPECS,update,keys,mouse,doDash,usePotion,useFast,useMagic,setMode,newRun,gymCost,shopCost,SKILLS,dropLoot,VOICE_BUF,voice,doUlt,addRage,doMove,KIT_OF,KIT,spawnVillainPair,spawnMob,SHOP,GYM,recLevel,quota,xpNeed,STAGES,idx,MW,MH,T,dist,los,drawBossSprite,bossPose,drawBossDeath,doHeal,wearBest,equipWeapon,weaponDamage,WEAPONS,METHODS,STATS,guardArmor,ROSTER,STORY,storyBegin,storyMap,storyDone,storyAct,dlgNext,dlgSkip,showModes,killEnemy};
 requestAnimationFrame(tick);

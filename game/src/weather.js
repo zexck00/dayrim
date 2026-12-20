@@ -92,7 +92,7 @@ function wxGround(l,t,r,b){const v=WV;if(v.snow<.04&&v.wet<.04)return;const {map
 const BIRDS={on:300,off:1200,fade:4,t0:null};
 function birdsSinging(){const now=performance.now()/1000;if(BIRDS.t0===null)BIRDS.t0=now;return(now-BIRDS.t0)%(BIRDS.on+BIRDS.off)<BIRDS.on}
 const AMB_LEVEL={ambB:.25,ambA:2.2,wx_wind:.5,wx_night:.45,wx_rain_low:.45,wx_rain_medium:.55,wx_rain_high:.65,wx_snow:.5};
-function ambWant(){const w=G.wx||{k:'sun',lv:1},n=nightness(G.hour),day=1-n,o={ambB:1,ambA:birdsSinging()?day:0,wx_night:n};
+function ambWant(){const w=G.wx||{k:'sun',lv:1},n=nightness(G.hour),day=1-n,o={ambB:1,ambA:birdsSinging()&&!G.relax?day:0,wx_night:n};
   if(w.k==='breeze'){o.wx_wind=1;o.ambA*=.75;o.wx_night*=.7}
   else if(w.k==='rain'){o['wx_rain_'+(['','low','medium','high'][w.lv]||'medium')]=1;o.ambA*=[0,.5,.28,.12][w.lv]||.28;o.wx_night*=[0,.9,.75,.55][w.lv]||.75;if(w.lv===3)o.wx_wind=.35}
   else if(w.k==='snow'){o.wx_snow=1;o.wx_wind=.22;o.ambA*=.35;o.wx_night*=.5}
@@ -108,7 +108,7 @@ function loopBlend(s,b){let q=BLENDED.get(b);if(!q){const off=loopTrim(s,b),i=Ma
   s.loop=true;s.loopStart=q.a;s.loopEnd=q.z;return q.off}
 /* Under the victory music the ambience comes back softly (AMB_UNDER), then rises to full when the music ends (2026-12-08) */
 const AMB_UNDER=.35;
-function gameAmbience(){const want=!muted&&!!ac&&!!G&&G.mode!=='title'&&!G.boss,now=ac?ac.currentTime:0,lvl=victoryOn()?AMB_UNDER:caveSrc?CAVE.under:1;
+function gameAmbience(){const want=!muted&&!!ac&&!!G&&G.mode!=='title'&&!G.boss,now=ac?ac.currentTime:0,lvl=(victoryOn()?AMB_UNDER:caveSrc?CAVE.under:1)*(G&&G.relax?RELAX_SND.amb:1);
   if(!want){if(!ambGain)return;const m=ambGain,ss=Object.values(ambGains);ambGain=null;ambGains={};try{m.gain.cancelScheduledValues(now);m.gain.setValueAtTime(m.gain.value,now);m.gain.linearRampToValueAtTime(0,now+1);ss.forEach(g=>g.src.stop(now+1.05))}catch(e){}return}
   try{if(!ambGain){ambGain=ac.createGain();ambGain.gain.setValueAtTime(0,now);ambGain.gain.linearRampToValueAtTime(lvl,now+2.5);ambGain.lvl=lvl;ambGain.connect(bgOut())}
     else if(ambGain.lvl!==lvl){ambGain.lvl=lvl;ambGain.gain.cancelScheduledValues(now);ambGain.gain.setValueAtTime(ambGain.gain.value,now);ambGain.gain.linearRampToValueAtTime(lvl,now+2.5)}
@@ -127,7 +127,7 @@ function roarBuffer(){const n=Math.round(ac.sampleRate*ROAR.len),b=ac.createBuff
   return b}
 function fallRoar(){const F=G&&G.w&&G.w.fall,now=ac?ac.currentTime:0,p=G&&G.p;let v=0,top=ROAR.open;
   if(ac&&!muted&&F&&p&&G.mode!=='title'&&!G.boss){const cx=(F.x+.5)*T,y=(F.face+2.2)*T,dx=Math.max(0,Math.abs(p.x-cx)-80),d=Math.hypot(dx,p.y-y),inside=inCave(p);
-    v=ROAR.vol*Math.pow(clamp(1-(d-ROAR.near)/(ROAR.far-ROAR.near),0,1),2)*(inside?1.15:1)*(caveSrc?CAVE.under:1)*(G.mode==='dead'?.5:1);if(inside)top=ROAR.cave}
+    v=ROAR.vol*Math.pow(clamp(1-(d-ROAR.near)/(ROAR.far-ROAR.near),0,1),2)*(inside?1.15:1)*(caveSrc?CAVE.under:1)*(G.mode==='dead'?.5:1)*(G.relax?RELAX_SND.amb:1);if(inside)top=ROAR.cave}
   if(!roarSrc){if(v<.004||!ac)return;try{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=roarBuffer();s.loop=true;f.type='lowpass';f.frequency.value=top;f.Q.value=.4;g.gain.value=0;
       s.connect(f).connect(g).connect(bgOut());s.start();roarSrc={s,f,g,want:-1,top,idle:0};(window.__soundLog=window.__soundLog||[]).push('fall_roar')}catch(e){return}}
   const o=roarSrc;try{if(Math.abs(v-o.want)>.003){o.want=v;o.g.gain.setTargetAtTime(v,now,ROAR.rise)}if(o.top!==top){o.top=top;o.f.frequency.setTargetAtTime(top,now,.35)}

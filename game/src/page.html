@@ -178,6 +178,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 }
 /* Title poster: the first screen. The owner's poster, the DAYRIM letters cut from the title art, and the Play Game button. */
 /* ---------- Game modes screen ---------- */
+/* Relax mode's first screen: dark, white words, no box, two plain buttons (relax.js) */
+.screen.relaxing #touch button[data-a]:not([data-a=menu]):not([data-a=interact]):not([data-a=view]):not([data-a=more]),.screen.relaxing #touch-ability,.screen.relaxing #questbtn,.screen.relaxing #trackbtn,.screen.relaxing #unstuckbtn,.screen.relaxing #menubtn{display:none!important}
+.relax-in{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(28px,6vh,56px);padding:8vh 9vw;background:#050608;opacity:0;transition:opacity .9s ease}
+.relax-in.on{opacity:1}
+.relax-in .rx-line{max-width:780px;margin:0;color:#f6f6f3;font:400 clamp(20px,2.7vw,34px)/1.55 "Alegreya",serif;text-align:center;letter-spacing:.01em}
+.relax-in .rx-line span{opacity:0;transition:opacity 1.4s ease}.relax-in .rx-line span.on{opacity:1}
+.relax-in .rx-nav{display:flex;gap:clamp(36px,7vw,72px);opacity:0;pointer-events:none;transition:opacity 1.1s ease}.relax-in .rx-nav.on{opacity:1;pointer-events:auto}
+.relax-in button{background:none!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.35)!important;border-radius:0!important;box-shadow:none!important;color:#fff;font:500 clamp(16px,1.6vw,19px) "Alegreya",serif;letter-spacing:.08em;padding:6px 2px;cursor:pointer;transition:border-color .3s}
+.relax-in button:hover,.relax-in button:focus-visible{border-bottom-color:#fff!important;outline:none}
+@media (prefers-reduced-motion:reduce){.relax-in,.relax-in .rx-line span,.relax-in .rx-nav{transition:none}}
 .modes{position:absolute;inset:0;z-index:6;display:grid;grid-template-columns:clamp(250px,26vw,350px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);background:#07060c;overflow:hidden}
 .md-art{position:absolute;inset:0;background:#0a0a12 center/cover no-repeat;filter:saturate(1.05) brightness(.82);transition:opacity .6s ease}
 .md-art2{opacity:0}.md-art2.on{opacity:1}
@@ -798,6 +808,7 @@ html body #dlg #dlgskip{border-radius:14px!important;border:1px solid rgba(255,2
           <img class="md-logo" id="mdlogo" alt="Dayrim">
           <nav class="md-nav" aria-label="Game modes">
             <button type="button" data-m="quick"><b>Quick Game</b></button>
+            <button type="button" data-m="relax"><b>Relax</b></button>
             <button type="button" data-m="story" class="md-off" disabled aria-disabled="true"><b>Story</b></button>
             <button type="button" data-m="war" class="md-off" disabled aria-disabled="true"><b>Warzone</b></button>
           </nav>
@@ -805,6 +816,7 @@ html body #dlg #dlgskip{border-radius:14px!important;border:1px solid rgba(255,2
         </aside>
         <section class="md-panel" id="mdpanel" hidden></section>
       </div>
+      <div class="relax-in" id="relaxin" role="dialog" aria-label="Relax mode" hidden><p class="rx-line" id="rxline"></p><nav class="rx-nav" id="rxnav"><button type="button" id="rxgo">Continue</button><button type="button" id="rxback">Go back</button></nav></div>
       <button class="fsany" id="fsany" type="button" hidden>Fullscreen</button>
       <div class="splash" id="splash">
         <img class="sp-poster" id="spposter" alt="">

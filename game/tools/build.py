@@ -13,7 +13,7 @@ from pathlib import Path
 root=Path(__file__).resolve().parent.parent
 INLINE='--inline' in sys.argv
 out_dir=root/'assets'
-MIME={'.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.wav':'audio/wav','.js':'text/javascript'}
+MIME={'.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.wav':'audio/wav','.js':'text/javascript','.glb':'model/gltf-binary'}
 used=set()
 
 def asset(path,name=None):
@@ -48,12 +48,14 @@ data+='const TITLE_URLS='+J({k:asset(ti/f,'title-'+k) for k,f in [('poster','pos
 data+='const CARD_ART='+J({'Patriot':asset(root/'sprites'/'hero-cards'/'falcon-ex.jpg','card-falcon-ex'),'Gunslinger':asset(root/'sprites'/'hero-cards'/'gunslinger.png','card-gunslinger')})+';\n'
 # crosshairs: the owner's art packed by tools/crosshairs.py (mask, solid and translucent rows)
 data+='const CROSSHAIR_URL='+J(asset(root/'sprites'/'crosshair'/'crosshairs.png','crosshairs'))+';\n'
+# Relax mode's riders: the owner's models of C1 (boy), C2 (girl) and C3 (bike), loaded when the mode starts (three/riders.js)
+data+='const RELAX_MODELS='+J({k:asset(root/'models'/'relax'/(k+'.glb'),'relax-'+k) for k in ('bike','boy','girl')})+';\n'
 data+='const THREE_WORLD_URL='+J(asset(root/'vendor'/'three-world.js','three-world'))+';\n'
 # The modes screen shows the version and the changelog, both read from the repository root
 repo=root.parent
 data+='const GAME_VERSION='+J((repo/'VERSION').read_text().strip())+';\n'
 data+='const CHANGELOG_MD='+J((repo/'CHANGELOG.md').read_text())+';\n'
-js=data+''.join((root/'src'/f).read_text()+'\n' for f in ['rig.js','game.js','render.js','weather.js','guide.js','monsters.js','story-map.js','story-data.js','story.js','net.js','effects3d.js','pov.js','povhud.js','select.js','ui.js'])
+js=data+''.join((root/'src'/f).read_text()+'\n' for f in ['rig.js','game.js','render.js','weather.js','guide.js','monsters.js','story-map.js','story-data.js','story.js','net.js','effects3d.js','pov.js','povhud.js','select.js','relax.js','ui.js'])
 page=(root/'src/page.html').read_text()
 assert '/*GAME*/' in page
 out=page.replace('/*GAME*/','(()=>{\n"use strict";\n'+js+'})();')

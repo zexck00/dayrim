@@ -10,6 +10,9 @@ import {WEATHER} from '../three/vfx.js';
 import {CAM_ZONES,CAM_FLY,CAM_SOFT,camZone,camSpring,camShake,camCap,camForeground} from '../three/camera.js';
 import {isoMatrix,isoProject,isoUnproject,isoScale,isoSpan,isoInView,ISO_TURN,ISO_ELEV,ISO_R,ISO_U,hullVoxels,PROP_SHAPES,HOUSE,VX_ATTACK,camFit,camMatrix,camProject,camUnproject,camInView,camArea,camSpan,camDepth,CAM_FOV,footZ} from '../three/voxel.js';
 import {GROUND} from '../three/weather.js';
+import {parseRig,pose,shell} from '../three/riders.js';
+import {readFileSync} from 'node:fs';
+import {Vector3,Box3} from '../vendor/three.module.js';
 let n=0;const ok=(c,m)=>{assert.ok(c,m);n++;console.log('  ok  '+m)};
 
 ok(DAYRIM64.length===64&&new Set(DAYRIM64).size===64,'DAYRIM-64 has 64 different colours');
@@ -601,4 +604,21 @@ ok(new Set(STAGE_THEMES.map(t=>t.weather)).size===10,'each stage has its own wea
   ok(E.rivers.length===1&&E.rivers[0].x0===28*T&&E.rivers[0].x1===32*T&&E.inRiver(30*T,H+1500)&&Math.abs(E.height(30*T,H+1500)-E.surf(30*T,H-1))<.01,'the river leaves the south edge and runs on in its valley, its bed level with the bed where it left');
   const I=edgeItems(st,th,shape,{noise,smooth}),o=p=>E.out(p.x,p.y);
   ok(I.length>500&&I.every(p=>p.out===1&&o(p)>0&&o(p)<EDGE.D)&&I.some(p=>p.t==='tree')&&!I.some(p=>p.t==='tree'&&E.valley(p.x,p.y,o(p))>.25),'woods grow on it ('+I.filter(p=>p.t==='tree').length+' trees), none inside the map, past '+EDGE.D+' units or in the river valley')}
+
+// Relax mode's riders (Z-215): the owner's three models load, carry their clips, and the wheels, cranks and legs move
+{const load=k=>{const b=readFileSync(new URL('../models/relax/'+k+'.glb',import.meta.url));return parseRig(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),k)};
+  const R={bike:load('bike'),boy:load('boy'),girl:load('girl')},need={bike:['Idle','RideSlow','RideFast','PedalSlow','PedalFast','WheelsSlow','WheelsFast','Base','Wheels','Cranks'],boy:['Idle','Walk','Ride','RideFast'],girl:['Idle','Walk','Ride']};
+  ok(Object.entries(need).every(([k,l])=>l.every(c=>R[k].names.includes(c))),'relax riders: the bike, the boy and the girl load with all their clips ('+Object.values(R).map(r=>r.names.length).join(', ')+')');
+  ok(Object.values(R).every(r=>r.tris<9000&&r.calls<=13),'relax riders: each model stays small ('+Object.values(R).map(r=>Math.round(r.tris)+' triangles in '+r.calls+' parts').join(', ')+')');
+  const tall=k=>{const I=shell(R[k].make());pose(I,[['Idle',0,1]]);I.outer.updateMatrixWorld(true);const b=new Box3();for(const m of I.meshes){m.skeleton.update();const p=m.geometry.attributes.position,v=new Vector3();for(let i=0;i<p.count;i+=7){m.getVertexPosition(i,v);v.applyMatrix4(m.matrixWorld);b.expandByPoint(v)}}return b};
+  const hb=tall('boy'),hg=tall('girl'),bb=tall('bike');
+  ok(Math.abs(hb.max.z-1.25)<.1&&Math.abs(hg.max.z-1.1)<.1&&hb.min.z>-.05,'relax riders: standing in the world the boy is '+hb.max.z.toFixed(2)+' m and the girl '+hg.max.z.toFixed(2)+' m tall, feet on the ground (z up)');
+  ok(bb.max.y-bb.min.y>.85&&bb.max.x-bb.min.x<.5,'relax riders: the bike lies along its heading ('+(bb.max.y-bb.min.y).toFixed(2)+' m long, '+(bb.max.x-bb.min.x).toFixed(2)+' m wide)');
+  const bk=shell(R.bike.make()),q=n=>bk.bones.get(n).quaternion.clone(),at=(w,c)=>{pose(bk,[['Base',0,1],['Wheels',w,1],['Cranks',c,1]]);return{w:q('wheel_F'),c:q('crank')}};
+  const a0=at(0,0),a1=at(.125,0),a2=at(.125,.25);
+  ok(a0.w.angleTo(a1.w)>.5&&a0.c.angleTo(a1.c)<1e-6,'relax riders: the wheels turn on their own (the cranks stay still while coasting)');
+  ok(a1.c.angleTo(a2.c)>.5&&a1.w.angleTo(a2.w)<1e-6,'relax riders: the cranks turn on their own');
+  const by=shell(R.boy.make()),leg=u=>{pose(by,[['Ride',u,1]]);return by.bones.get('thighL').quaternion.clone()};
+  ok(leg(0).angleTo(leg(.5))>.1,'relax riders: the boy\'s legs follow the cranks');
+}
 console.log('\n'+n+' checks passed');

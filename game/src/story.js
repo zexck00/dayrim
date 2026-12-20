@@ -253,6 +253,7 @@ function initModes(){
   if(false){const w=m.querySelector('[data-m=war]'),on=()=>{if(modeOpen!=='war'){audioOn();startWarzone()}},off=()=>{if(modeOpen!=='war')stopWarzone()};w.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')on()});w.addEventListener('focus',on);w.addEventListener('pointerleave',off);w.addEventListener('blur',off)}
   /* Pointing at a mode shows its poster; leaving shows the open mode's poster, or the title poster */
   const art={story:'story',quick:'quick'};m.querySelectorAll('.md-nav button').forEach(b=>{const k=art[b.dataset.m];if(!k)return;const on=()=>{if(modeOpen!=='war')setModeArt(k)},off=()=>{if(modeOpen!=='war')setModeArt(modeOpen==='story'?'story':'poster')};b.addEventListener('pointerenter',on);b.addEventListener('focus',on);b.addEventListener('pointerleave',off);b.addEventListener('blur',off)});
+  initRelax();
   $('mdlog').onclick=renderChangelog;
   $('dlg').addEventListener('click',()=>dlgNext());$('dlgskip').addEventListener('click',ev=>{ev.stopPropagation();dlgSkip()});
   $('story-act').addEventListener('click',ev=>{ev.preventDefault();storyAct()});
@@ -344,7 +345,7 @@ function lockNearest(){const p=G.p;let best=null,bd=LOCK_RANGE;for(const e of G.
 /* the watchtower's ladder, in every view: by its foot or the gap up top, E starts the climb; on it, E turns you round. S held while you back up
    to the gap only counts as "climb on down" once it has been let go (climbHold) */
 function climbGo(){if(!climbDir(G.p))return false;if(!G.p.cl)climbHold=keys.has('KeyS')||keys.has('ArrowDown');doAct('climb');return true}
-function interact(){if(!G||!G.p||G.mode!=='play'||G.p.deadT>0)return;if(G.p.cl){climbGo();return}if(G.story){const did=typeof storyAct==='function'&&storyAct();if(!did&&!climbGo()&&tpWant())povSlowKey();return}
+function interact(){if(!G||!G.p||G.mode!=='play'||G.p.deadT>0)return;if(G.relax){if(relaxRide()==='far')relaxCall();return}if(G.p.cl){climbGo();return}if(G.story){const did=typeof storyAct==='function'&&storyAct();if(!did&&!climbGo()&&tpWant())povSlowKey();return}
   /* third person: while you hold an attack (through the sights), or while time is slow, E is always slow motion */
   if(tpWant()&&(mouse.left||POV_SLOW.on)){povSlowKey();return}
   if(climbGo())return;
