@@ -21,7 +21,7 @@ The split below assumes these strengths. I don't know each person's skills, so s
 
 ## Progress snapshot — 2026-12-20, Relax mode with the owner's models
 
-Work on `feature/aurora-horizon`, after `04cb2b0`; not committed yet. Owner requests in chat, outside the Graphic Up Plan.
+Work on `feature/aurora-horizon`, after `04cb2b0`: committed as `8b6ad42` and pushed to `dev` on 2026-12-20. Owner requests in chat, outside the Graphic Up Plan.
 
 **Landed (2026-12-20):**
 
