@@ -75,9 +75,9 @@ Ranger(M,J){const {A,g,I,R}=J,C=0x474c51,CD=0x34383d,G=0x2f5a30,GD=0x203f24,GL=0
   hoodBack(J,G,GL,GD);sideHair(J,HR,0x8a3a18,0xc8622c);braid(J,{x:5.6,y:7.8,z:1.4,c:HR,d:0x7a2f16,hi:0xdf7c3c,tie:0x4a8a50});
   // the quiver lies across her back over the cloak, its arrows beside the hood
   const q=g(I,-9.6,2.6,21,-1.1);A(q,[[4,4.2,14,LE,0,0,0],[4.3,4.6,1.3,LD,0,0,6.4],[4.2,4.4,1,LL,0,0,1.6],[4.2,4.4,1.2,LD,0,0,-6.6]]);for(let k=0;k<5;k++){const x=(k%2)*1.8-.9,y=k*.8-1.6;A(q,[[.8,.8,5,0xcfc4a4,x,y,9],[1.1,1.3,3,k%2?0xe6dcc0:0xf4eedd,x,y,12.2+(k%3)*.5]])}
-  J.stance([.12,.1],[-.14,-.55]);
-  // the bow stays upright in the hand, its curve to the front and the string behind
-  const s=J.grip(R,{up:1,x:2,z:-14,strike:'keep'});A(s,[[1.8,1.8,4.4,LEATD,0,0,0],[1.4,1.6,6,WOOD,.8,0,4.8],[1.4,1.6,6,WOOD,-.2,0,10.4],[1.2,1.4,4,WOODD,-1.6,0,14.4],[1.4,1.6,1.4,SI,-2,0,16.4],[1.4,1.6,6,WOOD,.8,0,-4.8],[1.4,1.6,6,WOOD,-.2,0,-10.4],[1.2,1.4,4,WOODD,-1.6,0,-14.4],[1.4,1.6,1.4,SI,-2,0,-16.4]]);bowOf(J,s,-2.4,16)},
+  J.stance([.12,.1],[-.879,.055,.252]);F.bend=[-.2,-.93];
+  // the bow stays upright in her left hand, out at her side so it is seen from behind too: the grip in her fist, its curve to the front, the string behind and just outside her forearm
+  bowOf(J,J.grip(R,{up:1,x:.1,z:-12.9,strike:'keep',carry:[0,0,.45]}),{w:0x9a673a,d:LD,l:0x3a2616,ll:0x54361f,s:SI})},
 
 /* 5: messy hair and green goggles, a brown coat, a metal left arm, a pack of tanks and pipes, and a ray gun */
 Inventor(M,J){const {A,I,L,R}=J,C=0x6a4a2a,D=0x4e3420,ME=0x8a929c,MD=0x5a626c,CU=0xc8742a,G=0x3ac85a;

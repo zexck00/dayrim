@@ -2,7 +2,7 @@
    Every view uses it; touch screens place the same parts with hudTouch, below. In third person the hero stands in the lower middle and the crosshair goes all over the
    picture, so everything sits in the corners and along the edges, in one style: words alone, thin rings and small circles (minimal since 2026-12-23).
      top left       your face in three rings (life, mana, stamina), unused skill points, what is working on you, then the party
-     bottom right   what you can do, in small circles with what is left of each wait; the ultimate fills with your rage
+     bottom right   what you can do, in circles with the key above and what is left of each wait; the ultimate fills with your rage
      bottom left    the chat's lines
      top middle     a compass: the goal, the haven, the open gate, the party and strong enemies near you; a boss's life below it
      top right      the map, turned the way you look, and the clock
@@ -56,12 +56,12 @@ function pvWeapon(p){const own=pvArm(p);if(own)return pvIcon(own[0]);const w=p.w
   PV_IC.set(key,c);return c}
 /* your face: the block head as it is in the world (from the character preview, once that is loaded), else the old picture; the wolf and the truck use the party panel's */
 function pvFace(p){const f=partyForm(p),vox=(f==='base'||f==='titan'||f==='bat')&&!!PV3.pv&&!PV3.failed&&!!SPECS[p.char],k=p.char+'|'+f+'|'+vox;if(PV_FACE.k===k)return PV_FACE.cv;PV_FACE.k=k;
-  const c=PV_FACE.cv=document.createElement('canvas'),S=c.width=c.height=144,g=c.getContext('2d');let done=false;
+  const c=PV_FACE.cv=document.createElement('canvas'),S=c.width=c.height=256,g=c.getContext('2d');let done=false;
   if(vox)try{const s=pv3State(p.char,.01),h=s.h[0],v=pvRgb(ROLE_COL[archKey(p.char)]||'#6a5030'),m=.36;Object.assign(h,{face:Math.PI/2-.42,still:true});
-      const src=PV3.pv.render([h],{W:512,H:600,t:1,plain:true,back:((v[0]*m+14)<<16)|((v[1]*m+10)<<8)|(v[2]*m+8)}),[x,y,w]=PV_HEAD;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(src,x,y,w,w,0,0,S,S);done=true}catch(e){}
+      const src=PV3.pv.render([h],{W:512*PV_HEAD[3],H:600*PV_HEAD[3],t:1,plain:true,back:((v[0]*m+14)<<16)|((v[1]*m+10)<<8)|(v[2]*m+8)}),[x,y,w]=PV_HEAD.map(n=>n*PV_HEAD[3]);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(src,x,y,w,w,0,0,S,S);done=true}catch(e){}
   if(!done){const t=document.createElement('canvas');t.width=t.height=48;partyIcon(t,p,f,false);g.imageSmoothingEnabled=false;g.drawImage(t,0,0,S,S)}
   return c}
-const PV_HEAD=[172,166,158];// where the head is in that picture: left, top, width
+const PV_HEAD=[172,166,158,1.75];// where the head is in that picture (512 by 600): left, top, width; and how much larger it is drawn
 /* a party member's face, the party panel's picture */
 function pvPic(q){const down=q.deadT>0||q.respawnT>0,f=partyForm(q),key='pic|'+q.char+'|'+f+'|'+down;let c=PV_IC.get(key);if(!c){c=document.createElement('canvas');c.width=c.height=32;partyIcon(c,q,f,down);PV_IC.set(key,c)}return c}
 
@@ -86,39 +86,42 @@ function pvRound(c,x,y,r,smooth){if(!c)return;ctx.save();ctx.beginPath();ctx.arc
 const pvKeyW=(k,z)=>{ctx.font='700 '+10*z+'px '+UI_FONT;return Math.max(13*z,ctx.measureText(pvKeyName(k)).width+8*z)},pvKeyName=k=>k==='LMB'?'Click':k==='RMB'?'Right click':k;
 function pvKey(k,x,y,z=1){const w=pvKeyW(k,z),h=13*z;pvCut(x,y,w,h,h/2);ctx.fillStyle='rgba(6,7,9,.55)';ctx.fill();ctx.strokeStyle='rgba(226,234,246,.55)';ctx.lineWidth=.8;ctx.stroke();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f3f5f8';ctx.fillText(pvKeyName(k),x+w/2,y+h/2+.4);ctx.textBaseline='alphabetic';return w}
 
-/* ---- Top left: you. Your face in three rings, life outside, mana, then stamina; a yellow bubble counts the skill points you have not used ---- */
+/* ---- Top left: you. Your face in three rings, life outside, mana, then stamina; a yellow bubble counts the skill points you have not used. R: the ring's
+   radius, nearly the map's (owner 2026-12-23: "larger or almost similar to the size of map") ---- */
 const PV_ME={p:null,hp:0,gh:0,fl:0,wait:0,t:0},PV_COL={hp:'#ff4d42',low:'#ff7a5c',mana:'#4a9dff',stam:'#5fd76a'};
-function pvVitals(p,x,y,q,mw=190*q){const M=PV_ME,now=performance.now()/1000,dt=Math.min(.1,Math.max(0,now-M.t)),hp=clamp(p.hp/p.s.maxHp,0,1);M.t=now;if(M.p!==p){M.p=p;M.hp=M.gh=hp;M.fl=0}
-  if(hp<M.hp-.003){M.fl=1;M.wait=.5}M.hp=hp;M.fl=Math.max(0,M.fl-dt*3.5);if((M.wait-=dt)<=0)M.gh+=(hp-M.gh)*Math.min(1,dt*6);if(M.gh<hp)M.gh=hp;const low=hp<.3&&hp>0,pu=reduced?.5:.5+.5*Math.sin(G.t*7),R=29*q,w=3.6*q,g=1.5*q,cx=x+R+w/2,cy=y+R+w/2,st=clamp(stamNow(p)/stamMax(p),0,1),rf=R-3*(w+g)+w/2;
+function pvVitals(p,x,y,q,mw=190*q,R=57*q){const M=PV_ME,now=performance.now()/1000,dt=Math.min(.1,Math.max(0,now-M.t)),hp=clamp(p.hp/p.s.maxHp,0,1);M.t=now;if(M.p!==p){M.p=p;M.hp=M.gh=hp;M.fl=0}
+  if(hp<M.hp-.003){M.fl=1;M.wait=.5}M.hp=hp;M.fl=Math.max(0,M.fl-dt*3.5);if((M.wait-=dt)<=0)M.gh+=(hp-M.gh)*Math.min(1,dt*6);if(M.gh<hp)M.gh=hp;const low=hp<.3&&hp>0,pu=reduced?.5:.5+.5*Math.sin(G.t*7),w=R*.098,g=R*.036,cx=x+R+w/2,cy=y+R+w/2,st=clamp(stamNow(p)/stamMax(p),0,1),rf=R-3*(w+g)+w/2;
   if(low){const h=ctx.createRadialGradient(cx,cy,R*.8,cx,cy,R*1.5);h.addColorStop(0,'rgba(255,60,50,'+(.25+.4*pu).toFixed(2)+')');h.addColorStop(1,'rgba(255,60,50,0)');ctx.fillStyle=h;ctx.fillRect(cx-R*1.5,cy-R*1.5,R*3,R*3)}
   ctx.fillStyle='rgba(6,7,9,.45)';ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.fill();pvRound(pvFace(p),cx,cy,rf,true);if(M.fl>0){ctx.fillStyle='rgba(255,60,40,'+(.5*M.fl).toFixed(2)+')';ctx.beginPath();ctx.arc(cx,cy,rf,0,TAU);ctx.fill()}
   pvRing(cx,cy,R,w,hp,low?PV_COL.low:PV_COL.hp,M.gh);pvRing(cx,cy,R-w-g,w,p.mana/p.s.maxMana,PV_COL.mana);pvRing(cx,cy,R-2*(w+g),w,st,st<.25?'#ffb85a':PV_COL.stam);
-  if(p.sp>0){const t=p.sp>99?'99':String(p.sp),r=(t.length>1?7.6:6.6)*q,by=cy+R;ctx.beginPath();ctx.arc(cx,by,r+1.3*q,0,TAU);ctx.fillStyle='rgba(6,7,9,.85)';ctx.fill();ctx.beginPath();ctx.arc(cx,by,r,0,TAU);ctx.fillStyle='#ffd21f';ctx.fill();pvT(t,cx,by+3.6*q,20*q,'#000',{a:'center',w:700,s:0})}
+  if(p.sp>0){const t=p.sp>99?'99':String(p.sp),z=R/(48*q),r=(t.length>1?7.6:6.6)*q*z,by=cy+R;ctx.beginPath();ctx.arc(cx,by,r+1.3*q,0,TAU);ctx.fillStyle='rgba(6,7,9,.85)';ctx.fill();ctx.beginPath();ctx.arc(cx,by,r,0,TAU);ctx.fillStyle='#ffd21f';ctx.fill();pvT(t,cx,by+3.6*q*z,20*q*z,'#000',{a:'center',w:700,s:0})}
   // your name and level, then what is working on you, as words alone
-  const X=cx+R+9*q;let Y=y+20*q;pvT(p.pname||fullName(p.char),X,Y,24*q,'#f3f5f8',{m:mw});pvT('Level '+(p.lvl||1),X,Y+=12*q,19*q,'#b9bfca',{w:600});
+  // on two lines where one is too narrow (phones)
+  const X=cx+R+w/2+9*q,nm=p.pname||fullName(p.char);ctx.font='700 '+27*q+'px '+UI_FONT;const long=ctx.measureText(nm).width>mw&&nm.includes(' ');let Y=cy-(long?9:3)*q;if(long)Y=pvWords(nm,X,Y-Math.max(11,27*q*.5+3),mw,27*q,'#f3f5f8');else pvT(nm,X,Y,27*q,'#f3f5f8',{m:mw});pvT('Level '+(p.lvl||1),X,Y+=13*q,21*q,'#b9bfca',{w:600});
   const L=[],say=(t,c)=>L.push([t,c]);for(const [v,n,c] of [[p.fastT,'Fast','#8fc4ff'],[p.magicT,'Power','#d2a4ff'],[p.bootsT,'Swift','#9be3ff'],[p.ironT,'Iron','#dfe4ec'],[p.fangT,'Fang','#ff8d99'],[p.emberT,'Ember','#ffc070'],[p.killerT,'Citizens fear you','#ffb080']])if(v>0)say(n+' '+Math.ceil(v),c);
   if(p.boonPending)say('Boon ready','#ffe07a');if(G.players.length>1)for(const k of Object.keys(AURA_TYPES))if(auraHas(p,k))say(AURA_TYPES[k].n,AURA_TYPES[k].col);
   if(G.stage===5)say('Toxin '+Math.floor(p.toxin||0)+'%',(p.toxin||0)>=100?'#ff7a5c':'#b8e060');if(G.boss&&(G.boss.kit||G.stage)===5)say('Load '+Math.floor(p.toxicLoad||0)+'%','#e6d27a');if(G.stage===7)say('Rust '+Math.floor((p.rust||0)+(p.fieldRust||0))+'%','#e0a070');
   Y+=13*q;let lx=X;for(const [t,c] of L){ctx.font='600 '+19*q+'px '+UI_FONT;const tw=ctx.measureText(t).width+8*q;if(lx>X&&lx+tw>X+mw){lx=X;Y+=11*q}pvT(t,lx,Y,19*q,c,{w:600});lx+=tw}
-  return Math.max(cy+R+w/2+(p.sp>0?9*q:0),Y)+8*q}
+  return Math.max(cy+R+w/2+(p.sp>0?8*q*R/(48*q):0),Y)+8*q}
 /* the party under you: a face with its life round it, the name, and what happened to them */
 function pvParty(p,x,y,q,mw=150*q){for(const o of G.players){if(o===p||!o.s||pvpRival(o))continue;const [st,sc]=partyStatus(o),v=clamp(o.hp/o.s.maxHp,0,1),r=12*q,cx=x+r+2*q,cy=y+r+1*q;ctx.fillStyle='rgba(6,7,9,.45)';ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.fill();pvRound(pvPic(o),cx,cy,r-2.2*q);pvRing(cx,cy,r,2.4*q,v,v>.5?PV_COL.stam:v>.25?'#ffb85a':PV_COL.hp);
     pvT(o.pname||label(o.char),cx+r+7*q,cy+(st?-.5:3)*q,20*q,o.ai?'#dbe9c8':'#c4ecff',{m:mw});if(st)pvT(st,cx+r+7*q,cy+9.5*q,18*q,sc,{w:600});y+=2*r+7*q}return y}
 
 /* ---- Bottom right: what you can do ---- */
 const PV_USE=new Map();
-/* one round action. o: k its key (kept in the menu), i its icon, cd what is left of the wait (1 to 0), sec the same in seconds, off: not now, on: working, c: how many you have, v: how full, col: its colour */
+/* one round action. o: k its key (written above it), i its icon, cd what is left of the wait (1 to 0), sec the same in seconds, off: not now, on: working, c: how many you have, v: how full, col: its colour */
 function pvDot(x,y,r,o,q){const now=performance.now()/1000,cd=clamp(o.cd||0,0,1);let u=PV_USE.get(o.k);if(!u)PV_USE.set(o.k,u={cd:0,t:-9,r:-9,m:0});if(cd>u.cd+.12)u.t=now;if(cd<=0){if(u.m>1.5)u.r=now;u.m=0}else u.m=Math.max(u.m,o.sec||0);u.cd=cd;
   const press=reduced?0:clamp(1-(now-u.t)/.16,0,1),back=clamp(1-(now-u.r)/.5,0,1),A=ctx.globalAlpha,dim=cd>0||o.off;ctx.save();ctx.translate(x,y);ctx.scale(1-press*.12,1-press*.12);
   const g=ctx.createLinearGradient(0,-r,0,r);g.addColorStop(0,'rgba(40,43,49,.62)');g.addColorStop(1,'rgba(6,7,9,.62)');ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=o.on?'rgba(243,245,248,.95)':'rgba(226,234,246,.28)';ctx.lineWidth=o.on?1.6:.9;ctx.stroke();
   if(back>0&&!o.off){ctx.globalAlpha=A*back*.5;ctx.fillStyle='#fff';ctx.fill();ctx.globalAlpha=A}ctx.globalAlpha=A*(dim?.4:1);pvPut(o.i,0,0,r*(o.i&&o.i.big?1.35:1.12));ctx.globalAlpha=A;
   if(o.v!==undefined)pvRing(0,0,r,2*q,o.v,'rgb('+o.col+')',0,0);if(cd>0)pvRing(0,0,r,1.6*q,1-cd,'rgba(226,234,246,.85)',0,0);ctx.restore();
-  if(o.sec>1)pvT(String(Math.ceil(o.sec)),x,y+4*q,24*q,'#fff',{a:'center'});if(o.c!==undefined)pvT(String(o.c),x+r*.82,y+r*.95,18*q,'#f3f5f8',{a:'center'})}
+  if(o.sec>1)pvT(String(Math.ceil(o.sec)),x,y+5*q,30*q,'#fff',{a:'center'});if(o.c!==undefined)pvT(String(o.c),x+r*.86,y+r*.98,21*q,'#f3f5f8',{a:'center'});
+  pvT(pvKeyName(o.k),x,y-r-4.5*q,23*q,'#f3f5f8',{a:'center',m:2*r+7*q})}
 /* what E does here and now: the ladder, the barracks, take or drop the big gun or the bow, talk, or slow time */
 const armWord=p=>armOn(p)?'':gunNear(p)?'Take the big gun':bowNear(p)?'Take the bow and arrows':'';
-/* small circles, no names and no keys (both are in the menu, under Controls): what you hold, your ability, heal, the team ability and the ultimate. Shield, zoom,
-   slow time and dodge show only while they matter; an item only while you have it */
-function pvSkills(p,right,bottom,q){const WP=WEAPONS[p.weapon],ab=abilityOf(p),at=p.abilT||0,tk=archKey(p.char),tm=TEAM_ABILITY[tk],aimed=tk==='shooter'||tk==='medic'||tk==='scout',[,ucol]=ultOf(p),full=p.rage>=100,r=13*q,gap=7*q,U=16*q,y=bottom-U,gun=hellOn(p),own=spellCol(p.char,'orb'),kind={unarmed:'fist',shield:'shield',heal:'heal',spell:'spell'}[WP.m]||'fist',use=POV_SLOW.on;
+/* circles with the key above each (owner 2026-12-23), names in the menu under Controls: what you hold, your ability, heal, the team ability and the ultimate.
+   Shield, zoom, slow time and dodge show only while they matter; an item only while you have it */
+function pvSkills(p,right,bottom,q){const WP=WEAPONS[p.weapon],ab=abilityOf(p),at=p.abilT||0,tk=archKey(p.char),tm=TEAM_ABILITY[tk],aimed=tk==='shooter'||tk==='medic'||tk==='scout',[,ucol]=ultOf(p),full=p.rage>=100,r=17*q,gap=9*q,U=21*q,y=bottom-U,gun=hellOn(p),own=spellCol(p.char,'orb'),kind={unarmed:'fist',shield:'shield',heal:'heal',spell:'spell'}[WP.m]||'fist',use=POV_SLOW.on;
   const main=[use&&{k:'E',i:pvIcon('slow'),on:true,v:POV_SLOW.left/POV_SLOW.max,col:'110,170,255'},p.cd.dash>.15&&{k:'Shift',i:pvIcon('dash'),cd:p.cd.dash/p.s.dashCd},POV_Q.on&&{k:'Q',i:pvIcon('rune'),on:true},p.guard&&{k:'RMB',i:pvIcon('shield'),on:true},
     {k:'LMB',i:pvWeapon(p)||pvIcon(kind,own),cd:p.cd.slash/(WP.cd*p.s.cdMul),off:WP.m==='spell'&&p.mana<WP.cost},ab&&{k:'C',i:pvIcon('rune',ab.col||own),cd:p.abilCast?1-p.abilCast.t/p.abilCast.m:p.abil?0:at/SPECIAL_CD,sec:p.abil||p.abilCast?0:at,on:!!p.abil||!!petOf(p)||!!p.bzk||!!p.arrow},
     kitOf(p)&&{k:'X',i:pvIcon('spell',own),cd:Math.min(1,(p.specT||0)/SPECIAL_CD),sec:p.specT||0},{k:'Z',i:pvIcon('heal'),cd:p.cd.pull/5,sec:p.cd.pull,off:p.mana<22},tm&&{k:'G',i:pvIcon('team'),cd:(p.teamCd||0)/tm.cd,sec:p.teamCd||0,off:aimed&&!(p.teamCd>0)&&!teamTarget(p,tk)}].filter(Boolean);
@@ -126,8 +129,8 @@ function pvSkills(p,right,bottom,q){const WP=WEAPONS[p.weapon],ab=abilityOf(p),a
   pvDot(x,y,U,{k:'B',i:pvIcon('ult',full?ucol:'150,156,168'),on:full,v:p.rage/100,col:full?'255,255,255':ucol},q);x-=U+gap+r;let wx=x;
   for(let i=main.length-1;i>=0;i--){if(main[i].k==='LMB')wx=x;pvDot(x,y,r,main[i],q);x-=2*r+gap}
   // the three clicks of a combination, while the next click still counts, and the rounds of the big gun
-  {const left=COMBO3.win+WP.cd*p.s.cdMul-(G.t-(p.csT===undefined?-9:p.csT)),on=left>0?(p.cs||0)+1:0;if(!gun&&on)for(let i=0;i<3;i++){ctx.fillStyle=i<on?'#f3f5f8':'rgba(226,234,246,.3)';ctx.beginPath();ctx.arc(wx+(i-1)*6*q,y-r-6*q,1.9*q,0,TAU);ctx.fill()}if(gun)pvT(commas(p.hg),wx,y-r-4*q,19*q,'#f3f5f8',{a:'center'})}
-  const s=8.5*q,Y=y-U-15*q;let X=right-s;for(const o of [{k:'4',i:pvIcon('tonic'),c:p.stamina||0},{k:'3',i:pvIcon('pill'),c:p.magic||0,on:p.magicT>0},{k:'2',i:pvIcon('fast'),c:p.fast||0,on:p.fastT>0},{k:'1',i:pvIcon('potion'),c:p.potions||0,cd:p.cd.potion}])if(o.c>0||o.on){pvDot(X,Y,s,o,q);X-=2*s+8*q}}
+  {const left=COMBO3.win+WP.cd*p.s.cdMul-(G.t-(p.csT===undefined?-9:p.csT)),on=left>0?(p.cs||0)+1:0;if(!gun&&on)for(let i=0;i<3;i++){ctx.fillStyle=i<on?'#f3f5f8':'rgba(226,234,246,.3)';ctx.beginPath();ctx.arc(wx+(i-1)*7*q,y+r+6*q,2.2*q,0,TAU);ctx.fill()}if(gun)pvT(commas(p.hg),wx,y+r+11*q,21*q,'#f3f5f8',{a:'center'})}
+  const s=12*q,Y=y-U-21*q-s;let X=right-U;for(const o of [{k:'4',i:pvIcon('tonic'),c:p.stamina||0},{k:'3',i:pvIcon('pill'),c:p.magic||0,on:p.magicT>0},{k:'2',i:pvIcon('fast'),c:p.fast||0,on:p.fastT>0},{k:'1',i:pvIcon('potion'),c:p.potions||0,cd:p.cd.potion}])if(o.c>0||o.on){pvDot(X,Y,s,o,q);X-=2*s+11*q}}
 /* the goal, in words alone, for a few seconds whenever it is a new one; it always stands in the menu */
 const PV_GOAL={s:'',t:0,show:5};
 /* the goal's title, and how much it shows: whole when it is new, then not at all */
@@ -213,7 +216,8 @@ function pvSay(x,y,w,q){const say=(a,b,k,c='#f3f5f8')=>{if(k<=.01)return y;const
   const [t,k]=pvGoalNow();return G.boss||G.pvp?y:say(t,hudGoal(),k)}
 function hudTouch(){const p=G.p,land=mobileLand(),q=clamp(Math.min(W,H*1.7)/660,.95,1.1),cx=W/2,l=safeL/hudK,x=10*q+l,w=(portraitMode?W*.5:W*.25)-x-6;ctx.setTransform(dpr*hudK,0,0,dpr*hudK,0,hudTop*dpr);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=false;
   const a=$('party');if(a&&!a.hidden)a.hidden=true;if(qlist&&!qlist.hidden)qlist.hidden=true;PARTY_H=QLIST_H=0;UI_TXT.on=true;
-  try{if(tpWant())pvMark(q);let y=pvVitals(p,x,9*q,q,w-70*q);if(G.boss&&!G.boss.dead){pvBoss(G.boss,x+w/2,y+10*q,q,w);y+=(bossState(G.boss)?62:48)*q}y=pvParty(p,x+2*q,y,q,w-34*q);if(G.pvp)y=pvScoreTouch(x+2*q,y,w-4*q,q);else if(G.mp)y=pvRoom(p,x+2*q,y,q,w);
+  const R=Math.min(hudMapS()*.43,(w-62*q)/2.2);
+  try{if(tpWant())pvMark(q);let y=pvVitals(p,x,9*q,q,w-2.1*R-9*q,R);if(G.boss&&!G.boss.dead){pvBoss(G.boss,x+w/2,y+10*q,q,w);y+=(bossState(G.boss)?62:48)*q}y=pvParty(p,x+2*q,y,q,w-34*q);if(G.pvp)y=pvScoreTouch(x+2*q,y,w-4*q,q);else if(G.mp)y=pvRoom(p,x+2*q,y,q,w);
     y=pvSay(x+2*q,y,w,q);chatEl.classList.toggle('solo',!G.mp);drawChat(x-2,y,Math.max(120,w),hudK,hudTop);
     const s=hudMapS();pvMap(W-(safeR+52)/hudK,8*q,s/128,nightness(G.hour));pvStop(p,cx,q)}finally{UI_TXT.on=false}
   ctx.setTransform(dpr*hudK,0,0,dpr*hudK,0,0);drawDanger();if(land){const el=$('joystick');if(el.hidden)el.hidden=false;joyHome()}}

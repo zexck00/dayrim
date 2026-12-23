@@ -49,11 +49,27 @@ export function braid(J,o){const {M,g,A,H,live}=J,n=o.n||5,L=o.l||2.55,sd=o.y>0?
   live.push((h,t)=>{const F=M.fig,f=M.flow||0,sw=M.swS||0,st=Math.sin(M.stepPh||0)*(M.wk||0);ch.forEach((c,i)=>{if(!c)return;const k=i/n;
     c.rotation.y=(i?-.015:.1)+f*(i?.13:.34)-F.wx*(i?.12:.2)+Math.sin(t*2.1-i*.7)*(.012+.03*f)+F.touch*(i===1?-.1:0);
     c.rotation.x=sd*(i?.015:-.17)+sd*f*(i?.03:.24)+F.wy*(i?.12:.2)-sw*(i?.07:.2)-st*(i?.045:.05)+Math.sin(t*1.3-i*.6)*(o.dr?.07:.016)*(1+k)+dr(i)})});return ch}
-/* Her bow (b: the grip it hangs in, its tips at x tx, z +-tz): the string runs from tip to tip, and to her fingers while she draws; the arrow on it.
-   graceLimbs moves the hand and the arrow */
-export function bowOf(J,b,tx,tz){const {M,A,g,I,at,live}=J,F=M.fig,cord=g(b,0,0,0),two=J.ropes(2,0xe8e0d0),P=J.v3(0,0,0),K=J.v3(0,0,0);A(cord,[[.4,.4,tz*2,0xe8e0d0,tx,0,0]]);two.m.visible=false;
-  F.arrow=g(I,0,0,0);A(F.arrow,[[17,.7,.7,0xd8c8a0,8.5,0,0],[2.2,1.1,1.1,0xcfd6de,17.6,0,0],[2.6,1.5,.4,0xe6dcc0,1.4,0,0],[2.6,.4,1.5,0xf4eedd,1.4,0,0]]);F.arrow.visible=false;
-  live.push(F.string=()=>{const on=F.arrow.visible&&b.visible;F.arrow.visible=on;cord.visible=!on;two.m.visible=on;if(on){const e=F.arrow.position;at(I,e.x,e.y,e.z,K);for(const i of [0,1])two.set(i,at(b,tx,0,i?-tz:tz,P),K,.4)}})}
+/* Her bow, drawn anew (owner, 2026-12-23: "looks like sausage"): one piece of wood that thins out as it bends back to its silver tips, a leather-wrapped
+   grip that fills her fist, and the string well behind her hand. b: the grip it hangs in, its middle in her fist; o: w the wood, d the dark bindings, l, ll the
+   leather, s the silver. The left hand holds the wood (armR: the left of the picture from behind her), the right hand pulls the string. F.pull (0 to 1) bends the
+   bow as she draws, F.aim turns it square to the arrow (F.dir), and F.string runs the string from tip to tip, or to her fingers with the arrow on it.
+   BOW: deep how far the wood bends back, nock where the string is tied, tip its end, draw how far back she pulls, rest where the arrow lies on her fist
+   (to the string hand's side, up). graceLimbs moves the hand and the arrow, fpHold does in first person */
+const BP=new Quaternion(),BQ=new Quaternion(),BR=new Quaternion(),BV=new Vector3();
+export const BOW={deep:3.5,draw:10.8,nock:14.7,tip:16.6,x:z=>-BOW.deep*Math.pow(Math.max(0,Math.abs(z)-2.2)/12.5,1.8),get string(){return BOW.x(BOW.nock)-.45},rest:[1.3,1.8]};
+/* the wood, ring by ring (rodOf in joined.js), from the lower tip to the upper. few: fewer rings, for phones */
+export function bowRings(o,few){const X=BOW.x,up=[],ring=(z,t,w,c,dx=0)=>up.push([X(z)+dx,0,z,t,w,c]);
+  // from the grip up; the lower half is its mirror
+  for(let i=0;i<4;i++){const c=i%2?o.ll:o.l;ring(i*.66,1.95,2.05,c);ring(i*.66+.5,1.95,2.05,c);ring(i*.66+.5,1.75,1.85,o.l);ring((i+1)*.66,1.75,1.85,o.l)}ring(2.64,1.4,1.55,o.w);
+  for(const z of few?[4,7,10]:[3.2,4,5.2,6.7,8.3,9.9,11.4])ring(z,1.42-.04*(z-2.6),1.62-.05*(z-2.6),o.w);
+  for(const [z,k,c] of [[12.4,0,o.w],[12.4,.22,o.d],[13.5,.2,o.d],[13.5,0,o.w],[14.2,0,o.w],[14.2,.2,o.s],[15.1,.05,o.s]])ring(z,1+k,1.1+k,c);ring(15.9,.62,.7,o.s,.35);ring(BOW.tip,.12,.14,o.s,1.15);
+  return[...up.slice(1).reverse().map(([x,y,z,t,w,c])=>[x,y,-z,t,w,c]),...up]}
+/* an arrow, its nock at 0 and its point forward: the shaft and two feathers (boxes w, d, h, colour, x, y, z), then the head in rings */
+export const ARROW=[[[16.6,.6,.6,0xd8c8a0,8.3,0,0],[3,1.7,.24,0xf4eedd,1.9,0,0],[3,.24,1.7,0xe6dcc0,1.9,0,0]],[[16.4,0,0,.8,.8,0x9aa2ac],[17,0,0,.7,1.9,0xcfd6de],[18,0,0,.55,1.5,0xe4e9ee],[20,0,0,.06,.06,0xffffff]]];
+export function bowOf(J,b,o){const {M,A,g,I,at,live,rod}=J,F=M.fig,cord=g(b,0,0,0),two=J.ropes(2,0xe8e0d0),P=J.v3(0,0,0),K=J.v3(0,0,0),tx=BOW.string,tz=BOW.nock;rod(b,bowRings(o,J.light));
+  A(cord,[[.34,.34,tz*2,0xe8e0d0,tx,0,0],[.5,.5,2.6,o.l,tx,0,0]]);cord.userData.string=1;two.m.visible=false;
+  F.arrow=g(I,0,0,0);A(F.arrow,ARROW[0]);rod(F.arrow,ARROW[1],{n:6});F.arrow.visible=false;F.pull=F.aim=0;F.bow=b;b.userData.bow=2.6;/* the wood leaves the grip here (levels.js) */F.dir=J.v3(1,0,0);
+  live.push(F.string=()=>{const on=F.arrow.visible&&b.visible;if(F.aim>0){BP.identity();for(let q=b.parent;q&&q!==I;q=q.parent)BP.premultiply(q.quaternion);BQ.copy(BP).multiply(b.quaternion);BV.set(1,0,0).applyQuaternion(BQ);BQ.premultiply(BR.setFromUnitVectors(BV,F.dir)).premultiply(BP.invert());b.quaternion.slerp(BQ,F.aim)}F.arrow.visible=on;cord.visible=!on;two.m.visible=on;b.scale.set(1+.42*F.pull,1,1-.05*F.pull);if(on){const e=F.arrow.position;at(I,e.x,e.y,e.z,K);for(const i of [0,1])two.set(i,at(b,tx,0,i?-tz:tz,P),K,.34)}})}
 /* ---- parts the other women share (Z-250, owner 2026-12-23: "their design in voxel"). Colours: c the cloth, d its shade, l its light ---- */
 export const tone=(h,k)=>[16,8,0].reduce((v,b)=>v|Math.max(0,Math.min(255,Math.round(k>1?(h>>b&255)+(255-(h>>b&255))*(k-1):(h>>b&255)*k)))<<b,0);
 /* the upper body with a waist and a bust: o.t the shoulders, o.s skin (o.v: how much shows at the neck, 0 none) */
@@ -120,17 +136,21 @@ function reachTo(a,to,px,py,pz,k){const u=FIG.elbow,v=FIG.hand;D.copy(to).sub(a.
 const FPW={R:{s:[18,-.8,-2],h:[29,-4,30.5]},L:{s:[17,.8,-2.5],h:[27.5,4.4,29.6]}},WQ=new Quaternion(),PV=new Vector3();
 export function fpLady(M,a,el,hd,o,W,k){const s=a===M.armR?-1:1;a.position.x+=o.s[0];a.position.y+=o.s[1];a.position.z+=o.s[2];WQ.copy(a.quaternion).slerp(W,k);
   el.rotation.y=-reachTo(a,TO.set(...o.h),-.3,s,-.9,k)*k;hd.quaternion.copy(a.quaternion).multiply(el.quaternion).invert().multiply(WQ);hd.position.set(0,0,-FIG.hand).sub(PV.set(0,0,-FIG.elbow-FIG.hand).applyQuaternion(hd.quaternion));M.fig.fp=1}
-/* and her bow as she draws it: the bow arm goes out to the middle (R), the other hand takes the string (on), brings it back past the lens with the arrow
-   (back) and flies open as the arrow leaves (go). The shared pose turns her side on, which would put her upper arm in front of her eyes */
-const FPB={R:{s:[20.5,.7,-2.2],h:[31.5,-1.4,30.2]},on:{s:[20.5,-1.2,-2.3],h:[29.1,-1.2,30.2]},back:{s:[14.5,.4,-3.4],h:[21.8,1.7,30.8]},go:{s:[10,4,-3.8],h:[16,8,29.5]}},
+/* and her bow: at rest it stands beside her wrist (rest). As she draws it the bow arm goes out to the middle (R), the other hand takes the string (on),
+   brings it back past the lens with the arrow (back) and flies open as the arrow leaves (go). The shared pose turns her side on, which would put her upper arm in front of her eyes */
+const FPB={R:{s:[20.5,.7,-2.2],h:[31.5,-1.4,30.2]},rest:{s:[18,-4,-2],h:[29,-4,30.5]},on:{s:[20.5,-1.2,-2.3],h:[27.7,.6,31.4]},back:{s:[14.5,.4,-3.4],h:[21.8,1.7,30.6]},go:{s:[10,4,-3.8],h:[16,8,29.5]}},
   FPD=new Quaternion().setFromEuler(new Euler(.3,-1.5,0)),OR={s:[0,0,0],h:[0,0,0]},OL={s:[0,0,0],h:[0,0,0]},mixO=(o,a,b,k)=>{for(let i=0;i<3;i++){o.s[i]=lerp(a.s[i],b.s[i],k);o.h[i]=lerp(a.h[i],b.h[i],k)}return o};
-const bowAct=h=>h.mk==='bow'&&(h.act==='wind'||h.act==='hold'||h.act==='hit'),drawn=h=>h.act==='wind'?soft((h.u||0)*1.25):h.act==='hold'?soft(.55+.45*Math.min(1,(h.u||0)*1.6)):1;
-export const fpBow=(M,h)=>!!(M.fig.arrow&&bowAct(h));
-export function fpHold(M,k,WR,WL,h){const F=M.fig,m=h.mk==='bow'&&F.arrow?soft((M.mv||0)*1.2):0,on=bowAct(h),go=h.act==='hit'?clamp(((h.u||0)-.04)/.1,0,1):on?0:1;
+/* which way the bow points in first person, at rest and drawn: the wood in her fist, the string free on the inner side of her wrist */
+export const FPG=[new Quaternion().setFromEuler(new Euler(.58,-.12,-.85,'ZYX')),new Quaternion().setFromEuler(new Euler(.28,-.14,-.18,'ZYX'))];
+export const bowAct=h=>h.mk==='bow'&&(h.act==='wind'||h.act==='hold'||h.act==='hit');export const drawn=h=>h.act==='wind'?soft((h.u||0)*1.25):h.act==='hold'?soft(.55+.45*Math.min(1,(h.u||0)*1.6)):1;
+/* the bow in her hand: her own, or the watcher's (bow.js) */
+const bowIn=M=>M.fig.bow||(M.wpnG&&M.wpnG.userData.spare?M.wpnG:null);
+export const fpBow=(M,h)=>!!(bowIn(M)&&bowAct(h));
+export function fpHold(M,k,WR,WL,h){const F=M.fig,B=bowIn(M),m=h.mk==='bow'&&B?soft((M.mv||0)*1.2):0,on=bowAct(h),go=h.act==='hit'?clamp(((h.u||0)-.04)/.1,0,1):on?0:1;
   // her eyes stay where they are while she braces for the shot, so her arms do too (up)
-  const up=-(M.body.position.z+M.inner.position.z)*m;M.inner.rotation.z*=1-m;k=lerp(k,1,m);mixO(OR,FPW.R,FPB.R,m);mixO(OL,FPB.on,FPB.back,drawn(h));mixO(OL,OL,FPB.go,go);mixO(OL,FPW.L,OL,m);for(const o of [OR,OL]){o.s[2]+=up;o.h[2]+=up}M.armR.position.lerp(F.sh[0],m);M.armL.position.lerp(F.sh[1],m);
-  fpLady(M,M.armR,M.elR,M.hdR,OR,WR.slerp(FPD,m),k);fpLady(M,M.armL,M.elL,M.hdL,OL,WL,k);
-  if(on&&go<=0&&m>.5){F.arrow.visible=true;F.arrow.position.set(...OL.h);D.set(OR.h[0],OR.h[1],OR.h[2]+1.2).sub(F.arrow.position).normalize();F.arrow.quaternion.setFromUnitVectors(X.set(1,0,0),D);F.string()}}
+  const up=-(M.body.position.z+M.inner.position.z)*m;M.inner.rotation.z*=1-m;k=lerp(k,1,m);mixO(OR,B?FPB.rest:FPW.R,FPB.R,m);mixO(OL,FPB.on,FPB.back,drawn(h));mixO(OL,OL,FPB.go,go);mixO(OL,FPW.L,OL,m);for(const o of [OR,OL]){o.s[2]+=up;o.h[2]+=up}M.armR.position.lerp(F.sh[0],m);M.armL.position.lerp(F.sh[1],m);
+  WR.slerp(FPD,m);if(B){F.aim=0;B.quaternion.copy(WR).invert().multiply(Q.copy(FPG[0]).slerp(FPG[1],m))}fpLady(M,M.armR,M.elR,M.hdR,OR,WR,k);fpLady(M,M.armL,M.elL,M.hdL,OL,WL,k);
+  if(F.arrow&&on&&go<=0&&m>.5){F.arrow.visible=true;F.arrow.position.set(...OL.h);D.set(OR.h[0],OR.h[1]+BOW.rest[0],OR.h[2]+BOW.rest[1]).sub(F.arrow.position).normalize();F.arrow.quaternion.setFromUnitVectors(X.set(1,0,0),D);F.pull=drawn(h)*m;F.string()}}
 /* before the attack's pose: hips over the standing foot, shoulders the other way, arms close, slow breath, now and then a hand to her braid */
 /* t0: the clock itself (t stands still for whoever asked for less motion; the slow shift of weight stays, as for everyone) */
 export function grace(M,h,t,t0,dt,posed,down){const F=M.fig,e=k=>posed?1:1-Math.exp(-dt*k),ph=M.stepPh=h.ph!==undefined?h.ph:(h.walk||0)/4*Math.PI*2,c=Math.cos(ph),s=Math.sin(ph),still=h.still?0:1,p0=(M.phase||0)*5;
@@ -143,7 +163,7 @@ export function grace(M,h,t,t0,dt,posed,down){const F=M.fig,e=k=>posed?1:1-Math.
   // a slower breath than the others'
   const b=Math.sin(t*1.45+p0)*still;M.inner.position.z+=i*(.3*b-.5*Math.sin(t*2.4+p0));M.armL.position.z=M.armR.position.z=28+.22*b*i-.2;
   // narrower and shorter steps, arms close to the body
-  M.legL.rotation.y*=1-.14*l;M.legR.rotation.y*=1-.14*l;const cl=.6*w;M.armL.rotation.x=lerp(M.armL.rotation.x,.07,cl);M.armR.rotation.x=lerp(M.armR.rotation.x,-.09,cl);M.armL.rotation.y*=1-.22*l-.3*r;M.armR.rotation.y*=1-.22*l-.3*r;
+  M.legL.rotation.y*=1-.14*l;M.legR.rotation.y*=1-.14*l;const cl=.6*w;M.armL.rotation.x=lerp(M.armL.rotation.x,.07,cl);M.armR.rotation.x=lerp(M.armR.rotation.x,-.09,F.bow?0:cl);M.armL.rotation.y*=1-.22*l-.3*r;M.armR.rotation.y*=1-.22*l-.3*r;
   // the wind where she stands, in her own frame
   {const d=WXU.wdir.value,a=still*WXU.wind.value*(.25+.75*(h.x===undefined?0:gustAt(h.x,h.y)[0])),cf=Math.cos(h.face||0),sf=Math.sin(h.face||0),k=e(3);F.wx+=((d.x*cf+d.y*sf)*a-F.wx)*k;F.wy+=((d.y*cf-d.x*sf)*a-F.wy)*k}
   // a hand to her braid for three seconds in every eleven, when the hand is free
@@ -152,7 +172,7 @@ export function grace(M,h,t,t0,dt,posed,down){const F=M.fig,e=k=>posed?1:1-Math.
 /* after the attack's pose: the legs reach for where each foot goes, so knees bend and soles lie flat whether she stands, walks, kneels or lands; the
    elbows; the bow drawn to her cheek; and a lighter spring in jumps, dodges and blows */
 export function graceLimbs(M,h,t,down){const F=M.fig;if(F.fp){F.fp=0;for(const q of [M.hdL,M.hdR]){q.quaternion.identity();q.position.set(0,0,FIG.elbow)}}
-  const mv=M.mv||0,k=1-mv,w=down||F.fl?0:M.wk,r=F.run*w,l=w-r,i=F.fl?0:F.idle*(1-w)*k,ph=M.stepPh||0,s=Math.sin(ph),c=Math.cos(ph),ws=F.ws,SW=M.sw===undefined?1:M.sw,E=F.bend?[(-.2+(F.bend[0]+.2)*SW)*k,(-.2+(F.bend[1]+.2)*SW)*k]:[-.2*k,-.2*k],still=h.still?0:1;
+  const mv=M.mv||0,k=1-mv,w=down||F.fl?0:M.wk,r=F.run*w,l=w-r,i=F.fl?0:F.idle*(1-w)*k,ph=M.stepPh||0,s=Math.sin(ph),c=Math.cos(ph),ws=F.ws,SW=M.sw===undefined?1:M.sw,E=F.bend?[(-.2+(F.bend[0]+.2)*SW)*k,(-.2+(F.bend[1]+.2)*(F.bow?Math.min(1,SW*1.9):SW))*k]:[-.2*k,-.2*k],still=h.still?0:1;
   const air=h.jump>=0?h.jump:h.air>=0?h.air:-1,sit=h.seated?1:h.sit>0?h.sit:0,blow=mv>.01&&!down&&h.act==='hit'&&!(h.cs>0)?Math.sin(Math.min(1,(h.u||0)/.62)*Math.PI)*mv*still:0;M.body.position.z+=1.1*blow;
   // knees for a body that is not standing on the ground
   let a=.05,b=.05;if(air>=0&&!down){const u=Math.sin(Math.min(1,air)*Math.PI);a+=.95*u;b+=1.25*u}if(h.dash>=0){const n=Math.min(1,Math.sin(clamp(h.dash,0,1)*Math.PI)*1.5);a+=1.75*n;b+=1.75*n;E[0]-=1.5*n;E[1]-=1.1*n}
@@ -170,12 +190,13 @@ export function graceLimbs(M,h,t,down){const F=M.fig;if(F.fp){F.fp=0;for(const q
       // flat on the ground, heel first in front and off the toes behind
       const flat=up>.01?.45:1-clamp(Math.abs(phi)-.16,0,.5)*(w?1.5:phi>0?1:0);P=-psi*flat*g}
     kn.rotation.y=K;an.rotation.set(down?0:-(leg.rotation.x+tip)*.95,F.fl&&!down&&!sit?.55:clamp(P,-.95,.95),0)}
-  E[0]+=w*k*(-.1-.25*Math.max(0,c))-1.1*r*k;E[1]+=w*k*(-.1-.2*Math.max(0,-c))-.75*r*k-.12*i;
+  E[0]+=w*k*(-.1-.25*Math.max(0,c))-1.1*r*k;E[1]+=(w*k*(-.1-.2*Math.max(0,-c))-.75*r*k)*(F.bow?.2:1)-.12*i;
   if(F.touch>.001)E[0]=lerp(E[0],-F.elT,F.touch*k);
   // the bow: the string comes back to her cheek with the elbow high, an arrow on it, and the hand flies open when it is let go
   const pull=mv>.01&&!down&&!h.fp&&bowAct(h);if(F.arrow)F.arrow.visible=false;
-  if(pull){const u=h.u||0,go=h.act==='hit'?clamp((u-.04)/.1,0,1):0,back=drawn(h),e=M.armR,L=FIG.elbow+FIG.hand;TO.set(0,0,-L-.4).applyQuaternion(e.quaternion).add(e.position);
-    const bx=TO.x,by=TO.y,bz=TO.z;TO.set(lerp(bx-2.6,5.4,back),lerp(by,2.6,back),lerp(bz,28.4,back));if(go){TO.x-=6*go;TO.y+=5.6*go;TO.z+=1.4*go}
+  if(F.arrow){F.pull=0;F.aim=pull?mv:0}
+  if(pull){const u=h.u||0,go=h.act==='hit'?clamp((u-.04)/.1,0,1):0,back=drawn(h),e=M.armR,d=F.dir||PV;d.set(1,0,0).applyQuaternion(Q.copy(M.body.quaternion).multiply(M.inner.quaternion).invert());
+    TO.set(0,0,-FIG.elbow-6.7).applyQuaternion(e.quaternion).add(e.position);const n=Math.hypot(d.x,d.y)||1;TO.x-=d.y/n*BOW.rest[0];TO.y+=d.x/n*BOW.rest[0];TO.z+=BOW.rest[1];TO.addScaledVector(d,lerp(BOW.string,-BOW.draw,back)-6*go);if(go){TO.y+=5.6*go;TO.z+=1.4*go}
     const B=reachTo(M.armL,TO,-.8,.75,.35,mv);E[0]=lerp(E[0],-B,mv);
-    if(F.arrow&&!go){F.arrow.visible=true;F.arrow.position.copy(TO);D.set(bx,by,bz).sub(TO).normalize();F.arrow.quaternion.setFromUnitVectors(X.set(1,0,0),D)}}
+    if(F.arrow&&!go){F.arrow.visible=true;F.arrow.position.copy(TO);F.arrow.quaternion.setFromUnitVectors(X.set(1,0,0),d);F.pull=back*mv}}
   if(h.fp)E[0]=E[1]=0;M.elL.rotation.y=E[0];M.elR.rotation.y=E[1]}

@@ -1,14 +1,20 @@
 /* The animals (owner request 2026-12-22, b10): birds, cats, dogs, rabbits, cows, goats, foxes, butterflies and fish, three looks each, as solid
-   block bodies with joints, so they look right from every side. The rules (game.js FAUNA) say where each one is and what it is doing (st: 0 standing,
+   bodies with joints, so they look right from every side. The rules (game.js FAUNA) say where each one is and what it is doing (st: 0 standing,
    1 eating, 2 walking, 3 running, 4 in the air, 5 dead); here is how that looks. Every animal is one skinned mesh on its own bones, so it is one
    draw (until 2026-12-23 each joint was a mesh: 4 to 9 draws). Forward is +x, left is +y, up is +z, feet at z 0.
-   The cow and the cat have the new bodies (beasts.js, Z-251); the other seven are still made of boxes, here.
+   The bodies are in beasts.js (the tools, how four legs move, cow and cat), beasts-land.js (dog, fox, goat and rabbit) and beasts-wing.js (birds,
+   butterflies and fish; Z-251). The box bodies of 2026-12-22 are still below, only for the editor to compare with ({old:1}); the game never draws them.
    Looks can be changed and added in tools/animal-editor.html, which saves models/animals/animals.json: tools/build.py puts it in the page and the
    page gives it to setLooks. */
 import {BufferGeometry,BufferAttribute,BoxGeometry,Bone,Color,Group} from '../vendor/three.module.js';
 import {LITE} from './joined.js';
 import {GROUND} from './weather.js';
-import {PLANS,skinned,shade,legsOf,poseQuad} from './beasts.js';
+import {PLANS as HERD,skinned,shade,legsOf,poseQuad} from './beasts.js';
+import {LAND} from './beasts-land.js';
+import {WING} from './beasts-wing.js';
+
+/* the new bodies: every kind that has one (the editor compares them with the old boxes) */
+export const PLANS=Object.assign({},HERD,LAND,WING);
 
 export const ST={idle:0,eat:1,walk:2,run:3,fly:4,dead:5};
 const GLOW=.26,C=new Color(),PI=Math.PI,sin=Math.sin,cos=Math.cos,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lp=(a,b,k)=>a+(b-a)*k;
@@ -23,15 +29,15 @@ export function weld(boxes){const P=[],N=[],K=[],L=[],I=[];let n=0;for(const [w,
    changes the shape (spots, shag: long hair, bib: black with white, curl and flop: tail and ears, big) */
 const EYE=0x17130f,PINK=0xd89a90,HOOF=0x2a221c,HORN=0xd8cba8,GOATHORN=0x8a7a5c;
 export const LOOKS={
-  bird:[{name:'Robin',c:0x7a5a3c,d:0x5c4028,l:0xd8643a,b:0xe0b040},{name:'Bluebird',c:0x3f7cc4,d:0x2a5a98,l:0xf0ead8,b:0x4a4438},{name:'Crow',c:0x2c2a34,d:0x1a1822,l:0x3a3846,b:0x3a3430,big:1.35}],
+  bird:[{name:'Robin',c:0x7a5a3c,d:0x5c4028,l:0xd8643a,b:0xe0b040,bib:1},{name:'Bluebird',c:0x3f7cc4,d:0x2a5a98,l:0xf0ead8,b:0x4a4438},{name:'Crow',c:0x2c2a34,d:0x1a1822,l:0x3a3846,b:0x3a3430,big:1.35}],
   cat:[{name:'Orange tabby',c:0xd98a3c,d:0xb4662a,l:0xf4e6cc,e:0x8fae3a,n:PINK},{name:'Grey tabby',c:0x8a8782,d:0x5e5b58,l:0xe4e0d8,e:0xd8b040,n:PINK,cheek:1},{name:'Black and white',c:0x26232a,d:0x18161c,l:0xf2efe8,e:0xb8d04a,n:PINK,bib:1}],
-  dog:[{name:'Shiba',c:0xc98a48,d:0xa06a34,l:0xf2e4c8,curl:1},{name:'Spotted hound',c:0xf0ece2,d:0x4a3626,l:0xffffff,flop:1,spots:1},{name:'Black and tan',c:0x3a3230,d:0x241e1e,l:0xb87840}],
-  rabbit:[{name:'Brown',c:0x9a7450,d:0x7a5838,l:0xeadcc4},{name:'White',c:0xf2efe8,d:0xd8d2c6,l:0xffffff},{name:'Grey lop',c:0x7e7c80,d:0x5e5c62,l:0xd8d6d4,flop:1}],
+  dog:[{name:'Shiba',c:0xc98a48,d:0xa06a34,l:0xf2e4c8,e:0x4a2a14,curl:1},{name:'Spotted hound',c:0xf0ece2,d:0x4a3626,l:0xffffff,e:0x7a4a20,flop:1,spots:1},{name:'Black and tan',c:0x3a3230,d:0x241e1e,l:0xb87840,e:0x5a3214}],
+  rabbit:[{name:'Brown',c:0x9a7450,d:0x7a5838,l:0xeadcc4,e:0x3a2010},{name:'White',c:0xf2efe8,d:0xd8d2c6,l:0xffffff,e:0x4a2a20},{name:'Grey lop',c:0x7e7c80,d:0x5e5c62,l:0xd8d6d4,e:0x2a2024,flop:1}],
   cow:[{name:'Dairy',c:0xf2efe8,d:0x26221f,l:0xe8b8a8,h:HORN,spots:1},{name:'Brown',c:0x8a5432,d:0x6a3c22,l:0xe8d4b8,h:HORN},{name:'Highland',c:0xb0622c,d:0x8c4a1e,l:0xe0b080,h:HORN,shag:1}],
-  goat:[{name:'White',c:0xece6d8,d:0xc8bfae,l:0xffffff,h:GOATHORN},{name:'Brown',c:0x8a6a4a,d:0x4a3626,l:0xe4d4b8,h:GOATHORN},{name:'Black',c:0x34302e,d:0x201c1c,l:0xc8bca8,h:GOATHORN,big:1}],
-  fox:[{name:'Red',c:0xd8642a,d:0x3a2620,l:0xf6eee0},{name:'Arctic',c:0xe8ecf0,d:0xc0c8d0,l:0xffffff},{name:'Silver',c:0x4a4a54,d:0x22222a,l:0xb8bcc4}],
-  butterfly:[{name:'Orange',c:0xf0a030,d:0x2a1a10,l:0xffe0a0},{name:'Blue',c:0x4a9ae8,d:0x14243c,l:0xc8ecff},{name:'White',c:0xf4f0e0,d:0x8a7a60,l:0xf0b0c8}],
-  fish:[{name:'Goldfish',c:0xf07a30,d:0xc85418,l:0xfff0d8},{name:'Silver',c:0xa8bcc8,d:0x5a7488,l:0xeef4f6},{name:'Pike',c:0x6a8a4a,d:0x46602e,l:0xe0dca8}]};
+  goat:[{name:'White',c:0xece6d8,d:0xc8bfae,l:0xffffff,h:GOATHORN,e:0xd8a43a,fleece:1},{name:'Brown',c:0x8a6a4a,d:0x4a3626,l:0xe4d4b8,h:GOATHORN,e:0xd8a43a,stripe:1},{name:'Black',c:0x34302e,d:0x201c1c,l:0xc8bca8,h:GOATHORN,e:0xe0b040,stripe:1,big:1}],
+  fox:[{name:'Red',c:0xd8642a,d:0x3a2620,l:0xf6eee0,e:0xd89a2c},{name:'Arctic',c:0xe8ecf0,d:0xc0c8d0,l:0xffffff,e:0xb8862c,snow:1},{name:'Silver',c:0x4a4a54,d:0x22222a,l:0xb8bcc4,e:0xe0a830}],
+  butterfly:[{name:'Orange',c:0xf0a030,d:0x2a1a10,l:0xffe0a0,veins:1},{name:'Blue',c:0x4a9ae8,d:0x14243c,l:0xc8ecff,sheen:1},{name:'White',c:0xf4f0e0,d:0x8a7a60,l:0xf0b0c8,tips:1}],
+  fish:[{name:'Goldfish',c:0xf07a30,d:0xc85418,l:0xfff0d8,e:0xfff8ec,round:1},{name:'Silver',c:0xa8bcc8,d:0x5a7488,l:0xeef4f6,e:0xebdeab},{name:'Pike',c:0x6a8a4a,d:0x46602e,l:0xe0dca8,e:0xe4d284,long:1}]};
 export const SIZE={bird:1,cat:1.3,dog:1.45,rabbit:1.15,cow:1.9,goat:1.6,fox:1.4,butterfly:1.05,fish:1.35};
 
 /* ---- what the editor may change ----
@@ -137,7 +143,7 @@ function boxed(kind,o,s){const Q=QUAD[kind],list=[],id={},rest={},P=[],N=[],K=[]
 /* how a look is built, once: its corners, its bones, and what its legs need to know. old: the boxes a new body has replaced (for the editor) */
 const ONE={all:1,body:1,legs:1,neck:1,head:1,ears:1,tail:1,horns:1,wings:1};
 function make(kind,o,old,fine){const s=Object.assign({},ONE,o.size);if(!PLANS[kind]||old)return boxed(kind,o,s);
-  const R=PLANS[kind](Object.assign({h:HORN,n:PINK,e:0x8fae3a},o),s,fine),B=R.B;legsOf(R);return{geo:B.geo(),list:B.bones.map(b=>({name:b.name,up:b.parent&&b.parent.isBone?B.id[b.parent.name]:-1,at:b.userData.at})),rig:R}}
+  const R=PLANS[kind](Object.assign({h:HORN,n:PINK,e:EYE},o),s,fine),B=R.B,geo=B.geo();if(!R.pose)legsOf(R,geo);return{geo,list:B.bones.map(b=>({name:b.name,up:b.parent&&b.parent.isBone?B.id[b.parent.name]:-1,at:b.userData.at})),rig:R}}
 /* one animal. v: the number of its look, or a look of its own (the editor's; then nothing is kept for others) */
 export function animalModel(kind,v,opt={}){const own=v&&typeof v==='object',i=own?0:(v|0)%looksOf(kind).length,o=own?v:looksOf(kind)[i],fine=LITE.on||opt.light?.6:1,key=kind+i+(opt.old?'o':'')+fine;
   let t=own?null:READY.get(key);if(!t){t=make(kind,o,opt.old,fine);if(!own)READY.set(key,t)}
@@ -160,8 +166,8 @@ export function poseAnimal(M,h,t){const dt=M.lastT===undefined?0:cl(t-M.lastT,0,
   const T=h.still?0:t+id*1.7,wet=GROUND.wet(h.x,h.y),flat=wet?GROUND.water:GROUND.stand(h.x,h.y),gz=st===ST.fly&&k!=='fish'||k==='butterfly'?ea('g',flat,2.5):M.u.g=flat;let z=gz+(h.z||0);
   const dead=ea('dead',st===ST.dead?1:0,10),I=M.inner;I.position.set(0,0,0);I.rotation.set(0,0,0);
   if(M.rig){// the new bodies: beasts.js moves the joints
-    let df=(h.face||0)-(M.lf===undefined?h.face||0:M.lf);M.lf=h.face||0;df=((df+PI)%(PI*2)+PI*2)%(PI*2)-PI;poseQuad(M,{st,T,dt,ea,v:M.sp/S,turn:dt?df/dt:0,dead,id,wet,still:!!h.still,do:h.do});if(wet)z-=M.rig.hip*S*.62;
-    if(dead>.01){I.rotation.x=dead*PI/2*.96;I.position.z=lp(0,M.rig.wide*.96,dead)}}
+    let df=(h.face||0)-(M.lf===undefined?h.face||0:M.lf);M.lf=h.face||0;df=((df+PI)%(PI*2)+PI*2)%(PI*2)-PI;const E={st,T,dt,ea,v:M.sp/S,turn:dt?df/dt:0,dead,live:1-dead,id,wet,still:!!h.still,do:h.do,h,S,z,gz};
+    if(M.rig.pose){const q=M.rig.pose(M,E);if(q!==undefined)z=q}else{poseQuad(M,E);if(wet)z-=M.rig.hip*S*.62;if(dead>.01){I.rotation.x=dead*PI/2*.96;I.position.z=lp(0,M.rig.wide*.96,dead)}}}
   else if(QUAD[k]){const Q=QUAD[k],go=st===ST.walk||st===ST.run,mv=ea('mv',go?1:0),run=ea('run',st===ST.run?1:0,6),eat=ea('eat',st===ST.eat?1:0,4),hop=k==='rabbit',wide=k==='cow'||k==='goat';
     M.ph+=dt*Math.max(go?3:0,M.sp/S*(hop?.13:lp(.3,.16,run)));const p=M.ph,legs={fl:0,br:.25,fr:PI,bl:PI+.25};
     // walking: diagonal legs; running: the front pair and the hind pair in turn, the back bending; a rabbit hops with both pairs together

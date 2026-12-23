@@ -5,7 +5,7 @@
    of the picture when they face you, z up. */
 import {Group,Mesh,InstancedMesh,BoxGeometry,BufferGeometry,BufferAttribute,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Vector3,Quaternion,Euler,Matrix4,
   CustomBlending,AddEquation,SrcAlphaFactor,OneMinusSrcAlphaFactor,ZeroFactor,OneFactor} from '../vendor/three.module.js';
-import {MOVES,HERO_MOVES,FORM_MOVES,GAITS,HIT,MOVE_ROW,movePose,pointTo,comboOf,POV_FIRST} from './moves.js';
+import {MOVES,HERO_MOVES,FORM_MOVES,WATCH_BOW,GAITS,HIT,MOVE_ROW,movePose,pointTo,comboOf,POV_FIRST} from './moves.js';
 import {idlePose,idleProps} from './idle.js';
 import {FLU,flameMesh,flameOf} from './fires.js';
 import {grace,graceLimbs} from './women.js';
@@ -54,7 +54,20 @@ function joinRound(list,tone){let nv=0,ni=0;const flat=[],round=[];for(const r o
       if(l>1e-6)V.set(dx/l,dy/l,dz/l);else V.set(T.N[v*3],T.N[v*3+1],T.N[v*3+2]);if(turn)V.applyQuaternion(Q);N[d]=V.x*127;N[d+1]=V.y*127;N[d+2]=V.z*127;K[d]=cr;K[d+1]=cg;K[d+2]=cb;L[(a+v)*2]=lit;L[(a+v)*2+1]=0}
     for(let i=0;i<T.I.length;i++)I[q++]=T.I[i]+a;a+=T.n}
   const g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(P,3));g.setAttribute('normal',new BufferAttribute(N,3,true));g.setAttribute('color',new BufferAttribute(K,3,true));g.setAttribute('lit',new BufferAttribute(L,2,true));g.setIndex(new BufferAttribute(I,1));return g}
-export function joinGeo(list,tone,smooth){if(smooth&&!LITE.now)return joinRound(list,tone);if(LITE.now)list=list.filter(r=>r.g||Math.max(r.w,r.d,r.h)>=LITE.min);
+/* A bar swept along a curve, smooth and tapering, with a point or a band where wanted (a bow, an arrowhead): it is joined into its part's mesh like the boxes.
+   R: rings [x, y, z, how thick across the bend, how wide to the side (y), colour]; two rings in one place make a step. n: its sides, k: how much lighter its front is */
+export function rodOf(R,n,k){const P=[],N=[],K=[],I=[],m=R.length,far=(i,d)=>{let j=i+d;while(R[j]&&Math.hypot(R[j][0]-R[i][0],R[j][1]-R[i][1],R[j][2]-R[i][2])<1e-3)j+=d;return R[j]||R[i]},T=new Vector3(),X=new Vector3(),Y=new Vector3(0,1,0);
+  const put=(x,y,z,a,b,c,col)=>{P.push(x,y,z);N.push(a*127,b*127,c*127);C.setHex(col);const l=(1+k*a)*255;K.push(...[C.r,C.g,C.b].map(v=>Math.max(0,Math.min(255,v*l))))};
+  R.forEach((r,i)=>{const u=far(i,1),v=far(i,-1);T.set(u[0]-v[0],u[1]-v[1],u[2]-v[2]).normalize();X.crossVectors(Y,T).normalize();
+    for(let j=0;j<n;j++){const a=(j+.5)/n*Math.PI*2,c=Math.cos(a),s=Math.sin(a),p=Math.sign(c)*Math.abs(c)**.75*r[3]/2,q=Math.sign(s)*Math.abs(s)**.75*r[4]/2,l=Math.hypot(c*r[4],s*r[3])||1,nx=c*r[4]/l,ny=s*r[3]/l;put(r[0]+X.x*p,r[1]+X.y*p+q,r[2]+X.z*p,X.x*nx,X.y*nx+ny,X.z*nx,r[5])}
+    if(i)for(let j=0;j<n;j++){const a=(i-1)*n+j,b=(i-1)*n+(j+1)%n;I.push(a,a+n,b,b,a+n,b+n)}
+    if(!i||i===m-1){T.multiplyScalar(i?1:-1);const o=i*n;R[i].cap=[r,T.x,T.y,T.z,o]}});
+  for(const i of [0,m-1]){const [r,x,y,z,o]=R[i].cap,e=P.length/3;put(r[0],r[1],r[2],x,y,z,r[5]);for(let j=0;j<n;j++){const a=o+j,b=o+(j+1)%n;i?I.push(e,b,a):I.push(e,a,b)}}return{P,N,K,I}}
+function withRods(g,rods,tone){const old=g.attributes,n0=old.position.count,nv=rods.reduce((a,r)=>a+r.m.P.length/3,0),P=new Float32Array((n0+nv)*3),N=new Int8Array((n0+nv)*3),K=new Uint8Array((n0+nv)*3),L=new Uint8Array((n0+nv)*2),I=new Uint32Array(g.index.count+rods.reduce((a,r)=>a+r.m.I.length,0));
+  P.set(old.position.array);N.set(old.normal.array);K.set(old.color.array);L.set(old.lit.array);I.set(g.index.array);let a=n0,q=g.index.count;const tn=tone?tone[0]:1;
+  for(const {m} of rods){P.set(m.P,a*3);N.set(m.N,a*3);K.set(m.K.map(v=>Math.min(255,v*tn)),a*3);for(let i=0;i<m.P.length/3;i++)L[(a+i)*2]=BODY_LIT*255;for(const i of m.I)I[q++]=i+a;a+=m.P.length/3}
+  g.dispose();const o=new BufferGeometry();o.setAttribute('position',new BufferAttribute(P,3));o.setAttribute('normal',new BufferAttribute(N,3,true));o.setAttribute('color',new BufferAttribute(K,3,true));o.setAttribute('lit',new BufferAttribute(L,2,true));o.setIndex(new BufferAttribute(I,1));return o}
+export function joinGeo(list,tone,smooth){const rods=list.filter(r=>r.m);if(rods.length)return withRods(joinGeo(list.filter(r=>!r.m),tone,smooth),rods,tone);if(smooth&&!LITE.now)return joinRound(list,tone);if(LITE.now)list=list.filter(r=>r.g||Math.max(r.w,r.d,r.h)>=LITE.min);
   let n=0;for(const r of list)for(let f=0;f<6;f++)if(r.f===undefined||r.f>>SIDE[f]&1)n++;
   const P=new Float32Array(n*12),N=new Int8Array(n*12),K=new Uint8Array(n*12),L=new Uint8Array(n*8),I=new Uint32Array(n*6);let a=0,q=0;
   for(const r of list){const turn=r.rx||r.ry||r.rz;if(turn)Q.setFromEuler(E.set(r.rx,r.ry,r.rz));C.setHex(r.c);const tn=tone&&!r.g?tone[r.lit===undefined?0:1]:1,cr=C.r*255*tn,cg=C.g*255*tn,cb=C.b*255*tn,lit=(r.lit===undefined?BODY_LIT:r.lit)*255,gl=r.g?255:0;
@@ -82,6 +95,8 @@ export function joinRig(M,key){
   const p=(pa,w,d,h,c,x,y,z,g,rx,ry,rz)=>push(lists,pa,{w,d,h,c,x,y,z,g:g?1:0,rx:rx||0,ry:ry||0,rz:rz||0});
   const veil=(pa,w,d,h,c,x,y,z,rx,ry,rz)=>push(veils,pa,{w,d,h,c,x,y,z,g:1,rx:rx||0,ry:ry||0,rz:rz||0});
   const A=(pa,rows)=>{for(const r of rows)p(pa,...r)};
+  /* not for a group that is fixed (fix): only boxes are moved to the part above */
+  const rod=(pa,rings,o={})=>push(lists,pa,{m:rodOf(rings,LITE.now?5:o.n||8,o.k===undefined?.16:o.k)});
   const g=(pa,x,y,z,rx,ry,rz)=>{const o=new Group();o.position.set(x||0,y||0,z||0);o.rotation.set(rx||0,ry||0,rz||0);pa.add(o);return o};
   /* a group that never moves (a crown, a bun, the links of a feeler): its boxes are drawn with the part it hangs on, so it costs no piece of its own */
   const still=[],fix=q=>{still.push(q);return q},deep=q=>{let n=0;for(;q;q=q.parent)n++;return n};
@@ -131,7 +146,9 @@ export function joinRig(M,key){
   /* a flame standing on a point: cols from its heart to its tip. The owner's own flame nearest that colour (fires.js), flaring up in an attack and
      swaying on the move; the blocks are what is drawn until his picture has loaded. A small one inside another (n under 10) is only blocks. */
   const flame=(pa,x,y,z,o={})=>{const n=o.n||12,r=o.r||2,H=o.h||9,s=o.s||2.6,cols=o.cols||[0xffc858,0xff9a30,0xff641c,0xc03018],sp=o.sp||1.7;if(n>=10){const f=flameMesh(pa,x,y,z-H*.12,H*1.3,flameOf(cols[cols.length>>1]),'idle',rnd(n+x+z)*3);(M.vmeshes||(M.vmeshes=[])).push({material:{dispose(){}},dispose:f.dispose});
-      live.push((h,t)=>{f.visible=FLU.ready;if(FLU.ready)f.userData.set(h.still?'idle':h.atk||h.anim==='attack'||h.anim==='cast'||h.anim==='charge'||h.anim==='beam'?'flare':h.moving?'sway':'idle',t)})}
+      // the flame in the hand that pulls the string of the watcher's bow (bow.js) dies down while it pulls
+      const pull=pa===M.armL||pa===M.hdL,A=f.geometry.attributes.aA;let k=1;
+      live.push((h,t)=>{const b=pull&&M.wpnG&&M.wpnG.userData,q=b&&b.spare?1-b.k:1;if(q!==k){k=q;A.setW(0,H*1.3*k);A.needsUpdate=true}f.visible=FLU.ready&&k>.05;if(FLU.ready)f.userData.set(h.still?'idle':h.atk||h.anim==='attack'||h.anim==='cast'||h.anim==='charge'||h.anim==='beam'?'flare':h.moving?'sway':'idle',t)})}
     return motes(pa,n,(i,t,q)=>{const u=fr(t*sp+i/n+rnd(i)*.2),a=i*2.4+t*2,w=r*(1-u)*(.5+rnd(i+9)*.7);q.x=x+Math.cos(a)*w+(o.dx||0)*u*H;q.y=y+Math.sin(a)*w+(o.dy||0)*u*H;q.z=z+u*H;q.s=s*(1-u*.85)*(.6+rnd(i+4)*.6);q.c=cols[Math.min(cols.length-1,Math.floor(u*cols.length))]},{off:1})};
   /* strings, wires and lightning between two points given in the body's own frame: set(i,a,b,width) */
   const ropes=(n,c,glow)=>{const mat=loose(glow?new MeshBasicMaterial({color:c}):new MeshLambertMaterial({color:c}));mats.push(mat);const m=new InstancedMesh(UNIT,mat,n),O=new Object3D(),d=new Vector3(),z=new Vector3(0,0,1);m.frustumCulled=false;M.root.add(m);(M.vmeshes||(M.vmeshes=[])).push(m);for(let i=0;i<n;i++){O.scale.setScalar(1e-4);O.updateMatrix();m.setMatrixAt(i,O.matrix)}
@@ -152,7 +169,7 @@ export function joinRig(M,key){
     VA.set(0,0,q.o.strike==='blade'?-1:1).applyQuaternion(QA).applyQuaternion(QC);const z=(2.4-VB.z)/q.o.reach;if(VA.z>=z||z>=.98)return;
     const f=Math.hypot(VA.x,VA.y),k=Math.sqrt(1-z*z);if(f<.05)VC.set(k,0,z);else VC.set(VA.x/f*k,VA.y/f*k,z);QD.setFromUnitVectors(VA,VC);QA.premultiply(QC);QA.premultiply(QD);QA.premultiply(QC.invert())};
   /* the villain's own fighting and walking (moves.js). V0 is the pose shown now, chasing the pose asked for; mv is how much of it shows */
-  const who=key.replace(/-$/,''),mo=MOVES[who]||HERO_MOVES[who]||FORM_MOVES[who],V0=new Array(MOVE_ROW).fill(0),V1=new Array(MOVE_ROW).fill(0),QW=new Quaternion(),QL=new Quaternion(),QX=new Quaternion();M.mv=0;M.wk=0;M.gather=0;M.burst=0;
+  const who=key.replace(/-$/,''),mo0=MOVES[who]||HERO_MOVES[who]||FORM_MOVES[who],V0=new Array(MOVE_ROW).fill(0),V1=new Array(MOVE_ROW).fill(0),QW=new Quaternion(),QL=new Quaternion(),QX=new Quaternion();let mo=mo0;/* with the watcher's bow in hand everybody draws a bow (bow.js) */M.mv=0;M.wk=0;M.gather=0;M.burst=0;
   const hand=(a,S)=>{a.quaternion.slerp(S,M.mv)};
   /* A combo move's legs: an angle each from straight down in the world, so the standing leg stays under a body that leans back. A leg
      the move does not use keeps walking */
@@ -168,7 +185,7 @@ export function joinRig(M,key){
     // five minutes without a key, in third person: an act of its own (idle.js). A key ends it: the pose fades, and a spin or a flip is finished quickly
     const rest=act==='idle';let show=0;if(rest){show=h.idle?idlePose(who,h.idle.id,h.idle.t,V1,IS):0;M.tum=show&&(IS.cm.hop||IS.cm.spin||IS.cm.flip||IS.cm.roll)?{cm:IS.cm,k:IS.k}:null}else if(M.tum&&(act||(M.tum.k+=M.dt*6)>=1))M.tum=null;if(act){M.aimW=!rest||IS.aim;M.rest=rest}
     // third person: the second and third click have moves of their own, with legs, hops, turns and flips (COMBO_MOVES in moves.js)
-    const go=act==='wind'||act==='hit',cm=h.cs>0&&go?comboOf(who,h):null,mv=cm||go&&PVW.on&&!h.act0&&M.mine!==false&&POV_FIRST[who]||mo;if(act&&cm)M.cmLast=cm;
+    const go=act==='wind'||act==='hit',cm=h.cs>0&&go&&mo===mo0?comboOf(who,h):null,mv=cm||go&&PVW.on&&!h.act0&&M.mine!==false&&POV_FIRST[who]||mo;if(act&&cm)M.cmLast=cm;
     const fast=act==='hit'||!!cm,want=rest?show:act?movePose(mv,act,u,t,V1):0,flip=mv&&mv.swap&&(h.n||0)%2===1&&(act==='wind'||act==='hit');
     if(flip){for(let i=0;i<3;i++){const r=V1[i],l=V1[3+i];V1[i]=i===1?l:-l;V1[3+i]=i===1?r:-r}V1[9]*=-1;const x=V1[13];V1[13]=V1[14];V1[14]=x;V1[16]*=-1}
     if(want){if(first||rest||M.mv<.03)for(let i=0;i<MOVE_ROW;i++)V0[i]=V1[i];else{const k=e(fast?48:15);for(let i=0;i<MOVE_ROW;i++)V0[i]+=(V1[i]-V0[i])*k}}
@@ -194,15 +211,15 @@ export function joinRig(M,key){
   const things=h=>{const id=h.act==='idle'&&!h.dead&&h.idle;if(!id&&!(bits&&bits.on))return;
     if(!bits){bits={o:new Object3D(),m:[new MeshLambertMaterial({color:0xffffff}),new MeshBasicMaterial({color:0xffffff})].map(q=>{const mat=loose(q),m=new InstancedMesh(UNIT,mat,THINGS);mats.push(mat);C.setHex(0xffffff);for(let i=0;i<THINGS;i++)m.setColorAt(i,C);m.frustumCulled=false;m.userData.motes=1;M.root.add(m);(M.vmeshes||(M.vmeshes=[])).push(m);return m})}}
     D.n[0]=D.n[1]=0;bits.on=!!id;if(id)idleProps(who,id.id,id.t,D,M.root.scale.x,id.m,id.g);bits.m.forEach((m,k)=>{m.count=D.n[k];m.visible=D.n[k]>0;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true})};
-  M.tick=(h,t0)=>{const first=M.lt===undefined,dt=first?1:clamp(t0-M.lt,0,.1);M.lt=t0;M.dt=dt;const t=h.still?0:t0,e=k=>1-Math.exp(-dt*k),down=!!(h.dead||h.dash>=0),/* a body set in one pose after another with no time between (pictures, tests): nothing eases in */posed=first||!!h.still&&!(dt>0);
+  M.tick=(h,t0)=>{mo=mo0&&M.wpnG&&M.wpnG.userData.spare?M.fig?HERO_MOVES.Ranger:WATCH_BOW:mo0;const first=M.lt===undefined,dt=first?1:clamp(t0-M.lt,0,.1);M.lt=t0;M.dt=dt;const t=h.still?0:t0,e=k=>1-Math.exp(-dt*k),down=!!(h.dead||h.dash>=0),/* a body set in one pose after another with no time between (pictures, tests): nothing eases in */posed=first||!!h.still&&!(dt>0);
     if(!!h.foe!==M.foe||M.foeW!==M.wpnG){M.foe=!!h.foe;M.foeW=M.wpnG;setFoe(M,M.foe)}
     // how far the cloth lifts back: a spring (rate 7, damping .5), so capes and tails swing a little past and settle when a run
     // starts or stops, plus the forward swing from the body's own speed changes (M.swF, poseLife in voxel.js)
     {const ft=(h.moving&&!h.dead?(h.anim==='run'||h.sprint?1:.55):h.dash>=0?.8:0)+(M.swF||0)*.35;if(first){M.flow=ft;M.flowV=0}else{M.flowV=(M.flowV||0)+(49*(ft-M.flow)-7*(M.flowV||0))*dt;M.flow=clamp(M.flow+M.flowV*dt,-.35,1.4)}}
     const wk=h.moving&&!down&&!(h.jump>=0)&&!(h.air>=0)&&h.anim!=='hit'?1:0;M.wk=posed?wk:M.wk+(wk-M.wk)*e(9);
     const w=down?0:STANCE[h.anim]||0;M.sw=posed?w:(M.sw||0)+(w-(M.sw||0))*e(11);
-    if(M.stance)for(const [a,s] of [[M.armL,M.stance.L],[M.armR,M.stance.R]]){const r=a.rotation;r.set(lerp(r.x,s[0],M.sw),lerp(r.y,s[1]+r.y*.3,M.sw),lerp(0,s[2]||0,M.sw))}
-    if(mo&&!down)GAITS[mo.gait](M,M.wk,h.ph!==undefined?h.ph:(h.walk||0)/4*Math.PI*2,t);
+    if(M.stance)for(const [a,s] of [[M.armL,M.stance.L],[M.armR,M.stance.R]]){const r=a.rotation,k=a===M.armR&&M.fig&&M.fig.bow?Math.min(1,M.sw*1.9):M.sw;/* the arm with a bow stays out at the side on the move too, so the bow is in sight from behind */r.set(lerp(r.x,s[0],k),lerp(r.y,s[1]+r.y*.3,k),lerp(0,s[2]||0,k))}
+    if(mo0&&!down)GAITS[mo0.gait](M,M.wk,h.ph!==undefined?h.ph:(h.walk||0)/4*Math.PI*2,t);
     if(M.fig)grace(M,h,t,t0,dt,posed,down);
     // a blow knocks the head and shoulders back
     if(h.foe&&h.hit>0&&!down)M.body.rotation.y-=Math.min(.2,h.hit)*1.1;
@@ -220,4 +237,4 @@ export function joinRig(M,key){
   M.join=()=>{bake();let i=0;const mesh=(map,kind,mat)=>map.forEach((l,pa)=>{const k=key+(LITE.now?'~lite':'')+'|'+kind+(i++);let geo=GEO.get(k);if(!geo){geo=joinGeo(l,M.tone,SMOOTH.who.has(String(key).replace(/-$/,'')));GEO.set(k,geo)}const m=new Mesh(geo,mat);m.castShadow=kind==='s';pa.add(m)});
     mesh(lists,'s',opaque);if(veils.size){const v=veilMat(M.veilO||.62);mats.push(v);mesh(veils,'v',v)}(M.vmats||(M.vmats=[])).push(opaque);M.boxes=0;lists.forEach(l=>{M.boxes+=l.length});lists.clear();veils.clear();
     const kill=M.dispose;M.dispose=()=>{kill();mats.forEach(m=>m.dispose())}};
-  return{M,p,A,g,I,get H(){return M.head},get L(){return M.armL},get R(){return M.armR},aura,live,veil,pix,hull,cape,robe,sleeve,arm,hood,fix,light:!!LITE.now,skull,motes,flame,ropes,at,grip,stance,own:(...n)=>own.push(...n),eyes:(...c)=>{M.eyeCols=c},lerp,fr,rnd,v3:(x,y,z)=>new Vector3(x,y,z)}}
+  return{M,p,A,g,I,get H(){return M.head},get L(){return M.armL},get R(){return M.armR},aura,live,veil,pix,hull,cape,robe,sleeve,arm,hood,fix,light:!!LITE.now,skull,motes,flame,ropes,rod,at,grip,stance,own:(...n)=>own.push(...n),eyes:(...c)=>{M.eyeCols=c},lerp,fr,rnd,v3:(x,y,z)=>new Vector3(x,y,z)}}

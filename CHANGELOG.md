@@ -9,11 +9,13 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 - All 18 women have a new card and a new body, and the two look alike: a new face, new clothes in the same colours, and new hair for 15 of them. Their knees and elbows bend, and their hair and skirts swing.
 - Many of them move in their own way. Agatha walks upright, Selene glides, Pixie skips, Wren, Nova and Celeste float, Beatrix flies and Marina swims.
 - You can see the faces of Wren, Ember, Morgana, Lilith and Celeste now. They used to be dark, empty hoods.
-- June The Ranger has a side braid and draws her bow with an arrow in her fingers. In first person you see both hands draw it.
+- June The Ranger has a side braid and a new longbow, carved in one smooth curve. She holds it by its grip in her left hand and pulls the string with her right, an arrow in her fingers. In first person you see both hands draw it.
+- The bow on the watchtower is a longbow too. Every character holds it and draws it like an archer, in every view.
 - Selene The Void Empress has four black holes around her that burn with violet fire, as on her card.
 - Faces show their real skin colour in the character menu, the Warzone lobby and your round picture. Light skin used to look white there.
 - June's Berserk is a small green fire that beats and burns round her, instead of a wall of flames.
-- Cows and cats have new 3D bodies. Their knees bend and their feet stay on the ground. Cows graze and chew, and cats sit down and stretch.
+- All nine kinds of animals have new 3D bodies: birds, cats, dogs, rabbits, cows, goats, foxes, butterflies and fish. Their knees bend and their feet stay on the ground.
+- Animals behave more like themselves. Cows and goats graze, cats and dogs sit and stretch, dogs wag, rabbits stand up to look out, robins hop, crows walk, butterflies rest with their wings up and fish leap.
 - Mirror Jester hits twice as hard with everything (+2).
 - Mirror Jester has a new held attack, Broken Mirror: a fan of mirror shards flies out, turns and comes back, cutting both ways. Blue throws 3, green 5 and red 7.
 - Mirror Jester's Ability is now Mirror Copy. Press it to copy the Ability of the player nearest your aim, friend or opponent, or of an enemy villain. Press it again to use the copy once. An unused copy fades after 20 seconds. With nobody near, you leave a mirror image as before.
@@ -25,8 +27,8 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 - Dayrim can be added to a phone's home screen with its own icon. Press Add to home screen under the game modes.
 - On phones the Fullscreen button no longer covers the Dayrim name on the modes screen.
 - The picture is a normal widescreen (16 to 9) on a computer, drawn at up to 1440 lines and never stretched. Settings can make it fill the screen instead.
-- The screen is nearly clear while you play. Your round picture is at the top left with life, mana and stamina as three rings round it, and a yellow bubble for unused skill points. Your party is under it. Attacks and items are small circles at the bottom right, and the map is round.
-- The quest list, the button names, the buttons on the right and the speed meter have moved into the menu, which now fills the screen. It has new tabs for quests, your party and the controls.
+- The screen is nearly clear while you play. Your round picture is at the top left, nearly as large as the map, with life, mana and stamina as three rings round it, and a yellow bubble for unused skill points. Your party is under it. Attacks, abilities and items are circles at the bottom right, each with the key to press above it, and the map is round.
+- The quest list, the names of the abilities, the buttons on the right and the speed meter have moved into the menu, which now fills the screen. It has new tabs for quests, your party and the controls.
 - Phones have the same small screen display. All buttons sit at the left and right edges, so the middle half of the screen shows only the game.
 - Phones can play in third person and first person. Tap the camera button to change the view, drag on the right to look round, and hold Attack and drag to aim.
 - Phones use lower graphics so the game runs faster. Settings has Phone graphics: Low or Full.

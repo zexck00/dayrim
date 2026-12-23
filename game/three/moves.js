@@ -66,6 +66,9 @@ export const MOVES={
 export const FORM_MOVES={
   'Wolf Form':move('prowl',{R:[-.9,1.1,0],L:[.5,-.2,0],tw:-.45,ln:-.08,sp:.3},{R:[.35,-.5,0],L:[.6,-.6,0],tw:.5,ln:.28,fx:7,sp:.4},{R:[.5,-.8,0],L:[.7,-.8,0],tw:.35,ln:.2,fx:5,sp:.35},{hold:{R:[-.35,-.2,0],L:[.35,-.2,0],ln:.38,dz:-4,sp:.5},cast:{R:[-.7,.9,0],L:[.7,.9,0],ln:-.32,hy:-.6,dz:1}})
 };
+/* the watcher's bow in a hand that is not June's (bow.js; the women move as she does): straight arms, so the bow is pushed out in front of the middle and the
+   other hand, which bow.js lays on the string, pulls it to the chest */
+export const WATCH_BOW=move('walk',{R:[.24,.04,0],L:[-.9,0,0],rx:4,tw:.12,ln:-.02,sp:.22},{R:[.24,.1,0],L:[-.25,-.3,0],rx:4,tw:.2,ln:-.07,sp:.22},{R:[.1,-.25,0],L:[.15,-.6,0],rx:1,tw:.1,sp:.16},{hold:{R:[.24,.04,0],L:[-.9,0,0],rx:4,tw:.12,ln:-.04,dz:-1,sp:.28}});
 export const HERO_MOVES={
   // the pistol comes up level and kicks; the badge stays in the other hand. Held: both hands steady the aim
   Detective:move('stride',{R:[0,.06,0],L:[.55,-.5,0],tw:-.22,ln:-.02},{R:[0,.62,0],L:[.55,-.62,0],tw:-.3,ln:-.14,fx:-2},{R:[0,.14,0],L:[.5,-.6,0],tw:-.16},{hold:{R:[-.02,.05,0],L:[-.3,.02,0],lx:4,tw:-.1,ln:.08,sp:.25},cast:{R:[-.3,-.6,0],L:[.25,.85,0],ln:-.1,hy:-.1}}),

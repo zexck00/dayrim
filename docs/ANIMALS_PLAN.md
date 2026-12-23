@@ -1,10 +1,12 @@
 # Animals: better bodies, a 3D editor and your own models
 
-Owner's request, 2026-12-23: "import animals in dayrim, i need 3d render editing", then "create plan to fix it". **Status, 2026-12-23: the editor (step 1) and the cow and cat (step 2) are built and wait for the owner to look. The other seven animals and your own models are not started.**
+Owner's request, 2026-12-23: "import animals in dayrim, i need 3d render editing", then "create plan to fix it". **Status, 2026-12-23: the editor and all nine animals are built (steps 1 to 3), and the owner looks at them. Your own models (step 4) are not started.**
 
-The cow and the cat, before and after:
+All nine, before and after, with their other looks and in the game:
 
-![Cow and cat, before and after](animals-cow-cat.png)
+![The nine animals, before and after](animals-nine.png)
+
+More of the first two: [cow and cat](animals-cow-cat.png).
 
 The nine kinds as they were before this work, three looks each, standing (the third bird and the butterflies are flying). They are drawn at one size here; in the game a cow is much larger than a bird.
 
@@ -16,20 +18,47 @@ The nine kinds as they were before this work, three looks each, standing (the th
 
 - Choose an animal and a look. Drag to turn it, scroll to zoom, or press Close-up.
 - Play its movements, with a speed slider.
-- Stand it beside June, as tall as she is from above or in third person. The cow and the cat can also stand beside their old body.
+- Stand it beside June, as tall as she is from above or in third person, or beside its old body.
 - Change its colours and the size of each part. Undo, reset, copy a look (up to 8 looks a kind) and name it. Only controls that change something on that look are shown.
 - **Save file** downloads `animals.json`. Put it in `game/models/animals/` and build ([how](../game/models/animals/README.md)). The build refuses a broken file and says why. Added looks turn up in the game about as often as the built-in ones.
 - The browser keeps your changes between visits, so you can close the page and go on later.
 
-**The cow and the cat** (`game/three/beasts.js`): modelled bodies with rounded shapes and clean edges between colours, three looks each. Legs bend at the knee and hock, and a foot stays where it is while the body passes over it. The cow grazes, chews, flicks its ears and swishes its tail. The cat sits down when it has stood for a moment, sometimes after a stretch, and gets up to walk on.
+**The bodies.** Modelled, rounded shapes with clean edges between colours, three looks each. Legs bend at the knee and hock, and a foot stays where it is while the body passes over it. What each one does:
 
-**Cost.** Every animal, the seven old ones too, is now drawn in one go instead of 4 to 9. With 24 animals in view: about 47 drawing calls more than with none, where it was about 397, from above; 38 where it was 298, in third person. A new body has 5,900 to 7,100 triangles (the long-haired Highland cow 11,100), and about half of that on phones; the old ones had 150 to 450. The picture took the same time with old and new bodies on an M3 (16.6 ms).
+| Animal | How it looks and moves |
+|---|---|
+| Bird | Robin and bluebird hop with both feet, the crow walks. They peck, look round quickly, flick the tail and sing. The wings fold along the back and open to fly: beats, then a short glide, with the feet tucked away |
+| Cat | Sits down when it has stood for a moment, sometimes after a stretch |
+| Dog | Shiba with a curled tail, a hound with hanging ears and spots, and a black and tan dog. It wags, pants with its tongue out, sits and stretches |
+| Rabbit | Round back and long hind feet. It hops, its nose twitches, and it stands up to look out. The grey one has hanging ears |
+| Cow | Grazes, chews, flicks its ears and swishes its tail |
+| Goat | Ringed horns that curve back, a beard and level pupils. The white one has long hair |
+| Fox | Pointed face, dark socks, a thick tail with a white tip that lies round its feet when it sits. The arctic fox has short legs and small ears |
+| Butterfly | Four shaped wings with veins and dots. The hind wings beat a little behind, and it rests with its wings held up |
+| Fish | Fins with rays, a forked tail, lips and gills. The swing grows towards the tail, and a fleeing fish swings harder. It leaps nose up and lands nose down |
+
+What an animal does while it stands is drawing only: for the rules it just stands.
+
+**Where it is:** `game/three/beasts.js` (the tools, how four legs move, cow and cat), `beasts-land.js` (dog, fox, goat, rabbit) and `beasts-wing.js` (birds, butterflies, fish). The old box bodies stay in `animals.js`, only for the editor to compare with.
+
+**Cost.** Every animal is drawn in one go instead of 4 to 9. With 24 animals in view: 46 drawing calls more than with none, where it was 398, from above; 37 where it was 299, in third person. The picture took the same time with old and new bodies on an M3 (16.6 ms). Moving 27 animals takes 0.1 ms a picture (0.04 before). Triangles, and what phones get:
+
+| | Bird | Cat | Dog | Rabbit | Cow | Goat | Fox | Butterfly | Fish |
+|---|---|---|---|---|---|---|---|---|---|
+| Heaviest look | 4,160 | 7,130 | 6,290 | 5,888 | 11,128 | 7,439 | 6,330 | 1,842 | 2,760 |
+| On phones | 2,348 | 3,443 | 2,996 | 2,879 | 6,656 | 3,970 | 3,048 | 1,414 | 1,412 |
+
+The old bodies had 150 to 450. The long-haired Highland cow is the heaviest; the other cows have 6,700 at most. The file with the 3D world grew by 46 KB, to 1.4 MB.
 
 **Different from the plan below:** the bodies are smooth shapes, not finer blocks, because blocks small enough to look round cost far more. Dropping a `.glb` file into the editor comes with step 4.
+
+**Known and left:** a dead goat's horns dip into the ground where it lies, and a goldfish's back fin shows a little above the water. At the ends of the size sliders some shapes look odd, but nothing comes apart and the feet stay on the ground (540 poses of the four-legged animals measured, standing, eating, sitting, stretching and looking out).
 
 **To decide:** in third person people are drawn at half size but animals at full size, so a sitting cat reaches June's waist. It was so before too.
 
 ## What was wrong
+
+This is about the old bodies, before the work.
 
 - **They are made of a few large boxes**, while the characters have fine, rounded bodies. They look like they come from another game.
 - **Six kinds share one body plan.** Cat, dog and fox differ mostly in colour, ears and tail.
@@ -83,8 +112,8 @@ Finer, rounded blocks like the characters, with a body plan for each kind:
 ## Order
 
 1. **The editor**, showing the animals as they are. **Built 2026-12-23.**
-2. **Cow and cat in the new style.** The owner compares before and after. This sets the style. **Built 2026-12-23; the owner looks.**
-3. **The other seven.** The owner looks at a sheet of all nine.
+2. **Cow and cat in the new style.** The owner compares before and after. This sets the style. **Built 2026-12-23; the owner said to start the other seven.**
+3. **The other seven.** The owner looks at a sheet of all nine. **Built 2026-12-23; the owner looks at the [sheet](animals-nine.png).**
 4. **Your own models:** import in the editor and in the game, tried with one real file.
 5. **Finish:** speed on a phone-size screen, all test suites, docs.
 

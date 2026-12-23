@@ -1,12 +1,13 @@
-/* The animals' new bodies (Z-251, docs/ANIMALS_PLAN.md; the cow and the cat first). A body is modelled out of rounded pieces (tubes that swell and
+/* The animals' bodies (Z-251, docs/ANIMALS_PLAN.md): the tools, how four legs move, and the cow and the cat; the rest are in beasts-land.js and
+   beasts-wing.js. A body is modelled out of rounded pieces (tubes that swell and
    taper, and balls) round a set of joints: a spine that bends, a neck, a jaw, ears, a tail in links, and legs with knees, hocks and feet of their own.
    All of it is one skinned mesh, so an animal is one draw however many joints it has. Lengths are in the animal's own units: forward is +x, left is
    +y, up is +z, and it stands on z 0. Drawing only: what an animal does, and when, is in game.js (FAUNA). */
-import {Bone,BufferGeometry,BufferAttribute,Color,Group,Skeleton,SkinnedMesh,Sphere,Vector3} from '../vendor/three.module.js';
+import {Bone,BufferGeometry,BufferAttribute,Color,Quaternion,Skeleton,SkinnedMesh,Sphere,Vector3} from '../vendor/three.module.js';
 import {joinMat} from './joined.js';
 
 const PI=Math.PI,TAU=PI*2,sin=Math.sin,cos=Math.cos,ab=Math.abs,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lp=(a,b,k)=>a+(b-a)*k,soft=u=>{u=cl(u);return u*u*(3-2*u)},fr=v=>v-Math.floor(v),C=new Color();
-const LIT=.26,EYE=0x17130f,PINK=0xd89a90,HOOF=0x2a221c;
+const LIT=.26;export const EYE=0x17130f,PINK=0xd89a90,HOOF=0x2a221c;
 export const shade=(h,k)=>[16,8,0].reduce((v,b)=>v|cl(Math.round((h>>b&255)*k),0,255)<<b,0),blend=(a,b,k)=>[16,8,0].reduce((v,s)=>v|Math.round(lp(a>>s&255,b>>s&255,k))<<s,0);
 
 /* ---- one skinned mesh for a whole animal. bones: every joint in order; geo: skinIndex counts them ---- */
@@ -16,7 +17,7 @@ export function skinned(root,geo,bones,r){const mat=joinMat(),m=new SkinnedMesh(
    A space says where a part of the drawing goes: from the point o of the drawing to the point `to` of the body, k times as large (one number, or one
    for each way), tilted by `tilt` (nose down is +). r is how much thicker its pieces get. */
 export const space=(o,to,k=1,r,tilt=0)=>{const s=typeof k==='number'?[k,k,k]:k,c=cos(tilt),n=sin(tilt);return{r:r===undefined?(typeof k==='number'?k:s[1]):r,at:(x,y,z)=>{const X=(x-o[0])*s[0],Y=(y-o[1])*s[1],Z=(z-o[2])*s[2];return[to[0]+X*c+Z*n,to[1]+Y,to[2]-X*n+Z*c]},/* a direction of the drawing on the body, and the other way round */dir:v=>tilt?[v[0]*c+v[2]*n,v[1],v[2]*c-v[0]*n]:v,un:v=>tilt?[v[0]*c-v[2]*n,v[1],v[0]*n+v[2]*c]:v}};
-const crom=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
+export const crom=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
 /* fine: 1, or less for phones (fewer corners round and along) */
 export function sculpt(fine=1){const P=[],N=[],K=[],W=[],J=[],I=[],bones=[],rest={},id={};
   const bone=(name,parent,p)=>{const b=new Bone(),q=parent?rest[parent]:[0,0,0];b.name=name;b.position.set(p[0]-q[0],p[1]-q[1],p[2]-q[2]);b.userData.at=[b.position.x,b.position.y,b.position.z];if(parent)bones[id[parent]].add(b);id[name]=bones.length;rest[name]=p;bones.push(b);return b};
@@ -53,26 +54,36 @@ export function sculpt(fine=1){const P=[],N=[],K=[],W=[],J=[],I=[],bones=[],rest
   /* a small flat-sided block, for what is too small to round: a glint, a lash, a whisker. turn: about the upright, lift: nose up */
   const block=(sp,b,x,y,z,w,d,h,c,turn=0,lift=0)=>{const o=sp.at(x,y,z),k=sp.r/2,ct=cos(turn),st=sin(turn),cf=cos(lift),sf=sin(lift),X=[ct*cf,st*cf,sf],Y=[-st,ct,0],Z=[-ct*sf,-st*sf,cf],w0=[id[b],id[b],0],pt=(i,j,l)=>[0,1,2].map(a=>o[a]+X[a]*i*w*k+Y[a]*j*d*k+Z[a]*l*h*k);
     for(const [n,q] of [[X,[[1,-1,-1],[1,-1,1],[1,1,1],[1,1,-1]]],[X.map(v=>-v),[[-1,1,-1],[-1,1,1],[-1,-1,1],[-1,-1,-1]]],[Y,[[1,1,-1],[1,1,1],[-1,1,1],[-1,1,-1]]],[Y.map(v=>-v),[[-1,-1,-1],[-1,-1,1],[1,-1,1],[1,-1,-1]]],[Z,[[-1,-1,1],[-1,1,1],[1,1,1],[1,-1,1]]],[Z.map(v=>-v),[[-1,1,-1],[-1,-1,-1],[1,-1,-1],[1,1,-1]]]]){const v=q.map(e=>{const p=pt(...e);return vert(p[0],p[1],p[2],n,c,w0)});I.push(v[0],v[1],v[2],v[0],v[2],v[3])}};
+  /* a thin sheet that is seen from both sides, for fins and a butterfly's wings: rows of corners [x, y, z, place on the chain of bones]; o.col gives the
+     colour of each cell (row, column), so a line between two colours is as sharp as an edge */
+  const sheet=(sp,G,o)=>{const R=G.length,S=G[0].length,p=G.map(r=>r.map(q=>sp.at(q[0],q[1],q[2]))),seen=new Map(),to=(a,b)=>[b[0]-a[0],b[1]-a[1],b[2]-a[2]],m=o.chain.length-1,
+      // the way the sheet faces; where all its rays meet in one point, the way it faces a little further out
+      way=(i,j)=>{const x=to(p[Math.max(0,i-1)][j],p[Math.min(R-1,i+1)][j]),y=to(p[i][Math.max(0,j-1)],p[i][Math.min(S-1,j+1)]),n=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],l=Math.hypot(...n);return l>1e-6?n.map(q=>q/l):i<R-1?way(i+1,j):[0,0,1]},
+      at=(i,j,c,s)=>{const key=((i*S+j)*2+(s>0?1:0))*16777216+c;let v=seen.get(key);if(v===undefined){const h=cl(G[i][j][3]||0,0,m),k=Math.min(m,Math.floor(h));seen.set(key,v=vert(...p[i][j],way(i,j).map(q=>q*s),c,[id[o.chain[k]],id[o.chain[Math.min(m,k+1)]],h-k]))}return v};
+    for(let i=0;i<R-1;i++)for(let j=0;j<S-1;j++){const c=o.col(i,j);for(const s of [1,-1]){const a=at(i,j,c,s),b=at(i+1,j,c,s),e=at(i+1,j+1,c,s),f=at(i,j+1,c,s);if(s<0)I.push(a,b,e,a,e,f);else I.push(a,e,b,a,f,e)}}};
+  /* a flat round spot on both sides of a sheet, h off it */
+  const spot=(sp,b,x,y,z,rx,ry,c,h=.05,seg=7)=>{for(const s of [1,-1]){const v=[];for(let i=0;i<seg;i++){const a=i/seg*TAU;v.push(vert(...sp.at(x+cos(a)*rx,y+sin(a)*ry,z+s*h),sp.dir([0,0,s]),c,[id[b],id[b],0]))}for(let i=2;i<seg;i++)if(s<0)I.push(v[0],v[i-1],v[i]);else I.push(v[0],v[i],v[i-1])}};
   const geo=()=>{const g=new BufferGeometry(),n=P.length/3,L=new Uint8Array(n*2);for(let i=0;i<n;i++)L[i*2]=LIT*255;g.setAttribute('position',new BufferAttribute(new Float32Array(P),3));g.setAttribute('normal',new BufferAttribute(new Int8Array(N.map(Math.round)),3,true));g.setAttribute('color',new BufferAttribute(new Uint8Array(K.map(Math.round)),3,true));g.setAttribute('lit',new BufferAttribute(L,2,true));
     g.setAttribute('skinIndex',new BufferAttribute(new Uint8Array(J),4));g.setAttribute('skinWeight',new BufferAttribute(new Uint8Array(W),4,true));g.setIndex(n>65535?new BufferAttribute(new Uint32Array(I),1):new BufferAttribute(new Uint16Array(I),1));return g};
-  return{bone,tube,ball,block,geo,bones,rest,id,fine}}
+  return{bone,tube,ball,block,sheet,spot,geo,bones,rest,id,fine}}
 
 /* ---- four legs ----
    The spaces of a four-legged animal, with the sizes the editor may change (s: body, legs, neck, head, ears, horns, tail). hip: how high its legs begin
-   in the drawing; tall: how long they really are, against the drawing */
-function quadSpaces(s,hip,neck,headAt,tail,tall=1){const g=s.legs*tall,b=s.body,rt=Math.sqrt(g),top=[0,0,hip*g],T=space([0,0,hip],top,b),nk=T.at(...neck),hd=[nk[0]+(headAt[0]-neck[0])*s.neck,0,nk[2]+(headAt[2]-neck[2])*s.neck],nl=Math.sqrt(s.neck);
+   in the drawing; low: where its belly ends there (short legs still carry a big body clear of the ground); tall: how long the legs really are, against the
+   drawing */
+export function quadSpaces(s,hip,low,neck,headAt,tail,tall=1){const g=s.legs*tall,b=s.body,rt=Math.sqrt(g),top=[0,0,Math.max(hip*g,(hip-low)*b+.5)],T=space([0,0,hip],top,b),nk=T.at(...neck),hd=[nk[0]+(headAt[0]-neck[0])*s.neck,0,nk[2]+(headAt[2]-neck[2])*s.neck],nl=Math.sqrt(s.neck);
   return{T,neck:space(neck,nk,[s.neck,(b+s.head)/2,s.neck],(b+s.head)/2*lp(1,nl,.3)),headAt:hd,tail:space(tail,T.at(...tail),[s.tail,Math.sqrt(s.tail),s.tail],Math.sqrt(s.tail)),
     /* a leg from its joint at x y down to the ground */
     leg:(x,y,z)=>{const p=T.at(x,y,z);return space([x,y,0],[p[0],p[1],0],[rt,rt,p[2]/z],rt)}}}
 /* the legs' joints: [name, x, z] from the hip down to the ankle, the last being where the foot turns */
-const legBones=(B,q,parent,n,y,J)=>{let up=parent;const sp=q.leg(J[0][1],y,J[0][2]),at=[];J.forEach(([nm,x,z],i)=>{const p=sp.at(x,y,z);B.bone(n+nm,up,p);at.push([p[0],p[2]]);up=n+nm});return{n,at,sp,y,names:J.map(j=>n+j[0])}};
+export const legBones=(B,q,parent,n,y,J)=>{let up=parent;const sp=q.leg(J[0][1],y,J[0][2]),at=[];J.forEach(([nm,x,z],i)=>{const p=sp.at(x,y,z);B.bone(n+nm,up,p);at.push([p[0],p[2]]);up=n+nm});return{n,at,sp,y,names:J.map(j=>n+j[0])}};
 
 /* uneven patches: blobs of [x, y, z, how far they reach each way], with a ragged edge. Out at the side (past SIDE) only x and z count, so a thigh and the
    belly behind it agree on where a patch ends */
-const SIDE=4.5,inBlob=(p,L)=>{const Y=cl(p[1],-SIDE,SIDE),w=sin(p[0]*.9+p[2]*1.1)*.16+sin(p[2]*1.7-p[0]*.6+Y*.5)*.13+sin(p[0]*2.3+Y*1.1)*.08;for(const b of L){const x=(p[0]-b[0])/b[3],y=(Y-b[1])/b[4],z=(p[2]-b[2])/b[5];if(x*x+y*y+z*z<1+w)return true}return false};
+const SIDE=4.5;export const inBlob=(p,L)=>{const Y=cl(p[1],-SIDE,SIDE),w=sin(p[0]*.9+p[2]*1.1)*.16+sin(p[2]*1.7-p[0]*.6+Y*.5)*.13+sin(p[0]*2.3+Y*1.1)*.08;for(const b of L){const x=(p[0]-b[0])/b[3],y=(Y-b[1])/b[4],z=(p[2]-b[2])/b[5];if(x*x+y*y+z*z<1+w)return true}return false};
 const PATCH=[[-8,4.5,18,6,3.9,6.4],[4.6,4.5,15.6,4.6,3.4,6],[-1.5,-4.5,17.8,6.6,3.9,6],[-12.6,-3,13.6,3.2,5,4.4],[9,-4.5,20.5,4,3,3.6],[7.6,0,23,3,3,1.6]];
 
-export function cow(o,s,fine){const B=sculpt(fine),q=quadSpaces(s,13,[11.2,0,19.4],[17,0,23.4],[-12.9,0,21.6]),{T}=q,c=o.c,d=o.d,l=o.l,shag=!!o.shag,h=o.h,b=(n,p,at)=>B.bone(n,p,at),hd=q.headAt;
+export function cow(o,s,fine){const B=sculpt(fine),q=quadSpaces(s,13,6.6,[11.2,0,19.4],[17,0,23.4],[-12.9,0,21.6]),{T}=q,c=o.c,d=o.d,l=o.l,shag=!!o.shag,h=o.h,b=(n,p,at)=>B.bone(n,p,at),hd=q.headAt;
   const pale=blend(c,l,.55),dark=shade(c,.8);
   b('trunk',null,T.at(0,0,16));b('hips','trunk',T.at(-8,0,16));b('chest','trunk',T.at(7,0,16));b('neck','chest',T.at(11.2,0,19.4));b('head','neck',hd);
   const H=space([0,0,0],hd,s.head,s.head,.52),E=[H.at(-.9,2.9,1.5),H.at(-.9,-2.9,1.5)];b('jaw','head',H.at(2.4,0,-1.8));b('el','head',E[0]);b('er','head',E[1]);
@@ -118,7 +129,7 @@ export function cow(o,s,fine){const B=sculpt(fine),q=quadSpaces(s,13,[11.2,0,19.
     for(const y of [1,-1])B.tube(H,[[-1.4,y*2.4,2.9,.7,.6],[.4,y*3.4,2.4,.8,.55],[2.2,y*3.8,.6,.7,.5],[3,y*3.7,-1.4,.12,.12]],{chain:['head'],seg:6,k:5,n:2.2,col:tone(y+2)})}
   return{B,legs:L,kind:'cow',fold:1,hip:13*s.legs,head:hd,foot:1.7,wide:6.8*s.body,reach:26*s.body}}
 
-export function cat(o,s,fine){const B=sculpt(fine),q=quadSpaces(s,9.4,[6,0,11.6],[8.9,0,14.6],[-7.7,0,11.8],.9),{T}=q,c=o.c,d=o.d,l=o.l,bib=!!o.bib,iris=o.e,hd=q.headAt,b=(n,p,at)=>B.bone(n,p,at);
+export function cat(o,s,fine){const B=sculpt(fine),q=quadSpaces(s,9.4,4.8,[6,0,11.6],[8.9,0,14.6],[-7.7,0,11.8],.9),{T}=q,c=o.c,d=o.d,l=o.l,bib=!!o.bib,iris=o.e,hd=q.headAt,b=(n,p,at)=>B.bone(n,p,at);
   b('trunk',null,T.at(0,0,10.6));b('hips','trunk',T.at(-4.7,0,10.2));b('chest','trunk',T.at(4.2,0,10.2));b('neck','chest',T.at(6,0,11.4));b('head','neck',hd);
   const H=space([0,0,0],hd,s.head,s.head,.06),E=[H.at(.5,1.85,3.1),H.at(.5,-1.85,3.1)];b('jaw','head',H.at(2.2,0,-.6));b('el','head',E[0]);b('er','head',E[1]);
   const tl=[[-7.7,11.8],[-10.6,10.9],[-13.4,10.9],[-15.8,12.4]],tn=['tail','tail2','tail3','tip'];tl.forEach((p,i)=>b(tn[i],i?tn[i-1]:'hips',q.tail.at(p[0],0,p[1])));
@@ -150,53 +161,114 @@ export const PLANS={cow,cat};
 /* ---- a finished body ---- */
 /* what the legs need to know: how long each part is, and which way it points at rest (0 is straight down, + is backwards) */
 const ang=(x,z)=>Math.atan2(-x,-z);
-export function legsOf(R){const at=n=>{const p=R.B.rest[n];return[p[0],p[2]]};for(const G of R.legs){const J=G.at,v=[];for(let i=0;i+1<J.length;i++){const x=J[i+1][0]-J[i][0],z=J[i+1][1]-J[i][1];v.push([Math.hypot(x,z),ang(x,z)])}
-    // a hind leg folds like a pantograph: thigh and shank keep their angle to each other, so the two of them count as one
-    if(v.length===3){const [a,p]=v[0],[c,r]=v[2],x=-(a*sin(p)+c*sin(r)),z=-(a*cos(p)+c*cos(r));G.A=Math.hypot(x,z);G.pa=ang(x,z);G.B=v[1][0];G.pb=v[1][1]}else{G.A=v[0][0];G.pa=v[0][1];G.B=v[1][0];G.pb=v[1][1]}
-    const p=at(G.front?'chest':'hips');G.hip=[J[0][0]-p[0],J[0][1]-p[1]];G.rest=J[J.length-1];G.j=G.names.map(n=>R.B.bones[R.B.id[n]])}
-  R.t0=at('trunk');R.c0=[at('chest')[0]-R.t0[0],at('chest')[1]-R.t0[1]];R.h0=[at('hips')[0]-R.t0[0],at('hips')[1]-R.t0[1]];return R}
+/* the lengths and angles of a leg's two halves */
+export function limb(G){const J=G.at,v=[];for(let i=0;i+1<J.length;i++){const x=J[i+1][0]-J[i][0],z=J[i+1][1]-J[i][1];v.push([Math.hypot(x,z),ang(x,z)])}
+  // a hind leg folds like a pantograph: thigh and shank keep their angle to each other, so the two of them count as one
+  if(v.length===3){const [a,p]=v[0],[c,r]=v[2],x=-(a*sin(p)+c*sin(r)),z=-(a*cos(p)+c*cos(r));G.A=Math.hypot(x,z);G.pa=ang(x,z);G.B=v[1][0];G.pb=v[1][1];G.up=[v[0],v[1],J[2][0]-J[3][0],J[2][1]-J[3][1]]}else{G.A=v[0][0];G.pa=v[0][1];G.B=v[1][0];G.pb=v[1][1]}
+  G.rest=J[J.length-1];return G}
+export function legsOf(R,geo){const at=n=>{const p=R.B.rest[n];return[p[0],p[2]]};for(const G of R.legs){limb(G);const p=at(G.front?'chest':'hips');G.hip=[G.at[0][0]-p[0],G.at[0][1]-p[1]];G.j=G.names.map(n=>R.B.bones[R.B.id[n]])}
+  R.t0=at('trunk');R.c0=[at('chest')[0]-R.t0[0],at('chest')[1]-R.t0[1]];R.h0=[at('hips')[0]-R.t0[0],at('hips')[1]-R.t0[1]];
+  // a low belly bows less when it eats (dips), and a big head or a long neck bends down less, so that the mouth stops at the grass (eats)
+  const g=GAIT[R.kind],h=at('head'),n=at('neck'),c=at('chest'),I=geo.attributes.skinIndex,p=geo.attributes.position,ids=l=>l.map(k=>R.B.id[k]),on=ids(['head','jaw']),of=ids(['trunk','hips','chest']),pts=[];let room=99,far=0;for(let i=0;i<p.count;i++){const b=I.getX(i);if(on.includes(b))pts.push([p.getX(i)-h[0],p.getZ(i)-h[1]]);else if(of.includes(b)){room=Math.min(room,p.getZ(i));far=Math.max(far,p.getX(i))}}
+  const L=R.dips=cl((room-.3)/(g.low[0]*.5+far*.7*g.low[1]));
+  const down=k=>{const a=g.low[1]*L,z=(v,q)=>v[1]*cos(q)-v[0]*sin(q),N=a+k*g.graze[0],H=N+k*g.graze[1],z0=R.t0[1]-g.low[0]*L*.5+z(R.c0,a)+z([n[0]-c[0],n[1]-c[1]],a)+z([h[0]-n[0],h[1]-n[1]],N);return pts.reduce((m,q)=>Math.min(m,z0+z(q,H)),1e9)};
+  R.eats=1;if(down(1)<-.6){let lo=0,hi=1;for(let i=0;i<9;i++){const k=(lo+hi)/2;if(down(k)<-.2)hi=k;else lo=k}R.eats=lo}
+  // sitting (sits: pitch, height, front and hind feet forward): the back rises until the front legs stand straight under the shoulders, however long they are, with
+  // the rump on the ground as it was drawn; feet of legs longer still, or
+  // too long to fold under the rump, go forward
+  if(g.sit){const q=g.sit,G=R.legs[0],o=R.c0,F=G.A+G.B,hb=R.B.id.hips,s=at('hips'),rump=[];for(let i=0;i<p.count;i++)if(I.getX(i)===hb)rump.push([p.getX(i)-s[0],p.getZ(i)-s[1]]);
+    const seat=a=>-R.h0[0]*sin(a)+R.h0[1]*cos(a)+rump.reduce((m,v)=>Math.min(m,v[1]*cos(a+q[2])-v[0]*sin(a+q[2])),1e9),s0=seat(q[0]),up=a=>R.sitZ+s0-seat(a),
+      sh=a=>{const e=a+q[3];return[R.t0[0]+q[1]+o[0]*cos(a)+o[1]*sin(a)+G.hip[0]*cos(e)+G.hip[1]*sin(e)-G.rest[0],up(a)-o[0]*sin(a)+o[1]*cos(a)-G.hip[0]*sin(e)+G.hip[1]*cos(e)-G.rest[1]]},len=a=>{const [x,z]=sh(a);return Math.hypot(x-q[4],z)/F},now=len(q[0]);
+    let a=q[0],f=q[4];if(now<.97||now>1.13){const w=now<.97?.98:1.08;let lo=-.1,hi=-1.12;for(let i=0;i<12;i++){const m=(lo+hi)/2;if(len(m)<w)lo=m;else hi=m}a=(lo+hi)/2;const [x,z]=sh(a);if(len(a)<.96)f=Math.min(x+Math.sqrt(Math.max(0,F*F*.96-z*z)),q[4]+10)}
+    const H=R.legs.find(G=>!G.front),e=a+q[2],hx=R.t0[0]+q[1]+R.h0[0]*cos(a)+R.h0[1]*sin(a)+H.hip[0]*cos(e)+H.hip[1]*sin(e)-H.rest[0],hz=up(a)-R.h0[0]*sin(a)+R.h0[1]*cos(a)-H.hip[0]*sin(e)+H.hip[1]*cos(e)-H.rest[1],m=ab(H.A-H.B)*1.02+.1;
+    R.sits=[a,up(a),f,Math.hypot(q[5]-hx,hz)<m?Math.max(q[5],hx+Math.sqrt(Math.max(0,m*m-hz*hz))):q[5]]}
+  return R}
+/* a tail that would go into the ground lies on it: link by link, each is lifted until its end is clear, and the next one keeps its own direction. L: the
+   links ([x, z] each, from the hips to the end of the tail) and how thick it is at the end of each */
+const LINKS=['tail','tail2','tail3','tip'],at0=new Vector3(),dir=new Vector3(),axis=new Vector3(),q0=new Quaternion(),q1=new Quaternion(),q2=new Quaternion(),up1=new Quaternion();
+function lay(L,j){q0.copy(j.trunk.quaternion);at0.copy(j.hips.position).applyQuaternion(q0).add(j.trunk.position);q0.multiply(j.hips.quaternion);at0.add(dir.copy(j.tail.position).applyQuaternion(q0));
+  LINKS.forEach((n,i)=>{const [x,z,r]=L[i+1],b=j[n],len=Math.hypot(x,z);q1.copy(q0).multiply(b.quaternion);dir.set(x,0,z).applyQuaternion(q1);
+    if(at0.z+dir.z<r){const e=Math.asin(cl((r-at0.z)/len,-1,1))-Math.asin(cl(dir.z/len,-1,1)),h=Math.hypot(dir.x,dir.y)||1;up1.setFromAxisAngle(axis.set(dir.y/h,-dir.x/h,0),e);q2.copy(up1).multiply(q1);b.quaternion.copy(q0.invert()).multiply(q2);
+      const c=j[LINKS[i+1]];if(c)c.quaternion.premultiply(q1.premultiply(up1.copy(q2).invert()));q1.copy(q2);dir.set(x,0,z).applyQuaternion(q1)}
+    at0.add(dir);q0.copy(q1)})}
+/* the two angles of a thigh A and a shank B that end X Z from their joint; s: which way the knee points */
+const knee=(A,B,X,Z,s)=>{const d=cl(Math.hypot(X,Z),ab(A-B)*1.02+.05,(A+B)*.9985),t=ang(X,Z);return[t-s*Math.acos(cl((A*A+d*d-B*B)/(2*A*d),-1,1)),t+s*Math.acos(cl((B*B+d*d-A*A)/(2*B*d),-1,1))]};
 /* bend one leg so that its ankle is at x z (in the animal's own frame) with the foot pitched f; its joint is at px pz on a part pitched a */
-function reach(G,px,pz,a,x,z,f){let X=x-px,Z=z-pz,d=Math.hypot(X,Z);const A=G.A,B=G.B,far=(A+B)*.9985,st=d>far?Math.min(1.14,d/far):1;d=cl(d/st,ab(A-B)*1.02+.05,far);
+export function reach(G,px,pz,a,x,z,f){let X=x-px,Z=z-pz,d=Math.hypot(X,Z);const A=G.A,B=G.B,far=(A+B)*.9985,st=d>far?Math.min(1.14,d/far):1;d=cl(d/st,ab(A-B)*1.02+.05,far);
   const t=ang(X,Z),h=Math.acos(cl((A*A+d*d-B*B)/(2*A*d),-1,1)),k=Math.acos(cl((B*B+d*d-A*A)/(2*B*d),-1,1)),s=G.fold,p=t-s*h-G.pa,q=t+s*k-G.pb,j=G.j;
+  // flat: a long hind foot (a rabbit's) that would push its heel into the ground lies on it, and the leg bends to reach the heel
+  if(G.flat!==undefined&&p<G.flat){const m=G.flat,[[A1,a1],[B1,b1],hx,hz]=G.up,[u,w]=knee(A1,B1,X+hx*cos(m)+hz*sin(m),Z-hx*sin(m)+hz*cos(m),s),p1=u-a1,q3=w-b1;j[0].scale.z=1;j[0].rotation.y=p1-a;j[1].rotation.y=q3-p1;j[2].rotation.y=m-q3;j[3].rotation.y=f-m;return}
   j[0].rotation.y=p-a;j[0].scale.z=st;j[1].rotation.y=q-p;if(j.length===4){j[2].rotation.y=p-q;j[3].rotation.y=f-p}else j[2].rotation.y=f-q}
 
-/* How each kind walks: w and r are its walking and running speeds (in its own lengths a second), S how far a foot carries it, D how much of a stride a
-   foot is on the ground, up how high it lifts, hop how high the body flies in a run, flex how much the spine works */
-const GAIT={cow:{w:9.5,r:55,S:[7.4,15],D:[.66,.44],up:[1.7,3.4],hop:2.2,flex:.1,off:[[.25,.75,0,.5],[.5,.62,0,.14]]},cat:{w:23,r:146,S:[7,15],D:[.62,.34],up:[1.5,2.6],hop:2.6,flex:.34,off:[[.25,.75,0,.5],[.5,.6,0,.1]]}};
+/* How each kind moves. w, r: its walking and running speeds (in its own lengths a second); S: how far a foot carries it, D: how much of a stride a foot
+   is on the ground, up: how high it lifts, each walking and running; off: when each leg steps (fl, fr, bl, br); fore: how long a front foot stays down
+   against a hind one; hip: how high the legs begin in the drawing; hop: how high the body flies in a run (twice a stride, or once), rock: how much it
+   tips, flex: how much the spine works; leap: [how high, how much it tips] of what hops when it walks.
+   How it behaves. br: how fast it breathes; low: [down, nose down, a front foot forward] and graze: [neck, head] when it eats; bite, jaw: how fast and
+   how wide it chews, cud: it chews when it stands too; nod: with its steps; long: [neck, head] stretched out in a run; calm: what it does when it has
+   stood for a while (n: 0 to 4, by its own number and the time; t: for how long); sit: [pitch, forward, hips, chest, front feet, hind feet] */
+const HOOVES={w:9.5,r:55,S:[7.4,15],D:[.66,.44],up:[1.7,3.4],off:[[.25,.75,0,.5],[.5,.62,0,.14]],hip:13,hop:2.2,rock:.1,flex:.1,br:1.5,low:[1.1,.07,1],graze:[1.42,-.5],bite:6.2,jaw:.15,cud:1,nod:.075,long:[.3,.22]},
+  PAWS={w:23,r:146,S:[7,15],D:[.62,.34],up:[1.5,2.6],off:[[.25,.75,0,.5],[.5,.6,0,.1]],hip:9.4,hop:2.6,twice:1,rock:.07,flex:.34,br:2.2,low:[3.1,.3,.4],graze:[1.42,-1.05],bite:13,jaw:.22,nod:.03,long:[.42,.4],sit:[-.78,.2,-.22,.16,-.7,7.1],bow:[.36,1.7,1.5,5]},
+  TROT=[[0,.5,.52,.02],[.5,.62,0,.12]];
+const GAIT={cow:HOOVES,cat:{...PAWS,calm:(n,t)=>t>.7?n<3||t>=3.4?'sit':'stretch':''},
+  dog:{...PAWS,w:31.7,r:138,S:[8.4,16],D:[.5,.34],up:[1.8,2.8],off:TROT,hip:9.9,hop:2.4,flex:.24,br:2.6,low:[3,.26,.5],graze:[1.3,-.75],bite:9,jaw:.2,nod:.04,long:[.34,.3],sit:[-.8,.1,-.2,.16,-.6,7.5],bow:[.42,2.3,1.6,5.4],calm:(n,t)=>t>1.2?n<2?'sit':n===2&&t<3.4?'stretch':'':''},
+  fox:{...PAWS,w:30,r:146,S:[7.6,15.5],D:[.5,.34],up:[1.6,2.7],off:TROT,hip:9.2,flex:.3,br:2,low:[3,.26,.5],graze:[1.36,-.8],bite:10,jaw:.18,nod:.035,long:[.36,.32],sit:[-.8,.1,-.2,.16,-.6,7.2],calm:(n,t)=>t>1.6&&n<2?'sit':''},
+  goat:{...HOOVES,w:16.2,r:94,S:[7.2,14],D:[.62,.4],up:[1.7,3.6],hip:11,hop:3.4,rock:.13,flex:.13,br:1.9,low:[2.6,.16,1.1],graze:[1.95,-1.3],bite:8,jaw:.17,nod:.06,long:[.3,.2]},
+  rabbit:{...PAWS,w:31,r:187,S:[5.6,11],D:[.46,.3],up:[1.6,2.8],off:[[.4,.46,0,.02],[.42,.5,0,.03]],fore:.72,hip:6.2,hop:0,rock:0,flex:.3,leap:[[2.4,.2],[5.2,.26]],br:4.6,low:[.9,.1,.4],graze:[.75,-.2],bite:17,jaw:.12,nod:0,long:[.16,.2],calm:(n,t)=>t>.9&&t<4.6&&n<3?'up':''}};
+/* what each kind does with its tail. K: {T, live, mv, wk, rn, sit, str, eat, up, W: the stride's own angle, tilt: how the back is pitched, id, run} */
+const TAILS={
+  // up when it walks, streaming in a run, waving at the tip when it stands, round its feet when it sits
+  cat(M,K){const j=M.j,{T,live,mv,wk,rn,sit,str,eat,W,tilt,dead}=K,wv=(o,k)=>sin(T*1.6-o)*k*live,lift=(1-sit)*(.12*(1-mv)+wk*.85+rn*.12+str*.75)-eat*.1,L=[j.tail,j.tail2,j.tail3,j.tip];L.forEach((q,i)=>{const s=sit*[-.75,-.95,-.95,-.8][i];q.rotation.set(0,(i?0:-tilt*(1-dead)*(sit>.01?1:.8))+(i?lift*.12-wk*(i===3?-.5:0):lift)+wv(i,.05)*(1-sit)+(i===3?wv(i*.8,.2)*(1-sit*.6):0),(wv(i*.8+1,[.12,.16,.22,.34][i])+rn*sin(W-i*.7)*.12)*(1-sit)+s+sit*(i===3?wv(2,.22):0))})},
+  // a slow swish, a flick at a fly now and then, held out behind in a run
+  cow(M,K){const j=M.j,{T,live,wk,rn,W,tilt,id}=K,sw=(sin(T*1.5)*.16+Math.pow(Math.max(0,sin(T*.62+id)),6)*sin(T*5.2)*.75)*live,L=[j.tail,j.tail2,j.tail3,j.tip];L.forEach((q,i)=>q.rotation.set(sw*[.5,.7,.8,.9][i]*Math.cos(i*.5)+wk*.05*sin(W-i*.6),(i?rn*.16:rn*.75-tilt)+wk*.03*sin(2*W-i),0))},
+  // it wags: a little always, and hard now and then; low and still in a run
+  dog(M,K){const j=M.j,{T,live,wk,rn,sit,str,eat,W,tilt,id,dead}=K,hard=Math.pow(Math.max(0,sin(T*.55+id*1.3)),2),k=(.14+.5*Math.max(hard,str,eat*.7))*(1-rn*.8)*live,a=T*(9+3*str),curl=M.rig.curl,L=[j.tail,j.tail2,j.tail3,j.tip];
+    L.forEach((q,i)=>q.rotation.set(0,(i?0:-tilt*(1-dead)*.85+(curl?0:.25*(1-rn)+str*.5-sit*.35-eat*.1)-dead*.5)+(curl?rn*(i?.1:-.35):wk*.04*sin(2*W-i)+rn*(i?.02:-.1)),k*sin(a-i*.6)*(curl?[.5,.12,.08,.05]:[.55,.3,.3,.3])[i]+rn*sin(W-i*.7)*.07))},
+  // the brush hangs when it stands, floats when it trots, streams in a run, and lies round its feet when it sits
+  fox(M,K){const j=M.j,{T,live,mv,wk,rn,sit,eat,W,tilt,dead}=K,wv=(o,k)=>sin(T*1.25-o)*k*live,L=[j.tail,j.tail2,j.tail3,j.tip];L.forEach((q,i)=>q.rotation.set(0,(i?0:-tilt*(1-dead)*(sit>.01?1:.85))+(1-sit)*((i?-.05:-.34)*(1-mv)+wk*[-.1,.05,.08,.1][i]+rn*[.12,.03,.03,.03][i])+eat*(i?0:.2)+wk*.05*sin(2*W-i*.8)+rn*.07*sin(W-i*.8),(wv(i*.7,[.1,.1,.12,.16][i])+wk*sin(W-i*.6)*.08+rn*sin(W-i*.7)*.08)*(1-sit)+sit*([-.7,-.75,-.8,-.7][i]+(i===3?wv(1,.14):0))))},
+  // short and up; it shakes it now and then
+  goat(M,K){const j=M.j,{T,live,rn,W,tilt,id}=K,f=Math.pow(Math.max(0,sin(T*.8+id)),5)*live;j.tail.rotation.set(0,-tilt*.5+.1*sin(T*1.7)*live+f*.35+rn*.3,f*sin(T*24)*.5+rn*sin(W)*.1);j.tip.rotation.set(0,f*.2,f*sin(T*24-.8)*.4)},
+  rabbit(M,K){const {T,live,id}=K,f=Math.pow(Math.max(0,sin(T*1.1+id)),12)*live;M.j.tail.rotation.set(0,f*.5*sin(T*20),0)}};
+/* ... and with its ears. fl(speed, offset): a quick flick now and then */
+const EARS={
+  cat(j,K,fl){const back=K.rn*.5+K.str*.35;j.el.rotation.set(-fl(1.7,0)*.35,-back,fl(1.7,0)*.5);j.er.rotation.set(fl(1.3,2)*.35,-back,-fl(1.3,2)*.5)},
+  cow(j,K,fl){const back=K.rn*.45;j.el.rotation.set(-.08-fl(2.3,0)*.5+K.br*.02,0,back+fl(1.1,1)*.35);j.er.rotation.set(.08+fl(1.9,1)*.5-K.br*.02,0,-back-fl(1.4,3)*.35)},
+  // hanging ears swing with the stride and fly in a run; pointed ones turn and lie back
+  dog(j,K,fl,R){if(R.flop){const s=K.wk*.12*sin(2*K.W)+K.rn*(.35+.3*sin(2*K.W-.6)),t=K.look;j.el.rotation.set(s+t*.1,-K.rn*.5,0);j.er.rotation.set(-s+t*.1,-K.rn*.5,0)}else{const back=K.rn*.4+K.str*.3;j.el.rotation.set(-fl(1.5,0)*.3,-back,fl(1.5,0)*.5);j.er.rotation.set(fl(1.2,2)*.3,-back,-fl(1.2,2)*.5)}},
+  rabbit(j,K,fl,R){if(R.flop){const s=K.hopping*.22+K.rn*.25*sin(K.W);j.el.rotation.set(s-fl(1.1,0)*.25,-K.rn*.35,0);j.er.rotation.set(-s+fl(.9,2)*.25,-K.rn*.35,0)}else{const back=K.rn*.95+K.wk*.28+K.eat*.3-K.up*.12;j.el.rotation.set(-fl(1.3,0)*.3,-back-K.hopping*.12,fl(1.3,0)*.7);j.er.rotation.set(fl(1,2)*.3,-back-K.hopping*.12,-fl(1,2)*.7)}}};
+EARS.fox=EARS.cat;EARS.goat=EARS.cow;
 /* One frame of a four-legged animal. E: {st, T: its own clock, dt, ea: ease a number to where it should be, v: speed in its own lengths, turn: how fast
-   it turns, dead 0..1, id, wet, still, do: 'sit' or 'stretch' asked for (the editor)}. Returns how high the body hops */
-export function poseQuad(M,E){const R=M.rig,g=GAIT[R.kind],j=M.j,{T,dt,ea,st,dead,id}=E,catty=R.kind==='cat',go=st===2||st===3,mv=ea('mv',go?1:0,7),run=ea('run',st===3?1:0,5),eat=ea('eat',st===1?1:0,3.2),live=1-dead;
-  // a cat that stands for a moment sits down, or stretches first; which one goes by its own number and the time
-  const calm=st===0&&!E.still;M.calm=calm?(M.calm||0)+dt:0;const pick=catty&&(E.do||(M.calm>.7?((id*7+Math.floor(T/9))%5<3?'sit':M.calm<3.4?'stretch':'sit'):'')),sit=ea('sit',pick==='sit'?1:0,pick==='sit'?4.2:7),str=ea('str',pick==='stretch'?1:0,3.4);
-  const v=Math.max(go?g.w*.35:0,E.v),k=cl(lp(v/g.w,v/g.r,run),.2,1.35),S=lp(g.S[0],g.S[1],run)*(.5+.5*k)*R.hip/(catty?9.4:13),D=lp(g.D[0],g.D[1],run);if(mv>.01)M.ph=fr(M.ph+dt*v*D/S);const p=M.ph,wk=mv*(1-run),rn=mv*run,W=TAU*p;
-  const br=sin(T*(catty?2.2:1.5)),turn=cl(E.turn*.12,-1,1),bend=ea('bend',turn,6);
-  // the body: how high, how far forward, and how it is pitched. A running cat gathers itself and stretches out; a cow rocks
-  let z=br*.07*(1-mv)-wk*(.35-.22*cos(2*W+.6))+rn*g.hop*(catty?.55-.45*cos(2*W-.5):.5-.5*cos(W-2.2)),x=0,a=wk*.012*sin(2*W)+rn*(catty?.07:.1)*sin(W+.4),ah=rn*g.flex*cos(W+.5),ac=-rn*g.flex*.8*cos(W+.5),roll=wk*.035*sin(W+.5);
-  const low=eat*(catty?3.1:1.1);z-=low*.5;a+=eat*(catty?.3:.07);
-  if(sit>.001){a=lp(a,-.78,sit);z=lp(z,R.sitZ-R.t0[1],sit)+sin(PI*sit)*.2;x=lp(x,.2,sit);ah=lp(ah,-.22,sit);ac=lp(ac,.16,sit)}
-  if(str>.001){a+=.36*str;z-=1.7*str;x-=1.5*str;ac+=.12*str;ah-=.1*str}
-  j.trunk.position.set(R.t0[0]+x,0,R.t0[1]+z);j.trunk.rotation.set(roll,a,0);j.hips.rotation.set(-roll*.8,ah,-bend*.16+wk*.05*sin(W));j.chest.rotation.set(-roll*.4,ac,bend*.16-wk*.04*sin(W));const br2=1+br*.012*(1-rn);j.trunk.scale.set(1,br2,br2);
+   it turns, dead 0..1, id, wet, still, do: 'sit', 'stretch' or 'up' asked for (the editor)} */
+export function poseQuad(M,E){const R=M.rig,g=GAIT[R.kind],j=M.j,{T,dt,ea,st,dead,id}=E,go=st===2||st===3,mv=ea('mv',go?1:0,7),run=ea('run',st===3?1:0,5),eat=ea('eat',st===1?1:0,3.2),live=1-dead;
+  // what has stood for a moment sits down, stretches or looks out from its hind legs: only here, the rules say it stands
+  const calm=st===0&&!E.still&&!E.wet;M.calm=calm?(M.calm||0)+dt:0;const pick=g.calm?E.do||g.calm((id*7+Math.floor(T/9))%5,M.calm):'',sit=ea('sit',pick==='sit'?1:0,pick==='sit'?4.2:7),str=ea('str',pick==='stretch'?1:0,3.4),tall=ea('up',pick==='up'?1:0,pick==='up'?5:8);
+  const v=Math.max(go?g.w*.35:0,E.v),k=cl(lp(v/g.w,v/g.r,run),.2,1.35),S=lp(g.S[0],g.S[1],run)*(.5+.5*k)*R.hip/g.hip,D=lp(g.D[0],g.D[1],run);if(mv>.01)M.ph=fr(M.ph+dt*v*D/S);const p=M.ph,wk=mv*(1-run),rn=mv*run,W=TAU*p;
+  const br=sin(T*g.br),turn=cl(E.turn*.12,-1,1),bend=ea('bend',turn,6);
+  // the body: how high, how far forward, and how it is pitched. A running cat gathers itself and stretches out; a cow rocks; a rabbit flies in every step
+  let z=br*.07*(1-mv)-wk*(g.leap?0:.35-.22*cos(2*W+.6))+rn*g.hop*(g.twice?.55-.45*cos(2*W-.5):.5-.5*cos(W-2.2)),x=0,a=wk*(g.leap?0:.012*sin(2*W))+rn*g.rock*sin(W+.4),ah=rn*g.flex*cos(W+.5),ac=-rn*g.flex*.8*cos(W+.5),roll=wk*(g.leap?0:.035)*sin(W+.5),hopping=0;
+  if(g.leap){const u=TAU*(p-.57);hopping=mv*(.5+.5*cos(u));z+=mv*lp(g.leap[0][0],g.leap[1][0],run)*(.5+.5*cos(u))*R.hip/g.hip;a+=mv*lp(g.leap[0][1],g.leap[1][1],run)*sin(u);ah+=wk*.16*cos(W+.5);ac-=wk*.1*cos(W+.5)}
+  z-=eat*g.low[0]*R.dips*.5;a+=eat*g.low[1]*R.dips;
+  if(sit>.001){const q=g.sit;a=lp(a,R.sits[0],sit);z=lp(z,R.sits[1]-R.t0[1],sit)+sin(PI*sit)*.2;x=lp(x,q[1],sit);ah=lp(ah,q[2],sit);ac=lp(ac,q[3],sit)}
+  const sl=cl(R.hip/g.hip/.9);/* short legs stretch less far */if(str>.001){const q=g.bow;a+=q[0]*str*(.4+.6*sl);z-=q[1]*str*sl;x-=q[2]*str;ac+=.12*str;ah-=.1*str}
+  if(tall>.001){a=lp(a,-.92,tall);z+=R.tall[0]*tall;x+=R.tall[1]*tall;ah=lp(ah,.12,tall);ac=lp(ac,-.12,tall)}
+  j.trunk.position.set(R.t0[0]+x,0,R.t0[1]+z);j.trunk.rotation.set(roll,a,0);j.hips.rotation.set(-roll*.8,ah,-bend*.16+wk*.05*sin(W));j.chest.rotation.set(-roll*.4,ac,bend*.16-wk*.04*sin(W));const br2=1+br*.012*(1-rn);j.trunk.scale.set(1,br2,br2);for(const b of [j.hips,j.chest])b.scale.set(1,1/br2,1/br2);
   // the legs reach for where each foot goes
-  const ca=cos(a),sa=sin(a),tx=R.t0[0]+x,tz=R.t0[1]+z;R.legs.forEach((G,i)=>{const o=G.front?R.c0:R.h0,ap=a+(G.front?ac:ah),cx=tx+o[0]*ca+o[1]*sa,cz=tz-o[0]*sa+o[1]*ca,px=cx+G.hip[0]*cos(ap)+G.hip[1]*sin(ap),pz=cz-G.hip[0]*sin(ap)+G.hip[1]*cos(ap);
+  const ca=cos(a),sa=sin(a),tx=R.t0[0]+x,tz=R.t0[1]+z;R.legs.forEach((G,i)=>{const o=G.front?R.c0:R.h0,ap=a+(G.front?ac:ah),cx=tx+o[0]*ca+o[1]*sa,cz=tz-o[0]*sa+o[1]*ca,px=cx+G.hip[0]*cos(ap)+G.hip[1]*sin(ap),pz=cz-G.hip[0]*sin(ap)+G.hip[1]*cos(ap),fk=G.front&&g.fore||1,Dl=D*fk,Sl=S*fk;
     const u=fr(p+lp(g.off[0][i],g.off[1][i],run)),up=lp(g.up[0],g.up[1],run)*(G.front?1:.85);let fx,fz=0,f=0;
-    if(u<D){const q=u/D;fx=S*(.5-q);const e=soft((q-.72)/.28);f=e*.5;fz=e*R.foot*.42}else{const q=(u-D)/(1-D),w=q-sin(TAU*q)/TAU;fx=S*(-.5+w);fz=sin(PI*Math.pow(q,.85))*up+(1-soft(q/.4))*R.foot*.42;f=q<.35?lp(.5,.95,q/.35):lp(.95,-.12,soft((q-.35)/.5));if(q>.85)f*=1-(q-.85)/.15}
+    if(u<Dl){const q=u/Dl;fx=Sl*(.5-q);const e=soft((q-.72)/.28);f=e*.5;fz=e*R.foot*.42}else{const q=(u-Dl)/(1-Dl),w=q-sin(TAU*q)/TAU;fx=Sl*(-.5+w);fz=sin(PI*Math.pow(q,.85))*up+(1-soft(q/.4))*R.foot*.42;f=q<.35?lp(.5,.95,q/.35):lp(.95,-.12,soft((q-.35)/.5));if(q>.85)f*=1-(q-.85)/.15}
     // at rest the weight is on three legs, and one hind foot is eased now and then
     let X=G.rest[0]+fx*mv,Z=G.rest[1]+fz*mv,F=f*mv;const y=G.y>0?1:-1;
-    if(eat>.001&&G.front)X+=eat*(y>0?2:-.6)*(catty?.4:1);
-    if(sit>.001){if(G.front)X=lp(X,G.rest[0]-.7,sit);else{X=lp(X,G.rest[0]+7.1,sit);Z+=sin(PI*sit)*.9;F=lp(F,0,sit)}}
-    if(str>.001&&G.front)X+=5*str;
+    if(eat>.001&&G.front)X+=eat*(y>0?2:-.6)*g.low[2];
+    if(sit>.001){if(G.front)X=lp(X,G.rest[0]+R.sits[2],sit);else{X=lp(X,G.rest[0]+R.sits[3],sit);Z+=sin(PI*sit)*.9;F=lp(F,0,sit)}}
+    if(str>.001&&G.front)X+=g.bow[3]*str*sl;
+    if(tall>.001&&G.front){X=lp(X,px+R.tall[2],tall);Z=lp(Z,pz-R.tall[3],tall);F=lp(F,1.1,tall)}
     if(dead>.001){X=lp(X,G.rest[0]+(G.front?1.8:-1.6)+(y>0?.8:-.5),dead);Z=lp(Z,G.rest[1]+.5,dead);F=lp(F,.5,dead)}
     reach(G,px,pz,ap,X,Z,F)});
   // the head: level whatever the back does, looking about, nodding with the steps, or down at the food
-  const look=(1-eat)*(1-mv)*live,tn=(sin(T*.45)*.5+sin(T*.17+2)*.42)*look,chew=st===1||!catty&&!go?live:0,ch=ea('chew',chew,4)*(.5+.5*sin(T*(catty?13:6.2))),nod=wk*(catty?.03:.075)*sin(2*W+.9),base=-(a+ac)*(1-eat);
-  j.neck.rotation.y=base*.5+eat*(catty?1.42:1.42)+nod-rn*(catty?.42:.3)*-1+sit*-.12+str*-.3+look*sin(T*.7)*.05;j.neck.rotation.z=bend*.3+tn*.45;
-  j.head.rotation.y=base*.5+eat*(catty?-1.05:-.5)-nod*.6-rn*(catty?.4:.22)+look*sin(T*.53+1)*.07+dead*.2;j.head.rotation.z=bend*.35+tn*.6+eat*sin(T*.5)*.1;j.head.rotation.x=look*sin(T*.31+id)*.12;
-  j.jaw.rotation.y=ch*(catty?.22:.15);j.jaw.rotation.z=catty?0:sin(T*6.2+1)*.12*(M.u.chew||0);
-  const fl=(w,o)=>Math.pow(Math.max(0,sin(T*w+o)),14)*live;
-  if(catty){const back=rn*.5+str*.35;j.el.rotation.set(-fl(1.7,0)*.35,-back,fl(1.7,0)*.5);j.er.rotation.set(fl(1.3,2)*.35,-back,-fl(1.3,2)*.5);
-    // the tail: up when it walks, streaming in a run, waving at the tip when it stands, round its feet when it sits
-    const wv=(o,k)=>sin(T*1.6-o)*k*live,lift=(1-sit)*(.12*(1-mv)+wk*.85+rn*.12+str*.75)-eat*.1,L=[j.tail,j.tail2,j.tail3,j.tip];L.forEach((q,i)=>{const s=sit*[-.75,-.95,-.95,-.8][i];q.rotation.set(0,(i?0:-(a+ah)*(1-dead)*(sit>.01?1:.8))+(i?lift*.12-wk*(i===3?-.5:0):lift)+wv(i,.05)*(1-sit)+(i===3?wv(i*.8,.2)*(1-sit*.6):0),(wv(i*.8+1,[.12,.16,.22,.34][i])+rn*sin(W-i*.7)*.12)*(1-sit)+s+sit*(i===3?wv(2,.22):0))})}
-  else{const back=rn*.45;j.el.rotation.set(-.08-fl(2.3,0)*.5+br*.02,0,back+fl(1.1,1)*.35);j.er.rotation.set(.08+fl(1.9,1)*.5-br*.02,0,-back-fl(1.4,3)*.35);
-    // the tail: a slow swish, a flick at a fly now and then, held out behind in a run
-    const sw=(sin(T*1.5)*.16+Math.pow(Math.max(0,sin(T*.62+id)),6)*sin(T*5.2)*.75)*live,L=[j.tail,j.tail2,j.tail3,j.tip];L.forEach((q,i)=>q.rotation.set(sw*[.5,.7,.8,.9][i]*Math.cos(i*.5)+wk*.05*sin(W-i*.6),(i?rn*.16:rn*.75-(a+ah))+wk*.03*sin(2*W-i),0))}
-  return 0}
+  const look=(1-eat)*(1-mv)*live,tn=(sin(T*.45)*.5+sin(T*.17+2)*.42)*look,chew=st===1||g.cud&&!go?live:0,ch=ea('chew',chew,4)*(.5+.5*sin(T*g.bite)),nod=wk*g.nod*sin(2*W+.9),base=-(a+ac)*(1-eat);
+  j.neck.rotation.y=base*.5+eat*g.graze[0]*R.eats+nod+rn*g.long[0]+sit*-.12+str*-.3+look*sin(T*.7)*.05;j.neck.rotation.z=bend*.3+tn*.45;
+  j.head.rotation.y=base*.5+eat*g.graze[1]*R.eats-nod*.6-rn*g.long[1]+look*sin(T*.53+1)*.07+dead*.2;j.head.rotation.z=bend*.35+tn*.6+eat*sin(T*.5)*.1;j.head.rotation.x=look*sin(T*.31+id)*.12;
+  // panting: after a run, and now and then where it stands
+  const pant=R.tongue?ea('pant',(st===3||st===0&&!E.still&&sin(T*.37+id)>-.1)?live:0,3):0;if(R.tongue){const q=.3+.7*pant;j.tongue.scale.set(q,lp(.6,1,pant),lp(.25,1,pant));j.tongue.rotation.y=pant*(.08+.05*sin(T*17))}
+  j.jaw.rotation.y=ch*g.jaw+pant*(.3+.05*sin(T*17));j.jaw.rotation.z=g.cud?sin(T*g.bite+1)*.12*(M.u.chew||0):0;if(j.nose)j.nose.rotation.y=Math.pow(Math.max(0,sin(T*2.1)),2)*sin(T*31)*.1*live;
+  const fl=(w,o)=>Math.pow(Math.max(0,sin(T*w+o)),14)*live,K={T,live,mv,wk,rn,run,sit,str,eat,up:tall,W,tilt:a+ah,id,dead,br,look:tn,hopping};EARS[R.kind](j,K,fl,R);TAILS[R.kind](M,K);if(R.tail&&sit>.01)lay(R.tail,j)}

@@ -119,7 +119,7 @@ function w3Begin(cam,sx,sy){
 function w3Card(c2,name,x,y,dir,anim,f,flip,rot,alpha,wpn,size,mo){
   if(W3.skip&&name===W3.skip.char)return true;// drawn as a voxel model instead
   if(!W3.d3||W3.baking||c2!==W3.octx||(alpha!==undefined&&alpha<.99)||c2.globalAlpha<.99||c2.globalCompositeOperation!=='source-over')return false;
-  let im=frame(name,dir,anim,f,wpn);if(blitDark)im=darkFrame(im);if(mo&&mo.red)im=redFrame(im);
+  let im=frame(name,flipDir(dir,flip),anim,f,wpn);if(blitDark)im=darkFrame(im);if(mo&&mo.red)im=redFrame(im);
   const m=W3.baseInv.multiply(c2.getTransform()),foot=m.transformPoint(new DOMPoint(x,y));
   m.translateSelf(x,y);
   if(mo){m.translateSelf(mo.dx||0,mo.dy||0);if(mo.rot)m.rotateSelf(mo.rot*180/Math.PI);if(mo.sx||mo.sy)m.scaleSelf(mo.sx||1,mo.sy||1)}
@@ -672,7 +672,7 @@ function vxAiming(p){const busy=vxBusy(p)||(p===G.p&&!!(touchMode?p.pov&&touchHo
    along it is. null: the shared poses (another weapon in hand, or nothing to show). A held attack is 'hold'. */
 const VX_ACT=new WeakMap();
 function vxActOf(p,A){if(!SPECS[p.char])return null;let s=VX_ACT.get(p);if(!s){s={at:0,n:0};VX_ACT.set(p,s)}const at=p.atkT||0;if(at>s.at+.01)s.n++;s.at=at;
-  const mine=!p.weapon||p.weapon===weaponOf(p.char),an=A.anim,pv=!!p.pov&&an==='attack';let act=null,u=0,cs=pv&&!(p.chg>0)?p.cs|0:0,k=1;
+  const mine=!p.weapon||p.weapon===weaponOf(p.char)||p.weapon==='bow'/* everybody draws a bow (three/bow.js) */,an=A.anim,pv=!!p.pov&&an==='attack';let act=null,u=0,cs=pv&&!(p.chg>0)?p.cs|0:0,k=1;
   // third person: the second and third click have their own moves, timed so that the limb arrives when the rules land the blow (p.atkL)
   if((mine||cs)&&!(p.deadT>0)){if(p.stunT>0)act='stun';else if(pv&&p.chg>0){act='hold';u=clamp(p.chg,0,1)}
     else if(pv){const q=A.q||0,L=clamp(p.atkL||.34,.02,.9),a=L*.5;act=q<a?'wind':'hit';u=act==='wind'?.5+q/a*.5:q<L?(q-a)/(L-a)*.14:.14+(q-L)/(1-L)*.48;k=Math.min(1,q/L)}

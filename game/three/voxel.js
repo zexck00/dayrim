@@ -11,6 +11,7 @@ import {flipBox,markChar,joinRig,joinMat,setFoe,LITE,OWNLIT,PVW,gripOn} from './
 import {createFar,farPose} from './far.js';
 import {animalModel,poseAnimal,lookOf,beastKey} from './animals.js';
 import {fpHold,fpBow} from './women.js';
+import {spareBow,holdBow,restArm,bowLoot} from './bow.js';
 import {GROUND} from './weather.js';
 import {VILLAINS} from './villains.js';
 import {HEROES,FORMS} from './heroes.js';
@@ -209,7 +210,7 @@ const WEAPON_BOXES={
   hammer:[[1.8,1.8,14,WD,1,0,-20],[6,9,6,0x7a7a80,1,0,-27]],
   trident:[[1.6,1.6,20,0x4a8aa0,1,0,-24],[1,1,5,STEEL,1,0,-36],[1,1,4,STEEL,1,2.5,-35],[1,1,4,STEEL,1,-2.5,-35]],
   staff:[[2,2,22,WD,1,0,-25],[3.4,3.4,3.4,'wc',1,0,-37.5,1]],
-  bow:[[1.2,1.6,22,WD,2.5,0,-15],[1,1,22,0xe8e0d0,1,0,-15]],
+  bow:[[1.2,1.6,22,WD,1,0,-15],[.6,.6,22,0xe8e0d0,-3,0,-15]],
   spear:[[1.6,1.6,24,WD,1,0,-26],[2,2,4,STEEL,1,0,-40]],
   censer:[[1,1,6,0x8a8a8a,1,0,-17],[4,4,4,GOLD,1,0,-22]],
   herb:[[2,2,8,0x3f7a3a,1,0,-18],[4,4,3,0x6fbf4a,1,0,-23]],
@@ -225,8 +226,10 @@ function setOff(M,art){if(M.offA===art)return;M.offA=art;M.alpha=undefined;
   if(!art||!M.armL)return;const g=new Group();(M.wpn==='shield'?M.hdR||M.armR:M.hdL||M.armL).add(g);M.offG=g;let v=HULL.get(art);if(!v){v=extrudeVoxels(art);HULL.set(art,v)}g.add(voxMesh(null,v))}
 function setWeapon(M,w,wc,art){
   if(M.wpn===w&&M.wpnC===wc&&M.wpnA===art)return;M.wpn=w;M.wpnC=wc;M.wpnA=art;M.alpha=undefined;
-  if(M.wpnG){M.wpnG.parent.remove(M.wpnG);M.wpnG.traverse(o=>{if(o.isMesh&&o.geometry!==VOXGEO)o.geometry.dispose();if(o.isInstancedMesh){o.material.dispose();o.dispose()}})}
-  M.wpnG=null;
+  if(M.wpnG){M.wpnG.parent.remove(M.wpnG);M.wpnG.traverse(o=>{if(o.isMesh&&o.geometry!==VOXGEO&&!o.geometry.userData.keep)o.geometry.dispose();if(o.isInstancedMesh){o.material.dispose();o.dispose()}})}
+  if(M.wpnG&&M.wpnG.userData.spare)M.wpnG.userData.mat.dispose();M.wpnG=null;
+  // the watcher's bow is June's bow, not a drawing given thickness (owner 2026-12-23: "looks like sausage")
+  if(w==='bow'&&M.armR){const g=M.wpnG=spareBow();g.position.set(M.hdR?.1:.4,0,M.hdR?-12.9:-13.7);(M.hdR||M.armR).add(g);M.wpnMat=g.userData.mat;return}
   // the chibi weapon drawing, given thickness, held in the right hand (the shield on the left arm)
   if(art){const g=new Group();(w==='shield'?M.hdL||M.armL:M.hdR||M.armR).add(g);M.wpnG=g;if(w==='shield'){g.rotation.z=Math.PI/2;g.position.set(3,2,4)}// the shield faces forward on the left arm
     let v=HULL.get(art);if(!v){v=extrudeVoxels(art);HULL.set(art,v)}const m=voxMesh(null,v);g.add(m);M.wpnMat=m.material;return}
@@ -690,7 +693,7 @@ function poseHero(M,h,t){
   // the keyframed rig poses (poseAnim): stride timed by distance walked, five-key attacks per weapon kind, charge, beam,
   // cast, guard, pickup, getting up. The owner's reference since 2026-11-30 (the dev build). Facing arrives already
   // smoothed per actor from effects3d (vxFacing), so it is used as is here.
-  if(h.anim&&M.armR){fpRest(M,h);poseAnim(M,h,t);poseLife(M,h,t);if(M.tick)M.tick(h,t);if(h.fp)fpArms(M,h);poseDomeFlash(M,h,t);return}
+  if(h.anim&&M.armR){restArm(M);fpRest(M,h);poseAnim(M,h,t);poseLife(M,h,t);if(M.tick)M.tick(h,t);if(h.fp)fpArms(M,h);if(M.wpnG&&M.wpnG.userData.spare)holdBow(M,h);poseDomeFlash(M,h,t);return}
   // fallback for records without an anim: a simple time-based walk and attack
   const ph=t*(h.sprint||M.lean?16:11)+(M.phase||0),sw=h.moving?Math.sin(ph):0;
   M.inner.position.z=-24+(h.moving?Math.abs(Math.sin(ph))*1.6:Math.sin(t*2.4*Math.PI+(M.phase||0))*.5);
@@ -827,7 +830,7 @@ export function createHeroes(root){
   /* bodies (not weapons, houses or props) are built light in the light voxel view (LITE in joined.js), under a key of their own */
   const isBody=h=>h.kind!=='beast'&&h.kind!=='fence'&&h.kind!=='wpn'&&h.kind!=='house'&&h.kind!=='tower'&&h.kind!=='bunk'&&h.kind!=='prop',keyOf=h=>h.kind==='beast'?beastKey(h):(h.key||h.kind||'det')+(LITE.on&&isBody(h)?'~lite':'');
   const build=h=>{LITE.now=LITE.on&&isBody(h);try{return make(h)}finally{LITE.now=false}};
-  const make=h=>{const M=h.kind==='fence'?fenceModel(h.stage,h.end):h.kind==='beast'?animalModel(h.beast,lookOf(h.beast,h.v,h.seed)):h.kind==='wpn'?weaponModel(h.wart):h.kind==='house'?houseModel(h.fac,h.w):h.kind==='tower'?towerModel(h.fac,h.lone!==false):h.kind==='bunk'?barracksModel(h.fac):h.kind==='prop'?propModel(h.prop,h.cols):h.kind==='form'?formModel():h.kind==='wolf'?wolfModel():h.kind==='gwolf'?ghostWolfModel():h.kind==='boss'?bossModel(h.art):h.kind==='rig'||h.kind==='det'&&HEROES.Detective&&h.spec?rigModel(h.spec||{},h.name||'Detective',h.art):detectiveModel(h.art);M.phase=(n++)*1.7;root.add(M.root);
+  const make=h=>{const M=h.kind==='fence'?fenceModel(h.stage,h.end):h.kind==='beast'?animalModel(h.beast,lookOf(h.beast,h.v,h.seed)):h.kind==='wpn'?h.key==='wpn:bow'?bowLoot():weaponModel(h.wart):h.kind==='house'?houseModel(h.fac,h.w):h.kind==='tower'?towerModel(h.fac,h.lone!==false):h.kind==='bunk'?barracksModel(h.fac):h.kind==='prop'?propModel(h.prop,h.cols):h.kind==='form'?formModel():h.kind==='wolf'?wolfModel():h.kind==='gwolf'?ghostWolfModel():h.kind==='boss'?bossModel(h.art):h.kind==='rig'||h.kind==='det'&&HEROES.Detective&&h.spec?rigModel(h.spec||{},h.name||'Detective',h.art):detectiveModel(h.art);M.phase=(n++)*1.7;root.add(M.root);
     // bodies (not weapons, houses or props) are drawn after the scenery, with a gold copy of each part drawn just before
     // them where scenery stands in front (the x-ray); only players show it, and only scenery can set it off
     if(h.kind!=='beast'&&h.kind!=='fence'&&h.kind!=='wpn'&&h.kind!=='house'&&h.kind!=='tower'&&h.kind!=='bunk'&&h.kind!=='prop'){M.chr=true;M.xrs=[];const parts=[];M.root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.nomark&&!o.userData.xr)parts.push(o)});

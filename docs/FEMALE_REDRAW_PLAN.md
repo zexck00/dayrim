@@ -8,7 +8,7 @@ The card on the left and the voxel body on the right, as the character menu show
 
 ![The 18 women, card and voxel body](female-cards-and-voxel.png)
 
-All 40 cards on one sheet: [character-cards.png](character-cards.png). June before and after: [june-before-after.png](june-before-after.png).
+All 40 cards on one sheet: [character-cards.png](character-cards.png). June before and after: [june-before-after.png](june-before-after.png); her bow there is the first one. Her new bow, held by the grip (Z-255): [june-bow.png](june-bow.png).
 
 ## What was wrong (all of it is fixed)
 
@@ -26,7 +26,7 @@ All 40 cards on one sheet: [character-cards.png](character-cards.png). June befo
 - **Flat 2D body** (`rig.js`): the same face, braid and clothes from the front, the side and the back.
 - **Voxel body** (`three/women.js`, her clothes in `three/heroes.js`): hips, knees, ankles and elbows that bend, slim arms and legs, a skirt and a braid that swing. In first person she has her own hands, and both draw the bow in the picture.
 - **Card and voxel body compared, part by part:** seven things differed and now match: a round head instead of a box, a face in one plane without lines across it, the colour of her skin, brown gloves (her hands were bare), the darker grey of tunic and skirt, the strap of the quiver, and cream arrow feathers with a plain silver clasp.
-- **Movement:** a lighter, narrower step, a small hip sway with the shoulders turning against it, weight on one leg while standing, a hand to the braid now and then, and the bowstring drawn to her cheek with an arrow in her fingers.
+- **Movement:** a lighter, narrower step, a small hip sway with the shoulders turning against it, weight on one leg while standing, a hand to the braid now and then, and the bowstring drawn to her cheek with an arrow in her fingers. Since Z-255 (2026-12-23) her left hand is on the wood of the bow, which has a new shape, and she carries it at her side.
 - **Berserk** (Z-253, asked for while looking at June): a small fire that beats and burns round her, instead of a wall of green flames.
 
 ## What the other 17 got (steps 2 to 4, 2026-12-23)

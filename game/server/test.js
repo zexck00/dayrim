@@ -38,7 +38,7 @@ class Bot{
    for(const p of['/assets/../server/index.js','/assets/..%2fdayrim.html','/assets/nothing.0123456789.webp','/assets/','/assets/index.js'])ok((await get(p)).status===404,'not exposed: '+p)}
 
   {/* the animal editor (Z-251): only its own files, only for a browser on this computer, and not on a public server */
-    const at=await get('/editor'),pg=await get(at.headers.location||'/nothing'),files=['three/animals.js','three/beasts.js','vendor/three.module.js','src/rig.js','src/game.js','src/effects3d.js'],got=await Promise.all(files.map(f=>get('/editor/'+f)));
+    const at=await get('/editor'),pg=await get(at.headers.location||'/nothing'),files=['three/animals.js','three/beasts.js','three/beasts-land.js','three/beasts-wing.js','vendor/three.module.js','src/rig.js','src/game.js','src/effects3d.js'],got=await Promise.all(files.map(f=>get('/editor/'+f)));
     ok(at.status===302&&pg.status===200&&/text\/html/.test(pg.headers['content-type'])&&pg.body.includes('Animal editor')&&got.every(r=>r.status===200&&/javascript/.test(r.headers['content-type'])),'the animal editor opens on this computer, with the game files it draws from');
     for(const p of['/editor/server/index.js','/editor/three/../server/index.js','/editor/three/..%2fserver%2findex.js','/editor/data/profiles','/editor/src/net.js','/editor/tools/build.py','/tools/animal-editor.html'])ok((await get(p)).status===404,'not exposed: '+p);
     const far=await Promise.all(['dayrim.example','192.168.1.20:8080','localhost.evil.example'].map(host=>get('/editor/tools/animal-editor.html',{host})));ok(far.every(r=>r.status===404),'the animal editor does not open under any other name or address');
