@@ -54,11 +54,12 @@ function pvWeapon(p){const own=pvArm(p);if(own)return pvIcon(own[0]);const w=p.w
       if(x1-x0>8){const n=Math.max(x1-x0,y1-y0)+12;c=document.createElement('canvas');c.width=c.height=n;c.big=true;const q=c.getContext('2d'),ox=(n-(x1-x0))/2-x0,oy=(n-(y1-y0))/2-y0;
         for(let i=0;i<12;i++){const a=i*TAU/12;q.drawImage(t,ox+Math.cos(a)*4,oy+Math.sin(a)*4)}q.globalCompositeOperation='source-in';q.fillStyle=PVP.k;q.fillRect(0,0,n,n);q.globalCompositeOperation='source-over';q.drawImage(t,ox,oy)}}catch(e){c=null}}
   PV_IC.set(key,c);return c}
-/* your face: the block head as it is in the world (from the character preview, once that is loaded), else the old picture; the wolf and the truck use the party panel's */
+/* your face: the block head as it is in the world (from the character preview, once that is loaded), else the old picture; the wolf and the truck use the party panel's.
+   The character menu shows the same body, often in the middle of a blow or a roll: an id of its own (uid) puts it at rest at once */
 function pvFace(p){const f=partyForm(p),vox=(f==='base'||f==='titan'||f==='bat')&&!!PV3.pv&&!PV3.failed&&!!SPECS[p.char],k=p.char+'|'+f+'|'+vox;if(PV_FACE.k===k)return PV_FACE.cv;PV_FACE.k=k;
   const c=PV_FACE.cv=document.createElement('canvas'),S=c.width=c.height=256,g=c.getContext('2d');let done=false;
-  if(vox)try{const s=pv3State(p.char,.01),h=s.h[0],v=pvRgb(ROLE_COL[archKey(p.char)]||'#6a5030'),m=.36;Object.assign(h,{face:Math.PI/2-.42,still:true});
-      const src=PV3.pv.render([h],{W:512*PV_HEAD[3],H:600*PV_HEAD[3],t:1,plain:true,back:((v[0]*m+14)<<16)|((v[1]*m+10)<<8)|(v[2]*m+8)}),[x,y,w]=PV_HEAD.map(n=>n*PV_HEAD[3]);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(src,x,y,w,w,0,0,S,S);done=true}catch(e){}
+  if(vox)try{const s=pv3State(p.char,.01),h=s.h[0],v=pvRgb(ROLE_COL[archKey(p.char)]||'#6a5030'),m=.36;Object.assign(h,{uid:'face',face:Math.PI/2-.42,still:true});
+      const src=PV3.pv.render([h],{W:512*PV_HEAD[3],H:600*PV_HEAD[3],t:1,plain:true,face:true,back:((v[0]*m+14)<<16)|((v[1]*m+10)<<8)|(v[2]*m+8)}),[x,y,w]=PV_HEAD.map(n=>n*PV_HEAD[3]);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(src,x,y,w,w,0,0,S,S);done=true}catch(e){}
   if(!done){const t=document.createElement('canvas');t.width=t.height=48;partyIcon(t,p,f,false);g.imageSmoothingEnabled=false;g.drawImage(t,0,0,S,S)}
   return c}
 const PV_HEAD=[172,166,158,1.75];// where the head is in that picture (512 by 600): left, top, width; and how much larger it is drawn

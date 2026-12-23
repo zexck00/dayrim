@@ -800,7 +800,7 @@ export function createPreview(){
   const heroRoot=new Group();scene.add(heroRoot);const heroes=createHeroes(heroRoot),dyn=createDynBlocks(scene),tc=new Color();let banner=-1;
   return{canvas,
     /* h: a hero record as in the game, or a list of them (x,y from the dais centre; z is lifted onto the dais);
-       o: {W,H,t,banner:hex,fx:{col,k,burst,core:{col,k}},plain} (core: a charge glowing at the hand; s, cz: pixels a unit and the height in the middle, for a row of people; clear: nothing behind them; plain: no hall, a pale backdrop or the colour back, for checking poses and for the face in the third-person display) */
+       o: {W,H,t,banner:hex,fx:{col,k,burst,core:{col,k}},plain} (core: a charge glowing at the hand; s, cz: pixels a unit and the height in the middle, for a row of people; clear: nothing behind them; plain: no hall, a pale backdrop or the colour back, for checking poses and for the face in the third-person display; face: that face, so no fire in the hands, which would burn in front of it) */
     render(h,o){const W=Math.max(16,o.W|0),H=Math.max(16,o.H|0),t=o.t||0;if(canvas.width!==W||canvas.height!==H)renderer.setSize(W,H,false);
       const s=o.s||Math.min(H/(W>H*1.1?150:132),W/(W>420?170:150));cam.projectionMatrix.fromArray(pvMatrix(o.cz===undefined?62:o.cz,W,H,s)).transpose();cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
       if(o.banner!==undefined&&o.banner!==banner){banner=o.banner;cloth.color.setHex(banner);edge.color.copy(tc.setHex(banner).multiplyScalar(.45))}
@@ -819,7 +819,9 @@ export function createPreview(){
           L.push(hx,hy,hz-R*.3,R*.6,0xffffff,1);L.push(hx,hy,hz-R*.5,R,cc,1);
           for(let j=0;j<8;j++){const v=(t*3+j/8)%1,a=j*2.1+t,d=34*(1-v)+5;L.push(hx+Math.cos(a)*d,hy+Math.sin(a)*d,hz+(1-v)*8*Math.sin(j),1.4+v,cc,1)}}}
       dyn.update(L);
-      renderer.setRenderTarget(null);renderer.setClearColor(pl?o.back===undefined?0xb8c4d0:o.back:0x120c08,o.clear?0:1);renderer.clear();renderer.render(scene,cam);return canvas},
+      renderer.setRenderTarget(null);renderer.setClearColor(pl?o.back===undefined?0xb8c4d0:o.back:0x120c08,o.clear?0:1);renderer.clear();
+      const off=[];if(o.face)for(const M of heroes.shown())for(const a of [M.armL,M.armR])if(a)a.traverse(q=>{if(q.userData.flame&&q.visible){q.visible=false;off.push(q)}});
+      renderer.render(scene,cam);for(const q of off)q.visible=true;return canvas},
     dispose(){fires.forEach(f=>f.dispose());heroes.dispose();dyn.dispose();hall.lit.userData.dispose();if(hall.glow)hall.glow.userData.dispose();geos.forEach(g=>g.dispose());[cloth,edge,gold,rod].forEach(m=>m.dispose());renderer.dispose()}};
 }
 /* for test-three.mjs: build a model and pose it without a scene */
@@ -854,6 +856,8 @@ export function createHeroes(root){
         M.root.visible=true;poseHero(M,h,t);if(h.burn){const r=M.root;h.at=[r.position.x,r.position.y,r.position.z,r.scale.z]}if(M.vox&&(lod||M.lo)){const far=!!lod&&Math.hypot(h.x-lod.x,h.y-lod.y)>lod.r;M.lo=far;made+=lodHead(M,far,made<2)}}
       far.end();pool.forEach(arr=>{for(const M of arr)if(M.used!==fr)M.root.visible=false})},
     farInfo:()=>far.stats(),
+    /* the near bodies drawn in the last picture */
+    shown(){const l=[];pool.forEach(arr=>{for(const M of arr)if(M.used===fr)l.push(M)});return l},
     /* the x-ray (gold through scenery) for players' bodies; on: false turns it off everywhere */
     xray(on){let n=0;pool.forEach(arr=>{for(const M of arr){if(!M.chr)continue;const w=on&&M.used===fr&&!M.abed&&!!M.uid&&String(M.uid)[0]==='p';if(w)n++;if(M.xron!==w){M.xron=w;for(const x of M.xrs)x.visible=w}}});return n},
     /* how high a body's head reaches, hats and horns included (at size 1), once it has been built */
