@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animal editor</title>
+<!-- The animal editor (Z-251, docs/ANIMALS_PLAN.md): look at the game's animals from every side, play what they do, and change their colours and sizes.
+     Start the game's server (cd game/server && npm start) and open http://localhost:8080/editor. It only opens on the computer the server runs on.
+     "Save file" downloads animals.json. Put it in game/models/animals/ and run python3 game/tools/build.py: the game then uses it. The bodies are the
+     game's own (three/animals.js, three/beasts.js), so what you see here is what you get. Nothing is written by the server. -->
+<style>
+:root{--bg:#0b0d13;--panel:#141821;--line:#272d3a;--text:#f1f3f7;--soft:#a7afbd;--gold:#e8b74a;--r:9px}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;display:grid;grid-template:minmax(0,1fr) auto/250px minmax(0,1fr) 290px;background:var(--bg);color:var(--text);font:15px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+aside{background:var(--panel);overflow:auto;padding:16px 14px;display:flex;flex-direction:column;gap:16px}
+#left{grid-row:1/3;border-right:1px solid var(--line)}#right{grid-row:1/3;grid-column:3;border-left:1px solid var(--line)}
+h1{margin:0;font-size:21px}h2{margin:0 0 8px;font-size:14px;color:var(--soft);font-weight:600}
+button,select,input[type=text]{font:inherit;color:inherit;background:#1d2230;border:1px solid var(--line);border-radius:var(--r);padding:7px 10px;min-height:36px}
+button{cursor:pointer}button:hover{border-color:#4a5468}button[aria-pressed=true]{background:#3a2f14;border-color:var(--gold);color:#ffe3a3}
+button:disabled{opacity:.4;cursor:default}button.go{background:var(--gold);border-color:var(--gold);color:#221803;font-weight:700}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.row{display:flex;gap:7px;flex-wrap:wrap}.row>*{flex:1}
+#looks{display:flex;flex-direction:column;gap:7px}#looks button{display:flex;align-items:center;gap:9px;text-align:left}
+.dots{display:inline-flex}.dots i{width:15px;height:15px;border-radius:50%;border:1px solid #0008;margin-right:-5px}.new{margin-left:auto;color:var(--gold);font-size:12px}
+#stage{position:relative;min-width:0;min-height:0;overflow:hidden;touch-action:none}canvas{display:block;width:100%;height:100%;cursor:grab}canvas:active{cursor:grabbing}
+#tip{position:absolute;left:14px;top:12px;color:#fffc;text-shadow:0 1px 3px #000;pointer-events:none}#names{position:absolute;inset:auto 0 12px;text-align:center;color:#fffd;text-shadow:0 1px 3px #000;pointer-events:none}
+#bar{background:var(--panel);border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center}#bar .set{display:flex;gap:6px;flex-wrap:wrap}
+label.line{display:grid;grid-template-columns:104px 1fr 46px;gap:9px;align-items:center;min-height:32px}label.col{display:flex;justify-content:space-between;align-items:center;min-height:36px}
+input[type=color]{width:58px;height:30px;padding:2px;background:#1d2230;border:1px solid var(--line);border-radius:var(--r);cursor:pointer}input[type=range]{width:100%;accent-color:var(--gold)}
+output{text-align:right;color:var(--soft);font-variant-numeric:tabular-nums}output.on,.changed{color:#ffe3a3}#say{min-height:20px;color:var(--soft);font-size:13.5px}#say.bad{color:#ff9d8f}
+@media (max-width:900px){body{height:auto;min-height:100dvh;grid-template:auto 56vh auto auto/1fr}#left,#right{grid-row:auto;grid-column:1;border:0}}
+</style>
+<aside id="left">
+  <h1>Animal editor</h1>
+  <section><h2>Animal</h2><div class="grid" id="kinds"></div></section>
+  <section><h2>Look</h2><div id="looks"></div>
+    <div class="row" style="margin-top:9px"><button id="copy">Copy look</button><button id="drop">Remove</button></div>
+    <label style="display:block;margin-top:9px"><span class="soft" style="color:var(--soft)">Name</span><input type="text" id="name" maxlength="24" style="width:100%;margin-top:4px"></label></section>
+</aside>
+<main id="stage"><canvas id="c" tabindex="0" role="img" aria-label="The animal. Drag or use the arrow keys to turn it. Scroll, or press plus and minus, to zoom"></canvas><div id="tip">Drag to turn. Scroll to zoom.</div><div id="names"></div></main>
+<div id="bar"><div class="set" id="moves" role="group" aria-label="What it does"></div>
+  <label class="line" style="grid-template-columns:auto 130px 40px"><span>Speed</span><input type="range" id="speed" min="0" max="2" step="0.05" value="1"><output id="speedv">100%</output></label>
+  <button id="close" aria-pressed="false">Close-up</button>
+  <label>Beside it <select id="beside"><option value="">Nothing</option><option value="up">Hero, seen from above</option><option value="tp">Hero, third person</option><option value="old">The old body</option></select></label></div>
+<aside id="right">
+  <section><h2>Colours</h2><div id="colours"></div></section>
+  <section><h2>Sizes</h2><div id="sizes"></div></section>
+  <div class="row"><button id="undo">Undo</button><button id="reset">Reset look</button></div>
+  <section style="border-top:1px solid var(--line);padding-top:16px"><button class="go" id="save" style="width:100%">Save file</button>
+    <div class="row" style="margin-top:7px"><button id="open">Open a saved file</button></div><input type="file" id="file" accept=".json,application/json" hidden>
+    <p style="margin:10px 0 6px;color:var(--soft);font-size:13.5px">Put animals.json in game/models/animals/ and build the game to use it. Only the look changes: health, speed and food stay the same.</p><div id="say" role="status"></div></section>
+</aside>
+<script>const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));</script><script src="../src/rig.js"></script>
+<script type="module">
+import {WebGLRenderer,Scene,Vector3,PerspectiveCamera,HemisphereLight,DirectionalLight,Group,Color,Mesh,PlaneGeometry,CircleGeometry,MeshLambertMaterial,CanvasTexture,RepeatWrapping,PCFShadowMap,SRGBColorSpace} from '../vendor/three.module.js';
+import {LOOKS,SIZE,PARTS,coloursOf,LOOK_MAX,SIZE_MIN,SIZE_MAX,animalModel,poseAnimal,cleanLooks,lookFrom,defaultColour} from '../three/animals.js';
+import {PLANS} from '../three/beasts.js';
+import {GROUND} from '../three/weather.js';
+const $=id=>document.getElementById(id),el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e},hex=n=>'#'+(n>>>0).toString(16).padStart(6,'0').slice(-6),cap=s=>s[0].toUpperCase()+s.slice(1),pct=v=>Math.round(v*100)+'%';
+const KINDS=Object.keys(LOOKS),fresh=()=>Object.fromEntries(KINDS.map(k=>[k,LOOKS[k].map((_,i)=>({from:i}))]));
+/* the speeds each kind moves at, read from the rules, so it walks here as it does in the game */
+let RULES={};try{const t=await(await fetch('../src/game.js')).text(),m=t.match(/const FAUNA=(\{[\s\S]*?\}\}\});/);RULES=new Function('return '+m[1])().kinds}catch(e){console.warn('The rules could not be read',e)}
+const speedOf=(k,run)=>(RULES[k]||{w:30,run:150})[run?'run':'w'];
+/* what each kind can do: [name, what the rules call it (st), and what else] */
+const MOVES=k=>k==='fish'?[['Rest',0],['Nibble',1],['Swim',2],['Swim fast',3],['Leap',4],['Dead',5]]:k==='butterfly'?[['Fly',4],['Rest',1],['Dead',5]]:k==='bird'?[['Stand',0],['Peck',1],['Hop',2],['Fly',4],['Dead',5]]:[['Stand',0],['Eat',1],['Walk',2],['Run',3],...(k==='cat'?[['Sit',0,'sit'],['Stretch',0,'stretch']]:[]),['Fall',5]];
+
+/* ---- what is being edited ---- */
+let data=fresh(),kind='cow',look=0,move=0,speed=1,past=[],lastKey='',lastAt=0;
+const entry=()=>data[kind][look],DRAFT='animal-editor-draft';
+/* remember how things were, for Undo; one slider pulled along is one step */
+const mark=key=>{const t=performance.now();if(key&&key===lastKey&&t-lastAt<900){lastAt=t;return}past.push(JSON.stringify([data,kind,look]));if(past.length>200)past.shift();lastKey=key;lastAt=t};
+const keep=()=>{try{localStorage.setItem(DRAFT,JSON.stringify(cleanLooks(data)||{}))}catch(e){}};
+const say=(t,bad)=>{$('say').textContent=t;$('say').className=bad?'bad':''};
+const take=d=>{const c=cleanLooks(d)||{},n=fresh();for(const k in c)n[k]=c[k];data=n;look=Math.min(look,data[kind].length-1)};
+const changed=e=>Object.keys(e).some(k=>k!=='from'&&k!=='name');
+
+function lists(){say('');
+  $('kinds').replaceChildren(...KINDS.map(k=>{const b=el('button',{textContent:cap(k),className:data[k].length>LOOKS[k].length||data[k].some(changed)?'changed':''});b.setAttribute('aria-pressed',k===kind);b.onclick=()=>{kind=k;look=0;move=0;all()};return b}));
+  $('looks').replaceChildren(...data[kind].map((e,i)=>{const o=lookFrom(kind,e),d=el('span',{className:'dots'});for(const c of ['c','d','l'])d.append(Object.assign(el('i'),{style:'background:'+hex(o[c])}));const b=el('button',{},d,o.name);if(changed(e)||i>=LOOKS[kind].length)b.append(el('span',{className:'new',textContent:i>=LOOKS[kind].length?'new':'changed'}));b.setAttribute('aria-pressed',i===look);b.onclick=()=>{look=i;all()};return b}));
+  $('copy').disabled=data[kind].length>=LOOK_MAX;$('drop').disabled=look<LOOKS[kind].length;$('undo').disabled=!past.length;$('reset').disabled=!changed(entry())&&!entry().name;$('name').value=lookFrom(kind,entry()).name}
+function controls(){const e=entry(),o=lookFrom(kind,e);
+  $('colours').replaceChildren(...coloursOf(kind,e.from).map(([c,t])=>{const s=el('span',{textContent:t,className:e[c]?'changed':''}),i=el('input',{type:'color',value:hex(defaultColour(kind,c,o))});i.oninput=()=>{mark(kind+look+c);e[c]=i.value;s.className='changed';body();lists();keep()};return el('label',{className:'col'},s,i)}));
+  $('sizes').replaceChildren(...[['all','Whole animal'],...PARTS[kind]].map(([p,t])=>{const v=e.size&&e.size[p]||1,out=el('output',{textContent:pct(v),className:v===1?'':'on'}),i=el('input',{type:'range',min:SIZE_MIN,max:SIZE_MAX,step:.05,value:v});i.oninput=()=>{mark(kind+look+p);const n=+i.value;e.size=Object.assign({},e.size);if(n===1)delete e.size[p];else e.size[p]=n;if(!Object.keys(e.size).length)delete e.size;out.textContent=pct(n);out.className=n===1?'':'on';body();lists();keep()};return el('label',{className:'line'},t,i,out)}));
+  $('moves').replaceChildren(...MOVES(kind).map(([t],i)=>{const b=el('button',{textContent:t});b.setAttribute('aria-pressed',i===move);b.onclick=()=>{move=i;[...$('moves').children].forEach((q,j)=>q.setAttribute('aria-pressed',j===i))};return b}));
+  const old=$('beside').querySelector('[value=old]');old.disabled=!PLANS[kind];if(!PLANS[kind]&&$('beside').value==='old')$('beside').value=''}
+function all(){lists();controls();body();frameUp()}
+$('copy').onclick=()=>{mark();const e=JSON.parse(JSON.stringify(entry()));e.name=(lookFrom(kind,entry()).name+' copy').slice(0,24);data[kind].push(e);look=data[kind].length-1;all();keep();say('A new look. Change its colours and sizes, and give it a name.')};
+$('drop').onclick=()=>{mark();data[kind].splice(look,1);look=Math.max(0,look-1);all();keep()};
+$('name').oninput=()=>{mark(kind+look+'name');const v=$('name').value.replace(/[<>]/g,'').trim();if(v&&v!==LOOKS[kind][entry().from].name)entry().name=v;else delete entry().name;const at=$('name').value;lists();$('name').value=at;keep()};
+$('undo').onclick=()=>{const p=past.pop();if(!p)return;[data,kind,look]=JSON.parse(p);lastKey='';all();keep()};
+$('reset').onclick=()=>{mark();data[kind][look]={from:entry().from};all();keep()};
+addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&e.target.type!=='text'){e.preventDefault();$('undo').click()}});
+$('save').onclick=()=>{const c=cleanLooks(data);if(!c)return say('Nothing has been changed yet.');const t='{\n'+Object.entries(c).map(([k,l])=>'  "'+k+'": [\n'+l.map(e=>'    '+JSON.stringify(e)).join(',\n')+'\n  ]').join(',\n')+'\n}\n',a=el('a',{href:URL.createObjectURL(new Blob([t],{type:'application/json'})),download:'animals.json'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);say('Saved animals.json to your downloads.')};
+$('open').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;try{const c=cleanLooks(JSON.parse(await f.text()));if(!c)return say('That file has no animal looks in it.',1);mark();take(c);all();keep();say('Opened '+f.name+'.')}catch(e){say('That file could not be read.',1)}};
+$('speed').oninput=()=>{speed=+$('speed').value;$('speedv').textContent=pct(speed)};$('beside').onchange=()=>{body();frameUp()};$('close').onclick=()=>{near=!near;$('close').setAttribute('aria-pressed',near)};
+
+/* ---- the picture. As in the game, the camera mirrors the world: the bodies are built for that ---- */
+const cv=$('c'),r=new WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});r.shadowMap.enabled=true;r.shadowMap.type=PCFShadowMap;r.setPixelRatio(Math.min(2,devicePixelRatio||1));
+const sc=new Scene();sc.background=new Color(0x86b4d8);sc.add(new HemisphereLight(0xdfe8ff,0x5a5a40,1.25));const sun=new DirectionalLight(0xfff0d4,2.3);sun.position.set(-150,190,300);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-160,right:160,top:160,bottom:-160,near:20,far:800});sun.shadow.bias=-.0012;sun.shadow.normalBias=.6;sc.add(sun);
+/* the ground slides by as it walks, so a foot that slips would show */
+const grass=(()=>{const g=document.createElement('canvas');g.width=g.height=256;const x=g.getContext('2d'),R=(()=>{let s=7;return()=>(s=s*16807%2147483647)/2147483647})();x.fillStyle='#7fa653';x.fillRect(0,0,256,256);for(let i=0;i<260;i++){x.fillStyle=['#74994a','#8bb35e','#6d9145'][i%3];x.fillRect(R()*256|0,R()*256|0,4+R()*9|0,3+R()*4|0)}const t=new CanvasTexture(g);t.wrapS=t.wrapT=RepeatWrapping;t.colorSpace=SRGBColorSpace;t.repeat.set(12,12);return t})();
+const flip=g=>g.scale(1,-1,1),land=new Mesh(flip(new CircleGeometry(620,48)),new MeshLambertMaterial({map:grass})),sand=new Mesh(flip(new PlaneGeometry(1240,1240)),new MeshLambertMaterial({color:0xb8a878})),pool=new Mesh(flip(new CircleGeometry(620,48)),new MeshLambertMaterial({color:0x9ad4e8,transparent:true,opacity:.14,depthWrite:false}));land.receiveShadow=sand.receiveShadow=true;sand.position.z=-26;pool.position.z=.05;sc.add(land,sand,pool);
+{const p=land.geometry.attributes,U=p.uv;for(let i=0;i<U.count;i++)U.setXY(i,p.position.getX(i)/1240,p.position.getY(i)/1240)}
+const cam=new PerspectiveCamera(28,1,4,4000);cam.up.set(0,0,1);let az=.72,elv=.2,far=170,mid=20,M=null,O=null,near=false,hero=null,heroName='June',t0=0,px=0,last=performance.now(),size=[0,0];
+const world=new Group();sc.add(world);
+function body(){for(const m of [M,O])if(m){world.remove(m.root);m.dispose()}const o=lookFrom(kind,entry());M=animalModel(kind,o);world.add(M.root);O=$('beside').value==='old'&&PLANS[kind]?animalModel(kind,o,{old:1}):null;if(O)world.add(O.root);if($('beside').value==='up'||$('beside').value==='tp')bringHero();if(hero)hero.M.root.visible=$('beside').value==='up'||$('beside').value==='tp'}
+/* June, with the head the game draws for her (vxHeadArt in src/effects3d.js) */
+async function bringHero(){if(hero||hero===false)return;hero=false;try{const [V,t]=await Promise.all([import('../three/voxel.js'),fetch('../src/effects3d.js').then(q=>q.text())]),a=t.indexOf('const VXART=new Map()'),b=t.indexOf('function vxFormArt',a),e=t.indexOf('/* Forms',a),lib=new Function(t.slice(a,e>0&&e<b?e:b)+';return{vxHeadArt}')(),art={head:lib.vxHeadArt('Ranger')},sp=SPECS.Ranger,H=V.VX_POSE_TEST.rigModel(Object.assign({},sp),'Ranger',art);world.add(H.root);hero={M:H,pose:(t,k,y)=>V.VX_POSE_TEST.poseHero(H,{name:'Ranger',spec:sp,art,weapon:sp.wv||sp.w,wc:sp.wc,size:1.55*k,x:0,y,z:0,face:.35,hit:0,dash:-1,getup:1,rise:1,uid:1,anim:'idle',jump:-1},t)}}catch(e){console.warn('The hero could not be drawn',e);say('The hero could not be drawn.',1);$('beside').value=''}frameUp()}
+/* how much of the world the picture has to hold */
+const span=()=>({bird:16,cat:30,dog:32,rabbit:22,cow:44,goat:32,fox:34,butterfly:16,fish:22}[kind]*SIZE[kind]);
+function frameUp(){const b=$('beside').value,s=span(),h=b==='up'?84:b==='tp'?40:0;far=Math.max(s*(b==='old'?2.5:1.75),b&&b!=='old'?Math.max(h*1.9,s*2.3):0)*1.7;mid=b==='up'?Math.max(s*.3,34):s*(kind==='bird'||kind==='butterfly'||kind==='fish'?.18:.33);$('names').textContent=b==='old'?'Old body on the left, new body on the right':b==='up'?heroName+' as tall as in the view from above':b==='tp'?heroName+' as tall as in third person':''}
+{let on=null,pinch=0;const at=new Map();cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);at.set(e.pointerId,[e.clientX,e.clientY]);on=1});cv.addEventListener('pointermove',e=>{const p=at.get(e.pointerId);if(!on||!p)return;if(at.size===1){az+=(e.clientX-p[0])*.009;elv=clamp(elv+(e.clientY-p[1])*.007,-.12,1.45)}at.set(e.pointerId,[e.clientX,e.clientY]);if(at.size===2){const [a,b]=[...at.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)far=clamp(far*pinch/d,40,900);pinch=d}});
+  const off=e=>{at.delete(e.pointerId);pinch=0;if(!at.size)on=null};cv.addEventListener('pointerup',off);cv.addEventListener('pointercancel',off);cv.addEventListener('wheel',e=>{e.preventDefault();far=clamp(far*Math.exp(e.deltaY*.0012),40,900)},{passive:false});
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.15,0,1],ArrowRight:[.15,0,1],ArrowUp:[0,.1,1],ArrowDown:[0,-.1,1],'+':[0,0,.9],'=':[0,0,.9],'-':[0,0,1.1]}[e.key];if(!k||e.metaKey||e.ctrlKey)return;e.preventDefault();az+=k[0];elv=clamp(elv+k[1],-.12,1.45);far=clamp(far*k[2],40,900)})}
+/* one moment: dt in seconds. The animal really moves along (that is how it knows its speed); the camera and the ground go with it */
+function step(dt){t0+=dt*speed;const [,st,what]=MOVES(kind)[move],water=kind==='fish',S=SIZE[kind],go=st===2||st===3||st===4&&kind!=='butterfly',v=go?speedOf(kind,st===3||st===4):0;px+=v*dt*speed;GROUND.wet=()=>water;GROUND.water=0;
+  const leap=(t0%2.4)/.9,z=st!==4?0:kind==='bird'?34+Math.sin(t0*.9)*9:kind==='butterfly'?16+Math.sin(t0*1.9)*5:leap<1?Math.sin(leap*Math.PI)*22:0,b=$('beside').value,gap=b==='old'?span()*.62:0;
+  const h=id=>({x:px,y:0,z,face:0,st:water&&st===4&&leap>=1?2:st,seed:2,uid:id,do:what||'none'}),/* side by side across the view, so both are as far from the camera from every side */sx=Math.cos(az)*gap,sy=-Math.sin(az)*gap;poseAnimal(M,h(1),t0);M.root.position.x+=sx-px;M.root.position.y+=sy;if(O){poseAnimal(O,h(2),t0);O.root.position.x-=sx+px;O.root.position.y-=sy}
+  if(hero&&(b==='up'||b==='tp')){const k=b==='tp'?.45:1;hero.pose(t0,k,span()*.42+(b==='tp'?16:30));hero.M.root.position.x=0}
+  land.visible=!water;sand.visible=pool.visible=water;grass.offset.x=(px/1240*12)%1;
+  const w=cv.clientWidth,H=cv.clientHeight,at=near?(M.j.head||M.j.trunk).getWorldPosition(new Vector3()):null;if(w!==size[0]||H!==size[1]){size=[w,H];r.setSize(w,H,false)}cam.aspect=w/Math.max(1,H);const wide=Math.min(1,cam.aspect/1.25),D=far/wide*(near?.42:1),x0=at?at.x:0,y0=at?at.y:hero&&(b==='up'||b==='tp')?span()*.2:0,zc=at?at.z:mid+(st===4?z*.8:water?-3:0);cam.position.set(x0+D*Math.cos(elv)*Math.sin(az),y0+D*Math.cos(elv)*Math.cos(az),Math.max(3,zc+D*Math.sin(elv)));cam.lookAt(x0,y0,zc);cam.updateProjectionMatrix();cam.projectionMatrix.elements[0]*=-1;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();r.render(sc,cam)}
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);requestAnimationFrame(loop)}
+/* start from what the game uses now, then from what was being edited here before */
+let back=false;try{const q=await fetch('../models/animals/animals.json');if(q.ok)take(await q.json())}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(DRAFT)||'null');if(d&&Object.keys(d).length){take(d);back=true}}catch(e){}
+all();if(back)say('Your last changes are here again.');requestAnimationFrame(loop);
+window.EDITOR={set:o=>{if(o.kind){kind=o.kind;look=0;move=0}if(o.look!==undefined)look=o.look;if(o.move!==undefined)move=MOVES(kind).findIndex(m=>m[0]===o.move);if(o.beside!==undefined)$('beside').value=o.beside;all();if(o.near!==undefined)near=!!o.near;if(o.az!==undefined)az=o.az;if(o.el!==undefined)elv=o.el;if(o.far)far=o.far;if(o.mid!==undefined)mid=o.mid},step,get data(){return data},get tris(){return M.tris}};window.READY=1;
+</script>
+</html>

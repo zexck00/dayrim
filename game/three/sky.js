@@ -151,6 +151,8 @@ vec3 ridges(vec3 d,vec3 col){if(uRidgeOn<.5||d.z>.3)return col;vec2 hz=normalize
     // fire (Phase 15): the tops of the back ranges glow like volcanoes, the glow less hazed than the rock
     if(uFar2.w>0.&&fk>1.5){float fg=smoothstep(h-.006,h,d.z)*smoothstep(.03,.05,h)*uFar2.w*(.6+.4*n2(hz*300.+fk));col=mix(rc,lo,haze);col=mix(col,uGlow*1.5,fg*.8);continue;}
     col=mix(rc,lo,haze);}
+  // under the horizon only the haze itself, as the far land has it: seen from a tower there was a darker strip between the two (2026-12-22)
+  col=mix(col,lo,smoothstep(.014,-.004,d.z));
   // giant trees far off on the nearest range: a tall bare trunk and a ragged crown above the tree tops
   // the kind (uFar2.z): 0 a tree, 1 a willow, 2 a giant mushroom, 3 a standing stone, 4 a pine
   float sk=uFar2.z;for(int i=0;i<6;i++){float fi=float(i);if(fi>=uFar2.y)continue;float az=fi*1.047+uSeed*2.3+.4*h21(vec2(fi,uSeed)),a=atan(hz.y,hz.x),dx=mod(a-az+3.14159,6.28318)-3.14159;if(abs(dx)>.06)continue;

@@ -9,7 +9,7 @@ import {riverLook} from './river.js';
 
 /* How the fish behave. scare: how near a wader comes before they flee; dart: their speed then, and for how long; cruise: their speed
    otherwise; turn: radians a second; deep: the water they need under them (units at k3 = 1); cell: the squares their next spot is picked in */
-export const FISH={small:{cruise:18,dart:95,dartT:1.3,turn:2.6,scare:85,deep:5},big:{cruise:8,dart:38,dartT:1.6,turn:.8,scare:55,deep:11},cell:160};
+export const FISH={small:{cruise:18,dart:95,dartT:1.3,turn:2.6,scare:85,deep:5},big:{cruise:8,dart:38,dartT:1.6,turn:.8,scare:55,deep:12},cell:160};
 const rnd=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
 
 /* One fish, 1 unit long, head forward along +x, back up along +z: a body of rings, a forked tail, a fin on its back (and barbels).
@@ -72,10 +72,11 @@ export function buildFish(st,th,field,light){
   const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
   // steer toward the target at the turning speed, never into water too shallow; a new target when this one is reached
   const swim=(f,k,F,dt,speed,turn)=>{const dx=f.t[0]-f.x,dy=f.t[1]-f.y,dh=wrap(Math.atan2(dy,dx)-f.h);f.h+=Math.max(-turn*dt,Math.min(turn*dt,dh));f.sp+=(speed-f.sp)*Math.min(1,dt*3);
-    const nx=f.x+Math.cos(f.h)*f.sp*dt,ny=f.y+Math.sin(f.h)*f.sp*dt;if(deepAt(nx,ny)<F.deep*k3*.7){f.t=pick(k,f.x,f.y);f.h+=dh>0?turn*dt*2:-turn*dt*2;return}f.x=nx;f.y=ny;
+    const nx=f.x+Math.cos(f.h)*f.sp*dt,ny=f.y+Math.sin(f.h)*f.sp*dt;if(deepAt(nx,ny)<F.deep*k3*(k?.9:.7)){f.t=pick(k,f.x,f.y);f.h+=dh>0?turn*dt*2:-turn*dt*2;return}f.x=nx;f.y=ny;
     if(dx*dx+dy*dy<(k?20:14)**2)f.t=pick(k,f.x,f.y)};
   const scared=(x,y,r)=>{const W=WXU.wade.value;let best=null,bd=r;for(const w of W){if(w.z<=0)continue;const d=Math.hypot(w.x-x,w.y-y);if(d<bd){bd=d;best=[w.x,w.y]}}return best};
-  const depthZ=(x,y,f)=>{const b=bed(x,y);return Math.min(WZ-2*k3,Math.max(b+2*k3,WZ-(WZ-b)*f))};
+  // the back fin stays under the surface (top: how far it stands above the fish's middle), even where that puts the belly in the bed
+  const FT=o=>o.eel?.05:.29,depthZ=(x,y,f,top)=>{const b=bed(x,y);return Math.min(WZ-top-k3,Math.max(b+2*k3,WZ-(WZ-b)*f))};
   let sunX=-.4,sunY=-.4,dayK=1;
   const shadow=(i,x,y,z,h,len)=>{const b=bed(x,y),up=z-b;Pv.set(x-sunX*up,y-sunY*up,b+.5);Q.setFromAxisAngle(Z,h);Sv.set(len*.5,len*.15,1);M.compose(Pv,Q,Sv);SH.setMatrixAt(i,M)};
   g.userData.update=(dt,sun)=>{dt=Math.min(.1,dt||0);if(!dt)return;
@@ -86,14 +87,14 @@ export function buildFish(st,th,field,light){
       const c=Math.cos(L.h),si=Math.sin(L.h);
       for(const f of L.m){f.j+=dt*(.7+.3*f.sc);const tx=L.x+c*f.ox-si*f.oy+Math.sin(f.j)*3,ty=L.y+si*f.ox+c*f.oy+Math.cos(f.j*1.3)*3,dx=tx-f.x,dy=ty-f.y,d=Math.hypot(dx,dy),v=Math.min(d*3,L.sp*1.6+12);
         if(d>.01){const nx=f.x+dx/d*v*dt,ny=f.y+dy/d*v*dt;if(deepAt(nx,ny)>2*k3){f.x=nx;f.y=ny}f.h+=wrap(Math.atan2(dy,dx)-f.h)*Math.min(1,dt*(fl?14:6))}
-        f.ph+=dt*(7+v*.22);const z=depthZ(f.x,f.y,L.z),len=FS.small.len*f.sc*k3;
+        f.ph+=dt*(7+v*.22);const len=FS.small.len*f.sc*k3,z=depthZ(f.x,f.y,L.z,len*FT(FS.small));
         Pv.set(f.x,f.y,z);Q.setFromAxisAngle(Z,f.h);Sv.set(len,len,len);M.compose(Pv,Q,Sv);A.im.setMatrixAt(n,M);A.sw.setXY(n,f.ph,.6+Math.min(1.4,v/50));if(SH)shadow(s++,f.x,f.y,z,f.h,len);n++}}
     A.im.instanceMatrix.needsUpdate=true;A.sw.needsUpdate=true;
     if(B){let i=0;for(const f of bigs){const w=scared(f.x,f.y,FISH.big.scare);if(w&&f.flee<=0){f.flee=FISH.big.dartT;f.t=pick(1,f.x,f.y,true,w)}f.flee-=dt;
         // large fish rest now and then, holding still against the current
         f.rest-=dt;const resting=f.rest<0&&f.flee<=0;if(f.rest<-2.5)f.rest=4+R()*8;
         swim(f,1,FISH.big,dt,resting?0:(f.flee>0?FISH.big.dart:FISH.big.cruise)*bp,FISH.big.turn*(f.flee>0?2.5:1));
-        f.ph+=dt*(resting?1.6:2.4+f.sp*.12);const z=depthZ(f.x,f.y,f.z),len=FS.big.len*f.sc*k3;
+        f.ph+=dt*(resting?1.6:2.4+f.sp*.12);const len=FS.big.len*f.sc*k3,z=depthZ(f.x,f.y,f.z,len*FT(FS.big));
         Pv.set(f.x,f.y,z);Q.setFromAxisAngle(Z,f.h);Sv.set(len,len,len);M.compose(Pv,Q,Sv);B.im.setMatrixAt(i,M);B.sw.setXY(i,f.ph,resting?.35:.7+Math.min(1,f.sp/30));if(SH)shadow(s++,f.x,f.y,z,f.h,len);i++}
       B.im.instanceMatrix.needsUpdate=true;B.sw.needsUpdate=true}
     if(SH){SH.instanceMatrix.needsUpdate=true;shMat.opacity=.2*dayK;SH.visible=dayK>.05}};

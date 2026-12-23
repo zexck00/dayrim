@@ -36,25 +36,42 @@ function wxSprites(){const mk=(n,f)=>{const c=document.createElement('canvas');c
   // a cloud's shadow on the ground, and (tinted) mist: a few soft circles in one picture
   wxBlob=mk(256,(g,n)=>{for(let i=0;i<13;i++){const x=n*(.28+.44*wxH(i,1)),y=n*(.36+.28*wxH(i,2)),R=n*(.12+.15*wxH(i,3)),r=g.createRadialGradient(x,y,0,x,y,R);r.addColorStop(0,'rgba(255,255,255,.34)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,n,n)}})}
 let wxRay=null,wxMoon=null;let wxTintCv={};function wxTinted(c){let cv=wxTintCv[c];if(cv)return cv;cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.drawImage(wxBlob,0,0);g.globalCompositeOperation='source-in';g.fillStyle=c;g.fillRect(0,0,256,256);return wxTintCv[c]=cv}
+/* What is in the air of the 3D world itself (three/vfx.js): rain, snow, fireflies, leaves and the lines of the wind. Relax mode had it from
+   2026-12-20, every 3D view since 2026-12-22 (owner: "belong to the game world, not stuck to the screen"); the screen layer below draws
+   them in the flat Classic view only. dry: the roofs nothing falls through (z: how high they reach): the castle and the waterfall's cave */
+function wxAir(){const v=WV,dry=[],F=G.w&&G.w.fall,C=F&&F.cave;if(G.safe&&!G.relax){const e=8;dry.push({x0:G.safe.x-HAVEN.w/2-e,x1:G.safe.x+HAVEN.w/2+e,y0:G.safe.y-HAVEN.d/2-e,y1:G.safe.y+HAVEN.d/2+e,z:1e4})}
+  for(const w of towers())dry.push({x0:w.x-46,x1:w.x+46,y0:w.y-46,y1:w.y+46,z:WATCH.h-4});
+  {const b=bunkHere();if(b)dry.push({x0:b.x-BUNK.w/2-8,x1:b.x+BUNK.w/2+8,y0:b.y-BUNK.d/2-8,y1:b.y+BUNK.d/2+8,z:BUNK.h+50})}
+  if(C)dry.push({x0:(C.x-C.a-1)*T,x1:(C.x+C.a+2)*T,y0:(C.y-C.b-1)*T,y1:(F.face+.6)*T,z:FX3&&FX3.mod&&FX3.mod.FALLS?FX3.mod.FALLS.mouth+20:110});
+  // seen from above, what falls between the camera and an open hall would look as if it fell inside: none at all while you are under the roof
+  if(wxRoofed()&&!tpWant())dry.push({x0:-1e9,x1:1e9,y0:-1e9,y1:1e9,z:1e9});
+  return{rain:v.rain,snow:v.flake,fire:clamp(v.night*(1-v.rain)*(1-v.flake)*(1-.5*v.breeze)*1.3,0,1),breeze:v.breeze,wind:v.wind,dir:v.dir,leaf:G.w&&G.w.biome&&G.w.biome.leaf,dry}}
+/* under a roof: the hall or the cave. Eased, for the sound: the weather is heard from outside, muffled (WX_IN) */
+const wxRoofed=()=>!!G&&!!G.p&&(!G.relax&&!(G.p.fz>0)&&(havenInside(G.p)||bunkIn(G.p))||inCave(G.p)||(!(G.p.fz>WATCH.h-30)&&!!inTower(G.p)));
+const WX_IN={amb:.34,top:900,open:20000,thunder:.45};
 function drawWeather(){
   if(!wxFlake)wxSprites();const v=WV,t=performance.now()/1000,n=v.night,day=1-n,[ox,oy]=wxOrigin(),q=(touchMode?.55:1)*(W*H>1.6e6?1.25:1),c=ctx;
   c.save();c.setTransform(dpr,0,0,dpr,0,0);c.globalAlpha=1;c.imageSmoothingEnabled=true;
-  // the colour of the light: grey-blue under rain, cold under snow, warm in sun, green-blue at night
+  // the colour of the light: grey-blue under rain, cold under snow, warm in sun, green-blue at night (none of it under a roof)
   const wash=(r,g,b,a)=>{if(a>.004){c.fillStyle='rgba('+r+','+g+','+b+','+a.toFixed(3)+')';c.fillRect(0,0,W,H)}};
-  wash(44,58,82,v.gloom*(.17+.05*n));wash(206,222,246,v.flake*.1*day);wash(255,196,96,v.sun*.065*day*(1-v.gloom));
+  const ro=wxRoofed()?.15:1;wash(44,58,82,ro*v.gloom*(.17+.05*n));wash(206,222,246,ro*v.flake*.1*day);wash(255,196,96,ro*v.sun*.065*day*(1-v.gloom));
+  // inside the hall or the cave the weather stays outside (Phase 21; in every view since 2026-12-22); only the lightning's flash comes in
+  if(wxRoofed()){if(v.flash>.01)wash(214,226,255,(reduced?.05:.12)*v.flash);c.restore();return}
+  const air=w3On(),tp3=air&&tpWant();// the 3D world has its own rain, snow, fireflies and wind (wxAir)
   // clouds pass over the ground by day: light ones in sun, many in a breeze
-  {const a=day*(1-v.rain)*(1-v.flake)*(.07*v.sun+.1*v.breeze);if(a>.01){const im=wxTinted('#101a30'),S=Math.max(W,H)*.75,bw=W+S*2,bh=H+S*2;c.globalAlpha=Math.min(.2,a);for(let i=0;i<3;i++){const x=wxMod(wxH(i,5)*bw+ox+t*(14+40*v.breeze),bw)-S,y=wxMod(wxH(i,6)*bh+oy+t*(5+9*v.breeze),bh)-S;c.drawImage(im,x-S*.2,y-S*.2,S*1.4,S)}c.globalAlpha=1}}
+  // (none of these in third person: they hang on the screen, and there the view turns)
+  if(!tp3){const a=day*(1-v.rain)*(1-v.flake)*(.07*v.sun+.1*v.breeze);if(a>.01){const im=wxTinted('#101a30'),S=Math.max(W,H)*.75,bw=W+S*2,bh=H+S*2;c.globalAlpha=Math.min(.2,a);for(let i=0;i<3;i++){const x=wxMod(wxH(i,5)*bw+ox+t*(14+40*v.breeze),bw)-S,y=wxMod(wxH(i,6)*bh+oy+t*(5+9*v.breeze),bh)-S;c.drawImage(im,x-S*.2,y-S*.2,S*1.4,S)}c.globalAlpha=1}}
   // sunshine: wide soft shafts from the top right, and lit dust
-  if(v.sun>.05&&day>.1){const a=v.sun*day*(reduced?.06:.075+.02*Math.sin(t*.5));c.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const x=W*(.3+i*.2)+Math.sin(t*.13+i*1.7)*26,w=90+130*wxH(i,9);c.save();c.globalAlpha=a*(2+.8*Math.sin(t*.4+i*2));c.translate(x,-30);c.rotate(.5);c.drawImage(wxRay,-w/2,0,w,H*(.8+.3*wxH(i,10)));c.restore()}
-    for(let i=0;i<26*q;i++){const x=wxMod(wxH(i,11)*W+ox*.9+Math.sin(t*.3+i)*24+t*5,W),y=wxMod(wxH(i,12)*H+oy*.9+Math.cos(t*.23+i*2)*18-t*3,H),s=3+4*wxH(i,13);c.globalAlpha=v.sun*day*(.16+.2*Math.max(0,Math.sin(t*.8+i*3)));c.drawImage(wxTintF('#ffe9a8'),x,y,s,s)}c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+  if(v.sun>.05&&day>.1&&!tp3){const a=v.sun*day*(reduced?.06:.075+.02*Math.sin(t*.5));c.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const x=W*(.3+i*.2)+Math.sin(t*.13+i*1.7)*26,w=90+130*wxH(i,9);c.save();c.globalAlpha=a*(2+.8*Math.sin(t*.4+i*2));c.translate(x,-30);c.rotate(.5);c.drawImage(wxRay,-w/2,0,w,H*(.8+.3*wxH(i,10)));c.restore()}
+    if(!air)for(let i=0;i<26*q;i++){const x=wxMod(wxH(i,11)*W+ox*.9+Math.sin(t*.3+i)*24+t*5,W),y=wxMod(wxH(i,12)*H+oy*.9+Math.cos(t*.23+i*2)*18-t*3,H),s=3+4*wxH(i,13);c.globalAlpha=v.sun*day*(.16+.2*Math.max(0,Math.sin(t*.8+i*3)));c.drawImage(wxTintF('#ffe9a8'),x,y,s,s)}c.globalAlpha=1;c.globalCompositeOperation='source-over'}
   // a clear night: moonlight falls in pale shafts
-  if(n>.2&&v.sun>.05){const a=v.sun*n*.1;c.globalCompositeOperation='lighter';for(let i=0;i<4;i++){const x=W*(.34+i*.22)+Math.sin(t*.1+i)*18,w=150+120*wxH(i,18);c.save();c.globalAlpha=a*(1.5+.5*Math.sin(t*.3+i*2));c.translate(x,-30);c.rotate(.42);c.drawImage(wxMoon,-w/2,0,w,H*1.05);c.restore()}c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+  if(n>.2&&v.sun>.05&&!tp3){const a=v.sun*n*.1;c.globalCompositeOperation='lighter';for(let i=0;i<4;i++){const x=W*(.34+i*.22)+Math.sin(t*.1+i)*18,w=150+120*wxH(i,18);c.save();c.globalAlpha=a*(1.5+.5*Math.sin(t*.3+i*2));c.translate(x,-30);c.rotate(.42);c.drawImage(wxMoon,-w/2,0,w,H*1.05);c.restore()}c.globalAlpha=1;c.globalCompositeOperation='source-over'}
   // night: low mist, and fireflies when it is dry
-  if(n>.15){const m=wxTinted('#8ea6d8'),S=Math.max(W,H)*.6,bw=W+S,bh=H+S;c.globalAlpha=n*(.05+.07*v.rain+.03*v.flake);for(let i=0;i<4;i++){const x=wxMod(wxH(i,15)*bw+ox+t*(6+i*2),bw)-S,y=wxMod(wxH(i,16)*bh+oy+Math.sin(t*.1+i)*20,bh)-S*.7;c.drawImage(m,x,y,S*1.3,S*.8)}
-    const f=n*(1-v.rain)*(1-v.flake)*(1-.5*v.breeze);if(f>.05){c.globalCompositeOperation='lighter';for(let i=0;i<24*q;i++){const x=wxMod(wxH(i,21)*W+ox+Math.sin(t*.5+i*1.3)*30,W),y=wxMod(wxH(i,22)*H+oy+Math.cos(t*.4+i*2.1)*22,H),b=Math.max(0,Math.sin(t*1.6+i*2.4));if(b<.05)continue;const s=14*b+5;c.globalAlpha=f*b;c.drawImage(wxTintF('#d8f08a'),x-s/2,y-s/2,s,s)}c.globalCompositeOperation='source-over'}c.globalAlpha=1}
-  if(v.breeze>.05)wxBreeze(c,t,ox,oy,q);
-  if(v.rain>.03)wxRain(c,t,ox,oy,q);
-  if(v.flake>.03)wxSnow(c,t,ox,oy,q);
+  if(n>.15&&!tp3){const m=wxTinted('#8ea6d8'),S=Math.max(W,H)*.6,bw=W+S,bh=H+S;c.globalAlpha=n*(.05+.07*v.rain+.03*v.flake);for(let i=0;i<4;i++){const x=wxMod(wxH(i,15)*bw+ox+t*(6+i*2),bw)-S,y=wxMod(wxH(i,16)*bh+oy+Math.sin(t*.1+i)*20,bh)-S*.7;c.drawImage(m,x,y,S*1.3,S*.8)}
+    const f=n*(1-v.rain)*(1-v.flake)*(1-.5*v.breeze);if(f>.05&&!air){c.globalCompositeOperation='lighter';for(let i=0;i<12*q;i++){const x=wxMod(wxH(i,21)*W+ox+Math.sin(t*.5+i*1.3)*30,W),y=wxMod(wxH(i,22)*H+oy+Math.cos(t*.4+i*2.1)*22,H),b=Math.max(0,Math.sin(t*1.6+i*2.4));if(b<.05)continue;const s=14*b+5;c.globalAlpha=f*b;c.drawImage(wxTintF('#d8f08a'),x-s/2,y-s/2,s,s)}c.globalCompositeOperation='source-over'}c.globalAlpha=1}
+  if(v.breeze>.05&&!air)wxBreeze(c,t,ox,oy,q);
+  if(v.rain>.03&&!air)wxRain(c,t,ox,oy,q);
+  if(v.flake>.03&&!air)wxSnow(c,t,ox,oy,q);
   if(v.bolt){const b=v.bolt,a=Math.min(1,b.t/b.m*1.6);c.lineJoin='round';c.lineCap='round';const go=(p,w,s)=>{c.strokeStyle=s;c.lineWidth=w;c.beginPath();p.forEach((z,i)=>i?c.lineTo(z[0],z[1]):c.moveTo(z[0],z[1]));c.stroke()};c.globalAlpha=a;c.globalCompositeOperation='lighter';for(const[p,k]of[[b.pts,1],[b.side,.55]]){go(p,12*k,'rgba(120,150,255,.22)');go(p,5*k,'rgba(170,195,255,.55)');go(p,2*k,'#ffffff')}c.globalAlpha=1;c.globalCompositeOperation='source-over'}
   if(v.flash>.01)wash(214,226,255,(reduced?.1:.34)*v.flash);
   c.restore()}
@@ -64,12 +81,8 @@ function wxRain(c,t,ox,oy,q){const v=WV,r=v.rain,sl=.1+.34*Math.max(0,v.wind-.4)
   for(let L=0;L<3;L++){const sp=[900,1180,1500][L]*(.85+.25*r),len=[13,21,32][L]*(.75+.5*r),k=[1,1.05,1.2][L],m=Math.round(N*[.46,.34,.2][L]),bw=W+260,bh=H+80;c.strokeStyle=['rgba(168,196,226,.34)','rgba(186,212,238,.44)','rgba(214,232,250,.5)'][L];c.lineWidth=[1,1.3,1.8][L];c.beginPath();
     for(let i=0;i<m;i++){const u=i+L*977,s=sp*(.85+.3*wxH(u,1)),y=wxMod(wxH(u,2)*bh+oy*k+t*s,bh)-40,x=wxMod(wxH(u,3)*bw+ox*k-WV.drift*s*sl,bw)-130;c.moveTo(x,y);c.lineTo(x+len*sl*WV.dir,y-len)}c.stroke()}
   // each splash stays on its spot of ground for its short life
-  /* In the 3D views the splashes sit on real spots of ground round the hero, projected through the camera, so none lands in the sky or on
-     a wall face (owner request 2026-12-17: "the dropped water drops must be on the ground only"); the flat view is all ground, as before */
-  const cam=typeof W3!=='undefined'&&W3.f&&W3.f.cam&&W3.f.cam.persp?W3.f.cam:null,hp=G.p||{x:G.cam.x,y:G.cam.y},span=1500;
-  const M=Math.round((16+90*r)*q*(cam?1.6:1));c.strokeStyle='rgba(214,232,248,.6)';c.fillStyle='rgba(226,240,252,.75)';c.lineWidth=1.1;for(let i=0;i<M;i++){const T1=.42+.2*wxH(i,31),z=t/T1+wxH(i,32),cy=Math.floor(z),f=z-cy;let x,y,k=1;
-    if(cam){const wx=hp.x+(wxH(i*13+cy*7,33)-.5)*span*2,wy=hp.y+(wxH(i*17+cy*11,34)-.5)*span*2;if(wall(wx/T|0,wy/T|0))continue;const P=vxScreen(wx,wy,0);if(!P||!(P.w>30)||P.x<-10||P.x>W+10||P.y<-10||P.y>H+10)continue;x=P.x;y=P.y;k=Math.max(.35,Math.min(2.2,(P.k||1)*1.1))}
-    else{x=wxMod(wxH(i*13+cy*7,33)*W+ox,W);y=wxMod(wxH(i*17+cy*11,34)*H+oy,H)}
+  const M=Math.round((16+90*r)*q);c.strokeStyle='rgba(214,232,248,.6)';c.fillStyle='rgba(226,240,252,.75)';c.lineWidth=1.1;for(let i=0;i<M;i++){const T1=.42+.2*wxH(i,31),z=t/T1+wxH(i,32),cy=Math.floor(z),f=z-cy;let x,y,k=1;
+    x=wxMod(wxH(i*13+cy*7,33)*W+ox,W);y=wxMod(wxH(i*17+cy*11,34)*H+oy,H);{const i=((y-oy)/zoom/T|0)*MW+((x-ox)/zoom/T|0);if(G.w.map[i])continue}/* on open ground only, not on walls and trees */
     c.globalAlpha=(1-f)*(.35+.4*r);c.beginPath();c.ellipse(x,y,(1.5+7*f)*k,(.8+3.4*f)*k,0,0,TAU);c.stroke();if(f<.6){const h=Math.sin(f/.6*Math.PI)*6*k;c.fillRect(x-(3+4*f)*k,y-h,1.6,1.6);c.fillRect(x+(2+4*f)*k,y-h*.8,1.6,1.6)}}c.globalAlpha=1}
 /* Snow: small far flakes and big soft near ones, swaying down */
 function wxSnow(c,t,ox,oy,q){const a=WV.flake,N=Math.round(230*q*a),w=20+70*Math.max(0,WV.wind-.3);for(let i=0;i<N;i++){const L=wxH(i,41),near=L>.9,k=.96+.3*L*L,s=near?9+7*wxH(i,42):2.4+4*L,bw=W+40,bh=H+40,x=wxMod(wxH(i,43)*bw+ox*k-WV.drift*w*(.5+L)+Math.sin(t*(.5+.6*wxH(i,45))+i)*(8+16*L),bw)-20,y=wxMod(wxH(i,44)*bh+oy*k+t*(30+64*L),bh)-20;c.globalAlpha=a*(near?.42:.62+.3*L);c.drawImage(wxFlake,x,y,s,s)}c.globalAlpha=1}
@@ -108,10 +121,12 @@ function loopBlend(s,b){let q=BLENDED.get(b);if(!q){const off=loopTrim(s,b),i=Ma
   s.loop=true;s.loopStart=q.a;s.loopEnd=q.z;return q.off}
 /* Under the victory music the ambience comes back softly (AMB_UNDER), then rises to full when the music ends (2026-12-08) */
 const AMB_UNDER=.35;
-function gameAmbience(){const want=!muted&&!!ac&&!!G&&G.mode!=='title'&&!G.boss,now=ac?ac.currentTime:0,lvl=(victoryOn()?AMB_UNDER:caveSrc?CAVE.under:1)*(G&&G.relax?RELAX_SND.amb:1);
+function gameAmbience(){const want=!muted&&!!ac&&!!G&&G.mode!=='title'&&!G.boss,now=ac?ac.currentTime:0,roofed=want&&wxRoofed(),lvl=(victoryOn()?AMB_UNDER:caveSrc?CAVE.under:roofed?WX_IN.amb:1)*(G&&G.relax?RELAX_SND.amb:1);
   if(!want){if(!ambGain)return;const m=ambGain,ss=Object.values(ambGains);ambGain=null;ambGains={};try{m.gain.cancelScheduledValues(now);m.gain.setValueAtTime(m.gain.value,now);m.gain.linearRampToValueAtTime(0,now+1);ss.forEach(g=>g.src.stop(now+1.05))}catch(e){}return}
-  try{if(!ambGain){ambGain=ac.createGain();ambGain.gain.setValueAtTime(0,now);ambGain.gain.linearRampToValueAtTime(lvl,now+2.5);ambGain.lvl=lvl;ambGain.connect(bgOut())}
-    else if(ambGain.lvl!==lvl){ambGain.lvl=lvl;ambGain.gain.cancelScheduledValues(now);ambGain.gain.setValueAtTime(ambGain.gain.value,now);ambGain.gain.linearRampToValueAtTime(lvl,now+2.5)}
+  try{if(!ambGain){ambGain=ac.createGain();ambGain.gain.setValueAtTime(0,now);ambGain.gain.linearRampToValueAtTime(lvl,now+2.5);ambGain.lvl=lvl;const f=ambGain.muf=ac.createBiquadFilter();f.type='lowpass';f.Q.value=.3;f.frequency.value=ambGain.top=WX_IN.open;ambGain.connect(f).connect(bgOut())}
+    else if(ambGain.lvl!==lvl){ambGain.lvl=lvl;ambGain.gain.cancelScheduledValues(now);ambGain.gain.setValueAtTime(ambGain.gain.value,now);ambGain.gain.linearRampToValueAtTime(lvl,now+(roofed?.7:1.6))}
+    // under a roof the air outside is heard through the walls: quieter and dull
+    {const top=roofed?WX_IN.top:WX_IN.open;if(ambGain.top!==top){ambGain.top=top;ambGain.muf.frequency.setTargetAtTime(top,now,.25)}}
     const mix=ambWant();for(const k in AMB_LEVEL){const on=(mix[k]||0)*AMB_LEVEL[k]*(k==='ambA'&&songStage()?SONG.birds:1);let g=ambGains[k];
       if(!g){if(on<.004||!SOUND_BUF[k])continue;const s=ac.createBufferSource();g=ac.createGain();s.buffer=SOUND_BUF[k];const off=loopBlend(s,SOUND_BUF[k]);g.gain.value=0;g.src=s;g.want=-1;s.connect(g).connect(ambGain);s.start(now,off);ambGains[k]=g}
       if(on<.004){g.idle=g.idle||now;if(now-g.idle>9){try{g.src.stop()}catch(e){}g.disconnect();delete ambGains[k];continue}}else g.idle=0;
@@ -126,10 +141,10 @@ function roarBuffer(){const n=Math.round(ac.sampleRate*ROAR.len),b=ac.createBuff
     for(let i=0;i<x;i++){const k=i/x;d[n-x+i]=d[n-x+i]*(1-k)+d[i]*k}}
   return b}
 function fallRoar(){const F=G&&G.w&&G.w.fall,now=ac?ac.currentTime:0,p=G&&G.p;let v=0,top=ROAR.open;
-  if(ac&&!muted&&F&&p&&G.mode!=='title'&&!G.boss){const cx=(F.x+.5)*T,y=(F.face+2.2)*T,dx=Math.max(0,Math.abs(p.x-cx)-80),d=Math.hypot(dx,p.y-y),inside=inCave(p);
-    v=ROAR.vol*Math.pow(clamp(1-(d-ROAR.near)/(ROAR.far-ROAR.near),0,1),2)*(inside?1.15:1)*(caveSrc?CAVE.under:1)*(G.mode==='dead'?.5:1)*(G.relax?RELAX_SND.amb:1);if(inside)top=ROAR.cave}
+  if(ac&&!muted&&F&&p&&G.mode!=='title'&&!G.boss){const cx=(F.x+.5)*T,y=(F.face+2.2)*T,dx=Math.max(0,Math.abs(p.x-cx)-80),d=Math.hypot(dx,p.y-y),inside=inCave(p),hall=!inside&&wxRoofed();
+    v=(hall?WX_IN.amb:1)*ROAR.vol*Math.pow(clamp(1-(d-ROAR.near)/(ROAR.far-ROAR.near),0,1),2)*(inside?1.15:1)*(caveSrc?CAVE.under:1)*(G.mode==='dead'?.5:1)*(G.relax?RELAX_SND.amb:1);if(inside||hall)top=ROAR.cave}
   if(!roarSrc){if(v<.004||!ac)return;try{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=roarBuffer();s.loop=true;f.type='lowpass';f.frequency.value=top;f.Q.value=.4;g.gain.value=0;
       s.connect(f).connect(g).connect(bgOut());s.start();roarSrc={s,f,g,want:-1,top,idle:0};(window.__soundLog=window.__soundLog||[]).push('fall_roar')}catch(e){return}}
   const o=roarSrc;try{if(Math.abs(v-o.want)>.003){o.want=v;o.g.gain.setTargetAtTime(v,now,ROAR.rise)}if(o.top!==top){o.top=top;o.f.frequency.setTargetAtTime(top,now,.35)}
     if(v<.004){o.idle=o.idle||now;if(now-o.idle>4){o.s.stop();o.g.disconnect();roarSrc=null}}else o.idle=0}catch(e){roarSrc=null}}
-function wxThunder(v){if(muted||!ac||!SOUND_BUF.wx_thunder||!G||G.mode==='title'||G.boss)return;try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF.wx_thunder;s.playbackRate.value=.88+Math.random()*.24;g.gain.value=v;s.connect(g).connect(bgOut());s.start();(window.__soundLog=window.__soundLog||[]).push('wx_thunder')}catch(e){}}
+function wxThunder(v){if(muted||!ac||!SOUND_BUF.wx_thunder||!G||G.mode==='title'||G.boss)return;try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF.wx_thunder;s.playbackRate.value=.88+Math.random()*.24;g.gain.value=v*(wxRoofed()?WX_IN.thunder:1);s.connect(g).connect(bgOut());s.start();(window.__soundLog=window.__soundLog||[]).push('wx_thunder')}catch(e){}}

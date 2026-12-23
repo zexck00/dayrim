@@ -19,6 +19,276 @@ The split below assumes these strengths. I don't know each person's skills, so s
 - Follow the rules in [AGENTS.md](../AGENTS.md). Rules go in `game/src/game.js`, and anything a player does online must be checked on the server.
 - Sizes are rough effort: **S** is up to a day, **M** is 2 to 4 days, **L** is a week or more. Dates depend on how many hours each person has.
 
+## Progress snapshot — 2026-12-23, all 18 women redrawn, card and voxel body
+
+On `feature/aurora-horizon`. **This snapshot and all the ones below it from 2026-12-22 and 2026-12-23 (Z-216 to Z-254) are committed together on 2026-12-23, on the owner's word ("push and commit all this changes"). They are not on `dev`, so the public sites don't have them yet.** Where an older snapshot says "not committed when this was written", it now is.
+
+- **Z-250, the other 17 women (steps 2 to 5 of [FEMALE_REDRAW_PLAN.md](FEMALE_REDRAW_PLAN.md)):** the owner looked at June and said go on. Willow, Riley, Agatha, Miriam, Nova, Vivian, Wren, Ember, Morgana, Lilith, Celeste, Ivy, Quinn, Pixie, Selene, Beatrix and Marina each have a new card, a new flat body and a new voxel body that show the same person, with a face of their own, new hair for 14 of them, and their own way to walk. Looks and movement only: when blows land, reach, damage and speed are as before. Picture: [female-cards-and-voxel.png](female-cards-and-voxel.png).
+- **Z-249, the sheet of all 40 cards** is made again with the 18 new ones: [character-cards.png](character-cards.png).
+- **Z-150, the Void Empress:** her four purple fires are now black holes that burn with violet fire, so they match her card and keep the owner's fire.
+- **Z-254, a bug fixed:** a character on fire far away in third person switched the whole 3D view off (Ember, Willow, Morgana, Selene, Azrael and Kane). The flames came on 2026-12-22 and were never released, so no player met it. The tests had missed it because flame pictures never load in them; the new test turns them on for all 40.
+- **First person:** Beatrix's ruff and nearest bees, Selene's black holes and Quinn's hourglass no longer stand in front of the picture.
+
+Checks on 2026-12-23: 1830 rule checks, 1014 story checks, 348 3D checks (10 new, for all 18 women, the joined parts and the far view) and 92 networking checks passed; `check-reactions` passed. In the running game all 18 were seen from above, in third person, in first person, with the phone's lighter bodies and in the character menu, with no errors; also a Warzone match with eight fighters, and two browsers in one online room, one of them set up as a phone. Speed on an M3 with four of the heaviest women side by side, third person: 3.0 ms a frame for the 3D view against 2.9 before, and with a phone's settings 2.6 against 2.2. **Not played by a person, not tried on a real phone, and no two people online.**
+
+**Warnings:** the title art still shows the first designs (original art, not edited), and the voices were not changed. `docs/female-cards-and-voxel.png`, `character-cards.png` and `animals-cow-cat.png` are 3 to 4 MB each.
+
+**Next work:** the owner looks at the 17 women ([picture](female-cards-and-voxel.png)) and plays some of them, and looks at the cow and the cat; if those two are right, the other seven animals and the owner's own `.glb` models follow (Z-251). The owner also plays Mirror Jester (Z-252) and Z-221 to Z-248, on a real phone too; then a full `ai-trial.js` run, the drawing calls on Stages 9 and 10, and a push to `dev` when the owner wants this on the public sites.
+
+## Progress snapshot — 2026-12-23, June drawn anew, the animal editor, cow and cat
+
+On `feature/aurora-horizon`, not committed when this was written. Owner's requests of 2026-12-23: do the work in both plans, a subtler berserk fire for June, and "make sure the female character cards is edited aswell as their design in voxel". Both plans stop here for the owner to look, as they say.
+
+- **Z-250, June The Ranger (step 1 of [FEMALE_REDRAW_PLAN.md](FEMALE_REDRAW_PLAN.md)):** new card, face, 2D body, 3D body, hair and movement. The shared parts are in `three/women.js`. In first person she draws the bow with both hands in the picture; before, her upper arm covered a large part of it. When blows land, reach, damage and speed are as before. Picture: [june-before-after.png](june-before-after.png). **17 women are left.**
+- **Z-250, card and voxel body alike:** June's voxel body was compared with her card part by part, and seven differences are gone (box-shaped head, lines across the face, white skin, bare hands, greys, quiver strap, feathers and clasp). The plan now says for each of the 18 what changes on the card and on the voxel body, and a woman is done only when both are. None of the other 17 voxel bodies matches its card yet. All 18 pairs: [female-cards-and-voxel.png](female-cards-and-voxel.png).
+- **Faces in the character menu, the Warzone lobby and the round picture on the screen** show their real colour, for all 40 characters. Light skin came out nearly white there, because heads give light of their own for the game's sun, which stands behind them (`OWNLIT` in `three/joined.js`).
+- **Z-251, the animal editor (step 1 of [ANIMALS_PLAN.md](ANIMALS_PLAN.md)):** `tools/animal-editor.html`, opened at `/editor` on the computer that runs the server, never on a public one. It changes colours, sizes and looks and saves `animals.json`, which `build.py` checks and puts in the game.
+- **Z-251, cow and cat (step 2):** modelled bodies in `three/beasts.js`, with knees that bend and feet that stay put; the cat sits and stretches. All nine kinds are now one drawing call an animal (4 to 9 before). Picture: [animals-cow-cat.png](animals-cow-cat.png). **Seven animals and `.glb` import are left.**
+- **Z-253, the berserk fire:** one see-through fire that beats round her body (`burn` in `three/fires.js`), instead of rows of green flames. Nothing covers the picture in first person.
+
+Checks on 2026-12-23: 1830 rule checks, 1014 story checks, 338 3D checks (16 for June, the women's heads and the light on faces, 2 for the fire, 11 for the animals and the editor) and 92 networking checks (10 for the editor's address) passed; `check-reactions` passed. All of it was seen in pictures of the running game (from above, third person, first person, and the phone version of third person), and every button of the editor was tried in a test browser. **Not played by a person.** Not tried: a real phone, and two browsers online.
+
+**Warnings:** in third person people are drawn at half size but animals at full size, so a sitting cat reaches June's waist, as before. The flat 2D drawing of Berserk and the big flames of an attack (`vxAuraRing`) are unchanged. `docs/character-cards.png` still shows June's old card; it is made again when all 18 are done.
+
+**Next work:** the owner looks at June and at the cow and the cat. If they are right: the shared body and movement for all 18 women, then the eight heroes, each with card and voxel body together (Z-250), and the other seven animals (Z-251). The owner also plays Mirror Jester (Z-252) and Z-221 to Z-248, on a real phone too; then a full `ai-trial.js` run, and the drawing calls on Stages 9 and 10.
+
+## Progress snapshot — 2026-12-23, Mirror Jester's attack, copying and +2
+
+On `feature/aurora-horizon`, not committed when this was written. Owner's request of 2026-12-23.
+
+- **Z-252, Mirror Jester:** the `JESTER` block in `game.js` holds every number. +2 (twice the damage) on all attacks, abilities and the ultimate, through `dmgMul`. Held attack Broken Mirror (`brokenMirror`, `mirrorBack`): 3, 5 or 7 shards that come back. Ability Mirror Copy (`copyFrom`, `takeCopy`, `copyStep`): `p.cop` names the character whose ability is held, and `abilityOf` reads it. A copied Spirit Wolf stays 30 s; copied trick arrows go on the knife and the shards. A copy ends when it is used, after 20 s, or when the jester is knocked down.
+
+Checks on 2026-12-23: 1830 rule checks (11 new; one uses all 39 other abilities as copies), 1014 story checks, 309 3D checks and 82 networking checks passed. In 951 one-against-one matches between AI players (about 317 at each of three bonuses, 1.6, 1 and .75) there were no errors, and Mirror Jester had 0.69, 0.60 and 0.50 knockouts for each fall. The bonus stays 1.6. The attack and the copy were seen in pictures in voxel from above, third person and Classic 2D. **Not played by a person**, and copying was not tried between two browsers.
+
+**Bug fixed while testing:** the match stopped with an error when the jester was knocked down while a copied throw was in the air.
+
+**Next work:** the owner plays Mirror Jester (Z-252) and Z-221 to Z-248, on a real phone too; the owner agrees to the plan for redrawing the women (Z-250) and to the plan for the animals (Z-251); then a full `ai-trial.js` run, and the drawing calls on Stages 9 and 10.
+
+## Progress snapshot — 2026-12-23, Warzone's three modes, the RPG menu and the home-screen app
+
+On `feature/aurora-horizon`, not committed when this was written. Owner's list of 2026-12-23.
+
+- **Z-244, the three modes:** rules in `src/versus.js` (`VERSUS` holds every number), run by the server only. Everybody is level 10, a blow takes at most 26% of a full life, and one opponent at most 42% in a second. Capture the Flag goes to 3 flags in 6 minutes, Team Deathmatch to 5 + 5 a player in 5 minutes, Free for All to 10 knockouts in 5 minutes; an even match gets 60 s more. Each stage has its own round arena. AI players can take part.
+- **Z-245, the lobby:** `server/versus.js` keeps it, `src/vslobby.js` shows it, `src/arena.js` draws the match and the result. The first pick decides which side is heroes. A dropped player keeps the seat for 25 s; in a match an AI player stands in.
+- **Z-246, the stage select:** ten pictures in `game/sprites/stages/`, taken from the game itself, and Random. The host picks.
+- **Z-247, the RPG character menu in Quick Game:** `select.js` and the "Character menu" block of styles in `page.html`.
+- **Z-248, the home-screen app:** `src/homeapp.js`; `build.py` writes the manifest; icons in `game/sprites/app/`, cut from the title art.
+- **Z-249, a sheet of all 40 character cards:** `docs/character-cards.png`.
+
+Checks on 2026-12-23: 1819 rule checks, 1014 story checks, 309 3D checks and 82 networking checks passed. In test browsers, with shortened matches: two pages played Capture the Flag, Team Deathmatch and Free for All to a result and came back to the lobby; at phone size, with touches, one player scored a flag in third person and one got a knockout in first person against an opponent standing still. **No two people have played it.** Character damage was tuned from 2,000 fights between AI players.
+
+**The server image:** `Dockerfile` and `.dockerignore` list files by name; both now include the two `versus.js` files. The listed files start on their own; the image itself was not built.
+
+**Bug fixed while testing:** somebody carrying the other side's flag could not send their own flag home.
+
+**Warnings:** Mirror Jester is still the weakest fighter (0.46 knockouts for each fall in the last tuning round, with the largest allowed bonus). The app was not tried on a real phone. An app on the home screen needs the game's https address on Android.
+
+**Next work:** the owner agrees to the plan for redrawing the women (Z-250) and to the plan for the animals (Z-251); the owner plays Z-221 to Z-248, on a real phone too; then a full `ai-trial.js` run, and the drawing calls on Stages 9 and 10.
+
+## Progress snapshot — 2026-12-23, a clear screen, black chrome, names and 18 women
+
+On `feature/aurora-horizon`, not committed when this was written. Owner's list of 2026-12-23 (C, c1 to c3, e1 to e3, F, F1).
+
+- **Z-236, the picture:** `#screen.wide` keeps 16 to 9 (`setWide` in `ui.js`, on by default with a mouse); HD third person draws at 1440, 1080 or 900 lines (`HD_LINES`). Old saved resolution choices are reset once (`dayrim-hd`).
+- **Z-237, the HUD and the menu:** `povhud.js` draws one small HUD for every view with a mouse (`pvVitals`, `pvParty`, `pvSkills`, `pvGoal`, `pvMap`); words are half size but never under 10 px (`UI_TXT`). The menu fills the screen, with Quests, Party and Controls tabs. Phones have it since Z-241.
+- **Z-238, women and names:** `FEMALE` in `rig.js`, `J.lady` and `HAIR` for the block bodies, 13 repainted cards in `sprites/cards-f/` made by `tools/lady-cards.html` (the originals are untouched), `NAMES` and `fullName` in `game.js`.
+- **Z-239, black chrome:** the last block of styles in `page.html` settles every surface; one font (Barlow); the hall behind the chosen character is black stone and silver.
+- **Z-240, the aura:** `vxAuraRing` in 3D and `drawChargeTier` in 2D; `auraBusy` says when it burns.
+- **Z-241, the same HUD on phones:** `hudTouch` in `povhud.js`; every touch button and every HUD part keeps to the outer quarters of the screen, so the middle half shows the game (messages in the scope, crosshair, damage and the revive or story prompt are still drawn there). Finger buttons use the HUD's pictures.
+- **Z-242, third and first person on phones, with lower graphics:** the camera button goes through all five views; the left stick walks, dragging on the right looks, holding Attack aims and charges. `PHONE` and `phoneLow` in `effects3d.js`: 1.5 dots per pixel, a 512 shadow map every second frame, fewer plants and a nearer horizon. Settings has Phone graphics: Low or Full.
+- **Z-243, sharp minion labels:** seen from above in voxel, a minion's name and life bar were part of its small picture and could not be read. `vxMobTag` draws them as a villain's are.
+
+Checks on 2026-12-23: 1790 rule checks, 1014 story checks, 309 3D checks and 65 networking checks passed, again after Z-241 to Z-243. The check on villagers in water failed once by chance (it looked at one instant) and now counts only those who stay in for 8 more seconds: 0 in 16 measured runs. Phones were seen in an emulator only (844×390, 667×375, 1024×768): stick and look together, aiming, jump, scope, all five views, Settings, Relax mode. **Not tried on a real phone.** Seen in pictures from a hidden browser: third person, first person, the view from above, character select, five menu tabs, the large map, the defeat card, and a phone held sideways. Classic 2D's aura and Relax mode's opening were seen too. **Not seen:** Relax mode's ride after the restyle, story talks and the online lobby in the new style. **Not played.**
+
+**Warnings:** the older gender pictures on the title art still show the first designs (original art, not edited). Voices were not changed.
+
+**Next work:** the owner plays Z-221 to Z-243, on a real phone too; then a full `ai-trial.js` run, and the drawing calls on Stages 9 and 10.
+
+## Progress snapshot — 2026-12-23, the large map, pins and the castle's tower
+
+On `feature/aurora-horizon`, not committed when this was written.
+
+- **Z-234, the map (owner request):** the small map opens a large one (click, tap or N) with a legend; one pin for each player, which the whole party sees on both maps; a face in each character's colours in place of the white arrow and the blue dots. `src/bigmap.js` is new; `drawMiniMap` in `guide.js` draws both maps; `setPin` in `game.js` is the rule and the server's `pin` action. Pins go when the stage changes and are not saved.
+- **Z-235, the castle's tower is safe (owner request):** `homeTower` and `homeTowerSafe` in `game.js`. Enemies don't fight somebody in there and no hit hurts. The watchtower out on the map is as before: only its ladder and top are safe.
+- **Bug fixed (Z-233):** the barracks door and the bosses down shared one name (`bd`) in the snapshot, so the door was never sent. It now goes as `bs`.
+- Two older tests put players in the castle's tower by chance; their fights now stand clear of it.
+
+Checks on 2026-12-23: 1787 rule checks, 1014 story checks, 304 3D checks and 65 networking checks passed (with the benches another session was adding). Seen in a browser: the large map on a computer and a phone held sideways; the small map in Pixel 3D and in Voxel; clicks, N, Esc, setting and removing a pin. **Not seen:** Classic 2D, the third-person small map, and two people online with pins (two scripted players passed).
+
+**Warnings:** in third person the mouse turns the camera, so the small map can't be clicked there until Esc frees the mouse; N works. Relax mode has no large map or pins and keeps its arrow.
+
+**Next work:** the owner plays Z-221 to Z-235; then a full `ai-trial.js` run, and the drawing calls on Stages 9 and 10.
+
+## Progress snapshot — 2026-12-22, flames, lamp posts and the barracks door
+
+Work on `feature/aurora-horizon`, after `8bcb6a8`, on top of Z-216 to Z-231; not committed yet.
+
+**Landed (2026-12-22):**
+
+- **Z-232, lamp posts and flames (owner's assets):** ten lamp posts and eight kinds of flame, packed by `game/tools/fires.mjs`. Each stage has its own post, flame and fire holder (`FIRE_LOOK`). Posts fill a quarter of the places where one fits, paths and fence ends first (`LAMPP`). Each open fire stands in something: a basket, roots, a shell, a skull, a mushroom cap, a column, logs, crystals, a cage or horns. The castle, the towers and the barracks burn the inferno flame. At night the posts and fires light the ground, and the night no longer dims a flame. Seven fire characters, burning ground, fire spells and burning enemies use the same flames.
+- **Z-233, the barracks:** E opens and shuts the door from inside and outside (`doBunk`, `bunkDoorAt`); a shut door blocks the way, and it won't move while somebody stands in it. The beds are full length and a sleeper lies in them properly in every view. Sleep moves the clock 4 hours once everybody has slept; before, it went on to the morning.
+- **Waterfall gap:** checked again after the owner's picture, which came from an older build. About 290,000 sight lines over ten stages in each build: none went through, but for one high on a slope of Stage 2 in the light build. Without this day's side walls the same check finds over a thousand on Stage 1.
+- **Fixed:** in Pixel 3D the rings of light in the Midnight Warrens, and in a last boss's dark, were all drawn in the middle of the screen. An open fire could stand in water.
+
+**Verification (2026-12-22):** 1756 rule checks, 1014 story checks, 301 3D checks and 62 networking checks. All ten stages' posts seen at night in third person in the Voxel view, and Stages 1, 7 and 9 in the light build. Also seen: Stages 4 and 8 in Pixel 3D, Stages 2 and 8 in Classic 2D, a tower, the villains' castle, the Pyromancer, the Demon Knight, burning ground, and a sleeper from above and in third person.
+
+**Warnings:** nobody has played it. Not looked at: a phone, the other five fire characters in a fight, the door with two people online. Relax mode has no lamp posts on purpose, as another session works on it. About 60 fps in most of these views; Stage 10 goes over its budget (510 drawing calls against 450).
+
+**Next work:** the owner plays Z-221 to Z-233; then a full `ai-trial.js` run, and the drawing calls on Stages 9 and 10.
+
+## Progress snapshot — 2026-12-22, each stage's own land
+
+Work on `feature/aurora-horizon`, after `8bcb6a8`, on top of Z-216 to Z-230; not committed yet. The look sheet is now built.
+
+**Landed (2026-12-22):**
+
+- **Z-231, the walls and the ground (drawing only):** `LAND_SHAPE` gives each stage the form of its blocked high ground (rolling, steep ridges, low hummocks, barrows, small rises, terraces, gentle slopes, low mossy hills, long ridges, broken cliffs) and the roll of its open ground. New on the ground: old paving in the Ruined Vale, fallen leaves in Rustleaf Woods, heather on Blightmoor, cracks with glowing lava in The Last Night (they do no harm), and arching roots in the Midnight Warrens.
+- **Z-231, the hills that can be climbed (rules):** `HILL_LOOK` gives Stages 2 to 10 hills of their own size, height and form. Each hill clears the ground it stands on, so on those stages a little different ground is open than before. Stage 1, which Relax mode uses, keeps its hills.
+- **Fixed:** a stage's map was built from the stage being played, not the one asked for. The game was right, but the checks of Z-229 and Z-230 had used Stage 1's layout ten times; they now use the ten real maps, and pass. `party-bot.js` had the same mistake.
+
+**Verification (2026-12-22):** 1722 rule checks (2 new), 1014 story checks, 292 3D checks (6 new) and 62 networking checks. Every hill, every place on one and the boss can be walked to on all ten stages. All ten stages seen in the app's browser in the Voxel view in third person, four of them from above too. Speed, new land against old on Stage 10 in the same browser, taking turns: 32 to 39 fps against 3 to 49, with the computer busy with other work, so no slower as far as this shows. A short AI trial (Stages 2, 5, 9 and 10, one skilled bot, 3 seeds, 150 s) with the new hills and with the old ones: no run cleared a stage either way, average downs 0, 0, 0 and 1 against 0, 0, 1 and 1.3. On Stages 9 and 10 the bots got a little less far in that time (one run at the gate against four). Too short to judge balance.
+
+**Warnings:** not looked at: Pixel 3D, a phone, the light build, story maps and Relax mode (Stage 1's walls and ground changed a little). Nobody has played it. No clean speed measurement on a quiet computer yet.
+
+**Next work:** the owner plays Z-221 to Z-231; then a full `ai-trial.js` run, and the drawing calls on Stage 9.
+
+## Progress snapshot — 2026-12-22, green riverbanks on the two dark stages
+
+Work on `feature/aurora-horizon`, after `8bcb6a8`, on top of Z-216 to Z-229; not committed yet.
+
+**Landed (2026-12-22):**
+
+- **Z-230, green riverbanks:** a band of green ground, thick light grass, moss, ferns and small flowers follows the river on Stage 9 (about four tiles wide) and Stage 10 (about two and a half). Only the river and its pool have it, not the lakes or the void pools, and paths stay dirt. Drawing only; the rules and the map are unchanged. The light scenery build has it too, with fewer plants.
+
+**Verification (2026-12-22):** 1720 rule checks, 1014 story checks, 286 3D checks (7 new) and 61 networking checks. Both stages seen in the app's browser in the Voxel view: third person on both, from above on both, first person on Stage 10. 60 fps, 267 to 582 drawing calls at those spots.
+
+**Warnings:** some spots on both stages draw more than the 450 calls aimed for, as Stage 9 did before. Not looked at: story maps, Pixel 3D, a phone, and the light build after its plants were added. In Classic 2D the banks are not green. Nobody has played it. The balance bots have not run on Z-221 to Z-228.
+
+**Next work:** the land's shape per stage (the last item of the look sheet, not started; it can change where people walk); the owner plays Z-221 to Z-230; then `ai-trial.js` and the drawing calls on Stage 9.
+
+## Progress snapshot — 2026-12-22, a waterfall and a cave for each stage
+
+Work on `feature/aurora-horizon`, after `8bcb6a8`, on top of Z-216 to Z-228; not committed yet.
+
+**Landed (2026-12-22):**
+
+- **Z-229, the look sheet's waterfalls and caves:** `FALL_LOOK` gives each stage its fall's width, height, ledges and colours, what hangs on the cliff, and the cave's light and contents. Drawing only; the rules and the map are unchanged.
+- **The plan is corrected:** Phases 14 and 15 are now marked as partly built. They had been marked as built while these waterfalls and caves were missing.
+
+**Verification (2026-12-22):** 1720 rule checks, 1014 story checks, 279 3D checks (7 new) and 61 networking checks. All ten falls and caves seen in the app's browser in the Voxel view, at 60 fps, with 82 to 428 drawing calls at those spots; Stage 3 also at night.
+
+**Warnings:** not looked at: story maps, Relax mode (it uses Stage 1's map), a phone, Classic 2D (its waterfall is unchanged) and Pixel 3D since the last fixes. Nobody has played it. The balance bots have not run on Z-221 to Z-228.
+
+**Next work:** green riverbanks on Stages 9 and 10, then the land's shape per stage (both from the look sheet, not started); the owner plays Z-221 to Z-229; then `ai-trial.js` and the drawing calls on Stage 9.
+
+## Progress snapshot — 2026-12-22, animals, swimming, fences, hills and the new towers
+
+Work on `feature/aurora-horizon`, after `8bcb6a8`, on top of Z-216 to Z-222; not committed yet. Owner's requests in chat: Relax mode's mechanics in quick mode, the list b1 to b10 with two videos, the fences, and the castle's names.
+
+**Landed (2026-12-22):**
+
+- **Z-223, Relax mode's mechanics in quick mode:** plants one by one and in larger groups; first person and the cinematic view on V (`views.js`).
+- **Z-224, b1 and b2, camera:** it really turns up and down now (`camTilt`), so the picture is no longer squashed. How far down you can look was not limited, since the squash was the reason to ask for it.
+- **Z-224, b3, b5, b6, b7, towers and castles:** a castle tower entered from the hall and one alone in a far corner (`G.tws`), a back door on both castles, the ladder inside, leaps from rung to rung, falls from any height.
+- **Z-224, b4, hills:** two or three on every stage (`HILLS`), with people or enemies who come out once. The gap behind the waterfall is closed.
+- **Z-224, b9, dodge:** Shift + Space in third person. A tap of Shift still dodges.
+- **Z-225, b8, swimming:** `SWIM`, `NPC_SWIM`, a crawl and treading water for every body.
+- **Z-226, b10, animals:** nine kinds with 2 or 3 looks each (`FAUNA`, `three/animals.js`); they drop food (`eatFood`).
+- **Z-227, fences:** the zig-zag rope fences are gone. Straight ones, nine to a stage, stop players until they jump or knock a panel down (`FENCE`, `fenceModel`).
+- **Z-228, names over the icons:** `vxGlowName` replaces the line "Shop, training and travel" in the voxel castle and barracks. R still opens the menu with travel in it.
+- **An older fault:** the AI teammate was hit in about 6 of 100 of the Void Weaver's thread attacks; 0 of 200 after the fix (`offLine`).
+
+**Verification (2026-12-22):** 1720 rule checks, 1014 story checks, 272 3D checks and 61 networking checks. Seen in the app's browser at 53 to 61 fps: fences on stages 1, 5 and 9 and from above, standing and fallen; swimming; seven kinds of animals and the fish; both towers' tops; the villains' back door; the names in the hero castle and the barracks.
+
+**Warnings:** nobody has played it, and the balance bots have not run (hills and animals change the way through a stage). Not looked at: birds and butterflies close up, dead animals and food on the ground, fences on the other seven stages (built and measured by the tests), the flat 2D view of fences and animals, the names in the villains' castle, a phone, two people online. Story maps, Swarm and Relax mode have no animals, and Relax mode no fences. Drawing calls are over the target of 450 on some views (up to 752 on Stage 9).
+
+**Next work:** the owner plays Z-221 to Z-228; then run `ai-trial.js`, and bring down the drawing calls on Stage 9. Then the open items of the snapshots below.
+
+## Progress snapshot — 2026-12-22, ten weapon levels, the barracks and the climb
+
+Work on `feature/aurora-horizon`, after `8bcb6a8`, on top of Z-216 to Z-220; not committed yet. Owner's list a6 to a10 in chat, then "make it 10 level upgrade for all kinds of weapons/fist and all".
+
+**Landed (2026-12-22):**
+
+- **Z-221, a6, climbing and falls:** the ladder is climbed by hand, and a jump goes over the tower's parapet. A fall hurts by its height (`DROP`: none under 90, half of full life from 440).
+- **Z-221, a7, sound:** everything goes through one volume at 70% (`MASTER_VOL`).
+- **Z-221, a8, the tower's bow:** there on half of the visits (`WBOW.chance`), with no message. +2 attack and +1 damage for each second of draw. It is dropped on leaving the stage.
+- **Z-221, a9, the barracks:** a small house near each stage map's middle (`BUNK`, `barracksModel`): beds, free potions up to 5, shop, progress board. It is a safe place, like the castle.
+- **Z-221, a10, quest path:** only on the minimap, glowing and pulsing. The minimap is bigger. The marker over the target itself was kept.
+- **Z-222, ten weapon levels:** every weapon, the fists and signature moves. Names, colours and gains are in `WEAPON_LV` (`rig.js`), the numbers in `LVP` (`game.js`). Levels 1 to 5 keep their old costs and strength; 6 to 10 cost 900, 1200, 1600, 2100 and 2700 gold. The Gunslinger's shotgun ignored upgrades before and now follows them.
+
+**Verification (2026-12-22):** 1681 rule checks, 1014 story checks, 259 3D checks, 61 networking checks, and all 780 character pairs react. Seen in the app's browser: 16 weapons drawn at all ten levels, the block weapons of six heroes and the gauntlets, the new Weapons menu and one purchase, the barracks outside, inside and from above, climbing and hanging on the ladder, a jump from the top (184 to 92 life), and the path on the minimap.
+
+**Warnings:** nobody has played it. The balance bots have not run, and level 10 is strong (three times the plain damage). Not checked: two people online, a phone, any sound by ear, sleeping and the bow's draw on screen, Pixel 3D. Charged attacks and abilities do not grow with weapon levels, as before. The frame rate could not be judged: the Mac was overloaded (8 fps with and without the new looks; 62 fps earlier the same day).
+
+**Next work:** the owner plays Z-221 and Z-222 and judges the prices and the strength of levels 6 to 10; then run `ai-trial.js`. Then the open items of the snapshots below.
+
+## Progress snapshot — 2026-12-22, Relax mode: new map, bike and animations
+
+Work on `feature/aurora-horizon`, after `8bcb6a8`, on top of Z-216 to Z-219; not committed yet. Owner's list in chat, with the bicycle v3 models.
+
+**Landed (2026-12-22), all Z-220:**
+
+- **Map:** Relax mode plays on Stage 1's fixed map from Z-219, still with no castle, villagers or enemies. The watchtower stands there and is solid, but can't be climbed.
+- **Models:** the owner's v3 boy, girl and winged bike, with every new clip in use. 2.7 MB together (0.77 MB before).
+- **Speeds:** the bike is 70% slower: 90, 144 with Space, 210 after 10 seconds of Space, with the wobble (300 and 480 before). Flying is 132 (440 before). C1 walks at 76 (120 before), so that the bike is still faster than walking; the owner did not give that number.
+- **Moves:** a heavy start to every walk, climbing on and off from the bike's left, leaning turns, reverse, wings that open before take-off, a softer take-off and landing.
+- **Keys:** Q waves and calls C2, R looks up, right click rings the bell, F is only the flashlight. C2 has no keys and reacts by herself.
+- **Fixed on the way:** the bike stood still between 0 and 70 units up at every take-off and landing; the three models were drawn mirrored.
+
+**Verification (2026-12-22), partial:** the 45 rule checks for Relax mode passed on their own, and 242 3D checks passed. Seen in the app's browser, voxel view only: the bell, C1's wave and look up, C2's look up and wave back. **Not done, because the owner asked to skip tests:** the full rule suite (its one run stopped at a Relax check that has since been fixed), the story and networking checks, and the balance bot.
+
+**Warnings:** nobody has played it. A late fix to the riders' legs has not been seen on screen, so riding, the wobble, turns, reverse, flying, the wings and climbing on and off have not been looked at with it. Not checked: Classic 2D, Pixel 3D, third person, the tower in Relax mode, and every sound.
+
+**Next work:** the owner plays Relax mode (Z-220) and Z-219. The full suites passed on it with Z-222 (snapshot above). Then the open items of the snapshots below.
+
+## Progress snapshot — 2026-12-22, fixed maps, new castles and weather in the world
+
+Work on `feature/aurora-horizon`, after `8bcb6a8`, on top of Z-216 to Z-218; not committed yet. Owner's list a1 to a5 with a picture.
+
+**Landed (2026-12-22):**
+
+- **Z-219, a1, fixed maps:** until now every load made a new random map. Each of the ten stages now has one of its own (`STAGE_PLAN`), kept in memory after the first load (23 to 38 ms the first time, 0 ms after), and the 3D scenery is not rebuilt when the same map comes back. Quest people, plates, bells and springs have fixed places too. Still random: enemies, chests, villagers, and which side quests are offered.
+- **Z-219, a2, castles:** both rebuilt in `three/castle.js`, 620 by 500 on stage maps (420 by 340 on story maps, which are laid by hand). No posts on the floor, a steep roof seen from below, large windows, the camera kept inside the room. Heroes: stone, oak and a starred ceiling. Villains: a hall in a beast's ribs. Dry inside, quieter weather, and warm light at night.
+- **Z-219, a3, weather:** rain, snow, fireflies, leaves and wind lines have places in the world in Voxel and Pixel 3D; the Classic flat view keeps the screen layer. Fireflies halved (46 to 23 and 70 to 35).
+- **Z-219, a4, watchtower:** left the castle and stands alone near the map's middle, in ten different places.
+- **Z-219, a5, Stage 1's scout:** a falconer at a signal camp with green smoke and a circling falcon; helped, they stand, salute and stay.
+
+**Verification (2026-12-22):** **1583 rule checks (5 new), 1014 story checks, 238 3D checks (11 more) and 61 networking checks**, and all 780 character pairs react. Looked at in the app's browser: both castles by day and night, in third person and from above; the tower; rain, snow, a breeze and fireflies; the cave in a storm; Stage 1's camp before and after; the Classic, Pixel 3D and story views. No drawing errors. Mostly 50 to 58 fps; a storm at night outside the castle on Stage 4 gave 47.
+
+**Warnings:** nobody has played it, and the softer sound indoors was not listened to. The balance bots have not run on the fixed maps. Not checked: online with two people, touch. Story mode has no voxel view (as before), so the new castles show there as a flat drawing.
+
+**Next work:** the owner plays Z-219 (row below). Then the open items of the snapshot below.
+
+## Progress snapshot — 2026-12-22, Phase 21 in third person
+
+Work on `feature/aurora-horizon`, after `8bcb6a8`, on top of Z-216 and Z-217; not committed yet. Owner requests in chat: "continue phase 21" and "check on voxel third person aswell".
+
+**Landed (2026-12-22):**
+
+- **Z-218, Phase 21's rules, small and drawing items:** 21.1, 21.6 to 21.9, 21.13, 21.14, 21.20, 21.22 and 21.24 are done and 21.4 in part. Nothing starts in water; the castle hall is clear of roof turrets; the cave's rock is still and the camera stays out of it; no rain indoors; no lone planks by the rivers; Stage 8's bridges are lit; Stage 10's water is dark blue; villagers' speech bubbles keep one size.
+
+**Verification (2026-12-22):** **1578 rule checks (3 new), 1014 story checks, 227 3D checks (4 new) and 61 networking checks**, run side by side. Third person in the app's browser: the bridge or pool of Stages 2 and 5 to 10, the hall on Stage 1 and the cave on Stages 1 and 3, with no drawing errors.
+
+**Warnings:** nobody has played it. Not checked: touch, night, speed at 1920×1080 (the pane's frame rate is no measure). The long yellow poles of 21.7 were not seen again and their cause is not known. Stage 5's bridge can still pass the 420 draw calls.
+
+**Next work:** the owner joins a room with their partner on the same address, and plays Stages 1 and 5 with companions in third person (too easy? raise `AI_MATE.weight` in `game.js`). Then what is left of Phase 21: Stage 7's generator played alone by hand (21.2), the bots (21.3, 21.21), big props in front of the camera outdoors (21.4), draw calls and speed (21.11, 21.12), and the owner's word on water and companions in story mode (21.23). As before: the owner's verdicts on Relax mode and on Phases 16 to 18.
+
+## Progress snapshot — 2026-12-22, AI companions and joining online
+
+Work on `feature/aurora-horizon`, after `8bcb6a8`; not committed yet. Owner requests in chat: start Phase 21 with the companions, and "fix play online ... my partner cannot join the game".
+
+**Landed (2026-12-22):**
+
+- **Z-216, AI companions help (Phase 21: 21.15, 21.16, 21.18):** each counts as 0.15 of a player when enemies scale, gets up by itself after 8 s, and never spends Hope. `ai-trial.js` gained `--ai`, `--weight` and `--json`.
+- **Z-217, joining online:** two windows of one browser signed each other out in an endless loop (333 connections in about 9 s); the room code was drawn behind the chat box; a room of the other side had a greyed-out Join with no way on; the lobby's refresh could replace a join still waiting for the connection; nothing said that friends must open the same address. All fixed, with an invite link (`?room=CODE`).
+
+**Verification (2026-12-22):** **1575 rule checks (6 new; 3 clean runs in a row, one earlier run stopped at the known flaky "nobody climbs the waterfall's cliff"), 1014 story checks, 223 3D checks and 61 networking checks (1 new)**. Bots from the boss with three companions: 60 of 60 (7 of 60 on the old rules); the tables are in [GRAPHIC_UP_PLAN.md](GRAPHIC_UP_PLAN.md). Online: two scripted players joined one room on the dev and the main site; 480 rule rooms with every character on every stage, two players joining (one mid-boss), ran without an error; in the app's browser an invite to a villain room, the choice of a villain and the join worked with an old tab still open.
+
+**Warnings:** nobody has played either change, and which of the online faults stopped the owner's partner is not known. Copying the invite link was not tried in a browser (the owner skipped that check). The main site still runs the build of 2026-11-13; the dev site gets the fixes once this is pushed to `dev`.
+
+**Next work:** see the snapshot above.
+
 ## Progress snapshot — 2026-12-20, Relax mode with the owner's models
 
 Work on `feature/aurora-horizon`, after `04cb2b0`: committed as `8b6ad42` and pushed to `dev` on 2026-12-20. Owner requests in chat, outside the Graphic Up Plan.
@@ -964,7 +1234,7 @@ Work that was built before it had a task row. Owners are who built it; Z approve
 | Z-147 | Z | M | **A fairer Banshee** (owner request 2026-12-04: "current is too difficult"): no more lantern light. She can be hurt at any time except in a short drift, the wail is slower, hits for 60% and has two gaps, Possess lasts 3 s instead of 6 and a dodge breaks it, and two bells in her arena stop any attack (Death Wail too), free possessed players and daze her. | Prototype (2026-12-05): every number is in `BANSHEE` in `game.js`. Bot trial in the snapshot: 24 of 24 alone, 14 of 24 with two (0 before), 0 of 24 with four. Her story chapter talks about bells now. Human playtest open, and party difficulty belongs to C-40. Changes C-25. |
 | Z-148 | Z | S | **The stage stays in 3D behind the cards** (found while testing Z-137): the pause, defeat and victory cards dropped the Pixel 3D and voxel view to flat 2D. | Implemented (2026-12-05): `W3_MODES` in `effects3d.js`. Checked in voxel by setting each mode, not in Pixel 3D and not by playing to the card. |
 | Z-149 | Z | M | **Life, mana and stamina per character, growing with level** (owner request 2026-12-05: "varied from all the characters, but most importantly, it is scaled up according to players level"). | Prototype (2026-12-05): `VITAL` (shared amount: life 94 + 20 a level, mana 62 + 6, stamina 95 + 5) and `VITALS` (each character's share in percent, all 40 different) in `game.js`; before, life grew 18 and mana 4 a level and stamina was 100 for everyone. `fillUp` fills all three at a level-up, a respawn and a new stage. Level 1 to 20: Soul Forger 188 to 814 life, Sage 102 to 273 mana, Chrono Thief 128 to 250 stamina. The character menu shows them with what a level adds, the bars and the character sheet show them in play. Enemy blows are measured against the same amount, so fights are as hard as before: bot trial in the snapshot. The passives of the Druid, Swarm Queen and Ash Shaman give life a second as promised (they gave mana). 15 rule checks; online players get their own numbers. Looked at in the menu at four screen sizes. Not played by a person. Needs Z-114. |
-| Z-150 | Z | S | **The Void Empress's four purple embers** (owner request 2026-12-07: "change the 4 circle purple arounds her turns into flaming purple ember"). | Implemented (2026-12-07): the four black holes in spinning rings around her block body are four floating flames of purple fire, each with a white-hot heart, two layers of flame and sparks drifting off. They still gather and burst with her moves. `three/villains.js` only; her card does not change (owner direction of 2026-12-03). Looked at in play in all three cameras and as an enemy (`2026-12-07-void-empress-embers`, `-play`). **Needs the owner's eye.** |
+| Z-150 | Z | S | **The Void Empress's four purple embers** (owner request 2026-12-07: "change the 4 circle purple arounds her turns into flaming purple ember"). | Implemented (2026-12-07): the four black holes in spinning rings around her block body are four floating flames of purple fire, each with a white-hot heart, two layers of flame and sparks drifting off. They still gather and burst with her moves. `three/villains.js` only; her card does not change (owner direction of 2026-12-03). Since 2026-12-23 (Z-250) each fire burns round a black hole, as on her new card. Looked at in play in all three cameras and as an enemy (`2026-12-07-void-empress-embers`, `-play`). **Needs the owner's eye.** |
 | Z-151 | Z | L | **Voxel heroes, Phase 5.1: card bodies, walks and moves for all 20 heroes** (owner request 2026-12-07: "Make card accurate character for heroes, the same like for villians, face, head accessories, armors, weapons and walking(or floating) voxel mode for all heroes characters ... their unique character specific attack(s), normal, holding and ability"; later the same day: "the patriot is no longer use, change it to falcon ex, make it follow the card design of falcon ex character"). | Prototype (2026-12-07): `three/heroes.js` builds all 20 heroes from their cards the way `three/villains.js` builds the villains (shared pieces `KIT3`): clothes, armour, hats and hoods, face parts, and the weapon from the card held in a grip. `HERO_EXTRA` in `voxel.js` is no longer used for heroes. Falcon EX (key `Patriot`) follows `falcon-ex.jpg`, the card the game shows: a winged helm with a glowing V visor, a red scarf and cape, a red falcon on the chest, and wind gauntlets. The Guardian's helm, shield and gold sword, and the Gunslinger's second gun for Dual Guns, are part of their bodies. `HERO_MOVES` in `three/moves.js` gives each hero a wind-up, hit, follow-through, held (charged) pose and cast, and one of five walks (stride, prowl, stomp, walk, drift); the Phantom, Voidwalker and Gravity Mage float. `VX_HEAD` in `effects3d.js` leaves off the drawn hats that are now blocks. Later the same day (owner: "fix the not covered part, except the checking part"): the Detective's Wolf Form is a block werewolf too (`FORMS` in `heroes.js`, claw moves in `FORM_MOVES`), used in play and in the character menu preview, and the 2D wolf branch of `vxFormArt` is gone. 12 new Pixel 3D checks in all (84). Pictures beside the cards, the werewolf, and moves sheets played next to two targets (so the lasso, grab, dive, phase dash and pounce show) are in `docs/playtests/voxel-heroes/`. Not played by a person, and not looked at online or on a phone. **Review stop: the owner checks the 20 looks.** |
 | Z-152 | Z | M | **The Beastmaster's kit: spear thrust, Spear Flurry, Spirit Wolf** (owner request 2026-12-07: "normal attack : spear attack, holding attack, blue,green,red : multiple quick spear spread attack by the scale, ability : spawn a ghost blue wolf animal to fight along him, +2 speed ... the wolf stays there thorught the stage ... +5 attack, and bite them when they are strong, make the health of the wolf 2x ... 'auwwwww' howling ... fierce dog"). Owner's answers: a second press does nothing; the wolf leaves at the stage end. | Prototype (2026-12-07): `BEAST` in `game.js` (thrust, flurry and wolf numbers), `spearFlurry`/`flurryStep`, `callWolf`/`petTurn`/`wolfHit`/`wolfGone`/`wolvesLeave`, `spiritwolf` in `ABILITY_FX` (replaces Stalk and Pounce for him; the `leap` ability stays for the Demon Knight). "+5 attack" is `plus(5)` on a wolf base of 30% of his hit; "strong" is bosses, villains, strong minions, elites and rival characters. Sounds `wolfHowl`/`wolfBark` are made live with WebAudio. Drawing in render.js (2D), effects3d.js and voxel.js (blocks), ui.js (preview). Summons no longer count as a party where the game checked for more than one player (the spore arena's purifier, the ultimate link, the party boss achievement, the web and Lurker banners); that also covers the Cyborg ally. 24 rule checks and 3 Pixel 3D checks; agent browser checks in voxel, classic 2D and the preview (`docs/playtests/voxel-heroes/2026-12-07-beastmaster-*.jpg`). **Needs a person to play it and listen to it**, and a try online with two players. |
 | Z-153 | Z | S | **Every hold 2 seconds shorter** (owner request 2026-12-07: "for blue,green and red, reduce all the holding in 2 seconds less"; the owner then chose blue 1.2 s, green 2 s, red 4 s). | Implemented (2026-12-07): `CHARGE_TIER.green` 3 → 2 and `.red` 6 → 4 in `game.js`, for every character. Blue stays at a full charge (`CHARGE`, about 1.2 s), as it can't go 2 s lower. Rule check updated (green at 2 s, red at 4 s, and just under each). AI trial: no change beyond noise (35 against 33 of 48). Not played. |
@@ -1027,6 +1297,45 @@ Work that was built before it had a task row. Owners are who built it; Z approve
 | Z-213 | Z | S | **Music and ambience at 70%** (owner request 2026-12-20: "reduce all music/song/ambience volume to 70% only, now its too loud and fast"). | Implemented (2026-12-20): `MUSIC_VOL` (.7) and `bgOut` in `ui.js`, one bus for the title and stage songs, the night and cave songs and the ducking, and the ambience in `weather.js` (wind, the falls' roar, thunder); sound effects are unchanged. Songs play at their normal speed; "fast" was not changed. Not heard by the owner yet. | Z-208 |
 | Z-214 | Z | M | **Relax mode** (owner request 2026-12-20: "create a new game mode, name relax-mode, it has no castle, no npc, no minions, no monster, no boss, but mainting all the aspect in the stage 1", with a spoken first screen, a bike (C3), a friend (C2) and flying together; then "space : pedals fast ... space 3 times : fly mode (only when C2 rides together, hold space to hold fly)"). | Prototype (2026-12-20). Rules in `game.js` (`RELAX`, `relaxRun`, `relaxUpdate`, `bikeStep`, `relaxRide`, `relaxCall`, `relaxMate`), single player only, never saved; the page side in `relax.js` (first screen, keys, hints, drawing of the bike and the friend in every view, `RELAX_SND`); the voice from `tools/make_relax_voice.sh`. 30 rule checks. The owner's models replaced the placeholders in Z-215. Remains: the owner plays it; touch buttons to jump, pedal fast, fly, the far view and the flashlight. | |
 | Z-215 | Z | M | **Relax mode: the owner's models of C1, C2 and C3, sounds for every clip, and the owner's fixes** (owner requests 2026-12-20: "Check out this artifacts, it include the 3D build of C1,C2 and C3, and together with all their animations ... dont forget to add suitable sounds for all the listed animations"; "C1 is boy, C2 is girl and C3 is bike"; then "1. spawn bike (C3) near the C1 2. press space to jump (when not riding bike) 3. press f to flashlight (auto on flash when rides bike) 4. display map ... 5. rain,snow,fireflies appear on map ... 6. make the imported animations and characters from the artifacts, smooth in all movements"; and "press v to enable character far from the camera, v again to return to normal"). | Prototype (2026-12-20). The models in `game/models/relax/` (served as `.glb`, added to `build.py` and the server's file types); `three/riders.js` reads them (`parseRig`), poses copies (`pose`, with the bike's clips split into Base, Wheels and Cranks), puts them in the 3D world (`createRiders`, through `world.js` `riders` and `f.riders`) and paints them for the flat views (`createRiderPainter`). `relax.js`: loading (`relaxModels`), the eased bodies (`RXA`, `relaxAnim`), the painter groups (`relaxPaintGroup`), the sounds (`RXS`, `relaxSound`), the map marks (`relaxMapMarks` in `guide.js` `drawMiniMap`), the flashlight (`relaxTorch`, `RX_TORCH`), the far view (`RX_FAR`, read by `camGoal` in `ui.js` and the third-person camera in `effects3d.js`). `three/vfx.js` `FALL`: rain, snow and fireflies in the world (`f.fall`). Rules: `RELAX.place`, `walk`, the jump and `fly.drift` in `game.js`. 3 rule checks and 7 3D checks; agent browser check in all four views. Remains: the owner plays it and listens; touch buttons. | Z-214 |
+| Z-216 | Z | M | **AI companions help instead of hurting** (Phase 21: 21.15, 21.16, 21.18; owner 2026-12-22: "Start companion fix"). | Prototype (2026-12-22): `AI_MATE.weight` .15 through `partyWeight` in `partyScale`, `partyGold` and `bossUltDamage`; `AI_MATE.up` 8 s in `playerDown` and `bleedOut`. 6 new rule checks; bot trials in GRAPHIC_UP_PLAN.md. | The owner plays with companions and says whether it is too easy. Still down 31 to 42% of late boss fights. |
+| Z-217 | Z | S | **Joining online** (owner 2026-12-22: "fix play online, I tested it before, my partner cannot join the game"). | Prototype (2026-12-22): `net.off` ends the sign-out loop, the code in the party panel, `net.pick` to join a room of the other side, `netInvite` for `?room=CODE`, the address in the lobby (`net.js`). 1 new networking check, an agent check in the browser. | The owner and a partner join one room for real; the invite link's copy button on a real site. |
+| Z-218 | Z | M | **Phase 21 in third person** (21.1, 21.4 in part, 21.6 to 21.9, 21.13, 21.14, 21.20, 21.22, 21.24; owner 2026-12-22: "continue phase 21", "check on voxel third person aswell"). | Prototype (2026-12-22): `dryNear` and `NPC_SHORE` (`game.js`), `guard` (`ui.js`), `tpCaveBack`, `vxBridgeLight` and `fpsClear` (`effects3d.js`), `npcMarks` (`render.js`), `plankRun` (`three/land.js`), the roof cut (`three/voxel.js`), still rock (`three/waterfall.js`), fish depth (`three/fish.js`). 3 new rule checks, 4 new 3D checks. | The owner plays it in third person. Left of Phase 21: 21.2, 21.3, 21.4 outdoors, 21.11, 21.12, 21.21, 21.23. |
+| Z-219 | Z | L | **Fixed stage maps, new castles, weather in the world, a tower at the centre, and Stage 1's falconer** (owner's list with a picture, 2026-12-22: a1 to a5). | Prototype (2026-12-22): `STAGE_PLAN`, `stageMap`, `fixedSpots`, `towerSpot`, `G.tw`, `HAVEN_SIZE`, `spawnScout` (`game.js`); `three/castle.js` (both castles and the tower); `FALL`, `boxOf`, `fallStep` (`three/vfx.js`); `wxAir`, `wxRoofed`, `WX_IN` (`weather.js`); `tpSolidBack`, `vxTower`, `vxScout`, the hall's light in `w3Light` (`effects3d.js`). 5 new rule checks, 11 more 3D checks. | The owner plays it: a castle as a hero and as a villain, the ten maps, a storm in third person, Stage 1's quest. The balance bots have not run on the fixed maps. |
+| Z-220 | Z | L | **Relax mode: Stage 1's new map, the v3 bike and riders, and calmer movement** (owner 2026-12-22, with the bicycle v3 artifact). | Prototype (2026-12-22): `RELAX` (`heavy`, `bike`, `fly`, `mate`), `relaxPace`, `bikeSpot`, `relaxGetOn`, `bikeStep`, `relaxRide` (`game.js`); `relaxAnim`, `rxGest`, `relaxBell`, `relaxWave`, `relaxLook`, `rxAct` (`relax.js`); clips split by body part, joined meshes and the mirror fix (`three/riders.js`). The full suites passed on it on 2026-12-22, with Z-222. | The owner plays it: speeds (C1's walk of 76 is the agent's choice), wobble, wings, take-off and landing, turns, reverse, sounds. Touch buttons for all the Relax keys. |
+| Z-221 | Z | L | **Climbing and falls, quieter sound, the tower's bow, the barracks, and the quest path on the small map only** (owner's list, 2026-12-22: a6 to a10). | Prototype (2026-12-22): `climbStep`, `jumpStep`, `leaveTop`, `fallHurt`, `DROP`; `MASTER_VOL`, `mainOut`; `WBOW` and `bow…`; `BUNK` and `bunk…`, `doBunk` (`game.js`); `barracksModel` (`three/castle.js`); `guide.js`. Rule and 3D checks added; full suites passed. | The owner plays it: fall damage, how often the bow is there, the barracks' size and place, the volume by ear. Two people online; a phone |
+| Z-222 | Z | L | **Ten weapon levels, each with its own look and gain** (owner 2026-12-22: "revise the upgraded weapon feature for all, re-draw it, and make it 10 level upgrade"). | Prototype (2026-12-22): `WEAPON_LV`, `levelArt` (`rig.js`); `LVP`, `lvAfter`, `p.wl`, `UPGRADE_COSTS`, `MELEE_UP`, `GUN_UP`, `SPELL_UP` (`game.js`); `three/levels.js`; `weaponCard`, `lvIcon` (`ui.js`). Rule and 3D checks added; full suites passed. | The owner plays it and judges prices, strength and looks; balance bots; two people online |
+| Z-223 | Z | M | **Relax mode's mechanics in quick mode** (owner 2026-12-22). | Prototype (2026-12-22): single plants and larger groups, first person and the cinematic view (`views.js`). Checks added; full suites passed. | The owner plays it |
+| Z-224 | Z | L | **Camera, towers, castles, hills and the dodge keys, list b1 to b7 and b9** (owner 2026-12-22). | Prototype (2026-12-22): `camTilt`, `G.tws`, `HAVEN.back`, `HILLS`, `hillStep`, `climbStep`. Checks added; full suites passed. | The owner plays it; balance bots |
+| Z-225 | Z | M | **Swimming for heroes, villains and villagers, b8** (owner 2026-12-22). | Prototype (2026-12-22): `SWIM`, `swims`, `NPC_SWIM`, the swim pose in `voxel.js`. Checks added; full suites passed. | The owner plays it |
+| Z-226 | Z | L | **Animals that can be hunted for food, b10** (owner 2026-12-22). | Prototype (2026-12-22): `FAUNA`, `faunaStep`, `beastHit`, `eatFood`, `three/animals.js`, list `an` online. Checks added; full suites passed. | The owner plays it and judges numbers and food; two people online |
+| Z-227 | Z | M | **Straight fences that stop you until you jump or knock them down** (owner 2026-12-22). | Prototype (2026-12-22): `FENCE`, `fenceMake`, `fenceStop`, `fenceFall`, `fenceModel`, `G.fd` online. Checks added; full suites passed. | The owner plays it; two people online |
+| Z-228 | Z | S | **Glowing names over the castle's and barracks' icons** (owner 2026-12-22). | Prototype (2026-12-22): `vxGlowName`, `VX_BK_COL`; the line of text is hidden in the voxel views. Checks added; full suites passed. | The owner looks at it |
+| Z-229 | Z | M | **The look sheet's waterfall and cave for each of the ten stages** (owner 2026-12-22, "Start with those"). They had been listed as built in Phases 14 and 15, but only the water's colours differed. | Prototype (2026-12-22): `FALL_LOOK` and `dressFall` in `three/falls.js`, `fallPath` in `three/waterfall.js`. Seen on all ten stages; 7 checks added; full suites passed. | The owner looks at them. The green riverbanks followed in Z-230 |
+| Z-230 | Z | S | **Green riverbanks on Stages 9 and 10** (look sheet; owner 2026-12-22, "Start the riverbanks"). | Prototype (2026-12-22): `BANK_LOOK` and `greenBank` in `three/banks.js`; the ground picture, the hills, the grass blades and the small plants read it. Drawing only. Seen on both stages in the Voxel view; 7 checks added; full suites passed. | The owner looks at them. The land's shape followed in Z-231 |
+| Z-231 | Z | M | **Each stage's own land shape** (the look sheet's last item; owner 2026-12-22, "Start the land shapes"). | Prototype (2026-12-22): `LAND_SHAPE` in `three/shapes.js` (drawing only) and `HILL_LOOK` in `game.js` (the hills that can be climbed). Seen on all ten stages in the Voxel view; 8 checks added; full suites passed. | The owner looks at them and walks the hills |
+| Z-232 | Z | L | **Lamp posts and flames from the owner's assets** (owner 2026-12-22): posts at 25%, by paths and fences where it fits; the inferno flame for castles and towers, always on a holder; different on each stage; fire characters and spells use them too. | Prototype (2026-12-22): `tools/fires.mjs`, `three/fires.js`, `FIRE_LOOK`, `LAMPP`, `lampMake` (`game.js`), `vxFlame` (`effects3d.js`), `drawFlame`, `drawPost` (`render.js`). All ten stages seen; checks added; full suites passed. | The owner looks at them |
+| Z-233 | Z | S | **The barracks door opens and shuts with E, the sleeper lies straight, and sleep takes 4 hours** (owner 2026-12-22). | Prototype (2026-12-22): `bunkDoorAt`, `bunkWall`, `doBunk`, `sleepStep`, `BUNK.hours` (`game.js`); `G.bk.shut` goes over the network as `bs` (fixed 2026-12-23; as `bd` it clashed with the bosses down). Checks added; full suites passed. | The owner plays it; two people online try the door and sleep |
+| Z-234 | Z | M | **A large map with a legend, pins the party shares, and faces for players** (owner 2026-12-23). | Prototype (2026-12-23): `src/bigmap.js`, `drawMiniMap` (`guide.js`), `setPin` (`game.js`), the `pin` action (`sim-glue.js`). Checks added; full suites passed. | The owner plays it; two people online try pins |
+| Z-235 | Z | S | **Nobody is attacked inside the castle's own tower** (owner 2026-12-23). | Prototype (2026-12-23): `homeTower`, `homeTowerSafe` (`game.js`). Checks added; full suites passed. | The owner plays it |
+| Z-236 | Z | S | **A widescreen HD picture that is never stretched** (owner 2026-12-23, C). | Prototype (2026-12-23): `setWide`, `HD_LINES`. Check added; full suites passed. | The owner looks at it on their Mac |
+| Z-237 | Z | L | **A minimal HUD with ring bars, and a full-screen menu** (owner 2026-12-23, c to c3). | Prototype (2026-12-23): `povhud.js`, `ui.js`. Seen in pictures; full suites passed. | The owner plays it. Phones: Z-241 |
+| Z-238 | Z | L | **18 of 40 characters are women, and all 40 have names** (owner 2026-12-23, e1 to e3). | Prototype (2026-12-23): 18 women, all 40 have names. Their first 13 repainted cards and bodies were replaced the same day by Z-250. Checks added; full suites passed. | The owner approves the names (the looks: Z-250) |
+| Z-239 | Z | M | **Black chrome in place of the brown medieval look** (owner 2026-12-23, F). | Prototype (2026-12-23): the last block of styles in `page.html`. | The owner looks at every menu; story talks and the online lobby were not seen |
+| Z-240 | Z | S | **A full-body aura, only in action** (owner 2026-12-23, F1). | Prototype (2026-12-23): `vxAuraRing`, `drawChargeTier`, `auraBusy`. Check added. | The owner plays it |
+| Z-241 | Z | M | **The small HUD on phones, with the middle half of the screen empty** (owner 2026-12-23: "Yes, phones too", "middle half of horizontally full pane is emptied"). | Prototype (2026-12-23): `hudTouch`, the touch block of styles at the end of `page.html`. Seen in an emulated phone at three sizes. | The owner tries it on a real phone; the online room text and the revive button were not seen |
+| Z-242 | Z | M | **Third and first person on phones, with lower graphics** (owner 2026-12-23, with Relax mode's phone controls as the guide). | Prototype (2026-12-23): `lookAt`, `joyTurn`, `camViews` in `ui.js`; `PHONE` in `effects3d.js`. No slow motion on touch. | Speed measured on a real phone |
+| Z-243 | Z | S | **Minion names and life bars can be read from above** (found 2026-12-23 while checking phones). | Prototype (2026-12-23): `vxMobTag` in `effects3d.js`. Seen in pictures. | The owner looks at it |
+| Z-244 | Z | L | **Capture the Flag, Team Deathmatch and Free for All** (owner 2026-12-23). | Prototype (2026-12-23): `src/versus.js`, 28 rule checks. Whole matches between AI players and in test browsers. | Two people play it; Mirror Jester is weak |
+| Z-245 | Z | L | **A fighting-game lobby: characters on show, names above them, heroes against villains, Ready and Yessgo** (owner 2026-12-23). | Prototype (2026-12-23): `server/versus.js`, `src/vslobby.js`, `src/arena.js`, 16 networking checks. | The owner plays it |
+| Z-246 | Z | S | **A fighting-game stage select with the ten stages** (owner 2026-12-23). | Prototype (2026-12-23): `vslobby.js`, `sprites/stages/`. Seen in pictures. | The owner looks at it |
+| Z-247 | Z | M | **Quick Game: choosing a character like in an RPG menu** (owner 2026-12-23). | Prototype (2026-12-23): `select.js`, `page.html`. Seen at computer and phone size. | The owner looks at it |
+| Z-248 | Z | S | **Dayrim as an app on the phone's home screen** (owner 2026-12-23). | Prototype (2026-12-23): `src/homeapp.js`, `build.py`. Chrome says it can be installed. | Install it on a real iPhone and Android phone |
+| Z-249 | Z | S | **One picture of all 40 character cards** (owner 2026-12-23). | Implemented (2026-12-23): `docs/character-cards.png`, 20 heroes and 20 villains with names. Made again the same day with the 18 new cards (Z-250). | None |
+| Z-250 | Z | L | **Redraw the 18 women: face, body, hair and movement, June first** (owner 2026-12-23: "June The Ranger need facial re-draw to make female character, re-draw face, female body, and female movement animations"; "Do the work in both"; "make sure the female character cards is edited aswell as their design in voxel"). | Prototype (2026-12-23), all 18: card, flat body, voxel body, hair and movement (`tools/lady-figure.js`, `rig.js`, `three/women.js`, `heroes.js`, `villains.js`), card and voxel body compared and matched, 26 checks, every one seen in pictures of the running game in five views ([plan](FEMALE_REDRAW_PLAN.md), [all 18 pairs](female-cards-and-voxel.png)). June approved by the owner. Not played by a person. | The owner looks at the other 17 and plays some of them |
+| Z-251 | Z | L | **Animals: better 3D bodies, a 3D editor and the owner's own models** (owner 2026-12-23: "import animals in dayrim, i need 3d render editing", "Do the work in both"). | Prototype (2026-12-23), steps 1 and 2 of 5: the editor (`tools/animal-editor.html`, `/editor`), cow and cat (`three/beasts.js`), one drawing call an animal, 11 3D checks and 10 networking checks. Open: seven animals, `.glb` import ([plan](ANIMALS_PLAN.md)). | The owner looks at the cow and the cat before the rest start |
+| Z-252 | Z | M | **Mirror Jester: a unique attack, copying another player's ability, +2 damage** (owner 2026-12-23). | Prototype (2026-12-23): Broken Mirror, Mirror Copy and +2 in `game.js` (`JESTER`), 11 rule checks, 951 AI matches, seen in pictures. Not played by a person. | The owner plays it, online with a second player too |
+| Z-253 | Z | S | **A subtler berserk fire for June** (owner 2026-12-23: "make it less dense for green flame in voxel,third person, just subtle is ok, but it is there and pulsating/burning with proper drawing"). | Prototype (2026-12-23): `burn` in `three/fires.js`, `vxBerserk` in `effects3d.js`, 2 checks, seen in pictures. | The owner looks at it |
+| Z-254 | Z | S | **A character on fire far away switched the 3D view off** (found by an agent while testing Z-250 online). | Implemented (2026-12-23): `oneBody` in `three/far.js` takes only real surfaces, and the see-through outline in `three/voxel.js` leaves flames out. A check for all 40 characters, full and light bodies, with their fires burning; two browsers online stayed in 3D. Never released, so no player met it. | None |
 | Z-118 | Z | M | **Voxel character preview on the select screen** (owner request 2026-11-30, with a reference video of a figure turning on a round stand): show the chosen character as their voxel self, in a medieval setting, turning, with normal, attack and ability poses. | Prototype (2026-11-30). Broken from 2026-12-02 (`da8565c`) to 2026-12-03, when it showed the flat animation; fixed in Z-135, with a test that builds the hall. Villains now show their new block bodies. `createPreview` in `three/voxel.js` (exported by `world.js`) has its own renderer on an offscreen canvas with a low camera (`pvMatrix`, 17°, same handedness as the iso view the block geometry is wound for) and a block hall (`pvHall`: flagstones, red runner, stone wall, pillars with torches and point lights, two banners in the role colour, a two-tier dais with a gold rim, embers, an ability ring). `ui.js` `pv3State` builds the hero record for each moment of a 17.6 s loop (stand and turn, walk and turn, sprint, three attacks, ability charge and release with its colour, dodge flip); `drawPreview` copies the frame into `#pv`, falling back to the sprite loop. Agent browser check of three characters in the real select screen; the pose name sits on a plate under the scene. Changed 2026-12-01 (owner request): no labels; a hold-attack part (tier colours at the hand, then the release); the ability part shows the real form or effect per hero (`pv3Ability`: werewolf, fire truck, Aegis dome, Titan size, see-through Vanish, leaps, afterimages, decoy, Cyborg ally; others cast with their glow). All 20 heroes stepped through in the browser with no errors. | Z-100 |
 | Z-119 | Z | M | **Haven house: wider door, solid walls, bigger room** (owner request 2026-11-30): widen the door so a character goes in and out easily; nobody, the player included, passes through the walls; a bigger house with the gym, shop, save and other stations and the bed clearly apart. | Prototype (2026-11-30). Rules: `HAVEN` (210×170, walls 7 thick, door 56) and `havenWall` in `game.js` join `blocked`, so movement, unstuck, spawns, shots and vehicles all respect them, online too; `havenInside` makes anyone inside count as `nearSafe`. The escort starts outside the door. Drawing: `HOUSE` in `voxel.js` matches (test-three checks), with stations spread along the walls and the hearth moved; Classic 2D draws the walls as a log outline. 7 rule checks and 2 Pixel 3D checks. Agent browser play-through of the house, walls, door, stations and respawn (2026-11-30); the Gym tile moved off the spawn spot (`HOUSE.spawn`, checked by test-three). | Z-111 |
 

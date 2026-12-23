@@ -2,10 +2,11 @@
 /* End-to-end check: starts the real server on a spare port and plays it over real WebSocket connections. Run with: npm test */
 const {spawn}=require('child_process'),http=require('http'),fs=require('fs'),os=require('os'),path=require('path'),assert=require('assert');
 const WebSocket=require('ws');
-const PORT=18000+Math.floor(Math.random()*1000),DATA=fs.mkdtempSync(path.join(os.tmpdir(),'dayrim-test-'));
+const PORT=18000+Math.floor(Math.random()*1000),DATA=fs.mkdtempSync(path.join(os.tmpdir(),'dayrim-test-')),PAGE=path.join(DATA,'page.html');
+fs.copyFileSync(path.join(__dirname,'..','dayrim.html'),PAGE);
 let srv,passed=0;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ok=(c,m)=>{assert.ok(c,m);passed++;console.log('  ok  '+m)};
-function start(){srv=spawn(process.execPath,['index.js'],{cwd:__dirname,env:{...process.env,PORT,HOST:'127.0.0.1',DATA_DIR:DATA,MAX_ROOMS:'3'},stdio:['ignore','pipe','inherit']});return new Promise((resolve,reject)=>{const cleanup=()=>{srv.stdout.removeListener('data',ready);srv.removeListener('exit',exited);srv.removeListener('error',failed)},ready=()=>{cleanup();resolve()},exited=(code,signal)=>{cleanup();reject(new Error('Test server exited before listening: '+(signal||code)))},failed=e=>{cleanup();reject(e)};srv.stdout.once('data',ready);srv.once('exit',exited);srv.once('error',failed)})}
+function start(){srv=spawn(process.execPath,['index.js'],{cwd:__dirname,env:{...process.env,PORT,HOST:'127.0.0.1',DATA_DIR:DATA,GAME_HTML:PAGE,ASSETS_DIR:path.join(__dirname,'..','assets'),MAX_ROOMS:'3'},stdio:['ignore','pipe','inherit']});return new Promise((resolve,reject)=>{const cleanup=()=>{srv.stdout.removeListener('data',ready);srv.removeListener('exit',exited);srv.removeListener('error',failed)},ready=()=>{cleanup();resolve()},exited=(code,signal)=>{cleanup();reject(new Error('Test server exited before listening: '+(signal||code)))},failed=e=>{cleanup();reject(e)};srv.stdout.once('data',ready);srv.once('exit',exited);srv.once('error',failed)})}
 const stop=()=>new Promise(res=>{srv.once('exit',res);srv.kill('SIGTERM')});
 const get=(p,h={})=>new Promise((res,rej)=>http.get({port:PORT,host:'127.0.0.1',path:p,headers:h},r=>{const b=[];r.on('data',d=>b.push(d));r.on('end',()=>res({status:r.statusCode,headers:r.headers,body:Buffer.concat(b)}))}).on('error',rej));
 class Bot{
@@ -29,16 +30,27 @@ class Bot{
   ok((await get('/healthz')).status===200,'/healthz answers');
   for(const p of['/../server/index.js','/server/index.js','/data/profiles','/src/game.js','/..%2f..%2fetc/passwd'])ok((await get(p)).status===404,'not exposed: '+p);
   ok((await get('/',{'if-none-match':home.headers.etag})).status===304,'browsers can reuse the cached page');
+  {/* a rebuild while the server runs (owner 2026-12-22: no voxel, no first person): the next visit gets the new page. A copy of the page is used */
+    const at=fs.statSync(PAGE).mtimeMs,b=fs.readFileSync(PAGE);fs.writeFileSync(PAGE,'<html>half');const half=await get('/');fs.writeFileSync(PAGE,Buffer.concat([Buffer.from('<!-- rebuilt -->'),b])/* ends exactly as the real page does */);fs.utimesSync(PAGE,new Date(),new Date(at+5000));const now=await get('/');
+    ok(half.status===200&&half.headers.etag===home.headers.etag&&now.headers.etag!==home.headers.etag,'a rebuilt page is served without a restart, and a half-written one is not')}
   {const html=require('zlib').gunzipSync(home.body).toString(),m=html.match(/const ATLAS_URL="(assets\/[^"]+)"/);ok(!!m&&home.body.length<1024*1024,'the page links its pictures and sounds instead of embedding them');
    const a=await get('/'+m[1]);ok(a.status===200&&a.headers['content-type']==='image/webp'&&/immutable/.test(a.headers['cache-control']||''),'linked assets are served and cached for good');
    for(const p of['/assets/../server/index.js','/assets/..%2fdayrim.html','/assets/nothing.0123456789.webp','/assets/','/assets/index.js'])ok((await get(p)).status===404,'not exposed: '+p)}
+
+  {/* the animal editor (Z-251): only its own files, only for a browser on this computer, and not on a public server */
+    const at=await get('/editor'),pg=await get(at.headers.location||'/nothing'),files=['three/animals.js','three/beasts.js','vendor/three.module.js','src/rig.js','src/game.js','src/effects3d.js'],got=await Promise.all(files.map(f=>get('/editor/'+f)));
+    ok(at.status===302&&pg.status===200&&/text\/html/.test(pg.headers['content-type'])&&pg.body.includes('Animal editor')&&got.every(r=>r.status===200&&/javascript/.test(r.headers['content-type'])),'the animal editor opens on this computer, with the game files it draws from');
+    for(const p of['/editor/server/index.js','/editor/three/../server/index.js','/editor/three/..%2fserver%2findex.js','/editor/data/profiles','/editor/src/net.js','/editor/tools/build.py','/tools/animal-editor.html'])ok((await get(p)).status===404,'not exposed: '+p);
+    const far=await Promise.all(['dayrim.example','192.168.1.20:8080','localhost.evil.example'].map(host=>get('/editor/tools/animal-editor.html',{host})));ok(far.every(r=>r.status===404),'the animal editor does not open under any other name or address');
+    const port=PORT+1000,pub=e=>new Promise(res=>{const q=spawn(process.execPath,['index.js'],{cwd:__dirname,env:{...process.env,PORT:port,HOST:'127.0.0.1',DATA_DIR:fs.mkdtempSync(path.join(os.tmpdir(),'dayrim-test-')),GAME_HTML:PAGE,ASSETS_DIR:path.join(__dirname,'..','assets'),...e},stdio:['ignore','pipe','inherit']});q.stdout.once('data',()=>http.get({port,host:'127.0.0.1',path:'/editor/tools/animal-editor.html'},r=>{r.resume();q.once('exit',()=>res(r.statusCode));q.kill('SIGTERM')}))});
+    ok(await pub({NODE_ENV:'production'})===404&&await pub({TRUST_PROXY:'1'})===404,'the animal editor is off on a public server')}
 
   console.log('Rooms');
   const a=new Bot(),b=new Bot(),c=new Bot();await a.open();await b.open();await c.open();
   await a.hello('Ana<script>');ok(a.name==='Anascript','names are cleaned of markup');await b.hello('Bo');await c.hello('Cy');
   const ja=await a.create('Detective');ok(/^[A-Z]{5}$/.test(ja.code)&&ja.seed!==undefined&&ja.map.length>4000,'room created with code '+ja.code);
   c.send({t:'rooms'});ok((await c.wait('rooms')).rooms.some(r=>r.code===ja.code),'public room appears in the list');
-  ok((await c.join(ja.code,'Necromancer')).msg.includes('heroes'),'a villain cannot join a hero room');
+  {const no=await c.join(ja.code,'Necromancer');ok(no.msg.includes('heroes'),'a villain cannot join a hero room');ok(no.side==='hero'&&no.code===ja.code,'the refusal names the side and the room, so the lobby can offer the right characters')}
   ok((await c.join('ZZZZZ','Detective')).msg.includes('No room'),'unknown code is refused');
   ok((await c.join(ja.code,'__proto__')).t==='error','a made-up character is refused');
   const jb=await b.join(ja.code.toLowerCase(),'Firefighter');ok(jb.t==='joined'&&jb.seed===ja.seed,'second player joins with the same map seed');
@@ -64,6 +76,10 @@ class Bot{
    for(let i=0;i<4;i++)a.send({t:'chat',s:'spam '+i});await sleep(300);const seen=b.msgs.filter(m=>m.t==='chat').length,warn=a.msgs.filter(m=>m.t==='chat'&&m.id===0).length;b.msgs=b.msgs.filter(m=>m.t!=='chat');a.msgs=a.msgs.filter(m=>m.t!=='chat');
    ok(seen===3&&warn===1,'one player can send at most 5 lines in 8 seconds ('+seen+' of 4 more went through)');
    const lone=new Bot();await lone.open();await lone.hello('Lone');lone.send({t:'chat',s:'anyone?'});await sleep(200);ok(!b.msgs.some(m=>m.t==='chat')&&!lone.msgs.some(m=>m.t==='chat'),'a player outside a room cannot chat');lone.close()}
+
+  console.log('Pins on the map');
+  {a.send({t:'a',n:'pin',v:[1200,900]});await sleep(300);const seen=()=>b.ents.p.get(a.id).pin;ok(seen()==='{"x":1200,"y":900}'&&a.me.pin===seen(),'a pin reaches the rest of the party and its owner');
+   for(const v of ['x',{x:1},[1],['a','b'],[1e999,2]])a.send({t:'a',n:'pin',v});await sleep(200);ok(seen()==='{"x":1200,"y":900}'&&srv.exitCode===null,'a forged pin changes nothing');a.send({t:'a',n:'pin',v:null});await sleep(300);ok(!seen(),'and taking it off reaches them too')}
 
   console.log('Fighting together');
   await sleep(1500);const bb=a.bytes;const sn=a.snaps;const t0=Date.now();
@@ -102,6 +118,25 @@ class Bot{
   await sleep(400);const swo=JSON.parse(sw.world.sw||'null');ok(swo&&swo.w===0&&swo.b>0,'clients get the wave state before the first wave');
   const look=new Bot();await look.open();await look.hello('Look');look.send({t:'rooms'});const sr=(await look.wait('rooms')).rooms.find(x=>x.code===sj.code);ok(sr&&sr.mode==='swarm'&&sr.wave===0,'the room list shows a Swarm room and its wave');
   sw.close();look.close();await sleep(200);
+
+  console.log('Warzone lobbies');
+  {const [va,vb,vc]=[new Bot(),new Bot(),new Bot()];for(const [b,n] of [[va,'Ana'],[vb,'Bo'],[vc,'Cy']]){await b.open();await b.hello(n)}
+   /* the newest thing the lobby or the server said to somebody */
+   const last=async(b,t)=>{await sleep(90);const L=b.msgs.filter(m=>m.t===t);b.msgs=b.msgs.filter(m=>m.t!==t);return L[L.length-1]},vs=(b,k,v)=>b.send({t:'vs',k,v});let l,e;
+   va.send({t:'vcreate',mode:'nope',size:1});ok(!!(await last(va,'error')),'an unknown mode is refused');va.send({t:'vcreate',mode:'tdm',size:99,stage:77,private:'x'});l=await last(va,'lobby');ok(l&&l.size===1&&l.stage===0,'a wrong size and stage are put right');const code=l.code;vs(va,'private',false);
+   vb.send({t:'rooms'});const vr=(await vb.wait('rooms')).rooms.find(r=>r.code===code);ok(vr&&vr.vs==='tdm'&&vr.max===2,'an open lobby is in the list');vb.send({t:'join',code});l=await last(vb,'lobby');ok(l&&l.m.length===2&&l.m[0][3]!==l.m[1][3],'a friend joins on the other side');
+   vc.send({t:'join',code});ok(/full/.test((await last(vc,'error')||{}).msg||''),'a full lobby takes nobody else');
+   vs(va,'pick','Ranger');vs(vb,'pick','Guardian');e=await last(vb,'error');l=await last(vb,'lobby');ok(/villains/.test(e&&e.msg||'')&&l.fac.includes('hero')&&l.fac.includes('villain'),'when one side picks a hero, the other side must pick villains');
+   vs(vb,'pick','Demon Knight');vs(vb,'stage',4);ok(/host/.test((await last(vb,'error')||{}).msg||''),'only the host chooses the stage');for(const v of [11,-1,'4',null,{}])vs(va,'stage',v);l=await last(va,'lobby');ok(l.stage===0,'a stage that does not exist is ignored');vs(va,'stage',4);
+   vs(va,'ready',true);vs(vb,'go');ok(/ready/.test((await last(vb,'error')||{}).msg||''),'Yessgo waits until everybody is ready');vs(vb,'ready',true);l=await last(vb,'lobby');ok(l.why===''&&l.stage===4,'then the lobby is ready to go');
+   for(const m of [{t:'vs'},{t:'vs',k:'__proto__',v:1},{t:'vs',k:'mode',v:'constructor'},{t:'vs',k:'drop',v:'x'},{t:'vs',k:'pick',v:['Ranger']},{t:'vs',k:'side',v:3}])vb.send(m);vs(vb,'go');const ja=await va.wait('joined'),jb=await vb.wait('joined');va.id=ja.you;vb.id=jb.you;
+   ok(ja.vs===1&&ja.stage===4&&jb.stage===4&&srv.exitCode===null,'anybody may press it: both are in the match, on the stage that was chosen');await sleep(400);const pv=JSON.parse(va.world.pv||'null');ok(pv&&pv.m==='tdm'&&pv.st==='count','and both are told the score and the clock');
+   va.send({t:'a',n:'travel',v:9});va.send({t:'a',n:'buy',v:0});await sleep(150);ok(srv.exitCode===null&&JSON.parse(va.world.pv).st==='count','shopping and travelling do nothing in a match');
+   vb.close();l=await last(va,'lobby');ok(l&&l.m.some(m=>m[1]==='Bo'&&m[6]===1),'somebody who drops out keeps the seat, and is shown as away');
+   const v2=new Bot();await v2.open();await v2.hello('Bo',vb.token);const jr=await v2.join(code);ok(jr.t==='joined'&&jr.you===jb.you,'and comes back to the same fighter');
+   va.send({t:'leave'});ok(!!(await last(va,'left')),'leaving goes back to the menu');for(const b of [va,vc,v2])b.close();await sleep(250)}
+  {const html=require('zlib').gunzipSync(home.body).toString(),L=JSON.parse(html.match(/const APP_LINKS=(\{[^}]*\})/)[1]),m=await get('/'+L.manifest),j=JSON.parse(m.body);const pics=await Promise.all(j.icons.map(i=>get('/assets/'+i.src)));
+   ok(m.headers['content-type']==='application/manifest+json'&&j.display==='fullscreen'&&j.orientation==='landscape'&&pics.every(p=>p.status===200&&p.headers['content-type']==='image/png')&&(await get('/'+L.icon)).status===200,'the home-screen app: its settings and icons are served')}
 
   console.log('Bad origins and floods');
   const evil=new Bot();const refused=await evil.open({Origin:'https://evil.example'}).then(()=>false,()=>true);ok(refused,'another website cannot open a connection');

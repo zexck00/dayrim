@@ -5,6 +5,7 @@
 !assets/**
 !src/rig.js
 !src/game.js
+!src/versus.js
 !server/package.json
 !server/package-lock.json
 !server/index.js
@@ -12,3 +13,4 @@
 !server/sim-glue.js
 !server/sync.js
 !server/profiles.js
+!server/versus.js

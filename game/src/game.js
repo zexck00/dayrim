@@ -98,6 +98,10 @@ const STAT_MUL=[.6,.8,1,1.2,1.4];
 const mkS=(pow,aim,mag,grd,hea)=>({pow,aim,mag,grd,hea});
 /* Display names. The Patriot is now Falcon EX; the key stays 'Patriot' so saves and online play keep working. */
 const label=n=>n==='Patriot'?'Falcon EX':n;
+/* everyone's own name (e3, owner 2026-12-23), shown as "June The Ranger" */
+const NAMES={Detective:'Joe',Vigilante:'Cole',Guardian:'Garrick',Ranger:'June',Inventor:'Felix',Firefighter:'Hank',Gunslinger:'Wyatt',Prodigy:'Riley',Sage:'Agatha',Patriot:'Max',Phantom:'Wren',Pyromancer:'Ember',Chronomancer:'Theo',Beastmaster:'Bjorn',Voidwalker:'Orion',Exorcist:'Miriam','Gravity Mage':'Nova',Druid:'Willow',Cyborg:'Dax',Illusionist:'Vivian',
+ Necromancer:'Morgana','Blood Reaper':'Vlad','Toxin Alchemist':'Ivy','Soul Stealer':'Lilith','Shadow Monarch':'Damien',Puppeteer:'Silas','Void Empress':'Selene','Plague Doctor':'Mortimer','Mad Scientist':'Otto','Demon Knight':'Azrael','Gravity Weaver':'Celeste','Mecha Tyrant':'Titus','Chrono Thief':'Quinn','Swarm Queen':'Beatrix','Ice Archmage':'Boris','Deep Siren':'Marina','Ash Shaman':'Kane','Soul Forger':'Ulric','Mirror Jester':'Pixie','Cyber Priest':'Enoch'};
+const fullName=n=>NAMES[n]?NAMES[n]+' The '+label(n):theName(n);
 const theName=n=>n==='Patriot'?'Falcon EX':'The '+label(n);
 const STATS={Necromancer:mkS(1,1,5,2,4),'Blood Reaper':mkS(5,1,2,3,2),'Toxin Alchemist':mkS(2,3,4,1,4),'Soul Stealer':mkS(2,1,5,1,3),'Shadow Monarch':mkS(5,2,3,2,2),Puppeteer:mkS(1,2,5,2,2),'Void Empress':mkS(1,1,5,3,2),'Plague Doctor':mkS(2,1,3,2,5),'Mad Scientist':mkS(1,5,3,1,2),'Demon Knight':mkS(5,1,2,5,1),'Gravity Weaver':mkS(1,1,5,3,2),'Mecha Tyrant':mkS(5,4,1,5,1),'Chrono Thief':mkS(3,5,2,1,2),'Swarm Queen':mkS(3,2,5,1,3),'Ice Archmage':mkS(1,1,5,3,3),'Deep Siren':mkS(4,1,4,2,3),'Ash Shaman':mkS(2,1,4,2,5),'Soul Forger':mkS(5,1,2,4,2),'Mirror Jester':mkS(4,3,3,1,2),'Cyber Priest':mkS(1,3,4,2,5),
 Guardian:mkS(3,1,1,5,2),Ranger:mkS(3,5,1,1,3),Gunslinger:mkS(3,5,1,2,2),Sage:mkS(1,1,5,2,4),Phantom:mkS(2,1,5,1,3),Pyromancer:mkS(1,1,5,1,2),Chronomancer:mkS(2,2,5,2,3),Beastmaster:mkS(5,2,1,2,3),Voidwalker:mkS(1,1,5,2,2),Exorcist:mkS(2,1,4,2,5),'Gravity Mage':mkS(1,1,5,3,2),Druid:mkS(2,1,4,2,5),Cyborg:mkS(5,4,1,4,1),Illusionist:mkS(2,3,5,1,2),Detective:mkS(3,5,1,2,2),Nurse:mkS(1,1,2,2,5),'Beat Cop':mkS(4,3,1,4,1),Vigilante:mkS(4,2,1,2,2),Reporter:mkS(2,3,2,2,2),Firefighter:mkS(5,1,1,4,2),Doctor:mkS(1,2,3,1,5),Boxer:mkS(5,1,1,3,1),Priest:mkS(1,1,5,2,4),Mechanic:mkS(4,2,2,3,1),SWAT:mkS(3,3,1,5,1),Prodigy:mkS(4,2,2,2,2),Ranger:mkS(3,3,1,2,3),Judge:mkS(4,1,3,3,1),Inventor:mkS(2,5,3,2,1),Paramedic:mkS(2,1,2,2,5),Patriot:mkS(3,5,2,3,2),Athlete:mkS(5,1,1,2,3),Baker:mkS(4,1,1,3,3),
@@ -142,7 +146,7 @@ function threatHeal(p,amount){if(!(amount>0))return;for(const e of G.enemies)if(
 /* Auras are passive, shared with nearby allies, and do not stack with the same effect. */
 const AURA_RADIUS=220,AURA_TYPES={bruiser:{n:'Bulwark',d:'8% less damage taken',col:'#70caff'},shooter:{n:'Focus',d:'8% more damage',col:'#ffd166'},striker:{n:'Precision',d:'4% critical chance',col:'#ff7b72'},scout:{n:'Haste',d:'8% movement speed',col:'#b9a4ff'},medic:{n:'Renewal',d:'0.6% life per second',col:'#80e5aa'}};
 const auraOf=p=>AURA_TYPES[archKey(p.char)],auraHas=(p,k)=>!(p.deadT>0||p.respawnT>0)&&G.players.some(q=>!(q.deadT>0||q.respawnT>0)&&archKey(q.char)===k&&dist(p,q)<=AURA_RADIUS);
-const UPGRADE_COSTS=[80,180,300,450,650],MAX_WEAPON_TIER=UPGRADE_COSTS.length;
+const UPGRADE_COSTS=[80,180,300,450,650,900,1200,1600,2100,2700],MAX_WEAPON_TIER=UPGRADE_COSTS.length;
 const upgradeLevel=(p,id)=>Math.max(0,Math.min(MAX_WEAPON_TIER,Number.isInteger((p.weaponUpgrades||{})[id])?p.weaponUpgrades[id]:0)),upgradeCost=n=>UPGRADE_COSTS[n]||0;
 function upgradeWeapon(id){const p=G.p,kit=kitOf(p);if(typeof id!=='string'||!p.nearSafe)return false;if(kit?id!=='signature':(!Object.prototype.hasOwnProperty.call(WEAPONS,id)||!p.weapons.includes(id)))return false;const n=upgradeLevel(p,id),cost=upgradeCost(n);if(!cost||p.gold<cost)return false;p.gold-=cost;p.weaponUpgrades=p.weaponUpgrades||{};p.weaponUpgrades[id]=n+1;if(!G.swarm)achievementCheck(p);dirty();writeSave();return true}
 /* Unlocks are personal; the catalog is shared by the browser and server. */
@@ -163,7 +167,8 @@ const ACHIEVEMENTS=[
  {id:'level10',group:'Progression',n:'Finding your feet',d:'Reach level 10 in a story run.',key:'lvl',goal:10},
  {id:'level25',group:'Progression',n:'Seasoned',d:'Reach level 25 in a story run.',key:'lvl',goal:25},
  {id:'weapon2',group:'Progression',n:'Getting sharper',d:'Upgrade a weapon or signature to tier 2 in a story run.',key:'weapon',goal:2},
- {id:'weapon5',group:'Progression',n:'Fully armed',d:'Upgrade a weapon or signature to tier 5 in a story run.',key:'weapon',goal:5},
+ {id:'weapon5',group:'Progression',n:'Fully armed',d:'Upgrade a weapon or signature to level 5 in a story run.',key:'weapon',goal:5},
+ {id:'weapon10',group:'Progression',n:'Light of dawn',d:'Upgrade a weapon or signature to level 10 in a story run.',key:'weapon',goal:10},
  {id:'boon',group:'Progression',n:'A little help',d:'Choose a checkpoint boon.',key:'event',goal:1},
  {id:'revive',group:'Teamwork',n:'Back on your feet',d:'Revive another player. Multiplayer.',key:'revive',goal:1},
  {id:'partyBoss',group:'Teamwork',n:'Together we stand',d:'Clear a story boss with a party. Multiplayer.',key:'partyBoss',goal:1},
@@ -184,7 +189,7 @@ const ACHIEVEMENTS=[
 function achievementNotice(p,id){} // Browser and server supply their own presentation.
 function achievementValue(p,a){if((p.achievements||{})[a.id])return a.goal;if(a.key==='weapon')return Math.max(0,...Object.keys(p.weaponUpgrades||{}).map(id=>upgradeLevel(p,id)));if(a.key==='event'||a.key==='revive'||a.key==='partyBoss')return 0;return Math.max(0,Number(p[a.key])||0)}
 function achievementStore(p){if(G.mp||G.demo)return;try{let all=JSON.parse(localStorage.getItem('dayrim-achievements')||'{}');if(!all||typeof all!=='object'||Array.isArray(all))all={};all[p.char]=p.achievements;localStorage.setItem('dayrim-achievements',JSON.stringify(all))}catch(e){}}
-function achievementUnlock(p,id,notify=true){if(p.ai||G.demo||!ACHIEVEMENTS.some(a=>a.id===id)||p.achievements[id])return false;p.achievements[id]=true;if(notify)achievementNotice(p,id);achievementStore(p);return true}
+function achievementUnlock(p,id,notify=true){if(p.ai||G.demo||G.pvp||!ACHIEVEMENTS.some(a=>a.id===id)||p.achievements[id])return false;p.achievements[id]=true;if(notify)achievementNotice(p,id);achievementStore(p);return true}
 function achievementCheck(p,notify=true){for(const a of ACHIEVEMENTS)if((!notify||!G.swarm||a.key==='swarmBest')&&achievementValue(p,a)>=a.goal)achievementUnlock(p,a.id,notify)}
 function achievementInit(p,solo=false){const saved=p.achievements&&typeof p.achievements==='object'&&!Array.isArray(p.achievements)?p.achievements:{};let local={};if(solo)try{local=JSON.parse(localStorage.getItem('dayrim-achievements')||'{}')[p.char]||{};p.swarmBest=Math.max(p.swarmBest||0,JSON.parse(localStorage.getItem('dayrim-swarm-best')||'{}')[p.char]||0)}catch(e){}if(!local||typeof local!=='object'||Array.isArray(local))local={};p.achievements={};for(const a of ACHIEVEMENTS)if(saved[a.id]===true||local[a.id]===true)p.achievements[a.id]=true;achievementCheck(p,false);if(solo)achievementStore(p)}
 const STAGES=[
@@ -234,11 +239,11 @@ const stageScale=s=>Math.pow(1.38,s-1),recLevel=s=>s*3,quota=s=>Math.ceil((8+(s-
    keeps the old "55 per stage" slot so every archetype keeps the ratio it was tuned with. */
 const REC_HITS=2.2;
 /* Later tiers add measured power without growing swings into a full circle. */
-const MELEE_UP=[1,1.2,1.5,1.7,1.9,2.1],MELEE_REACH_STEP=12,MELEE_ARC_STEP=.25;
+const MELEE_UP=[1,1.2,1.5,1.7,1.9,2.1,2.25,2.4,2.55,2.7,3],MELEE_REACH_STEP=12,MELEE_ARC_STEP=.25;
 const meleeReach=(w,n)=>w.reach+Math.min(n,3)*MELEE_REACH_STEP,meleeArc=n=>1.1+Math.min(n,2)*MELEE_ARC_STEP;
 const PIERCING_WEAPONS=new Set(['pistol','bow']);
-const GUN_UP=[{angles:[0],damage:1},{angles:[-.18,0,.18],damage:.4},{angles:[-.36,-.18,0,.18,.36],damage:.3},{angles:[-.36,-.18,0,.18,.36],damage:.34},{angles:[-.36,-.18,0,.18,.36],damage:.38},{angles:[-.36,-.18,0,.18,.36],damage:.42}];
-const SPELL_UP=[{angles:[0],damage:1,blast:44},{angles:[-.18,0,.18],damage:.45,blast:56},{angles:[-.36,0,.36],damage:.45,blast:68},{angles:[-.36,0,.36],damage:.5,blast:72},{angles:[-.36,0,.36],damage:.55,blast:76},{angles:[-.36,0,.36],damage:.6,blast:80}];
+const GUN_UP=[{angles:[0],damage:1},{angles:[-.18,0,.18],damage:.4},{angles:[-.36,-.18,0,.18,.36],damage:.3},{angles:[-.36,-.18,0,.18,.36],damage:.34},{angles:[-.36,-.18,0,.18,.36],damage:.38},{angles:[-.36,-.18,0,.18,.36],damage:.42},...[.45,.48,.51,.54,.6].map(damage=>({angles:[-.36,-.18,0,.18,.36],damage}))];
+const SPELL_UP=[{angles:[0],damage:1,blast:44},{angles:[-.18,0,.18],damage:.45,blast:56},{angles:[-.36,0,.36],damage:.45,blast:68},{angles:[-.36,0,.36],damage:.5,blast:72},{angles:[-.36,0,.36],damage:.55,blast:76},{angles:[-.36,0,.36],damage:.6,blast:80},...[[.64,84],[.68,88],[.72,92],[.76,96],[.85,104]].map(([damage,blast])=>({angles:[-.36,0,.36],damage,blast}))];
 const recDamage=s=>11+2.6*recLevel(s);
 /* L: the enemy's level, the stage's recommended level unless it follows the party */
 const mobUnit=(s,L=recLevel(s))=>(11+2.6*L)*REC_HITS/.6;
@@ -270,19 +275,21 @@ let G,W=800,H=500,dpr=1,zoom=1,touchMode=false,chosen='Detective',selTab='hero',
 let moveRot=0;
 const keys=new Set(),mouse={x:0,y:0,left:false,right:false},joy={on:false,id:null,ox:0,oy:0,dx:0,dy:0},touchHold={slash:false};
 const mini=document.createElement('canvas');mini.width=MW;mini.height=MH;const mctx=mini.getContext('2d');
-function setMapSize(w,h){MW=w;MH=h;if(mini.width!==w||mini.height!==h){mini.width=w;mini.height=h}}
+function setMapSize(w,h){MW=w;MH=h;[HAVEN.w,HAVEN.d]=HAVEN_SIZE[w===STORY_MW?'story':'stage'];HAVEN.cor=w===STORY_MW?24:34;[HAVEN.back,HAVEN.ty]=w===STORY_MW?[-126,-85]:[-177,-156];if(mini.width!==w||mini.height!==h){mini.width=w;mini.height=h}}
 /* characters that were renamed: old saves and choices load as the new one */
 const RENAMED={'Hero Shadow':'Gunslinger'};
 try{let c=localStorage.getItem('dayrim-char');if(RENAMED[c])c=RENAMED[c];if(c&&archKey(c)){chosen=c;selTab=factionOf(c)}}catch(e){}
 function readSave(){try{const r=JSON.parse(localStorage.getItem('dayrim-save')||'null');if(r&&RENAMED[r.char])r.char=RENAMED[r.char];return r&&archKey(r.char)?r:null}catch(e){return null}}
 /* Starting a Swarm run builds a character and enters a stage, which would normally save. Hold saves until the run is marked. */
 let saveHold=false;
-function writeSave(){if(!G||G.demo||G.mp||G.swarm||G.story||G.relax||saveHold)return;const p=(G.players||[]).find(q=>!q.ai)||G.p;try{localStorage.setItem('dayrim-save',JSON.stringify({char:p.char,lvl:p.lvl,xp:p.xp,gold:p.gold,potions:p.potions,fast:p.fast,magic:p.magic,stamina:p.stamina||0,gear:p.gear,bag:p.bag,weapons:p.weapons,weapon:p.weapon===HELLGUN.id?(p.weapons.includes(p.hgPrev)?p.hgPrev:'fists'):p.weapon,skills:p.skills,train:p.train,sp:p.sp,kills:p.kills,rage:p.rage,bestCombo:p.bestCombo,stage:G.stage,runBoons:p.runBoons,weaponUpgrades:p.weaponUpgrades,achievements:p.achievements,secondWind:!!p.secondWind,maxStage:p.maxStage,beaten:p.beaten}))}catch(e){}}
+/* the weapon to keep: never one that was only picked up */
+const heldArm=p=>{const w=p.wb?p.wbPrev:p.weapon===HELLGUN.id?p.hgPrev:null;return w===null?p.weapon:(p.weapons||[]).includes(w)?w:'fists'};
+function writeSave(){if(!G||G.demo||G.mp||G.swarm||G.story||G.relax||saveHold)return;const p=(G.players||[]).find(q=>!q.ai)||G.p;try{localStorage.setItem('dayrim-save',JSON.stringify({char:p.char,lvl:p.lvl,xp:p.xp,gold:p.gold,potions:p.potions,fast:p.fast,magic:p.magic,stamina:p.stamina||0,gear:p.gear,bag:p.bag,weapons:p.weapons,weapon:heldArm(p),skills:p.skills,train:p.train,sp:p.sp,kills:p.kills,rage:p.rage,bestCombo:p.bestCombo,stage:G.stage,runBoons:p.runBoons,weaponUpgrades:p.weaponUpgrades,achievements:p.achievements,secondWind:!!p.secondWind,maxStage:p.maxStage,beaten:p.beaten}))}catch(e){}}
 function clearSave(){try{localStorage.removeItem('dayrim-save')}catch(e){}}
 
 /* ---------- Audio ---------- */
 let ac=null,muted=false;
-const SFX={slash:[240,90,.07,'sawtooth'],hit:[150,70,.06,'square'],bolt:[540,170,.18,'sine'],loot:[660,1020,.16,'triangle'],hurt:[120,55,.16,'sawtooth'],level:[440,920,.35,'triangle'],dash:[280,720,.1,'sine'],pull:[90,300,.3,'sine'],boom:[110,40,.3,'square'],shot:[900,300,.06,'square'],lock:[1200,1800,.12,'sine'],charge:[300,900,.5,'triangle'],jump:[240,520,.13,'sine'],land:[130,58,.09,'triangle'],splash:[620,140,.24,'triangle'],snipe:[1400,320,.16,'sawtooth']};
+const SFX={slash:[240,90,.07,'sawtooth'],hit:[150,70,.06,'square'],bolt:[540,170,.18,'sine'],loot:[660,1020,.16,'triangle'],hurt:[120,55,.16,'sawtooth'],level:[440,920,.35,'triangle'],dash:[280,720,.1,'sine'],pull:[90,300,.3,'sine'],boom:[110,40,.3,'square'],shot:[900,300,.06,'square'],lock:[1200,1800,.12,'sine'],charge:[300,900,.5,'triangle'],jump:[240,520,.13,'sine'],land:[130,58,.09,'triangle'],splash:[620,140,.24,'triangle'],snipe:[1400,320,.16,'sawtooth'],door_open:[95,190,.2,'triangle'],door_shut:[150,55,.13,'triangle']};
 /* A bell: a struck tone, its overtones and a long fall. No recorded file */
 const BELL_TONES=[[1,.07,2.4],[2.01,.045,1.7],[2.4,.035,1.3],[3.02,.025,.9],[4.1,.018,.5]];
 function bellSound(base,k){for(const [m,v,d] of BELL_TONES)tone(base*m,base*m*.995,d*k,'sine',v*k)}
@@ -292,14 +299,14 @@ function bellSound(base,k){for(const [m,v,d] of BELL_TONES)tone(base*m,base*m*.9
 const WOLF_HOWL={d:1.9,f:[250,520,560,300],t:[.32,1.25],vib:[5.6,13],vol:.11},WOLF_BARK={d:.4,f:[430,150],rattle:34,vol:.17,gap:140};
 let wolfBarkAt=0;
 function vowelOut(src,from,to,d,now,g){for(const [a,b,q] of [[from[0],to[0],6],[from[1],to[1],8]]){const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(a,now);f.frequency.linearRampToValueAtTime(b,now+d*.75);src.connect(f).connect(g)}}
-function wolfHowl(){const H=WOLF_HOWL,now=ac.currentTime,d=H.d,g=ac.createGain();g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(H.vol,now+.28);g.gain.linearRampToValueAtTime(H.vol*.8,now+H.t[1]);g.gain.exponentialRampToValueAtTime(.0001,now+d);g.connect(ac.destination);
+function wolfHowl(){const H=WOLF_HOWL,now=ac.currentTime,d=H.d,g=ac.createGain();g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(H.vol,now+.28);g.gain.linearRampToValueAtTime(H.vol*.8,now+H.t[1]);g.gain.exponentialRampToValueAtTime(.0001,now+d);g.connect(mainOut());
   const lfo=ac.createOscillator();lfo.frequency.value=H.vib[0];
   for(const [m,type,v] of [[1,'sawtooth',1],[2,'triangle',.35]]){const o=ac.createOscillator(),og=ac.createGain(),lg=ac.createGain();o.type=type;og.gain.value=v;
     o.frequency.setValueAtTime(H.f[0]*m,now);o.frequency.linearRampToValueAtTime(H.f[1]*m,now+H.t[0]);o.frequency.linearRampToValueAtTime(H.f[2]*m,now+H.t[1]);o.frequency.exponentialRampToValueAtTime(H.f[3]*m,now+d);
     lg.gain.setValueAtTime(0,now);lg.gain.linearRampToValueAtTime(H.vib[1]*m,now+.7);lfo.connect(lg).connect(o.frequency);o.connect(og);vowelOut(og,[820,1250],[420,820],d,now,g);o.start(now);o.stop(now+d+.05)}
   lfo.start(now);lfo.stop(now+d+.05)}
 function wolfBark(){const B=WOLF_BARK,t0=performance.now();if(t0-wolfBarkAt<B.gap)return;wolfBarkAt=t0;const now=ac.currentTime,d=B.d,g=ac.createGain();
-  g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(B.vol,now+.012);g.gain.linearRampToValueAtTime(B.vol*.7,now+d*.5);g.gain.exponentialRampToValueAtTime(.0001,now+d);g.connect(ac.destination);
+  g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(B.vol,now+.012);g.gain.linearRampToValueAtTime(B.vol*.7,now+d*.5);g.gain.exponentialRampToValueAtTime(.0001,now+d);g.connect(mainOut());
   // the snarl: a rough low voice shaken by a fast rattle; the bark: its pitch drops while a breath of noise opens it
   const o=ac.createOscillator(),r=ac.createOscillator(),rg=ac.createGain(),am=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(B.f[0]*(.9+Math.random()*.2),now);o.frequency.exponentialRampToValueAtTime(B.f[1],now+d*.6);
   r.frequency.value=B.rattle;rg.gain.value=.45;am.gain.value=.6;r.connect(rg).connect(am.gain);o.connect(am);vowelOut(am,[900,1400],[600,1000],d,now,g);
@@ -314,9 +321,9 @@ function wolfBark(){const B=WOLF_BARK,t0=performance.now();if(t0-wolfBarkAt<B.ga
 let SNB=null;const sndAt={};
 const sndNoise=()=>SNB||(SNB=(()=>{const n=ac.sampleRate,b=ac.createBuffer(1,n,n),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1;return b})());
 function sNz(at,d,type,f0,f1,q,v){const t=ac.currentTime+at,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=sndNoise();s.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.01,d*.2));g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(ac.destination);s.start(t,Math.random()*.5);s.stop(t+d+.05)}
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.01,d*.2));g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(mainOut());s.start(t,Math.random()*.5);s.stop(t+d+.05)}
 function sOsc(at,d,type,f0,f1,v,att=.005,lp=0){const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+d);if(lp){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;o.connect(f).connect(g)}else o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02)}
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+d);if(lp){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;o.connect(f).connect(g)}else o.connect(g);g.connect(mainOut());o.start(t);o.stop(t+d+.02)}
 const LOOT_SND={
  chest:()=>{sNz(0,.03,'highpass',3200,3000,.7,.22);sNz(.03,.2,'bandpass',620,380,7,.12);sOsc(.2,.13,'sine',170,60,.14);[1047,1319,1568,2093].forEach((f,i)=>sOsc(.24+i*.06,.28,'triangle',f,f*.995,.05))},
  chest_rare:()=>{LOOT_SND.chest();[2637,3136,3951].forEach((f,i)=>sOsc(.5+i*.05,.5,'sine',f,f,.035));[440,554,659].forEach(f=>sOsc(.3,.9,'sine',f,f,.025,.12))},
@@ -333,7 +340,10 @@ const LOOT_SND={
 /* a burst of rounds or burns plays at most this often (ms), so many at once never pile up */
 const LOOT_GAP={hgfire:45,hghit:40,hgboss:50,hgburn:140};
 function lootSnd(n){const g=LOOT_GAP[n];if(g){const t0=performance.now();if(t0-(sndAt[n]||0)<g)return;sndAt[n]=t0}LOOT_SND[n]()}
-function sfx(n){if(muted||!ac)return;if(typeof playAsset==='function'&&playAsset(n))return;if(LOOT_SND[n]){try{lootSnd(n)}catch(e){}return}if(n==='bell'||n==='bell_strike'){bellSound(n==='bell'?196:262,n==='bell'?1:.55);return}if(n==='wolf_howl'||n==='wolf_bite'){try{(n==='wolf_howl'?wolfHowl:wolfBark)()}catch(e){}return}try{const [a,b,d,t]=SFX[n],o=ac.createOscillator(),g=ac.createGain(),now=ac.currentTime;o.type=t;o.frequency.setValueAtTime(a,now);o.frequency.exponentialRampToValueAtTime(b,now+d);g.gain.setValueAtTime(.04,now);g.gain.exponentialRampToValueAtTime(.001,now+d);o.connect(g).connect(ac.destination);o.start(now);o.stop(now+d)}catch(e){}}
+/* Everything you hear goes through this one gain (owner request 2026-12-22: "turn all current music, sound and ambience down to 70%") */
+const MASTER_VOL=.7;let mainBus=null;
+function mainOut(){if(!mainBus||mainBus.context!==ac){mainBus=ac.createGain();mainBus.gain.value=MASTER_VOL;mainBus.connect(ac.destination)}return mainBus}
+function sfx(n){if(muted||!ac)return;if(typeof playAsset==='function'&&playAsset(n))return;if(LOOT_SND[n]){try{lootSnd(n)}catch(e){}return}if(n==='bell'||n==='bell_strike'){bellSound(n==='bell'?196:262,n==='bell'?1:.55);return}if(n==='wolf_howl'||n==='wolf_bite'){try{(n==='wolf_howl'?wolfHowl:wolfBark)()}catch(e){}return}try{const [a,b,d,t]=SFX[n],o=ac.createOscillator(),g=ac.createGain(),now=ac.currentTime;o.type=t;o.frequency.setValueAtTime(a,now);o.frequency.exponentialRampToValueAtTime(b,now+d);g.gain.setValueAtTime(.04,now);g.gain.exponentialRampToValueAtTime(.001,now+d);o.connect(g).connect(mainOut());o.start(now);o.stop(now+d)}catch(e){}}
 function audioOn(){if(ac){if(ac.state==='suspended')ac.resume();return}try{ac=new (window.AudioContext||window.webkitAudioContext)();loadVoices();if(typeof loadSounds==='function')loadSounds()}catch(e){}}
 
 /* ---------- Items ---------- */
@@ -363,7 +373,101 @@ const RIVER={bridges:[1,2,2,1,1,2,1,2,1,2],end:4,apart:.3},LAKE={n:[1,2],rx:[5,8
    half-width and half-depth. END: the locked end by the south edge. rows: the rows above the border where the river runs on out of reach;
    gorge: the rock each side of it there. */
 const FALL={face:12,cliff:11,cave:[6,3],pool:[5,3]},END={rows:4,gorge:2};
-function genCity(){
+/* The ten maps (owner request 2026-12-22): every stage is one fixed map, the same each time it loads, with its own layout. Until then each
+   visit built a new random one. home: the castle's tile; boss: the boss ground's; river: where the river runs, as a share of the map's
+   width (it winds up to about 12 tiles either way); tower: the watchtower's tile, near the middle, moved off the river if it must; seed:
+   the stream the rest of the map grows from (trails, hills, lakes, woods), picked by looking at the ten. */
+const STAGE_PLAN=[
+  {home:[15,62],boss:[142,30],river:.5,mid:[93,50],tower:[134,92],seed:1101},{home:[20,92],boss:[139,18],river:.42,mid:[84,60],tower:[130,90],seed:2202},
+  {home:[138,20],boss:[16,88],river:.57,mid:[70,50],tower:[24,20],seed:3303},{home:[16,18],boss:[141,92],river:.6,mid:[74,62],tower:[134,20],seed:4404},
+  {home:[135,90],boss:[18,22],river:.46,mid:[88,47],tower:[24,90],seed:5505},{home:[33,54],boss:[132,56],river:.52,mid:[70,42],tower:[131,23],seed:6606},
+  {home:[139,56],boss:[14,54],river:.42,mid:[82,66],tower:[27,22],seed:7707},{home:[28,95],boss:[128,16],river:.55,mid:[72,58],tower:[133,88],seed:8808},
+  {home:[128,17],boss:[28,94],river:.45,mid:[86,44],tower:[22,24],seed:9909},{home:[17,38],boss:[137,76],river:.54,mid:[68,64],tower:[129,19],seed:10010}];
+/* ---- Hills (owner request 2026-12-22, b4) ----
+   Every stage has two or three hills about as big as the waterfall's, each of its own size, that everybody can walk up: a flat top, a shelf or two
+   on the way where you can stop, and a dip to walk down into. n: how many, a, b: half their length and width in tiles, h: their height. What waits
+   on a flat place (sites): a villager's camp, a band of enemies, or nothing. The ground under them is ordinary open ground, so walking, fights
+   and shots work as on the flat; hillZ says how high it lies, and the drawing (land.js, the camera, effects) takes it from there.
+   They come from the stage's seed on a stream of their own, so the rest of each map stays as it was. */
+const HILLS={n:[2,3],a:[9,15],b:[8,12],h:[80,155],near:760,band:[3,4]};
+/* Each stage's hills have a form of their own (look sheet, "Land"; Z-231), in the order of STAGE_PLAN; Stage 1 keeps HILLS' own soft ones. form: steep
+   (climbs fast to a broad top), mound (a round barrow), bumpy, terrace (three steps), gentle, crag (two cliffs), or the plain one. dip: how
+   much deeper the hollow in it is. */
+const HILL_LOOK=[{},{a:[9,14],b:[7,10],h:[115,175],form:'steep'},{a:[10,15],b:[8,11],h:[44,64]},{a:[9,12],b:[9,12],h:[80,125],form:'mound'},{a:[9,14],b:[8,12],h:[55,90],form:'bumpy'},
+  {h:[85,140],form:'terrace'},{a:[10,16],b:[9,12],h:[60,100],form:'gentle'},{a:[9,13],b:[8,11],h:[50,80],dip:1.6},{a:[13,18],b:[5,7],h:[60,92]},{a:[9,14],b:[8,11],h:[115,170],form:'crag'}];
+const HILL_FORM={steep:t=>hillS(t/.5),mound:t=>Math.pow(hillS(t*1.1),.7),gentle:t=>hillS(t),bumpy:t=>hillS(t/.8),
+  terrace:t=>{const q=Math.min(3,t/.85*3),k=Math.floor(q);return(k+hillS((q-k-.5)*2))/3},crag:t=>.5*hillS((t-.03)/.15)+.5*hillS((t-.42)/.15)};
+const hillS=t=>{t=t<0?0:t>1?1:t;return t*t*(3-2*t)};
+/* how high hill h is at a point; e runs from 0 in the middle to 1 at the rim, where it is always 0 */
+function hillAt(h,x,y){const dx=(x-h.x)/h.a,dy=(y-h.y)/h.b,r=Math.hypot(dx,dy);if(r>=1)return 0;const an=Math.atan2(dy,dx),e=r*(1.1+.07*Math.sin(an*3+h.p)+.03*Math.sin(an*5+h.p*2.3));if(e>=1)return 0;
+  const body=h.h*(HILL_FORM[h.form]?HILL_FORM[h.form](1-e):hillS((1-e)/.8)),bump=h.form==='bumpy'?7:2.4;let z=body+hillS((1-e)*4)*(Math.sin(x*.021+h.p)+Math.sin(y*.026+h.p*1.7))*bump;
+  for(const s of h.sites){const d=Math.hypot(x-s.x,y-s.y);if(d<s.r*1.9)z+=(s.z-z)*hillS((s.r*1.9-d)/(s.r*.9))}
+  const q=h.dip,d=Math.hypot(x-q.x,y-q.y);if(d<q.r)z-=q.d*hillS(1-d/q.r);return Math.max(0,z)}
+const hillsAt=(H,x,y)=>{let z=0;for(const h of H)if(Math.abs(x-h.x)<h.a&&Math.abs(y-h.y)<h.b)z=Math.max(z,hillAt(h,x,y));return z};
+const hillZ=(x,y)=>G&&G.w&&G.w.hills&&G.w.hills.length?hillsAt(G.w.hills,x,y):0;
+/* one hill in tiles (x,y its middle, a,b), with what u() (0 to 1) deals it */
+/* ---------- Fences (owner request 2026-12-22) ----------
+   Short straight runs of fence beside the paths, never two in one place. A fence stops you: jump over it (in the views from above, dodge over it), or
+   knock it down with a shot, a blow or a blast, and walk through. Enemies crash through, villagers and animals go round, companions hop over.
+   Each run is a row of panels; panel: {i, x, y (its middle), v (1: it runs north to south), end (the run's last), dn (0 standing, 1 or -1: which
+   way it fell), dt (when)}. The runs come from the stage's own seed, so everybody has the same ones; G.fd lists the fallen ones for the browsers. */
+const FENCE={runs:9,len:[3,6],w:40,h:28,thick:4,clear:9,gap:11};
+/* Lamp posts and open fires (owner's assets, 2026-12-22): each stage has its own post (lamp), the flame in it (fl), what holds its open fires (hold), their
+   flame (op) and how they mostly move (mv). The drawings: three/fires.js, and drawProp in render.js. The posts only light and dress the place: nothing in the
+   rules stops at one. */
+const FIRE_LOOK=[
+ {lamp:'ShepherdsCrook',fl:'inferno',hold:'basket',op:'inferno',mv:'idle'},{lamp:'TwistedVine',fl:'venom',hold:'root',op:'inferno',mv:'sway'},{lamp:'SwanNeck',fl:'tide',hold:'shell',op:'tide',mv:'sway'},
+ {lamp:'OldTown',fl:'spirit',hold:'skull',op:'arcane',mv:'idle'},{lamp:'Tulip',fl:'blossom',hold:'cap',op:'venom',mv:'dance'},{lamp:'AncientBrazier',fl:'inferno',hold:'column',op:'spirit',mv:'flare'},
+ {lamp:'Bamboo',fl:'inferno',hold:'logs',op:'blossom',mv:'sway'},{lamp:'GnarledStaff',fl:'frost',hold:'crystal',op:'frost',mv:'idle'},{lamp:'BentKnee',fl:'arcane',hold:'cage',op:'venom',mv:'relight'},
+ {lamp:'GrandBoulevard',fl:'shadow',hold:'horns',op:'inferno',mv:'flare'}];
+/* each flame's light */
+const FLAME_LIGHT={inferno:'#ffb060',frost:'#6cc0ff',venom:'#9ce860',arcane:'#b880ff',blossom:'#ff94c8',spirit:'#e8eef8',shadow:'#a8a4c8',tide:'#60e8f0'};
+/* Stage 1 (quick mode) and relax mode, which is on its map, have one lamp post: the Old Town one with the inferno flame (owner 2026-12-23) */
+const OLD_FIRE={lamp:'OldTown',fl:'inferno',hold:'basket',op:'inferno',mv:'idle',/* the owner's smooth 3D flame (fires.js), this much of the lantern's own flame height */smooth:1,size:1.35};
+/* the story's three maps look like stages 1, 3 and 6 as FIRE_LOOK has them */
+const fireLook=()=>G.relax||!G.story&&(G.stage||1)===1?OLD_FIRE:FIRE_LOOK[G.story?[0,2,5][G.story.ci||0]||0:(G.stage||1)-1]||FIRE_LOOK[0];
+/* Where the posts stand: every place one would fit is found first (beside a dirt path, by a fence's end, or in the open, LAMPP.near tiles apart), then a
+   quarter of them get one (owner: "volume: 25% only"), paths and fences first, LAMPP.gap tiles apart. Its own random numbers, so the rest of the map
+   stays as it was. a: the way its arm points, over the path. */
+const LAMPP={near:7,gap:12,share:.25};
+function lampMake(seed,{map,ground,thicket,props,lamps,s,e,tw,bunk,hills,fences,lock}){let sd=(seed*30011+91)%2147483647||1;const u=()=>(sd=sd*48271%2147483647)/2147483647,big=props.filter(o=>!['grass','flower','fern','mush'].includes(o.t)).concat(lamps),
+    // the tiles too close to a big prop or a fence, marked once: asking every prop about every tile took 5 s a map on the server
+    W_=MW,near=new Uint8Array(MW*MH),mark=(l,d)=>{for(const o of l){const tx=Math.floor(o.x/T),ty=Math.floor(o.y/T);for(let j=ty-1;j<=ty+1;j++)for(let i=tx-1;i<=tx+1;i++)if(i>=0&&j>=0&&i<W_&&j<MH&&Math.abs(o.x-(i+.5)*T)<d&&Math.abs(o.y-(j+.5)*T)<d)near[j*W_+i]=1}},
+    free=(x,y)=>{if(x<4||y<4||x>=MW-4||y>=MH-4)return false;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const c=idx(x+i,y+j);if(map[c]||lock[c]||thicket[c]||ground[c]>1)return false}return!ground[idx(x,y)]},
+    clear=(x,y)=>!(Math.abs(x-s.x)<15&&Math.abs(y-s.y)<13||Math.hypot(x-e.x,y-e.y)<12||Math.hypot(x-tw.x,y-tw.y)<8||bunk&&Math.hypot(x-bunk.x,y-bunk.y)<9||hills.some(h=>((x*T-h.x)/(h.a+50))**2+((y*T-h.y)/(h.b+50))**2<1)||near[y*W_+x]);
+  mark(big,34);mark(fences,26);const all=[],spots=[];for(let y=4;y<MH-4;y++)for(let x=4;x<MW-4;x++){if(!free(x,y)||!clear(x,y))continue;let a=null,by=0;for(const [i,j] of [[0,1],[1,0],[-1,0],[0,-1]])if(ground[idx(x+i,y+j)]===1){a=Math.atan2(j,i);by=2;break}
+      if(!by){const f=fences.find(f=>f.end&&Math.hypot(f.x-(x+.5)*T,f.y-(y+.5)*T)<T*2.2);if(f){by=2;a=Math.atan2(f.y-(y+.5)*T,f.x-(x+.5)*T)}}all.push({x,y,by,a:a===null?u()*TAU:a,k:u()+by})}
+  all.sort((p,q)=>q.k-p.k);for(const p of all)if(!spots.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<LAMPP.near))spots.push(p);
+  const want=Math.round(spots.length*LAMPP.share),out=[];for(const p of spots){if(out.length>=want)break;if(!out.some(o=>Math.hypot(o.tx-p.x,o.ty-p.y)<LAMPP.gap))out.push({t:'post',i:out.length,tx:p.x,ty:p.y,x:(p.x+.5)*T,y:(p.y+.5)*T,a:p.a,by:p.by})}
+  out.spots=spots.length;return out}
+function fenceMake(seed,{map,ground,thicket,props,lamps,s,e,tw,bunk,hills}){const out=[],runs=[];let sd=(seed*48611+17)%2147483647||1;const u=()=>(sd=sd*48271%2147483647)/2147483647,big=props.filter(o=>!['grass','flower','fern','mush'].includes(o.t)).concat(lamps);
+  for(let t=0;t<6000&&runs.length<FENCE.runs;t++){const v=u()<.5?1:0,L=FENCE.len[0]+Math.floor(u()*(FENCE.len[1]-FENCE.len[0]+1)),i=4+Math.floor(u()*(MW-8-(v?0:L))),j=4+Math.floor(u()*(MH-8-(v?L:0))),cx=i+(v?0:L/2),cy=j+(v?L/2:0);
+    if(Math.abs(cx-s.x)<16&&Math.abs(cy-s.y)<13||Math.hypot(cx-e.x,cy-e.y)<13||Math.hypot(cx-tw.x,cy-tw.y)<9||bunk&&Math.hypot(cx-bunk.x,cy-bunk.y)<10||runs.some(r=>Math.hypot(r.x-cx,r.y-cy)<FENCE.gap+(r.L+L)/2)||hills.some(h=>((cx*T-h.x)/(h.a+130))**2+((cy*T-h.y)/(h.b+130))**2<1))continue;
+    let ok=true,path=0;for(let k=-1;k<=L&&ok;k++)for(let q=-2;q<2;q++){const c=v?idx(i+q,j+k):idx(i+k,j+q),near=q===-1||q===0;if(near&&(map[c]||thicket[c]||ground[c]>1)){ok=false;break}if(k>=0&&k<L&&ground[c]===1)path++}
+    if(!ok||path<L)continue;const x0=i*T,y0=j*T,x1=x0+(v?0:L*T),y1=y0+(v?L*T:0);if(big.some(o=>o.x>x0-30&&o.x<x1+30&&o.y>y0-30&&o.y<y1+30))continue;
+    runs.push({x:cx,y:cy,L});for(let k=0;k<L;k++)out.push({i:out.length,x:x0+(v?0:(k+.5)*T),y:y0+(v?(k+.5)*T:0),v,end:k===L-1?1:0,run:runs.length-1,dn:0,dt:-9})}
+  return out}
+const fencesOn=()=>!G.relax&&G.w&&G.w.fences&&G.w.fences.length>0;
+/* the standing panel something of radius r touches there */
+function fenceAt(x,y,r=0){for(const f of G.w.fences){if(f.dn)continue;const a=f.v?FENCE.thick:FENCE.w/2,b=f.v?FENCE.w/2:FENCE.thick;if(Math.abs(x-f.x)<a+r&&Math.abs(y-f.y)<b+r)return f}return null}
+function fenceFall(f,dx,dy){if(f.dn)return;f.dn=(f.v?dx:dy)<0?-1:1;f.dt=G.t;G.fd=(G.fd||'')+(G.fd?',':'')+f.i*f.dn+(f.i?'':f.dn>0?'p':'m');burst(f.x,f.y-8,'#b08a5a',9);sfx('land')}
+/* what a browser hears about the fallen ones */
+function fenceRead(s){for(const q of String(s||'').split(',')){if(!q)continue;const n=parseInt(q,10),f=G.w&&G.w.fences&&G.w.fences[Math.abs(n)];if(f&&!f.dn){f.dn=n<0||/m$/.test(q)?-1:1;f.dt=G.t}}}
+/* does a fence stop this body's step to (x,y)? */
+function fenceStop(e,x,y,dx,dy){if(!fencesOn()||e.lz>FENCE.clear||e.jumpT>0||e.az>0||e.z>30||e.buried||e.k==='butterfly')return false;const r=(e.r||12)*.7,f=fenceAt(x,y,r);if(!f||fenceAt(e.x,e.y,r))return false;
+  if(e.stats){if(batForm(e))return false;if(riding(e)||e.lungeT>0||e.goldDash>0){fenceFall(f,dx,dy);return false}if(e.dashT>0&&!e.pov)return false;
+    if(e.ai||e.pet){const l=Math.hypot(dx,dy)||1;e.jumpT=RIM.t;e.jumpX=dx/l*RIM.v;e.jumpY=dy/l*RIM.v;return false}
+    if(!(G.t-(f.bt||-9)<.6)){f.bt=G.t;if(!G.mp&&!(G.t-(e.fenceT===undefined?-99:e.fenceT)<8)){e.fenceT=G.t;text(e.x,e.y-60,e.pov?'Jump over it or knock it down':'Dodge over it or knock it down','#f0e2c4')}}return true}
+  if(e.kind){fenceFall(f,dx,dy);return false}return true}
+/* a player's blow, blast or shot */
+function fenceArea(test,from){if(fencesOn())for(const f of G.w.fences){if(f.dn)continue;const q={x:f.v?f.x:clamp(from.x,f.x-FENCE.w/2,f.x+FENCE.w/2),y:f.v?clamp(from.y,f.y-FENCE.w/2,f.y+FENCE.w/2):f.y,r:6};if(test(q))fenceFall(f,f.x-from.x,f.y-from.y)}}
+function fenceShot(s,dt){if(!fencesOn()||s.z!==undefined&&s.z>FENCE.h*(s.tl||1)+8||s.lob)return;for(let k=0;k<3;k++){const f=fenceAt(s.x-s.vx*dt*k/3,s.y+22-s.vy*dt*k/3,4);if(f){fenceFall(f,s.vx,s.vy);return}}}
+function hillMake(u,x,y,a,b,k,L=HILLS){const h={x:x*T,y:y*T,a:a*T,b:b*T,form:L.form,h:L.h[0]+(L.h[1]-L.h[0])*Math.min(1,(.35+.65*u())*(b/L.b[1]+.12)),p:u()*TAU,sites:[],dip:{x:0,y:0,r:1,d:0}},a0=u()*TAU,kinds=['npc','foes','none'],n=a>11?3:2;
+  const at=(an,r)=>({x:h.x+Math.cos(an)*r*h.a,y:h.y+Math.sin(an)*r*h.b});h.sites=[{x:h.x,y:h.y,r:58+u()*26,z:h.h,k:kinds[k%3]}];
+  for(let i=1;i<n;i++){const o=at(a0+i*2.3+u()*.5,.5+u()*.06);h.sites.push(Object.assign(o,{r:46+u()*16,z:Math.round(h.h*(.38+.16*u())),k:kinds[(k+i)%3]}))}
+  h.dip=Object.assign(at(a0+n*2.3+u()*.4,.5),{r:95+u()*45,d:h.h*Math.min(.85,(.3+.2*u())*(L.dip||1))});return h}
+const stagePlan=n=>STAGE_PLAN[Math.max(0,Math.min(STAGE_PLAN.length,n||1)-1)]||STAGE_PLAN[0];
+function genCity(stage){
   /* K scales routes, branches and counts with the map (1 at 78 tiles wide, 2 at 156) */
   const N=MW*MH,K=MW/78,map=new Uint8Array(N),ground=new Uint8Array(N),deco=new Uint8Array(N),bld=new Uint8Array(N),props=[],lamps=[];
   for(let i=0;i<N;i++){map[i]=Math.random()<.43?1:0;deco[i]=Math.random()*255}
@@ -373,23 +477,24 @@ function genCity(){
   const open=(x,y,g)=>{if(x>1&&y>1&&x<MW-2&&y<MH-2){map[idx(x,y)]=0;if(g!==undefined)ground[idx(x,y)]=g}};
   const blob=(cx,cy,rx,ry,g)=>{for(let y=cy-ry-2;y<=cy+ry+2;y++)for(let x=cx-rx-2;x<=cx+rx+2;x++){const d=((x-cx)/rx)**2+((y-cy)/ry)**2+rnd(-.12,.12);if(d<1)open(x,y,g)}};
   const trail=(ax,ay,bx,by)=>{let x=ax,y=ay,s=0;while((Math.abs(x-bx)>1||Math.abs(y-by)>1)&&s++<500*K*K){if(Math.random()<.7){if(Math.abs(x-bx)>Math.abs(y-by))x+=Math.sign(bx-x);else y+=Math.sign(by-y)}else{x+=irnd(-1,1);y+=irnd(-1,1)}x=clamp(x,3,MW-4);y=clamp(y,3,MH-4);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(Math.abs(a)+Math.abs(b)<2||Math.random()<.5)open(x+a,y+b,1)}};
-  const s={x:irnd(11,14),y:irnd(9,MH-10)},e={x:irnd(MW-12,MW-9),y:irnd(9,MH-10)},nodes=[s];const mids=Math.round(irnd(4,6)*K);
+  const PLAN=stagePlan(stage),s={x:PLAN.home[0],y:PLAN.home[1]},e={x:PLAN.boss[0],y:PLAN.boss[1]},west=s.x<e.x?s:e,east=west===s?e:s,nodes=[s];const mids=Math.round(irnd(4,6)*K);
   for(let i=0;i<mids;i++)nodes.push({x:Math.round(s.x+(e.x-s.x)*(i+1)/(mids+1)+rnd(-4,4)*K),y:irnd(7,MH-8)});nodes.push(e);
   nodes.forEach((n,i)=>{const start=i===0,last=i===nodes.length-1;blob(n.x,n.y,start?11:last?8:irnd(4,7+Math.round(K)),start?8:last?6:irnd(3,5+Math.round(K)),start||last?2:undefined);if(i)trail(nodes[i-1].x,nodes[i-1].y,n.x,n.y)});
   for(let i=0;i<Math.round(4*K*K*.75);i++){const a=pick(nodes),bx=clamp(a.x+irnd(-14,14)*K,6,MW-7),by=clamp(a.y+irnd(-12,12)*K,6,MH-7);blob(bx,by,irnd(3,6),irnd(2,5));trail(a.x,a.y,bx,by)}
   // the haven castle stands at the corner of tile s (G.safe), so its whole floor and a ring round it are paved open ground, after the trails so no dirt path runs through it (the voxel ground stays flat on paving)
-  {const hx=Math.ceil(HAVEN.w/2/T)+2,hy=Math.ceil(HAVEN.d/2/T)+2;for(let y=s.y-hy;y<s.y+hy;y++)for(let x=s.x-hx;x<s.x+hx;x++)open(x,y,2)}
+  {const hx=Math.ceil(HAVEN.w/2/T)+2,hy=Math.ceil(HAVEN.d/2/T)+2;for(let y=s.y-hy;y<s.y+hy;y++)for(let x=s.x-hx;x<s.x+hx+3/* the castle's watchtower */;x++)open(x,y,2);
+    /* and before its back door */const bx=s.x+HAVEN.back/T;for(let y=s.y-hy-4;y<s.y-hy;y++)for(let x=Math.floor(bx)-3;x<=bx+3;x++)open(x,y,Math.abs(x+.5-bx)<1.6?2:0)}
   /* The river (GRAPHIC_UP_PLAN Phase 3, owner 2026-12-17): one winding river runs across every map from north to south; the waterfall at its
      head comes with Phase 4. It is shallow and can be waded anywhere, as before, but a trail no longer turns into a bridge where it meets
      the water: each stage has its own number of bridges (RIVER.bridges, from the look sheet), each a straight deck from bank to bank with
      a trail at both ends. rx: the river's middle on every row; rw: how far it reaches each side of it. */
   const rx=new Int16Array(MH),rw=K>1?irnd(2,3):irnd(1,2),span=y=>[rx[y]-rw,rx[y]+rw];
-  {let x=irnd(Math.round(MW*.38),Math.round(MW*.62));const ph=rnd(0,TAU);for(let y=0;y<MH;y++){x=clamp(Math.round(x+Math.sin(y*.18+ph)*.9+rnd(-.5,.5)),6,MW-7);rx[y]=x}}
+  {let x=Math.round(MW*PLAN.river);const ph=rnd(0,TAU);for(let y=0;y<MH;y++){x=clamp(Math.round(x+Math.sin(y*.18+ph)*.9+rnd(-.5,.5)),6,MW-7);rx[y]=x}}
   // Phase 4: the river starts in the waterfall's pool (centre wx, py) under the cliff's face (row fy) and is locked from row lockY down;
   // sd: the side the ledge behind the fall comes in from (-1 west, 1 east); top, bot: the rows bridges may use
   const fy=FALL.face,[pa,pb]=FALL.pool,[ca,cb]=FALL.cave,py=fy+2+pb,wx=rx[py],sd=rnd(0,1)<.5?-1:1,lockY=MH-2-END.rows,top=py+pb+RIVER.end,bot=lockY-RIVER.end;
   for(let y=0;y<py;y++)rx[y]=wx;
-  const nb=RIVER.bridges[(((G&&G.stage)||1)-1)%RIVER.bridges.length]||1,trailAt=y=>{let n=0;const [a,b]=span(y);for(let x=a;x<=b;x++){const i=idx(x,y);if(!map[i]&&ground[i]===1)n++}return n};
+  const nb=RIVER.bridges[(((stage)||1)-1)%RIVER.bridges.length]||1,trailAt=y=>{let n=0;const [a,b]=span(y);for(let x=a;x<=b;x++){const i=idx(x,y);if(!map[i]&&ground[i]===1)n++}return n};
   // where the trails meet the river: runs of rows, the busiest first; bridges keep RIVER.apart of the map's height between them
   const runs=[];for(let y=top;y<bot;y++)if(trailAt(y)){let e=y,n=0;while(e+1<bot&&trailAt(e+1))e++;for(let j=y;j<=e;j++)n+=trailAt(j);runs.push({y:Math.round((y+e)/2),n});y=e}
   runs.sort((a,b)=>b.n-a.n);const rows=[],apart=y=>rows.every(v=>Math.abs(v-y)>=MH*RIVER.apart);
@@ -403,6 +508,11 @@ function genCity(){
   const lay=()=>{for(let y=py;y<lockY;y++){const [a,b]=span(y);for(let x=a;x<=b;x++){const i=idx(x,y);if(ground[i]===2)continue;map[i]=0;ground[i]=3}}
     for(const B of bridges)for(let y=B.y0;y<=B.y1;y++){for(let x=B.x0;x<=B.x1;x++){const i=idx(x,y);map[i]=0;ground[i]=ground[i]===2?2:4}for(const x of [B.x0-1,B.x0-2,B.x1+1,B.x1+2]){const i=idx(x,y);map[i]=0;if(ground[i]!==2)ground[i]=1}}};
   lay();
+  /* The watchtower's place (2026-12-22): a paved round clearing in a corner of the map, on another side than the castle, dry and off the river, with
+     a trail to the nearest clearing (until the stand-alone tower had a door and a second one stood on the castle, near the middle). Its middle is a tile's corner, so it closes four tiles evenly. */
+  const tw=(()=>{let [x,y]=PLAN.tower;const away=X=>{let d=99;for(let k=-7;k<=7;k++)d=Math.min(d,Math.abs(X-rx[clamp(y+k,0,MH-1)]));return d};for(let k=0;k<30&&away(x)<rw+7;k++)x+=x>=rx[y]?1:-1;return{x,y}})();
+  {for(let y=tw.y-5;y<=tw.y+5;y++)for(let x=tw.x-5;x<=tw.x+5;x++)if(Math.hypot(x+.5-tw.x,y+.5-tw.y)<5.2)open(x,y,2);
+    const n=nodes.filter(n=>(n.x<rx[tw.y])===(tw.x<rx[tw.y])).sort((a,b)=>Math.hypot(a.x-tw.x,a.y-tw.y)-Math.hypot(b.x-tw.x,b.y-tw.y))[0];if(n){const g=ground.slice();trail(tw.x,tw.y+4,n.x,n.y);for(let i=0;i<N;i++)if(g[i]>1)ground[i]=g[i]}lay()}
   /* The waterfall (Phase 4): a cliff across the river's head, from row 2 down to the face and FALL.cliff tiles each side of the fall, that
      nobody can climb. The water falls from its top into the pool. A ledge one tile wide runs along the foot of the face, behind the falling
      water, from the bank on side sd to the cave's mouth, with the pool square against the face below it; the cave is a hollow behind the fall that you can walk round in. The locked end:
@@ -422,8 +532,8 @@ function genCity(){
     for(let h=0;h<q.length;h++){const k=q[h];if(to[k]>=0){for(let j=k;;j=par[j]){const x=j%MW,y=j/MW|0;for(const [a,b] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const o=idx(x+a,y+b);if(!wet(o)&&!fixed[o])open(x+a,y+b,ground[o]===2?2:1)}if(j===c)break}return}
       for(const o of[k-1,k+1,k-MW,k+MW]){const x=o%MW,y=o/MW|0;if(par[o]<0&&x>1&&y>1&&x<MW-2&&y<MH-2&&!wet(o)&&!fixed[o]){par[o]=k;q.push(o)}}}};
   const way=(n,c)=>{let par=wayFrom(n);if(par[c]<0){dig(c,par);par=wayFrom(n)}if(par[c]>=0)for(let k=c;par[k]!==k;k=par[k])keep[k]=1};
-  way(sd<0?s:e,idx(sd<0?ledge.x0:ledge.x1,ledge.y));
-  for(const B of bridges){const m=(B.y0+B.y1)>>1;way(s,idx(B.x0-1,m));way(e,idx(B.x1+1,m))}
+  way(sd<0?west:east,idx(sd<0?ledge.x0:ledge.x1,ledge.y));way(tw.x<rx[tw.y]?west:east,idx(tw.x,tw.y+3));
+  for(const B of bridges){const m=(B.y0+B.y1)>>1;way(west,idx(B.x0-1,m));way(east,idx(B.x1+1,m))}
   // keep only ground that can be walked to from the start
   const seen=new Uint8Array(N),q=[idx(s.x,s.y)];seen[q[0]]=1;for(let h=0;h<q.length;h++){const c=q[h];for(const n of[c-1,c+1,c-MW,c+MW])if(n>=0&&n<N&&!map[n]&&!seen[n]){seen[n]=1;q.push(n)}}
   for(let i=0;i<N;i++)if(!seen[i])map[i]=1;
@@ -439,7 +549,7 @@ function genCity(){
       L.n=n;if(!best||n<best.n)best=L;if(!n)break}
     if(!best||best.n>=50)continue;lakes.push(best);
     for(let y=best.y-best.b-1;y<=best.y+best.b+1;y++)for(let x=best.x-best.a-1;x<=best.x+best.a+1;x++){const i=idx(x,y);if(ground[i]!==2&&ground[i]!==4&&((x-best.x)/best.a)**2+((y-best.y)/best.b)**2+rnd(-.06,.06)<1){map[i]=0;ground[i]=3}}}
-  const biome=BIOMES[STAGES[((G&&G.stage)||1)-1].biome];
+  const biome=BIOMES[STAGES[((stage)||1)-1].biome];
   const put=(t,x,y,v)=>props.push({t,x:(x+rnd(.1,.9))*T,y:(y+rnd(.1,.9))*T,v});
   for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){const i=idx(x,y),d=deco[i],nearWall=map[idx(x-1,y)]||map[idx(x+1,y)]||map[idx(x,y-1)]||map[idx(x,y+1)];
     if(map[i]){if(map[idx(x,y+1)]===1&&d<(K>1?62:34))put('tree',x,y,d%3);continue}
@@ -454,17 +564,41 @@ function genCity(){
     const r=irnd(3,5);for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){if(x<2||y<2||x>=MW-2||y>=MH-2)continue;const i=idx(x,y);if(map[i]||ground[i]||Math.hypot(x-cx,y-cy)>r+rnd(-.6,.6)||deco[i]%5>2)continue;put('tree',x,y,deco[i]%3)}break}}
   /* Stage rule: patches of tall thicket on plain ground. Seeded like the rest of the map, so client and server agree. */
   const thicket=new Uint8Array(N),cover=[];
-  for(let k=Math.round((STAGES[((G&&G.stage)||1)-1].thicket||0)*K);k>0;k--){let c=null;for(let t=0;t<30&&!c;t++){const x=irnd(5,MW-6),y=irnd(4,MH-5);if(!map[idx(x,y)]&&!ground[idx(x,y)]&&Math.hypot(x-s.x,y-s.y)>10&&Math.hypot(x-e.x,y-e.y)>8)c={x,y}}if(!c)continue;
+  for(let k=Math.round((STAGES[((stage)||1)-1].thicket||0)*K);k>0;k--){let c=null;for(let t=0;t<30&&!c;t++){const x=irnd(5,MW-6),y=irnd(4,MH-5);if(!map[idx(x,y)]&&!ground[idx(x,y)]&&Math.hypot(x-s.x,y-s.y)>10&&Math.hypot(x-e.x,y-e.y)>8)c={x,y}}if(!c)continue;
     const rx=irnd(3,5),ry=irnd(2,4);for(let y=Math.max(2,c.y-ry-1);y<=Math.min(MH-3,c.y+ry+1);y++)for(let x=Math.max(2,c.x-rx-1);x<=Math.min(MW-3,c.x+rx+1);x++){const i=idx(x,y);if(map[i]||ground[i]||thicket[i]||((x-c.x)/rx)**2+((y-c.y)/ry)**2+rnd(-.2,.2)>=1)continue;thicket[i]=1;cover.push(i);for(let b=0;b<3;b++)put('thicket',x,y,b)}}
   /* Stage rule (C-24): dry islands that stay above the rising water. */
   const isle=new Uint8Array(N);
-  for(let k=Math.round((STAGES[((G&&G.stage)||1)-1].islands||0)*K);k>0;k--){let c=null;for(let t=0;t<30&&!c;t++){const x=irnd(5,MW-6),y=irnd(4,MH-5);if(!map[idx(x,y)]&&!ground[idx(x,y)])c={x,y}}if(!c)continue;
+  for(let k=Math.round((STAGES[((stage)||1)-1].islands||0)*K);k>0;k--){let c=null;for(let t=0;t<30&&!c;t++){const x=irnd(5,MW-6),y=irnd(4,MH-5);if(!map[idx(x,y)]&&!ground[idx(x,y)])c={x,y}}if(!c)continue;
     const rx=irnd(2,3),ry=irnd(1,2);for(let y=Math.max(2,c.y-ry);y<=Math.min(MH-3,c.y+ry);y++)for(let x=Math.max(2,c.x-rx);x<=Math.min(MW-3,c.x+rx);x++){const i=idx(x,y);if(!map[i]&&!ground[i]&&((x-c.x)/rx)**2+((y-c.y)/ry)**2<=1.1)isle[i]=1}}
-  const openList=[];for(let i=0;i<N;i++)if(!map[i])openList.push(i);
-  mctx.fillStyle='#14181c';mctx.fillRect(0,0,MW,MH);
-  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=idx(x,y);if(map[i]&&!lock[i])continue;mctx.fillStyle=thicket[i]?biome.leaf[0]:ground[i]===1?biome.d:ground[i]===2?'#a89a7c':ground[i]===3?biome.wa[1]:ground[i]===4?'#7a5a38':biome.g[0];mctx.fillRect(x,y,1,1)}
+  /* The barracks' place (2026-12-22): the driest spot nearest the map's middle, close to the tower and on its side of the river. The ground
+     is cleared without a single random number, so the rest of the map stays as it was; the row before its door must join the open land. */
+  const bunk=(()=>{const md={x:PLAN.mid[0],y:PLAN.mid[1]},seen=new Uint8Array(N),q=[idx(s.x,s.y)];seen[q[0]]=1;for(let h=0;h<q.length;h++)for(const d of [1,-1,MW,-MW]){const c=q[h]+d;if(!seen[c]&&!map[c]&&ground[c]!==3){seen[c]=1;q.push(c)}}
+    let best=null,bd=1e9;for(let y=12;y<MH-12;y++)for(let x=12;x<MW-12;x++){const t=Math.hypot(x-md.x,y-md.y);if(t>34||Math.hypot(x-tw.x,y-tw.y)<12||Math.hypot(x-s.x,y-s.y)<20||Math.hypot(x-e.x,y-e.y)<18)continue;const d=Math.hypot(x-MW/2,y-MH/2)+t*.5;if(d>=bd||!seen[idx(x,y+4)]||!seen[idx(x-1,y+4)])continue;let ok=true;
+      for(let j=-5;j<=5&&ok;j++)for(let i=-6;i<=5;i++){const c=idx(x+i,y+j);if(ground[c]>2||fixed[c]||lock[c]){ok=false;break}}if(ok){bd=d;best={x,y}}}
+    if(best){const {x,y}=best;for(let j=-4;j<=4;j++)for(let i=-5;i<=4;i++){const c=idx(x+i,y+j);map[c]=0;thicket[c]=0;if(j>=-3&&j<=3&&i>=-4&&i<=3||Math.abs(i+.5)<1)ground[c]=2}
+      const near=(o,a,b)=>Math.abs(o.x/T-x)<a&&Math.abs(o.y/T-y)<b;for(let k=props.length-1;k>=0;k--)if(near(props[k],4.6,4.6))props.splice(k,1);for(let k=lamps.length-1;k>=0;k--)if(near(lamps[k],4.2,4.2))lamps.splice(k,1);for(let k=cover.length-1;k>=0;k--)if(!thicket[cover[k]])cover.splice(k,1)}return best})();
+  /* The hills' places (HILLS): dry ground clear of the river, the lakes, the castle, both towers, the barracks and the boss, a fifth of it open
+     already so that it can be walked to. Everything in the way is cleared; a few trees stay. */
+  const hills=[];if(K>1){let sd=PLAN.seed*7919%2147483647;const u=()=>(sd=sd*48271%2147483647)/2147483647,HL=Object.assign({},HILLS,HILL_LOOK[STAGE_PLAN.indexOf(PLAN)]),want=HILLS.n[0]+(u()<.55?1:0),seen=new Uint8Array(N),q=[idx(s.x,s.y)];seen[q[0]]=1;for(let h=0;h<q.length;h++)for(const d of [1,-1,MW,-MW]){const c=q[h]+d;if(!seen[c]&&!map[c]){seen[c]=1;q.push(c)}}
+    const inH=(i,j,x,y,a,b,g)=>((i+.5-x)/(a+g))**2+((j+.5-y)/(b+g))**2<1;
+    for(let t=0;t<900&&hills.length<want;t++){const f=1-t/900*.45,a=(HL.a[0]+(HL.a[1]-HL.a[0])*u())*f,b=Math.min(a,(HL.b[0]+(HL.b[1]-HL.b[0])*u())*f),x=a+3+u()*(MW-2*a-6),y=b+3+u()*(MH-2*b-6);
+      if(Math.abs(x-s.x)<a+12&&Math.abs(y-s.y)<b+11||Math.hypot(x-e.x,y-e.y)<a+9||Math.hypot(x-tw.x,y-tw.y)<a+7||bunk&&Math.abs(x-bunk.x)<a+7&&Math.abs(y-bunk.y)<b+7||hills.some(o=>Math.hypot(o.x/T-x,o.y/T-y)<o.a/T+a+1))continue;
+      let ok=true,n=0,m=0;for(let j=Math.floor(y-b-2);j<=y+b+2&&ok;j++)for(let i=Math.floor(x-a-2);i<=x+a+2;i++){if(i<2||j<2||i>=MW-2||j>=MH-2||!inH(i,j,x,y,a,b,1.6))continue;const c=idx(i,j);if(ground[c]>1||fixed[c]||lock[c]){ok=false;break}if(inH(i,j,x,y,a,b,0)){m++;if(seen[c])n++}}
+      if(!ok||n<m*.2)continue;
+      for(let j=Math.floor(y-b-1);j<=y+b+1;j++)for(let i=Math.floor(x-a-1);i<=x+a+1;i++)if(i>1&&j>1&&i<MW-2&&j<MH-2&&inH(i,j,x,y,a,b,.4))map[idx(i,j)]=0;
+      const H=hillMake(u,x,y,a,b,hills.length+PLAN.seed,HL);hills.push(H);
+      for(let k=props.length-1;k>=0;k--){const o=props[k];if(Math.abs(o.x-H.x)>H.a||Math.abs(o.y-H.y)>H.b)continue;if((o.t==='tree'||o.t==='shrub'||o.t==='rock')&&(k%3||H.sites.some(z=>Math.hypot(o.x-z.x,o.y-z.y)<z.r+16)))props.splice(k,1)}}}
+  /* no open fire in the water (2026-12-22): the river, its pool and the lakes were laid after the fires, so one that ended up wet goes to the nearest dry ground */
+  {const dry=(x,y)=>{for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const i=idx(x+a,y+b);if(x+a<2||y+b<2||x+a>MW-3||y+b>MH-3||map[i]||ground[i]===3)return false}return true};
+    for(const l of lamps.slice()){const x=l.x/T|0,y=l.y/T|0;if(ground[idx(x,y)]!==3&&!map[idx(x,y)])continue;let b=null,bd=1e9;for(let v=-9;v<10;v++)for(let u=-9;u<10;u++){const d=u*u+v*v;if(d<bd&&dry(x+u,y+v)&&!lamps.some(o=>o!==l&&Math.hypot(o.x/T-x-u,o.y/T-y-v)<4)){bd=d;b=[x+u,y+v]}}
+      if(b){l.x=(b[0]+.5)*T;l.y=(b[1]+.5)*T}else{lamps.splice(lamps.indexOf(l),1);props.splice(props.indexOf(l),1)}}}
+  const fences=K>1?fenceMake(PLAN.seed,{map,ground,thicket,props,lamps,s,e,tw,bunk,hills}):[];
+  const posts=K>1?lampMake(PLAN.seed,{map,ground,thicket,props,lamps,s,e,tw,bunk,hills,fences,lock}):[];
+  const openList=[];for(let i=0;i<N;i++)if(!map[i]&&Math.hypot(i%MW+.5-tw.x,(i/MW|0)+.5-tw.y)>3.8&&!(bunk&&Math.abs(i%MW+.5-bunk.x)<4.2&&Math.abs((i/MW|0)+.5-bunk.y)<4))openList.push(i);
+  const mini=()=>{mctx.fillStyle='#14181c';mctx.fillRect(0,0,MW,MH);
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=idx(x,y);if(map[i]&&!lock[i])continue;mctx.fillStyle=thicket[i]?biome.leaf[0]:ground[i]===1?biome.d:ground[i]===2?'#a89a7c':ground[i]===3?biome.wa[1]:ground[i]===4?'#7a5a38':biome.g[0];mctx.fillRect(x,y,1,1);if(hills.length){const z=hillsAt(hills,(x+.5)*T,(y+.5)*T);if(z>4){mctx.fillStyle='rgba(255,240,190,'+(.08+Math.floor(z/30)*.075).toFixed(3)+')';mctx.fillRect(x,y,1,1)}}}};mini();
 
-  return{map,ground,deco,bld,props,lamps,thicket,cover,isle:STAGES[((G&&G.stage)||1)-1].islands?isle:null,cars:[],open:openList,biome,start:{x:s.x-6,y:s.y-5},boss:{x:e.x-6,y:e.y-5},flow:new Int16Array(N),queue:new Int32Array(N),river:{x:rx,w:rw},bridges,lakes,
+  return{mini,tower:tw,bunk,hills,fences,posts,map,ground,deco,bld,props,lamps,thicket,cover,isle:STAGES[((stage)||1)-1].islands?isle:null,cars:[],open:openList,biome,start:{x:s.x-6,y:s.y-5},boss:{x:e.x-6,y:e.y-5},flow:new Int16Array(N),queue:new Int32Array(N),river:{x:rx,w:rw},bridges,lakes,
     fall:{x:wx,face:fy,cliff:FALL.cliff,pool:{x:wx,y:py,a:pa,b:pb},ledge,cave:{x:wx,y:fy-1-cb,a:ca,b:cb}},lock,lockY};
 }
 const wall=(tx,ty)=>tx<0||ty<0||tx>=MW||ty>=MH||G.w.map[idx(tx,ty)]===1;
@@ -472,41 +606,104 @@ const wall=(tx,ty)=>tx<0||ty<0||tx>=MW||ty>=MH||G.w.map[idx(tx,ty)]===1;
    cave and its mouth. Maps are built from the seed on both sides, so nothing is sent. */
 const inCave=o=>{const W=G&&G.w,f=W&&W.fall;if(!f||!o)return false;const tx=o.x/T|0,ty=o.y/T|0;return ty>=2&&ty<=f.face&&Math.abs(tx-f.x)<=FALL.cliff&&!W.map[idx(tx,ty)]};
 /* The haven's house (owner request 2026-11-30): solid walls round G.safe with a wide door gap in the south wall, so
-   nobody (players, teammates, enemies, shots) passes through them. Keep in step with HOUSE in three/voxel.js (w, d,
+   nobody (players, teammates, enemies, shots) passes through them. Keep in step with HOUSE in three/castle.js (w, d,
    doorW); test-three checks it. Anyone inside the house counts as at the haven, so every station's menu works.
    Since 2026-12-10 (owner request) it is a castle twice the size (210 by 170 before), so four players fit inside without
    touching, with a door wide enough for two; heroes get a bright castle, villains a dark one (drawing only).
-   safeR: the old 70 circle round the haven's centre, doubled with it (enemies keep off, rust and toxin wear off). */
-const HAVEN={w:420,d:340,t:10,door:84,safeR:140};
-function havenWall(x,y,a){const s=G&&!G.relax&&G.safe;if(!s)return false;const dx=x-s.x,dy=y-s.y,hx=HAVEN.w/2,hy=HAVEN.d/2;if(Math.abs(dx)>hx+a||Math.abs(dy)>hy+a)return false;
-  const t=HAVEN.t,dw=HAVEN.door/2,box=(x0,y0,x1,y1)=>dx+a>x0&&dx-a<x1&&dy+a>y0&&dy-a<y1;
-  return box(-hx,-hy,hx,-hy+t)||box(-hx,-hy,-hx+t,hy)||box(hx-t,-hy,hx,hy)||box(-hx,hy-t,-dw,hy)||box(dw,hy-t,hx,hy)||Math.hypot(dx-WATCH.x,dy-WATCH.y)<WATCH.r+a}
+   safeR: the circle round the haven's centre where enemies keep off and rust and toxin wear off.
+   Since 2026-12-22 (owner request) it is rebuilt as one great hall, 620 by 500, with round towers on its outside corners (cor: how far
+   they reach from the corner; solid too) and nothing standing in the middle. Story maps are half the size and laid by hand, so the
+   castle keeps its old 420 by 340 there (setMapSize). */
+/* Since the owner's request of 2026-12-22 (b5, b6) there is a back door in the north wall too (back: how far it is from the middle, bdoor: how wide),
+   and the castle's own watchtower stands against the east wall: ty is how far from the middle, and a doorway leads into it from the hall's corner */
+const HAVEN={w:620,d:500,t:12,door:96,cor:34,safeR:170,back:-177,bdoor:64,ty:-156},HAVEN_SIZE={stage:[620,500],story:[420,340]};
+const havenWall=(x,y,a)=>towerWall(x,y,a)||castleWall(x,y,a)||bunkWall(x,y,a);
+function castleWall(x,y,a){const s=G&&!G.relax&&G.safe;if(!s)return false;const dx=x-s.x,dy=y-s.y,hx=HAVEN.w/2,hy=HAVEN.d/2,c=HAVEN.cor;if(Math.abs(dx)>hx+c+a||Math.abs(dy)>hy+c+a)return false;
+  const w=G.tc;if(w&&Math.hypot(x-w.x,y-w.y)<WATCH.in)return false;
+  const t=HAVEN.t,dw=HAVEN.door/2,bw=HAVEN.bdoor/2,k=WATCH.door,box=(x0,y0,x1,y1)=>dx+a>x0&&dx-a<x1&&dy+a>y0&&dy-a<y1;
+  return box(-hx,-hy,HAVEN.back-bw,-hy+t)||box(HAVEN.back+bw,-hy,hx,-hy+t)||box(-hx,-hy,-hx+t,hy)||(w?box(hx-t,-hy,hx,HAVEN.ty-k)||box(hx-t,HAVEN.ty+k,hx,hy):box(hx-t,-hy,hx,hy))||box(-hx,hy-t,-dw,hy)||box(dw,hy-t,hx,hy)||Math.hypot(Math.abs(dx)-hx,Math.abs(dy)-hy)<c+a}
 const havenInside=p=>!!(G&&G.safe)&&Math.abs(p.x-G.safe.x)<HAVEN.w/2&&Math.abs(p.y-G.safe.y)<HAVEN.d/2;
+/* The barracks (owner request 2026-12-22): a small, plain timber house near the middle of every stage's map (G.bk, laid out in genCity; story
+   and relax maps have none). Its walls are solid and its door is in the south wall. Inside you are as safe as in the castle: life comes back,
+   enemies stay off, and the haven's menus work. E at each place in it: the beds (a sleep fills life, mana and stamina and, once
+   everybody playing sleeps, moves the clock on by hours: 4), the shelf (potions filled up for nothing), the counter (the shop) and the board (your
+   progress). The table and the hearth are for sitting together. Keep in step with BARRACKS in three/castle.js (test-three checks it).
+   potions, other: what the shelf fills each kind up to; sleep: seconds it takes; reach: how close E works.
+   The door (owner request 2026-12-22): E opens and closes it, from inside and outside (bunkDoorAt, doBunk; G.bk.shut). Shut, it is a wall for everybody
+   and every shot; it does not close on somebody standing in it. */
+const BUNK={w:240,d:180,t:10,door:64,h:78,reach:34,potions:5,other:2,sleep:2.6,hours:4,spots:[{k:'bed',x:-88,y:-40,n:'Sleep'},{k:'bed',x:-88,y:40,n:'Sleep'},{k:'shelf',x:16,y:-54,n:'Refill potions'},{k:'shop',x:80,y:-30,n:'Shop'},{k:'board',x:82,y:46,n:'Your progress'}]};
+const bunkHere=()=>!!G&&!G.relax&&G.bk||null;
+function bunkWall(x,y,a){const s=bunkHere();if(!s)return false;const dx=x-s.x,dy=y-s.y,hx=BUNK.w/2,hy=BUNK.d/2,t=BUNK.t,dw=BUNK.door/2;if(Math.abs(dx)>hx+a||Math.abs(dy)>hy+a)return false;return Math.abs(dx)+a>hx-t||dy-a<t-hy||dy+a>hy-t&&(!!s.shut||Math.abs(dx)+a>dw)}
+const bunkIn=p=>{const s=bunkHere();return !!s&&Math.abs(p.x-s.x)<BUNK.w/2&&Math.abs(p.y-s.y)<BUNK.d/2};
+/* what E does where this player stands in it */
+function bunkAt(p){const s=bunkHere();if(!s||!p||p.fz>0||p.slp>0||!bunkIn(p))return null;let b=null,bd=BUNK.reach;for(const o of BUNK.spots){const d=Math.hypot(p.x-s.x-o.x,p.y-s.y-o.y);if(d<bd){bd=d;b=o}}return b}
+/* by the door, on either side of it: 1 it would open, -1 it would close, 0 not there */
+function bunkDoorAt(p){const s=bunkHere();if(!s||!p||p.fz>0||p.slp>0||bunkAt(p)||Math.abs(p.x-s.x)>BUNK.door/2+12||Math.abs(p.y-s.y-BUNK.d/2+BUNK.t/2)>52)return 0;return s.shut?1:-1}
+const bunkDoorWord=p=>{const d=bunkDoorAt(p);return d?d>0?'Open the door':'Close the door':''};
+function doBunk(){const p=G.p;if(!p||p.deadT>0||p.respawnT>0)return false;const o=bunkAt(p),say=(t,c)=>text(p.x,p.y-76,t,c||'#ffe9a0',true);
+  if(!o){const d=bunkDoorAt(p),b=G.bk;if(!d)return false;if(d<0&&G.players.some(q=>!(q.fz>0)&&Math.abs(q.x-b.x)<BUNK.door/2+8&&Math.abs(q.y-b.y-BUNK.d/2+BUNK.t/2)<BUNK.t/2+(q.r||13)+2)){say('Step out of the doorway first','#ffd080');return false}b.shut=d<0?1:0;sfx(b.shut?'door_shut':'door_open');return true}
+  if(o.k==='shelf'){let n=0;for(const [k,m] of [['potions',BUNK.potions],['fast',BUNK.other],['magic',BUNK.other],['stamina',BUNK.other]])if((p[k]||0)<m){n+=m-(p[k]||0);p[k]=m}say(n?'Potions refilled':'Your potions are full');if(n){p.pickT=.45;sfx('loot');dirty();writeSave()}return true}
+  if(o.k==='bed'){if(G.boss||swarmOn()){say('Not now','#ffd080');return false}if(p.carry||riding(p)||p.rideWith){say('Your hands are full','#ffd080');return false}p.slp=BUNK.sleep;p.x=G.bk.x+o.x;p.y=G.bk.y+o.y;p.chg=p.holdT=0;p.moving=false;return true}
+  return false}
+/* asleep; walking gets you up. True while it lasts */
+function sleepStep(p,dt){if(!(p.slp>0))return false;const v=moveVec();if((v.x||v.y)&&p.slp<BUNK.sleep-.4||!bunkIn(p)||p.deadT>0){p.slp=0;return false}p.moving=false;p.sprint=false;p.guard=false;p.gvx=p.gvy=0;p.slp-=dt;if(p.slp>0)return true;
+  p.slp=0;p.slept=G.t;fillUp(p);const all=G.players.filter(q=>!q.ai&&!q.summon&&!q.pet&&!(q.respawnT>0));
+  p.x+=36;/* up, beside the bed */
+  if(all.every(q=>q===p||G.t-(q.slept===undefined?-99:q.slept)<4)){for(const q of all)q.slept=undefined;const h0=G.hour;G.hour=(h0+BUNK.hours)%24;G.banner={t:3,a:BUNK.hours+' hours later',b:'It is '+clock(G.hour)+(duskCrossed(h0,G.hour)?'. '+DAYNIGHT.warn.b:'')}}else text(p.x,p.y-76,'Rested. Time moves on when everyone sleeps','#86dccb',true);
+  sfx('heal');dirty();return true}
 /* how far somebody is from being safe: 0 anywhere inside the castle (its corners too) and on its watchtower */
-const havenDist=p=>p.fz>0||havenInside(p)?0:dist(p,G.safe);
-/* The watchtower (owner request 2026-12-13): a round tower of the haven's own castle, in its north-west corner, the same for heroes and
-   villains. A ladder leads from the hall up its outside to a platform in the open air, the highest place there is, for a look at the
-   ground, the sky and the enemies. x, y: its middle, from the haven's centre; r: the solid shaft; walk: how far from the middle you can
+const havenDist=p=>p.fz>0||havenInside(p)||bunkIn(p)||homeTower(p)?0:dist(p,G.safe);
+/* on the floor or the ladder of the castle's own tower, which is part of the castle: nobody attacks there and nothing hurts (owner request 2026-12-23).
+   Like the hall, it gives no shelter while a Swarm wave is on */
+const homeTower=p=>{const w=G.relax?null:inTower(p);return !!w&&w.k==='castle'},homeTowerSafe=p=>homeTower(p)&&!(G.swarm&&G.swarm.breakT<=0);
+/* A pin on the map, one for each player, seen by the whole party (owner request 2026-12-23). v: [x,y] in the world, or null to take it off */
+function setPin(p,v){if(!p||G.relax)return false;if(v===null){p.pin=null;return true}if(!Array.isArray(v)||v.length!==2||!v.every(n=>typeof n==='number'&&Number.isFinite(n)))return false;
+  p.pin={x:clamp(Math.round(v[0]),0,MW*T),y:clamp(Math.round(v[1]),0,MH*T)};return true}
+/* The watchtower (owner request 2026-12-13; since 2026-12-22 it stands alone near the middle of the map, at a place of its own on every
+   stage: STAGE_PLAN, G.tw; until then it was a corner of the castle). A ladder leads up its outside to a platform in the open air, the
+   highest place there is, for a look at the ground, the sky and the enemies. r: the solid shaft; walk: how far from the middle you can
    go on top; h: how high the platform is; foot and top: where the climb starts and ends, straight south of the middle; near, gap: how
    close you stand to use it, below and on top; up, down, run: climbing speed, and how much Shift adds; step: the walk to the ladder;
    wall, hill: how high a shot from up there must be to pass the castle's walls and the hills; see: how far you can aim; away, keep: an
-   enemy hit from up there keeps that far off for that long. Keep in step with HOUSE.tower in three/voxel.js (test-three checks it).
+   enemy hit from up there keeps that far off for that long. Keep in step with TOWER in three/tower.js (test-three checks it).
    Two values per player: fz is how high the floor under them is (0, WATCH.h, or between on the ladder), cl is the climb (1 up, -1 down,
    0 none); lz is still the jump above that floor. Nothing can hurt you up there. The browser runs the same climbStep for its own player. */
-const WATCH={x:-168,y:-128,r:34,walk:29,h:400,foot:-74,top:-106,near:36,gap:24,up:125,down:185,run:1.5,step:120,wall:84,hill:112,see:3600,away:6,keep:1000};
-const watchFoot=p=>{p.x=G.safe.x+WATCH.x;p.y=G.safe.y+WATCH.foot};
+const WATCH={r:64,in:52,door:26,walk:50,h:400,foot:34,near:30,gap:24,up:125,down:185,run:1.5,leap:300,leapT:.26,rest:.34,step:120,wall:210,hill:112,see:3600,away:6,keep:1000};
+/* The towers of this map ({x,y,a: which way its door looks,k}): the castle's own (G.tc) and the one that stands alone in a far corner (G.tw);
+   Relax mode has no castle, so only that one. twAt: the one nearest to o; everybody up a tower is by far nearest to their own */
+const towers=()=>G.relax?G.tws1||[]:G.tws||[];
+const twAt=o=>{let b=null,bd=1e12;for(const w of towers()){const d=(w.x-o.x)**2+(w.y-o.y)**2;if(d<bd){bd=d;b=w}}return b};
+/* a spot d from the tower's middle, towards its door (below 0: the other way, where the ladder is) */
+const twSpot=(w,d)=>({x:w.x+Math.cos(w.a)*d,y:w.y+Math.sin(w.a)*d});
+/* how far apart on the map, whatever the heights (dist counts them) */
+const flat2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const inTower=p=>{if(!G||!p)return null;const w=twAt(p);return w&&Math.hypot(p.x-w.x,p.y-w.y)<WATCH.in+4?w:null};
+const watchFoot=(p,w)=>{w=w||twAt(p);if(w){const o=twSpot(w,-WATCH.foot);p.x=o.x;p.y=o.y}};
+/* its round wall is solid from r down to in, but for the doorway (door: half its width) */
+function towerWall(x,y,a){if(!G)return false;const R=WATCH.r+a;for(const w of towers()){const dx=x-w.x,dy=y-w.y;if(Math.abs(dx)>=R||Math.abs(dy)>=R)continue;const d=Math.hypot(dx,dy);if(d>=R||d+a<=WATCH.in)continue;const c=Math.cos(w.a),s=Math.sin(w.a);if(!(dx*c+dy*s>0&&Math.abs(dy*c-dx*s)+a<WATCH.door))return true}return false}
 /* what somebody on the ground and somebody up there can't do with each other: touch, lift, revive */
+/* Falls (owner request 2026-12-22, "jump freely from the tower and take damage, the same for any other high place"). pk is the highest point
+   of a jump above the ground. Falling further than safe costs a share of full life, growing to max at full (the top of the tower and a
+   jump). push: how fast somebody coming down along the shaft is moved off it; hop: the push away from the ladder */
+const DROP={safe:90,full:440,max:.5,push:240,hop:190,drag:260,rail:8};
+/* the platform or the ladder is left behind: from here on the height is a jump's (lz), over the ground */
+function leaveTop(p){p.lz=(p.lz||0)+(p.fz||0);p.fz=0;p.cl=0;p.pk=Math.max(p.pk||0,p.lz)}
+function fallHurt(p,pk){const k=clamp((pk-DROP.safe)/(DROP.full-DROP.safe),0,1);if(!(k>0)||p.deadT>0||p.respawnT>0||G.relax)return;const v=p.s.maxHp*DROP.max*k;p.hp-=v;p.hitT=.18;quake(5);sfx('hurt');text(p.x,p.y-72,'-'+Math.max(1,Math.round(v)),'#ff6a5f');burst(p.x,p.y-6,'#d8ccb0',12,150);lifeOut(p)}
 const sameFloor=(a,b)=>Math.abs((a.fz||0)-(b.fz||0))<60;
-function blocked(x,y,r){const a=r*.8;return wall((x-a)/T|0,(y-a)/T|0)||wall((x+a)/T|0,(y-a)/T|0)||wall((x-a)/T|0,(y+a)/T|0)||wall((x+a)/T|0,(y+a)/T|0)||havenWall(x,y,a)}
+function blocked(x,y,r){const a=r*.8;return wall((x-a)/T|0,(y-a)/T|0)||wall((x+a)/T|0,(y-a)/T|0)||wall((x-a)/T|0,(y+a)/T|0)||wall((x+a)/T|0,(y+a)/T|0)||havenWall(x,y,a)||!!G.pvp&&pvpOut(x,y)}
 /* The nearest place someone of radius r can stand, searching outward tile by tile (walkable tiles all connect to the haven) */
 function freeSpot(x,y,r=14){if(!blocked(x,y,r))return{x,y};const tx=x/T|0,ty=y/T|0;
   for(let d=1;d<=14;d++){let best=null,bd=Infinity;for(let j=-d;j<=d;j++)for(let i=-d;i<=d;i++){if(Math.max(Math.abs(i),Math.abs(j))!==d)continue;const cx=(tx+i+.5)*T,cy=(ty+j+.5)*T;if(blocked(cx,cy,r))continue;const k=Math.hypot(cx-x,cy-y);if(k<bd){bd=k;best={x:cx,y:cy}}}if(best)return best}
   return{x:G.safe.x+60,y:G.safe.y+30}}
+/* The nearest dry place to stand, searching outward (Phase 21.1): whoever and whatever is put on the map starts on land */
+function dryNear(x,y,r=14){if(!blocked(x,y,r)&&!wetAt(x,y))return{x,y};const tx=x/T|0,ty=y/T|0;
+  for(let d=1;d<=14;d++){let best=null,bd=Infinity;for(let j=-d;j<=d;j++)for(let i=-d;i<=d;i++){if(Math.max(Math.abs(i),Math.abs(j))!==d)continue;const cx=(tx+i+.5)*T,cy=(ty+j+.5)*T;if(blocked(cx,cy,r)||wetAt(cx,cy))continue;const k=Math.hypot(cx-x,cy-y);if(k<bd){bd=k;best={x:cx,y:cy}}}if(best)return best}
+  return freeSpot(x,y,r)}
 /* Teleport: jump next to any teammate (online or AI) from the party list. One shared 60 second cooldown. */
 const TELEPORT_CD=60;
-const canTeleportTo=(p,q)=>!!p&&!!q&&q!==p&&!(q.deadT>0||q.respawnT>0)&&!(p.deadT>0||p.respawnT>0)&&!((p.tpT||0)>0)&&G.mode==='play';
+const canTeleportTo=(p,q)=>!G.pvp&&!!p&&!!q&&q!==p&&!(q.deadT>0||q.respawnT>0)&&!(p.deadT>0||p.respawnT>0)&&!((p.tpT||0)>0)&&G.mode==='play';
 function doTeleport(id){const p=G.p,q=G.players.find(o=>(o.id||1)===id);if(!canTeleportTo(p,q))return;if(p.rideWith)hopOut(p);if(p.carry){p.carry.by=0;p.carry=null}
-  burst(p.x,p.y-20,'#8fe0ff',16,160);const o=bodySpot(q,p.r||13,46,q.face||0);p.x=o.x;p.y=o.y;p.fz=p.cl=0;p.dashT=0;p.inv=Math.max(p.inv||0,1);p.tpT=TELEPORT_CD;
+  burst(p.x,p.y-20,'#8fe0ff',16,160);const o=bodySpot(q,p.r||13,46,q.face||0);p.x=o.x;p.y=o.y;p.fz=p.cl=p.lz=p.lv=p.pk=0;p.dashT=0;p.inv=Math.max(p.inv||0,1);p.tpT=TELEPORT_CD;
   G.fx.push({k:'ring',x:p.x,y:p.y,r:10,to:70,t:.4,m:.4,c:'#8fe0ff'});text(p.x,p.y-80,'Teleported','#8fe0ff',true);sfx('dash')}
 /* A spot about d from o where someone of radius r stands clear of walls and of every body (solid bodies, 2026-12-10):
    first behind o (away from face), then round it; else the nearest open place */
@@ -515,16 +712,16 @@ function bodySpot(o,r,d,face){const busy=(x,y)=>G.players.some(q=>q!==o&&bodyFre
   return freeSpot(o.x-Math.cos(face)*d,o.y+20,r)}
 /* Unstuck (U): out of a wall to the nearest open spot, otherwise back to the haven (or the edge of the boss arena) */
 const UNSTUCK_CD=10;
-function homeSpot(p){let x=G.safe.x+60,y=G.safe.y+30;if(G.boss&&G.arena){const a=Math.atan2(G.safe.y-G.arena.y,G.safe.x-G.arena.x);x=G.arena.x+Math.cos(a)*(G.arena.r-45);y=G.arena.y+Math.sin(a)*(G.arena.r-45)}return freeSpot(x,y,p.r||14)}
-function doUnstuck(){const p=G.p;if(!p||p.deadT>0||p.respawnT>0||G.mode!=='play')return;if((p.unstuckT||0)>0){addLog('Unstuck ready in '+Math.ceil(p.unstuckT)+' seconds.');return}
-  p.unstuckT=UNSTUCK_CD;if(p.carry){p.carry.by=0;p.carry=null}const to=blocked(p.x,p.y,p.r||14)?freeSpot(p.x,p.y,p.r||14):homeSpot(p);p.x=to.x;p.y=to.y;p.fz=p.cl=0;p.dashT=0;p.inv=Math.max(p.inv||0,1.5);
+function homeSpot(p){if(G.pvp)return pvpSpot(p);let x=G.safe.x+60,y=G.safe.y+30;if(G.boss&&G.arena){const a=Math.atan2(G.safe.y-G.arena.y,G.safe.x-G.arena.x);x=G.arena.x+Math.cos(a)*(G.arena.r-45);y=G.arena.y+Math.sin(a)*(G.arena.r-45)}return freeSpot(x,y,p.r||14)}
+function doUnstuck(){const p=G.p;if(!p||p.deadT>0||p.respawnT>0||G.mode!=='play'||G.pvp&&G.pvp.st!=='play')return;if((p.unstuckT||0)>0){addLog('Unstuck ready in '+Math.ceil(p.unstuckT)+' seconds.');return}
+  p.unstuckT=UNSTUCK_CD;if(p.flag)pvpDrop(p);if(p.carry){p.carry.by=0;p.carry=null}const to=blocked(p.x,p.y,p.r||14)?freeSpot(p.x,p.y,p.r||14):homeSpot(p);p.x=to.x;p.y=to.y;p.fz=p.cl=p.lz=p.lv=p.pk=0;p.dashT=0;p.inv=Math.max(p.inv||0,1.5);
   burst(p.x,p.y-20,'#8fe0ff',14,140);text(p.x,p.y-80,'Unstuck','#8fe0ff',true)}
 /* Fast movers (a sprinting wolf covers 80 units in one slow frame) go in short steps, so nobody jumps over a wall */
 const MOVE_STEP=12;
 function move(e,dx,dy){const n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/MOVE_STEP);if(!(n>1))return moveStep(e,dx,dy);let hit=false;for(let i=0;i<n&&i<60;i++)hit=moveStep(e,dx/n,dy/n)||hit;return hit}
-function moveStep(e,dx,dy){if(e.fz>0)return watchMove(e,dx,dy);let hit=false;if(!blocked(e.x+dx,e.y,e.r))e.x+=dx;else hit=true;if(!blocked(e.x,e.y+dy,e.r))e.y+=dy;else hit=true;return hit}
+function moveStep(e,dx,dy){if(e.fz>0)return watchMove(e,dx,dy);let hit=false;if(!blocked(e.x+dx,e.y,e.r)&&!(dx&&fenceStop(e,e.x+dx,e.y,dx,dy)))e.x+=dx;else hit=true;if(!blocked(e.x,e.y+dy,e.r)&&!(dy&&fenceStop(e,e.x,e.y+dy,dx,dy)))e.y+=dy;else hit=true;return hit}
 /* on the platform you walk inside its parapet; on the ladder only the climb moves you */
-function watchMove(p,dx,dy){if(p.cl||p.fz<WATCH.h)return true;const cx=G.safe.x+WATCH.x,cy=G.safe.y+WATCH.y,x=p.x+dx-cx,y=p.y+dy-cy,d=Math.hypot(x,y),k=d>WATCH.walk?WATCH.walk/d:1;p.x=cx+x*k;p.y=cy+y*k;return k<1}
+function watchMove(p,dx,dy){const w=twAt(p);if(p.cl||p.fz<WATCH.h||!w)return true;const cx=w.x,cy=w.y,x=p.x+dx-cx,y=p.y+dy-cy,d=Math.hypot(x,y);if(p.lz>DROP.rail&&d>WATCH.walk&&!(w.k==='castle'&&x<-12/* the hall's roof is on that side */)){/* a jump goes over the parapet */p.x=cx+x;p.y=cy+y;if(d>WATCH.r)leaveTop(p);return false}const k=d>WATCH.walk?WATCH.walk/d:1;p.x=cx+x*k;p.y=cy+y*k;return k<1}
 /* Water borders (owner request 2026-12-02): wherever open ground or a bridge meets water there is a low border (rails on
    bridges, stones on the shore). Walking into it stops you; keep pushing for RIM.push seconds, or run at it, and you jump
    over on your own. Dodges, abilities, enemies and the bat form are never stopped by it. The browser runs the same
@@ -532,6 +729,11 @@ function watchMove(p,dx,dy){if(p.cl||p.fz<WATCH.h)return true;const cx=G.safe.x+
 const RIM={pad:9,push:.13,t:.32,v:98,side:.7,h:17};
 const rimAt=(x,y,w)=>{const W=G.w;if(x<0||y<0)return false;const tx=x/T|0,ty=y/T|0;if(tx>=MW||ty>=MH||!W.ground)return false;const i=idx(tx,ty);return !W.map[i]&&(W.ground[i]===3)!==w};
 const wetAt=(x,y)=>rimAt(x,y,false);
+/* Swimming (owner request 2026-12-22): a step from the bank the water is over your head. There you swim: slower than walking, with no sprint, and
+   you can still fight. deep: how far from dry land that starts. Villagers go for a swim now and then (NPC_SWIM). The drawing (voxel.js poseAnim)
+   measures the same water, so every body swims where its rules do. */
+const SWIM={deep:14,mul:.8},deepAt=(x,y)=>wetAt(x,y)&&wetAt(x-SWIM.deep,y)&&wetAt(x+SWIM.deep,y)&&wetAt(x,y-SWIM.deep)&&wetAt(x,y+SWIM.deep);
+const swims=p=>!(p.fz>0)&&!(p.lz>0)&&!(p.jumpT>0)&&!batForm(p)&&deepAt(p.x,p.y);
 /* Starting and stopping (Phase 16, 2026-12-20): the speed you walk at (gvx, gvy) closes on the speed you want (target) over PACE.up
    when speeding up or turning and PACE.down when slowing, so a run builds over a few steps and a stop slides a little (about speed ×
    PACE.down). Turning takes the shorter time when the new way is wide of the old one. Nothing else changes: the top speed is the same. */
@@ -549,17 +751,17 @@ function walkStep(p,dx,dy,dt){
   /* a light touch along the border only slides; pushing into it for a moment, or running at it, jumps */
   const l=Math.hypot(dx,dy),into=Math.max(bx?Math.abs(dx):0,by?Math.abs(dy):0)/l;p.jumpP=into>.35?(p.jumpP||0)+dt:0;
   // in third person Space jumps you in; you still climb out on your own, so nobody is stuck in the water
-  if(p.pov&&!w)p.jumpP=0;else if(p.jumpP>(p.sprint?0:RIM.push)-1e-9){const useX=bx&&(!by||Math.abs(dx)>=Math.abs(dy)),k=l/Math.max(dt,1e-3)*RIM.side;p.jumpT=RIM.t;p.jumpP=0;p.jumpX=useX?sx*RIM.v:dx/l*k;p.jumpY=useX?dy/l*k:sy*RIM.v;return}
+  if(p.pov&&!w&&!(G.relax&&G.relax.bike.go))p.jumpP=0;else if(p.jumpP>(p.sprint?0:RIM.push)-1e-9){const useX=bx&&(!by||Math.abs(dx)>=Math.abs(dy)),k=l/Math.max(dt,1e-3)*RIM.side;p.jumpT=RIM.t;p.jumpP=0;p.jumpX=useX?sx*RIM.v:dx/l*k;p.jumpY=useX?dy/l*k:sy*RIM.v;return}
   move(p,bx?0:dx,by?0:dy)}
 /* can this player see that enemy: over the hills and walls from the watchtower */
 const inSight=(p,e)=>p.fz>0?!losHigh(p,e,p.fz+38,30):los(e,p);
 function los(a,b){const d=dist(a,b),n=Math.ceil(d/18);for(let i=1;i<n;i++){const t=i/n;if(wall((a.x+(b.x-a.x)*t)/T|0,(a.y+(b.y-a.y)*t)/T|0))return false}return true}
 /* a straight line that also stops at the haven's walls: what a third-person shot can reach (the other views' shots pass over them) */
-function losWalls(a,b){if(!los(a,b))return false;const s=G.safe;if(!s)return true;const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy||1,u=clamp(((s.x-a.x)*dx+(s.y-a.y)*dy)/L,0,1);if(Math.hypot(a.x+dx*u-s.x,a.y+dy*u-s.y)>HAVEN.w/2+HAVEN.d/2)return true;const n=Math.ceil(Math.sqrt(L)/7);for(let i=1;i<n;i++)if(havenWall(a.x+dx*i/n,a.y+dy*i/n,1))return false;return true}
+function losWalls(a,b){if(!los(a,b))return false;const s=G.safe;if(!s)return true;const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy||1,off=(s,r)=>{const u=clamp(((s.x-a.x)*dx+(s.y-a.y)*dy)/L,0,1);return Math.hypot(a.x+dx*u-s.x,a.y+dy*u-s.y)>r};if(off(s,HAVEN.w/2+HAVEN.d/2)&&towers().every(w=>off(w,WATCH.r+4))&&(!bunkHere()||off(G.bk,BUNK.w/2+BUNK.d/2)))return true;const n=Math.ceil(Math.sqrt(L)/7);for(let i=1;i<n;i++)if(havenWall(a.x+dx*i/n,a.y+dy*i/n,1))return false;return true}
 /* from the watchtower: the line goes down from z0 to z1, so only its low end can meet a hill or a castle wall. 0 if clear, else how far off it stops */
-function losHigh(a,b,z0,z1){const d=Math.hypot(a.x-b.x,a.y-b.y),n=Math.ceil(d/10);for(let i=1;i<n;i++){const t=i/n,z=z0+(z1-z0)*t;if(z>WATCH.hill)continue;const x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;if(wall(x/T|0,y/T|0)||z<WATCH.wall&&havenWall(x,y,1))return d*t}return 0}
+function losHigh(a,b,z0,z1){const d=Math.hypot(a.x-b.x,a.y-b.y),n=Math.ceil(d/10);for(let i=1;i<n;i++){const t=i/n,z=z0+(z1-z0)*t;if(z>WATCH.wall)continue;const x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;if(z<=WATCH.hill&&wall(x/T|0,y/T|0)||castleWall(x,y,1))return d*t}return 0}
 function updateFlow(){
-  const {flow,queue,map}=G.w;flow.fill(-1);let h=0,t=0;for(const q of alivePlayers()){const s=idx(clamp(q.x/T|0,0,MW-1),clamp(q.y/T|0,0,MH-1));if(flow[s]<0){flow[s]=0;queue[t++]=s}}
+  const {flow,queue,map}=G.w;flow.fill(-1);for(const w of towers())for(let j=-2;j<2;j++)for(let i=-2;i<2;i++)if(Math.hypot(i+.5,j+.5)*T<WATCH.r+4)flow[idx(clamp(w.x/T+i|0,0,MW-1),clamp(w.y/T+j|0,0,MH-1))]=32000;/* nobody walks into a tower */const bk=bunkHere();if(bk)for(let y=-2;y<=1;y++)for(let x=-3;x<3;x++)flow[idx(bk.x/T+x,bk.y/T+y)]=32000;/* nor through the barracks */let h=0,t=0;for(const o of alivePlayers()){const tw=inTower(o),q=tw?twSpot(tw,WATCH.r+34):bk&&bunkIn(o)?{x:bk.x,y:bk.y+BUNK.d/2+30}:o,s=idx(clamp(q.x/T|0,0,MW-1),clamp(q.y/T|0,0,MH-1));if(flow[s]<0){flow[s]=0;queue[t++]=s}}
   while(h<t){const c=queue[h++],x=c%MW,y=c/MW|0,d=flow[c];
     if(x>0){const n=c-1;if(flow[n]<0&&!map[n]){flow[n]=d+1;queue[t++]=n}}
     if(x<MW-1){const n=c+1;if(flow[n]<0&&!map[n]){flow[n]=d+1;queue[t++]=n}}
@@ -633,8 +835,70 @@ function recalc(){
 }
 function baseState(demo){return{mode:'title',demo,mp:false,players:[],t:0,hour:6,p:null,enemies:[],npcs:[],shots:[],loot:[],fx:[],texts:[],log:[],shake:0,flowT:0,banner:null,boss:null,spawnT:0,killsStage:0,stage:1,w:null,quipT:3,props:[],chain:{n:0,t:0,tier:null},link:null}}
 /* Same seed gives the same map, so the server only has to send a number to draw the whole stage */
-function genCitySeeded(seed){const real=Math.random;let a=seed|0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return genCity()}finally{Math.random=real}}
-function placeInStage(n){const w=G.w;G.safe={x:(w.start.x+6)*T,y:(w.start.y+5)*T};G.gate={x:(w.boss.x+6)*T,y:(w.boss.y+5)*T,open:G.killsStage>=quota(n)}}
+const seededRun=(seed,fn)=>{const real=Math.random;let a=seed|0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return fn()}finally{Math.random=real}};
+const genCitySeeded=(seed,n=G&&G.stage)=>seededRun(seed,()=>genCity(n));/* n: the stage whose plan it follows, else the one being played */
+/* A stage's map, built once and kept: coming back to a stage (a new run, a retry, travel) costs a copy of its grids, and its key lets the 3D
+   world keep the scenery it already built (w3Stage). Each caller gets its own grids, as rooms and tests change them. */
+const STAGE_MAPS=new Map();
+/* every open fire of a map becomes a lamp post too (was: it was an open fire). Two of them stood in the castle, where a tall post does not fit: the one in the
+   front wall stands outside it, by the door, and the one in the hall goes (the hall has its own lights). fires: all of them where they were (relax mode has no castle) */
+function firesToPosts(w){const P=w.posts||[],sx=(w.start.x+6)*T,sy=(w.start.y+5)*T,hx=HAVEN.w/2+HAVEN.cor,hy=HAVEN.d/2+24,all=(w.props.filter(o=>o.t==='lamp').map((o,i)=>({t:'post',i:P.length+i,x:o.x,y:o.y,tx:o.x/T|0,ty:o.y/T|0,a:0,was:1}))),out=P.slice();for(const o of all){if(Math.abs(o.x-sx)<hx&&Math.abs(o.y-sy)<hy){if(o.y<sy+hy-60)continue;const y=sy+hy+22;out.push(Object.assign({},o,{y,ty:y/T|0}))}else out.push(o)}
+  out.spots=P.spots;return Object.assign(w,{props:w.props.filter(o=>o.t!=='lamp'),lamps:[],posts:out,fires:all})}
+/* The benches (owner 2026-12-23: "some of the lamp post ... has bench ... maximum 2 player can sit down, press E to sit/get up"): beside some of Stage 1's
+   Old Town posts, so in quick mode and relax mode both. Like the posts they stop nobody. E near one sits you on its nearest free end; E again, walking,
+   a blow or anything you do gets you up. off: from the post to the bench's middle, side and tp: how much of that is left with the small bodies of
+   third person (the bench is drawn as small as they are); seat: from its middle to a seat; reach: how near E works; out, rise: how far in front of it
+   you stand up, and how long that takes; was, more: at most so many by the posts of the old fires (relax mode has only those) and by the others; gap: tiles
+   between two of them. p.sit: 0, or 1 + 2 * bench + seat, below 0 while getting up */
+const BENCH={off:60,big:1.3,/* quick mode's heroes are broader than C1 and C2: their benches are this much bigger */seat:17,reach:50,out:22,rise:.32,was:8,more:11,gap:9,tp:.45,half:38};
+function benchMake(w){const P=w.posts,big=w.props.filter(o=>!['grass','flower','fern','mush','shrub'].includes(o.t)),sx=(w.start.x+6)*T,sy=(w.start.y+5)*T,H=w.hills||[],all=[],
+    g=(x,y)=>{const i=x/T|0,j=y/T|0;if(i<3||j<3||i>=MW-3||j>=MH-3)return 9;const c=idx(i,j);return w.map[c]||w.thicket[c]?9:w.ground[c]},far=(l,x,y,d)=>l.every(o=>Math.abs(o.x-x)>d||Math.abs(o.y-y)>d||Math.hypot(o.x-x,o.y-y)>d);
+  for(const o of P){const near=big.filter(q=>Math.abs(q.x-o.x)<170&&Math.abs(q.y-o.y)<170);let best=null;for(let k=0;k<4;k++)for(const sd of [1,-1]){const a=k*Math.PI/2,c=Math.round(Math.cos(a)),n=Math.round(Math.sin(a)),x=o.x-n*sd*BENCH.off,y=o.y+c*sd*BENCH.off,at=(f,l)=>[x+c*f-n*l,y+n*f+c*l];
+      if(![[-16,-56],[-16,0],[-16,56],[14,-56],[14,0],[14,56]].every(q=>{const v=g(...at(...q));/* the old fires stand on courts and paths */return v===0||v===2||v===1&&o.was})||![[34,-20],[34,20],[60,0]].every(q=>g(...at(...q))<3))continue;
+      const zs=[[-16,-50],[-16,50],[12,-50],[12,50],[34,0]].map(q=>hillsAt(H,...at(...q)));if(Math.max(...zs)-Math.min(...zs)>1.5)continue;
+      if(!far(near,x,y,60)||!far(w.fences||[],x,y,74)||!far(P.filter(q=>q!==o),x,y,90)||Math.abs(x-sx)<HAVEN.w/2+90&&Math.abs(y-sy)<HAVEN.d/2+90||w.tower&&Math.hypot(x-w.tower.x*T,y-w.tower.y*T)<WATCH.r+90||w.bunk&&Math.hypot(x-w.bunk.x*T,y-w.bunk.y*T)<220)continue;
+      // the better the view, the better the place: far ahead, over water or a path; and a little for facing south, where the flat views see its front
+      let v=k===1?1.5:0,wet=0,way=0;for(let i=1;i<=8;i++){const q=g(...at(20+i*T,0));if(q===9)break;v++;if(q===3&&i>1)wet=5;if(q===1&&i<4)way=3}v+=wet+way;if(!best||v>best.v)best={v,a,sd,x,y,px:o.x,py:o.y,was:o.was?1:0}}
+    if(best)all.push(best)}
+  all.sort((p,q)=>q.was-p.was||q.v-p.v);const out=[];let n=0,m=0;for(const o of all){if(o.was?n>=BENCH.was:m>=BENCH.more)continue;if(!far(out,o.x,o.y,BENCH.gap*T))continue;if(o.was)n++;else m++;out.push(o)}return out}
+const benches=()=>G&&G.w&&G.w.benches||[];
+/* how big the bodies are where this player looks: third person has them small (TP_BODY in effects3d.js), in relax mode and on the server alike */
+const benchK=()=>G.relax?1:BENCH.big,sitK=p=>G.relax?relaxBodyK():(p&&p.pov?BENCH.tp:1)*BENCH.big;
+/* the middle of a bench, and a seat on it (0 or 1), at body size k */
+const benchMid=(o,k=1)=>{const d=o.sd*(22+(BENCH.off-22)*k),c=Math.cos(o.a),n=Math.sin(o.a);return{x:o.px-n*d,y:o.py+c*d}};
+const benchSeat=(o,s,k=1)=>{const m=benchMid(o,k),d=(s?1:-1)*BENCH.seat*k,c=Math.cos(o.a),n=Math.sin(o.a);return{x:m.x-n*d+c*2*k,y:m.y+c*d+n*2*k,a:o.a}};
+const sitAt=q=>{const n=Math.abs(q.sit)-1,o=benches()[n>>1];return o?benchSeat(o,n&1,sitK(q)):null};
+const seatTaken=(n,p)=>G.players.some(q=>q!==p&&q.sit&&Math.abs(q.sit)===n&&!(q.deadT>0||q.respawnT>0))||!!(G.relax&&Math.abs(G.relax.mate.sit||0)===n);
+/* the seat E would take here: 1 + 2 * bench + seat, or 0 */
+function benchAt(p){if(!p||p.sit||!benches().length||p.fz>0||p.cl||p.slp>0||p.bike)return 0;const k=sitK(p);let b=0,bd=BENCH.reach;benches().forEach((o,i)=>{if(Math.abs(o.px-p.x)>160||Math.abs(o.py-p.y)>160)return;for(const s of [0,1]){const q=benchSeat(o,s,k),d=Math.hypot(p.x-q.x,p.y-q.y);if(d<bd&&!seatTaken(1+i*2+s,p)){bd=d;b=1+i*2+s}}});return b}
+/* what else you are doing: none of it is done sitting */
+const sitBusy=p=>p.deadT>0||p.respawnT>0||p.dashT>0||p.jcT>0||airborne(p)||p.jumpT>0||p.atkT>0||p.chg>0||p.castT>0||p.hitT>0||p.lungeT>0||p.stunT>0||p.webT>0||p.grabT>0||p.slp>0||!!p.cl||p.fz>0||!!p.beam||!!p.abilCast||!!p.carry||!!p.rideWith||!!p.bike||!!p.pet||riding(p)||batForm(p)||wolfForm(p)||wetAt(p.x,p.y);
+function sitUp(q){if(q.sit>0){q.sit=-q.sit;q.sitR=BENCH.rise}}
+/* E: sit down, or get up again */
+function doSit(){const p=G.p;if(!p||p.deadT>0||p.respawnT>0)return false;if(p.sit){sitUp(p);return true}const n=benchAt(p);if(!n)return false;if(sitBusy(p)){text(p.x,p.y-76,p.carry||p.rideWith||riding(p)?'Your hands are full':'Not now','#ffd080',true);return false}
+  p.sit=n;p.sitF=false;p.sitR=0;p.guard=p.moving=p.sprint=false;p.holdT=0;p.gvx=p.gvy=0;return true}
+/* a body on its seat, or getting up in front of it; false once it stands */
+function sitHold(q,dt){const s=sitAt(q);if(!s){q.sit=0;return false}const up=q.sit<0,k=sitK(q);if(up)q.sitR-=dt;const f=up?BENCH.out*k*clamp(1.15-q.sitR/BENCH.rise,0,1):0,e=1-Math.exp(-dt*(up?16:9));
+  q.x+=(s.x+Math.cos(s.a)*f-q.x)*e;q.y+=(s.y+Math.sin(s.a)*f-q.y)*e;q.moving=false;if(up&&q.sitR<=0){q.sit=0;return false}return true}
+/* once a turn while p sits: v is where they push, up a wish to get up, busy ends it at once. True while they are on the bench */
+function sitStep(p,dt,v=moveVec(),up=false,busy=sitBusy(p)||!!(mouse.left||mouse.right||touchHold.slash||touchHold.guard)){if(!p.sit)return false;if(busy){p.sit=0;return false}
+  // still walking as E was pressed: only a new push gets them up
+  const push=Math.hypot(v.x,v.y)>.1;if(!push)p.sitF=true;if(up||push&&p.sitF)sitUp(p);const s=sitAt(p);if(s)p.face=p.moveA=s.a;p.sprint=p.guard=false;p.gvx=p.gvy=0;return sitHold(p,dt)}
+function stageMap(n,seed){const key=n+':'+seed;let w=STAGE_MAPS.get(key);if(!w){w=genCitySeeded(seed,n);w.key=key;STAGE_MAPS.set(key,w);if(STAGE_MAPS.size>12)STAGE_MAPS.delete(STAGE_MAPS.keys().next().value)}else w.mini();
+  const c=Object.assign({},w,{map:w.map.slice(),ground:w.ground.slice(),thicket:w.thicket.slice(),props:w.props.slice(),open:w.open.slice(),cover:w.cover.slice(),flow:new Int16Array(w.flow.length),queue:new Int32Array(w.queue.length)});if(n!==1)return c;firesToPosts(c);if(w.key===key&&w.bn)c.benches=w.bn;else c.benches=w.bn=benchMake(c);/* no shrub grows through one */c.props=c.props.filter(o=>o.t!=='shrub'||!c.benches.some(b=>Math.hypot(o.x-b.x,o.y-b.y)<60));return c}
+/* Things that belong to the map (quest givers, plates, bells, springs, the generator, the scout's camp) stand in the same place each time too:
+   fixedSpots(k,fn) runs fn on a stream of the stage's own, k apart for each kind, and measures distances from the castle, not from the players */
+let FIXED_AT=null;
+const fixedSpots=(k,fn)=>{if(G.story||FIXED_AT)return fn();FIXED_AT=[G.safe];try{return seededRun(stagePlan(G.stage).seed*31+k*977,fn)}finally{FIXED_AT=null}};
+function placeInStage(n){const w=G.w;G.fd='';for(const f of w.fences||[]){f.dn=0;f.dt=-9;f.bt=undefined}G.safe={x:(w.start.x+6)*T,y:(w.start.y+5)*T};G.gate={x:(w.boss.x+6)*T,y:(w.boss.y+5)*T,open:G.killsStage>=quota(n)};G.tc={x:G.safe.x+HAVEN.w/2+WATCH.in,y:G.safe.y+HAVEN.ty,a:Math.PI,k:'castle'};if(G.story)towerRoom(G.tc);
+  G.tw=w.tower?{x:w.tower.x*T,y:w.tower.y*T}:G.story?towerSpot():null;if(G.tw){G.tw.a=Math.PI/2;G.tw.k='lone'}G.tws1=G.tw?[G.tw]:[];G.tws=[G.tc].concat(G.tws1);G.bk=!G.story&&w.bunk?{x:w.bunk.x*T,y:w.bunk.y*T}:null}
+/* the hand-laid maps leave no room beside their castle: the tiles under its watchtower are opened and paved */
+function towerRoom(o){const w=G.w;for(let y=(o.y-WATCH.r-T)/T|0;y<=(o.y+WATCH.r+T)/T;y++)for(let x=(o.x-WATCH.r)/T|0;x<=(o.x+WATCH.r+T)/T;x++)if(x>1&&y>1&&x<MW-2&&y<MH-2&&Math.hypot((x+.5)*T-o.x,(y+.5)*T-o.y)<WATCH.r+T){const c=idx(x,y);if(w.ground[c]===3||w.ground[c]===4)continue;w.map[c]=0;w.ground[c]=2}
+  w.props=w.props.filter(q=>Math.hypot(q.x-o.x,q.y-o.y)>WATCH.r+24)}
+/* the hand-laid story maps have no plan: the tower takes the open, dry, empty place nearest the middle, away from houses and props */
+function towerSpot(){const w=G.w;let best=null,bd=1e9;for(let y=5;y<MH-5;y++)for(let x=5;x<MW-5;x++){const d=Math.hypot(x-MW/2,y-MH/2);if(d>=bd||Math.hypot(x*T-G.safe.x,y*T-G.safe.y)<560||Math.hypot(x*T-G.gate.x,y*T-G.gate.y)<480)continue;let ok=true;
+    for(let j=-3;j<3&&ok;j++)for(let i=-3;i<3;i++){const c=idx(x+i,y+j);if(w.map[c]||w.ground[c]===3||w.ground[c]===4||w.ground[c]===5){ok=false;break}}if(ok&&w.props.some(o=>Math.hypot(o.x-x*T,o.y-y*T)<60&&!['grass','flower','fern','mush','shrub'].includes(o.t)))ok=false;if(ok){bd=d;best={x:x*T,y:y*T}}}
+  if(best){w.props=w.props.filter(o=>Math.hypot(o.x-best.x,o.y-best.y)>WATCH.r+24);w.open=w.open.filter(c=>Math.hypot((c%MW+.5)*T-best.x,((c/MW|0)+.5)*T-best.y)>WATCH.r+30)}return best}
 /* ---------- Stage objectives (C-18) ----------
    A stage is a short list of steps, run in order. Each step counts up to its `need`; when the last
    step is done the boss gate opens and that becomes the checkpoint. Stages that have no steps yet
@@ -669,20 +933,20 @@ function objectiveSteps(n){
   if(s)return s.map(x=>Object.assign({have:0},x,{need:x.kind==='kill'?(x.n||quota(n)):(x.n||1),label:x.label||(x.kind==='kill'?'Defeat the '+foeWord():'')}));
   return[{kind:'kill',need:quota(n),have:0,label:'Defeat '+foeWord()}];
 }
-function startObjective(){const steps=objectiveSteps(G.stage);G.obj={i:0,done:false,steps};if(steps[0].kind==='kill')steps[0].have=G.killsStage;onStepStart(steps[0]);if(G.stage===8&&steps[1])spawnCarries(steps[1].need);if(G.stage===9)blightInit()}
+function startObjective(){const steps=objectiveSteps(G.stage);G.obj={i:0,done:false,steps};if(steps[0].kind==='kill')steps[0].have=G.killsStage;onStepStart(steps[0]);if(G.stage===8&&steps[1])fixedSpots(3,()=>spawnCarries(steps[1].need));if(G.stage===9)fixedSpots(3,blightInit)}
 function onStepStart(st){if(!st)return;st.have=0;
   if(st.kind==='revive'&&!G.npcs.some(c=>c.wounded))spawnScout();
-  else if(st.kind==='hold')spawnZones(st.need,st.plate);
+  else fixedSpots(4+G.obj.i,()=>{if(st.kind==='hold')spawnZones(st.need,st.plate);
   else if(st.kind==='carry'&&!(G.obj.items||[]).length)spawnCarries(st.need);
   else if(st.kind==='generator')spawnGenerator();
   else if(st.kind==='bells')spawnBells(st.need);
-  else if(st.kind==='eggs')spawnEggs(st.need);
+  else if(st.kind==='eggs')spawnEggs(st.need)});
   if(st.label)G.banner={t:3,a:st.label,b:st.kind==='eggs'?'Attack the eggs before they hatch':st.kind==='revive'?'Hold F or Revive beside the scout':st.kind==='carry'?'Carriers cannot attack':st.kind==='exit'?'Stay in the light at the exit':st.kind==='generator'?'Carry fuel, then hold F / Revive':st.kind==='bells'?'Attack a bell 3 times. Any order; you may split up':st.plate?'Hold both. Alone, hold each for 8s.':st.guard?'Hits on the lighter set a beacon back':'Boss gate opens when this is done'}}
 function openGate(){if(!G.gate||G.gate.open)return;G.gate.open=true;G.banner={t:3,a:'Boss gate open',b:'Choose a checkpoint boon in Skills'};sfx('level');addLog('The boss gate is open.');offerBoons()}
 /* Hold, carry and bell steps all spawn props: one synced list, one renderer, one set of rules. */
 let propSeq=1;
 function addProp(kind,x,y,r,extra){const p=Object.assign({id:propSeq++,kind,x,y,r,t:0,by:0,done:false},extra||{});G.props.push(p);return p}
-function propSpot(minD,maxD){return randomOpen(minD,maxD)||randomOpen(minD*.5,maxD*2)||randomOpen(minD*.25,maxD*4)||{x:G.safe.x+rnd(-160,160),y:G.safe.y+rnd(-60,150)}}
+function propSpot(minD,maxD){return randomOpen(minD,maxD)||randomOpen(minD*.5,maxD*2)||randomOpen(minD*.25,maxD*4)||dryNear(G.safe.x+rnd(-160,160),G.safe.y+rnd(-60,150))}
 const playersNear=(o,r)=>G.players.some(q=>!(q.deadT>0)&&!(q.respawnT>0)&&dist(q,o)<=r);
 /* Zones must be far enough apart that holding one never holds two. */
 function spawnZones(n,plate){const zs=[],SEP=320;for(let i=0;i<n;i++){let o=null;for(let t=0;t<60;t++){const c=propSpot(360,1100);if(zs.every(z=>Math.hypot(z.x-c.x,z.y-c.y)>=SEP)){o=c;break}}if(!o)o=propSpot(360,1100);zs.push(addProp(plate?'plate':'zone',o.x,o.y,40))}G.obj.zones=zs}
@@ -726,7 +990,7 @@ function bellTick(dt){const bs=(G.props||[]).filter(b=>b.kind==='bell');if(!bs.l
    A party too small to split falls back to the timed version from the design: one
    zone at a time, held longer, and it stays down once it is lit. */
 /* Where the current objective actually is. One list for every step kind, so the HUD can point at it. */
-/* track: what this player follows (dayrim-track); 'off' follows nothing, so the lit path, the arrow and the light all go (2026-12-08) */
+/* track: what this player follows (dayrim-track); 'off' follows nothing, so the path on the map, the arrow and the light all go (2026-12-08) */
 function objTargets(track){{const id=track!==undefined?track:typeof store!=='undefined'?store.get('dayrim-track'):null;if(id==='off')return[];const tq=id&&id!=='main'?(G.side||[]).find(q=>q.id===id&&q.st!==2):null;if(tq)return tq.tg?tq.tg.map(t=>({x:t[0],y:t[1],label:t[2]})):sideTargets(tq.id)}const o=G.obj,out=[];if(!o||o.done)return out;if(o.tg)return o.tg.map(t=>({x:t[0],y:t[1],label:t[2]}));const st=o.steps&&o.steps[o.i];if(!st)return out;
   if(st.kind==='revive'){for(const c of G.npcs)if(c.wounded&&!c.dead)out.push({x:c.x,y:c.y,label:'Scout'})}
   else if(st.kind==='hold'){for(const z of (o.zones||[]))if(!z.done)out.push({x:z.x,y:z.y,label:st.mark||'Zone'})}
@@ -781,28 +1045,29 @@ function objStep(dt){const o=G.obj;if(!o||o.done||G.story)return;const st=o.step
   else if(st.kind==='eggs'){eggTick(dt||0);st.have=(o.eggs||[]).filter(e=>e.done).length}
   /* A step is done when its own rule says so. Hold steps need the timer, not just bodies on the plates. */
   if(!(st.met!==undefined?st.met:st.have>=st.need))return;o.i++;const next=o.steps[o.i];if(!next){o.done=true;openGate()}else onStepStart(next)}
-/* The wounded scout the Stage 1 objective asks for. Revived only by a player holding F beside them. */
-function spawnScout(){const o=randomOpen(320,900)||randomOpen(0,2200)||{x:G.safe.x+140,y:G.safe.y+40};const hp=40*stageScale(G.stage),c={name:'Scout',x:o.x,y:o.y,r:9,dx:0,dy:1,t:0,walk:0,quip:null,qt:0,sp:0,hp,maxHp:hp,scare:0,kx:0,ky:0,flash:0,wounded:true,reviveT:0,art:'Tourist'};G.npcs.push(c);G.banner={t:3.2,a:'A scout is down',b:'Find the scout and hold F or Revive nearby'};return c}
-function enterStage(n,keepKills){wolvesLeave();for(const q of G.players){q.bzk=0;q.arrow=null;q.abil=null;q.abilCast=null;q.beam=null;q.burst=null;q.flurry=null;q.lungeT=0;q.chg=0;q.holdT=0;q.jumpT=0;q.jumpP=0;q.lz=q.lv=q.slam=q.landT=q.stepT=q.fz=q.cl=0;q.csT=undefined;q.blow=null}
+/* The wounded scout the Stage 1 objective asks for: a falconer sitting by a signal camp (campX, campY), always at the same place, with the
+   falcon circling overhead until they are helped. Revived only by a player holding F beside them; then they stay at the camp and salute. */
+function spawnScout(){const o=fixedSpots(9,()=>randomOpen(760,1500)||randomOpen(0,2200))||dryNear(G.safe.x+140,G.safe.y+40);const hp=40*stageScale(G.stage),c={name:'Scout',x:o.x,y:o.y,r:9,dx:0,dy:1,t:0,walk:0,quip:null,qt:0,sp:0,hp,maxHp:hp,scare:0,kx:0,ky:0,flash:0,wounded:true,reviveT:0,art:'Falconer',campX:o.x,campY:o.y};G.npcs.push(c);G.banner={t:3.2,a:'A scout is down',b:'Look for the circling falcon and the green smoke, then hold F or Revive'};return c}
+function enterStage(n,keepKills){wolvesLeave();for(const q of G.players){q.pin=null;q.bzk=0;q.arrow=null;q.abil=null;q.abilCast=null;q.beam=null;q.burst=null;q.flurry=null;q.lungeT=0;q.chg=0;q.holdT=0;q.jumpT=0;q.jumpP=0;q.lz=q.lv=q.slam=q.landT=q.stepT=q.fz=q.cl=q.pk=q.slp=q.sit=0;q.csT=undefined;q.blow=null}
   const kept=keepKills?G.killsStage:0;
-  G.stage=n;G.seed=Math.random()*2147483647|0;if(G.story)setMapSize(STORY_MW,STORY_MH);else setMapSize(STAGE_MW,STAGE_MH);G.w=G.story?storyMap(G.story.ci):genCitySeeded(G.seed);G.enemies=[];G.shots=[];G.loot=[];G.fx=[];G.texts=[];G.npcs=[];G.props=[];G.shadeUp=false;G.shadeDone=false;G.boss=null;G.arena=null;G.flesh=null;G.tide=0;G.tideT=0;G.valeT=VALE.first;G.chain={n:0,t:0,tier:null};G.link=null;G.killsStage=kept;G.spawnT=0;G.clearPending=0;G.hopeMax=G.mp?Math.max(3,partyScale().hope):0;G.hopeSpent=0;G.hope=G.hopeMax;
-  const st=STAGES[n-1];G.hour=st.h;G.wx=wxStageRoll();G.wxN=wxNight(G.hour);G.wxT=0;placeInStage(n);sideInit();springInit();
+  G.stage=n;G.seed=stagePlan(n).seed;if(G.story)setMapSize(STORY_MW,STORY_MH);else setMapSize(STAGE_MW,STAGE_MH);G.w=G.story?storyMap(G.story.ci):stageMap(n,G.seed);G.enemies=[];G.shots=[];G.loot=[];G.fx=[];G.texts=[];G.npcs=[];G.fauna=[];G.props=[];G.shadeUp=false;G.shadeDone=false;G.boss=null;G.arena=null;G.flesh=null;G.tide=0;G.tideT=0;G.valeT=VALE.first;G.chain={n:0,t:0,tier:null};G.link=null;G.killsStage=kept;G.spawnT=0;G.clearPending=0;G.hopeMax=G.mp?Math.max(3,partyScale().hope):0;G.hopeSpent=0;G.hope=G.hopeMax;
+  const st=STAGES[n-1];G.hour=st.h;G.wx=wxStageRoll();G.wxN=wxNight(G.hour);G.wxT=0;placeInStage(n);sideInit();fixedSpots(2,springInit);
   G.players.forEach((q,i)=>{q.x=G.safe.x+60-i*30;q.y=G.safe.y+30;q.combo=0;q.comboT=0;q.comboTier=null;q.ult=null;q.mv=null;q.killerT=0;q.boonPending=false;q.weaponHealCd=0;q.teamCd=0;q.breakReady=0;q.tauntGuard=0;q.mendT=0;q.deadT=0;q.respawnT=0;q.reviveHold=0;q.reviveTarget=0;q.reviveProgress=0;q.carry=null;clearEncounterStatus(q);if(!keepKills){q.secondWind=false;q.downCount=0;q.lastDown=-100}});
   G.cam={x:G.p.x,y:G.p.y};
   /* Story chapters bring their own people, enemies and objectives. */
   if(G.story){storyEnter();updateFlow();dirty();return}
-  for(let i=0;i<12;i++)spawnNpc();
+  for(let i=0;i<12;i++)spawnNpc();faunaInit();
   G.villT=60;G.decals=[];G.hazards=[];
   const start=Math.round((8+n)*partyCrowd());for(let i=0;i<start;i++)useMobs()?spawnMob(380):spawnRival(380,null,null,n===1&&i===2?'Exorcist':null);
-  startObjective();chestSpawn(CHEST.base+CHEST.per*(chestPlayers()-1));
+  bowPlace();startObjective();chestSpawn(CHEST.base+CHEST.per*(chestPlayers()-1));
   G.banner={t:3.4,a:'Stage '+n+': '+st.n,b:n===7?'Rust weakens armor at night. Find shelter.':n===6?'Watch for collapsing floor. Flank Shieldbearers.':n===5?'Spores raise toxin. Clean up at the safehouse or active vents.':(G.obj.steps[0]&&G.obj.steps[0].label)||('Defeat '+quota(n)+' '+foeWord())};
   updateFlow();dirty();writeSave();
 }
 /* Prototype party scaling; tune after party and human playtests. */
 const PARTY_SCALE=[{difficulty:1,minion:1,count:1,quota:1,hope:0},{difficulty:2,minion:1.6,count:1.3,quota:1.4,hope:4},{difficulty:4,minion:2.2,count:1.6,quota:1.8,hope:5},{difficulty:8,minion:2.8,count:1.9,quota:2.2,hope:6}];
-/* Bigger parties face tougher enemies, so every gold drop grows with the party: ×1, ×1.5, ×2, ×2.5 (AI teammates count) */
-const partyGold=()=>1+.5*(partySize()-1);
-const partySize=()=>Math.max(1,Math.min(4,G.players.filter(q=>!q.summon).length)),partyScale=()=>PARTY_SCALE[partySize()-1],partyCrowd=()=>partyScale().count;
+/* Bigger parties face tougher enemies, so every gold drop grows with the party: ×1, ×1.5, ×2, ×2.5 (an AI teammate counts as AI_MATE.weight of a player, here as in the scale) */
+const partyGold=()=>1+.5*(partyWeight()-1);
+const partySize=()=>Math.max(1,Math.min(4,G.players.filter(q=>!q.summon).length)),partyWeight=()=>Math.max(1,Math.min(4,G.players.reduce((n,q)=>n+(q.summon?0:q.ai?AI_MATE.weight:1),0))),partyScale=()=>{const w=partyWeight(),i=Math.floor(w),k=w-i,a=PARTY_SCALE[i-1],b=PARTY_SCALE[i];if(!(k>0))return a;const o={};for(const n in a)o[n]=n==='difficulty'?a[n]*Math.pow(b[n]/a[n],k):a[n]+(b[n]-a[n])*k;return o},partyCrowd=()=>partyScale().count;
 function enemyScale(e){const s=partyScale();return e.mob?s.minion:s.difficulty}
 /* Every enemy, minion, villain and boss is 25% stronger (life and damage), there are 25% more of them, and they arrive 25% faster */
 const ENEMY_BOOST={hp:1.25,dmg:1.25,count:1.25,spawn:1.25};
@@ -818,11 +1083,14 @@ function rusherTarget(e){if(e.role!=='rusher'||!e.aware)return null;const a=G.pl
 function nearestPlayer(o,human,low){let b=null,bd=Infinity;for(const q of alivePlayers()){if(human&&q.ai&&G.players.some(h=>!h.ai)||low&&q.fz>0)continue;const d=dist(q,o);if(d<bd){bd=d;b=q}}return b}
 const ownerOf=s=>G.players.find(q=>q.id===s.pid)||G.players[0];
 function shareXp(x){const me=G.p;for(const q of G.players){if(q.ai)continue;G.p=q;gainXp(x)}G.p=me}
-function playerDown(p,wind=false){p.bzk=0;p.arrow=null;if(hellOn(p))gunDrop(p,true);sfx('downed');p.beam=null;p.burst=null;p.flurry=null;p.lungeT=0;p.chg=0;p.holdT=0;if(p.carry&&(p.carry.kind==='canister'||p.carry.kind==='lantern')){p.carry.by=0;p.carry=null}p.windDown=wind;p.downCount=G.t-p.lastDown<=60?p.downCount+1:0;p.lastDown=G.t;p.deadT=wind?3:Math.max(8,20-p.downCount*5);p.respawnT=0;p.ult=null;p.mv=null;p.guard=false;p.combo=0;p.comboT=0;p.comboTier=null;p.dashT=0;p.reviveHold=0;p.reviveTarget=0;p.reviveProgress=0;p.breakReady=0;p.tauntGuard=0;p.mendT=0;p.moving=false;bleed(p.x,p.y-20,rnd(-1,1),rnd(-1,1),wind?8:16);burst(p.x,p.y-20,'#f0805c',wind?10:24,200);addLog(wind?'Second Wind: getting up in 3 seconds.':'You are down. An ally can revive you.')}
+/* whatever p was in the middle of ends: when they go down, and in versus.js when they are knocked out */
+function downClear(p){p.bzk=0;if(p.cop){p.cop=null;p.abil=null;p.abilCast=null;abilFoe.delete(p);shotHits.delete(p)}/* a copied ability still in her hand or in the air goes with the copy */p.arrow=null;if(hellOn(p))gunDrop(p,true);if(bowOn(p))bowDrop(p,true);p.beam=null;p.burst=null;p.flurry=null;p.lungeT=0;p.chg=0;p.holdT=0;if(p.carry&&(p.carry.kind==='canister'||p.carry.kind==='lantern')){p.carry.by=0;p.carry=null}p.ult=null;p.mv=null;p.guard=false;p.combo=0;p.comboT=0;p.comboTier=null;p.dashT=0;p.reviveHold=0;p.reviveTarget=0;p.reviveProgress=0;p.breakReady=0;p.tauntGuard=0;p.mendT=0;p.moving=false}
+function playerDown(p,wind=false){downClear(p);sfx('downed');p.windDown=wind;p.downCount=G.t-p.lastDown<=60?p.downCount+1:0;p.lastDown=G.t;p.deadT=wind?3:p.ai?AI_MATE.up:Math.max(8,20-p.downCount*5);p.respawnT=0;bleed(p.x,p.y-20,rnd(-1,1),rnd(-1,1),wind?8:16);burst(p.x,p.y-20,'#f0805c',wind?10:24,200);addLog(wind?'Second Wind: getting up in 3 seconds.':'You are down. An ally can revive you.')}
 function revive(p){sfx('revive_done');p.deadT=0;p.respawnT=0;p.hp=p.s.maxHp*.35;p.inv=1.5;p.moving=false;burst(p.x,p.y-20,'#6fdca0',18,120)}
-function respawn(p){p.deadT=0;p.respawnT=0;{const to=homeSpot(p);p.x=to.x;p.y=to.y;p.fz=p.cl=0}fillUp(p);p.inv=2;p.fastT=p.magicT=0}
+function respawn(p){p.deadT=0;p.respawnT=0;{const to=homeSpot(p);p.x=to.x;p.y=to.y;p.fz=p.cl=p.lz=p.lv=p.pk=p.slp=p.sit=0}fillUp(p);p.inv=2;p.fastT=p.magicT=0;if(G.pvp)pvpStock(p)}
 function restartCheckpoint(){if(G.swarm){endSwarm();return}const gate=G.gate.open;G.shadeUp=false;G.enemies=[];G.shots=[];G.hazards=[];G.fx=[];G.boss=null;G.arena=null;G.flesh=null;clearBells();clearBossEggs();clearSporeBoss();clearGhoul();clearCyber();clearWeaver();clearVale();clearScrap();if(G.stage===9&&!G.blightBurned)blightInit();for(const q of G.players)clearEncounterStatus(q);G.clearPending=0;G.spawnT=3;G.villT=60;G.hopeSpent=0;G.hope=G.hopeMax;if(!gate)G.killsStage=0;for(const [i,p] of G.players.entries()){p.deadT=0;p.respawnT=0;p.windDown=false;fillUp(p);p.inv=3;p.dashT=0;p.ult=null;p.mv=null;p.guard=false;p.reviveHold=0;p.reviveTarget=0;p.reviveProgress=0;p.downCount=0;p.lastDown=-100;p.fastT=0;p.magicT=0;p.x=gate?G.gate.x+(i-1.5)*28:G.safe.x+60-i*30;p.y=gate?G.gate.y+100:G.safe.y+30}resetStepState();G.banner={t:4,a:'Party wiped',b:gate?'Retry from the boss gate':'Retry from the latest objective checkpoint'};writeSave()}
-function bleedOut(p){p.deadT=0;p.respawnT=8;p.gold=Math.floor(p.gold*.8);p.moving=false;const wipe=G.mp&&!G.clearPending&&G.hope<=0&&!G.players.some(q=>q!==p&&q.deadT<=0&&q.respawnT<=0);if(G.mp&&G.hope>0){G.hopeSpent++;G.hope--;}addLog('You bled out and lost 20% of your gold.');if(wipe)restartCheckpoint();writeSave()}
+/* An AI teammate gets back up by itself where it fell (AI_MATE.up); it never spends Hope or wipes the party */
+function bleedOut(p){if(p.ai&&!p.summon){revive(p);return}p.deadT=0;p.respawnT=8;p.gold=Math.floor(p.gold*.8);p.moving=false;const wipe=G.mp&&!G.clearPending&&G.hope<=0&&!G.players.some(q=>q!==p&&q.deadT<=0&&q.respawnT<=0);if(G.mp&&G.hope>0){G.hopeSpent++;G.hope--;}addLog('You bled out and lost 20% of your gold.');if(wipe)restartCheckpoint();writeSave()}
 /* Hold to revive. A downed ally comes first; with none in reach, the same key picks a wounded NPC back up. */
 function updateRevive(p,dt){
   const holding=G.mp?p.reviveHold>0:(keys.has('KeyF')||touchHold.revive);p.reviveHold=Math.max(0,p.reviveHold-dt);
@@ -835,7 +1103,7 @@ function updateRevive(p,dt){
   const c=p.fz>0?null:G.npcs.find(x=>x.wounded&&!x.dead&&dist(p,x)<=Math.max(range,80));
   if(!c){p.reviveProgress=0;return}
   if(!p.reviveProgress)sfx('revive_start');p.reviveProgress=Math.min(1,p.reviveProgress+dt/2.4);c.reviveT=p.reviveProgress;
-  if(p.reviveProgress>=1){sfx('revive_done');c.wounded=false;c.hp=c.maxHp;c.sp=rnd(34,56);text(c.x,c.y-42,'Saved','#6fdca0',true);burst(c.x,c.y-20,'#6fdca0',14,120);const st=G.obj&&G.obj.steps[G.obj.i];if(st&&st.kind==='revive')st.have++}
+  if(p.reviveProgress>=1){sfx('revive_done');c.wounded=false;c.hp=c.maxHp;c.sp=rnd(34,56);if(c.campX!==undefined){c.quip='You came! The boss gate is open. Go!';c.qt=4}text(c.x,c.y-42,'Saved','#6fdca0',true);burst(c.x,c.y-20,'#6fdca0',14,120);const st=G.obj&&G.obj.steps[G.obj.i];if(st&&st.kind==='revive')st.have++}
 }
 function applyInput(p){}
 const foeWord=()=>factionOf(G.p.char)==='hero'?'villains':'heroes';
@@ -852,7 +1120,7 @@ function addLog(html){if(G.p&&G.p.ai)return;G.log.unshift(html);G.log.length=Mat
 let isDirty=true;function dirty(){isDirty=true}
 
 /* Tries scale with map area, so the bigger stages find spots as reliably as the small ones */
-function randomOpen(minD,maxD){for(let i=0,n=Math.ceil(40*MW*MH/4290);i<n;i++){const c=pick(G.w.open),x=(c%MW+.5)*T,y=((c/MW|0)+.5)*T;let d=Infinity;for(const q of G.players)d=Math.min(d,Math.hypot(x-q.x,y-q.y));if(d>=minD&&d<=maxD&&dist({x,y},G.safe)>360)return{x,y}}return null}
+function randomOpen(minD,maxD){for(let i=0,n=Math.ceil(40*MW*MH/4290);i<n;i++){const c=pick(G.w.open);if(G.w.ground&&G.w.ground[c]===3)continue;/* never in water */const x=(c%MW+.5)*T,y=((c/MW|0)+.5)*T;let d=Infinity;for(const q of FIXED_AT||G.players)d=Math.min(d,Math.hypot(x-q.x,y-q.y));if(d>=minD&&d<=maxD&&dist({x,y},G.safe)>HAVEN.w/2+130)return{x,y}}return null}
 const ENEMY_VILLAINS=['Necromancer','Void Empress','Toxin Alchemist'];
 const MINIONS={Necromancer:[{n:'Skeleton',ah:70},{n:'Bone Goliath',ah:100}],'Void Empress':[{n:'Voidling',ah:70},{n:'Void Goliath',ah:100}],'Toxin Alchemist':[{n:'Toxin Grunt',ah:70},{n:'Toxin Enforcer',ah:100}]};
 /* Strong minions have twice the old life, damage and speed of a brute. Life and damage are shares of mobUnit and mobHit. */
@@ -1155,13 +1423,15 @@ for(const k in SIDE_QUESTS)for(const q of SIDE_QUESTS[k])q.art=GIVER_ART[q.id]||
 const LOST_WANDER={r:36,speed:26,step:3.5};
 function loseWander(o,dt){if(o.hx===undefined){o.hx=o.x;o.hy=o.y}const k=Math.floor(G.t/LOST_WANDER.step);if(k%3===2)return;
   const a=(k*2.39996+o.hx*.013+o.hy*.007)%TAU,tx=o.hx+Math.cos(a)*LOST_WANDER.r,ty=o.hy+Math.sin(a)*LOST_WANDER.r,d=Math.hypot(tx-o.x,ty-o.y);if(d<2)return;
-  const st=Math.min(d,LOST_WANDER.speed*dt),nx=o.x+(tx-o.x)/d*st,ny=o.y+(ty-o.y)/d*st;if(!blocked(nx,ny,8)){o.x=nx;o.y=ny}}
+  const st=Math.min(d,LOST_WANDER.speed*dt),nx=o.x+(tx-o.x)/d*st,ny=o.y+(ty-o.y)/d*st;if(!blocked(nx,ny,8)&&!(wetAt(nx,ny)&&!wetAt(o.x,o.y))){o.x=nx;o.y=ny}}
 const SIDE_KINDS=['gather','cleanse','bounty','rescue','deliver','hold'],SIDE_REACH=34,SIDE_CHANNEL=2.5,GIVER_GAP=520;
 const sideDef=id=>{for(const k in SIDE_QUESTS){const q=SIDE_QUESTS[k].find(x=>x.id===id);if(q)return q}return null};
 /* Pick two or three of the stage's quests and place their givers around the haven */
 function sideInit(){G.side=[];if(G.story||G.swarm||!SIDE_QUESTS[G.stage])return;const pool=SIDE_QUESTS[G.stage].slice(),n=Math.random()<.5?2:3;
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
-  const spots=[];pool.slice(0,n).forEach(d=>{let o=null,best=-1;for(let t=0;t<40;t++){const c=propSpot(600,3600),gap=Math.min(Infinity,...spots.map(s=>Math.hypot(s.x-c.x,s.y-c.y)),Math.hypot(c.x-G.safe.x,c.y-G.safe.y));if(gap>GIVER_GAP){o=c;break}if(gap>best){best=gap;o=c}}spots.push(o);
+  // where each giver stands is the stage's own (2026-12-22); which two or three of them are there today is still luck
+  const spots=[],place={};fixedSpots(1,()=>SIDE_QUESTS[G.stage].forEach(d=>{let o=null,best=-1;for(let t=0;t<40;t++){const c=propSpot(600,3600),gap=Math.min(Infinity,...spots.map(s=>Math.hypot(s.x-c.x,s.y-c.y)),Math.hypot(c.x-G.safe.x,c.y-G.safe.y));if(gap>GIVER_GAP){o=c;break}if(gap>best){best=gap;o=c}}spots.push(o);place[d.id]=o}));
+  pool.slice(0,n).forEach(d=>{const o=place[d.id];
     G.side.push({id:d.id,kind:d.kind,st:0,have:0,need:d.n||1,t:0});addProp('sq_giver',o.x,o.y,14,{q:d.id})})}
 const sideOf=id=>(G.side||[]).find(q=>q.id===id),sideProps=id=>(G.props||[]).filter(o=>o.q===id&&o.kind!=='sq_giver');
 /* Accepting sets the quest up on the map */
@@ -1183,7 +1453,7 @@ function sideStep(dt){if(!G.side||!G.side.length)return;const live=alivePlayers(
     else if(q.kind==='cleanse'){for(const o of ps)if(!o.done){if(live.some(p=>dist(p,o)<o.r)){o.t+=dt;if(o.t>=SIDE_CHANNEL){o.done=true;q.have++;text(o.x,o.y-50,'Cleansed','#8fe6b8',true)}}else o.t=Math.max(0,o.t-dt*.5)}}
     else if(q.kind==='rescue'){const o=ps[0];if(o){const lead=live.filter(p=>dist(p,o)<220).sort((a,b)=>dist(a,o)-dist(b,o))[0];if(lead){o.by=lead.id||1;const d=dist(lead,o);if(d>40){const a=Math.atan2(lead.y-o.y,lead.x-o.x),sp=Math.min(190,d*2);const nx=o.x+Math.cos(a)*sp*dt,ny=o.y+Math.sin(a)*sp*dt;if(!blocked(nx,ny,8)){o.x=nx;o.y=ny}}}else{o.by=0;loseWander(o,dt)}if(havenInside(o)||dist(o,G.safe)<80)q.have=1}}
     else if(q.kind==='deliver'){const o=ps.find(x=>x.kind==='sq_parcel'),to=ps.find(x=>x.kind==='sq_drop');if(o&&to){let c=o.by?live.find(p=>(p.id||1)===o.by):null;if(!c){c=live.find(p=>dist(p,o)<SIDE_REACH);if(c)o.by=c.id||1}if(c){o.x=c.x;o.y=c.y-2}if(dist(o,to)<to.r)q.have=1}}
-    else if(q.kind==='hold'){const o=ps[0];if(o){if(live.some(p=>dist(p,o)<o.r)){if(!o.by){o.by=1;for(let i=0;i<3+Math.floor(G.stage/3);i++)spawnMob(0,{x:o.x+rnd(-260,260),y:o.y+rnd(-200,200)})}q.have=Math.min(q.need,q.have+dt);o.t=q.have}}}
+    else if(q.kind==='hold'){const o=ps[0];if(o){if(live.some(p=>dist(p,o)<o.r)){if(!o.by){o.by=1;for(let i=0;i<3+Math.floor(G.stage/3);i++)spawnMob(0,dryNear(o.x+rnd(-260,260),o.y+rnd(-200,200),20))}q.have=Math.min(q.need,q.have+dt);o.t=q.have}}}
     else if(q.kind==='bounty'){const e=G.enemies.find(x=>x.sq===q.id);if(!e||e.dead)q.have=1}
     if(q.have>=q.need)sideFinish(q)}}
 /* Where the HUD arrow should point for a tracked quest */
@@ -1237,11 +1507,11 @@ function summonBoss(kit,at){
 }
 
 /* ---------- Combat ---------- */
-const dmgMul=()=>wolfK(G.p,'dmg')*batK(G.p,'dmg')*timeDmg(G.p)*abilDmgMul(G.p)*(G.p.magicT>0?2:1)*(auraHas(G.p,'shooter')?1.08:1)*chainBonus().dmg;
+const dmgMul=()=>(isJester(G.p)?plus(JESTER.hit):1)*wolfK(G.p,'dmg')*batK(G.p,'dmg')*timeDmg(G.p)*abilDmgMul(G.p)*(G.p.magicT>0?2:1)*(auraHas(G.p,'shooter')?1.08:1)*chainBonus().dmg;
 const statMul=(p,st)=>STAT_MUL[(p.stats[st]||3)-1];
 /* Damage of one attack with a weapon: level and gym base, weapon power, the character's stat, trained skill */
 function weaponDamage(id){const p=G.p,W=WEAPONS[id],M=METHODS[W.m],sk=W.m==='shoot'?1+(p.skills.aim||0)*.08:W.m==='spell'?1+(p.skills.spell||0)*.1:1+(p.skills.power||0)*.08;return p.s.dmg*(1+W.p/25)*statMul(p,M.st)*sk*(W.m==='shoot'?.72:1)}
-function equipWeapon(id){const p=G.p;if(hellOn(p)){text(p.x,p.y-72,'Drop the gun first (E)','#ffb080');return}if(!p.weapons.includes(id)||p.weapon===id)return;p.weapon=id;text(p.x,p.y-72,WEAPONS[id].n,'#f0c23c');dirty();writeSave()}
+function equipWeapon(id){const p=G.p;if(bowOn(p)){text(p.x,p.y-72,'Put the bow down first (E)','#ffe9a0');return}if(hellOn(p)){text(p.x,p.y-72,'Drop the gun first (E)','#ffb080');return}if(!p.weapons.includes(id)||p.weapon===id)return;p.weapon=id;text(p.x,p.y-72,WEAPONS[id].n,'#f0c23c');dirty();writeSave()}
 function cycleWeapon(d){const p=G.p,i=p.weapons.indexOf(p.weapon);equipWeapon(p.weapons[(i+d+p.weapons.length)%p.weapons.length])}
 function wearBest(){const p=G.p;let n=0;SLOTS.forEach(sl=>{p.bag.filter(i=>i.slot===sl).forEach(it=>{const cur=p.gear[sl];if(!cur||it.score>cur.score){p.gear[sl]=it;p.bag.splice(p.bag.indexOf(it),1);if(cur)p.bag.push(cur);n++}})});if(n){recalc();addLog('Wore '+n+' better item'+(n>1?'s':'')+'.');writeSave()}}
 /* what stands over a player on the watchtower is up there with them */
@@ -1299,8 +1569,18 @@ function reactionCoverage(){const names=Object.keys(ELEMENT),miss=[],same=[];let
 function expose(e,duration=2){if(e.dead)return;e.exposedT=Math.max(e.exposedT||0,duration);text(e.x,e.y-100,'OPEN','#ffe27a',true)}
 /* Hit-stop: heavy hits freeze the action for a moment so they land with weight. Solo only; the main loop slows time while it runs. */
 const HIT_STOP=.06;
-function hitEnemy(e,base,ang,kb,heavy=false){const r=hitEnemy0(e,base,ang,kb,heavy);goldLock(e);shotStun(e);shotArrow(e,base);return r}
-function hitEnemy0(e,base,ang,kb,heavy=false){if(heavy&&kb>0){if(G.hsT!==G.t){G.hsT=G.t;G.hsN=0}G.hsN++;G.hitStop=Math.max(G.hitStop||0,Math.min(CC.stop.max,HIT_STOP+CC.stop.step*(G.hsN-1)))}
+/* What the weapon levels add to a hit (WEAPON_LV in rig.js; each keeps what the ones before gave). A weapon's own shots carry their level
+   (s.lv) and a swing sets LV_NOW, so abilities, charged shots and sparks never count. The numbers in the menu's texts are these. */
+const LVP={ember:1.15,push:1.25,mana:.3,slow:1,storm:{every:5,k:.4,r:150},blood:{under:.3,k:1.2},heal:{k:.01,cd:1},dawn:{every:10,k:.6,r:90}};
+let LV_NOW=0,LV_BUSY=false;
+const lvOfHit=()=>LV_BUSY?0:LV_NOW||(SHOT_NOW&&SHOT_NOW.lv)||0;
+function lvAfter(p,e,lv,base,ang){if(lv>=5&&!(p.lvM>G.t)){p.lvM=G.t+LVP.mana;p.mana=Math.min(p.s.maxMana,p.mana+1)}if(lv>=6&&!e.dead&&e.kind!=='boss')e.slowT=Math.max(e.slowT||0,LVP.slow);
+  if(lv>=9&&!(p.lvH>G.t)&&!(p.deadT>0)){p.lvH=G.t+LVP.heal.cd;p.hp=Math.min(p.s.maxHp,p.hp+p.s.maxHp*LVP.heal.k)}if(lv<7)return;p.lvN=(p.lvN||0)+1;LV_BUSY=true;
+  try{if(p.lvN%LVP.storm.every===0){let t=null,bd=LVP.storm.r;for(const o of G.enemies){if(o===e||!foeAlive(o))continue;const d=dist(o,e);if(d<bd){bd=d;t=o}}if(t){G.fx.push({k:'healLink',x:e.x,y:e.y,x2:t.x,y2:t.y,t:.2,m:.2,c:WEAPON_LV[7].a});hitEnemy(t,base*LVP.storm.k,Math.atan2(t.y-e.y,t.x-e.x),60)}}
+    if(lv>=10&&p.lvN%LVP.dawn.every===0){G.fx.push({k:'ring',x:e.x,y:e.y-14,r:10,to:LVP.dawn.r,t:.35,m:.35,c:WEAPON_LV[10].a});for(const o of G.enemies.slice())if(o!==e&&foeAlive(o)&&dist(o,e)<LVP.dawn.r+o.r)hitEnemy(o,base*LVP.dawn.k,Math.atan2(o.y-e.y,o.x-e.x),120)}}finally{LV_BUSY=false}}
+function hitEnemy(e,base,ang,kb,heavy=false){const lv=lvOfHit(),lp=G.p,hit=lv>=3&&lp&&foeAlive(e);if(hit){const k=e.hp/Math.max(1,e.maxHp);if(k>=.999)base*=LVP.ember;if(lv>=4)kb*=LVP.push;if(lv>=8&&k<LVP.blood.under)base*=LVP.blood.k}
+  const hp0=e.hp,r=hitEnemy0(e,base,ang,kb,heavy);if(hit&&e.hp<hp0){G.p=lp;lvAfter(lp,e,lv,base,ang);G.p=lp}goldLock(e);shotStun(e);shotArrow(e,base);return r}
+function hitEnemy0(e,base,ang,kb,heavy=false){if(e.pl){pvpHit(e,base,ang,kb,heavy);return}if(heavy&&kb>0){if(G.hsT!==G.t){G.hsT=G.t;G.hsN=0}G.hsN++;G.hitStop=Math.max(G.hitStop||0,Math.min(CC.stop.max,HIT_STOP+CC.stop.step*(G.hsN-1)))}
   if(e.dead||e.buried||e.fleshDown||e.scrapDown)return;const p=G.p,fz0=e.frozenT>0;if(p&&p.fz>0)e.hiT=G.t;if((e.dodgeUntil||0)>G.t)return;if(e.shade){e.lastHit=G.t;if(e.lives===1)base*=SHADE.lastTake}if(p&&p.char==='Chronomancer'&&e.frozenT>0&&e.tsBy===(p.id||1))base*=1+CHRONO.bonus;if(!heavy&&kb>0&&tryDodge(e,ang))return;if(!heavy&&kb>0&&p&&p.char==='Chronomancer')chronoRewind(e);if(bossWarded(e)){if(!(e.wardT>G.t)){e.wardT=G.t+1;text(e.x,e.y-110,'UNTOUCHABLE','#c8b8ff',true)}return}if(e.role==='lurker'&&e.grab&&(soloPlay()||(p.id||1)!==e.grab))lurkRelease(e,true);if(e.eyeT>0&&eyeBehind(e,p)&&!(e.eyeCd>G.t)){e.eyeCd=G.t+.4;bossGuard(e,BOSS_GUARD_GAIN.eye);base*=1.5;text(e.x,e.y-e.ah,'EYE HIT','#ffd860',true)}let justBroke=false;if(p.breakReady>0){p.breakReady=0;e.brokenT=5;e.brokenBy=p.id||0;justBroke=true;if(e.wind>0||e.healWind>0){e.wind=0;e.healWind=0;e.healT=3;e.castT=0;e.cd=1;expose(e)}text(e.x,e.y-80,'BROKEN','#ffd860',true)}else if(heavy&&e.healWind>0){e.healWind=0;e.healT=3;e.castT=0;e.cd=1;expose(e);text(e.x,e.y-80,'INTERRUPTED','#ffd860',true)}
   if(heavy&&!justBroke&&e.brokenT>0&&(soloPlay()||(e.brokenBy||0)!==(p.id||0))){e.brokenT=0;base*=1.5;text(e.x,e.y-98,'BREAK STRIKE','#ffe27a',true)}
   if(justBroke)bossGuard(e,BOSS_GUARD_GAIN.break);
@@ -1318,7 +1598,7 @@ function hitEnemy0(e,base,ang,kb,heavy=false){if(heavy&&kb>0){if(G.hsT!==G.t){G.
 }
 /* G.bossDown counts the bosses killed in this room and is sent to every client: the victory music plays only when it goes up
    (2026-12-08; it used to be guessed from a boss leaving with low life, so a wipe or a restart could play it) */
-function killEnemy(e){const own=G.p&&G.p.pet?G.players.find(o=>!o.pet&&(o.id||1)===G.p.owner):null;if(own){const was=G.p;G.p=own;try{killEnemy(e)}finally{G.p=was}return}// the spirit wolf's kills count for its Beastmaster
+function killEnemy(e){if(e.pl){pvpDown(e.pl,G.p);return}const own=G.p&&G.p.pet?G.players.find(o=>!o.pet&&(o.id||1)===G.p.owner):null;if(own){const was=G.p;G.p=own;try{killEnemy(e)}finally{G.p=was}return}// the spirit wolf's kills count for its Beastmaster
   if(e.shade&&(e.lives||1)>1){shadeRise(e);return}
   // camera Phase 7: a minion's block body breaks into pieces flung along the last hit (drawing); villains and bosses keep their own death scenes
   if(e.kind!=='boss'&&!e.shade&&!e.vill&&!e.dead)G.fx.push({k:'brk',x:Math.round(e.x),y:Math.round(e.y),a:Math.round((e.lastA||0)*100)/100,n:Math.round(clamp(6+(e.r||14)*.5,6,20)),big:e.mob==='strong'?1:0,t:1.5,m:1.5});
@@ -1346,8 +1626,11 @@ function gainXp(x){const p=G.p;p.xp+=x;let up=false;
   while(p.xp>=xpNeed(p.lvl)){p.xp-=xpNeed(p.lvl);p.lvl++;p.sp++;up=true}
   if(up){const was=p.s;if(!G.swarm)achievementCheck(p);recalc();fillUp(p);const more=k=>Math.max(0,Math.round(p.s[k])-Math.round(was[k]||0));sfx('level');burst(p.x,p.y-20,'#e8c95c',28,220);text(p.x,p.y-74,'Level '+p.lvl,'#e8c95c',true);addLog('Level '+p.lvl+': life +'+more('maxHp')+', mana +'+more('maxMana')+', stamina +'+more('maxStam')+'. Skill point earned (press T).');writeSave();if(!p.ai)aiLevel()}}
 function hurtPlayer(d){
-  const p=G.p;if(G.mode!=='play'||p.respawnT>0||p.inv>0||p.fz>0)return;if(p.deadT>0){p.deadT=Math.max(.001,p.deadT-3);p.inv=.4;return;}let ar=p.s.armor*(1-Math.min(90,(p.rust||0)+(p.fieldRust||0))/100)+(p.guard?guardArmor(p):0),red=ar/(ar+60),v=d*(1-red)*abilGuard(p)*(p.ironT>0?1-LOOT_BUFF.iron:1)*(auraHas(p,'bruiser')?.92:1)*(p.tauntGuard>0?.7:1);{const left=tankSoak(p,v);if(left<=0){p.inv=.4;return}if(left<v){v=left}}if(p.guard)burst(p.x+Math.cos(p.face)*18,p.y-24,'#8fd0ff',7,120);p.hp-=v;p.inv=.4;beaconHit(p);p.hitT=.18;quake(5);sfx('hurt');
+  const p=G.p;if(G.mode!=='play'||p.respawnT>0||p.inv>0||p.fz>0||homeTowerSafe(p))return;if(p.deadT>0){if(!p.ai)p.deadT=Math.max(.001,p.deadT-3);p.inv=.4;return;}let ar=p.s.armor*(1-Math.min(90,(p.rust||0)+(p.fieldRust||0))/100)+(p.guard?guardArmor(p):0),red=ar/(ar+60),v=d*(1-red)*abilGuard(p)*(p.ironT>0?1-LOOT_BUFF.iron:1)*(auraHas(p,'bruiser')?.92:1)*(p.tauntGuard>0?.7:1);{const left=tankSoak(p,v);if(left<=0){p.inv=.4;return}if(left<v){v=left}}if(p.guard)burst(p.x+Math.cos(p.face)*18,p.y-24,'#8fd0ff',7,120);p.hp-=v;p.inv=.4;beaconHit(p);p.hitT=.18;quake(5);sfx('hurt');
   text(p.x,p.y-72,'-'+Math.round(v),'#ff6a5f');burst(p.x,p.y-20,'#f0805c',8);if(!p.guard)bleed(p.x,p.y-24,rnd(-1,1),rnd(-1,1),clamp(Math.round(v/Math.max(1,p.s.maxHp)*60),3,22));
+  lifeOut(p)}
+/* out of life: down, a second wind, or the end of the run */
+function lifeOut(p){
   if(p.hp<=0){p.hp=0;if(p.summon){p.summonT=0;return}if(p.ai)playerDown(p);else if(soloPlay()&&!p.secondWind){p.secondWind=true;playerDown(p,true);writeSave()}else if(G.mp)playerDown(p);else if(G.swarm){p.hp=0;endSwarm()}else{p.gold=Math.floor(p.gold*.8);writeSave();setMode('dead')}}
 }
 /* An upgraded shield cancels ordinary enemies' current wind-up, never a boss move. */
@@ -1364,7 +1647,7 @@ const BEAM={dur:.5,tick:.1,len:560,w:20,mul:.9,knock:150,stop:.1,grow:.1};
 const LUNGE={t:.2,speed:640,reach:46,mul:3.2,knock:420};
 const STAGGER={red:.12,big:.18,dust:6};
 const beamUser=p=>!!kitOf(p)||(WEAPONS[p.weapon]||{}).m==='spell';
-const shotUser=p=>!kitOf(p)&&(WEAPONS[p.weapon]||{}).m==='shoot';
+const shotUser=p=>bowOn(p)||!kitOf(p)&&(WEAPONS[p.weapon]||{}).m==='shoot';
 /* Charged shots for marksmen: each gun changes how it fires instead of firing a beam.
    n: shots · spread: fan width (radians) · mul: share of one basic hit per shot, at full charge.
    A full charge is worth about 3 to 4 basic hits on a crowd, well below an ability (10 basic hits). */
@@ -1417,15 +1700,15 @@ function beamReach(p,a){for(let d=24;d<=BEAM.len;d+=8)if(wall((p.x+Math.cos(a)*d
    - G.hitStop only slows the browser's own loop: the server room never pauses (checked 2026-12-10). It grows by 0.01 for
      each enemy a heavy blow hits in one step, up to 0.09. ---- */
 const CC={air:{h:[40,90],t:[.6,.9],getUp:.35,jug:.25,jugMax:[2,1]},slam:{speed:260,bonus:.15,stun:.3,cd:.5},pull:{stop:20,speed:520,t:.45},freeze:{t:1.5,elite:.5,bossSlow:1.5},panic:.6,res:{add:.3,fade:.2,floor:.3},stop:{max:.09,step:.01}};
-const ccTier=e=>e.kind==='boss'?2:(e.vill||e.elite||e.shade||e.mob==='strong')?1:0;
+const ccTier=e=>e.kind==='boss'||e.pl?2:(e.vill||e.elite||e.shade||e.mob==='strong')?1:0;
 const ccFixed=e=>!foeAlive(e)||e.kind==='sq_giver'||e.sp===0||e.buried||e.fleshDown||e.scrapDown||e.fin||(e.role==='lurker'&&e.grab);
 function ccTime(e,t){const r=e.ccR||0;e.ccR=r+CC.res.add;return t*Math.max(CC.res.floor,1-r)}
 function throwFoe(e,pow){if(ccFixed(e))return false;const tr=ccTier(e);if(tr===2)return false;if(e.airT>0)return ccJuggle(e);
   if(tr===1){e.thrN=(e.thrN||0)+1;if(e.thrN<2)return false;e.thrN=0}pow=clamp(pow,0,1);const A=CC.air,t=ccTime(e,A.t[0]+(A.t[1]-A.t[0])*pow);
   e.airT=e.airM=t;e.airH=A.h[0]+(A.h[1]-A.h[0])*pow;e.jug=0;e.wind=0;e.castT=0;e.moving=false;return true}
 function ccJuggle(e){if(!(e.airT>0)||(e.jug||0)>=CC.air.jugMax[Math.min(1,ccTier(e))])return false;e.jug=(e.jug||0)+1;e.airT+=CC.air.jug;e.airM+=CC.air.jug;return true}
-function pullFoe(e,x,y,k=1){if(ccFixed(e)||ccTier(e)===2)return false;e.pullT=ccTime(e,CC.pull.t);e.pullX=x;e.pullY=y;e.pullS=CC.pull.speed*(ccTier(e)?.5:1)*k;e.wind=0;return true}
-function freezeFoe(e,t=CC.freeze.t){if(ccFixed(e))return false;const tr=ccTier(e);if(tr===2){e.slowT=Math.max(e.slowT||0,CC.freeze.bossSlow);return false}
+function pullFoe(e,x,y,k=1){if(e.pl){pvpPull(e,x,y,k);return true}if(ccFixed(e)||ccTier(e)===2)return false;e.pullT=ccTime(e,CC.pull.t);e.pullX=x;e.pullY=y;e.pullS=CC.pull.speed*(ccTier(e)?.5:1)*k;e.wind=0;return true}
+function freezeFoe(e,t=CC.freeze.t){if(ccFixed(e))return false;if(e.pl){e.frozenT=Math.max(e.frozenT||0,t);return true}const tr=ccTier(e);if(tr===2){e.slowT=Math.max(e.slowT||0,CC.freeze.bossSlow);return false}
   e.frozenT=Math.max(e.frozenT||0,ccTime(e,t*(tr?CC.freeze.elite:1)));e.wind=0;e.castT=0;return true}
 function panicFoe(e,from){if(ccFixed(e)||ccTier(e)||e.panicT>0)return false;e.panicT=ccTime(e,CC.panic);e.panicX=from.x;e.panicY=from.y;return true}
 /* the per-step reactions: called from updateEnemy before the stun checks; true means the enemy does nothing else this step */
@@ -1487,7 +1770,7 @@ const KIT_LOOK={
  'Cyber Priest':{f:[['pillar',60,'a']],u:[['rune',300,'s']],ur:['slow',2.5,300,'s']}
 };
 function kitNear(x,y,r,n){return G.enemies.filter(e=>foeAlive(e)&&Math.hypot(e.x-x,e.y-y)<=r+(e.r||14)).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)).slice(0,n)}
-function kitFire(p,slot,c,foe){const L=KIT_LOOK[p.char];if(!L||!L[slot])return;const ab=abilityOf(p),col=slot==='u'?ultOf(p)[1]:(ab&&ab.col)||'255,220,150',by=p.id||1,m=slot==='u'?.9:.6,
+function kitFire(p,slot,c,foe){const L=KIT_LOOK[slot==='f'&&p.cop||p.char];if(!L||!L[slot])return;const ab=abilityOf(p),col=slot==='u'?ultOf(p)[1]:(ab&&ab.col)||'255,220,150',by=p.id||1,m=slot==='u'?.9:.6,
     at=foe&&foeAlive(foe)?{x:foe.x,y:foe.y}:c&&c.x!==undefined&&c.aim!=='self'?{x:c.x,y:c.y}:{x:p.x,y:p.y},R=v=>Math.round(v),push=o=>G.fx.push(Object.assign({k:'kit',t:m,m,c:col,by},o));
   for(const [pc,r,w] of L[slot]){const o=w==='a'?at:p;
     if(w==='e'){for(const e of p.fz>0&&slot!=='u'?[]:kitNear(p.x,p.y,slot==='u'?ULT_RADIUS*.5:220,6))push({p:pc,x:R(e.x),y:R(e.y),r})}
@@ -1518,6 +1801,7 @@ function keptClicks(p,dt){if(!(p.atkBuf>0)){p.atkQ=0;return}p.atkBuf-=dt;if(p.cd
 function chargeStep(p,held,dt){if(!held&&!p.chg)p.gAura=0;
   if(riding(p)){p.boost=held?1:0;p.holdT=0;p.chg=0;p.chgTier=0;return}p.boost=0;
   if(wolfForm(p)||shadeForm(p)||lassoOn(p)){if(held){if(!p.holdT)doAttack();p.holdT=(p.holdT||0)+dt;if(p.holdT>=.3){if(wolfForm(p))wolfPounce(p);else if(shadeForm(p))arrowShower(p);else ropeSnare(p)}}else p.holdT=0;p.chg=0;p.chgTier=0;return}
+  if(bowOn(p)){if(p.carry||p.stunT>0||p.guard||p.dashT>0||p.ult||p.webT>0)p.holdT=p.chg=0;else bowHold(p,held,dt);return}
   if(hellOn(p)){hellHold(p,held&&!(p.carry||p.stunT>0||p.guard||p.dashT>0||p.ult||p.webT>0),dt);return}
   if(slinger(p)&&!(p.carry||p.stunT>0||p.guard||p.dashT>0||p.ult)){if(p.pov)keptClicks(p,dt);if(held){if(!(p.cd.slash>0))doAttack();else if(p.pov&&!p.holdT)keepClick(p);p.holdT=(p.holdT||0)+dt;p.gAura=p.holdT>=GOLD.shoot?1:0}else{p.holdT=0;p.gAura=0}p.chg=0;p.chgTier=0;return}
   if(p.beam||p.lungeT>0||p.burst||p.flurry){if(!held){p.holdT=0;p.chg=0}return}
@@ -1591,6 +1875,30 @@ const SIG={
    shooting, and holding attack pounces on the nearest enemy (+2, stuns). Ranger, Vanish (3 s): invisible, +5 attack
    speed, +3 speed; holding attack calls an arrow shower (+10) on the aimed area. */
 const STREAK={t:2,gap:.6,haste:2};
+/* ---------- Mirror Jester (owner request 2026-12-23) ----------
+   Everything she does hits +2 (JESTER.hit, in dmgMul). Holding attack: Broken Mirror, a fan of mirror shards (n for blue, green and red) that
+   fly out, turn at the end of their way or at a wall, and come back to her, cutting on both ways.
+   Mirror Copy (her Ability): the first press copies the Ability of the player nearest her aim (friend or opponent, or an enemy villain) within
+   range. It is hers for one use (p.cop) and works as its owner's does, with its cooldown; unused, it is gone after keep seconds without a
+   cooldown. With nobody to copy she leaves her own mirror image, as before. A copied wolf stays wolf seconds. */
+const JESTER={hit:2,range:700,keep:20,wolf:30,shard:{n:[0,3,5,7],spread:[0,.42,.7,1],sp:560,life:.5,back:1.3,mul:.8,r:7,kb:110,col:'255,118,193'}};
+const isJester=p=>!!p&&p.char==='Mirror Jester';
+function brokenMirror(p,t,k){const S=JESTER.shard,n=S.n[t],a=p.face,dmg=basicHit(p)*S.mul*k,ar=p.arrow&&p.arrow.t>0?p.arrow.k:undefined;for(let i=0;i<n;i++){const b=a-S.spread[t]/2+S.spread[t]*i/(n-1);
+    G.shots.push({x:p.x+Math.cos(b)*20,y:p.y-24+Math.sin(b)*20,vx:Math.cos(b)*S.sp,vy:Math.sin(b)*S.sp,r:S.r,from:'p',life:S.life,dmg,small:true,kb:S.kb,stag:1,pierce:99,mir:1,fx:'shard',hs:p.char,col:S.col,a:b,tier:t,ar,pid:p.id||1})}
+  p.atkT=p.atkDur=.25;text(p.x,p.y-92,'BROKEN MIRROR','#ff9ad4',true);G.fx.push({k:'kit',p:'ice',x:Math.round(p.x),y:Math.round(p.y),r:34,t:.35,m:.35,c:S.col});shake(1+t);sfx('slash');sfx('bolt')}
+/* a shard at the end of its way turns back as a new one, toward where she stands now */
+function mirrorBack(s){const S=JESTER.shard,o=G.players.find(q=>(q.id||1)===s.pid);if(!o||o.deadT>0||o.respawnT>0)return;const x=s.x,y=s.y,L=Math.hypot(o.x-x,o.y-24-y),a=Math.atan2(o.y-24-y,o.x-x),sp=S.sp*S.back;if(L<20)return;
+  G.shots.push(Object.assign({},s,{id:undefined,x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,a,life:L/sp,mir:2,pierce:99,hitTargets:null}))}
+/* whom she can copy: [name of the character, who it is], nearest to where she aims. Another jester lends what she has copied, never her own trick */
+function copyFrom(p){const m=abilAim(p),L=[],see=(o,n)=>{if(n&&ABILITIES[n]&&n!=='Mirror Jester'&&dist(o,p)<=JESTER.range)L.push([n,o,Math.hypot(o.x-m.x,o.y-m.y)])};
+  for(const q of G.players)if(q!==p&&!q.summon&&!(q.deadT>0||q.respawnT>0))see(q,q.cop||q.char);
+  for(const e of G.enemies)if(foeAlive(e)&&!concealed(e,p)&&!(e.pl&&e.pl.summon)){if(e.pl)see(e,e.pl.cop||e.pl.char);else if(e.vill)see(e,e.name)}
+  return L.sort((a,b)=>a[2]-b[2])[0]||null}
+function takeCopy(p){const got=copyFrom(p);if(!got)return false;const [n,o]=got,ab=ABILITIES[n];p.cop=n;p.copT=JESTER.keep;text(p.x,p.y-92,'COPIED: '+ab.n.toUpperCase(),'#ff9ad4',true);text(o.x,o.y-88,'Copied','#ffd0ea');
+  G.fx.push({k:'kit',p:'chain',pts:[[Math.round(o.x),Math.round(o.y)],[Math.round(p.x),Math.round(p.y)]],t:.6,m:.6,c:ab.col},{k:'kit',p:'ice',x:Math.round(p.x),y:Math.round(p.y),r:40,t:.6,m:.6,c:JESTER.shard.col});
+  if(!p.ai)addLog('You copied '+ab.n+'. Press the Ability key again to use it.');sfx('lock');return true}
+/* the copy goes once it has been used (its cooldown runs and nothing of it is still held), or when it was kept too long */
+function copyStep(p,dt){if(!p.cop||p.abil||p.abilCast)return;if((p.abilT||0)>0){p.cop=null;return}p.copT-=dt;if(!(p.copT>0)){p.cop=null;text(p.x,p.y-80,'The copy faded','#d8b0c8')}}
 /* Every hero whose own weapon shoots (Detective, Ranger, Inventor, Falcon EX) gets the same basic attack:
    +1 damage, a push back, and Rapid fire (+2 attack speed after 2 seconds of steady fire). */
 const GUN_BASIC={hit:1,kb:200};
@@ -1605,8 +1913,8 @@ const SLINGER={combo:[2,2,3],reset:.9,pellets:3,spread:.22,sp:640,life:.38,r:4,k
     blasts of a tight stack of pellets that stop what they hit, every cd seconds, mul times a combo blast; gold after 8 s doubles them */
  held:{cd:.6,pellets:7,spread:.3,life:.28,mul:1.6,kb:300}};
 const slinger=p=>!!p&&p.char==='Gunslinger'&&ownWeapon(p,p.weapon),dualOn=p=>abilBuff(p,'dual');
-function slingerBlast(p,a,dmg,i){const C=SLINGER,H=slingerHeld(p)?C.held:null,n=H?H.pellets:C.pellets,sw=H?H.spread:C.spread,fx=Math.cos(a),fy=Math.sin(a);for(let k=0;k<n;k++){const b=a+(n>1?-sw/2+sw*k/(n-1):0),sp=C.sp*rnd(.92,1.08);
-  G.shots.push({x:p.x+fx*24,y:p.y-24+fy*24,vx:Math.cos(b)*sp,vy:Math.sin(b)*sp,r:C.r,from:'p',life:H?H.life*rnd(.9,1.1):C.life,dmg:dmg/n,fx:'pellet',col:p.gAura?'255,208,64':dualOn(p)?'200,150,255':'255,214,140',a:b,kb:H?H.kb:C.kb,small:true,stag:H?1:0,tier:i===2?3:0})}
+function slingerBlast(p,a,dmg,i){const up=upgradeLevel(p,p.weapon),C=SLINGER,H=slingerHeld(p)?C.held:null,n=H?H.pellets:C.pellets,sw=H?H.spread:C.spread,fx=Math.cos(a),fy=Math.sin(a);for(let k=0;k<n;k++){const b=a+(n>1?-sw/2+sw*k/(n-1):0),sp=C.sp*rnd(.92,1.08);
+  G.shots.push({x:p.x+fx*24,y:p.y-24+fy*24,vx:Math.cos(b)*sp,vy:Math.sin(b)*sp,r:C.r,from:'p',life:H?H.life*rnd(.9,1.1):C.life,dmg:dmg/n,fx:'pellet',col:p.gAura?'255,208,64':dualOn(p)?'200,150,255':'255,214,140',a:b,kb:H?H.kb:C.kb,small:true,stag:H?1:0,tier:up||(i===2?3:0),lv:up})}
   muzzle(p.x+fx*30,p.y-24+fy*30,a,'pellet')}
 /* one combo step: the blast (two at once in Dual Guns, circling) and the next step */
 const slingerHeld=p=>(p.holdT||0)>CHARGE.delay;
@@ -1637,7 +1945,7 @@ function rayBeam(p,k){const a=p.face,S=SIG.Inventor;for(const e of onLine(p.x,p.
 function invCharge(p,tier,k){const S=SIG.Inventor,t=Math.max(1,tier||1);if(t>=3){rayBeam(p,k);return}const n0=G.shots.length;chargedShot(p,k);
   for(let i=n0;i<G.shots.length;i++){const s=G.shots[i];if(s.from==='p'){s.kb=Math.max(s.kb||0,S.tierKb[t]);s.slowS=S.tierSlow[t];s.stag=1}}}
 /* the Cyborg ally: a summoned teammate run by the AI, following its Inventor, with +1 on all his stats */
-let summonSeq=300;
+let summonSeq=1e6;// far above the numbers the server gives its players
 function summonAlly(p){const S=SIG.Inventor.ally;G.players=G.players.filter(q=>!(q.summon&&q.owner===(p.id||1)));const q=freshPlayer(S.char);q.id=summonSeq++;q.ai=1;q.summon=1;q.owner=p.id||1;q.summonT=S.dur;q.pname=label(S.char)+' (ally)';
   q.stats=STATS[S.char];q.lvl=p.lvl||1;q.input={s:0,x:0,y:0,ax:0,ay:0,l:false,r:false,sp:false};q.actions=[];achievementInit(q,false);q.boostOf=p.s;const was=G.p;G.p=q;recalc();fillUp(q);G.p=was;
   const at=below(p),o=freeSpot(at.x+40,at.y+10,q.r||13);q.x=o.x;q.y=o.y;G.players.push(q);G.fx.push({k:'ring',x:q.x,y:q.y,r:10,to:90,t:.5,m:.5,c:'#7fffe0'});text(q.x,q.y-90,'CYBORG ONLINE','#7fffe0',true);sfx('boom')}
@@ -1673,9 +1981,9 @@ function callWolf(p){const W=BEAST.wolf,id=p.id||1;G.players=G.players.filter(q=
   const at=below(p),o=freeSpot(at.x+Math.cos(p.face)*46,at.y+Math.sin(p.face)*46,q.r||13);q.x=+o.x.toFixed(1);q.y=+o.y.toFixed(1);G.players.push(q);
   G.fx.push({k:'wolfcall',x:q.x,y:q.y,t:W.rise,m:W.rise});text(q.x,q.y-96,'SPIRIT WOLF','#9fe0ff',true);sfx('wolf_howl');shake(2)}
 function wolfGone(q,own){G.fx.push({k:'ring',x:q.x,y:q.y,r:10,to:80,t:.5,m:.5,c:'#8fd8ff'});glowP(q.x,q.y-16,BEAST.wolf.col,14,120,.7,3);
-  if(own){const ab=abilityOf(own);own.abilT=Math.max(own.abilT||0,((ab&&ab.cd)||SPECIAL_CD)*cdMulOf(own));if(!own.ai&&own===G.p)addLog('Your spirit wolf is gone. Spirit Wolf is ready again in '+Math.ceil(own.abilT)+' seconds.')}}
+  if(own&&!isJester(own)){const ab=abilityOf(own);own.abilT=Math.max(own.abilT||0,((ab&&ab.cd)||SPECIAL_CD)*cdMulOf(own));if(!own.ai&&own===G.p)addLog('Your spirit wolf is gone. Spirit Wolf is ready again in '+Math.ceil(own.abilT)+' seconds.')}}
 /* at the end of a stage every wolf goes, and the Ability is ready at the start of the next one */
-function wolvesLeave(){const gone=G.players.filter(q=>q.pet);if(!gone.length)return;G.players=G.players.filter(q=>!q.pet);for(const q of gone){const own=G.players.find(o=>(o.id||1)===q.owner);if(own)own.abilT=0}}
+function wolvesLeave(){const gone=G.players.filter(q=>q.pet);if(!gone.length)return;G.players=G.players.filter(q=>!q.pet);for(const q of gone){const own=G.players.find(o=>(o.id||1)===q.owner);if(own&&!isJester(own))own.abilT=0}}
 function wolfHit(q,e,bite){const W=BEAST.wolf,a=Math.atan2(e.y-q.y,e.x-q.x),d=basicHit(q)*plus(W.dmg)*W.base*(bite?W.bite:1);q.face=a;q.atkT=.3;q.atkDur=.3;q.bite=bite?1:0;
   hitEnemy(e,d,a,bite?60:240,!bite);if(bite&&!e.dead&&e.kind!=='boss')e.stunT=Math.max(e.stunT||0,W.stun);
   G.fx.push(bite?{k:'wolfbite',x:e.x,y:e.y,a:+a.toFixed(2),t:.3,m:.3}:{k:'ram',x:e.x,y:e.y,a,t:.3,m:.3});sfx('wolf_bite')}
@@ -1714,7 +2022,7 @@ function raiseOne(p,g){const R=SAGE.raise,L=p.risen||(p.risen=[]);if(L.length>=R
 function sageGrave(e){if(e.vill||e.kind==='boss'||e.shade)return;const g={x:+e.x.toFixed(1),y:+e.y.toFixed(1),n:e.mob?e.name:'Skeleton',s:e.mob==='strong'||e.role==='brute'?1:0,t:G.t,st:G.stage};
   for(const q of G.players)if(abilBuff(q,'raise')&&!(q.deadT>0||q.respawnT>0)&&dist(q,g)<SAGE.raise.r&&raiseOne(q,g))return;
   const L=G.graves||(G.graves=[]);L.push(g);if(L.length>SAGE.raise.keep)L.shift()}
-function raiseArm(p){const R=SAGE.raise;p.risen=[];G.graves=(G.graves||[]).filter(g=>{const fresh=g.st===G.stage&&g.t<=G.t&&G.t-g.t<R.grave;return fresh&&!(dist(p,g)<R.r&&raiseOne(p,g))});
+function raiseArm(p){const R=SAGE.raise;p.risen=[];if(G.pvp)for(const a of [2,-2])raiseOne(p,{x:p.x+Math.cos((p.face||0)+a)*44,y:p.y+Math.sin((p.face||0)+a)*44,n:'Skeleton',s:0});G.graves=(G.graves||[]).filter(g=>{const fresh=g.st===G.stage&&g.t<=G.t&&G.t-g.t<R.grave;return fresh&&!(dist(p,g)<R.r&&raiseOne(p,g))});
   text(p.x,p.y-92,'RAISE DEAD','#bfffdc',true);G.fx.push({k:'ring',x:p.x,y:p.y,r:20,to:R.r,t:.7,m:.7,c:'#bfffdc'});sfx('boom')}
 function risenEnd(p){for(const o of p.risen||[])G.fx.push({k:'ring',x:o.x,y:o.y,r:10,to:40,t:.4,m:.4,c:'#bfffdc'});p.risen=null}
 /* the raised minions: walk to the nearest enemy (bosses last) and strike it; with nothing to fight they follow the Sage */
@@ -1829,23 +2137,23 @@ function truckStep(p,dt){const S=SIG.Firefighter.truck,seen=RAMMED.get(p)||new M
     G.fx.push({k:'ram',x:e.x,y:e.y,a,boost:p.boost?1:0,t:.3,m:.3});shake(p.boost?3:2)}}
 /* ---------- AI teammates (single player) ----------
    After choosing single play you can bring 1 to 3 AI teammates, picked at random from your side. They play one level
-   below you with 15% less damage and life, 10% less speed and slower attacks, and they count as party members, so
-   enemies scale up as for a real party. Puzzles that need real teammates (split plates, coils, toxic load)
+   below you with 15% less damage and life, 10% less speed and slower attacks, and each counts as only AI_MATE.weight
+   of a player when enemies scale up, because they fight less well than a person (Phase 21, 2026-12-22: as full players they made every stage harder). Puzzles that need real teammates (split plates, coils, toxic load)
    keep their solo rules, and loot and saves stay yours. They follow you, fight what threatens you, use their charged
    attack and ability now and then, drink a potion when low, and catch up if they fall far behind. */
-const AI_MATE={max:3,lvlGap:1,k:.85,spd:.9,cd:1.15,follow:110,engage:430,leash:950,keep:{shoot:230,spell:220},think:.15};
+const AI_MATE={max:3,weight:.15,up:8,lvlGap:1,k:.85,spd:.9,cd:1.15,follow:110,engage:430,leash:950,keep:{shoot:230,spell:220},think:.15};
 const humans=()=>G.players.filter(q=>!q.ai),soloPlay=()=>humans().length<=1,humanSize=()=>Math.max(1,Math.min(4,humans().length));
 const leadOf=()=>G.players.find(q=>!q.ai)||G.players[0];
 function addCompanions(n){n=clamp(n|0,0,AI_MATE.max);G.players=G.players.filter(q=>!q.ai);if(n&&!G.mp){const lead=leadOf(),pool=Object.keys(ROSTER[factionOf(lead.char)]).filter(c=>c!==lead.char);
-  for(let i=0;i<n&&pool.length;i++){const ch=pool.splice(Math.floor(Math.random()*pool.length),1)[0],q=freshPlayer(ch);q.id=101+i;q.ai=1;q.input={s:0,x:0,y:0,ax:0,ay:0,l:false,r:false,sp:false};q.actions=[];q.pname=label(ch)+' (AI)';q.stats=STATS[ch];achievementInit(q,false);G.players.push(q)}
+  for(let i=0;i<n&&pool.length;i++){const ch=pool.splice(Math.floor(Math.random()*pool.length),1)[0],q=freshPlayer(ch);q.id=101+i;q.ai=1;q.input={s:0,x:0,y:0,ax:0,ay:0,l:false,r:false,sp:false};q.actions=[];q.pname=(NAMES[ch]||label(ch))+' (AI)';q.stats=STATS[ch];achievementInit(q,false);G.players.push(q)}
   aiSync()}rescaleParty()}
 function aiSync(){const lead=leadOf(),was=G.p;G.players.forEach((q,i)=>{if(!q.ai)return;q.lvl=Math.max(1,(lead.lvl||1)-AI_MATE.lvlGap);G.p=q;recalc();fillUp(q);q.deadT=q.respawnT=0;
   const o=freeSpot(lead.x-36*i,lead.y+34,q.r||13);q.x=o.x;q.y=o.y;q.aiIn=null});G.p=was}
 /* AI teammates stay one level below you as you level up, keeping their share of life */
 function aiLevel(){const lead=leadOf(),was=G.p;for(const q of G.players){if(!q.ai)continue;const k=q.s?q.hp/q.s.maxHp:1;q.lvl=Math.max(1,(lead.lvl||1)-AI_MATE.lvlGap);G.p=q;recalc();q.hp=q.s.maxHp*k}G.p=was}
-/* somebody up the watchtower, as those who follow them see it: they wait in the hall by the ladder */
-const below=q=>q&&(q.fz>0||q.cl)?{x:G.safe.x+WATCH.x+74,y:G.safe.y+WATCH.y+100,face:q.face,id:q.id,deadT:q.deadT,respawnT:q.respawnT}:q;
-function aiThink(p,dt){const i=p.aiIn||(p.aiIn={x:0,y:0,ax:p.x,ay:p.y-22,l:false,t:0}),lead=below((p.owner&&G.players.find(q=>(q.id||1)===p.owner))||leadOf());i.t-=dt;
+/* somebody up the watchtower, as those who follow them see it: they wait on the ground by its door */
+const below=q=>{const w=q&&(q.fz>0||q.cl)&&twAt(q),o=w&&twSpot(w,WATCH.r+50);return w?{x:o.x+(w.k==='lone'?40:0),y:o.y+(w.k==='lone'?0:40),face:q.face,id:q.id,deadT:q.deadT,respawnT:q.respawnT}:q};
+function aiThink(p,dt){if(G.pvp){pvpBot(p,dt);return}const i=p.aiIn||(p.aiIn={x:0,y:0,ax:p.x,ay:p.y-22,l:false,t:0}),lead=below((p.owner&&G.players.find(q=>(q.id||1)===p.owner))||leadOf());i.t-=dt;
   if(p.deadT>0||p.respawnT>0||!lead){i.x=i.y=0;i.l=false;return}
   if(!(lead.deadT>0)&&dist(p,lead)>AI_MATE.leash){const o=freeSpot(lead.x-30,lead.y+30,p.r||13);p.x=o.x;p.y=o.y}
   /* stuck behind something while far away: after 2 s without progress, rejoin */
@@ -1924,6 +2232,7 @@ function releaseCharge0(p,c,tier,gk){const k=+(chargePower(c)*tierMul(p,tier)*gk
   if(p.char==='Guardian'){p.cd.slash=Math.max(p.cd.slash,.35);guardCharge(p,tier,k);return}
   if(p.char==='Soul Forger'){p.cd.slash=Math.max(p.cd.slash,.35);forgeCharge(p,tier,k);return}
   if(p.char==='Sage'){sageCharge(p,c,tier,k);return}
+  if(isJester(p)){p.cd.slash=Math.max(p.cd.slash,.35);brokenMirror(p,Math.max(1,tier||1),chargePower(c)*gk);return}
   if(p.char==='Chronomancer'){p.cd.slash=Math.max(p.cd.slash,.35);timeFan(p,Math.max(1,tier||1),chargePower(c)*gk);return}
   if(beastSpear(p)){p.cd.slash=Math.max(p.cd.slash,.35);spearFlurry(p,Math.max(1,tier||1),chargePower(c)*gk);return}
   if(shotUser(p)){p.cd.slash=Math.max(p.cd.slash,.35);chargedShot(p,k);return}
@@ -1942,14 +2251,15 @@ const SHOT_LIFE={gun:1.12,spell:1.1};
 function doAttack(){
   if(G.p.carry||G.p.stunT>0||riding(G.p))return;
   if(hellOn(G.p)){if(!(G.p.hgCd>0)){hellShot(G.p);G.p.hgCd=HELLGUN.cd}return}
+  if(bowOn(G.p)){bowLoose(G.p,0);return}
   if(kitOf(G.p)){doMove('small');return}
   const p=G.p,id=p.weapon,W=WEAPONS[id];if(p.cd.slash>0||p.guard)return;
   if(wolfForm(p)){wolfClaw(p);return}
   if(W.m==='spell'&&p.mana<W.cost)return;
   const cs=comboStep(p,W.cd),ranged=W.m==='shoot'||W.m==='spell';
   if((W.m==='shoot'&&gunHero(p)||p.char==='Sage')&&ownWeapon(p,id))streakTick(p);p.cd.slash=W.cd*cdMulOf(p)/timeHaste(p)/batK(p,'haste')/bzK(p,'haste')/streakHaste(p)/shadeK(p,'haste')/lassoHaste(p)*(p.pov&&!ranged?COMBO3.rest[cs]:1);if(W.m!=='shoot'&&p.char==='Vigilante'&&ownWeapon(p,id))streakTick(p);p.atkT=p.pov?COMBO3.atk[cs]:Math.min(.3,p.cd.slash);p.atkDur=p.atkT;const dmg=weaponDamage(id)*dmgMul()*sigHit(p,id)*(p.empT>0&&p.char==='Ranger'?plus(SIG.Ranger.emp.k):1),vp=sigOf(p)&&sigOf(p).push&&ownWeapon(p,id)?sigOf(p).push:0,up=upgradeLevel(p,id),fx=Math.cos(p.face),fy=Math.sin(p.face);
-  if(up)G.fx.push({k:'ring',x:p.x+fx*12,y:p.y-24+fy*12,r:6,to:22+up*10,t:.24,m:.24,shape:up>=2?'diamond':'circle',c:up===1?'#ffd166':'#80eaff'});
-  if(W.m==='shoot'&&slinger(p)){slingerShot(p,weaponDamage(id)*dmgMul());p.atkL=.08;return}
+  if(up)G.fx.push({k:'ring',x:p.x+fx*12,y:p.y-24+fy*12,r:6,to:26+Math.min(up,5)*7+up,t:.24,m:.24,shape:up>=2?'diamond':'circle',c:WEAPON_LV[up].a});
+  if(W.m==='shoot'&&slinger(p)){slingerShot(p,weaponDamage(id)*dmgMul()*MELEE_UP[up]);p.atkL=.08;return}
   if(W.m==='spell')p.mana-=W.cost;
   if(ranged){const B={id,dmg,up,vp,ranged:1};if(p.pov&&cs)blowAt(p,B,cs);else{p.atkL=.08;shotOut(p,B)}return}
   const pv=!!p.pov,vig=p.char==='Vigilante'&&ownWeapon(p,id),bm=beastSpear(p),mdmg=dmg*MELEE_UP[up]*(pv?POVK.dmg*COMBO3.dmg[cs]*(airborne(p)?POVK.air:1):1),reach=meleeReach(W,up)*(vig?1.15:bm?BEAST.thrust.reach:1)*(pv?POVK.reach*COMBO3.reach[cs]:1),arc=(vig?Math.max(meleeArc(up),SIG.Vigilante.arc):bm?BEAST.thrust.arc:meleeArc(up))*(pv?COMBO3.arc[cs]:1),fin=pv&&cs===2,kb=(vig?SIG.Vigilante.kb:bm?BEAST.thrust.kb:W.m==='shield'?300:W.m==='unarmed'?90:170)*(pv?COMBO3.kb[cs]:1),B={id,mdmg,reach,arc,up,kb,fin,bm};
@@ -1957,14 +2267,17 @@ function doAttack(){
 }
 /* what leaves the hand: a gun's or a bow's shots, or a spell's */
 function shotOut(p,{id,dmg,up,vp}){const W=WEAPONS[id],fx=Math.cos(p.face),fy=Math.sin(p.face);
-  if(W.m==='shoot'){sfx('shot');const sty={bow:'arrow',blaster:'plasma',tommy:'tracer',camera:'flash',wind:'wind'}[id]||'bullet',sp=sty==='arrow'?470:sty==='plasma'?430:sty==='wind'?560:640;for(const off of GUN_UP[up].angles){const a=p.face+off;G.shots.push({x:p.x+fx*24,y:p.y-24+fy*24,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:sty==='plasma'?7:sty==='wind'?8:4,from:'p',life:SHOT_LIFE.gun,hs:p.char,dmg:dmg*GUN_UP[up].damage*(W.tap||1),small:true,kb:ownWeapon(p,id)&&p.char!=='Inventor'&&(sigOf(p)&&sigOf(p).kb||(gunHero(p)?GUN_BASIC.kb:0))||undefined,slowS:ownWeapon(p,id)&&p.char==='Inventor'?SIG.Inventor.slow:undefined,emp:p.empT>0&&p.char==='Ranger'?1:undefined,tier:up,pierce:up>=2&&PIERCING_WEAPONS.has(id)?1:0,piercing:up>=2&&PIERCING_WEAPONS.has(id),fx:sty,col:sty==='wind'?'150,225,255':HERO_COL[p.char]&&ownWeapon(p,id)?HERO_COL[p.char]:sty==='plasma'?'111,220,255':'255,220,120',a})}muzzle(p.x+fx*30,p.y-24+fy*30,p.face,sty);return}
-  if(W.m==='spell'){sfx('bolt');const sage=p.char==='Sage'&&ownWeapon(p,id),sty={book:'arcane',flask:'flask',candle:'ember',staff:'current',cards:'card'}[id]||'orb',cur=sty==='current',v=cur?STAFF.sp:450;for(const off of SPELL_UP[up].angles){const a=p.face+off;G.shots.push({stunP:cur?STAFF.stun:undefined,stunT:cur?STAFF.stunT:undefined,x:p.x+fx*20,y:p.y-24+fy*20,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:6,from:'p',life:SHOT_LIFE.spell,hs:p.char,dmg:dmg*SPELL_UP[up].damage*(W.tap||1),blast:SPELL_UP[up].blast,tier:up,fx:sty,col:sage?SAGE.white:spellCol(p.char,sty),a,hopT:THROWN_HOP[sty]?SHOT_LIFE.spell:0,vpush:vp||undefined,kb:sage?sageKb(p):undefined})}return}
+  if(W.m==='shoot'){sfx('shot');const sty={bow:'arrow',blaster:'plasma',tommy:'tracer',camera:'flash',wind:'wind'}[id]||'bullet',sp=sty==='arrow'?470:sty==='plasma'?430:sty==='wind'?560:640;for(const off of GUN_UP[up].angles){const a=p.face+off;G.shots.push({x:p.x+fx*24,y:p.y-24+fy*24,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:sty==='plasma'?7:sty==='wind'?8:4,from:'p',life:SHOT_LIFE.gun,hs:p.char,dmg:dmg*GUN_UP[up].damage*(W.tap||1),small:true,kb:ownWeapon(p,id)&&p.char!=='Inventor'&&(sigOf(p)&&sigOf(p).kb||(gunHero(p)?GUN_BASIC.kb:0))||undefined,slowS:ownWeapon(p,id)&&p.char==='Inventor'?SIG.Inventor.slow:undefined,emp:p.empT>0&&p.char==='Ranger'?1:undefined,tier:up,lv:up,pierce:up>=2&&PIERCING_WEAPONS.has(id)?1:0,piercing:up>=2&&PIERCING_WEAPONS.has(id),fx:sty,col:sty==='wind'?'150,225,255':HERO_COL[p.char]&&ownWeapon(p,id)?HERO_COL[p.char]:sty==='plasma'?'111,220,255':'255,220,120',a})}muzzle(p.x+fx*30,p.y-24+fy*30,p.face,sty);return}
+  if(W.m==='spell'){sfx('bolt');const sage=p.char==='Sage'&&ownWeapon(p,id),sty={book:'arcane',flask:'flask',candle:'ember',staff:'current',cards:'card'}[id]||'orb',cur=sty==='current',v=cur?STAFF.sp:450;for(const off of SPELL_UP[up].angles){const a=p.face+off;G.shots.push({stunP:cur?STAFF.stun:undefined,stunT:cur?STAFF.stunT:undefined,x:p.x+fx*20,y:p.y-24+fy*20,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:6,from:'p',life:SHOT_LIFE.spell,hs:p.char,dmg:dmg*SPELL_UP[up].damage*(W.tap||1),blast:SPELL_UP[up].blast,tier:up,lv:up,fx:sty,col:sage?SAGE.white:spellCol(p.char,sty),a,hopT:THROWN_HOP[sty]?SHOT_LIFE.spell:0,vpush:vp||undefined,kb:sage?sageKb(p):undefined})}return}
 }
 /* what a melee attack hits, all at once: enemies, people, a webbed ally, and things that break */
-function meleeBlow(p,{id,mdmg,reach,arc,up,kb,fin,bm}){const W=WEAPONS[id],fx=Math.cos(p.face),fy=Math.sin(p.face);p.swingArc=arc;p.swing=.17;p.swingA=p.face;p.swingR=reach;if(p.fz>0)return;let n=0,landed=false;
+function meleeBlow(p,B){LV_NOW=B.up||0;if(isJester(p)&&p.arrow&&p.arrow.t>0)SHOT_NOW={ar:p.arrow.k};/* copied trick arrows go on her knife */try{meleeBlow0(p,B)}finally{LV_NOW=0;SHOT_NOW=null}}
+function meleeBlow0(p,{id,mdmg,reach,arc,up,kb,fin,bm}){const W=WEAPONS[id],fx=Math.cos(p.face),fy=Math.sin(p.face);p.swingArc=arc;p.swing=.17;p.swingA=p.face;p.swingR=reach;if(p.fz>0)return;let n=0,landed=false;
   if(bm)G.fx.push({k:'thrust',x:p.x,y:p.y,a:+p.face.toFixed(3),len:Math.round(reach),t:.18,m:.18,c:'255,240,200'});
   for(const e of G.enemies.slice()){if(e.dead||e.fleshDown||e.scrapDown)continue;const d=dist(e,p);if(d>reach+e.r)continue;const a=Math.atan2(e.y-p.y,e.x-p.x);let da=Math.abs(a-p.face)%TAU;if(da>Math.PI)da=TAU-da;if(da<arc||d<e.r+p.r+4){if(!e.buried)landed=true;hitEnemy(e,mdmg,a,kb,fin);if(fin&&!e.dead)throwFoe(e,COMBO3.toss);if(W.m==='shield'&&up>=2)shieldInterrupt(e);n++}}
   for(const c of G.npcs){if(c.dead)continue;const d=dist(c,p);if(d>reach+10)continue;const a=Math.atan2(c.y-p.y,c.x-p.x);let da=Math.abs(a-p.face)%TAU;if(da>Math.PI)da=TAU-da;if(da<arc)hitNpc(c,mdmg,a,true)}
+  beastArea(q=>dist(q,p)<=reach+q.r&&angGap(Math.atan2(q.y-p.y,q.x-p.x),p.face)<arc);
+  fenceArea(q=>dist(q,p)<=reach+q.r&&angGap(Math.atan2(q.y-p.y,q.x-p.x),p.face)<arc,p);
   webAlly(p,q=>dist(q,p)<=reach+q.r&&angGap(Math.atan2(q.y-p.y,q.x-p.x),p.face)<arc);
   for(const c of (G.props||[])){if(!['pillar','egg','scrapPart'].includes(c.kind)||c.done)continue;const d=dist(c,p);if(d>reach+c.r)continue;const a=Math.atan2(c.y-p.y,c.x-p.x);let da=Math.abs(a-p.face)%TAU;if(da>Math.PI)da=TAU-da;if(da<arc||d<c.r+p.r+4){if(c.kind==='egg')eggHit(c);else if(c.kind==='scrapPart')scrapPartHit(c,p);else pillarHit(c,p,false);n++}}
   if(landed&&W.m==='heal'&&up>=2)weaponHealAlly(p);
@@ -1975,7 +2288,7 @@ function meleeBlow(p,{id,mdmg,reach,arc,up,kb,fin,bm}){const W=WEAPONS[id],fx=Ma
 function blowAt(p,B,cs){const k=COMBO3.land[B.ranged?'r':'m'][cs];B.t=Math.min(k*p.atkT,p.cd.slash*.8);p.atkL=Math.round(B.t/p.atkT*100)/100;p.blow=B}
 function blowStep(p,dt){const B=p.blow;if(!B)return;if(p.deadT>0||p.respawnT>0||p.stunT>0||p.grabT>0||p.guard||p.dashT>0){p.blow=null;return}if((B.t-=dt)>0)return;p.blow=null;if(B.claw)clawHit(p,B.reach,B.cs);else if(B.ranged)shotOut(p,B);else meleeBlow(p,B)}
 /* The spell (Q) was removed on the owner's request (2026-12-16: "remove spell completely"); Q zooms in third person. */
-function explode(s){const p=G.p,R=s.blast||p.s.blast;impact(s,R);bellBlast(s.x,s.y+22,R,p);if(s.vpush)voidPush(s,Math.max(R,46));sfx('boom');shake(s.blast?.8:2);for(const c of G.npcs){if(!c.dead&&Math.hypot(c.x-s.x,c.y-22-s.y)<R)hitNpc(c,s.dmg,Math.atan2(c.y-s.y,c.x-s.x),true)}for(const e of G.enemies.slice()){if(!e.dead&&Math.hypot(e.x-s.x,e.y-22-s.y)<R+e.r){hitEnemy(e,s.dmg,Math.atan2(e.y-s.y,e.x-s.x),s.kb||210,!!s.heavy);if(s.slowS&&!e.dead)e.slowT=Math.max(e.slowT||0,s.slowS)}}}
+function explode(s){const p=G.p,R=s.blast||p.s.blast;impact(s,R);bellBlast(s.x,s.y+22,R,p);if(s.vpush)voidPush(s,Math.max(R,46));sfx('boom');shake(s.blast?.8:2);beastArea(a=>Math.hypot(a.x-s.x,a.y-22-s.y)<R,s.zd?s.z+R:999);if(!(s.zd&&s.z>FENCE.h+R))fenceArea(q=>Math.hypot(q.x-s.x,q.y-22-s.y)<R,{x:s.x-s.vx*.05,y:s.y+22-s.vy*.05});for(const c of G.npcs){if(!c.dead&&Math.hypot(c.x-s.x,c.y-22-s.y)<R)hitNpc(c,s.dmg,Math.atan2(c.y-s.y,c.x-s.x),true)}for(const e of G.enemies.slice()){if(!e.dead&&Math.hypot(e.x-s.x,e.y-22-s.y)<R+e.r){hitEnemy(e,s.dmg,Math.atan2(e.y-s.y,e.x-s.x),s.kb||210,!!s.heavy);if(s.slowS&&!e.dead)e.slowT=Math.max(e.slowT||0,s.slowS)}}}
 const TEAM_ABILITY={bruiser:{n:'Taunt',cd:14,d:'Draw nearby enemies and reduce damage taken.'},striker:{n:'Break',cd:12,d:'Your next hit breaks a target and can interrupt a cast.'},shooter:{n:'Mark',cd:10,d:'Mark an aimed enemy so the party deals more damage.'},medic:{n:'Mend Link',cd:8,d:'Heal the lowest-life nearby ally over time.'},scout:{n:'Rescue Dash',cd:12,d:'Dash to an ally and shield you both.'}};
 function chooseBoon(id){const p=G.p;if(!p.boonPending||(id!=='wide'&&id!=='opening'))return false;const b=p.runBoons||(p.runBoons={wide:0,opening:0});if((b[id]||0)>=3)return false;b[id]=(b[id]||0)+1;p.boonPending=false;achievementUnlock(p,'boon');addLog(id==='wide'?'Dodge protection increased.':'Dodge openings last longer.');writeSave();return true}
 /* One target rule for both the action and the player's target preview. */
@@ -2090,7 +2403,7 @@ function moveDamage(a,key,id){const base=a.char?a.s.dmg*statMul(a,'mag')*(1+(a.s
 function strike(a,shape,dmg,kb){
   const inShape=t=>shape(t.x-a.x,t.y-a.y,t);
   if(a.char){for(const e of G.enemies.slice())if(!e.dead&&inShape(e))hitEnemy(e,dmg,Math.atan2(e.y-a.y,e.x-a.x),kb,!!(a.mv&&a.mv.id!=='small'));
-    for(const c of (G.props||[]))if(!c.done&&inShape(c)){if(c.kind==='bell')bellStrike(c,a);else if(c.kind==='pillar')pillarHit(c,a,!!(a.mv&&a.mv.id!=='small'));else if(c.kind==='egg')eggHit(c);else if(c.kind==='scrapPart')scrapPartHit(c,a)}webAlly(a,inShape);for(const c of G.npcs)if(!c.dead&&inShape(c))hitNpc(c,dmg,Math.atan2(c.y-a.y,c.x-a.x),true)}
+    for(const c of (G.props||[]))if(!c.done&&inShape(c)){if(c.kind==='bell')bellStrike(c,a);else if(c.kind==='pillar')pillarHit(c,a,!!(a.mv&&a.mv.id!=='small'));else if(c.kind==='egg')eggHit(c);else if(c.kind==='scrapPart')scrapPartHit(c,a)}webAlly(a,inShape);beastArea(inShape);fenceArea(inShape,a);for(const c of G.npcs)if(!c.dead&&inShape(c))hitNpc(c,dmg,Math.atan2(c.y-a.y,c.x-a.x),true)}
   else{if(inShape(G.p))hurtPlayer(dmg);for(const c of G.npcs)if(!c.dead&&inShape(c))hitNpc(c,dmg,Math.atan2(c.y-a.y,c.x-a.x),false)}
 }
 function fireMove(a,mv,hitN){
@@ -2123,7 +2436,9 @@ function throwKit(a,side,d,from,col,F){const to=a.char?abilAim(a):{x:G.p.x,y:G.p
     pool:F.pool?{r:F.pool,t:F.t,dps:d*F.dps}:undefined});sfx('bolt')}
 function updateMove(a,dt){const mv=a.mv;if(!mv)return;mv.t+=dt;const M=KIT[mv.key][mv.id];while(mv.hit<M.hits.length&&mv.t>=M.hits[mv.hit]*mv.dur){fireMove(a,mv,mv.hit);mv.hit++}if(mv.t>=mv.dur)a.mv=null}
 function doMove(id){const p=G.p;if(p.carry||!kitOf(p)||p.guard||p.mv||p.stunT>0)return;if(id==='special'){if((p.specT||0)>0)return;p.specT=SPECIAL_CD*cdMulOf(p);G.banner=null}startMove(p,id,mouseAimX());if(id==='special')addLog('Special attack used. Ready again in '+Math.round(SPECIAL_CD*p.s.cdMul)+' seconds.')}
-const mouseAimX=()=>{const p=G.p;return touchMode?p.x+Math.cos(p.face):mouse.x};
+/* fingers aim by themselves at the nearest enemy, except in third and first person, where the crosshair does (owner 2026-12-23) */
+const touchAuto=()=>touchMode&&!(G.p&&G.p.pov);
+const mouseAimX=()=>{const p=G.p;return touchAuto()?p.x+Math.cos(p.face):mouse.x};
 /* ---------- Abilities ----------
    C readies the ability: it locks a target, picks an ally, aims a spot or line, grabs an enemy, or starts a
    buff. A left click uses it (online, the attack input; on touch, tapping Ability again). C again cancels an
@@ -2187,9 +2502,9 @@ const ABILITIES={
  'Shadow Monarch':defAbility('bat','Vampire Form','Blood Burst'),Puppeteer:defAbility('hurl','String Grab','Fling',{col:'237,147,255'}),'Void Empress':defAbility('voidfield','Void Field','Open Void',{r:270,d:'Aim a spot in range. Using it opens a wide void: every enemy inside is trapped for 5 seconds while small voids strike it from all sides, one strike per player level (3 to 12), each +3.'}),'Plague Doctor':defAbility('heal','Triage','Black Remedy',{col:'169,227,117'}),
  'Mad Scientist':defAbility('stun','Tesla Lock','Arc Shock',{chain:2,col:'101,245,236'}),'Demon Knight':defAbility('leap','Hellmark','Infernal Leap',{col:'255,126,66'}),'Gravity Weaver':defAbility('push','Gravity Ring','Repel'),'Mecha Tyrant':defAbility('titan','Overcharge','Iron Stomp'),
  'Chrono Thief':defAbility('blitz','Haste','Time Dash',{col:'255,214,111'}),'Swarm Queen':defAbility('pool','Swarm Mark','Release Swarm',{col:'229,221,98'}),'Ice Archmage':defAbility('stun','Frost Lock','Freeze',{freeze:1,col:'168,232,255'}),'Deep Siren':defAbility('hook','Siren Lure','Undertow',{col:'110,230,255'}),
- 'Ash Shaman':defAbility('pool','Ash Circle','Eruption',{col:'255,120,60'}),'Soul Forger':defAbility('anvil','Soul Anvil','Temper'),'Mirror Jester':defAbility('decoy','Mirror Image','Swap',{col:'255,118,193'}),'Cyber Priest':defAbility('heal','Diagnose','Full Restore',{col:'111,224,216'})
+ 'Ash Shaman':defAbility('pool','Ash Circle','Eruption',{col:'255,120,60'}),'Soul Forger':defAbility('anvil','Soul Anvil','Temper'),'Mirror Jester':defAbility('decoy','Mirror Copy','Swap',{col:'255,118,193',d:'Copies the Ability of the player nearest your aim, friend or opponent, or of an enemy villain. It is yours for one use: press again to ready it. With nobody near, you leave a mirror image of yourself instead; the finisher swaps you back to it and it bursts.'}),'Cyber Priest':defAbility('heal','Diagnose','Full Restore',{col:'111,224,216'})
 };
-const abilityOf=p=>ABILITIES[p.char]||null;
+const abilityOf=p=>p.cop&&ABILITIES[p.cop]||ABILITIES[p.char]||null;
 /* Buffs and grabs are already running once readied, so pressing C again fires their finisher instead of cancelling. */
 const hasFinisher=ab=>ab.aim==='self'||ab.aim==='grab';
 const abilFoe=new WeakMap();
@@ -2210,9 +2525,9 @@ function staminaStep(p,dt){if(p.stam===undefined)p.stam=stamMax(p);if(p.stamina=
   else{p.sprintT=0;p.stamRest=(p.stamRest||0)+dt;if(p.stamRest>=STAMINA.delay)p.stam=Math.min(stamMax(p),p.stam+stamRegen(p)*dt)}}
 function useTonic(){const p=G.p;if(!(p.stamina>0)||p.stam>=stamMax(p))return;p.stamina--;p.stam=stamMax(p);p.pickT=.4;p.pillT=.8;p.pillC='155,227,106';text(p.x,p.y-72,'Stamina Tonic','#9be36a',true);sfx('loot');dirty()}
 /* How fast this player runs right now. The server moves players with it and the browser predicts with it, so the two agree. */
-const paceOf=(p,guard,drag)=>envSpeed(p)*p.s.speed*abilSpeed(p)*STAMINA.walk*STAMINA.mul[runTier(p)]*(auraHas(p,'scout')?1.08:1)*(drag?.5:1)*(p.fastT>0?1.4:1)*(p.bootsT>0?1+LOOT_BUFF.boots:1)*(guard?.55:1)*(p.mv?.3:1)*(p.beam?0:p.chg>0?CHARGE.slow:1)*chainBonus().spd*timeHaste(p)*sigSpeed(p);
+const paceOf=(p,guard,drag)=>envSpeed(p)*p.s.speed*abilSpeed(p)*STAMINA.walk*STAMINA.mul[runTier(p)]*(auraHas(p,'scout')?1.08:1)*(drag?.5:1)*(p.fastT>0?1.4:1)*(p.bootsT>0?1+LOOT_BUFF.boots:1)*(guard?.55:1)*(p.mv?.3:1)*(p.beam?0:p.chg>0?CHARGE.slow:1)*chainBonus().spd*timeHaste(p)*sigSpeed(p)*(swims(p)?SWIM.mul:1);
 let sprintKey=false;
-const canSprint=(p,v)=>sprintKey&&!!(v.x||v.y)&&!p.guard&&!mouse.left&&!touchHold.slash&&!(p.dashT>0)&&!p.mv&&!p.carry&&!(p.stunT>0)&&(p.stam===undefined||p.stam>0);
+const canSprint=(p,v)=>sprintKey&&!!(v.x||v.y)&&!swims(p)&&!p.guard&&!mouse.left&&!touchHold.slash&&!(p.dashT>0)&&!p.mv&&!p.carry&&!(p.stunT>0)&&(p.stam===undefined||p.stam>0);
 /* An ability hits for ten basic attacks: a basic hit is a tenth of an ability. The basic hit is the character's own
    weapon (or the small move of an asset villain), so both grow together with level, stats, skills and upgrades. */
 const ABILITY_BASIC_X=10;
@@ -2220,7 +2535,7 @@ const ABILITY_BASIC_X=10;
 const basicHit=p=>{const k=kitOf(p);return k?moveDamage(p,k,'small'):weaponDamage(weaponOf(p.char))*dmgMul()};
 const abilityDamage=p=>basicHit(p)*ABILITY_BASIC_X;
 /* Where the player is aiming: the mouse, or on touch a dragged point, else the nearest enemy */
-function abilAim(p){if(!touchMode)return{x:mouse.x,y:mouse.y};if(touchAim)return touchAim;const n=nearestEnemy();return n?{x:n.x,y:n.y}:{x:p.x+Math.cos(p.face)*200,y:p.y+Math.sin(p.face)*200}}
+function abilAim(p){if(!touchAuto())return{x:mouse.x,y:mouse.y};if(touchAim)return touchAim;const n=nearestEnemy();return n?{x:n.x,y:n.y}:{x:p.x+Math.cos(p.face)*200,y:p.y+Math.sin(p.face)*200}}
 function clampRange(p,pt,range){const a=Math.atan2(pt.y-p.y,pt.x-p.x),d=Math.min(range,Math.hypot(pt.x-p.x,pt.y-p.y));return{x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d}}
 const foeAlive=e=>!!e&&!e.dead&&!e.fleshDown&&!e.scrapDown;
 function markTarget(p,ab){const aim=abilAim(p);let best=null,bd=Infinity;for(const e of G.enemies){if(!foeAlive(e)||concealed(e,p)||dist(e,p)>ab.range||!inSight(p,e))continue;const d=Math.hypot(e.x-aim.x,e.y-aim.y);if(d<bd){bd=d;best=e}}return best}
@@ -2238,9 +2553,9 @@ const abilityBlocked=p=>p.carry||p.stunT>0||p.hushT>0||p.guard||p.mv||p.ult||G.m
 function abilityEnd(p){const e=abilFoe.get(p);if(e&&p.abil&&p.abil.aim==='grab')e.stunT=Math.max(e.stunT||0,.4);p.abil=null;abilFoe.delete(p)}
 /* what can't be done on top of the watchtower: driving, grabbing, and leaping off */
 const upNo=(p,ab)=>!(p.fz>0)?'':ab.fx==='truck'?'No room up here':ab.aim==='grab'?'Nobody to grab up here':ab.fx==='leap'||ab.fx==='dive'?'Not from up here':'';
-function doAbility(v){const p=G.p,ab=abilityOf(p);if(!ab||abilityBlocked(p)||p.abilCast)return;if(ab.fx==='quiver'){quiverAbility(p,v);return}
+function doAbility(v){const p=G.p,ab=abilityOf(p);if(!ab||abilityBlocked(p)||p.abilCast)return;if(isJester(p)&&!p.cop&&!p.abil&&!((p.abilT||0)>0)&&takeCopy(p))return;if(ab.fx==='quiver'){quiverAbility(p,v);return}
   if(upNo(p,ab)){if(p.abil&&ab.aim!=='self')abilityEnd(p);text(p.x,p.y-70,upNo(p,ab),'#ffb080');return}
-  if(ab.fx==='spiritwolf'){if(petOf(p)){text(p.x,p.y-70,'Your wolf is already out','#9fd8ff');return}if((p.abilT||0)>0){addLog(ab.n+' ready in '+Math.ceil(p.abilT)+' seconds.');return}callWolf(p);return}
+  if(ab.fx==='spiritwolf'){if(petOf(p)){text(p.x,p.y-70,'Your wolf is already out','#9fd8ff');return}if((p.abilT||0)>0){addLog(ab.n+' ready in '+Math.ceil(p.abilT)+' seconds.');return}callWolf(p);if(p.cop){const w=petOf(p);if(w)w.summonT=JESTER.wolf;p.abilT=SPECIAL_CD*cdMulOf(p)}return}
   if(p.abil){if(hasFinisher(ab))doUse();else abilityEnd(p);return}
   if((p.abilT||0)>0){addLog(ab.n+' ready in '+Math.ceil(p.abilT)+' seconds.');return}
   const a={fx:ab.fx,aim:ab.aim,t:ab.dur||ABILITY_ARMED,armed:0,x:p.x,y:p.y};if(p.fz>0)a.z=p.fz;
@@ -2322,7 +2637,7 @@ const ABILITY_FIRE={
    for(const e of G.enemies.slice()){if(!foeAlive(e)||dist(e,p)>ab.r+(e.r||14))continue;hitEnemy(e,d*.3,Math.atan2(e.y-p.y,e.x-p.x),0,true);if(!e.dead){timeStop(e,CHRONO.field.stop,p.id||1);n++}}
    for(const q of G.players)if(!(q.deadT>0||q.respawnT>0)){q.timeBuffT=dur;q.timeBuffK=k}
    G.fx.push({k:'timefield',x:p.x,y:p.y,r:ab.r,t:1,m:1});text(p.x,p.y-90,'TIME STOP','#9ff0ff',true);shake(6);sfx('boom')},
- mark(p,ab,c,d){const e=abilFoe.get(p);if(!foeAlive(e))return;const kill=e.kind!=='boss'&&!e.vill&&e.hp<e.maxHp*EXECUTE_BELOW;hitEnemy(e,kill?e.hp+1:d,Math.atan2(e.y-p.y,e.x-p.x),220,true);if(kill&&!e.dead){e.hp=0;killEnemy(e)}text(e.x,e.y-90,kill?'EXECUTED':'CASE CLOSED','#ffcf70',true);fxAt(e.x,e.y,ab.col,14);shake(5)},
+ mark(p,ab,c,d){const e=abilFoe.get(p);if(!foeAlive(e))return;const kill=e.kind!=='boss'&&!e.vill&&!e.pl&&e.hp<e.maxHp*EXECUTE_BELOW;hitEnemy(e,kill?e.hp+1:d,Math.atan2(e.y-p.y,e.x-p.x),220,true);if(kill&&!e.dead){e.hp=0;killEnemy(e)}text(e.x,e.y-90,kill?'EXECUTED':'CASE CLOSED','#ffcf70',true);fxAt(e.x,e.y,ab.col,14);shake(5)},
  pool(p,ab,c,d){G.hazards.push({x:c.x,y:c.y,r:ab.r,t:4.2,dps:d*.5/9,from:'p',pid:p.id,col:ab.col});blast(c.x,c.y,ab.r,d*.5,140,0);fxAt(c.x,c.y,ab.col,26);shake(4)},
  souls(p,ab,c,d){const e=abilFoe.get(p);for(let i=0;i<ab.count;i++){const a=p.face+(i-(ab.count-1)/2)*.45;G.shots.push({x:p.x+Math.cos(a)*18,y:p.y-30+Math.sin(a)*10,vx:Math.cos(a)*300,vy:Math.sin(a)*300,r:7,from:'p',life:2.4,dmg:d*.28,small:true,fx:'skull',col:ab.col,a,home:1,homeT:i===0&&foeAlive(e)?1:0,kb:120,stag:1,pid:p.id||0})}fxAt(p.x,p.y-24,ab.col,18);sfx('bolt');shake(3)},
  rain(p,ab,c,d){for(let i=0;i<ab.count;i++){const ang=i/ab.count*TAU+rnd(-.3,.3),rr=i===0?0:rnd(ab.r*.45,ab.r);lobFlask(p,{x:c.x+Math.cos(ang)*rr,y:c.y+Math.sin(ang)*rr},d*.12,{blast:70,pool:72,t:3.6,dps:.06,sp:360},ab.col)}sfx('bolt');shake(3)},
@@ -2362,18 +2677,18 @@ function singStep(p,dt){const S=p.sing,ab=ABILITY_FX.singularity;S.t-=dt;S.tick-
   for(const e of G.enemies){if(!foeAlive(e))continue;const r=Math.hypot(e.x-S.x,e.y-S.y);if(r<ab.r&&r>12){const k=e.kind==='boss'?.25:1;move(e,(S.x-e.x)/r*190*k*dt,(S.y-e.y)/r*190*k*dt)}}
   if(S.tick<=0){S.tick=.5;for(const e of G.enemies.slice())if(foeAlive(e)&&Math.hypot(e.x-S.x,e.y-S.y)<ab.r*.6)hitEnemy(e,S.d*.08,Math.atan2(S.y-e.y,S.x-e.x),0,false)}
   if(S.t<=0){blast(S.x,S.y,120,S.d*.6,260,.6);fxAt(S.x,S.y,ab.col,30);shake(7);sfx('boom');p.sing=null}}
-function tickAbility(p,dt){p.abilT=Math.max(0,(p.abilT||0)-dt);if(p.dive)diveStep(p,dt);if(p.sing)singStep(p,dt);if(p.voidF)voidStep(p,dt);if(p.meteor)meteorStep(p,dt);if(p.risen)risenStep(p,dt);tankStep(p,dt);blazeStep(p,dt);poisonStep(p,dt);if(p.arrow&&(p.arrow.t-=dt)<=0){p.arrow=null;text(p.x,p.y-80,'Arrows back to normal','#e8dcc0')}if(riding(p))truckStep(p,dt);const ab=abilityOf(p);if(!ab)return;
+function tickAbility(p,dt){p.abilT=Math.max(0,(p.abilT||0)-dt);copyStep(p,dt);if(p.dive)diveStep(p,dt);if(p.sing)singStep(p,dt);if(p.voidF)voidStep(p,dt);if(p.meteor)meteorStep(p,dt);if(p.risen)risenStep(p,dt);tankStep(p,dt);blazeStep(p,dt);poisonStep(p,dt);if(p.arrow&&(p.arrow.t-=dt)<=0){p.arrow=null;text(p.x,p.y-80,'Arrows back to normal','#e8dcc0')}if(riding(p))truckStep(p,dt);const ab=abilityOf(p);if(!ab)return;
   const c=p.abilCast;if(c){const e=abilFoe.get(p);if(c.aim==='foe'&&foeAlive(e)&&!c.fly){c.x=e.x;c.y=e.y}
     let land=false;if(c.fly)land=flyShot(p,ab,c,dt,abilityDamage(p));else{c.t-=dt;if(c.t<=0){if(ab.shot)launchShot(p,ab,c);else land=true}}
     if(land){p.abilCast=null;const kf=abilFoe.get(p)||(typeof LASSO!=='undefined'&&LASSO.get(p))||null;ABILITY_FIRE[c.fx](p,ab,c,abilityDamage(p));kitFire(p,'f',c,kf);if(c.aim==='foe')abilFoe.delete(p);shotHits.delete(p)}}
   const a=p.abil;if(!a)return;a.t-=dt;a.armed+=dt;if(a.t<=0||p.carry){abilityEnd(p);return}
   if(a.aim==='foe'){if(!c){const e=foeValid(p,ab);if(e){a.x=e.x;a.y=e.y}}}
-  else if(a.aim==='grab'){const e=foeValid(p,ab);if(e){e.x=p.x+Math.cos(p.face)*26;e.y=p.y-2;e.stunT=Math.max(e.stunT||0,.2);a.x=e.x;a.y=e.y}}
+  else if(a.aim==='grab'){const e=foeValid(p,ab);if(e){if(e.pl&&!pvpHold(p,e)){abilityEnd(p);return}e.x=p.x+Math.cos(p.face)*26;e.y=p.y-2;if(!e.pl)e.stunT=Math.max(e.stunT||0,.2);a.x=e.x;a.y=e.y}}
   else if(a.aim==='ally'){const q=G.players.find(o=>(o.id||0)===a.pid);if(q){a.x=q.x;a.y=q.y}}
   else if(a.aim==='spot')Object.assign(a,clampRange(p,abilAim(p),ab.range));
   else if(a.aim==='line'){const m=abilAim(p);a.a=Math.atan2(m.y-p.y,m.x-p.x);a.x=p.x+Math.cos(a.a)*ab.len;a.y=p.y+Math.sin(a.a)*ab.len}
   else if(ab.fx!=='decoy'){a.x=p.x;a.y=p.y}
-  if(ab.fx==='vanish'||ab.fx==='shade')p.inv=Math.max(p.inv,.15)}
+  if((ab.fx==='vanish'||ab.fx==='shade')&&!G.pvp)p.inv=Math.max(p.inv,.15)}
 /* ---------- Voice-over: the browser's built-in speech, plus a synth stinger that always plays ---------- */
 let VOICE=null;
 function pickVoice(){if(!('speechSynthesis'in window))return null;const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));return vs.find(v=>/daniel|alex|fred|ralph|male|david|george/i.test(v.name))||vs[0]||null}
@@ -2387,10 +2702,10 @@ function pumpAudio(){while(audioBusy<3&&AUDIO_Q.length){const j=AUDIO_Q.shift();
 function loadVoices(){Object.entries(VOICE_CLIPS).forEach(([k,url])=>queueAudio(url,b=>{VOICE_BUF[k]=b}))}
 /* Recorded lines play through the game's audio. The browser's own speech is only the backup. */
 function voice(text){if(muted)return;if(typeof announceTier==='function'&&announceTier(text))return;(window.__voiceLog=window.__voiceLog||[]).push(text);const buf=VOICE_BUF[text.toLowerCase().replace(/\W+/g,'-').replace(/^-|-$/g,'')];
-  if(buf&&ac){try{if(voiceSrc)voiceSrc.stop();const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;s.playbackRate.value=.94;g.gain.value=.9;s.connect(g).connect(ac.destination);s.start();voiceSrc=s;window.__voicePlayed=(window.__voicePlayed||0)+1;return}catch(e){}}
+  if(buf&&ac){try{if(voiceSrc)voiceSrc.stop();const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;s.playbackRate.value=.94;g.gain.value=.9;s.connect(g).connect(mainOut());s.start();voiceSrc=s;window.__voicePlayed=(window.__voicePlayed||0)+1;return}catch(e){}}
   if(!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);VOICE=VOICE||pickVoice();if(VOICE)u.voice=VOICE;u.pitch=.55;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
-function tone(a,b,d,t,v,at=0){if(muted||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;o.type=t;o.frequency.setValueAtTime(a,n);o.frequency.exponentialRampToValueAtTime(b,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch(e){}}
-function noiseHit(d,v){if(muted||!ac)return;try{const len=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,len,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<len;i++)c[i]=(Math.random()*2-1)*(1-i/len);const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(ac.destination);s.start()}catch(e){}}
+function tone(a,b,d,t,v,at=0){if(muted||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;o.type=t;o.frequency.setValueAtTime(a,n);o.frequency.exponentialRampToValueAtTime(b,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(mainOut());o.start(n);o.stop(n+d)}catch(e){}}
+function noiseHit(d,v){if(muted||!ac)return;try{const len=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,len,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<len;i++)c[i]=(Math.random()*2-1)*(1-i/len);const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(mainOut());s.start()}catch(e){}}
 function stinger(level){const base=220*Math.pow(1.12,level);[0,.09,.18].forEach((at,i)=>tone(base*(1+i*.5),base*(1+i*.5)*1.02,.16,'square',.035,at))}
 /* ---------- Kill combo ---------- */
 const COMBO_WINDOW=6;
@@ -2442,7 +2757,7 @@ function doUlt(){
 function tickUlt(dt){const u=G.p.ult,p=G.p;u.t+=dt;p.inv=Math.max(p.inv,.3);if(p.mv)p.mv.t=Math.min(p.mv.dur*.98,u.t/ULT_LEN*p.mv.dur);else p.castT=.3;
   while(u.hit<ULT_HITS.length&&u.t>=ULT_HITS[u.hit]){ultHit(u,u.hit);u.hit++}
   if(u.t>=ULT_LEN){G.p.ult=null;p.mv=null}}
-const bossUltDamage=(e,d)=>e.maxHp*.04/partySize();
+const bossUltDamage=(e,d)=>e.maxHp*.04/partyWeight();
 /* One ultimate hit, with the link bonus applied once, after the boss share is worked out. */
 function ultDmgFor(e,p,lb){const sk=Math.max(...Object.values(p.stats)),d=p.s.dmg*STAT_MUL[sk-1]*dmgMul()*6;
   return e&&e.kind==='boss'?bossUltDamage(e,d)*(1+lb):d*(1+lb)}
@@ -2451,7 +2766,7 @@ function ultHit(u,n){
   shake(12);tone(70,28,.5,'sawtooth',.09);noiseHit(.45,.13);
   if(n===0){kitFire(p,'u');G.shots=G.shots.filter(s=>s.from!=='e');G.hazards=(G.hazards||[]).filter(h=>h.from!=='e')}
   G.fx.push({k:'ultStyle',x:p.x,y:p.y-30,t:.55,m:.55,char:p.char,phase:'burst',beat:n,c:u.col});
-  for(const e of G.enemies.slice()){if(e.dead||e.fleshDown||e.scrapDown||dist(e,p)>ULT_RADIUS)continue;const a=Math.atan2(e.y-p.y,e.x-p.x);G.fx.push({k:'ultStyle',x:e.x,y:e.y-25,t:.4,m:.4,char:p.char,phase:'impact',c:u.col});glowP(e.x,e.y-30,u.col,8,190,.5,4);const hp=e.fleshSplit&&G.flesh?G.flesh.one.fleshTotal:e.hp;hitEnemy(e,ultDmgFor(e,p,lb),a,260,true);const after=e.fleshSplit&&G.flesh?G.flesh.one.fleshTotal:e.hp;if(G.link&&G.link.ids.includes(p.id)&&!e.dead&&!e.fleshDown)G.link.hits.push({e,p,base:Math.max(0,hp-after)/(1+lb),bonus:lb})}
+  for(const e of G.enemies.slice()){if(e.dead||e.fleshDown||e.scrapDown||dist(e,p)>(G.pvp?VERSUS.ultR:ULT_RADIUS))continue;const a=Math.atan2(e.y-p.y,e.x-p.x);G.fx.push({k:'ultStyle',x:e.x,y:e.y-25,t:.4,m:.4,char:p.char,phase:'impact',c:u.col});glowP(e.x,e.y-30,u.col,8,190,.5,4);const hp=e.fleshSplit&&G.flesh?G.flesh.one.fleshTotal:e.hp;hitEnemy(e,ultDmgFor(e,p,lb),a,260,true);const after=e.fleshSplit&&G.flesh?G.flesh.one.fleshTotal:e.hp;if(G.link&&G.link.ids.includes(p.id)&&!e.dead&&!e.fleshDown)G.link.hits.push({e,p,base:Math.max(0,hp-after)/(1+lb),bonus:lb})}
   for(const c of (G.props||[]).slice())if(c.kind==='scrapPart'&&!c.done&&dist(c,p)<ULT_RADIUS)scrapPartHit(c,p);bellBlast(p.x,p.y,Math.sqrt(ULT_RADIUS**2-(p.fz||0)**2),p);
   for(const c of G.npcs)if(!c.dead&&dist(c,p)<ULT_RADIUS)hitNpc(c,d,Math.atan2(c.y-p.y,c.x-p.x),true);
 }
@@ -2471,7 +2786,7 @@ function linkEffect(L,t){
   for(const q of G.players)if(L.ids.indexOf(q.id)>=0)text(q.x,q.y-118,t[2].toUpperCase()+' LINK · +'+Math.round(t[1]*100)+'%','#8fe6ff',true);
   sfx('link_'+t[2].toLowerCase().replace(' ','_'));
 }
-function openLink(p){
+function openLink(p){if(G.pvp)return;
   const L=G.link;
   if(L&&L.t>0){
     if(L.ids.indexOf(p.id)>=0)return;
@@ -2491,6 +2806,7 @@ const guardArmor=p=>(8+p.stats.grd*10+p.lvl*1.4)*(p.weapon==='shield'?1.6:1)*p.s
    until it is let go (climbHold), or somebody who backed up to the ladder would climb straight down again. */
 let climbHold=false;
 function moveVec(){if(G&&G.p&&G.p.cl){if(joy.on)return{x:0,y:clamp(joy.dy*Math.cos(moveRot)-joy.dx*Math.sin(moveRot),-1,1)};const dn=keys.has('KeyS')||keys.has('ArrowDown');if(!dn)climbHold=false;return{x:0,y:(dn&&!climbHold?1:0)-(keys.has('KeyW')||keys.has('ArrowUp')?1:0)}}
+  {const q=typeof cineVec==='function'&&cineVec();if(q)return q}/* the cinematic view: the way the hero faces (views.js) */
   let x=0,y=0;if(keys.has('KeyA')||keys.has('ArrowLeft'))x--;if(keys.has('KeyD')||keys.has('ArrowRight'))x++;if(keys.has('KeyW')||keys.has('ArrowUp'))y--;if(keys.has('KeyS')||keys.has('ArrowDown'))y++;if(moveRot&&(x||y)){const c=Math.cos(moveRot),s=Math.sin(moveRot),nx=x*c-y*s;y=x*s+y*c;x=nx}if(joy.on){x=joy.dx;y=joy.dy}const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return{x,y}}
 /* The dodge (owner request 2026-12-02): a burst that starts fast and eases out, instead of a slow even slide.
    t: seconds, v: starting speed, fall: how much of that speed is gone at the end. net.js predicts with the same numbers. */
@@ -2562,7 +2878,26 @@ function lootTick(p,dt){for(const k of LOOT_BUFFS)if(p[k]>0)p[k]=Math.max(0,p[k]
 const HELLGUN={id:'hellfire',n:'Arma pesada incendiaria especial',ammo:10000,cd:.1,spread:.06,sp:760,life:.85,reach:30,kb:20,shake:.9,burn:{t:3,tick:.4,k:.3}};
 const hellOn=p=>!!p&&p.hg>0&&p.weapon===HELLGUN.id,gunNear=p=>p.fz>0?undefined:G.loot.find(l=>l.kind==='hgun'&&dist(l,p)<HELLGUN.reach+(p.r||13));
 const commas=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',');
-function gunUse(){const p=G.p;if(!p||p.deadT>0||p.respawnT>0||p.summon||p.ai)return false;if(hellOn(p)){gunDrop(p,true);return true}
+/* ---- The watcher's bow (owner request 2026-12-22) ----
+   On about half the visits to a stage a bow and its arrows lie on top of the watchtower, and nothing says whether they do. The gun's key (E)
+   takes it and puts it down again, up there or anywhere. An arrow does your own ordinary hit plus `plus`, and each full second the string
+   is held adds `per`. It is drawn by holding the attack and let fly by letting go; zoom and slow motion work as with any bow.
+   p.wb: holding it; the weapon in the hand is the ordinary 'bow', and wbPrev is what was there before. The arrows never run out. */
+const WBOW={n:"Watcher's bow",chance:.5,plus:2,per:1,reach:18,cd:.35,sp:640,far:1180,life:1.3};
+const bowOn=p=>!!p&&!!p.wb&&p.weapon==='bow',bowNear=p=>!p||p.cl||airborne(p)?undefined:G.loot.find(l=>l.kind==='tbow'&&!(l.fz>0)===!(p.fz>0)&&dist(l,p)<WBOW.reach+(p.r||13));
+/* the two things on the ground that E takes, and the two it puts down */
+const armOn=p=>hellOn(p)||bowOn(p),armNear=p=>gunNear(p)||bowNear(p);
+function bowPlace(){const L=towers();if(!L.length||G.relax||G.story||G.players.some(q=>q.wb)||!(Math.random()<WBOW.chance))return;/* on top of either tower */const w=L[Math.random()*L.length|0];G.loot.push({kind:'tbow',x:w.x,y:w.y-16,fz:WATCH.h,t:0})}
+function bowTake(p,l){G.loot.splice(G.loot.indexOf(l),1);p.wb=1;p.wbPrev=p.weapon;p.weapon='bow';p.chg=p.chgTier=p.holdT=p.atkBuf=0;text(p.x,p.y-80,WBOW.n,'#ffe9a0');sfx('loot');dirty()}
+function bowDrop(p,quiet){p.wb=0;p.chg=p.chgTier=p.holdT=0;p.weapon=p.weapons.includes(p.wbPrev)?p.wbPrev:'fists';p.wbPrev=undefined;const up=p.fz>=WATCH.h,s=up?{x:p.x,y:p.y}:freeSpot(p.x,p.y+6,10);
+  G.loot.push(Object.assign({kind:'tbow',x:+s.x.toFixed(1),y:+s.y.toFixed(1),t:0},up?{fz:WATCH.h}:{}));if(!quiet)sfx('hover');dirty()}
+const bowDmg=(p,t)=>basicHit(p)+WBOW.plus+WBOW.per*Math.floor(t);
+function bowHold(p,held,dt){if(held){if(!p.holdT&&p.cd.slash>0)return;const a=Math.floor(p.holdT||0);p.holdT=(p.holdT||0)+dt;p.chg=clamp(p.holdT,.02,1);const b=Math.floor(p.holdT);if(b>a)text(p.x,p.y-78,'+'+(WBOW.plus+WBOW.per*b),'#ffe9a0');return}
+  const t=p.holdT||0;p.holdT=p.chg=p.chgTier=0;if(t>0)bowLoose(p,t)}
+function bowLoose(p,t){if(p.cd.slash>0)return;p.cd.slash=WBOW.cd*cdMulOf(p);p.atkT=p.atkDur=.28;p.atkL=.08;const a=p.face,fx=Math.cos(a),fy=Math.sin(a),long=t>=1,sp=long?WBOW.far:WBOW.sp;
+  G.shots.push({x:p.x+fx*24,y:p.y-24+fy*24,vx:fx*sp,vy:fy*sp,r:5,from:'p',life:long?1.95:WBOW.life,hs:p.char,dmg:bowDmg(p,t),flat:1,small:true,kb:140,fx:'arrow',col:'255,226,150',a,long:long?1:undefined,big:long?1:undefined});
+  sfx('shot');muzzle(p.x+fx*30,p.y-24+fy*30,a,'arrow')}
+function gunUse(){const p=G.p;if(!p||p.deadT>0||p.respawnT>0||p.summon||p.ai||p.cl)return false;if(bowOn(p)){bowDrop(p);return true}{const b=hellOn(p)||airborne(p)?null:bowNear(p);if(b){bowTake(p,b);return true}}if(hellOn(p)){gunDrop(p,true);return true}
   const l=gunNear(p);if(!l||riding(p)||wolfForm(p))return false;G.loot.splice(G.loot.indexOf(l),1);
   p.hg=Math.max(1,Math.min(HELLGUN.ammo,l.ammo|0));p.hgPrev=p.weapon;p.weapon=HELLGUN.id;p.hgCd=0;p.chg=0;p.chgTier=0;p.holdT=0;p.atkBuf=0;
   text(p.x,p.y-88,HELLGUN.n,'#ff6a3a',true);text(p.x,p.y-68,commas(p.hg)+' rounds','#ffb080');addLog((p.pname||p.char)+' took the '+HELLGUN.n+' ('+commas(p.hg)+' rounds).');sfx('hgpick');dirty();return true}
@@ -2585,6 +2920,7 @@ function hellBurn(e,dt){if(!(e.hbT>0))return;if(!foeAlive(e)){e.hbT=0;return}e.h
   const q=G.players.find(q=>(q.id||1)===e.hbBy);if(!q)return;const keep=G.p;G.p=q;HELL_HIT='burn';BLAZE_TICK=true;try{hitEnemy(e,e.hbD,0,0,false)}finally{BLAZE_TICK=false;HELL_HIT='';G.p=keep}}
 function pickup(l){
   const p=G.p;p.pickT=.45;
+  if(l.kind==='food'){eatFood(p,l);return}
   if(l.kind==='gold'){p.gold+=l.amt;text(l.x,l.y-10,'+'+l.amt+' gold','#e8c95c');sfx('loot');dirty();return}
   if(l.kind==='weapon'){const W=WEAPONS[l.w];if(p.weapons.includes(l.w)){const g=1+G.stage;p.gold+=g;text(l.x,l.y-10,'+'+g+' gold','#e8c95c');sfx('loot');dirty();return}p.weapons.push(l.w);text(l.x,l.y-14,'New weapon: '+W.n,'#f0c23c',true);addLog('New weapon: <b>'+esc(W.n)+'</b>. Press Tab to change.');sfx('level');dirty();writeSave();return}
   if(l.kind!=='item'){const nm={potions:'Potion',fast:'Fast Pill',magic:'Magic Pill'}[l.kind];p[l.kind]=Math.min(9,p[l.kind]+1);text(l.x,l.y-10,nm,'#86dccb');sfx('loot');dirty();return}
@@ -2637,13 +2973,17 @@ const airborne=p=>!!p&&(p.lz>0||p.lv>0),povArm=p=>(WEAPONS[p.weapon]||{}).m;
 /* how far the crosshair of this player's weapon reaches: further while a held shot is ready */
 const povReach=p=>{const m=povArm(p),S=POVK.shot,K=wolfForm(p)||batForm(p)?null:m==='shoot'?S.gun:m==='spell'?S.spell:null;return!K?S.melee:p.chg>=CHARGE.min?K.hold:K.aim};
 const foeTall=e=>(e.kind==='boss'?Math.max(48,(e.ah||110)*.42):e.mob==='strong'?POVK.strong:POVK.body)+(e.az>0?e.az:0);
-function doJump(){const p=G.p;if(!p||!p.pov||p.cl||p.deadT>0||p.respawnT>0||p.rideWith||riding(p)||p.grabT>0||p.webT>0||p.stunT>0||p.beam||batForm(p)||airborne(p)||p.jcT>0||p.jumpT>0||p.landT>.06)return false;
+function doJump(){const p=G.p;if(p&&p.cl&&p.fz>0&&!(p.deadT>0)){
+    /* climbing up: a leap up the rungs (owner request 2026-12-22, b7), with a short rest before the next */if(moveVec().y<-.3){if(p.cj>-WATCH.rest||p.fz>=WATCH.h)return false;const st=p.stam===undefined?stamMax(p):p.stam;if(st<JUMP.stam)return false;p.stam=st-JUMP.stam;p.stamRest=0;p.cj=WATCH.leapT;sfx('jump');return true}
+    /* else off the ladder, backwards */const w=twAt(p);leaveTop(p);p.lv=JUMP.v*.45;p.hop=DROP.hop;p.hopA=w?w.a:Math.PI/2;p.slam=0;sfx('jump');return true}
+  if(!p||!(p.pov||p.fz>0)||p.cl||p.deadT>0||p.respawnT>0||p.rideWith||riding(p)||p.grabT>0||p.webT>0||p.stunT>0||p.beam||batForm(p)||airborne(p)||p.jcT>0||p.jumpT>0||p.landT>.06)return false;
   p.jcT=JUMP.crouch;p.slam=0;p.jumpP=0;p.stam=Math.max(0,(p.stam===undefined?stamMax(p):p.stam)-JUMP.stam);p.stamRest=0;return true}
 /* the crouch is over: up you go */
 function jumpOff(p){p.jcT=0;if(p.deadT>0||p.cl||p.grabT>0||p.rideWith||riding(p)||p.stunT>0||p.webT>0||batForm(p))return;p.lz=.01;p.lv=JUMP.v*(!(p.fz>0)&&wetAt(p.x,p.y)?JUMP.wet:1);sfx('jump')}
 /* one step of a jump; sim is false in the browser's own prediction, which must not deal damage */
-function jumpStep(p,dt,sim=true){p.landT=Math.max(0,(p.landT||0)-dt);if(p.jcT>0){p.jcT-=dt;if(p.jcT<=0)jumpOff(p);return}if(!airborne(p))return;if(p.grabT>0||p.rideWith||riding(p)||batForm(p)){p.lz=p.lv=p.slam=0;return}
-  p.lz+=p.lv*dt-JUMP.g*dt*dt/2;p.lv-=JUMP.g*dt;if(p.lz>0||p.lv>0)return;p.lz=p.lv=0;p.landT=JUMP.land;const n=p.slam||0,wet=!(p.fz>0)&&wetAt(p.x,p.y);p.slam=0;if(!sim)return;sfx(wet?'splash':'land');if(!n||p.deadT>0||p.fz>0)return;
+function jumpStep(p,dt,sim=true){p.landT=Math.max(0,(p.landT||0)-dt);if(p.jcT>0){p.jcT-=dt;if(p.jcT<=0)jumpOff(p);return}if(!airborne(p))return;if(p.grabT>0||p.rideWith||riding(p)||batForm(p)){p.lz=p.lv=p.slam=p.pk=0;return}
+  const w0=!G.relax&&!(p.fz>0)&&twAt(p);if(w0){/* coming down beside the tower: off its shaft (inside it you fall to its floor) */const x=p.x-w0.x,y=p.y-w0.y,d=Math.hypot(x,y),R=WATCH.r+(p.r||13);if(d<R&&d>(WATCH.r+WATCH.in)/2){const m=Math.min(R-d,DROP.push*dt),a=d>.5?Math.atan2(y,x):Math.PI/2;p.x+=Math.cos(a)*m;p.y+=Math.sin(a)*m}}
+  if(p.hop>0){const ha=p.hopA===undefined?Math.PI/2:p.hopA;move(p,Math.cos(ha)*p.hop*dt,Math.sin(ha)*p.hop*dt);p.hop=Math.max(0,p.hop-DROP.drag*dt)}p.lz+=p.lv*dt-JUMP.g*dt*dt/2;p.lv-=JUMP.g*dt;p.pk=Math.max(p.pk||0,p.lz);if(p.lz>0||p.lv>0)return;const pk=p.pk;p.lz=p.lv=p.pk=p.hop=0;p.landT=JUMP.land;const n=p.slam||0,wet=!(p.fz>0)&&wetAt(p.x,p.y);p.slam=0;if(!sim)return;sfx(wet?'splash':'land');if(!(p.fz>0))fallHurt(p,pk);if(!n||p.deadT>0||p.fz>0)return;
   const S=JUMP.slam,R=S.r[n-1];for(const e of G.enemies.slice()){if(!foeAlive(e)||dist(e,p)>R+(e.r||14))continue;hitEnemy(e,basicHit(p)*S.mul[n-1],Math.atan2(e.y-p.y,e.x-p.x),S.kb[n-1],n>1);if(n>1&&!e.dead)throwFoe(e,COMBO3.toss)}
   G.fx.push({k:'kit',p:'ring',x:p.x,y:p.y,r:R,t:.34,m:.34,c:wet?'#cfeaf6':'#c8b48a'});shake(n>1?4:2)}
 /* which of the three clicks this attack is; also counts them, so the body can change hands */
@@ -2652,10 +2992,10 @@ function comboStep(p,cd){if(!p.pov){p.cs=0;return 0}p.cs=G.t-(p.csT===undefined?
 function povStep(p,reach,arc){if(p.fz>0)return;let bd=reach+POVK.step+60,d1=0;for(const e of G.enemies){if(!foeAlive(e))continue;const d=dist(e,p)-(e.r||14);if(d<=reach*.8)return;if(d<bd&&d<=reach+POVK.step&&angGap(Math.atan2(e.y-p.y,e.x-p.x),p.face)<Math.min(arc,.9)){bd=d;d1=d-reach*.8+4}}
   if(d1>0){p.stepT=d1/POVK.stepV;p.stepA=p.face}}
 /* a new shot of a third-person player: its speed, reach and damage, and the curve it flies (z0 from the hand, zt at the distance zd, arc) */
-function povShot(p,s){const up=p.fz>0;if(up&&(s.lob||s.home)&&!s.z0)s.z0=Math.round(p.fz);if(s.lob||s.home||!(s.vx||s.vy))return;const m=povArm(p),lift=aimLift(p),tl=p.pov?1:2,K=m==='spell'||s.fx==='comet'?POVK.shot.spell:POVK.shot.gun,v0=Math.hypot(s.vx,s.vy);if(p.pov&&!s.long){s.vx*=K.v;s.vy*=K.v;s.life*=K.life;s.dmg*=POVK.shot.dmg}
+function povShot(p,s){const up=p.fz>0;if(up&&(s.lob||s.home)&&!s.z0)s.z0=Math.round(p.fz);if(s.lob||s.home||!(s.vx||s.vy))return;const m=povArm(p),lift=aimLift(p),tl=p.pov?1:2,K=m==='spell'||s.fx==='comet'?POVK.shot.spell:POVK.shot.gun,v0=Math.hypot(s.vx,s.vy);if(p.pov&&!s.long){s.vx*=K.v;s.vy*=K.v;s.life*=K.life;if(!s.flat)s.dmg*=POVK.shot.dmg}
   const dx=mouse.x-p.x,dy=mouse.y+lift-p.y,side=angGap(Math.atan2(s.vy,s.vx),p.face)>.7,d=side?POVK.shot.gun.aim:Math.max(40,Math.hypot(dx,dy));let t=null,bd=1e9;// side: a ring or a spread goes out level
   if(!side)for(const e of G.enemies){if(!foeAlive(e))continue;const q=Math.hypot(e.x-mouse.x,e.y-mouse.y-lift);if(q<(e.r||14)+24&&q<bd){bd=q;t=e}}
-  const z0=(p.pov?POVK.hand:38)+(s.fx==='current'?STAFF.tip:0)+(p.lz||0)+(p.fz||0),sky=!t&&d>=(up?WATCH.see:povReach(p))-30;/* tl: the other views draw bodies twice as tall */if(tl>1)s.tl=tl;s.z=s.z0=Math.round(z0);/* measured from the muzzle: until 2026-12-13 from the feet, and a shot landed as far past the crosshair as the muzzle stands in front of you */const v1=Math.hypot(s.vx,s.vy)||1,o=((s.x-p.x)*s.vx+(s.y+22-p.y)*s.vy)/v1;s.zd=Math.round(Math.max(20,d-clamp(o,0,40)));s.zt=Math.round(t?foeTall(t)*.55*tl:sky?z0:0);s.arc=p.pov?0:Math.round(Math.min(80,(SHOT_ARC[s.fx]||.02)*d)*10)/10;s.trav=0;s.hopT=0;
+  const z0=(p.pov?POVK.hand:38)+(s.fx==='current'?STAFF.tip:0)+(p.lz||0)+(p.fz||0),sky=!t&&d>=(up?WATCH.see:povReach(p))-30;/* tl: the other views draw bodies twice as tall */if(tl>1)s.tl=tl;s.z=s.z0=Math.round(z0);/* measured from the muzzle: until 2026-12-13 from the feet, and a shot landed as far past the crosshair as the muzzle stands in front of you */const v1=Math.hypot(s.vx,s.vy)||1,o=((s.x-p.x)*s.vx+(s.y+22-p.y)*s.vy)/v1;s.zd=Math.round(Math.max(20,d-clamp(o,0,40)));const w=t||side?null:(G.fauna||[]).find(a=>a.st!==5&&Math.hypot(a.x-mouse.x,a.y-mouse.y-lift)<a.r+10);s.zt=Math.round(t?foeTall(t)*.55*tl:w?w.z+FAUNA.kinds[w.k].h*.5*tl:sky?z0:0);s.arc=p.pov?0:Math.round(Math.min(80,(SHOT_ARC[s.fx]||.02)*d)*10)/10;s.trav=0;s.hopT=0;
   if(p.pov&&sky&&!up&&p.la>0){const L=lobPath(Math.max(povReach(p),s.long?K.hold:0),p.la,z0);s.zd=L.d;s.zt=0;s.arc=L.arc;s.lb=1;s.life=Math.max(s.life,L.d*1.25/v1+.3)}}
 /* how high such a shot is now: a parabola through its start and its aim, which goes on falling past it */
 const povZ=s=>{const u=(s.trav||0)/s.zd;return s.z0+(s.zt-s.z0)*u+4*s.arc*u*(1-u)};
@@ -2664,45 +3004,50 @@ const povFar=s=>POVK.far.max*clamp(((s.trav||0)-POVK.far.from)/(POVK.far.full-PO
 function farHit(s,e){const p=G.p,a=Math.atan2(s.vy,s.vx);if((s.trav||0)<POVK.far.from)return;if(!e.dead){if(s.long)throwFoe(e,.3+povFar(s));stagger(e,a,140,!!s.long)}
   G.fx.push({k:'snipe',x:Math.round(e.x),y:Math.round(e.y),z:Math.round(povZ(s)),a:Math.round(a*100)/100,by:p.id||1,ko:e.dead?1:0,d:Math.round(s.trav),t:.5,m:.5});if(s.trav>=POVK.far.note)text(e.x,e.y-96,(e.dead?'Down at ':'')+Math.round(s.trav/40)+' m','#ffe9a0',true)}
 /* ---- The watchtower's ladder (E) ----
-   Standing by its foot or by the gap in the parapet, the key starts the climb; on the ladder it turns you round. You climb by yourself:
-   forward and back (v.y, whatever way the camera looks) change the direction, Shift hurries. */
+   Standing by its foot or by the gap in the parapet, the key takes hold of the ladder. You climb by hand (owner request 2026-12-22; until
+   then it went by itself): forward (v.y, whatever way the camera looks) goes up, back goes down, and with neither you hang on where you
+   are. Shift hurries. Space while you climb up leaps some rungs; without going up it jumps off backwards, and the key again lets go: both mean
+   a fall (DROP). The ladder is inside, on the wall across from the door, and comes up through a hatch. Only a Swarm wave brings you down
+   by itself (clT below 0). */
 const swarmOn=()=>!!(G.swarm&&!G.swarm.over&&!(G.swarm.breakT>0));
 /* what the key does where this player stands: 1 up, -1 down, 0 nothing here */
-function climbDir(p){if(!p||!G.safe)return 0;if(p.cl)return -p.cl;const dx=p.x-G.safe.x-WATCH.x,dy=p.y-G.safe.y;return p.fz>0?Math.hypot(dx,dy-WATCH.top)<WATCH.gap?-1:0:Math.hypot(dx,dy-WATCH.foot)<WATCH.near?1:0}
+function climbDir(p){const w=p&&!G.relax&&twAt(p);if(!w)return 0;if(p.cl)return -p.cl;const o=twSpot(w,-WATCH.foot),d=flat2(p,o);return p.fz>0?d<WATCH.gap?-1:0:d<WATCH.near?1:0}
 /* why they can't start now ('' if they can) */
 const climbWhy=p=>p.carry?'Your hands are full':riding(p)||p.rideWith?'Get off first':!(p.fz>0)&&swarmOn()?'Shut while a wave is on':p.stunT>0||p.grabT>0||p.webT>0||p.beam||p.ult||p.mv||p.abilCast||p.dashT>0||p.lungeT>0||p.burst||p.flurry||airborne(p)||p.jumpT>0?'Not now':'';
 /* what you can still do with your hands on the rungs */
-const CLIMB_OK=new Set(['climb','unstuck','tp','potion','fast','magic','tonic','boon','shop','gym','upgrade','skill','quest','revive','next','stay','travel','retry']);
+const CLIMB_OK=new Set(['pin','climb','jump','unstuck','tp','potion','fast','magic','tonic','boon','shop','gym','upgrade','skill','quest','revive','next','stay','travel','retry']);
 /* quiet: the browser's own guess online, which leaves the words to the server */
-function doClimb(quiet){const p=G.p,d=climbDir(p);if(!d||p.deadT>0||p.respawnT>0||p.summon)return false;if(!p.cl){const why=climbWhy(p);if(why){if(!quiet)text(p.x,p.y-80,why,'#ffd080',true);return false}}
-  p.cl=d;p.clT=0;p.stepT=p.holdT=p.chg=p.chgTier=p.atkBuf=p.atkQ=p.jumpP=0;p.blow=null;p.guard=false;return true}
+function doClimb(quiet){const p=G.p,d=climbDir(p);if(!d||p.deadT>0||p.respawnT>0||p.summon)return false;if(p.cl){/* let go, but not while stepping over the parapet */if(p.fz>=WATCH.h&&flat2(p,twSpot(twAt(p),-WATCH.foot))>1||p.clT<.2)return false;if(p.fz>0){leaveTop(p);p.lv=0}else p.cl=0;return true}if(!p.cl){const why=climbWhy(p);if(why){if(!quiet)text(p.x,p.y-80,why,'#ffd080',true);return false}}
+  p.cl=d;p.clT=0;p.cj=-9;p.stepT=p.holdT=p.chg=p.chgTier=p.atkBuf=p.atkQ=p.jumpP=0;p.blow=null;p.guard=false;return true}
 /* One step of it: first the few steps to the ladder's foot (or out through the gap), then up or down, then in to the platform's middle.
    The browser runs it for its own player too, so it changes nothing but them. */
-function climbStep(p,dt,v){const W=WATCH,x=G.safe.x+W.x,foot=G.safe.y+W.foot,k=sprintKey?W.run:1;p.clT=(p.clT||0)+dt;
-  if(p.clT>.3){if(v.y<-.3)p.cl=1;else if(v.y>.3)p.cl=-1}
-  const go=ty=>{const dx=x-p.x,dy=ty-p.y,d=Math.hypot(dx,dy),s=W.step*k*dt;p.moving=true;p.walk=(p.walk||0)+dt*9;if(d>1)p.moveA=Math.atan2(dy,dx);if(d<=s){p.x=x;p.y=ty;return true}p.x+=dx/d*s;p.y+=dy/d*s;return false};
+function climbStep(p,dt,v){const W=WATCH,w=twAt(p);if(!w){p.cl=p.fz=0;return}const foot=twSpot(w,-W.foot),k=sprintKey?W.run:1;p.clT=(p.clT||0)+dt;
+  p.cj=Math.max(-9,(p.cj===undefined?-9:p.cj)-dt);const leap=p.cj>0,dir=p.clT<0?-1:leap||v.y<-.3?1:v.y>.3?-1:0;if(dir)p.cl=dir;
+  const go=to=>{const dx=to.x-p.x,dy=to.y-p.y,d=Math.hypot(dx,dy),s=W.step*k*dt;p.moving=true;p.walk=(p.walk||0)+dt*9;if(d>1)p.moveA=Math.atan2(dy,dx);if(d<=s){p.x=to.x;p.y=to.y;return true}p.x+=dx/d*s;p.y+=dy/d*s;return false};
   p.moving=false;p.sprint=false;
-  if(!(p.fz>0)){if(p.cl<0){p.cl=0;return}if(!go(foot))return}
-  else if(p.fz>=W.h&&(p.cl>0||p.y<foot-.5)){if(go(p.cl>0?G.safe.y+W.top:foot)&&p.cl>0)p.cl=0;return}
-  p.fz=clamp((p.fz||0)+(p.cl>0?W.up:-W.down)*k*dt,0,W.h);if(!(p.fz>0))p.cl=0}
+  if(!(p.fz>0)){if(dir<0){if(p.clT>.3||p.clT<0)p.cl=0;return}if(!go(foot)||!dir)return}
+  else if(p.fz>=W.h&&(p.cl>0||flat2(p,foot)>.5)){if(go(p.cl>0?w:foot)&&p.cl>0)p.cl=0;return}
+  if(!dir){p.moving=false;return}p.fz=clamp((p.fz||0)+(leap?W.leap:(dir>0?W.up:-W.down)*k)*dt,0,W.h);if(!(p.fz>0))p.cl=0}
 /* Whoever was taken elsewhere (a teleport, a blink, a fall) stands on the ground there, and a Swarm wave calls everybody down */
-function watchFix(p,quiet){if(!(p.fz>0)&&!p.cl)return;const d=Math.hypot(p.x-G.safe.x-WATCH.x,p.y-G.safe.y-WATCH.y),up=p.fz>0;
-  if(p.deadT>0||p.respawnT>0||p.rideWith||riding(p)||p.grabT>0){p.fz=p.cl=0;if(up&&d<WATCH.r+24)watchFoot(p);return}
-  if(d>(up?-WATCH.foot-15:110)){p.fz=p.cl=0;return}
+function watchFix(p,quiet){if(!(p.fz>0)&&!p.cl)return;const w=twAt(p);if(!w){p.fz=p.cl=0;return}const d=flat2(p,w),up=p.fz>0;
+  if(p.deadT>0||p.respawnT>0||p.rideWith||riding(p)||p.grabT>0){p.fz=p.cl=0;if(up&&d<WATCH.r+24)watchFoot(p,w);return}
+  if(d>(up?WATCH.r+5:110)){p.fz=p.cl=0;return}
   if(up&&swarmOn()&&!(p.clT<0)){p.cl=-1;p.clT=-9;if(!quiet)text(p.x,p.y-80,'A wave is coming','#ffd080',true)}}
 /* Where the aim is measured from. The flat views aim at the picture, whose chest stands 22 above the feet; in third person (p.pov)
    the aim is a point on the ground, so it is measured from the feet. Until 2026-12-12 third person used 22 too, and every shot and blow
    went 22 units to the south of the crosshair. */
 const aimLift=p=>p&&p.pov?0:22;
 function updatePlayer(p,dt){
-  G.p=p;applyInput(p);watchFix(p);jumpStep(p,dt);if(p.respawnT>0){p.respawnT-=dt;p.moving=false;if(p.respawnT<=0)respawn(p);return}if(p.deadT>0){p.blow=null;p.inv=Math.max(0,p.inv-dt);p.deadT-=dt;if(p.deadT<=0){if(p.windDown){p.windDown=false;revive(p)}else bleedOut(p);return}const v=moveVec();move(p,v.x*p.s.speed*.25*dt,v.y*p.s.speed*.25*dt);p.moving=!!(v.x||v.y);if(p.moving){p.walk+=dt*5;p.moveA=Math.atan2(v.y,v.x)}return}
+  G.p=p;applyInput(p);if(p.sit&&(p.deadT>0||p.respawnT>0))p.sit=0;watchFix(p);jumpStep(p,dt);if(p.respawnT>0){p.respawnT-=dt;p.moving=false;if(p.respawnT<=0)respawn(p);return}if(p.deadT>0){p.blow=null;p.inv=Math.max(0,p.inv-dt);p.deadT-=dt;if(p.deadT<=0){if(p.windDown){p.windDown=false;revive(p)}else bleedOut(p);return}const v=moveVec();move(p,v.x*p.s.speed*.25*dt,v.y*p.s.speed*.25*dt);p.moving=!!(v.x||v.y);if(p.moving){p.walk+=dt*5;p.moveA=Math.atan2(v.y,v.x)}return}
   updateRevive(p,dt);
+  if(sleepStep(p,dt))return;
+  const sat=sitStep(p,dt);
   p.weaponHealCd=Math.max(0,(p.weaponHealCd||0)-dt);p.teamCd=Math.max(0,(p.teamCd||0)-dt);p.breakReady=Math.max(0,(p.breakReady||0)-dt);p.tauntGuard=Math.max(0,(p.tauntGuard||0)-dt);if(p.mendT>0){const t=Math.min(dt,p.mendT);p.mendT-=t;const h=Math.min(p.s.maxHp-p.hp,p.mendRate*t),healer=G.players.find(q=>q.id===p.mendBy);p.hp+=h;if(healer)threatHeal(healer,h)}
   for(const k in p.cd)p.cd[k]=Math.max(0,p.cd[k]-dt);
   p.inv=Math.max(0,p.inv-dt);p.swing=Math.max(0,p.swing-dt);p.atkT=Math.max(0,p.atkT-dt);p.pickT=Math.max(0,p.pickT-dt);p.hitT=Math.max(0,p.hitT-dt);p.castT=Math.max(0,p.castT-dt);p.guard=(mouse.right||touchHold.guard)&&p.dashT<=0&&!p.cl;
   if(p.fastT>0)p.fastT-=dt;if(p.magicT>0)p.magicT-=dt;lootTick(p,dt);
   p.mana=Math.min(p.s.maxMana,p.mana+p.s.regen*dt*chainBonus().mana);if(p.s.lifeRegen>0&&p.hp>0)p.hp=Math.min(p.s.maxHp,p.hp+p.s.lifeRegen*dt);if(auraHas(p,'medic'))p.hp=Math.min(p.s.maxHp,p.hp+p.s.maxHp*.006*dt);
-  p.unstuckT=Math.max(0,(p.unstuckT||0)-dt);p.empT=Math.max(0,(p.empT||0)-dt);p.pounceCd=Math.max(0,(p.pounceCd||0)-dt);p.showerCd=Math.max(0,(p.showerCd||0)-dt);p.tpT=Math.max(0,(p.tpT||0)-dt);p.specT=Math.max(0,(p.specT||0)-dt);tickAbility(p,dt);p.healFx=Math.max(0,(p.healFx||0)-dt);p.pillT=Math.max(0,(p.pillT||0)-dt);updateMove(p,dt);const v=moveVec();p.sprint=!p.cl&&canSprint(p,v);staminaStep(p,dt);const drag=archKey(p.char)==='scout'&&p.reviveTarget?G.players.find(q=>q.id===p.reviveTarget&&q.deadT>0):null,ox=p.x,oy=p.y,sp=paceOf(p,p.guard,drag);p.timeBuffT=Math.max(0,(p.timeBuffT||0)-dt);p.moving=!!(v.x||v.y)&&!p.beam;
+  p.unstuckT=Math.max(0,(p.unstuckT||0)-dt);p.empT=Math.max(0,(p.empT||0)-dt);p.pounceCd=Math.max(0,(p.pounceCd||0)-dt);p.showerCd=Math.max(0,(p.showerCd||0)-dt);p.tpT=Math.max(0,(p.tpT||0)-dt);p.specT=Math.max(0,(p.specT||0)-dt);tickAbility(p,dt);p.healFx=Math.max(0,(p.healFx||0)-dt);p.pillT=Math.max(0,(p.pillT||0)-dt);updateMove(p,dt);const v=sat?{x:0,y:0}:moveVec();p.sprint=!p.cl&&canSprint(p,v);staminaStep(p,dt);const drag=archKey(p.char)==='scout'&&p.reviveTarget?G.players.find(q=>q.id===p.reviveTarget&&q.deadT>0):null,ox=p.x,oy=p.y,sp=paceOf(p,p.guard,drag);p.timeBuffT=Math.max(0,(p.timeBuffT||0)-dt);p.moving=!!(v.x||v.y)&&!p.beam;
   if(p.stepT>0&&!p.cl&&!(p.dashT>0)&&!(p.lungeT>0)){const s=Math.min(dt,p.stepT);p.stepT-=dt;move(p,Math.cos(p.stepA)*POVK.stepV*s,Math.sin(p.stepA)*POVK.stepV*s)}
   if(p.cl||p.lungeT>0||p.dashT>0&&!(p.webT>0))p.gvx=p.gvy=0;// a climb, a lunge or a dodge starts and ends from standing
   if(p.cl)climbStep(p,dt,v);
@@ -2710,7 +3055,7 @@ function updatePlayer(p,dt){
   else if(p.dashT>0&&!(p.webT>0)){const ds=dashSpeed(p.dashT)*Math.min(dt,p.dashT);p.dashT-=dt;move(p,p.dashX*ds,p.dashY*ds)}
   else{const g=paceStep(p,v.x*sp*(p.landT>0?JUMP.landSlow:1),v.y*sp*(p.landT>0?JUMP.landSlow:1),dt);walkStep(p,g.x*dt,g.y*dt,dt);if(p.moving){p.walk+=dt*11*STAMINA.walk*(p.sprint?SPRINT.stride*(1+.12*(runTier(p)-1)):1);p.moveA=Math.atan2(v.y,v.x)}}
   if(drag)move(drag,p.x-ox,p.y-oy);
-  if(touchMode){const gz=G.boss&&G.boss.fin&&G.boss.fin.k==='gaze',n=gz?null:nearestEnemy();if(n)p.face=Math.atan2(n.y-p.y,n.x-p.x);else if(p.moving)p.face=Math.atan2(v.y,v.x);else if(gz)p.face=Math.atan2(p.y-G.boss.y,p.x-G.boss.x)}else p.face=Math.atan2(mouse.y-(p.y-aimLift(p)),mouse.x-p.x);
+  if(touchAuto()){const gz=G.boss&&G.boss.fin&&G.boss.fin.k==='gaze',n=gz?null:nearestEnemy();if(n)p.face=Math.atan2(n.y-p.y,n.x-p.x);else if(p.moving)p.face=Math.atan2(v.y,v.x);else if(gz)p.face=Math.atan2(p.y-G.boss.y,p.x-G.boss.x)}else p.face=Math.atan2(mouse.y-(p.y-aimLift(p)),mouse.x-p.x);
   /* A click uses a readied ability; that click is spent and does not attack until the button is let go. */
   if(!mouse.left)p.clickLatch=0;else if(p.abil&&!keepsAttack(p)&&!p.clickLatch&&!p.cl){p.clickLatch=1;doUse()}
   /* Tap to attack; hold to charge, let go to fire. A beam keeps facing where it was fired. */
@@ -2726,14 +3071,16 @@ function updatePlayer(p,dt){
       if(!p.carry&&!p.mv&&!p.ult){const c=items.find(c=>!c.done&&!c.by&&dist(p,c)<28);if(c){c.by=p.id||0;p.carry=c;text(p.x,p.y-70,'Carrying','#8fd6ff',true)}}
       if(p.carry){p.carry.x=p.x;p.carry.y=p.y;const d=G.obj.vents?G.obj.vents.find(v=>!v.done&&dist(p,v)<v.r):G.obj.drop&&dist(p,G.obj.drop)<G.obj.drop.r?G.obj.drop:null;if(d){if(G.obj.vents)d.done=true;p.carry.done=true;p.carry.by=0;p.carry=null;text(p.x,p.y-70,'Delivered','#8fd6ff',true);sfx('loot')}}
       if(p.carry&&p.carry.done)p.carry=null}}
-  p.nearSafe=dist(p,G.safe)<70||havenInside(p);
-  if(p.nearSafe&&!(G.swarm&&G.swarm.breakT<=0))p.hp=Math.min(p.s.maxHp,p.hp+p.s.maxHp*.08*dn().safeHeal*dt);
+  p.wl=p.wb?0:upgradeLevel(p,kitOf(p)?'signature':p.weapon);/* the level of what is in hand, which everybody sees */
+  p.nearSafe=dist(p,G.safe)<70||havenInside(p)||bunkIn(p)||homeTower(p)&&!(p.fz>0);
+  // (and on top of the watchtower, as when it stood in the castle)
+  if((p.nearSafe||p.fz>=WATCH.h)&&!(G.swarm&&G.swarm.breakT<=0))p.hp=Math.min(p.s.maxHp,p.hp+p.s.maxHp*.08*dn().safeHeal*dt);
 }
 /* Shots and hazards remember who made them, so kills and leech go to the right player */
 function tagOwned(p){if(p.fz>=WATCH.h)for(const s of G.shots)if(s.from==='p'&&(s.lob||s.home)&&!s.z0&&(s.pid||0)===(p.id||0))s.z0=p.fz;for(const s of G.shots)if(s.from==='p'&&s.pid===undefined){s.pid=p.id;if(s.fx==='arrow'){if(p.bzk){s.bz=1;s.col=BERSERK.col}else if(p.arrow&&p.arrow.t>0){s.ar=p.arrow.k;s.col=ARROWS[s.ar].col}}if((p.pov||p.fz>0)&&!s.zd)povShot(p,s)}for(const h of (G.hazards||[]))if(h.from!=='e'&&h.pid===undefined)h.pid=p.id}
 /* one step of one shot: its flight, then walls, people, props, enemies or players in its way */
 function shotStep(s,dt){GOLD_NOW=s.gold||null;SHOT_NOW=s.from==='p'?s:null;try{shotStep0(s,dt)}finally{GOLD_NOW=null;SHOT_NOW=null}}
-function shotStep0(s,dt){s.life-=dt;
+function shotStep0(s,dt){s.life-=dt;if(s.mir===1&&s.life<=0){mirrorBack(s);return}
     if(s.from==='e'&&s.voidOrb){const t=G.players.find(q=>(q.id||1)===s.target&&!(q.deadT>0||q.respawnT>0));if(t){const cur=Math.atan2(s.vy,s.vx),want=Math.atan2(t.y-22-s.y,t.x-s.x),da=((want-cur+Math.PI)%TAU+TAU)%TAU-Math.PI,a=cur+clamp(da,-WEAVER.orbTurn*dt,WEAVER.orbTurn*dt);s.vx=Math.cos(a)*WEAVER.orbSpeed;s.vy=Math.sin(a)*WEAVER.orbSpeed;s.a=a}}
     if(s.from==='e'&&s.missile){const t=G.players.find(q=>(q.id||1)===s.target&&!(q.deadT>0||q.respawnT>0));if(t){const cur=Math.atan2(s.vy,s.vx),want=Math.atan2(t.y-22-s.y,t.x-s.x),da=((want-cur+Math.PI)%TAU+TAU)%TAU-Math.PI,a=cur+clamp(da,-CYBER.missileTurn*dt,CYBER.missileTurn*dt);s.vx=Math.cos(a)*CYBER.missileSpeed;s.vy=Math.sin(a)*CYBER.missileSpeed;s.a=a}}
     /* homing skulls turn toward the nearest enemy */
@@ -2742,14 +3089,16 @@ function shotStep0(s,dt){s.life-=dt;
     if(s.lob){s.x=nx;s.y=ny;trail(s,dt);return}
     // from the watchtower it passes over the castle and the hills while it is high enough (one that homes in comes down in under a second)
     if(s.z0>200&&!s.zd){s.upT=(s.upT||0)+dt;s.z=s.z0*Math.max(0,1-s.upT/.9)}const hi=s.z0>200||s.lb?s.z:0;// a shot thrown up goes over what it is higher than
-    if(wall(nx/T|0,(ny+22)/T|0)&&!(hi>WATCH.hill)||s.zd&&!(hi>WATCH.wall)&&havenWall(nx,ny+22,1)){s.life=0;if(s.from==='p'&&!s.small)explode(s);else impact(s);return}
+    if(wall(nx/T|0,(ny+22)/T|0)&&!(hi>WATCH.hill)||s.zd&&!(hi>WATCH.wall)&&(castleWall(nx,ny+22,1)||!(hi>BUNK.h)&&bunkWall(nx,ny+22,1)||!s.lb&&hi<WATCH.hill&&towerWall(nx,ny+22,1))){s.life=0;if(s.mir===1)mirrorBack(s);if(s.from==='p'&&!s.small)explode(s);else impact(s);return}
     s.x=nx;s.y=ny;trail(s,dt);let far=1;
     // third person: its height along the curve. Under the ground it has landed: a blast goes off there, a bullet kicks up dust or water
-    if(s.zd){s.trav=(s.trav||0)+Math.hypot(s.vx,s.vy)*dt;s.z=povZ(s);far=1+povFar(s);if(s.z<=0){s.life=0;G.fx.push({k:'shotland',x:Math.round(s.x),y:Math.round(s.y+23),c:s.col||'255,220,140',w:wetAt(s.x,s.y+23)?1:0,t:.4,m:.4});if(!s.small){s.dmg*=far;explode(s)}return}}
+    if(s.zd){s.trav=(s.trav||0)+Math.hypot(s.vx,s.vy)*dt;s.z=povZ(s);far=s.flat?1:1+povFar(s);if(s.z<=0){s.life=0;G.fx.push({k:'shotland',x:Math.round(s.x),y:Math.round(s.y+23),c:s.col||'255,220,140',w:wetAt(s.x,s.y+23)?1:0,t:.4,m:.4});if(!s.small){s.dmg*=far;explode(s)}return}}
     if(s.from==='e'||s.from==='p'){for(const c of G.npcs){if(!c.dead&&!c.wounded&&Math.hypot(c.x-s.x,c.y-22-s.y)<c.r+s.r+3&&!(s.zd&&s.z>POVK.body+6)){s.life=0;if(s.from==='p'&&!s.small)explode(s);else{impact(s);hitNpc(c,s.dmg,Math.atan2(s.vy,s.vx),s.from==='p')}break}}if(s.life<=0)return}
+    if(s.from==='p')fenceShot(s,dt);
+    if(s.from==='p')for(const a of G.fauna||[])if(beastShot(a,s)){s.life=0;if(s.small){impact(s);beastHit(a,G.p)}else explode(s);return}
     if(s.from==='p'){let propHit=false;const low=h=>!(s.zd&&s.z>h*(s.tl||1)+s.r);/* what it flies high over, it does not hit */for(const c of G.props||[])if((c.kind==='egg'||c.kind==='scrapPart'||c.kind==='bell')&&!c.done&&low(c.kind==='bell'?80:POVK.body)&&Math.hypot(c.x-s.x,c.y-22-s.y)<c.r+s.r+4){if(c.kind==='egg')eggHit(c);else if(c.kind==='bell'){bellStrike(c,G.p);if(!s.small)explode(s);else impact(s)}else scrapPartHit(c,G.p);s.life=0;propHit=true;break}if(propHit)return;for(const q of G.players)if(q!==G.p&&q.webT>0&&low(POVK.body)&&Math.hypot(q.x-s.x,q.y-22-s.y)<q.r+s.r+4){clearWeb(q,G.p);s.life=0;propHit=true;break}if(propHit)return;for(const e of G.enemies){if(!e.dead&&!e.fleshDown&&!e.scrapDown&&!(s.hitTargets&&s.hitTargets.includes(e))&&Math.hypot(e.x-s.x,e.y-22-s.y)<e.r+s.r+4&&!(s.zd&&s.z>foeTall(e)*(s.tl||1)+s.r)){if(s.small){impact(s);if(s.stag)stagger(e,Math.atan2(s.vy,s.vx),s.kb||90,false);if(s.hell){HELL_HIT='hit';try{hitEnemy(e,s.dmg,Math.atan2(s.vy,s.vx),s.kb||90)}finally{HELL_HIT=''}hellIgnite(e,s,G.p)}else{const h0=e.hp;hitEnemy(e,s.dmg*far,Math.atan2(s.vy,s.vx),s.kb||90);if(far>1&&(e.dead||e.hp<h0))farHit(s,e)}if(s.slowS&&!e.dead)e.slowT=Math.max(e.slowT||0,s.slowS);if(s.pierce>0){G.fx.push({k:'pierceFx',x:s.x,y:s.y,a:Math.atan2(s.vy,s.vx),t:.22,m:.22});(s.hitTargets||(s.hitTargets=[])).push(e);s.pierce--}else s.life=0}else{s.life=0;s.dmg*=far;explode(s);if(far>1)farHit(s,e)}break}}}
-    else for(const q of G.players){if(!(q.respawnT>0)&&!(q.fz>0)&&!(q.lz>JUMP.clear&&!s.missile&&!s.voidOrb)&&Math.hypot(q.x-s.x,q.y-22-s.y)<q.r+s.r+2){s.life=0;G.p=q;if(s.web&&!(q.inv>0||q.deadT>0)){q.webT=WEBBED.webTime;q.dashT=0;G.banner={t:2.5,a:'Webbed',b:partySize()>1?'An ally can attack the web to free you':'The web breaks after 5 seconds'};text(q.x,q.y-70,'WEBBED','#e6e6c8',true)}hurtPlayer(s.dmg);impact(s);break}}}
-function update(dt){if(G.relax){relaxUpdate(dt);return}
+    else for(const q of G.players){if(!(q.respawnT>0)&&!(q.fz>0)&&!homeTowerSafe(q)&&!(q.lz>JUMP.clear&&!s.missile&&!s.voidOrb)&&Math.hypot(q.x-s.x,q.y-22-s.y)<q.r+s.r+2){s.life=0;G.p=q;if(s.web&&!(q.inv>0||q.deadT>0)){q.webT=WEBBED.webTime;q.dashT=0;G.banner={t:2.5,a:'Webbed',b:partySize()>1?'An ally can attack the web to free you':'The web breaks after 5 seconds'};text(q.x,q.y-70,'WEBBED','#e6e6c8',true)}hurtPlayer(s.dmg);impact(s);break}}}
+function update(dt){if(G.relax){relaxUpdate(dt);return}if(G.pvp){pvpUpdate(dt);return}
   const real=dt;let slow=1;
   chainTick(real);tickLink(real);
   for(const p of G.players){G.p=p;if(p.ult){tickUlt(real);tagOwned(p);if(!G.mp&&p.ult)slow=p.ult.t<ULT_HITS[0]?.06:.45}else if(p.combo){p.comboT-=real;if(p.comboT<=0){p.combo=0;p.comboTier=null}}p.comboPop=Math.max(0,p.comboPop-real*4)}
@@ -2762,6 +3111,7 @@ function update(dt){if(G.relax){relaxUpdate(dt);return}
   if(G.swarm)swarmTick(dt);else if(G.story)storyTick(dt);else if(G.spawnT<=0){G.spawnT=1.4/ENEMY_BOOST.spawn;const target=Math.round((9+G.stage+Math.round(n*DAYNIGHT.crowdNight))*partyCrowd()*(MW>100?1.4:1)*ENEMY_BOOST.count),count=G.enemies.filter(e=>e.kind==='rival').length;if(count<target&&!G.clearPending&&!stalkerDue()&&!lurkerDue()&&!webberDue()&&!bloaterDue()&&!shieldbearerDue()&&!scrapGolemDue()&&!lightbreakerDue()&&!corruptorDue())useMobs()?spawnMob(520):spawnRival(520);
     const wantN=Math.round(14*(1-n)+3);if(G.npcs.length<wantN)spawnNpc();else if(G.npcs.length>wantN)G.npcs.splice(G.npcs.findIndex(c=>!c.wounded&&dist(c,nearestPlayer(c))>500)>>>0,1)}
   if(useMobs()&&!G.clearPending&&!G.swarm&&!G.story){G.villT-=dt;if(G.villT<=0){G.villT=60;spawnVillainPair()}}
+  G.hillT=(G.hillT||0)-dt;if(!(G.hillT>0)){G.hillT=.5;hillStep();G.p=G.players[0]}faunaStep(dt);G.p=G.players[0];
   updateNpcs(dt);tickHazards(dt);G.p=G.players[0];
   for(const c of G.w.cars){if(c.v){c.y+=c.s*dt;if(c.y<-60)c.y=MH*T+60;if(c.y>MH*T+60)c.y=-60}else{c.x+=c.s*dt;if(c.x<-60)c.x=MW*T+60;if(c.x>MW*T+60)c.x=-60}}
   tideTick(dt);bellTick(dt);sporeBossTick(dt);scrapTick(dt);blightTick(dt);for(const q of G.players){playerStatus(q,dt);toxinStep(q,dt);rustStep(q,dt)}ghoulTick(dt);cyberTick(dt);weaverTick(dt)
@@ -2777,7 +3127,7 @@ function update(dt){if(G.relax){relaxUpdate(dt);return}
   G.shots=G.shots.filter(s=>s.life>0);G.enemies=G.enemies.filter(e=>!e.dead);
   for(const e of G.enemies.slice())hellBurn(e,dt);
   for(const l of G.loot.slice())if(l.kind==='chest'&&!l.o)chestStep(l);
-  G.loot=G.loot.filter(l=>{l.t+=dt;if(l.kind==='chest')return !l.o||G.t-l.ot<CHEST.stay;if(l.kind==='hgun')return true;const p=nearestPlayer(l,true,true);if(!p)return true;G.p=p;const d=dist(l,p),mag=(l.kind==='item'||(l.kind==='weapon'&&!p.weapons.includes(l.w)))?0:96;if(mag&&d<mag){const a=Math.atan2(p.y-l.y,p.x-l.x);l.x+=Math.cos(a)*300*dt;l.y+=Math.sin(a)*300*dt}if(d<(l.kind==='item'||l.kind==='weapon'?30:18)){pickup(l);return false}return true});
+  G.loot=G.loot.filter(l=>{l.t+=dt;if(l.kind==='chest')return !l.o||G.t-l.ot<CHEST.stay;if(l.kind==='hgun'||l.kind==='tbow')return true;const p=nearestPlayer(l,true,true);if(l.kind==='food'&&(l.t>FAUNA.food.t||p&&!hungry(p)))return l.t<FAUNA.food.t;if(!p)return true;G.p=p;const d=dist(l,p),mag=(l.kind==='item'||(l.kind==='weapon'&&!p.weapons.includes(l.w)))?0:96;if(mag&&d<mag){const a=Math.atan2(p.y-l.y,p.x-l.x);l.x+=Math.cos(a)*300*dt;l.y+=Math.sin(a)*300*dt}if(d<(l.kind==='item'||l.kind==='weapon'?30:18)){pickup(l);return false}return true});
   if(G.shadeUp&&!shadesAlive()){G.shadeUp=false;G.shadeDone=true;G.banner={t:2.6,a:'The way is open',b:'The boss awaits at the gate'}}
   for(const q of alivePlayers()){if(G.gate.open&&!G.boss&&!G.clearPending&&!G.shadeUp&&!q.summon&&!(q.deadT>0||q.respawnT>0)&&dist(q,G.gate)<46){G.p=q;if(needShades())summonShades();else summonBoss()}}
   if(G.clearPending){G.clearPending-=dt;if(G.clearPending<=0){G.clearPending=0;if(G.mode==='play')setMode('clear')}}
@@ -2785,14 +3135,71 @@ function update(dt){if(G.relax){relaxUpdate(dt);return}
   if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null}
 }
 function fearedPlayer(c){let found=null,bd=170;for(const p of alivePlayers()){const d=dist(p,c);if((p.killerT||0)>0&&d<bd){found=p;bd=d}}return found}
+const NPC_SHORE=16,NPC_SWIM={go:.3,t:[6,14],mul:.75};
+/* who waits on the hills' flat places: they come when somebody first walks up near them, so nothing runs far away */
+/* ---------- Animals (owner request 2026-12-22) ----------
+   Birds, cats, dogs, rabbits, cows, goats, foxes, butterflies and fish, three looks each (three/animals.js draws them). They graze, wander, fly and
+   swim round their own patch, run from whoever comes too near, and bolt when one of them is hurt. A shot, a blow or a blast counts as one hit;
+   what falls leaves food. Walking over food eats it: some life and stamina back, and it stays on the ground while you are full.
+   n: how many a stage has; hp: hits; w, run: speeds; shy: how near you may come; food: pieces; h: how tall; herd: how many keep together.
+   st (what it is doing): 0 standing, 1 eating, 2 walking, 3 running, 4 in the air, 5 dead. */
+const FAUNA={active:1500,from:520,every:20,lie:1.4,scare:4,herd:120,home:240,food:{hp:.1,stam:40,t:120},kinds:{
+  bird:{n:9,r:6,h:10,hp:1,w:22,run:170,shy:120,food:1,herd:3,up:[70,115]},cat:{n:2,r:8,h:20,hp:1,w:30,run:190,shy:50,food:1,herd:1},dog:{n:2,r:9,h:26,hp:2,w:46,run:200,shy:0,food:1,herd:1},
+  rabbit:{n:6,r:7,h:16,hp:1,w:36,run:215,shy:115,food:1,herd:3},cow:{n:5,r:13,h:46,hp:3,w:18,run:105,shy:0,food:3,herd:5},goat:{n:4,r:11,h:34,hp:2,w:26,run:150,shy:55,food:2,herd:4},
+  fox:{n:2,r:9,h:22,hp:2,w:42,run:205,shy:150,food:1,herd:1},butterfly:{n:7,r:7,h:8,hp:1,w:26,run:70,shy:45,food:1,herd:3},fish:{n:7,r:8,h:8,hp:1,w:24,run:110,shy:75,food:1,herd:3}}};
+const faunaOk=(k,x,y,r=8)=>k==='fish'?deepAt(x,y):!wetAt(x,y)&&!blocked(x,y,r)&&dist({x,y},G.safe)>HAVEN.w/2+70;
+function faunaSpot(k){if(k!=='fish')for(let i=0;i<12;i++){const o=randomOpen(FAUNA.from,9000);if(o&&faunaOk(k,o.x,o.y,14))return o}
+  else for(let i=0;i<260;i++){const x=rnd(3,MW-3)*T,y=rnd(3,MH-3)*T;if(deepAt(x,y)&&nearestPlayer({x,y})&&dist(nearestPlayer({x,y}),{x,y})>200)return{x,y}}return null}
+function faunaHerd(k,max){const K=FAUNA.kinds[k],o=faunaSpot(k);if(!o)return;const v=irnd(0,2);for(let i=0;i<Math.min(max,K.herd);i++){let x=o.x,y=o.y;for(let j=0;j<8&&i;j++){const a=rnd(TAU),d=rnd(30,FAUNA.herd),X=o.x+Math.cos(a)*d,Y=o.y+Math.sin(a)*d;if(faunaOk(k,X,Y,K.r)){x=X;y=Y;break}}
+    G.fauna.push({beast:1,k,v:Math.random()<.7?v:irnd(0,2),x,y,hx:o.x,hy:o.y,r:K.r,hp:K.hp,a:rnd(TAU),want:rnd(TAU),st:0,t:rnd(0,3),z:0,seed:irnd(0,99)})}}
+function faunaInit(){G.fauna=[];G.faunaT=FAUNA.every;if(G.story||G.swarm||G.relax||G.demo)return;for(const k in FAUNA.kinds){const n=FAUNA.kinds[k].n;for(let g=0;g<n&&G.fauna.filter(a=>a.k===k).length<n;g++)faunaHerd(k,n-G.fauna.filter(a=>a.k===k).length)}}
+const beastTurn=(a,w,m)=>{const d=((w-a+Math.PI)%TAU+TAU)%TAU-Math.PI;return a+clamp(d,-m,m)};
+/* one step in the way it faces; at a wall, the water's edge or the end of its patch it turns instead */
+function beastGo(a,K,sp,dt,free){const fish=a.k==='fish',ah=a.r+12,x=a.x+Math.cos(a.want)*ah,y=a.y+Math.sin(a.want)*ah;if(!free&&!faunaOk(a.k,x,y,Math.min(a.r,12))){a.side=a.side||(Math.random()<.5?-1:1);a.want+=a.side*2.6*dt+a.side*.35;a.a=beastTurn(a.a,a.want,7*dt);if(!(a.scare>0))return}else a.side=0;
+  a.a=beastTurn(a.a,a.want,(a.scare>0?9:3.4)*dt);const dx=Math.cos(a.a)*sp*dt,dy=Math.sin(a.a)*sp*dt;
+  if(free||fish&&deepAt(a.x+dx,a.y+dy)){a.x=clamp(a.x+dx,2*T,(MW-2)*T);a.y=clamp(a.y+dy,2*T,(MH-2)*T)}else if(!fish&&!wetAt(a.x+dx*3,a.y+dy*3))move(a,dx,dy)}
+function faunaStep(dt){const L=G.fauna;if(!L||G.relax)return;G.faunaT-=dt;if(G.faunaT<=0){G.faunaT=FAUNA.every;if(!G.story&&!G.swarm)for(const k in FAUNA.kinds){const K=FAUNA.kinds[k],n=L.filter(a=>a.k===k).length;if(n<=K.n-Math.min(K.herd,2)){faunaHerd(k,K.n-n);break}}}
+  let gone=false;for(const a of L){const K=FAUNA.kinds[a.k];a.flash=Math.max(0,(a.flash||0)-dt);if(a.st===5){a.z=Math.max(0,a.z-190*dt);a.t-=dt;if(a.t<=0)gone=a.gone=true;continue}
+    const p=nearestPlayer(a);if(!p)continue;const d=dist(p,a);if(d>FAUNA.active)continue;a.t-=dt;a.scare=Math.max(0,(a.scare||0)-dt);
+    if(K.shy&&d<K.shy&&!(p.fz>0)&&!(a.z>40)){a.scare=Math.max(a.scare,1.2);a.fx=p.x;a.fy=p.y}
+    const home=Math.hypot(a.hx-a.x,a.hy-a.y)>FAUNA.home?Math.atan2(a.hy-a.y,a.hx-a.x):null;
+    if(a.scare>0&&a.fx!==undefined&&!a.side&&a.k!=='bird')a.want=Math.atan2(a.y-a.fy,a.x-a.fx)+Math.sin(G.t*4+a.seed)*.45;
+    if(a.k==='bird'){// on the ground until someone comes, or for the fun of it; it comes down again somewhere open
+      if(a.st!==4&&(a.scare>0||a.t<=0&&Math.random()<.22)){a.st=4;a.fl=rnd(3,7);a.top=rnd(...K.up);a.want=a.fx!==undefined&&a.scare>0?Math.atan2(a.y-a.fy,a.x-a.fx)+rnd(-.6,.6):rnd(TAU)}
+      if(a.st===4){a.fl-=dt;if(home!==null)a.want=home;else a.want+=Math.sin(G.t*.6+a.seed)*.8*dt;const down=a.fl<=0&&faunaOk('bird',a.x,a.y,10);if(a.fl<=0&&!down&&!(a.z<a.top-20))a.want+=.6*dt;
+        a.z=down?Math.max(0,a.z-75*dt):Math.min(a.top,a.z+95*dt);beastGo(a,K,down?Math.max(20,a.z*1.3):K.run*(a.scare>0?1:.7),dt,true);if(down&&a.z<=0){a.st=1;a.t=rnd(2,5);a.hx=a.x;a.hy=a.y;a.scare=0;a.fx=undefined}continue}}
+    if(a.k==='butterfly'){if(a.t<=0){a.t=rnd(1.5,5);a.rest=!a.rest&&Math.random()<.35;a.want=home!==null?home:rnd(TAU)}if(a.scare>0)a.rest=false;const z=a.rest?4:18+Math.sin(G.t*1.9+a.seed)*8;a.z+=(z-a.z)*Math.min(1,dt*2);a.st=a.rest&&a.z<7?1:4;if(a.st===4){a.want+=Math.sin(G.t*2.7+a.seed*3)*3*dt;beastGo(a,K,a.scare>0?K.run:K.w,dt)}continue}
+    if(a.k==='fish'&&a.st===4){a.zv-=260*dt;a.z+=a.zv*dt;beastGo(a,K,60,dt);if(a.z<=0){a.z=0;a.st=2;a.t=2}continue}
+    if(a.scare>0){a.st=3;beastGo(a,K,K.run,dt);continue}if(a.st===3){a.st=0;a.t=rnd(.5,1.5);a.fx=undefined;a.hx=a.x;a.hy=a.y}
+    if(a.t<=0){const r=Math.random();a.t=rnd(2,6);if(a.k==='fish'&&r<.12&&a.z<=0&&deepAt(a.x+Math.cos(a.a)*50,a.y+Math.sin(a.a)*50)){a.st=4;a.zv=rnd(85,115);continue}a.st=home!==null?2:r<.45?1:r<.62?0:2;if(a.st===2)a.want=home!==null?home:a.a+rnd(-1.4,1.4)}
+    if(a.st===2)beastGo(a,K,K.w,dt)}
+  if(gone)G.fauna=L.filter(a=>!a.gone)}
+/* a hit on an animal: what is near it bolts too */
+function beastHit(a,from){if(a.st===5)return;const p=G.p,K=FAUNA.kinds[a.k];a.hp--;a.flash=.16;for(const o of G.fauna)if(o.st!==5&&dist(o,a)<(o===a?1:170)){o.scare=FAUNA.scare;o.fx=from.x;o.fy=from.y;o.side=0}bleed(a.x,a.y-10-a.z*.3,0,-1,a.k==='butterfly'?0:4);sfx('hit');
+  if(a.hp>0)return;a.st=5;a.t=FAUNA.lie;for(let i=0;i<K.food;i++){const o=K.food>1?{x:a.x+rnd(-18,18),y:a.y+rnd(-18,18)}:a,l=a.k==='fish'||wetAt(o.x,o.y)||blocked(o.x,o.y,6)?a:o;G.loot.push({x:l.x,y:l.y,kind:'food',t:0})}}
+const beastShot=(a,s)=>a.st!==5&&Math.hypot(a.x-s.x,a.y-22-s.y)<a.r+s.r+6&&!(s.zd&&(s.z>a.z+FAUNA.kinds[a.k].h*(s.tl||1)+s.r+4||s.z<a.z-12-s.r));
+function beastArea(test,top=60){for(const a of G.fauna||[])if(a.st!==5&&a.z<top&&test(a))beastHit(a,G.p)}
+const hungry=p=>p.hp<p.s.maxHp-.5||p.stam!==undefined&&p.stam<stamMax(p)-1;
+function eatFood(p,l){const F=FAUNA.food;p.hp=Math.min(p.s.maxHp,p.hp+p.s.maxHp*F.hp);p.stam=Math.min(stamMax(p),(p.stam===undefined?stamMax(p):p.stam)+F.stam);text(l.x,l.y-10,'Food','#e8b070');sfx('loot');dirty()}
+function hillStep(){const H=G.w.hills;if(!H||!H.length||G.swarm||G.story||G.relax||G.demo)return;const D=G.hillDone&&G.hillDone.w===G.w?G.hillDone:(G.hillDone={w:G.w,s:new Set()});
+  H.forEach((h,i)=>h.sites.forEach((s,j)=>{const k=i*8+j;if(D.s.has(k)||s.k==='none')return;const p=G.players.find(q=>!(q.deadT>0)&&!(q.respawnT>0)&&dist(q,s)<HILLS.near);if(!p)return;D.s.add(k);
+    if(s.k==='npc'){for(let n=0;n<2;n++){const hp=26*stageScale(G.stage),x=s.x+(n?26:-24),y=s.y+(n?10:-6);G.npcs.push({name:pick(NPC_NAMES),x,y,r:9,dx:0,dy:1,t:0,walk:rnd(9),quip:null,qt:0,sp:rnd(34,56),hp,maxHp:hp,scare:0,kx:0,ky:0,flash:0,campX:x,campY:y})}return}
+    G.p=p;for(let n=irnd(...HILLS.band);n>0;n--){const a=n*2.1,o={x:s.x+Math.cos(a)*s.r*.6,y:s.y+Math.sin(a)*s.r*.6};useMobs()?spawnMob(0,o,n===1):spawnRival(0,false,o)}}))}
 function updateNpcs(dt){const boss=!!G.boss;G.quipT-=dt;for(const p of G.players)p.killerT=Math.max(0,(p.killerT||0)-dt);
   for(const c of G.npcs){if(c.dead)continue;const p=nearestPlayer(c);G.p=p;if(c.wounded){c.moving=false;continue}if(c.fixed){c.qt=Math.max(0,c.qt-dt);continue}c.t-=dt;c.qt=Math.max(0,c.qt-dt);c.scare=Math.max(0,c.scare-dt);c.flash=Math.max(0,c.flash-dt);
     if(c.kx||c.ky){move(c,c.kx*dt,c.ky*dt);const de=Math.pow(.01,dt);c.kx*=de;c.ky*=de}
     let threat=null,td=230;for(const e of G.enemies){if(e.dead)continue;const d=dist(e,c);if(d<td){td=d;threat=e}}
     if(!threat)threat=fearedPlayer(c);
     if(threat||c.scare>0){const from=threat||p,a=Math.atan2(c.y-from.y,c.x-from.x)+Math.sin(G.t*3+c.walk)*.5,sp=c.sp*2.4;const hit=move(c,Math.cos(a)*sp*dt,Math.sin(a)*sp*dt);c.dx=Math.cos(a);c.dy=Math.sin(a);c.walk+=dt*14;if(hit){c.kx+=rnd(-90,90);c.ky+=rnd(-90,90)}if(threat&&threat!==p&&Math.random()<.008)say(c,'danger');continue}
-    if(c.t<=0){c.t=rnd(2,6);const a=pick([[1,0],[-1,0],[0,1],[0,-1],[0,0]]);c.dx=a[0];c.dy=a[1]}
-    if(c.dx||c.dy){const before=[c.x,c.y];const hit=move(c,c.dx*c.sp*dt,c.dy*c.sp*dt);c.walk+=dt*8;if(hit&&before[0]===c.x&&before[1]===c.y)c.t=0}
+    // the falconer stays at the camp, and walks back to it after a fright
+    if(c.campX!==undefined){const d=Math.hypot(c.campX-c.x,c.campY-c.y);c.t=1;if(d>10){c.dx=(c.campX-c.x)/d;c.dy=(c.campY-c.y)/d}else c.dx=c.dy=0}
+    if(c.t<=0){c.t=rnd(2,6);const a=pick([[1,0],[-1,0],[0,1],[0,-1],[0,0]]);c.dx=a[0];c.dy=a[1];
+      /* a villager who fled into the water wades back to land */
+      if(!(c.sw>0)&&wetAt(c.x,c.y)&&Math.random()<.8){const o=dryNear(c.x,c.y,c.r),b=Math.atan2(o.y-c.y,o.x-c.x);c.dx=Math.cos(b);c.dy=Math.sin(b);c.t=1}}
+    /* calm villagers stop at the water's edge, or go in for a swim and come out again */
+    if(c.sw>0&&(c.sw-=dt)<=0)c.t=0;
+    if((c.dx||c.dy)&&!(c.sw>0)&&!wetAt(c.x,c.y)&&wetAt(c.x+c.dx*NPC_SHORE,c.y+c.dy*NPC_SHORE)){if(c.campX===undefined&&deepAt(c.x+c.dx*60,c.y+c.dy*60)&&Math.random()<NPC_SWIM.go){c.sw=rnd(...NPC_SWIM.t);c.t=2.5}else{c.dx=c.dy=0;c.t=Math.min(c.t,.6)}}
+    if(c.dx||c.dy){const before=[c.x,c.y];const k=deepAt(c.x,c.y)?NPC_SWIM.mul:1,hit=move(c,c.dx*c.sp*k*dt,c.dy*c.sp*k*dt);c.walk+=dt*8;if(hit&&before[0]===c.x&&before[1]===c.y)c.t=0}
     if(G.quipT<=0&&dist(c,p)<120&&c.qt<=0){const hero=factionOf(p.char)==='hero',n=nightness(G.hour);const kind=(p.killerT||0)>0?'killer':boss?'boss':p.hp<p.s.maxHp*.35?'lowHp':G.gate.open&&Math.random()<.3?'gate':Math.random()<.4?(hero?'hero':'villain'):(n>.5?'idleNight':'idleDay');say(c,kind);G.quipT=rnd(4,8)}
   }
   G.npcs=G.npcs.filter(c=>!c.dead);
@@ -2838,8 +3245,8 @@ function aiCamp(e,p,dt){const d=Math.hypot(p.x-e.x,p.y-e.y),far=e.hiT!==undefine
    in single-player; online, the browser parts your own player from what it sees the same way (net.js) and the server
    corrects it. */
 const BODY={gap:1,max:12};
-const bodyFree=q=>!q.cl&&!(q.deadT>0)&&!(q.respawnT>0)&&!q.rideWith&&!(q.dashT>0)&&!(q.jumpT>0)&&!(q.lz>JUMP.clear*.6)&&!(q.grabT>0)&&!q.pet&&!q.summon;
-const bodySolid=e=>!e.dead&&!e.buried&&!e.fleshDown&&!e.scrapDown&&!e.line&&!(e.kind==='boss'&&(e.act==='burrow'||e.act==='erupt'))&&!(e.grab>0);
+const bodyFree=q=>!q.cl&&!q.sit&&!(q.deadT>0)&&!(q.respawnT>0)&&!q.rideWith&&!(q.dashT>0)&&!(q.jumpT>0)&&!(q.lz>JUMP.clear*.6)&&!(q.grabT>0)&&!q.pet&&!q.summon;
+const bodySolid=e=>!e.pl&&!e.dead&&!e.buried&&!e.fleshDown&&!e.scrapDown&&!e.line&&!(e.kind==='boss'&&(e.act==='burrow'||e.act==='erupt'))&&!(e.grab>0);
 const bodyFixed=e=>e.kind==='boss'||e.kind==='sq_giver'||e.stunT>0||e.frozenT>0||e.tiedT>0||e.sp===0;
 /* Part one player p from body o. give: how much of the overlap o takes (0 to 1). Returns true if they touched. */
 function bodyPart(p,o,give){if(!sameFloor(p,o))return false;const r=(p.r||14)+(o.r||12)+BODY.gap,dx=p.x-o.x,dy=p.y-o.y,d2=dx*dx+dy*dy;if(d2>=r*r)return false;
@@ -2887,17 +3294,34 @@ function restartSwarm(){for(const q of G.players){if(q.swarmSave)Object.assign(q
 function startSwarmRun(char,stage){const sv=readSave();saveHold=true;try{if(sv&&sv.char===char)loadRun(sv);else newRun(char);enterStage(stage);startSwarm()}finally{saveHold=false}setMode('play')}
 /* ---------- Relax mode (owner request 2026-12-20) ----------
    Stage 1's land at night, with nobody to fight: no castle, villagers, minions, monsters or boss. C1 (the player) starts somewhere at
-   random, walks to C3 (a bicycle) close by, rides it (E) round the map to find C2 (a friend, far away), asks them to follow (F), and
-   on the bike Space pedals fast; with both on it, three quick taps of Space fly it (owner 2026-12-20), Space held keeps it up and climbing,
+   random, walks to C3 (a bicycle) close by, rides it (E) round the map to find C2 (a friend, far away), calls them to follow (Q), and
+   on the bike Space held pedals fast, and past bike.sway seconds as fast as it goes, rocking from side to side (owner 2026-12-22: every
+   speed 70% lower than before); with both on it, three quick taps of Space open its wings and fly it, Space held keeps it up and climbing,
    let go and it glides down, Shift comes down faster, E lands and gets off. On foot Space jumps (owner 2026-12-20). Single player only;
    it never saves. The walk is a child's (owner's models, 2026-12-20): slower than a hero's, so the legs keep up with the ground.
    G.relax holds it all: bike {x,y,a heading,v speed,z height,vz,rider,mate,landing, and drawing phases}, mate (C2), found, cue (a sound
    for the page to play once). The art for C1, C2 and C3 comes later: until then C1 is the chosen hero, C2 a villager's body. */
-const RELAX={hour:22,night:.62,walk:120,run:1.5,
-  bike:{top:300,fast:1.6,acc:300,brake:380,coast:90,turn:3.4,reach:56},
-  fly:{top:440,climb:170,sink:170,glide:55,kick:200,taps:3,tapGap:.45,ceil:460,clear:70,edge:8,ease:2.6,turn:2.2,drift:140},
-  mate:{callR:150,walk:115,run:380,keep:46,board:48,lost:1400,stuck:1.2,art:'Gardener'},
+const RELAX={hour:22,night:.62,walk:120,run:1.5,/* the speeds are the owner's (2026-12-22): walk 120, bike 180, 240 and 300 */
+  /* every walk starts heavy and gets easy (owner 2026-12-22): over up seconds of walking the pace rises from low of full speed to all of it,
+     and the grip on a new speed or way from start to easy a second; stop: how fast a stop slides out; rest: seconds until it is heavy again */
+  heavy:{up:.8,low:.45,start:3,easy:9,stop:7.5,rest:.3},
+  /* top, fast, sway: units a second riding, with Space, and with Space held for swayT seconds; acc eases in over heave seconds of pushing;
+     turn: radians a second at most (steer: how hard it aims at the way you push, grip: how soon the bars follow); back: rolling backwards;
+     on, off: seconds to climb on and off, from side units to its left */
+  bike:{top:180,fast:240,sway:300,swayT:10,acc:190,heave:1.1,brake:190,coast:44,drag:.24,turn:2.1,steer:2.6,grip:8,back:17,swing:1,reach:56,on:1.7,off:1.6,side:14},
+  /* open: the wings open for this long before it lifts; rise: how fast it lifts off by itself for riseT seconds; level, glide: let go of Space
+     and it sinks at level a second for float seconds, then faster and faster over fade seconds, up to glide; sink: with Shift. cruise: it keeps
+     rolling forward this fast without a push; flare: near the ground it falls no faster than this times its height, plus touch; look: seconds it
+     looks ahead for trees; roll: seconds until its brakes bite after touching down; low: from here up it is clear of the shores and their borders */
+  fly:{top:240,climb:85,sink:66,level:3,glide:34,float:2.5,fade:8,cruise:110,rise:42,riseT:1.9,open:1,taps:3,tapGap:.45,ceil:460,clear:70,look:1.3,edge:8,ease:1.3,turn:1.3,drift:70,flare:.7,touch:5,roll:1.6,low:12},
+  /* water (owner 2026-12-22): the bike hops over the shore by itself, in and out, and is slower in the water; off it, C1 and C2 swim and can climb
+     on again. bike, foot: their share of the speed on land; drag: how fast the water takes the rest off; hop: seconds in the air, hopV: at least
+     this fast over the shore, gap: seconds before the next hop; on: seconds to get round to the saddle in the water */
+  water:{bike:.5,foot:.6,drag:2.4,hop:.5,hopV:50,gap:.15,on:6},
+  mate:{callR:150,sitR:420,walk:115,run:380,keep:46,board:48,boardV:45,/* she climbs on and off beside the child seat (three/ridermoves.js): behind and side units from the bike's middle, on and off seconds; ahead: how
+     long before C1 she starts to climb off; reach: she walks to within this of the place, or wait seconds at most */behind:25,side:16,on:1.35,off:1.2,ahead:.5,reach:5,wait:2.5,lost:1400,stuck:1.2,wave:2.5,art:'Gardener'},
   place:{bikeMin:90,bikeMax:170,mateMin:2600}};
+const relaxSoft=u=>{u=clamp(u,0,1);return u*u*(3-2*u)};
 /* an open, dry, out-of-the-cave spot at least min (and at most max) units from every one of `from` */
 function relaxSpot(from,min=0,max=Infinity){const W=G.w;let best=null,bd=-1;
   // a ring close by (the bike next to you) is looked for round the first place; anywhere else, among all the open tiles
@@ -2908,16 +3332,18 @@ function relaxSpot(from,min=0,max=Infinity){const W=G.w;let best=null,bd=-1;
   return best||freeSpot((MW/2|0)*T,(MH/2|0)*T)}
 function relaxRun(name){G=baseState(false);G.p=freshPlayer(name);G.p.weapon='fists';G.p.weapons=['fists'];G.players=[G.p];recalc();relaxEnter();fillUp(G.p)}
 function relaxEnter(){const p=G.p,P=RELAX.place;G.relax={t:0,found:false,together:false,cue:null};
-  G.stage=1;G.seed=Math.random()*2147483647|0;setMapSize(STAGE_MW,STAGE_MH);G.w=genCitySeeded(G.seed);
+  G.stage=1;G.seed=stagePlan(1).seed;setMapSize(STAGE_MW,STAGE_MH);G.w=stageMap(1,G.seed);
+  // only the lamp posts that took the place of the open fires: Stage 1's others are not here
+  G.w.posts=G.w.fires;G.w.benches=G.w.benches.filter(o=>o.was);
   G.enemies=[];G.shots=[];G.loot=[];G.fx=[];G.texts=[];G.npcs=[];G.props=[];G.decals=[];G.hazards=[];G.side=[];G.graves=[];G.boss=null;G.arena=null;G.flesh=null;G.chain={n:0,t:0,tier:null};G.link=null;G.killsStage=0;G.spawnT=0;G.clearPending=0;G.hope=G.hopeMax=G.hopeSpent=0;
   G.obj={i:0,done:false,steps:[]};G.hour=RELAX.hour;G.wx=wxStageRoll();G.wxN=wxNight(G.hour);G.wxT=0;placeInStage(1);G.banner=null;
   const me=relaxSpot([]);p.x=me.x;p.y=me.y;p.fz=0;p.bike=false;p.face=p.moveA=Math.random()*TAU;
   const b=relaxSpot([me],P.bikeMin,P.bikeMax),m=relaxSpot([me,b],P.mateMin);
-  G.relax.bike={x:b.x,y:b.y,a:Math.random()*TAU,v:0,z:0,vz:0,rider:0,mate:false,landing:false,fly:false,flyT:0,taps:0,tapT:0,upWas:false,fast:false,turnV:0,bank:0,pitch:0,ped:0,spin:0};
+  G.relax.bike={x:b.x,y:b.y,a:Math.random()*TAU,v:0,z:0,vz:0,rider:0,go:null,mount:0,off:false,offT:0,mate:false,mateT:0,mateOff:false,landing:false,fly:false,up:false,flyT:0,upT:0,tier:0,holdT:0,pushT:0,back:false,backT:0,taps:0,tapT:0,upWas:false,fast:false,turnV:0,bank:0,pitch:0,ped:0,spin:0};
   G.relax.mate={name:'Friend',art:RELAX.mate.art,x:m.x,y:m.y,r:9,home:{x:m.x,y:m.y},dx:0,dy:1,walk:0,moving:false,follow:false,seat:false,z:0,wt:2};
   G.cam={x:p.x,y:p.y};updateFlow()}
 /* the player's own wishes this frame: where to go, and up or down (Shift runs on foot) */
-function relaxInput(){const v=moveVec();return{x:v.x,y:v.y,up:keys.has('Space'),down:keys.has('ShiftLeft')||keys.has('ShiftRight')||keys.has('KeyC')}}
+function relaxInput(){const e=typeof relaxPovIn==='function'?cineVec()||relaxPovIn():null,v=e||moveVec(),t=typeof relaxPadIn==='function'?relaxPadIn():{};return{x:v.x,y:v.y,up:keys.has('Space')||!!t.up,down:keys.has('ShiftLeft')||keys.has('ShiftRight')||keys.has('KeyC')||!!t.down,/* the Fly button on touch screens: one tap for the three of Space */fly:!!t.fly,/* third person: S backs the bike up in a straight line */back:!!(e&&e.back)||!(e&&e.back!==undefined)&&typeof tpWant==='function'&&tpWant()&&(keys.has('KeyS')||keys.has('ArrowDown'))}}
 function relaxUpdate(dt,inp){const R=G.relax,p=G.p;G.t+=dt;R.t+=dt;G.hour=RELAX.hour;wxStep(dt);
   for(const c of G.w.cars){if(c.v){c.y+=c.s*dt;if(c.y<-60)c.y=MH*T+60;if(c.y>MH*T+60)c.y=-60}else{c.x+=c.s*dt;if(c.x<-60)c.x=MW*T+60;if(c.x>MW*T+60)c.x=-60}}
   relaxPlayer(p,dt,inp||relaxInput());relaxMate(dt);
@@ -2925,56 +3351,138 @@ function relaxUpdate(dt,inp){const R=G.relax,p=G.p;G.t+=dt;R.t+=dt;G.hour=RELAX.
   tickFx(dt);if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null}}
 function relaxPlayer(p,dt,inp){const b=G.relax.bike;p.inv=p.swing=p.atkT=p.dashT=0;p.guard=false;
   if(b.rider){bikeStep(p,b,dt,inp);return}
-  p.fz=0;p.bike=false;const sp=RELAX.walk*(inp.down?RELAX.run:1);walkStep(p,inp.x*sp*dt,inp.y*sp*dt,dt);
+  // on a bench: Space or a push of the walking keys gets him up as well as E
+  if(p.sit){const tap=!!inp.up&&!p.upWas;p.upWas=!!inp.up;if(sitStep(p,dt,inp,tap,false)){p.rvx=p.rvy=p.rxU=0;return}}
+  p.fz=0;p.bike=false;if(b.go){relaxGetOn(p,b,dt,inp);return}
+  const v=relaxPace(p,inp.x,inp.y,RELAX.walk*relaxWet(p)*(inp.down?RELAX.run:1),dt);walkStep(p,v.x*dt,v.y*dt,dt);
   // Space jumps: the same crouch, rise and fall as the third-person jump (JUMP, jumpStep), one jump for each press
-  const tap=!!inp.up&&!p.upWas;p.upWas=!!inp.up;if(tap&&!airborne(p)&&!(p.jcT>0)&&!(p.landT>.06))p.jcT=JUMP.crouch;jumpStep(p,dt);
+  const tap=!!inp.up&&!p.upWas;p.upWas=!!inp.up;if(tap&&!airborne(p)&&!(p.jcT>0)&&!(p.landT>.06)&&!relaxSwims(p))p.jcT=JUMP.crouch;jumpStep(p,dt);
   p.moving=!!(inp.x||inp.y);p.sprint=p.moving&&inp.down;if(p.moving){p.walk+=dt*11*(p.sprint?1.3:1);p.moveA=Math.atan2(inp.y,inp.x);p.face=p.moveA}}
-/* The bike: it turns toward where you push, speeds up while you push and rolls to a stop when you let go; Space held pedals fast
-   (bike.fast). With the friend on the back, fly.taps quick taps of Space (each within fly.tapGap of the last) take off. Flying, Space
-   held climbs (faster the faster it goes) up to fly.ceil, let go and it glides down (fly.glide), Shift comes down (fly.sink); the climb
-   and fall ease in (fly.ease). It never comes down onto a wall or a tree (it hovers at fly.clear until it is over open ground), and
-   above fly.clear it flies over everything, fly.edge tiles inside the map's edge. Touching the ground ends the flight. */
-function bikeStep(p,b,dt,inp){const F=RELAX.bike,L=RELAX.fly,push=Math.hypot(inp.x,inp.y)>.1,air=b.z>0;let da=0;
+/* in the water: how much of the speed on land is left; swimming, a step from the shore (SWIM) */
+const relaxWet=o=>wetAt(o.x,o.y)&&!(o.jumpT>0)&&!(o.lz>0)?RELAX.water.foot:1,relaxSwims=o=>!(o.jumpT>0)&&!(o.lz>0)&&deepAt(o.x,o.y);
+/* C1's walk on foot: heavy at first, then lighter, and heavy again after a stop or a sharp turn back (RELAX.heavy). Returns the speed now */
+function relaxPace(p,ix,iy,top,dt){const H=RELAX.heavy,push=Math.min(1,Math.hypot(ix,iy)),on=push>.1,vx=p.rvx||0,vy=p.rvy||0,v=Math.hypot(vx,vy);
+  let u=clamp((p.rxU||0)+(on?dt/H.up:-dt/H.rest),0,1);if(on&&v>20&&(vx*ix+vy*iy)/(v*push)<-.2)u*=Math.exp(-dt*7);p.rxU=u;
+  const e=relaxSoft(u),want=on?top*(H.low+(1-H.low)*e):0,k=1-Math.exp(-dt*(on?H.start+(H.easy-H.start)*e:H.stop));
+  let x=vx+(ix*want-vx)*k,y=vy+(iy*want-vy)*k;if(!on&&Math.hypot(x,y)<3)x=y=0;p.rvx=x;p.rvy=y;return{x,y}}
+/* the bike's own sides: f ahead, l to its left, in the world */
+const bikeSpot=(b,f,l)=>{const c=Math.cos(b.a),s=Math.sin(b.a);return{x:b.x+c*f+s*l,y:b.y+s*f-c*l}};
+/* the bodies are drawn smaller in third person (effects3d.js vxBodyK): they get on and off where they are seen, not further out */
+const relaxBodyK=()=>typeof vxBodyK==='function'?vxBodyK():1;
+/* E near the bike: C1 walks round it to its left side, where he climbs on (a new push of the walking keys changes his mind) */
+function relaxGetOn(p,b,dt,inp){const g=b.go,F=RELAX.bike,push=Math.hypot(inp.x,inp.y)>.1;g.t+=dt;if(!push)g.free=true;else if(g.free){b.go=null;return}
+  const c=Math.cos(b.a),s=Math.sin(b.a),dx=p.x-b.x,dy=p.y-b.y,f=dx*c+dy*s,l=dx*s-dy*c,to=l<6?f>16?bikeSpot(b,Math.max(f,30),F.side):f>-28?bikeSpot(b,-36,Math.min(l,-12)):bikeSpot(b,-36,F.side):bikeSpot(b,0,F.side),d=Math.hypot(to.x-p.x,to.y-p.y);
+  if(l>=6&&d<4||g.t>(wetAt(p.x,p.y)||wetAt(b.x,b.y)?RELAX.water.on:3)){b.go=null;b.rider=1;b.mount=F.on;b.v=0;p.x=b.x;p.y=b.y;p.bike=true;p.moving=false;p.jumpT=0;p.rvx=p.rvy=p.rxU=0;p.lz=p.lv=p.jcT=0;p.face=p.moveA=b.a;b.upWas=!!p.upWas;return}
+  const v=relaxPace(p,(to.x-p.x)/(d||1),(to.y-p.y)/(d||1),RELAX.walk*relaxWet(p)*(l>=6&&d<20?.6:1),dt),q=Math.min(1,d/Math.max(.01,Math.hypot(v.x,v.y)*dt));walkStep(p,v.x*dt*q,v.y*dt*q,dt);jumpStep(p,dt);
+  p.moving=true;p.sprint=false;p.walk+=dt*11;p.moveA=p.face=l>=6&&d<12?b.a:Math.atan2(v.y,v.x)}
+/* The bike: it steers toward where you push, in curves (it cannot turn on the spot), gathers speed slowly and rolls to a stop when you let
+   go. Three speeds: riding, Space held (tier 1) and Space held for bike.swayT seconds (tier 2, which rocks from side to side). Pushed the
+   other way while it stands, it rolls back: straight for as long as you hold S in third person, else for a moment before its tail swings
+   round to face your way. With the friend on the back, fly.taps quick taps of Space (each within fly.tapGap of the last) fly it: the wings
+   open first (fly.open), then it lifts by itself. Flying, push to go forward and to turn, and hold Space to climb, up to fly.ceil. Let go of
+   Space and it glides: nearly level at first, then sinking a little faster all the time, always moving forward, down to the ground if you do
+   nothing. Shift comes down sooner (fly.sink). Every rise and fall eases in, and near the ground it falls slower and slower (fly.flare), so it
+   touches gently and rolls on (fly.roll). It never comes down onto a wall or a tree (with one below or just ahead it floats at fly.clear until it is over open ground), above fly.clear
+   it flies over everything but the watchtower, and it keeps fly.edge tiles inside the map's edge. */
+const wrapTo=a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI;
+/* something solid on the way within t seconds; and close to the edge of the map, heading out */
+function relaxAhead(b,t){const c=Math.cos(b.a),s=Math.sin(b.a),l=b.v*t;for(let d=20;d<=l;d+=20)if(blocked(b.x+c*d,b.y+s*d,16))return true;return false}
+function relaxEdge(b){const m=(RELAX.fly.edge+3)*T,x=b.x+Math.cos(b.a)*b.v,y=b.y+Math.sin(b.a)*b.v;return x<m||y<m||x>MW*T-m||y>MH*T-m}
+/* the nearest open ground to come down on, inside the edge it may not fly past */
+function relaxLandSpot(b){const m=RELAX.fly.edge*T,cx=MW*T/2-b.x,cy=MH*T/2-b.y,d=Math.hypot(cx,cy)||1;let q=null;for(let k=0;k<30;k++){q=freeSpot(b.x+cx/d*k*T,b.y+cy/d*k*T,16);if(q.x>=m&&q.y>=m&&q.x<=MW*T-m&&q.y<=MH*T-m)break}return q}
+function bikeStep(p,b,dt,inp){const F=RELAX.bike,L=RELAX.fly,Q=RELAX.water,air=b.z>0,wet=!air&&!(b.hop>0)&&wetAt(b.x,b.y),held=b.mount>0||b.off||b.mateT>0;b.mateT=Math.max(0,(b.mateT||0)-dt);let push=!held&&Math.hypot(inp.x,inp.y)>.1,da=0;
   const tap=!!inp.up&&!b.upWas;b.upWas=!!inp.up;b.tapT=Math.max(0,(b.tapT||0)-dt);
-  if(tap){b.taps=(b.tapT>0?b.taps||0:0)+1;b.tapT=L.tapGap;if(b.taps>=L.taps){b.taps=0;if(b.mate&&!b.fly&&!b.landing){b.fly=true;b.flyT=0;b.vz=L.kick}}}
-  if(push){const ta=Math.atan2(inp.y,inp.x);da=((ta-b.a+Math.PI)%TAU+TAU)%TAU-Math.PI;const k=(air?L.turn:F.turn)*dt,t=clamp(da,-k,k);b.a=((b.a+t)%TAU+TAU)%TAU;b.turnV=dt>0?t/dt:0}else b.turnV=0;
-  b.fast=!air&&!!inp.up;const top=(air?L.top:F.top*(b.fast?F.fast:1))*(push?Math.max(.3,Math.cos(da)):0);
-  if(push&&b.v<top)b.v=Math.min(top,b.v+F.acc*(b.fast?1.4:1)*dt);else b.v=Math.max(top,b.v-(push?F.brake:air?F.coast*.5:F.coast)*dt);
-  if(b.fly&&b.mate){b.flyT+=dt;const want=b.landing||inp.down?-L.sink:inp.up?L.climb*(.55+.45*Math.min(1,b.v/F.top)):-L.glide;
-    b.vz+=(want-b.vz)*Math.min(1,dt*L.ease);b.z=clamp(b.z+b.vz*dt,0,L.ceil);if(b.z>=L.ceil&&b.vz>0)b.vz=0;
-    if(b.z<L.clear&&b.vz<0&&blocked(b.x,b.y,16)){b.z=L.clear;b.vz=0}
-    // landing (E) over a wall or trees: it drifts by itself to the nearest open ground, at fly.drift a second
-    if(b.landing&&b.z<=L.clear+1&&blocked(b.x,b.y,16)){if(!b.landTo||blocked(b.landTo.x,b.landTo.y,16))b.landTo=freeSpot(b.x,b.y,16);const ex=b.landTo.x-b.x,ey=b.landTo.y-b.y,ed=Math.hypot(ex,ey),st=Math.min(ed,L.drift*dt);if(ed>.5){b.x+=ex/ed*st;b.y+=ey/ed*st;b.a=Math.atan2(ey,ex)}}else b.landTo=null
-    if(b.z<=0&&b.flyT>.2){b.z=0;b.vz=0;b.fly=false;if(b.landing){b.landing=false;relaxGetOff();return}}}
-  else{b.fly=false;b.z=0;b.vz=0;if(b.landing){b.landing=false;relaxGetOff();return}}
-  const dx=Math.cos(b.a)*b.v*dt,dy=Math.sin(b.a)*b.v*dt;
-  if(b.z>L.clear){b.x=clamp(b.x+dx,L.edge*T,(MW-L.edge)*T);b.y=clamp(b.y+dy,L.edge*T,(MH-L.edge)*T);p.jumpT=0}
-  else{p.x=b.x;p.y=b.y;const ox=p.x,oy=p.y;walkStep(p,dx,dy,dt);const got=Math.hypot(p.x-ox,p.y-oy),wish=Math.hypot(dx,dy);if(wish>.5&&got<wish*.4&&!(p.jumpT>0))b.v*=Math.pow(.02,dt);b.x=p.x;b.y=p.y}
-  p.x=b.x;p.y=b.y;p.fz=b.z;p.bike=true;p.moving=false;p.sprint=false;p.moveA=p.face=b.a;
+  if((tap||inp.fly)&&!held){b.taps=inp.fly?L.taps:(b.tapT>0?b.taps||0:0)+1;b.tapT=L.tapGap;if(b.taps>=L.taps){b.taps=0;if(b.mate&&!b.fly&&!b.landing){b.fly=true;b.up=false;b.flyT=b.upT=b.glT=0;b.vz=b.cv=0}}}
+  b.mount=Math.max(0,b.mount-dt);
+  // steering: the way you push, or backing up when it stands and you push behind it
+  if(push){da=((Math.atan2(inp.y,inp.x)-b.a+Math.PI)%TAU+TAU)%TAU-Math.PI;const behind=Math.abs(da)>(b.back?1.5:2.3);
+    if(!air&&!b.fly&&(inp.back&&Math.abs(da)>1.5||behind&&(b.back||Math.abs(b.v)<14))){if(!b.back){b.back=true;b.backT=0}}else b.back=false}else b.back=false;
+  if(b.back)b.backT+=dt;const k0=Math.min(1,Math.abs(b.v)/90),swing=b.back&&!inp.back&&b.backT>.8;
+  const most=air?L.turn:b.back?(swing?F.swing:0):F.turn*(.25+.75*k0),edge=air&&!push&&relaxEdge(b),want=push?clamp(da*F.steer,-most,most):edge?clamp(wrapTo(Math.atan2(MH*T/2-b.y,MW*T/2-b.x)-b.a),-1,1)*L.turn*.7:0;
+  b.turnV+=(want-b.turnV)*(1-Math.exp(-dt*(air?F.grip*.5:F.grip)));if(Math.abs(b.turnV)<1e-4)b.turnV=0;b.a=((b.a+b.turnV*dt)%TAU+TAU)%TAU;
+  // speed: Space held, and for how long
+  b.fast=!air&&!b.fly&&push&&!b.back&&!!inp.up;b.holdT=b.fast?b.holdT+dt:0;b.tier=b.fast?b.holdT>=F.swayT?2:1:0;b.pushT=push?Math.min(F.heave,b.pushT+dt):Math.max(0,b.pushT-dt*2);
+  b.rollT=air?0:Math.min(9,(b.rollT===undefined?9:b.rollT)+dt);const grip=.3+.7*relaxSoft(b.rollT/L.roll),cruise=air&&b.glT>0?(b.landing?(b.landTo||blocked(b.x,b.y,16)||relaxAhead(b,.8)?0:L.cruise*.6):L.cruise)*relaxSoft(b.glT/2):0;
+  const goal=!push||b.landing?cruise:b.back?-F.back:/* a turn costs no speed (owner 2026-12-22) */(air?L.top:[F.top,F.fast,F.sway][b.tier]*(wet?Q.bike:1)),heave=.3+.7*relaxSoft(b.pushT/F.heave);
+  if(b.v<goal)b.v=Math.min(goal,b.v+(b.v<0?F.brake:F.acc*heave*(1-.55*clamp(b.v/F.sway,0,1)))*dt);
+  else b.v=Math.max(goal,b.v-(b.off||b.mateT>0?F.brake*(relaxAhead(b,1.2)?1:.25+.75*relaxSoft(b.rollT/L.roll)):b.back&&b.v>0?F.brake:push&&!b.back?F.coast*1.6:b.back?F.coast:F.coast*(air?.5:1)+F.drag*b.v)*(air||b.back?1:grip)*dt);
+  if(!push&&b.v<0)b.v=0;
+  // the water slows it down smoothly to its pace there
+  if(wet&&b.v>0)b.v+=(Math.min(b.v,push?Math.max(goal,0):0)-b.v)*(1-Math.exp(-dt*Q.drag*(push?1:.35)));
+  // off: it stops, the friend climbs down on its right, and a moment later C1 on its left
+  if(b.off&&!(b.z>0)){if(b.v<4){b.v=0;const M=RELAX.mate;if(b.mate&&!b.mateOff){b.mateOff=true;b.mateT=M.off;G.relax.mate.side=-1}else if(b.mate&&!(b.mateT>0))relaxDropMate();if(!b.mate||b.mateT<=M.off-M.ahead)b.offT+=dt;if(b.offT>=F.off){relaxGetOff();return}}}
+  if(b.fly&&b.mate){b.flyT+=dt;
+    if(!b.up){if(inp.down||b.off)b.fly=false;else if(b.flyT>=L.open){b.up=true;b.upT=0}}
+    if(b.up){b.upT+=dt;const rising=inp.up||b.upT<L.riseT,down=b.landing||inp.down&&b.upT>.4;
+      // glT: how long it has been gliding. It floats first (fly.float seconds), then sinks a little faster all the time (over fly.fade seconds)
+      b.glT=down?Math.max(b.glT||0,L.float+L.fade*.4):rising?0:(b.glT||0)+dt;
+      const wz=down?-L.sink:inp.up?Math.max(L.rise*(b.upT<L.riseT?1:0),L.climb*(.55+.45*Math.min(1,b.v/L.top)))*relaxSoft(b.upT/1.4):rising?L.rise*relaxSoft(b.upT/1.4):-L.level-(L.glide-L.level)*relaxSoft((b.glT-L.float)/L.fade);
+      b.cv=(b.cv||0)+(wz-(b.cv||0))*(1-Math.exp(-dt*L.ease));
+      // the flare: the nearer the ground, the slower it may fall. Over trees and walls, or with one just ahead, the ground is fly.clear up
+      const under=blocked(b.x,b.y,16),floor=under||!b.landing&&relaxAhead(b,L.look)?L.clear:0,h=b.z-floor,to=h<0?Math.max(b.cv,Math.min(L.climb*.7,-h*2.2)):Math.max(b.cv,-(floor?0:L.touch)-h*L.flare),z0=b.z;
+      b.vz+=(to-b.vz)*(1-Math.exp(-dt*(h<0?3.5:9)));if(to>b.cv)b.cv=to;b.z=clamp(b.z+b.vz*dt,0,L.ceil);if(b.z>=L.ceil&&b.vz>0)b.vz=b.cv=0;
+      if(under&&b.vz<0&&b.z<L.clear){b.z=Math.min(z0,L.clear);b.vz=b.cv=0}
+      // landing (E) over a wall or trees: it drifts by itself to the nearest open ground, at fly.drift a second,
+      // and stays over that place until it is down (its own glide used to carry it back over the trees, for ever)
+      if(b.landing&&(b.landTo||b.z<=L.clear+1&&blocked(b.x,b.y,16))){if(!b.landTo||blocked(b.landTo.x,b.landTo.y,16))b.landTo=relaxLandSpot(b);const ex=b.landTo.x-b.x,ey=b.landTo.y-b.y,ed=Math.hypot(ex,ey),st=Math.min(ed,L.drift*dt);if(ed>.5){b.x+=ex/ed*st;b.y+=ey/ed*st;b.a+=clamp(((Math.atan2(ey,ex)-b.a+Math.PI)%TAU+TAU)%TAU-Math.PI,-L.turn*dt,L.turn*dt)}b.v*=Math.exp(-dt*3)}else b.landTo=null
+      if(b.z<=0&&b.upT>.6){b.z=0;b.vz=0;b.fly=b.up=false;if(b.landing){b.landing=false;b.off=true;b.offT=0}}}}
+  else{b.fly=b.up=false;b.z=0;b.vz=0;if(b.landing){b.landing=false;b.off=true;b.offT=0}}
+  const dx=Math.cos(b.a)*b.v*dt,dy=Math.sin(b.a)*b.v*dt;p.x=b.x;p.y=b.y;/* walkStep reads a lift as standing on the watchtower and would hold the bike still */p.fz=0;
+  if(b.z>L.clear){p.x+=dx;p.y+=dy;p.jumpT=0}
+  else if(b.z>L.low){p.jumpT=0;move(p,dx,dy)}
+  else{const ox=p.x,oy=p.y;p.jumpT=p.jumpP=0;b.hopGap=Math.max(0,(b.hopGap||0)-dt);
+    // the shore: riding at it, in or out, it hops over by itself (backing up, or rolling out slowly, it just rolls through)
+    if(b.hop>0){b.hop=Math.max(0,b.hop-dt);if(!b.hop)b.hopGap=Q.gap}
+    else if(!b.back&&!b.fly&&!(b.z>0)&&!(b.hopGap>0)&&(push||b.v>Q.hopV)&&b.v>8){const l=Math.max(12,b.v*Q.hop*.5);if(rimAt(b.x+Math.cos(b.a)*l,b.y+Math.sin(b.a)*l,wetAt(b.x,b.y)))b.hop=Q.hop}
+    const q=b.hop>0?Math.max(1,Q.hopV/Math.max(8,b.v)):1;move(p,dx*q,dy*q);const got=Math.hypot(p.x-ox,p.y-oy),wish=Math.hypot(dx,dy);if(wish>.3&&got<wish*.4)b.v*=Math.pow(.02,dt)}
+  if(b.z>0){p.x=clamp(p.x,L.edge*T,(MW-L.edge)*T);p.y=clamp(p.y,L.edge*T,(MH-L.edge)*T);
+    // the watchtower: round it below its top, over it above
+    const w=G.tw,R=WATCH.r+20,top=WATCH.h+24;if(w){const ex=p.x-w.x,ey=p.y-w.y,d=Math.hypot(ex,ey)||1;if(d<R){if(b.z>=top-8&&!b.landing){b.z=Math.max(b.z,top);if(b.vz<0)b.vz=0}else{const q=Math.min(R-d,Math.max(L.drift,Math.abs(b.v)*1.2)*dt);p.x+=ex/d*q;p.y+=ey/d*q;if(b.z>L.clear&&b.z>=top-30){b.z=Math.max(b.z,top-30);if(b.vz<0)b.vz=0}}}}}
+  b.x=p.x;b.y=p.y;p.fz=b.z;p.bike=true;p.moving=false;p.sprint=false;p.moveA=p.face=b.a;
   // for drawing: pedals turn while pushing on the ground (or climbing), wheels with the speed; it leans into turns and tips up as it climbs
-  if(push&&(!air||b.vz>20))b.ped+=dt*(2+b.v/60)*(b.fast?1.6:1);b.spin+=b.v*dt/9;
-  b.bank+=(clamp(-b.turnV*b.v/700,-.45,.45)-b.bank)*Math.min(1,dt*5);b.pitch+=(clamp(b.vz/320,-.3,.3)-b.pitch)*Math.min(1,dt*4)}
-function relaxSeat(){const R=G.relax,m=R.mate,b=R.bike;m.seat=true;m.follow=true;b.mate=true;m.moving=false;if(!R.together){R.together=true;R.cue=R.cue||'together'}}
-function relaxGetOff(){const R=G.relax,b=R.bike,p=G.p,m=R.mate,s=Math.sin(b.a),c=Math.cos(b.a);b.rider=0;p.upWas=b.upWas;b.v=0;b.vz=0;b.z=0;b.landing=false;b.fly=false;b.fast=false;p.bike=false;p.fz=0;
-  const a=freeSpot(b.x-s*26,b.y+c*26,13);p.x=a.x;p.y=a.y;if(b.mate){b.mate=false;m.seat=false;m.z=0;const q=freeSpot(b.x+s*26,b.y-c*26,9);m.x=q.x;m.y=q.y}}
-/* E: get on when near the bike (and the friend hops on too when close); on it, get off; in the air, come down first and get off on landing */
-function relaxRide(){const R=G.relax;if(!R)return'';const b=R.bike,p=G.p,m=R.mate;
-  if(b.rider){if(b.z>0){b.landing=true;return'land'}relaxGetOff();return'off'}
+  if(push&&!b.back&&(!air||b.vz>10))b.ped+=dt*(2+b.v/60);b.spin+=b.v*dt/9;
+  b.bank+=(clamp(-b.turnV*b.v/1100,-.45,.45)-b.bank)*Math.min(1,dt*5);b.pitch+=(clamp(b.vz/300,-.22,.26)+(b.fly&&b.vz<-2?.13*(1-relaxSoft(b.z/55)):0)-b.pitch)*Math.min(1,dt*2)}
+/* C2 gets on: she counts as on the bike at once, and it stands still while she climbs (b.mateT), from the side she stands on (m.side: 1 its left) */
+function relaxSeat(){const R=G.relax,m=R.mate,b=R.bike;b.mateOff=false;b.mateT=b.z>0?0:RELAX.mate.on;m.side=(m.x-b.x)*Math.sin(b.a)-(m.y-b.y)*Math.cos(b.a)>0?1:-1;m.boardT=0;m.seat=true;m.follow=true;b.mate=true;m.moving=false;if(!R.together){R.together=true;R.cue=R.cue||'together'}}
+function relaxDropMate(){const R=G.relax,b=R.bike,m=R.mate,k=relaxBodyK(),o=bikeSpot(b,-RELAX.mate.behind*k,-RELAX.mate.side*k),q=freeSpot(o.x,o.y,9);b.mate=b.mateOff=false;b.mateT=0;m.dx=Math.cos(b.a);m.dy=Math.sin(b.a);m.seat=false;m.z=0;m.v=0;m.x=q.x;m.y=q.y}
+function relaxGetOff(){const R=G.relax,b=R.bike,p=G.p,o=bikeSpot(b,0,RELAX.bike.side*relaxBodyK());if(b.mate)relaxDropMate();Object.assign(b,{rider:0,mount:0,off:false,offT:0,v:0,vz:0,z:0,landing:false,fly:false,up:false,hop:0,fast:false,back:false,turnV:0,tier:0,holdT:0,pushT:0});p.upWas=b.upWas;p.bike=false;p.fz=0;p.rvx=p.rvy=p.rxU=0;
+  const a=freeSpot(o.x,o.y,13);p.x=a.x;p.y=a.y}
+/* E: near the bike, walk to its side and climb on (the friend hops on once he sits); on it, stop and climb off; in the air, come down first
+   and get off on landing; again on the way to it, never mind */
+function relaxRide(){const R=G.relax;if(!R)return'';const b=R.bike,p=G.p;
+  if(b.rider){if(b.off||b.mount>0||b.mateT>0)return'wait';if(b.z>0){b.landing=true;return'land'}b.off=true;b.offT=0;return'off'}
+  if(b.go){b.go=null;return'off'}
   if(Math.hypot(p.x-b.x,p.y-b.y)>RELAX.bike.reach)return'far';
-  b.rider=1;b.v=0;p.x=b.x;p.y=b.y;p.bike=true;p.jumpT=0;p.lz=p.lv=p.jcT=0;b.upWas=!!p.upWas;if(m.follow&&Math.hypot(m.x-b.x,m.y-b.y)<RELAX.mate.board*2.5)relaxSeat();return'on'}
-/* F: ask the friend to follow, when close enough. The first time is the moment of finding them, and the page plays its song (cue) */
+  b.go={t:0,free:false};return'on'}
+/* Q: ask the friend to follow, when close enough. The first time is the moment of finding them, and the page plays its song (cue) */
 function relaxCall(){const R=G.relax;if(!R)return'';const m=R.mate,p=G.p;if(m.follow)return'already';
-  if(Math.hypot(p.x-m.x,p.y-m.y)>RELAX.mate.callR)return'far';m.follow=true;m.wt=0;if(!R.found){R.found=true;R.cue='found'}return'follow'}
-/* C2: waits near home until asked; then walks after C1 (runs when far, comes over if left far behind), and hops on a slow bike */
+  if(Math.hypot(p.x-m.x,p.y-m.y)>RELAX.mate.callR)return'far';m.follow=true;m.wt=0;m.hold=RELAX.mate.wave;if(!R.found){R.found=true;R.cue='found'}return'follow'}
+/* He waves from a bench: she waves back, comes over and sits down beside him, from as far as mate.sitR; she gets up when he does */
+function relaxSitCall(){const R=G.relax,m=R.mate,p=G.p;if(!(p.sit>0)||m.seat||m.sit||m.toSit||Math.hypot(p.x-m.x,p.y-m.y)>RELAX.mate.sitR)return false;m.follow=true;m.wt=0;m.hold=RELAX.mate.wave;m.toSit=((p.sit-1)^1)+1;m.sitT=0;if(!R.found){R.found=true;R.cue=R.cue||'found'}return true}
+/* the walk to her end of the bench: round it when she comes from behind, never through it or over his feet */
+function relaxToSeat(m,p,dt){const M=RELAX.mate,n=m.toSit-1,o=benches()[n>>1];if(!o||!(p.sit>0)||G.relax.bike.rider){m.toSit=0;return false}m.sitT+=dt;const k=relaxBodyK(),s=benchSeat(o,n&1,k),mid=benchMid(o,k),c=Math.cos(o.a),e=Math.sin(o.a),sd=n&1?1:-1,f=(m.x-mid.x)*c+(m.y-mid.y)*e,l=(-(m.x-mid.x)*e+(m.y-mid.y)*c)*sd,
+    spot=(a,b)=>({x:mid.x+c*a-e*b*sd,y:mid.y+e*a+c*b*sd}),end=spot(20*k,BENCH.seat*k),to=f<12*k&&l<48*k?spot(Math.min(f,0),56*k):f<12*k?spot(24*k,50*k):l<0&&f<44*k?spot(48*k,Math.min(0,l+20*k)):end,x=to.x-m.x,y=to.y-m.y,q=Math.hypot(x,y);
+  if(to===end&&q<4||m.sitT>14){if(q>=4){m.x=end.x;m.y=end.y}m.sit=m.toSit;m.toSit=0;m.v=0;m.moving=false;return true}
+  m.v=(m.v||0)+(Math.min(M.walk*(q>120?1.7:1),(to===end?14:46)+q*3)*relaxWet(m)-(m.v||0))*(1-Math.exp(-dt*4));const g=Math.min(m.v*dt,q);m.dx=x/(q||1);m.dy=y/(q||1);walkStep(m,m.dx*g,m.dy*g,dt);m.walk+=dt*8;m.moving=true;return true}
+/* C2 is never steered: waits near home until asked (hold: standing to wave back at C1); then walks after C1 (runs when far, comes over if left far behind), and hops on a slow bike */
 function relaxMate(dt){const R=G.relax,m=R.mate,b=R.bike,p=G.p,M=RELAX.mate;
-  if(m.seat){const c=Math.cos(b.a),s=Math.sin(b.a);m.x=b.x-c*13;m.y=b.y-s*13;m.z=b.z;m.dx=c;m.dy=s;m.moving=false;return}m.z=0;
+  if(m.seat){const c=Math.cos(b.a),s=Math.sin(b.a);m.x=b.x-c*13;m.y=b.y-s*13;m.z=b.z;m.dx=c;m.dy=s;m.moving=false;m.v=0;return}m.z=0;
+  if(m.sit){if(m.sit>0&&!(p.sit>0)){/* a moment after him */m.sitW=(m.sitW||0)+dt;if(m.sitW>.25)sitUp(m)}else m.sitW=0;const s=sitAt(m);if(s){m.dx=Math.cos(s.a);m.dy=Math.sin(s.a)}m.v=0;m.hold=0;sitHold(m,dt);return}
+  if(m.hold>0){m.hold-=dt;m.moving=false;m.v=0;const x=p.x-m.x,y=p.y-m.y,q=Math.hypot(x,y);if(q>1){m.dx=x/q;m.dy=y/q}return}
+  if(m.toSit&&relaxToSeat(m,p,dt))return;
   if(!m.follow){m.wt-=dt;if(m.wt<=0){m.wt=rnd(3,7);const a=Math.random()*TAU,far=Math.hypot(m.x-m.home.x,m.y-m.home.y)>50;m.go=Math.random()<.45||far?far?Math.atan2(m.home.y-m.y,m.home.x-m.x):a:null;m.goT=rnd(.8,1.8)}
     if(m.go!==null&&m.go!==undefined&&m.goT>0){m.goT-=dt;m.dx=Math.cos(m.go);m.dy=Math.sin(m.go);move(m,m.dx*30*dt,m.dy*30*dt);m.walk+=dt*5;m.moving=true}else m.moving=false;return}
   const t=b.rider?b:p,d=Math.hypot(t.x-m.x,t.y-m.y);
-  if(b.rider&&!b.mate&&b.z<=0&&b.v<90&&d<M.board){relaxSeat();return}
+  // a slow bike close by: she walks to the side of the child seat she is on, turns to face the way it does, and climbs on
+  if(b.rider&&!b.mate&&!b.off&&b.z<=0&&Math.abs(b.v)<M.boardV&&d<M.board+(m.boardT>0?16:0)){m.boardT=(m.boardT||0)+dt;
+    const l=(m.x-b.x)*Math.sin(b.a)-(m.y-b.y)*Math.cos(b.a)>0?1:-1,k=relaxBodyK(),o=bikeSpot(b,-M.behind*k,l*M.side*k),x=o.x-m.x,y=o.y-m.y,q=Math.hypot(x,y);
+    if(!(b.mount>0)&&(q<M.reach||m.boardT>M.wait+RELAX.bike.on)){relaxSeat();return}
+    if(q<M.reach*.6){m.moving=false;m.v=0}else{m.v=(m.v||0)+(Math.abs(b.v)+Math.min(M.walk,16+q*3)-(m.v||0))*(1-Math.exp(-dt*6));const s=Math.min(m.v*dt,q);walkStep(m,x/q*s,y/q*s,dt);m.walk+=dt*8;m.moving=true}
+    if(q<14){m.dx=Math.cos(b.a);m.dy=Math.sin(b.a)}else{m.dx=x/q;m.dy=y/q}return}m.boardT=0;
   if(d>M.lost){const a=Math.atan2(m.y-t.y,m.x-t.x),q=freeSpot(t.x+Math.cos(a)*160,t.y+Math.sin(a)*160,9);m.x=q.x;m.y=q.y;return}
-  const keep=b.rider?M.board*.6:M.keep;if(d<=keep){m.moving=false;return}
-  const sp=d>260?M.run:M.walk*(d>120?1.7:1),a=Math.atan2(t.y-m.y,t.x-m.x),s=Math.min(sp*dt,d-keep);m.dx=Math.cos(a);m.dy=Math.sin(a);const ox=m.x,oy=m.y;walkStep(m,m.dx*s,m.dy*s,dt);m.walk+=dt*(sp>200?13:8);m.moving=true;
+  const keep=b.rider?M.board*.6:M.keep;if(d<=keep){m.moving=false;m.v=0;return}
+  // the pace eases up from a stand and down again as they arrive
+  m.v=(m.v||0)+(Math.min(d>260?M.run:M.walk*(d>120?1.7:1),14+(d-keep)*3)*relaxWet(m)-(m.v||0))*(1-Math.exp(-dt*3.2));const sp=m.v,a=Math.atan2(t.y-m.y,t.x-m.x),s=Math.min(sp*dt,d-keep);m.dx=Math.cos(a);m.dy=Math.sin(a);const ox=m.x,oy=m.y;walkStep(m,m.dx*s,m.dy*s,dt);m.walk+=dt*(sp>200?13:8);m.moving=true;
   // a wall or a tree in the way (they do not find paths): after a moment stuck they step round to a free spot beside you
   m.stuck=Math.hypot(m.x-ox,m.y-oy)<s*.25?(m.stuck||0)+dt:0;if(m.stuck>M.stuck){m.stuck=0;const q=freeSpot(t.x-Math.cos(a)*keep,t.y-Math.sin(a)*keep,9);m.x=q.x;m.y=q.y}}
 /* Stage 7: rust weakens armor at night; disabled golems rebuild until their parts are destroyed. */
@@ -3016,11 +3524,11 @@ function bloaterAct(e,dt,d,seen){if(e.fuseT>0){e.fuseT-=dt;e.moving=false;if(e.f
 const TIDE={rise:12,hold:8,fall:8,low:8,slow:.45},LURKER={cap:2,grab:60,drag:55,hold:6,bite:.5};
 const tideAt=t=>{const c=TIDE.rise+TIDE.hold+TIDE.fall+TIDE.low,u=t%c;return u<TIDE.rise?u/TIDE.rise:u<TIDE.rise+TIDE.hold?1:u<TIDE.rise+TIDE.hold+TIDE.fall?1-(u-TIDE.rise-TIDE.hold)/TIDE.fall:0};
 function tideTick(dt){if(!G.w.isle){G.tide=0;return}const was=G.tide||0;G.tideT=(G.tideT||0)+dt;G.tide=tideAt(G.tideT);if(was===0&&G.tide>0)G.banner={t:2.4,a:'The water is rising',b:'Get to an island'}}
-const dryAt=o=>{const W=G.w,i=idx(clamp(o.x/T|0,0,MW-1),clamp(o.y/T|0,0,MH-1));return !W.isle||!!W.isle[i]||W.ground[i]===2||W.ground[i]===4};
+const dryAt=o=>{if(bunkIn(o))return true;const W=G.w,i=idx(clamp(o.x/T|0,0,MW-1),clamp(o.y/T|0,0,MH-1));return !W.isle||!!W.isle[i]||W.ground[i]===2||W.ground[i]===4};
 /* One speed rule for the server and for online prediction, so a slowed player does not snap back. */
-const envSpeed=p=>{if(p.stunT>0||p.grabT>0||p.webT>0)return 0;if(p.fz>0)return 1;let k=1;if((G.tide||0)>0&&!dryAt(p)&&!batForm(p))k*=1-TIDE.slow*G.tide;if(inCorruption(p))k*=BLIGHT.slow;if(p.possT>0)k*=BANSHEE.possSlow;return k};
+const envSpeed=p=>{if(p.stunT>0||p.grabT>0||p.webT>0)return 0;if(p.fz>0)return 1;let k=1;if((G.tide||0)>0&&!dryAt(p)&&!batForm(p))k*=1-TIDE.slow*G.tide;if(inCorruption(p))k*=BLIGHT.slow;if(p.possT>0)k*=BANSHEE.possSlow;if(G.pvp){if(p.slowT>0)k*=VERSUS.slow;if(p.flag)k*=VERSUS.flag.slow}return k};
 function playerStatus(q,dt){if(q.webT>0&&(q.deadT>0||q.respawnT>0||G.players.filter(p=>!(p.deadT>0||p.respawnT>0)).length<=1))q.webT=Math.max(0,q.webT-dt);q.stunT=Math.max(0,(q.stunT||0)-dt);q.blindT=Math.max(0,(q.blindT||0)-dt);q.hushT=Math.max(0,(q.hushT||0)-dt);if(q.finGrab&&!(G.boss&&!G.boss.dead&&G.boss.fin)){q.finGrab=0;q.grabT=0}if(q.possT>0){q.possT=Math.max(0,q.possT-dt);const b=G.boss;if(b&&!(q.deadT>0)){const a=Math.atan2(b.y-q.y,b.x-q.x);move(q,Math.cos(a)*BANSHEE.pull*dt,Math.sin(a)*BANSHEE.pull*dt)}}}
-function spawnLurker(){for(let t=0;t<60;t++){const c=pick(G.w.open),o={x:(c%MW+.5)*T,y:((c/MW|0)+.5)*T};if(dryAt(o)||dist(o,G.safe)<=360||G.players.some(q=>dist(o,q)<320))continue;const e=spawnMob(0,o,false);if(!e)return null;e.role='lurker';e.lurk=true;e.hp*=3;e.maxHp*=3;e.dmg*=1.2;e.xp*=2.5;e.gold*=2;return e}return null}
+function spawnLurker(){for(let t=0;t<60;t++){const c=pick(G.w.open),o={x:(c%MW+.5)*T,y:((c/MW|0)+.5)*T};if(dryAt(o)||dist(o,G.safe)<=HAVEN.w/2+130||G.players.some(q=>dist(o,q)<320))continue;const e=spawnMob(0,o,false);if(!e)return null;e.role='lurker';e.lurk=true;e.hp*=3;e.maxHp*=3;e.dmg*=1.2;e.xp*=2.5;e.gold*=2;return e}return null}
 const lurkerDue=()=>G.w.isle&&G.enemies.filter(e=>!e.dead&&e.role==='lurker').length<Math.round(LURKER.cap*partyCrowd())&&spawnLurker();
 function lurkRelease(e,freed){const q=G.players.find(x=>(x.id||1)===e.grab);if(q)q.grabT=0;e.grab=0;if(freed){e.stunT=1.5;expose(e,2);text(e.x,e.y-80,'FREED','#8fe6ff',true)}}
 function lurkerAct(e,dt,d,seen){const p=G.p;
@@ -3034,7 +3542,7 @@ const inThicket=o=>!!G.w.thicket[idx(clamp(o.x/T|0,0,MW-1),clamp(o.y/T|0,0,MH-1)
 const concealed=(e,v)=>e.kind==='rival'&&!(e.markT>0)&&!(e.flash>0)&&!(e.aimT>0)&&!(e.pounceT>0)&&(inThicket(e)||(e.role==='lurker'&&e.lurk))&&dist(e,v)>THICKET_SEE;
 /* Stalker: waits in cover, shows a short warning, then lunges. Dodging the lunge leaves it open. Afterwards it fights as a rusher. */
 const STALKER_CAP=2,STALKER_SPRING=220,STALKER_AIM=.45,STALKER_LUNGE=.55;
-function spawnStalker(){const W=G.w;for(let t=0;t<40;t++){const c=pick(W.cover),o={x:(c%MW+.5)*T,y:((c/MW|0)+.5)*T};if(dist(o,G.safe)<=360||G.players.some(q=>dist(o,q)<300))continue;const e=spawnMob(0,o,false);if(!e)return null;e.role='stalker';e.lurk=true;e.hp*=2.2;e.maxHp*=2.2;e.dmg*=1.6;e.sp*=1.15;e.xp*=2;e.gold*=2;return e}return null}
+function spawnStalker(){const W=G.w;for(let t=0;t<40;t++){const c=pick(W.cover),o={x:(c%MW+.5)*T,y:((c/MW|0)+.5)*T};if(dist(o,G.safe)<=HAVEN.w/2+130||G.players.some(q=>dist(o,q)<300))continue;const e=spawnMob(0,o,false);if(!e)return null;e.role='stalker';e.lurk=true;e.hp*=2.2;e.maxHp*=2.2;e.dmg*=1.6;e.sp*=1.15;e.xp*=2;e.gold*=2;return e}return null}
 const stalkerDue=()=>G.w.cover.length&&G.enemies.filter(e=>!e.dead&&e.role==='stalker').length<Math.round(STALKER_CAP*partyCrowd())&&spawnStalker();
 function stalkerAct(e,dt,d,seen){const p=G.p;
   if(e.pounceT>0){e.pounceT-=dt;move(e,Math.cos(e.ang)*e.sp*3.6*dt,Math.sin(e.ang)*e.sp*3.6*dt);e.walk+=dt*14;e.moving=true;
@@ -3263,7 +3771,9 @@ function finGoalAt(e,q){const f=e.fin;if(!f||f.b<0||(f.ph===2&&f.k!=='poison'))r
   from=(x,y,R)=>{const a=Math.hypot(q.x-x,q.y-y)>1?Math.atan2(q.y-y,q.x-x):(q.id||1);return{x:x+Math.cos(a)*R,y:y+Math.sin(a)*R}},
   near=s=>s.slice().sort((a,c)=>Math.hypot(q.x-a[0],q.y-a[1])-Math.hypot(q.x-c[0],q.y-c[1]))[0],around=(a,R)=>({x:e.x+Math.cos(a)*R,y:e.y+Math.sin(a)*R}),
   back=()=>f.need&&!(f.cut>=f.need)?around(e.ang+Math.PI,e.r+r+30):null,
-  offLine=()=>{for(const l of z.l||[]){if(!pointOnLine(q,{x:l[0],y:l[1]},{x:l[2],y:l[3]},b.w+r+16))continue;const a=Math.atan2(l[3]-l[1],l[2]-l[0]),s=(-(q.x-l[0])*Math.sin(a)+(q.y-l[1])*Math.cos(a))>=0?1:-1,k=b.w+r+50;return{x:q.x-Math.sin(a)*s*k,y:q.y+Math.cos(a)*s*k}}return null};
+  /* off every line at once: the nearest clear spot, not just off the first line, which where lines cross led onto the next one */
+  offLine=()=>{const on=(o,m)=>(z.l||[]).some(l=>pointOnLine(o,{x:l[0],y:l[1]},{x:l[2],y:l[3]},b.w+r+m)),ar=G.arena,in_=ar?ar.r-r-(f.r0?70:20):0/* well inside a floor that shrinks: finGoal pulls in whoever is at its edge */,out=o=>!!ar&&Math.hypot(o.x-ar.x,o.y-ar.y)>in_;if(!on(q,16)&&!(f.r0&&out(q)))return null;let any=null;
+    for(let R=20;R<=380;R+=20)for(let i=0;i<20;i++){const o={x:q.x+Math.cos(i*Math.PI/10)*R,y:q.y+Math.sin(i*Math.PI/10)*R};if(out(o)||blocked(o.x,o.y,r))continue;if(!on(o,24))return o;if(!any&&!on(o,4))any=o}return any};
   switch(f.k){
     case 'drop':{const s=(z.s||[]).find(s=>Math.hypot(q.x-s[0],q.y-s[1])<b.r+r+10);return s?from(s[0],s[1],b.r+r+40):null}
     case 'storm':{const s=near(z.sh||[]);return s?{x:s[0],y:s[1]}:null}

@@ -14,7 +14,7 @@
    seconds of one pass): half of a move shows after 40 ms and nine tenths after 90, and the turn changes about 3% from frame to frame instead
    of 18%. edge, edgeV: see tpEdge. */
 const POV_AIM={up:-.42,down:.9,lean:[.3,.1],soft:[.12,.2],ease:.025,top:.44,low:.3,edge:.05,edgeV:2.4};
-const povTilt=el=>{const d=el-TP_K.pitch,i=d<0?0:1,q=Math.abs(d);return el-POV_AIM.lean[i]*d*q/(q+POV_AIM.soft[i])*(1-clamp(TP.zm,0,1))};// the camera's own part; through the sights it is all of it
+const povTilt=el=>{const d=el-TP_K.pitch,i=d<0?0:1,q=Math.abs(d);return el-POV_AIM.lean[i]*d*q/(q+POV_AIM.soft[i])*(1-clamp(TP.zm,0,1))*(1-(TP.fpk||0))};// the camera's own part; through the sights it is all of it
 /* Mouse sensitivity, 20% to 300%: the pause menu's Settings tab, or [ and ] while playing. Kept on this device. */
 const POV_SENS={min:.2,max:3,step:.1,k:1};
 {const v=parseFloat(store.get('dayrim-povsens'));if(v>0)POV_SENS.k=clamp(v,POV_SENS.min,POV_SENS.max)}
@@ -22,11 +22,11 @@ function povSens(v,note){POV_SENS.k=Math.round(clamp(v,POV_SENS.min,POV_SENS.max
 /* a short note in the middle of the view; the same words again just start it over */
 const POV_NOTE={a:'',b:'',t:-9,say(a,b='',d=1.8){this.a=a;this.b=b;this.t=performance.now()/1000+d}};
 /* once, the first time the mouse steers this view: the keys that work differently here */
-function povFirst(){if(!G||G.mode!=='play'||!G.p||!tpWant()||store.get('dayrim-povkeys'))return;store.set('dayrim-povkeys','1');const m=povArm(G.p);POV_NOTE.say('Space jumps. A tap of Shift dodges.',m==='shoot'||m==='spell'?'Q zooms in. Hold the left button to charge':'Click up to three times for a combo',7)}
+function povFirst(){if(!G||G.mode!=='play'||!G.p||!tpWant()||store.get('dayrim-povkeys'))return;store.set('dayrim-povkeys','1');const m=povArm(G.p);if(touchMode){POV_NOTE.say('Drag on the right to look round.','Hold Attack and drag to aim.',7);return}POV_NOTE.say('Space jumps. A tap of Shift dodges.',m==='shoot'||m==='spell'?'Q zooms in. Hold the left button to charge':'Click up to three times for a combo',7)}
 /* zoomed in, the same hand movement turns the view less: by how much narrower the view is */
 const povZoomSens=()=>Math.tan(tpFov()/2)/Math.tan(TP_K.fov/2);
 /* dx, dy in screen pixels; right turns right, up looks up. A browser now and then reports one huge step: no single one counts for more than 250 */
-function tpLook(dx,dy){if(!(TP.k>0||tpWant())||G.mode!=='play'||!isFinite(dx)||!isFinite(dy)||!(dx||dy))return;povWake();TP.keep=null;const S=POV_SENS.k*povZoomSens();TP.mx+=clamp(dx,-250,250)*S;TP.my+=clamp(dy,-250,250)*S}
+function tpLook(dx,dy){if(cineAny())return;/* the cinematic view is steered with the keys alone (views.js cineVec) */if(!(TP.k>0||tpWant())||G.mode!=='play'||!isFinite(dx)||!isFinite(dy)||!(dx||dy))return;povWake();TP.keep=null;const S=POV_SENS.k*povZoomSens();TP.mx+=clamp(dx,-250,250)*S;TP.my+=clamp(dy,-250,250)*S}
 /* once a frame, before the camera is worked out (tpCam): this frame's share of the movement still to come, for the aim, the camera and the head at once */
 const tpTurning=()=>Math.abs(TP.mx)+Math.abs(TP.my)+Math.abs(TP.nx)+Math.abs(TP.ny);
 /* how far down you can look: farther from the top of the watchtower, whose parapet would otherwise hide whoever stands within 360 units */
@@ -36,7 +36,7 @@ function tpSteer(dt){const Z=POV_AIM,dn=povDown(),m=tpTurning();if(m){const q=m<
 /* Without the pointer lock (a page that may not take it) the hidden cursor steers the same way, by how far it moves; when it has run out of
    room, in the outer edge of the view, the view goes on turning that way (edgeV: at most so fast, in radians a second) */
 function tpFree(cx,cy){const r=canvas.getBoundingClientRect(),x=cx-r.left,y=cy-r.top;if(G.mode!=='play'){TP.cx=null;return}if(TP.cx!==null)tpLook(x-TP.cx,y-TP.cy);TP.cx=x;TP.cy=y}
-function tpEdge(dt){if(TP.cx===null||tpLocked()||!tpWant()||G.mode!=='play'||!document.hasFocus())return;const Z=POV_AIM,e=(v,m)=>{const u=v/m*2-1,q=(Math.abs(u)-1)/(Z.edge*2)+1;return q>0?Math.sign(u)*Math.min(1,q)*Math.min(1,q):0},
+function tpEdge(dt){if(cineAny()||TP.cx===null||tpLocked()||!tpWant()||G.mode!=='play'||!document.hasFocus())return;const Z=POV_AIM,e=(v,m)=>{const u=v/m*2-1,q=(Math.abs(u)-1)/(Z.edge*2)+1;return q>0?Math.sign(u)*Math.min(1,q)*Math.min(1,q):0},
   x=e(TP.cx,W),y=e(TP.cy,H),k=Z.edgeV*dt/TP_K.sens*POV_SENS.k*povZoomSens();if(x||y){povWake();TP.keep=null;TP.mx+=x*k;TP.my+=y*k*.4}}
 /* Who the crosshair is on: the nearest living enemy whose body, as drawn, is under it (with a little help for small, far ones),
    within reach and not behind a wall. Its size on screen comes from its feet and the top of its head. */
@@ -50,7 +50,7 @@ function povPick(sx,sy,reach,more=0){const p=G.p,C=W3.f.cam;let best=null,bd=1e9
     if(Math.abs(sx-A.x)>hw+pad||sy>A.y+pad||sy<B.y-pad)continue;const q=d+Math.abs(sx-A.x)/hw*40;if(q<bd&&povSees(p,e)){bd=q;best=e}}return best}
 /* Zooming keeps its aim: a narrower view would slide the picture out from under the crosshair, so while TP.zm changes the camera turns to
    hold the point the crosshair was on (TP.keep) under it. Moving the mouse lets go. */
-function povMark(C,x,y,foe){const w=Math.max(40,C.Fh[0]*(x-C.E[0])+C.Fh[1]*(y-C.E[1])),z=C.E[2]+w*(-TP.ay/C.fy-C.tn),K={foe,ox:foe?foe.x:0,oy:foe?foe.y:0,zm:TP.zm,t:0};
+function povMark(C,x,y,foe){const w=Math.max(40,C.Fh[0]*(x-C.E[0])+C.Fh[1]*(y-C.E[1])),r=FX3.mod.camRay(C,TP.ax,-TP.ay),z=C.E[2]+w*r[2]/Math.max(.05,C.Fh[0]*r[0]+C.Fh[1]*r[1]),K={foe,ox:foe?foe.x:0,oy:foe?foe.y:0,zm:TP.zm,t:0};
   if(foe){const G0=FX3.mod.GROUND,g0=(G0?G0.stand(x,y):0)+(foe.az>0?foe.az:0),h=povTop(foe);return Object.assign(K,{x,y,z:g0+clamp(z-g0,h*.35,h*.85)})}// an enemy: its body, also when the crosshair only just touched it
   const s=TP.ax*w/C.fx;return Object.assign(K,{x:C.E[0]+C.Fh[0]*w+C.R0[0]*s,y:C.E[1]+C.Fh[1]*w+C.R0[1]*s,z})}
 function povKeep(C,dt){let K=TP.keep;if(!K||TP.k<1)return;if(Math.abs(TP.zm-K.zm)>4e-4){if(!(K.t>0)&&TP.zm>K.zm&&!K.foe){const f=povPick(W/2+TP.ax,H/2+TP.ay,povReach(G.p),18);if(f)K=TP.keep=povMark(C,f.x,f.y,f)}K.t=.35}K.zm=TP.zm;// zooming in next to an enemy takes hold of it
@@ -62,14 +62,20 @@ function povKeep(C,dt){let K=TP.keep;if(!K||TP.k<1)return;if(Math.abs(TP.zm-K.zm
 function povStop(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/12);for(let i=1;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;if(wall(x/T|0,y/T|0)||havenWall(x,y,1))return d*i/n}return 0}
 /* Aimed past the straight reach, a shot is thrown up (LOB in game.js): its launch angle, from how far the crosshair's line of sight rises above
    the line from the camera to the end of that reach. The line drops TP.ay/fy+tn for every unit ahead (povMark). */
-function povLob(C,p,far){const M=FX3.mod,g=M.GROUND?M.GROUND.stand(p.x,p.y):0,e=Math.hypot(C.E[0]-p.x,C.E[1]-p.y),s0=(C.E[2]-g)/(far+e),s=TP.ay/C.fy+C.tn;
+function povLob(C,p,far){const M=FX3.mod,g=M.GROUND?M.GROUND.stand(p.x,p.y):0,e=Math.hypot(C.E[0]-p.x,C.E[1]-p.y),s0=(C.E[2]-g)/(far+e),r=M.camRay(C,TP.ax,-TP.ay),s=-r[2]/Math.max(.05,C.Fh[0]*r[0]+C.Fh[1]*r[1]);
   return Math.round(clamp(LOB.a0+LOB.k*(Math.atan(s0)-Math.atan(s)),LOB.a0,LOB.max)*1000)/1000}
+/* among hills the line of sight is followed step by step to where it meets the ground: null when that is flat land or none in reach */
+function povHill(C){const M=FX3.mod,r=M.camRay(C,TP.ax,-TP.ay),E=C.E,h=t=>E[2]+r[2]*t-M.GROUND.stand(E[0]+r[0]*t,E[1]+r[1]*t)-8;if(!M.GROUND)return null;for(let t=30;t<1500;t+=14)if(h(t)<0){let a=t-14,b=t;for(let i=0;i<5;i++){const m=(a+b)/2;if(h(m)<0)b=m;else a=m}const x=E[0]+r[0]*b,y=E[1]+r[1]*b;return hillZ(x,y)>1?{x,y}:null}return null}
+/* the animal under the crosshair: a shot then goes for it, also high in the air */
+function povBeast(sx,sy,reach){const p=G.p,C=W3.f.cam;let best=null,bd=1e9;for(const a of G.fauna||[]){if(a.st===5)continue;const d=dist(a,p);if(d>reach||(a.x-p.x)*C.FU[0]+(a.y-p.y)*C.FU[1]<10)continue;const A=vxScreen(a.x,a.y,a.z||0),h=FAUNA.kinds[a.k].h,B=vxScreen(a.x,a.y,(a.z||0)+h),w=Math.max(9,FAUNA.kinds[a.k].r*A.k)+5;
+    if(Math.abs(sx-A.x)>w||sy>A.y+6||sy<B.y-6||d>=bd||!losWalls(p,a))continue;bd=d;best=a}return best}
 function tpAim(dt=0){const C=W3.f&&W3.f.cam,p=G.p;if(!C||!C.FU||!p||!C.persp)return false;if(tpTurning()>.5)TP.keep=null;// still turning
   if(POV_IDLE.of>0){mouse.x=p.x+Math.cos(TP.yaw)*240;mouse.y=p.y+Math.sin(TP.yaw)*240;TP.foe=TP.keep=null;TP.ad=240;TP.sky=false;p.la=0;return true}// the camera is round at the face (the idle acts): straight ahead, as the view will look again
   povKeep(C,dt);
-  const sx=W/2+TP.ax,sy=H/2+TP.ay,top=p.fz>0,far=top?WATCH.see:povReach(p),foe=povPick(sx,sy,povReach(p)),M=FX3.mod,fu=C.FU,r0=C.R0;let x,y;
+  const sx=W/2+TP.ax,sy=H/2+TP.ay,top=p.fz>0,far=top?WATCH.see:povReach(p),foe=povPick(sx,sy,povReach(p),touchMode?26:0)/* a finger aims less finely than a mouse */,M=FX3.mod,fu=C.FU,r0=C.R0,wild=foe||top?null:povBeast(sx,sy,povReach(p));let x,y;
   if(foe){x=foe.x;y=foe.y}
-  else{let hit=M.camUnproject(C,sx,sy,8);if(M.GROUND&&Math.hypot(hit.x-p.x,hit.y-p.y)<(top?4000:900))for(let i=0;i<2;i++)hit=M.camUnproject(C,sx,sy,8+M.GROUND.stand(hit.x,hit.y));
+  else if(wild){x=wild.x;y=wild.y}
+  else{const hl=G.w.hills&&G.w.hills.length?povHill(C):null;let hit=hl||M.camUnproject(C,sx,sy,8);if(!hl&&M.GROUND&&Math.hypot(hit.x-p.x,hit.y-p.y)<(top?4000:900))for(let i=0;i<2;i++)hit=M.camUnproject(C,sx,sy,8+M.GROUND.stand(hit.x,hit.y));
     // a point beside or behind the feet would spin the aim round: it stays at least aimMin ahead
     const ax=hit.x-p.x,ay=hit.y-p.y,a=Math.max(TP_K.aimMin,ax*fu[0]+ay*fu[1]),s=ax*r0[0]+ay*r0[1],dx=fu[0]*a+r0[0]*s,dy=fu[1]*a+r0[1]*s,d=Math.hypot(dx,dy),k=d>far?far/d:1;x=p.x+dx*k;y=p.y+dy*k}
   mouse.x=x;mouse.y=y;TP.foe=foe;TP.ad=Math.hypot(x-p.x,y-p.y);TP.sky=!foe&&TP.ad>=far-1;p.la=TP.sky&&!top&&povArm(p)!=='melee'&&povArm(p)!=='unarmed'?povLob(C,p,far):0;TP.wd=foe||!(TP.zm>.2)||p.la>0?0:top?TP.sky?0:losHigh(p,{x,y},p.fz+POVK.hand,0):povStop(p.x,p.y,x,y);if(!(TP.keep&&TP.keep.t>0))TP.keep=povMark(C,x,y,foe);
@@ -90,7 +96,7 @@ function povHead(p,face){const C=W3.f&&W3.f.cam;if(p!==G.p||!tpWant()||!C||!C.pe
 const POV_TAG={foe:[210,300],boss:[620,760],ally:[430,600],thing:[190,270],hit:2.4,seen:new WeakMap(),roles:{healer:'#80e5aa',brute:'#ffb07a',caster:'#c9a6ff',shooter:'#ffd98a',rusher:'#ff9a8a'}};
 const povTagA=(d,r)=>clamp((r[1]-d)/(r[1]-r[0]),0,1);
 /* what label t does now: null to leave it out, else a (opacity) and bar (only its life) */
-function povTag(t){const o=t.o,p=G.p,now=performance.now()/1000,K=POV_TAG,kind=t.kind||'foe';if(kind==='thing'){const a=povTagA(dist(o,p),K.thing);return a>.04?{a}:null}let s=K.seen.get(o);if(!s){s={a:0,t:now,hp:o.hp,hit:-9,o:0,b:0};K.seen.set(o,s)}
+function povTag(t){const o=t.o,p=G.p,now=performance.now()/1000,K=POV_TAG,kind=t.kind||'foe';if(kind==='thing'){const a=povTagA(dist(o,p),t.rng||K.thing);return a>.04?{a}:null}let s=K.seen.get(o);if(!s){s={a:0,t:now,hp:o.hp,hit:-9,o:0,b:0};K.seen.set(o,s)}
   const dt=Math.min(.1,now-s.t);if(dt>0){if(o.hp<s.hp-.01)s.hit=now;s.hp=o.hp;s.t=now}if(kind==='me')return{a:1,bar:false};
   const d=dist(o,p),hurt=now-s.hit<K.hit,near=povTagA(d,K[kind]||K.foe),see=kind==='ally'||near<=0||povSees(p,o),goal=see?near:0;
   s.a+=((hurt?Math.max(goal,.95):goal)-s.a)*Math.min(1,dt*9);if(s.a<.04)return null;return{a:Math.min(1,s.a),bar:goal<.05,s,dt}}
@@ -98,21 +104,21 @@ function povTag(t){const o=t.o,p=G.p,now=performance.now()/1000,K=POV_TAG,kind=t
    words shows (0: only the bar) */
 function povFoeTag(e,a,ta){const boss=e.kind==='boss',bar=ta<.04,m=bar?null:combatMark(e),w=boss?0:e.vill||e.shade?54:e.mob==='strong'||e.elite?44:34,hp=clamp(e.hp/(e.maxHp||1),0,1),col=e.vill||e.shade?'#ff4a6a':e.elite||e.mob==='strong'?'#f0b040':'#e8564a';let y=0;ctx.save();ctx.globalAlpha=a;ctx.textBaseline='middle';
   if(w&&(e.hp<e.maxHp||e.aware)){ctx.fillStyle='rgba(10,7,5,.82)';ctx.fillRect(-w/2-1.5,-6.5,w+3,7);ctx.fillStyle='#3a1c18';ctx.fillRect(-w/2,-5,w,4);ctx.fillStyle=col;ctx.fillRect(-w/2,-5,w*hp,4);ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(-w/2,-5,w*hp,1.2);
-    if(!bar){ctx.globalAlpha=a*ta;ctx.font='700 8px "Cinzel",serif';ctx.textAlign='right';ctx.lineWidth=2.5;ctx.strokeStyle='rgba(12,8,5,.9)';const l=String(enemyLevel(e));ctx.strokeText(l,-w/2-5,-2.6);ctx.fillStyle='#f2ecd8';ctx.fillText(l,-w/2-5,-2.6)}y=-13}
-  if(!bar){ctx.globalAlpha=a*ta;ctx.textAlign='center';ctx.lineWidth=2.5;ctx.strokeStyle='rgba(12,8,5,.88)';if(e.title){ctx.font='700 10px "Cinzel",serif';ctx.strokeText(e.title,0,y);ctx.fillStyle='#ffb0a0';ctx.fillText(e.title,0,y);y-=11}
-    if(m){ctx.font='700 8.5px "Alegreya",serif';const s=m[0].toLowerCase(),q=s[0].toUpperCase()+s.slice(1);ctx.strokeText(q,0,y);ctx.fillStyle=POV_TAG.roles[e.role]||m[1];ctx.fillText(q,0,y);y-=10}
-    if(e.statusT>0&&e.statusType||e.tauntT>0){ctx.font='600 8.5px "Alegreya",serif';const st=String(e.statusType||''),s=e.tauntT>0?'Taunted '+Math.ceil(e.tauntT)+'s':st.slice(0,1).toUpperCase()+st.slice(1)+' '+Math.ceil(e.statusT)+'s';ctx.strokeText(s,0,y);ctx.fillStyle=e.tauntT>0?'#ffd166':'#80eaff';ctx.fillText(s,0,y);y-=10}
+    if(!bar){ctx.globalAlpha=a*ta;ctx.font='700 8px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.textAlign='right';ctx.lineWidth=2.5;ctx.strokeStyle='rgba(12,8,5,.9)';const l=String(enemyLevel(e));ctx.strokeText(l,-w/2-5,-2.6);ctx.fillStyle='#f2ecd8';ctx.fillText(l,-w/2-5,-2.6)}y=-13}
+  if(!bar){ctx.globalAlpha=a*ta;ctx.textAlign='center';ctx.lineWidth=2.5;ctx.strokeStyle='rgba(12,8,5,.88)';if(e.title){ctx.font='700 10px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.strokeText(e.title,0,y);ctx.fillStyle='#ffb0a0';ctx.fillText(e.title,0,y);y-=11}
+    if(m){ctx.font='700 8.5px "Barlow","Helvetica Neue",Arial,sans-serif';const s=m[0].toLowerCase(),q=s[0].toUpperCase()+s.slice(1);ctx.strokeText(q,0,y);ctx.fillStyle=POV_TAG.roles[e.role]||m[1];ctx.fillText(q,0,y);y-=10}
+    if(e.statusT>0&&e.statusType||e.tauntT>0){ctx.font='600 8.5px "Barlow","Helvetica Neue",Arial,sans-serif';const st=String(e.statusType||''),s=e.tauntT>0?'Taunted '+Math.ceil(e.tauntT)+'s':st.slice(0,1).toUpperCase()+st.slice(1)+' '+Math.ceil(e.statusT)+'s';ctx.strokeText(s,0,y);ctx.fillStyle=e.tauntT>0?'#ffd166':'#80eaff';ctx.fillText(s,0,y);y-=10}
     if(e.shade){const n=e.lives||1;for(let i=0;i<3;i++){ctx.fillStyle='#1a0e24';ctx.fillRect(-12+i*9-3,y-3,6.5,6.5);ctx.fillStyle=i<n?(n===1?'#ff5a7a':'#b07aff'):'#3a2c48';ctx.fillRect(-12+i*9-2,y-2,4.5,4.5)}y-=10}
     if(e.aware&&e.targetId&&(G.p.id||0)===e.targetId){const b=reduced?0:Math.sin(G.t*7+e.x*.3)*1.2;ctx.fillStyle='#ff5a4a';ctx.beginPath();ctx.moveTo(-4.5,y-4+b);ctx.lineTo(4.5,y-4+b);ctx.lineTo(0,y+2+b);ctx.closePath();ctx.fill()}}
   ctx.restore()}
 /* a party member: the name and a slim life bar */
 const downText=q=>{const r=G.players.find(o=>o.reviveTarget===q.id&&o.reviveProgress>0);return r?'Reviving '+Math.round(r.reviveProgress*100)+'%':(q.windDown?'Second Wind ':'Down · ')+Math.ceil(q.deadT)+'s'};
-function povAllyTag(q,a){const n=q.pname||label(q.char);ctx.save();ctx.globalAlpha=a;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 10px "Alegreya",serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(8,14,20,.9)';const st=q.deadT>0?downText(q):'';if(st){ctx.strokeText(st,0,-25);ctx.fillStyle='#ffcf65';ctx.fillText(st,0,-25)}ctx.strokeText(n,0,-13);ctx.fillStyle=st?'#ff9a86':'#bfe6ff';ctx.fillText(n,0,-13);
-  ctx.fillStyle='rgba(10,7,5,.82)';ctx.fillRect(-19.5,-6.5,39,6);ctx.fillStyle='#6fc46a';ctx.fillRect(-18,-5,36*clamp(q.hp/(q.s.maxHp||1),0,1),3);ctx.restore()}
+function povAllyTag(q,a){const rv=pvpRival(q),n=q.pname||label(q.char);ctx.save();ctx.globalAlpha=a;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 10px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(8,14,20,.9)';const st=q.deadT>0?downText(q):'';if(st){ctx.strokeText(st,0,-25);ctx.fillStyle='#ffcf65';ctx.fillText(st,0,-25)}ctx.strokeText(n,0,-13);ctx.fillStyle=st?'#ff9a86':rv?'#ffb3a8':'#bfe6ff';ctx.fillText(n,0,-13);
+  ctx.fillStyle='rgba(10,7,5,.82)';ctx.fillRect(-19.5,-6.5,39,6);ctx.fillStyle=rv?'#e8564a':'#6fc46a';ctx.fillRect(-18,-5,36*clamp(q.hp/(q.s.maxHp||1),0,1),3);ctx.restore()}
 /* The boss gate's word, over the gate while you are near it (the other views lay a plate on the ground, render.js drawGate) */
-function povGate(){const g=G.gate,p=G.p;if(!g||!p||G.boss||G.swarm)return;const a=povTagA(dist(g,p),[440,600]),P=a>.04?vxScreen(g.x,g.y,0):null;if(!P||P.w<CAM_NEAR_TP)return;const pk=P.k||1,k=clamp(hudK,1,1.5)*clamp(.95+pk*.12,1.18,1.5),s=g.open?'Open':G.story?'Sealed':'Locked';
+function povGate(){if(G.relax||G.pvp)return;const g=G.gate,p=G.p;if(!g||!p||G.boss||G.swarm)return;const a=povTagA(dist(g,p),[440,600]),P=a>.04?vxScreen(g.x,g.y,0):null;if(!P||P.w<CAM_NEAR_TP)return;const pk=P.k||1,k=clamp(hudK,1,1.5)*clamp(.95+pk*.12,1.18,1.5),s=g.open?'Open':G.story?'Sealed':'Locked';
   ctx.save();ctx.setTransform(dpr*k,0,0,dpr*k,Math.round(dpr*P.x),Math.round(dpr*(P.y-44*pk)));ctx.globalAlpha=a;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='rgba(12,8,5,.88)';
-  for(const [t,y,fo,c] of [['Boss gate',-12,'700 11px "Cinzel",serif',g.open?'#ffd0c4':'#f0e2c4'],[s,1,'700 10px "Alegreya",serif',g.open?'#ff8f80':'#b8bec8']]){ctx.font=fo;ctx.strokeText(t,0,y);ctx.fillStyle=c;ctx.fillText(t,0,y)}ctx.restore()}
+  for(const [t,y,fo,c] of [['Boss gate',-12,'700 11px "Barlow","Helvetica Neue",Arial,sans-serif',g.open?'#ffd0c4':'#f0e2c4'],[s,1,'700 10px "Barlow","Helvetica Neue",Arial,sans-serif',g.open?'#ff8f80':'#b8bec8']]){ctx.font=fo;ctx.strokeText(t,0,y);ctx.fillStyle=c;ctx.fillText(t,0,y)}ctx.restore()}
 /* all the labels of this frame, drawn on the screen (vxTags hands over to this in third person). In a crowd the nearest enemy keeps its words; where
    a farther one's would cover them they fade, and its bar with them if even that is in the way (a fight with five brutes read "10B10rute") */
 function povTags(list){povGate();const f=W3.f,ce=Math.cos(f.cam.th),hk=clamp(hudK,1,1.5),L=[],put=[];for(const t of list){const o=t.o,kind=t.kind||'foe',q=povTag(t);if(!q)continue;const me=kind==='me'?POV_IDLE:null,P=vxScreen(o.x+(me?me.ox:0),o.y+(me?me.oy:0),o.fz||0);if(P.w!==undefined&&P.w<CAM_NEAR_TP)continue;const pk=P.k||f.s,
@@ -142,7 +148,7 @@ const POV_IDLE={t:0,wait:300,on:false,id:null,at:0,gap:0,bag:[],first:true,own:0
 function povWake(){const I=POV_IDLE;I.t=0;if(!I.on)return;I.back=I.id?1:0;I.bx=I.ox;I.by=I.oy;I.bf=I.f+I.way.turn;I.on=false;I.id=null;I.ox=I.oy=0;I.way.walk=I.way.turn=0;if(selfTalk&&selfTalk.idle)selfTalk.t=Math.min(selfTalk.t,.25)}
 for(const n of ['keydown','pointerdown','wheel'])addEventListener(n,povWake,{capture:true,passive:true});
 /* may it start, or go on? Only standing still on dry land in its own body, with nothing to do and no enemy about */
-function povIdleOk(p){if(G.mode!=='play'||p.bike||p.cl||p.deadT>0||p.respawnT>0||p.moving||p.dashT>0||p.lz>0||p.stunT>0||p.hitT>0||p.atkT>0||p.chg>0||p.castT>0||p.beam||p.guard||p.carry||p.abil||p.pet||p.rideWith||p.reviveTarget||wolfForm(p)||batForm(p)||riding(p)||hellOn(p)||inWater(p)||TP.zm>0||TP.k<1)return false;
+function povIdleOk(p){if(G.mode!=='play'||p.bike||p.sit||p.cl||p.deadT>0||p.respawnT>0||p.moving||p.dashT>0||p.lz>0||p.stunT>0||p.hitT>0||p.atkT>0||p.chg>0||p.castT>0||p.beam||p.guard||p.carry||p.abil||p.pet||p.rideWith||p.reviveTarget||wolfForm(p)||batForm(p)||riding(p)||hellOn(p)||inWater(p)||TP.zm>0||TP.k<1)return false;
   for(const e of G.enemies){if(e.dead||e.buried||!foeAlive(e))continue;const d=dist(e,p);if(d<150||e.aware&&d<420)return false}return true}
 /* is there room? Every stop of the act and the way between them must be dry, free ground (m: the way round) */
 function povRoom(p,stops,m){const c=Math.cos(POV_IDLE.f),s=Math.sin(POV_IDLE.f);let x0=0,y0=0;for(const [a,b] of [...stops,[0,0]]){const y=b*m,n=Math.max(1,Math.ceil(Math.hypot(a-x0,y-y0)/9));for(let i=1;i<=n;i++){const u=x0+(a-x0)*i/n,v=y0+(y-y0)*i/n,X=p.x+c*u-s*v,Y=p.y+s*u+c*v;if(blocked(X,Y,12)||wetAt(X,Y))return false}x0=a;y0=y}return true}
@@ -171,10 +177,9 @@ function povIdle(p,dt){const I=POV_IDLE,hurt=p.hp<I.hp-.01;I.hp=p.hp;if(I.who!==
 function povActor(p,h){const I=POV_IDLE;if(p!==G.p||h.kind==='gwolf')return h;if(!I.on){if(I.back>0){const k=povSoft(I.back);h.x+=I.bx*k;h.y+=I.by*k;h.face+=wrapA(I.bf-h.face)*k}return h}delete h.hy;delete h.hp;if(!I.id)return h;const w=I.way;return Object.assign(h,{x:p.x+I.ox,y:p.y+I.oy,face:I.f+w.turn,act:'idle',cs:0,idle:{id:I.id,t:I.at,m:I.m,g:I.g},moving:!!w.walk,anim:w.walk?'walk':'idle',ph:I.d*.23})}
 const povSoft=k=>k*k*(3-2*k);
 /* ---- The watchtower's ladder ----
-   On the ladder the body looks at the tower, so the view comes round behind it by itself and you can look about 115 degrees to each side
-   (less for the last steps at either end, where you step off). When you reach the top the view looks down a little, over the land, unless the mouse moves. */
+   On the ladder the body looks at the tower, so the view comes round behind it by itself and you can look about 50 degrees to each side. When you reach the top the view looks down a little, over the land, unless the mouse moves. */
 function povLadder(dt){const p=G.p;if(!p||!tpWant()||G.mode!=='play')return;
-  if(p.cl){const q=wrapA(TP.yaw+Math.PI/2),m=p.cl>0&&!(p.fz>90)||p.cl<0&&p.fz>WATCH.h-75?.9:2,x=Math.abs(q)-m;if(x>0)TP.yaw=wrapA(TP.yaw-Math.sign(q)*Math.min(x*Math.min(1,dt*7),4.5*dt));TP.ar=p.cl>0?1.4:0}
+  if(p.cl){const w=twAt(p),q=wrapA(TP.yaw-(w?w.a+Math.PI:-Math.PI/2)),m=.9,x=Math.abs(q)-m;if(x>0)TP.yaw=wrapA(TP.yaw-Math.sign(q)*Math.min(x*Math.min(1,dt*7),4.5*dt));TP.ar=p.cl>0?1.4:0}
   else if(TP.ar>0){TP.ar-=dt;if(tpTurning()>.5||!(p.fz>0))TP.ar=0;else if(TP.el<.26)TP.el+=(.26-TP.el)*Math.min(1,dt*2.5)}}
 /* ---- Zoom, slow motion, and the tap that dodges ----
    Q zooms in and out for shooters and casters (owner request 2026-12-16; until then holding the attack zoomed): shooters through the
@@ -185,7 +190,7 @@ const POV_Q={on:false};
 /* Q in third person: zoom for a shooter or caster (true), else the key keeps its old job (the spell) */
 const povZoomer=p=>{const m=povArm(p);return(m==='shoot'||m==='spell')&&!wolfForm(p)&&!batForm(p)&&!riding(p)&&!p.carry};
 function povQ(){const p=G.p;if(!p||!tpWant()||G.mode!=='play'||!povZoomer(p))return false;POV_Q.on=!POV_Q.on;sfx(POV_Q.on?'pull':'hover');
-  if(POV_Q.on&&POV_HOLD.tip<3){POV_HOLD.tip++;store.set('dayrim-povtip',String(POV_HOLD.tip));POV_NOTE.say('Q: zoom out',netOn()?'':'E: slow motion',2.2)}return true}
+  if(POV_Q.on&&POV_HOLD.tip<3){POV_HOLD.tip++;store.set('dayrim-povtip',String(POV_HOLD.tip));touchMode?POV_NOTE.say('Tap the scope again to zoom out','',2.2):POV_NOTE.say('Q: zoom out',netOn()?'':'E: slow motion',2.2)}return true}
 function povZoom(dt){const p=G.p,H=POV_HOLD;if(!p||!tpWant()||G.mode!=='play'||p.deadT>0||p.respawnT>0){H.t=0;POV_Q.on=false;TP.zm=Math.max(0,TP.zm-dt*4);return}
   const m=povArm(p);if(!povZoomer(p))POV_Q.on=false;const can=POV_Q.on&&!p.guard&&!(p.abil&&!keepsAttack(p));H.t=can?H.t+dt:0;
   let g=can?m==='shoot'&&!slinger(p)?2:1:0;H.was=g;if(g){H.out=H.back;H.g=g;H.fly=1.5}else if(H.out>0){H.out-=dt;g=TP.zm>.5?H.g:0;if((H.fly-=dt)>0&&G.shots.some(s=>s.zd&&s.big&&s.from==='p'&&(s.pid||1)===(p.id||1)))H.out=Math.max(H.out,.3)}// the scope waits for a long shot to land
@@ -205,11 +210,11 @@ function povWatch(dt){const p=G.p,S=POV_SEEN;if(!p||!tpWant()){if(POV_IDLE.on)po
     if(f.k==='snipe'){if(f.by!==(p.id||1))continue;S.mk=f.ko?.6:.42;S.col=f.ko?'#ff6a4a':'#ffd870';S.big=1;if(!netOn())POV_SLOW.hit=f.ko?.5:.24;sfx('snipe')}
     else if(W3.f&&W3.f.cam){const P=vxScreen(f.x,f.y+24,20);if(Math.hypot(P.x-W/2-TP.ax,P.y-H/2-TP.ay)<90&&S.mk<.2){S.mk=.2;S.col='#ffffff';S.big=0}}}}
 /* The marks: sights and distance when zoomed, the slow-motion bar, hit marks and short notes. Screen pixels. */
-function povOverlay(){const p=G.p,S=POV_SEEN,now=performance.now()/1000,dt=Math.min(.1,Math.max(0,now-S.t));S.t=now;if(!p||G.mode!=='play'||!(TP.k>.9))return;
-  if(POV_IDLE.of>.02){const a=povSoft(POV_IDLE.of)*.75,q=clamp(hudK,1,1.4);ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=a;ctx.globalCompositeOperation='source-over';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 '+Math.round(13*q)+'px "Alegreya",serif';ctx.lineWidth=3*q;ctx.strokeStyle='rgba(12,8,5,.8)';ctx.strokeText('Press any key to play on',W/2,H-26*q);ctx.fillStyle='#f2e6c8';ctx.fillText('Press any key to play on',W/2,H-26*q);ctx.restore();return}
+function povOverlay(){const p=G.p,S=POV_SEEN,now=performance.now()/1000,dt=Math.min(.1,Math.max(0,now-S.t));S.t=now;if(!p||G.mode!=='play'||!(TP.k>.9)||cineOn())return;
+  if(POV_IDLE.of>.02){const a=povSoft(POV_IDLE.of)*.75,q=clamp(hudK,1,1.4);ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=a;ctx.globalCompositeOperation='source-over';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 '+Math.round(13*q)+'px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.lineWidth=3*q;ctx.strokeStyle='rgba(12,8,5,.8)';ctx.strokeText((touchMode?'Tap to play on':'Press any key to play on'),W/2,H-26*q);ctx.fillStyle='#f2e6c8';ctx.fillText((touchMode?'Tap to play on':'Press any key to play on'),W/2,H-26*q);ctx.restore();return}
   const x=W/2+TP.ax,y=H/2+TP.ay,R=Math.min(W,H),u=clamp(hudK,1,1.4),z=clamp(TP.zm-1,0,1),z1=clamp(TP.zm,0,1),sl=POV_SLOW;
   ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
-  const say=(t,X,Y,px,col,a=1)=>{ctx.globalAlpha=a;ctx.font='700 '+Math.round(px*u)+'px "Alegreya",serif';ctx.lineWidth=3*u;ctx.strokeStyle='rgba(12,8,5,.85)';ctx.strokeText(t,X,Y);ctx.fillStyle=col;ctx.fillText(t,X,Y);ctx.globalAlpha=1};
+  const say=(t,X,Y,px,col,a=1)=>{ctx.globalAlpha=a;ctx.font='700 '+Math.round(px*u)+'px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.lineWidth=3*u;ctx.strokeStyle='rgba(12,8,5,.85)';ctx.strokeText(t,X,Y);ctx.fillStyle=col;ctx.fillText(t,X,Y);ctx.globalAlpha=1};
   if(sl.a>.02){const g=ctx.createRadialGradient(W/2,H/2,R*.34,W/2,H/2,Math.hypot(W,H)*.56);g.addColorStop(0,'rgba(60,120,220,0)');g.addColorStop(1,'rgba(40,90,190,'+(.34*sl.a).toFixed(2)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
   if(z>.02){const g=ctx.createRadialGradient(x,y,R*.3,x,y,R*.72);g.addColorStop(0,'rgba(8,5,3,0)');g.addColorStop(.55,'rgba(8,5,3,'+(.16*z).toFixed(2)+')');g.addColorStop(1,'rgba(8,5,3,'+(.72*z).toFixed(2)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
     ctx.globalAlpha=.8*z;for(const [c,w] of [['rgba(12,8,5,.8)',3],['#f2e6c8',1.2]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();for(const [a,b] of [[1,0],[-1,0],[0,1]]){ctx.moveTo(x+a*30*u,y+b*30*u);ctx.lineTo(x+a*R*.2,y+b*R*.2);for(let i=2;i<6;i++){const d=i*R*.035,q=i%2?4:7;ctx.moveTo(x+a*d-b*q,y+b*d-a*q);ctx.lineTo(x+a*d+b*q,y+b*d+a*q)}}ctx.stroke()}ctx.globalAlpha=1}
@@ -217,5 +222,5 @@ function povOverlay(){const p=G.p,S=POV_SEEN,now=performance.now()/1000,dt=Math.
   if(z1>.3&&TP.ad>0){const far=TP.ad>=POVK.far.from;say(TP.wd?metres(TP.wd):G.p.la>0?metres(lobPath(povReach(G.p),G.p.la,POVK.hand).d):TP.sky?'—':metres(TP.ad),x+34*u,y+20*u,12,TP.foe?(far?'#ffd870':'#ffb0a0'):'#e8dcc0',z1)}
   if(sl.on||sl.a>.05||sl.left<sl.max-.05){const w=64*u,h=4*u,X=x-w/2,Y=y+38*u;ctx.globalAlpha=sl.on?1:.6;ctx.fillStyle='rgba(12,8,5,.8)';ctx.fillRect(X-1.5,Y-1.5,w+3,h+3);ctx.fillStyle=sl.on?'#8fc4ff':sl.left<.8?'#8a6a5a':'#5a86c0';ctx.fillRect(X,Y,w*sl.left/sl.max,h);ctx.globalAlpha=1}
   if(S.mk>0){S.mk-=dt;const a=clamp(S.mk/.16,0,1),q=(S.big?15:9)*u*(1+(1-a)*.4),i=(S.big?7:5)*u;ctx.globalAlpha=a;for(const [c,w] of [['rgba(12,8,5,.85)',5],[S.col,2.4]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();for(const [m,n] of [[1,1],[1,-1],[-1,1],[-1,-1]]){ctx.moveTo(x+m*i,y+n*i);ctx.lineTo(x+m*q,y+n*q)}ctx.stroke()}ctx.globalAlpha=1}
-  const N=POV_NOTE,nl=N.t-now;if(nl>0){const a=clamp(nl/.3,0,1),Y=H*.31;ctx.globalAlpha=a;pvShade(W/2-230*u,W/2+230*u,Y-15*u,(N.b?50:30)*u,.66,true);say(N.a,W/2,Y,17,'#f6e8c4',a);if(N.b)say(N.b,W/2,Y+21*u,13.5,'#dccaa0',a)}// over the sky, clear of the hero and the aim
+  const N=POV_NOTE,nl=touchMode?0/* hudTouch says it at the side */:N.t-now;if(nl>0){const a=clamp(nl/.3,0,1),Y=H*.31;ctx.globalAlpha=a;pvShade(W/2-230*u,W/2+230*u,Y-15*u,(N.b?50:30)*u,.66,true);say(N.a,W/2,Y,17,'#f6e8c4',a);if(N.b)say(N.b,W/2,Y+21*u,13.5,'#dccaa0',a)}// over the sky, clear of the hero and the aim
   ctx.restore()}

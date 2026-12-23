@@ -13,7 +13,7 @@ from pathlib import Path
 root=Path(__file__).resolve().parent.parent
 INLINE='--inline' in sys.argv
 out_dir=root/'assets'
-MIME={'.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.wav':'audio/wav','.js':'text/javascript','.glb':'model/gltf-binary'}
+MIME={'.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.wav':'audio/wav','.js':'text/javascript','.glb':'model/gltf-binary','.webmanifest':'application/manifest+json'}
 used=set()
 
 def asset(path,name=None):
@@ -45,17 +45,57 @@ data+='const SOUND_CLIPS='+J({k:asset(sx/f) for k,f in clips})+';\n'
 ti=root/'sprites'/'title'
 # poster: the title screen and the modes screen · story, quick: the modes screen behind each mode · warzone: the clip played on Warzone
 data+='const TITLE_URLS='+J({k:asset(ti/f,'title-'+k) for k,f in [('poster','poster.jpg'),('words','words.webp'),('stone','stone.webp'),('story','story.jpg'),('quick','quick.jpg'),('warzone','warzone.mp4')]})+';\n'
-data+='const CARD_ART='+J({'Patriot':asset(root/'sprites'/'hero-cards'/'falcon-ex.jpg','card-falcon-ex'),'Gunslinger':asset(root/'sprites'/'hero-cards'/'gunslinger.png','card-gunslinger')})+';\n'
+# the women's cards are repainted by tools/lady-cards.html
+data+='const CARD_ART='+J({'Patriot':asset(root/'sprites'/'hero-cards'/'falcon-ex.jpg','card-falcon-ex'),'Gunslinger':asset(root/'sprites'/'hero-cards'/'gunslinger.png','card-gunslinger'),**{n:asset(root/'sprites'/'cards-f'/(n.lower().replace(' ','-')+'.webp'),'card-'+n.lower().replace(' ','-')) for n in ('Ranger','Druid','Exorcist','Sage','Prodigy','Gravity Mage','Illusionist','Pyromancer','Phantom','Necromancer','Soul Stealer','Gravity Weaver','Mirror Jester','Toxin Alchemist','Chrono Thief','Void Empress','Swarm Queen','Deep Siren')}})+';\n'
+# Pictures of the ten stages for the stage select, taken from the game itself in third person
+data+='const STAGE_PICS='+J([asset(root/'sprites'/'stages'/('stage-%d.webp'%i),'stage-%d'%i) for i in range(1,11)])+';\n'
 # crosshairs: the owner's art packed by tools/crosshairs.py (mask, solid and translucent rows)
 data+='const CROSSHAIR_URL='+J(asset(root/'sprites'/'crosshair'/'crosshairs.png','crosshairs'))+';\n'
+# Dayrim as an app on the home screen (src/homeapp.js): its icons, cut from the title art, and the manifest that names them.
+# The manifest lives in assets/ beside the icons, so it works wherever the page is served. The single-file build has none
+APP={'icon':'','manifest':''}
+if not INLINE:
+    icon=lambda f:asset(root/'sprites'/'app'/(f+'.png'),'app-'+f)
+    man=J({'name':'Dayrim','short_name':'Dayrim','description':'Heroes against villains, with your friends.','start_url':'../','scope':'../','display':'fullscreen','display_override':['fullscreen','standalone'],'orientation':'landscape','background_color':'#060709','theme_color':'#060709','categories':['games'],
+        'icons':[{'src':icon(f)[7:],'sizes':z,'type':'image/png','purpose':p} for f,z,p in [('icon-192','192x192','any'),('icon-512','512x512','any'),('icon-maskable-512','512x512','maskable')]]}).encode()
+    fn='dayrim.'+hashlib.sha1(man).hexdigest()[:10]+'.webmanifest';used.add(fn);(out_dir/fn).write_bytes(man)
+    APP={'icon':icon('icon-180'),'manifest':'assets/'+fn}
+data+='const APP_LINKS='+J(APP)+';\n'
 # Relax mode's riders: the owner's models of C1 (boy), C2 (girl) and C3 (bike), loaded when the mode starts (three/riders.js)
 data+='const RELAX_MODELS='+J({k:asset(root/'models'/'relax'/(k+'.glb'),'relax-'+k) for k in ('bike','boy','girl')})+';\n'
+# the owner's flames and lamp posts, packed by tools/fires.mjs: one picture of each, and the posts in 3D (one kind a stage, loaded with its stage)
+fires=root/'sprites'/'fires'
+data+='const FIRE_ART='+J({'flames':asset(fires/'flames.png','fire-flames'),'lamps':asset(fires/'lamps.png','fire-lamps'),'posts':{f.stem:asset(f,'lamp-'+f.stem) for f in sorted((root/'models'/'lamps').glob('*.glb'))}})+';\n'
+# The owner's animal looks, saved by tools/animal-editor.html: only what differs from the built-in ones (LOOKS in three/animals.js, which checks it again)
+def animal_looks():
+    p=root/'models'/'animals'/'animals.json'
+    if not p.exists():return {}
+    bad=lambda why:sys.exit(f'game/models/animals/animals.json: {why}. Save it again from the animal editor, or take the file away')
+    try:d=json.loads(p.read_text())
+    except ValueError as e:bad(f'it is not valid JSON ({e})')
+    if not isinstance(d,dict):bad('it should hold one list of looks for each animal')
+    colour=lambda v:isinstance(v,str) and len(v)==7 and v[0]=='#' and all(c in '0123456789abcdefABCDEF' for c in v[1:])
+    size=lambda v:isinstance(v,(int,float)) and not isinstance(v,bool) and .5<=v<=2
+    for k,looks in d.items():
+        if k not in ('bird','cat','dog','rabbit','cow','goat','fox','butterfly','fish'):bad(f'there is no animal called {k!r}')
+        if not isinstance(looks,list) or not 3<=len(looks)<=8:bad(f'the {k} needs 3 to 8 looks')
+        for i,e in enumerate(looks):
+            at=f'{k}, look {i+1}'
+            if not isinstance(e,dict):bad(f'{at} is not a look')
+            for q,v in e.items():
+                if q=='from':ok=v in (0,1,2) and not isinstance(v,bool)
+                elif q=='name':ok=isinstance(v,str) and len(v)<=24
+                elif q=='size':ok=isinstance(v,dict) and all(size(n) for n in v.values())
+                else:ok=len(q)==1 and colour(v)
+                if not ok:bad(f'{at}: {q!r} is not right')
+    return d
+data+='const BEAST_LOOKS='+J(animal_looks()).replace('<','\\u003c')+';\n'
 data+='const THREE_WORLD_URL='+J(asset(root/'vendor'/'three-world.js','three-world'))+';\n'
 # The modes screen shows the version and the changelog, both read from the repository root
 repo=root.parent
 data+='const GAME_VERSION='+J((repo/'VERSION').read_text().strip())+';\n'
 data+='const CHANGELOG_MD='+J((repo/'CHANGELOG.md').read_text())+';\n'
-js=data+''.join((root/'src'/f).read_text()+'\n' for f in ['rig.js','game.js','render.js','weather.js','guide.js','monsters.js','story-map.js','story-data.js','story.js','net.js','effects3d.js','pov.js','povhud.js','select.js','relax.js','ui.js'])
+js=data+''.join((root/'src'/f).read_text()+'\n' for f in ['rig.js','game.js','versus.js','render.js','weather.js','guide.js','bigmap.js','monsters.js','story-map.js','story-data.js','story.js','net.js','effects3d.js','pov.js','povhud.js','select.js','relax.js','views.js','arena.js','vslobby.js','homeapp.js','ui.js'])
 page=(root/'src/page.html').read_text()
 assert '/*GAME*/' in page
 out=page.replace('/*GAME*/','(()=>{\n"use strict";\n'+js+'})();')

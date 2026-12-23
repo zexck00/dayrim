@@ -76,14 +76,14 @@ Twelve pictures of a misty forest, sent for the idea, not to copy. What to take 
 | 11 | Trees | 3 | Built |
 | 12 | The far view | 1 | Built |
 | 13 | Castles, props and the inside view | 1 | Built |
-| 14 | Stage looks, Stages 1 to 5 | 1, 3 | Built |
-| 15 | Stage looks, Stages 6 to 10 | 1, 3 | Built |
+| 14 | Stage looks, Stages 1 to 5 | 1, 3 | Built; the waterfalls and caves (Z-229) and the land's shape (Z-231) came 2026-12-22 |
+| 15 | Stage looks, Stages 6 to 10 | 1, 3 | Built; the waterfalls and caves (Z-229), the green riverbanks on Stages 9 and 10 (Z-230) and the land's shape (Z-231) came 2026-12-22 |
 | 16 | Moving, jumping and climbing (rules) | 5 | Built |
 | 17 | Animations | 5 | Built |
 | 18 | Smooth bodies, 5 heroes and 5 villains first | 1 | Trial of 10 built; the other 30 bodies wait for the owner's approval |
 | 19 | The other views, phones and online | All | Built |
 | 20 | Finish | All | Built; the owner said go ahead on 2026-12-20 |
-| 21 | Bugs from the single-player test of Stages 1 to 10 | All | **Next**: 24 items listed, 4 fixed and 3 eased by Phases 13 to 20 |
+| 21 | Bugs from the single-player test of Stages 1 to 10 | All | **Started 2026-12-22**: 24 items listed, 7 open: 21.2, 21.3 and 21.21 (the bots and Stage 7's generator), 21.4 (big props outdoors), 21.11 and 21.12 (speed), 21.23 (the owner decides) |
 
 **Where the phases stand (2026-12-20):** Phases 0 to 20 are built (Phase 0 without its "before" pictures; Phase 18 as its trial of 10
 bodies) and pushed to `dev`. Phases 11 to 20 were built on 2026-12-20, one a request, with the docs held until the end at the owner's
@@ -99,7 +99,9 @@ word ("dont update tasks yet"); see docs/TASKS.md, Z-207 and Z-210 to Z-213. The
 - **13 Castles, props and the inside view (Z-210):** props with rounded blocks; in third person inside the castle hall or the cave the
   camera stays in the room, the roof stays on and the hall has a beamed ceiling (`TP_ROOM` in `effects3d.js`).
 - **14 and 15 Stage looks:** each stage's far view from the look sheet (hills, peaks, snow, haze, woods, giant far shapes, burning tops),
-  and the water, grass and shrub colours it asks for.
+  and the water, grass and shrub colours it asks for. **Corrected 2026-12-22:** this was listed as built, but the look sheet's waterfalls
+  and caves, the green riverbanks of Stages 9 and 10 and the land's shape per stage were missing. The waterfalls and caves are in since
+  2026-12-22 (Z-229, `three/falls.js`), and so are the riverbanks (Z-230, `three/banks.js`) and the land's shape (Z-231, `three/shapes.js`).
 - **16 Moving (rules):** a short speed-up and slow-down (`PACE`, `paceStep`), a crouch before a jump and a slow step after landing
   (`JUMP.crouch`, `landSlow`); 8 rule checks, two players included.
 - **17 Animations:** idle weight shifts, a step back when hit, the jump's crouch and landing, a staged fall when going down; checked on
@@ -300,6 +302,43 @@ The trial runs the rules in a server room. It adds the companion as the game doe
 **Fixed or eased since (2026-12-20, Phases 13 to 20):** 21.5 (the hall has a ceiling, Phase 13); 21.10 (Stages 1 and 2 have
 their own looks, Phase 14); 21.19 (Phase 20); 21.11 eased (draw calls 265 to 423 at the same spots, Phase 20); 21.8 eased (Stage 8's
 waterfall lights its pool; the rest stays dark by design); 21.12 eased (fewer draw calls, not measured at 1080p). Still open: the rest.
+
+**Fixed 2026-12-22 (Z-216): 21.15, 21.16 (eased) and 21.18, the AI companions.** Each companion now counts as 0.15 of a player when enemies,
+quotas and gold scale (`AI_MATE.weight`, `partyWeight`; real players are unchanged), gets up by itself where it fell after 8 s (`AI_MATE.up`),
+and the hero's ultimate against a boss is divided by the same weight. The trial of 2026-12-18 was also too harsh on companions: it plays as a
+room, where each companion that bled out spent the party's Hope and could wipe it, which never happens in the real single-player game; and
+its bot stopped to revive them. Skilled bots after the fix (from the boss: 6 runs a stage, up to 300 s; whole stages: 4 runs, up to 600 s):
+
+| Companions | Stages 1–4, normal view | Stages 5–10, normal view | Stages 1–4, third person | Stages 5–10, third person | From the boss, normal view | From the boss, third person |
+|---|---|---|---|---|---|---|
+| None | 16 of 16 | 2 of 24 | 16 of 16 | 1 of 24 | 53 of 60 | 58 of 60 |
+| 1 | 16 of 16 | 10 of 24 | 14 of 16 | 10 of 24 | 57 of 60 | 57 of 60 |
+| 2 | 16 of 16 | 17 of 24 | 15 of 16 | 14 of 24 | 58 of 60 | 60 of 60 |
+| 3 | 15 of 16 | 14 of 24 | 15 of 16 | 13 of 24 | 60 of 60 | 59 of 60 |
+
+The same trial on the old rules the same day, from the boss, normal view (up to 150 s): 54 of 60 alone, 26 with one, 7 with three. A companion
+is still down 31 to 42% of a boss fight on Stages 5 to 10 (0 to 1% on Stages 1 to 4). On Stages 1 to 4 a boss at 30% life falls in 6 s with three
+companions (18 s alone): raise `AI_MATE.weight` if the owner finds it too easy. Not played by a person. The Swarm (21.21) was not run again.
+
+**Fixed 2026-12-22 (Z-218), checked in Voxel graphics and third person as the owner asked:**
+
+- **21.1** `randomOpen` skips water, `dryNear` finds dry ground for props, scouts and the hold quest, and calm villagers stop at the water's edge. On 200
+  maps nothing starts in water any more (before: 13 to 23 of 240 villagers a stage, 3 to 14 enemies, 11 of 160 springs). 3 new rule checks.
+- **21.4, part of it.** The castle's roof turrets were built up from the hall's floor and stood in the hall, hiding the hero: they are cut at the
+  ceiling (`voxel.js`). A villager's speech bubble grew to fill the screen when they stood near the camera: in third person it is a label of one size
+  (`npcMarks`). **Open:** outdoors, a big prop or a boss between the camera and the hero. None blocked the view in this check.
+- **21.6** The cave's rock no longer ripples (only light by the mouth does), and the camera stops before the rock (`tpCaveBack`): at 24 spots and angles
+  it stood in the rock 6 times before and never after. Rain and snow no longer fall indoors.
+- **21.7** The loose planks were the boardwalk, laid tile by tile by noise: it now needs three tiles in a row and stops short of the water. The long
+  yellow poles were **not seen again** on Stages 6, 9 and 10, so their cause is not known.
+- **21.8** The bridges of Stage 8 are lit (`vxBridgeLight`, drawing only) and its ground is a little lighter in third person.
+- **21.9** Stage 10's water is dark blue instead of the ground's brown, though it is still a dull pool; Stage 9's reflects since Phase 15.
+- **21.13** the fps meter moves below a banner. **21.14** big fish keep their fins under the water (0 of 150 samples above it on every stage; up to
+  104 before). **21.20** one error no longer stops the game (`guard` in `ui.js`). **21.22** the box says "The Swarm" or "Boss fight".
+  **21.24** checked: nothing third-person-only applies in Classic 2D and Pixel 3D, no change.
+
+Seen at the bridges, pools, hall and cave in the app's browser, not on every stage at every spot, by day only, and not played by a person. Draw calls there: 168
+to 426, so Stage 5's bridge can still pass the budget of 420 (21.11).
 
 **Done when:** each item is fixed or the owner drops it, rule checks are added for 21.1, 21.15, 21.16, 21.18 and, if it changes,
 21.2, and the solo, companion, boss and Swarm trials and the pane check are run again with their results written here.

@@ -4,6 +4,7 @@ const {WebSocketServer}=require('ws');
 const sim=require('./sim');
 const {snapshot,newClient}=require('./sync');
 const {Profiles}=require('./profiles');
+const versus=require('./versus');
 
 const num=(k,d)=>{const v=parseInt(process.env[k],10);return Number.isFinite(v)&&v>0?v:d};
 const PORT=num('PORT',8080),HOST=process.env.HOST||'0.0.0.0',MAX_PLAYERS=num('MAX_PLAYERS_PER_ROOM',4),MAX_ROOMS=num('MAX_ROOMS',50),MAX_CONN=num('MAX_CONNECTIONS',400),MAX_PER_IP=num('MAX_CONNECTIONS_PER_IP',12);
@@ -15,9 +16,20 @@ const TICK=1/30,SNAP_EVERY=2,SAVE_EVERY=20000,ROOM_GRACE=30000;
 const profiles=new Profiles(path.join(DATA,'profiles'));
 /* Pictures and sounds the page links to. Names carry a content hash, so each file can be cached for good. */
 const ASSETS=process.env.ASSETS_DIR||path.join(path.dirname(PAGE),'assets');
-const ASSET_TYPES={'.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.wav':'audio/wav','.js':'text/javascript; charset=utf-8','.glb':'model/gltf-binary'};
-const page=fs.readFileSync(PAGE),pageGz=zlib.gzipSync(page,{level:9}),pageTag='"'+crypto.createHash('sha1').update(page).digest('hex').slice(0,16)+'"';
+const ASSET_TYPES={'.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.wav':'audio/wav','.js':'text/javascript; charset=utf-8','.glb':'model/gltf-binary','.webmanifest':'application/manifest+json'};
+let page,pageGz,pageTag,pageAt=0;
+/* The page, read again when the file has changed: a rebuild renames the assets it links to, so an old copy would ask for files that are gone.
+   A file caught half-written is left for the next request. The rules this server runs still change only with a restart. */
+function loadPage(){try{const at=fs.statSync(PAGE).mtimeMs;if(at===pageAt)return;const b=fs.readFileSync(PAGE);if(page&&!/<\/(script|html)>\s*$/.test(b.subarray(-200).toString()))return;page=b;pageAt=at;pageGz=zlib.gzipSync(b,{level:9});pageTag='"'+crypto.createHash('sha1').update(b).digest('hex').slice(0,16)+'"'}catch(e){if(!page)throw e}}
+loadPage();
 const rooms=new Map(),conns=new Set(),byToken=new Map(),perIp=new Map();
+
+/* /editor: the animal editor (tools/animal-editor.html) and the game files it reads, under an address of their own. Only for a browser on this
+   computer that asks by a local name, only these files, and never behind a proxy or in production (the Docker image does not hold them either) */
+const EDITOR=!TRUST_PROXY&&process.env.NODE_ENV!=='production',EDITOR_PAGE='/editor/tools/animal-editor.html',
+  EDITOR_FILE=/^\/editor\/(tools\/animal-editor\.html|three\/[a-z0-9-]+\.js|vendor\/three\.(?:module|core)\.js|src\/(?:rig|game|effects3d)\.js|models\/animals\/animals\.json)$/,
+  EDITOR_TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json'},
+  isHere=req=>/^(::1|(::ffff:)?127\.\d+\.\d+\.\d+)$/.test(req.socket.remoteAddress||'')&&/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host||'');
 
 /* ---------- HTTP ---------- */
 const server=http.createServer((req,res)=>{
@@ -26,13 +38,17 @@ const server=http.createServer((req,res)=>{
   if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405,{Allow:'GET, HEAD'});return res.end()}
   if(url==='/healthz'){res.writeHead(200,{'Content-Type':'text/plain'});return res.end('ok')}
   if(url==='/api/info'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});return res.end(JSON.stringify({dayrim:true,version:VERSION,rooms:rooms.size,players:conns.size,maxPerRoom:MAX_PLAYERS}))}
-  if(url==='/'||url==='/index.html'||url==='/dayrim.html'){
+  if(url==='/'||url==='/index.html'||url==='/dayrim.html'){loadPage();
     const head={'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache',ETag:pageTag,Vary:'Accept-Encoding'};
     if(req.headers['if-none-match']===pageTag){res.writeHead(304,head);return res.end()}
     const gz=/\bgzip\b/.test(req.headers['accept-encoding']||''),body=gz?pageGz:page;
     res.writeHead(200,Object.assign(head,{'Content-Length':body.length},gz?{'Content-Encoding':'gzip'}:{}));
     return res.end(req.method==='HEAD'?undefined:body);
   }
+  if(EDITOR&&url.startsWith('/editor')&&isHere(req)){const f=EDITOR_FILE.exec(url);
+    if(url==='/editor'||url==='/editor/'){res.writeHead(302,{Location:EDITOR_PAGE});return res.end()}
+    if(f)return fs.readFile(path.join(__dirname,'..',f[1]),(err,b)=>{if(err){res.writeHead(404,{'Content-Type':'text/plain'});return res.end('Not found')}
+      res.writeHead(200,{'Content-Type':EDITOR_TYPES[path.extname(f[1])],'Content-Length':b.length,'Cache-Control':'no-store'});res.end(req.method==='HEAD'?undefined:b)})}
   if(url.startsWith('/assets/')){
     const name=url.slice(8),type=ASSET_TYPES[path.extname(name)];
     /* Only plain hashed file names from the assets folder: no slashes, dots-only names or other folders */
@@ -65,11 +81,11 @@ server.on('upgrade',(req,sock,head)=>{
 });
 function send(ws,o){if(ws.readyState===1)ws.send(JSON.stringify(o))}
 function accept(ws,ip){
-  const c={ws,ip,token:null,profile:null,name:'',room:null,player:null,known:null,alive:true,win:Date.now(),count:0};
+  const c={ws,ip,token:null,profile:null,name:'',room:null,player:null,member:null,known:null,alive:true,win:Date.now(),count:0};
   conns.add(c);
   ws.on('pong',()=>{c.alive=true});
   ws.on('error',()=>{});
-  ws.on('close',()=>{conns.delete(c);const n=(perIp.get(ip)||1)-1;if(n>0)perIp.set(ip,n);else perIp.delete(ip);leaveRoom(c);if(c.token&&byToken.get(c.token)===c)byToken.delete(c.token)});
+  ws.on('close',()=>{conns.delete(c);const n=(perIp.get(ip)||1)-1;if(n>0)perIp.set(ip,n);else perIp.delete(ip);leaveRoom(c,true);if(c.token&&byToken.get(c.token)===c)byToken.delete(c.token)});
   ws.on('message',(data,binary)=>{
     if(binary)return;
     const now=Date.now();if(now-c.win>1000){c.win=now;c.count=0}if(++c.count>200){ws.close(1008,'Too many messages');return}
@@ -90,7 +106,7 @@ const finite=(v,lo,hi)=>typeof v==='number'&&Number.isFinite(v)?Math.max(lo,Math
    stays right. Only from the watchtower may it lie farther off, over the horizon (WATCH.see in game.js) */
 function aimIn(p,ax,ay){const x=finite(ax,-9999,16000),y=finite(ay,-9999,16000),dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy);if(p.fz>0){const k=d>4000?4000/d:1;return[p.x+dx*k,p.y+dy*k]}
   let k=1;const cut=(v,o,dv,lo,hi)=>{if(v<lo)k=Math.min(k,(lo-o)/dv);else if(v>hi)k=Math.min(k,(hi-o)/dv)};cut(x,p.x,dx,-500,7000);cut(y,p.y,dy,-500,5000);k=Math.max(0,k);return[finite(p.x+dx*k,-500,7000),finite(p.y+dy*k,-500,5000)]}
-const roomList=()=>[...rooms.values()].filter(r=>!r.private&&r.clients.size<MAX_PLAYERS&&r.clients.size>0).slice(0,30).map(r=>({code:r.code,side:r.faction,stage:r.G.stage,mode:r.G.swarm?'swarm':'story',wave:r.G.swarm?r.G.swarm.wave:0,count:r.clients.size,max:MAX_PLAYERS,host:r.hostName}));
+const roomList=()=>[...rooms.values()].filter(r=>!r.vs&&!r.private&&r.clients.size<MAX_PLAYERS&&r.clients.size>0).slice(0,30).map(r=>({code:r.code,side:r.faction,stage:r.G.stage,mode:r.G.swarm?'swarm':'story',wave:r.G.swarm?r.G.swarm.wave:0,count:r.clients.size,max:MAX_PLAYERS,host:r.hostName}));
 function handle(c,m){
   if(m.t==='i'){const p=c.player;if(!p)return;const seq=typeof m.s==='number'&&m.s>=p.input.s?m.s:p.input.s,aim=aimIn(p,m.ax,m.ay);p.input={s:seq,x:finite(m.x,-1,1),y:finite(m.y,-1,1),ax:aim[0],ay:aim[1],l:!!m.l,r:!!m.r,sp:!!m.sp,pv:!!m.pv,la:finite(m.la,0,1)};return}
   if(m.t==='ping'){send(c.ws,{t:'pong',c:m.c});return}
@@ -98,25 +114,27 @@ function handle(c,m){
     if(c.token)return;
     const known=typeof m.token==='string'&&/^[\w-]{20,64}$/.test(m.token);
     c.token=known?m.token:profiles.newToken();c.profile=profiles.load(c.token);c.name=cleanName(m.name);
-    const old=byToken.get(c.token);if(old&&old!==c){leaveRoom(old);old.ws.close(4001,'Signed in elsewhere')}
+    const old=byToken.get(c.token);if(old&&old!==c){leaveRoom(old,true);old.ws.close(4001,'Signed in elsewhere')}
     byToken.set(c.token,c);send(c.ws,{t:'welcome',token:c.token,name:c.name});return;
   }
   if(!c.token)return;
-  if(m.t==='rooms'){send(c.ws,{t:'rooms',rooms:roomList()});return}
-  if(m.t==='name'){c.name=cleanName(m.name);return}
+  if(m.t==='rooms'){send(c.ws,{t:'rooms',rooms:roomList().concat(vs.list())});return}
+  if(m.t==='name'){c.name=cleanName(m.name);if(c.member&&c.member.name!==c.name){c.member.name=c.name;vs.tell(c.room)}return}
   if(m.t==='create'){createRoom(c,m);return}
   if(m.t==='join'){joinRoom(c,m);return}
+  if(m.t==='vcreate'){vs.create(c,m);return}
+  if(m.t==='vs'){vs.act(c,m);return}
   if(m.t==='leave'){leaveRoom(c);send(c.ws,{t:'left'});return}
   if(m.t==='chat'){const room=c.room,p=c.player;if(!room||!p)return;const txt=cleanChat(m.s);if(!txt)return;
     const now=Date.now();c.chat=(c.chat||[]).filter(t=>now-t<CHAT.win);if(c.chat.length>=CHAT.burst){send(c.ws,{t:'chat',id:0,n:'',s:'Slow down a little before sending more.'});return}c.chat.push(now);
     const o={t:'chat',id:p.id,n:c.name||'Player',s:txt};for(const q of room.clients.values())send(q.ws,o);return}
   if(m.t==='a'&&c.player){
-    const n=String(m.n);
+    const n=String(m.n);if(c.room.vs&&!vs.ACTS.has(n))return;
     if(n==='travel'||n==='next'||n==='stay'){if(c.room.hostId===c.player.id)sim.hostAction(c.room,c.player,n,m.v);return}
     if(c.player.actions.length<12&&!(c.player.deadT>0))c.player.actions.push({n,v:m.v});
   }
 }
-const err=(c,msg)=>send(c.ws,{t:'error',msg});
+const err=(c,msg,more)=>send(c.ws,Object.assign({t:'error',msg},more));
 function makeCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';for(;;){let s='';for(const b of crypto.randomBytes(5))s+=A[b%A.length];if(!rooms.has(s))return s}}
 function saveOf(c,char){return c.profile.chars[char]||null}
 function createRoom(c,m){
@@ -131,10 +149,11 @@ function createRoom(c,m){
 function joinRoom(c,m){
   if(c.room)return err(c,'You are already in a room.');
   const room=rooms.get(String(m.code||'').toUpperCase().trim());
-  if(!room)return err(c,'No room with that code.');
+  if(!room)return err(c,'No room with that code. Check the code, and that you both opened the same address.');
+  if(room.vs){vs.join(c,room);return}
   if(room.clients.size>=MAX_PLAYERS)return err(c,'That room is full.');
   if(typeof m.char!=='string'||!sim.charExists(m.char))return err(c,'Choose a character first.');
-  if(sim.factionOf(m.char)!==room.faction)return err(c,'This room plays as '+(room.faction==='hero'?'heroes':'villains')+'. Choose a '+room.faction+' to join.');
+  if(sim.factionOf(m.char)!==room.faction)return err(c,'This room plays as '+(room.faction==='hero'?'heroes':'villains')+'. Choose a '+room.faction+' to join.',{side:room.faction,code:room.code});
   enterRoom(c,room,sim.addPlayer(room,m.char,saveOf(c,m.char),c.name));
 }
 function stageInfo(room){const G=room.G;return{stage:G.stage,seed:G.seed,map:sim.mapOf(room),kills:G.killsStage}}
@@ -144,13 +163,17 @@ function enterRoom(c,room,p){
   send(c.ws,Object.assign({t:'joined',code:room.code,you:p.id,host:room.hostId,char:p.char,x:p.x,y:p.y,cleared:room.cleared},stageInfo(room)));
   console.log('room',room.code,'+',c.name,'as',p.char,'('+room.clients.size+' in room)');
 }
-function saveClient(c){if(c.player&&c.token){c.profile.chars[c.player.char]=sim.saveOf(c.player);profiles.save(c.token,c.profile)}}
-function leaveRoom(c){
+/* A match of players against players keeps nothing: those players are never saved */
+function saveClient(c){if(c.player&&c.token&&!(c.room&&c.room.vs)){c.profile.chars[c.player.char]=sim.saveOf(c.player);profiles.save(c.token,c.profile)}}
+function leaveRoom(c,dropped=false){
+  if(c.room&&c.room.vs){vs.leave(c,dropped);return}
   const room=c.room,p=c.player;if(!room||!p)return;
   saveClient(c);sim.removePlayer(room,p);room.clients.delete(p.id);c.room=null;c.player=null;c.known=null;
   if(!room.clients.size){room.emptyAt=Date.now();room.hostId=0;return}
   if(room.hostId===p.id){const [id,h]=room.clients.entries().next().value;room.hostId=id;room.hostName=h.name;for(const o of room.clients.values())send(o.ws,{t:'host',host:id})}
 }
+
+const vs=versus({rooms,sim,send,err,makeCode,stageInfo,maxRooms:MAX_ROOMS,TICK,SNAP_EVERY});
 
 /* ---------- Game loop ---------- */
 function stepRoom(room){
@@ -170,9 +193,9 @@ const loop=setInterval(()=>{
     acc-=TICK;
     for(const room of rooms.values()){
       if(!room.clients.size){if(now-room.emptyAt>ROOM_GRACE){rooms.delete(room.code);console.log('room',room.code,'closed')}continue}
-      try{stepRoom(room)}catch(e){
+      try{if(room.vs)vs.step(room);else stepRoom(room)}catch(e){
         // One broken room must not take the other rooms down with it
-        console.error('room',room.code,'failed:',e);for(const c of room.clients.values()){saveClient(c);err(c,'This room hit a server error and closed.');c.room=null;c.player=null;c.known=null;send(c.ws,{t:'left'})}rooms.delete(room.code);
+        console.error('room',room.code,'failed:',e);for(const c of room.clients.values()){saveClient(c);err(c,'This room hit a server error and closed.');c.room=null;c.player=null;c.member=null;c.known=null;send(c.ws,{t:'left'})}rooms.delete(room.code);
       }
     }
   }

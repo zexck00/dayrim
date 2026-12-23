@@ -31,7 +31,7 @@ export const MOVES={
   // both hands lift the strings, then jerk them down and the puppets leap at you
   Puppeteer:move('walk',{R:[-.55,.95,0],L:[.55,.95,0],ln:-.14},{R:[-.1,-.15,0],L:[.1,-.15,0],rx:2,lx:2,ln:.22,fx:2},{R:[-.45,-.1,0],L:[.45,-.1,0],ln:.1}),
   // her arms open, the black holes gather in front of her and her hands close on them
-  'Void Empress':move('glide',{R:[-1.25,.5,0],L:[1.25,.5,0],ln:-.14,dz:1},{R:[-.06,.2,0],L:[.06,.2,0],ln:.14,fx:1},{R:[-.45,.1,0],L:[.45,.1,0],ln:.04}),
+  'Void Empress':move('stately',{R:[-1.25,.5,0],L:[1.25,.5,0],ln:-.14,dz:1},{R:[-.06,.2,0],L:[.06,.2,0],ln:.14,fx:1},{R:[-.45,.1,0],L:[.45,.1,0],ln:.04}),
   // a jab with the syringe in his left hand; he heals with the flask held high
   'Plague Doctor':move('walk',{R:[-.35,-.5,0],L:[1.1,-.05,0],lx:-3,tw:.55,ln:-.04,sp:-.2},{R:[-.6,-.6,0],L:[-.12,-.02,0],lx:6,tw:-.35,ln:.22,fx:5,sp:-.35},{R:[-.5,-.7,0],L:[-.05,-.25,0],lx:3,tw:-.2,ln:.12,fx:3,sp:-.2},{cast:{R:[-.1,1.15,0],L:[.6,.5,0],ln:-.1}}),
   // he crouches behind the blaster with both hands on it, and it kicks up and throws him back when it fires
@@ -74,7 +74,7 @@ export const HERO_MOVES={
   // the gold sword comes down from over the helm while the shield stays up in front
   Guardian:move('stomp',{R:[-.75,1.15,0],W:[-1,1.75,0],L:[.3,.12,0],tw:-.3,ln:-.1,dz:1,sp:.2},{R:[.12,-.05,0],W:[.4,-.2,0],L:[.3,.1,0],tw:.3,ln:.22,fx:5,dz:-1,sp:.4},{R:[.6,-.4,0],W:[.95,-.45,0],L:[.3,.08,0],tw:.35,ln:.16,fx:4,sp:.35},{hold:{R:[-1.25,.25,0],W:[-1.6,.35,0],L:[.15,.2,0],tw:-.35,ln:.06,dz:-1.5,sp:.4},cast:{R:[-.35,1.25,0],W:[-.2,1.9,0],L:[.15,.95,0],ln:-.12,dz:1}}),
   // the bow is raised in front and the string is drawn to the cheek, side on
-  Ranger:move('prowl',{R:[.05,.08,0],L:[-.25,.1,0],lx:-2,tw:.55,ln:-.02,sp:.25},{R:[.05,.32,0],L:[-.8,-.12,0],lx:-6,tw:.62,ln:-.08,sp:.25},{R:[.1,0,0],L:[-.3,-.35,0],tw:.35,sp:.2},{hold:{R:[.04,.1,0],L:[-.35,.12,0],lx:-7,tw:.6,ln:-.04,dz:-1,sp:.3},cast:{R:[-.45,-.75,0],L:[.45,-.75,0],ln:.2,dz:-3,hy:.3,sp:.3}}),
+  Ranger:move('light',{R:[.05,.08,0],L:[-.25,.1,0],lx:-2,tw:.55,ln:-.02,sp:.25},{R:[.05,.32,0],L:[-.8,-.12,0],lx:-6,tw:.62,ln:-.08,sp:.25},{R:[.1,0,0],L:[-.3,-.35,0],tw:.35,sp:.2},{hold:{R:[.04,.1,0],L:[-.35,.12,0],lx:-7,tw:.6,ln:-.04,dz:-1,sp:.3},cast:{R:[-.45,-.75,0],L:[.45,-.75,0],ln:.2,dz:-3,hy:.3,sp:.3}}),
   // the ray gun is raised and fires; the metal arm braces
   Inventor:move('walk',{R:[0,.1,0],L:[.45,-.25,0],tw:-.25,ln:-.02},{R:[0,.66,0],L:[.5,-.4,0],tw:-.3,ln:-.14,fx:-2},{R:[0,.18,0],L:[.45,-.45,0],tw:-.18},{hold:{R:[-.02,.08,0],L:[-.25,.05,0],lx:4,tw:-.12,ln:.06,sp:.25},cast:{R:[-.25,.3,0],L:[.4,.55,0],ln:.08,fx:2}}),
   // the axe goes up in both hands and chops down
@@ -84,7 +84,7 @@ export const HERO_MOVES={
   // a full swing of the bat from over his right shoulder
   Prodigy:move('stride',{R:[-1.3,.55,0],W:[-1.75,.95,-HP],two:-4,tw:-.6,dz:-1,sp:.35},{R:[-.1,.05,0],W:[.4,0,-HP],two:-4,tw:.5,ln:.12,fx:3,sp:.4},{R:[.95,.3,0],W:[1.45,.55,-HP],two:-4,tw:.85,ln:.06,sp:.35},{hold:{R:[-1.4,.7,0],W:[-1.9,1.1,-HP],two:-4,tw:-.75,dz:-2,sp:.45},cast:{R:[-.4,1.3,0],W:[-.2,1.95,0],two:-4,ln:-.12}}),
   // the open book is pushed forward and the spell leaves it
-  Sage:move('walk',{R:[-.15,.25,0],L:[.5,.3,0],ln:-.06},{R:[-.02,.12,0],L:[.2,.2,0],rx:4,lx:2,ln:.14,fx:2},{R:[-.08,.05,0],L:[.4,-.1,0],rx:1,ln:.06},{hold:{R:[-.08,.3,0],L:[.2,.35,0],rx:2,lx:2,ln:-.04},cast:{R:[-.3,1.05,0],L:[.6,1.2,0],ln:-.14,dz:1}}),
+  Sage:move('upright',{R:[-.15,.25,0],L:[.5,.3,0],ln:-.06},{R:[-.02,.12,0],L:[.2,.2,0],rx:4,lx:2,ln:.14,fx:2},{R:[-.08,.05,0],L:[.4,-.1,0],rx:1,ln:.06},{hold:{R:[-.08,.3,0],L:[.2,.35,0],rx:2,lx:2,ln:-.04},cast:{R:[-.3,1.05,0],L:[.6,1.2,0],ln:-.14,dz:1}}),
   // a boxer's straight punches, right and left in turn, with the wind round the fist
   Patriot:move('stride',{R:[-.5,-.05,0],L:[.35,.15,0],rx:-6,tw:-.5,sp:.3},{R:[.15,.05,0],L:[.9,-.3,0],rx:9,tw:.45,ln:.22,fx:6,sp:.45},{R:[.1,-.1,0],L:[.8,-.4,0],rx:5,tw:.3,ln:.16,fx:4,sp:.35},{swap:1,hold:{R:[-.6,-.1,0],L:[.3,.2,0],rx:-7,tw:-.6,dz:-1.5,sp:.4},cast:{R:[-.2,1.4,0],L:[.2,1.4,0],ln:-.18,dz:3}}),
   // both glowing hands are pushed out from the sleeves
@@ -215,12 +215,18 @@ export function movePose(m,act,u,t,o){
 /* Ways to walk, on top of the stride in voxel.js. w: how much it is walking (0 to 1), ph: where it is in the stride */
 export const GAITS={
   walk(){},
+  // upright and light on the feet (the hips, knees and arms are in women.js)
+  light(M,w){M.body.rotation.y-=.02*w;M.head.rotation.y+=.02*w},
+  // an older woman: her back straight, her head level, her arms nearly still (calm in women.js keeps her hips quiet)
+  upright(M,w){const d=M.body.rotation.y*.72*w;M.body.rotation.y-=d;M.head.rotation.y+=d;M.armL.rotation.y*=1-.5*w;M.armR.rotation.y*=1-.5*w},
   // long, upright steps
   stride(M,w){M.body.rotation.y-=.03*w;M.inner.rotation.x*=1.5},
   // low and forward, hardly bobbing
   prowl(M,w){M.inner.position.z-=1.6*w;M.body.rotation.y+=.13*w;M.head.rotation.y-=.1*w},
   // a robe that slides over the ground
   glide(M,w,ph,t){const k=.72*w;M.legL.rotation.y*=1-k;M.legR.rotation.y*=1-k;M.inner.position.z+=(-Math.abs(Math.sin(ph))*1.3+Math.sin(t*2.2)*.7)*w;M.inner.rotation.x*=1-.8*w;M.inner.rotation.z*=1-.7*w;M.body.rotation.y+=.1*w},
+  // an empress: she glides too, but with her back straight and her head high
+  stately(M,w,ph,t){GAITS.glide(M,w,ph,t);const d=M.body.rotation.y*.75*w;M.body.rotation.y-=d;M.head.rotation.y+=d-.1*w},
   // heavy steps: the knee comes up, the body rolls over the standing leg and drops as the foot lands
   stomp(M,w,ph){const s=Math.sin(ph),a=Math.abs(s),drop=Math.pow(1-a,5);M.legL.position.z+=Math.max(0,s)*2.6*w;M.legR.position.z+=Math.max(0,-s)*2.6*w;M.inner.position.z+=(a*1.5-drop*1.8)*w;M.inner.rotation.x+=s*.075*w;M.body.rotation.y+=(.05+drop*.06)*w},
   // a hop on every step, knees high and arms out

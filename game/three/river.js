@@ -24,7 +24,7 @@ export const RIVER_LOOK={
     fish:{small:{c:['#70e0d0','#a0fff0'],len:5,shoals:9,n:[6,10],glow:1},big:{c:['#2a3a5a','#3a4c6c'],len:24,n:4,pat:'scale'}}},
   thorn:{sand:'#a8a0b2',peb:['#c4bccc','#9890a4','#b4aac0'],weed:'#3a5a3a',abs:'#b0a0e8',caus:.4,flow:.8,
     fish:{small:{c:['#b0a0c8','#9488ac'],len:5,shoals:3,n:[5,8]},big:{c:['#2a2430','#3a3040'],len:34,n:6,eel:1,speed:.8}}},
-  spire:{sand:'#1c1a1e',peb:['#0e0d10','#2a2628','#3c3638'],weed:'#2e4a2e',abs:'#d0a0a0',caus:.3,flow:.9,
+  spire:{sand:'#1c1a1e',peb:['#0e0d10','#2a2628','#3c3638'],weed:'#2e4a2e',abs:'#8090c8',caus:.3,flow:.9,
     fish:{small:{c:['#a07070','#806060'],len:5,shoals:3,n:[4,7]},big:{c:['#3a3438','#4c4448'],len:34,n:5,pat:'scale',speed:.5}}}};
 export const riverLook=th=>RIVER_LOOK[th&&th.tree]||RIVER_LOOK.oak;
 /* How deep the water is, in units at k3 = 1: shelf at the bank, mid a couple of tiles out, deep in the middle of a wide lake

@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Women's cards</title>
+<!-- Paints the cards of the 18 women (Z-250, owner 2026-12-23), whole figures, one painter a card in lady-figure.js. The first cards
+     in sprites/hero-cards and sprites/villain-cards are only read: their frame, title and background stay. One cell is one pixel of the
+     card art (2 of the file's), 111 across. Open it from a local web server at game/ (?only=hero/ranger paints one card);
+     window.CARDS holds each card as a data URL when window.DONE is done. They are saved in game/sprites/cards-f/ and listed in
+     CARD_ART (game/tools/build.py). -->
+<style>body{background:#333;margin:0}canvas{width:444px;image-rendering:pixelated;margin:0 1px 2px 0;vertical-align:top}</style>
+<body><script src="lady-figure.js"></script><script>
+const CARDS=window.CARDS={},ONLY=new URLSearchParams(location.search).get('only');
+window.DONE=Promise.all(Object.keys(FIGURE).filter(k=>!ONLY||k===ONLY).map(k=>new Promise(ok=>{const [d,n]=k.split('/'),c=document.createElement('canvas');document.body.append(c);const im=new Image();im.onload=()=>{c.width=im.width;c.height=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;g.drawImage(im,0,0);const S=studio(g,im);FIGURE[k](S);S.finish();CARDS[n]=c.toDataURL('image/webp',.93);ok()};im.src='../sprites/'+d+'-cards/'+n+'.png'})));
+</script>

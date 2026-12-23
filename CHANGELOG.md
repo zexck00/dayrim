@@ -4,6 +4,118 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ## [Unreleased]
 
+### 23 December 2026
+
+- All 18 women have a new card and a new body, and the two look alike: a new face, new clothes in the same colours, and new hair for 15 of them. Their knees and elbows bend, and their hair and skirts swing.
+- Many of them move in their own way. Agatha walks upright, Selene glides, Pixie skips, Wren, Nova and Celeste float, Beatrix flies and Marina swims.
+- You can see the faces of Wren, Ember, Morgana, Lilith and Celeste now. They used to be dark, empty hoods.
+- June The Ranger has a side braid and draws her bow with an arrow in her fingers. In first person you see both hands draw it.
+- Selene The Void Empress has four black holes around her that burn with violet fire, as on her card.
+- Faces show their real skin colour in the character menu, the Warzone lobby and your round picture. Light skin used to look white there.
+- June's Berserk is a small green fire that beats and burns round her, instead of a wall of flames.
+- Cows and cats have new 3D bodies. Their knees bend and their feet stay on the ground. Cows graze and chew, and cats sit down and stretch.
+- Mirror Jester hits twice as hard with everything (+2).
+- Mirror Jester has a new held attack, Broken Mirror: a fan of mirror shards flies out, turns and comes back, cutting both ways. Blue throws 3, green 5 and red 7.
+- Mirror Jester's Ability is now Mirror Copy. Press it to copy the Ability of the player nearest your aim, friend or opponent, or of an enemy villain. Press it again to use the copy once. An unused copy fades after 20 seconds. With nobody near, you leave a mirror image as before.
+- Warzone is open, with three online modes: Capture the Flag (1 vs 1 or 2 vs 2), Team Deathmatch (1 vs 1 up to 4 vs 4) and Free for All (2 to 8 players). AI players can fill empty places.
+- Warzone has a lobby like a fighting game: every player's character stands on show with the player's name above it. If one side picks heroes, the other side picks villains. In Free for All everyone picks anyone.
+- Everyone presses Ready, then any player can press Yessgo to start. After a match everyone returns to the lobby.
+- The host picks one of the ten stages, or Random, from pictures of the stages.
+- Choosing a character in Quick Game looks like the menu of an RPG: a list of names with a pointer, a status window and a talking box.
+- Dayrim can be added to a phone's home screen with its own icon. Press Add to home screen under the game modes.
+- On phones the Fullscreen button no longer covers the Dayrim name on the modes screen.
+- The picture is a normal widescreen (16 to 9) on a computer, drawn at up to 1440 lines and never stretched. Settings can make it fill the screen instead.
+- The screen is nearly clear while you play. Your round picture is at the top left with life, mana and stamina as three rings round it, and a yellow bubble for unused skill points. Your party is under it. Attacks and items are small circles at the bottom right, and the map is round.
+- The quest list, the button names, the buttons on the right and the speed meter have moved into the menu, which now fills the screen. It has new tabs for quests, your party and the controls.
+- Phones have the same small screen display. All buttons sit at the left and right edges, so the middle half of the screen shows only the game.
+- Phones can play in third person and first person. Tap the camera button to change the view, drag on the right to look round, and hold Attack and drag to aim.
+- Phones use lower graphics so the game runs faster. Settings has Phone graphics: Low or Full.
+- Names and life bars over minions are sharp in the view from above.
+- Menus, buttons and signs are black and chrome with light words, round corners and one font.
+- 18 of the 40 characters are women: 9 heroes and 9 villains.
+- Every character has a name, such as Joe The Detective and June The Ranger. It is on their card.
+- The aura is a fire in your character's colour that burns round your whole body. It shows only while you attack, charge or use an ability.
+- The map opens large: click or tap the small map, or press N. It shows the whole stage with a legend (castle, barracks, towers, boss gate, waterfall, quests, chests, enemies). Minimize, N or Esc closes it. Playing alone, the game waits while it is open.
+- Pin a place: click anywhere on the large map. Click your pin to remove it. Everyone has one pin in their own colour, and the whole party sees all the pins on both maps.
+- On the map, players are small faces in their character's own colours instead of a white arrow and blue dots.
+- Nothing can attack or hurt you inside the castle's own tower, on the floor or on the ladder. As in the hall, it gives no shelter during a Swarm wave.
+- Playing online, everyone now sees the barracks door open and shut, and it no longer opens or shuts by itself.
+
+### 22 December 2026
+
+- Every stage has its own lamp posts and its own flame. They stand by paths, by fences and out in the open, and light the ground at night.
+- New moving flames burn in the castles, the towers, the barracks and every open fire. Each fire stands in something that suits its stage.
+- Fire characters, fire spells, burning ground and burning enemies use the new flames.
+- In Pixel 3D the light in the Midnight Warrens is where the lanterns are, no longer in the middle of the screen.
+- New view on V: first person, with your own hands and weapon in front of you. V also has the cinematic view that Relax mode had.
+- Trees, bushes and flowers now grow one by one and in larger groups in the normal game too, as in Relax mode.
+- Animals live on every stage: birds, cats, dogs, rabbits, cows, goats, foxes, butterflies and fish. They walk, eat, rest, fly and run away.
+- You can hunt animals. They drop food that gives back life and stamina. Food stays on the ground while you are full.
+- You can swim. Heroes, villains and villagers swim in deep water, more slowly than they walk, and villagers sometimes go in for a swim.
+- Fences are straight and stand well apart. A fence stops you: jump over it, or knock it down with a blow, a shot or magic and walk through.
+- Every stage has two or three hills with people or enemies on them.
+- Castles have a back door and a tower of their own that you enter from the hall. The other watchtower stands alone in a far corner.
+- The ladder is inside the tower. You can climb by hand, leap up from rung to rung, and jump off at any height.
+- In third person, Shift and Space together dodge. A tap of Shift still does too.
+- Looking down from a tower no longer squashes the picture.
+- The rock behind the waterfall has no gaps any more.
+- Every stage has its own waterfall and cave. Water falls over mushroom caps in Sporefall Marsh and from a broken aqueduct in the Ruined Vale, and the caves have webs, fireflies, old carvings, crystals and more.
+- Green riverbanks in Blightmoor and The Last Night: fresh grass, moss and ferns grow where the clean water runs.
+- Every stage has its own land: steep ridges in Noonshade Thicket, round barrows in Webbed Barrow, terraces in the Ruined Vale, long low ridges in Blightmoor, and black cliffs with lava in the cracks in The Last Night. The hills you can climb differ too.
+- In the castle and the barracks each icon has a glowing name in its own colour: Shop, Weapons, Gym, Save. The line of text about them is gone.
+- AI teammates no longer step from one thread onto another in the Void Weaver's final attack.
+- Every weapon now has ten upgrade levels instead of five, and so do your fists. Each level has its own name and look: Honed, Runed, Ember, Jade, Gilded, Frost, Storm, Blood, Void and Dawn.
+- From level 3, each level also adds something to your hits, such as slowing enemies, healing you or jumping to a second enemy. You keep what earlier levels gave you. Levels you already bought stay.
+- Other players see the level of the weapon in your hand. Shots and swings take its colour.
+- The Weapons menu is new. It shows your weapon now, its next level and all ten looks.
+- The Gunslinger's shotgun now gets stronger when you upgrade it. Before, upgrades did nothing for it.
+- New achievement: Light of dawn, for a weapon at level 10.
+- You climb the watchtower by hand: hold forward to go up, back to go down, and let go to stop. E lets go of the ladder.
+- You can jump from the top of the watchtower. A long fall hurts, and costs up to half your life from the very top.
+- Some days a bow and arrows wait at the top of the watchtower. You can take them and drop them. Hold the draw longer to hit harder.
+- A small barracks stands near the middle of every stage map. Sleep, shop, refill your potions for free and see your progress there. Friends can meet inside.
+- Press E to open or close the barracks door, from inside or outside.
+- You now lie straight in the barracks beds. Sleeping moves time on by 4 hours.
+- The glowing path to your quest is now only on the small map, where it pulses softly. The yellow path on the ground is gone, and the small map is a little bigger.
+- All music, sounds and ambience are quieter, at 70% of what they were.
+- Each of the 10 stages now has one map of its own. The castle, cave, boss gate, river and paths are in the same places every time, and each stage is laid out differently. Coming back to a stage loads faster.
+- New castles. Heroes get a bright stone hall with a high wooden roof, a painted ceiling and a rose window. Villains get a dark keep built inside a giant beast's ribs. Both have large windows and no poles in the middle.
+- Castles are larger inside, and lit by their own fires at night.
+- The watchtower now stands on its own near the middle of the map, in a different place on each stage.
+- Rain, snow, fireflies and wind are now part of the world in the 3D views. They stay where they are when you turn.
+- No rain, snow or fireflies inside the castle or the cave, and the weather sounds softer in there.
+- Half as many fireflies.
+- The wounded scout of Stage 1 is now a royal falconer at a signal camp. Look for the circling falcon and the green smoke.
+- AI teammates now help instead of making the game harder. Enemies get only a little tougher for each one you bring.
+- An AI teammate that falls gets back up by itself after 8 seconds, where it fell.
+- Gold drops grow less with AI teammates than with real players, to match the easier enemies.
+- Playing online: the room code now shows in the party panel. Before, it was hidden behind the chat box.
+- Playing online: you can join a room that plays on the other side. Choose one of its characters in the lobby and you go straight in.
+- Playing online: pause to copy an invite link. Friends who open it get the room code filled in.
+- Playing online: the lobby shows the address you are on, because friends must open the same one.
+- The game open in two windows of one browser no longer signs both out again and again.
+- Villagers, enemies and quest items no longer start in rivers and lakes, and villagers stay out of the water unless they are fleeing.
+- In third person the castle hall is clear: parts of the roof no longer stand in the room and hide your hero.
+- In third person the cave has solid rock walls instead of rippling ones, and the camera no longer goes into the rock.
+- Rain and snow no longer fall inside the castle hall and the cave in third person.
+- In third person a villager's speech bubble keeps its size when they stand close to you.
+- The bridges in the Midnight Warrens are lit, so you can find the crossing in the dark.
+- The water in the Last Night is dark blue, so you can tell it from the ground.
+- Plank walks no longer leave loose planks by the rivers.
+- Large fish stay below the surface.
+- The quest box names the Swarm and boss fights instead of showing an empty stage goal.
+- The frame rate meter moves out of the way of the stage title.
+- One drawing error no longer freezes the whole game.
+- Relax mode uses the new Stage 1 map, with the watchtower and no castle, villagers or monsters.
+- Relax mode has a new bike with wings, and new moves for you and your friend: waving, looking up at the sky, climbing on and off, and legs out when you roll.
+- In Relax mode the bike is much slower and calmer. Hold Space to ride fast. Keep holding it for 10 seconds to go as fast as you can, with a wobble.
+- In Relax mode the bike opens its wings before it lifts off, and it takes off and lands more softly. It no longer stops dead just above the ground.
+- In Relax mode the bike leans into turns, and rolls backwards.
+- Walking in Relax mode starts heavy and soon gets easy. It starts heavy again after you stop.
+- Relax mode has new keys: Q waves and calls your friend, R looks up, and right click rings the bell. F is now only the flashlight.
+- In Relax mode your friend acts on their own: they wave back, hold on when you go fast, and look up at the sky.
+- The boy, the girl and the bike in Relax mode are no longer drawn mirrored.
+
 ### 20 December 2026
 
 - New Relax mode on the modes screen. It opens with a dark screen and a spoken line, then puts you in the first stage at night with no castle, villagers, monsters or boss.

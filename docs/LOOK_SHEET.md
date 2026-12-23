@@ -2,7 +2,8 @@
 
 Part of the [Graphic Up Plan](GRAPHIC_UP_PLAN.md) (Z-207). It sat inside the plan until 2026-12-18, when the owner asked for it to
 be its own file. Written 2026-12-17 and approved by the owner as drafted the same day ("All good"). Phases 3, 6 and 7 took each stage's
-bridges, bridge kinds, river bed and fish from it; Phases 14 and 15 apply the rest.
+bridges, bridge kinds, river bed and fish from it; Phases 14 and 15 took the far views and colours, and Z-229 (2026-12-22) the waterfalls
+and caves. Z-230 (2026-12-22) added the green riverbanks on Stages 9 and 10, and Z-231 (2026-12-22) each stage's land. All of it is built.
 
 Every stage has the same parts: the waterfall and its cave at one end, a clear river across the map, one or two bridges, big lakes, and
 the river running out at the map's end. What changes is how each one looks. Green stays the main colour where it fits. On the dark

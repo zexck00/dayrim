@@ -426,7 +426,7 @@ The head comes from the hero builder. "Details to add" is taken from the cards a
 | Soul Stealer | ragged robe, pouch, drifting ghosts | Soul lantern: swings, a soul inside, with its chain | Soul Chain · Drag Soul |
 | Shadow Monarch | tall collar, red-lined cape that moves, smoke from the free hand | Dark blade: long | Vampire Form · Blood Burst (**bat form**) |
 | Puppeteer | coat tails, two puppets on purple strings | Strings: control bar, strings from both hands | String Grab · Fling |
-| Void Empress | wide gown, feathered shoulders, short brown hair, spiked crown | Four embers of purple fire around her (owner request 2026-12-07; they were black holes in a ring) | Void Field · Open Void |
+| Void Empress | wide gown, feathered shoulders, short brown hair, spiked crown | Four black holes that burn with violet fire around her (purple fire: owner request 2026-12-07; black holes as on her card: Z-250, 2026-12-23) | Void Field · Open Void |
 | Plague Doctor | beak that sticks out, shoulder cape, satchel, syringe | Potion flask | Triage · Black Remedy |
 | Mad Scientist | open lab coat, coil backpack with sparks | Blaster: large, wired to the backpack | Tesla Lock · Arc Shock |
 | Demon Knight | heavy armour with lava cracks, burning shoulders | Dark blade: burning | Hellmark · Infernal Leap |

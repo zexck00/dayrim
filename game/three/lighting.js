@@ -32,7 +32,7 @@ export function createLighting(scene,{shadowSize=1024}={}){
       for(let i=0;i<MAX_POINT_LIGHTS;i++){const p=points[i],l=ls[i];
         // lights stay in the scene at zero so shaders never recompile
         if(!l){p.intensity=0;continue}
-        p.position.set(l.x,l.y,l.z||30);p.color.copy(tmp.set(l.col));p.distance=l.r||160;p.intensity=l.i*90}
+        p.position.set(l.x,l.y,l.z||30);p.color.copy(tmp.set(l.col));p.distance=l.r||160;p.decay=l.soft?.6:2;p.intensity=l.i*(l.soft?72:90)}// soft: a lamp up on its post, whose light has to reach the ground
       return ls},
     /* the sun's shadow map size (Voxel: Enhanced asks for 2048 or 4096; everything else keeps the size it was made with) */
     shadowRes(n){if(sun.shadow.mapSize.x===n)return;sun.shadow.mapSize.set(n,n);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}},

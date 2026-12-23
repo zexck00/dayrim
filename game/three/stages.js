@@ -46,7 +46,7 @@ export const STAGE_THEMES=[
     far:{hill:.95,peak:1,haze:.1,woods:.2,giant:1,shape:6,back:'#3a2f5a'}},
   {n:'The Last Night',grade:[1.03,0.92,0.92],sat:.78,lift:[.03,0,0],ink:'#0d0b14',sun:'#ff6a5f',sky:'#3a1418',gnd:'#1a1626',
     tree:'spire',trees:[['spire',4],['ashen',3],['thorn',2],['dead',1],['crystal',1]],canopy:['#1a1626','#2a2438','#3b3350'],trunk:'#0d0b14',shrub:['#3a1418','#6e1219','#2a2438'],grass:['#6a6574','#8a8678','#a8302a'],flower:['#e8463f','#ff6a5f','#f0a040'],
-    extras:[['lava',34],['spike',30],['bones',16]],water:{deep:'#2a211a',shallow:'#5c4c3c',foam:'#c8c4b0',hi:'#ff6a5f'},weather:'embers',glow:'#e8463f',
+    extras:[['lava',34],['spike',30],['bones',16]],water:{deep:'#1c2a4a',shallow:'#2c4470',foam:'#c8c4b0',hi:'#ff6a5f'},weather:'embers',glow:'#e8463f',
     far:{hill:1.1,peak:1,haze:.15,woods:0,giant:1,shape:6,fire:1,back:'#2a2438'}}
 ];
 /* Story chapters use the stage whose ground matches their biome */

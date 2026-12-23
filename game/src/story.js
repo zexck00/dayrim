@@ -95,7 +95,7 @@ function storyDone(){
 }
 /* What the player can use right now: a named person within reach, or an unopened chest */
 function storyNear(){
-  const S=G&&G.story;if(!S||G.mode!=='play')return null;const p=G.p;if(!p||p.deadT>0||p.respawnT>0)return null;let best=null,bd=74;
+  const S=G&&G.story;if(!S||G.mode!=='play'||!G.w||!G.w.props)return null;const p=G.p;if(!p||p.deadT>0||p.respawnT>0)return null;let best=null,bd=74;
   for(const c of G.npcs)if(c.fixed){const d=dist(p,c);if(d<bd){bd=d;best={kind:'npc',o:c,label:'Talk'}}}
   for(const o of G.w.props)if(o.t==='chest'&&!S.opened.includes(o.id)){const d=dist(p,o);if(d<bd){bd=d;best={kind:'chest',o,label:'Open chest'}}}
   return best;
@@ -187,11 +187,11 @@ function drawStoryWorld(inView){
 }
 /* Name plate and a marker over the people you can talk to */
 function drawStoryNpcTag(c){
-  const S=G.story,want=S&&S.rt&&S.rt.k==='talk'&&S.rt.npc===c,y=c.y-70;ctx.textAlign='center';ctx.font='700 11px "Alegreya",serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(20,13,7,.9)';ctx.strokeText(c.name,c.x,y);ctx.fillStyle=want?'#ffe9a0':'#d8e4f4';ctx.fillText(c.name,c.x,y);
-  if(want){const b=reduced?0:Math.sin(G.t*4)*3;ctx.font='700 22px "Cinzel",serif';ctx.lineWidth=4;ctx.strokeText('!',c.x,y-16+b);ctx.fillStyle='#ffd23c';ctx.fillText('!',c.x,y-16+b)}
+  const S=G.story,want=S&&S.rt&&S.rt.k==='talk'&&S.rt.npc===c,y=c.y-70;ctx.textAlign='center';ctx.font='700 11px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(20,13,7,.9)';ctx.strokeText(c.name,c.x,y);ctx.fillStyle=want?'#ffe9a0':'#d8e4f4';ctx.fillText(c.name,c.x,y);
+  if(want){const b=reduced?0:Math.sin(G.t*4)*3;ctx.font='700 22px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.lineWidth=4;ctx.strokeText('!',c.x,y-16+b);ctx.fillStyle='#ffd23c';ctx.fillText('!',c.x,y-16+b)}
 }
 
-function drawStoryEliteTag(e){if(tagsOff)return;const y=e.y-markTop(e)-4;ctx.textAlign='center';ctx.font='700 13px "Cinzel",serif';ctx.lineWidth=4;ctx.strokeStyle='rgba(20,13,7,.92)';ctx.strokeText(e.title,e.x,y);ctx.fillStyle='#ff9a8a';ctx.fillText(e.title,e.x,y)}
+function drawStoryEliteTag(e){if(tagsOff)return;const y=e.y-markTop(e)-4;ctx.textAlign='center';ctx.font='700 13px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.lineWidth=4;ctx.strokeStyle='rgba(20,13,7,.92)';ctx.strokeText(e.title,e.x,y);ctx.fillStyle='#ff9a8a';ctx.fillText(e.title,e.x,y)}
 
 /* ---------- Game modes screen ---------- */
 let storyTab='hero',storyPickChar={hero:STORY_PICK.hero[0],villain:STORY_PICK.villain[0]},storyWipe=false;
@@ -199,19 +199,9 @@ const modesOn=()=>!$('modes').hidden;
 /* The modes screen art: the title poster, or the poster of the mode under the pointer or open. Two layers crossfade. */
 let modeArt='poster',modeOpen=null;
 function setModeArt(k){k=k||'poster';if(k===modeArt)return;modeArt=k;const a=$('mdart'),b=$('mdart2'),url='url('+TITLE_URLS[k]+')';if(b.classList.contains('on')){a.style.backgroundImage=url;b.classList.remove('on')}else{b.style.backgroundImage=url;b.classList.add('on')}}
-/* The trailer plays once, holds its last frame, and plays again after WZ_REPLAY. Opening Warzone again restarts it and the wait. */
-const WZ_REPLAY=10*60*1000;let wzTimer=0;
-function stopWarzone(){clearTimeout(wzTimer);wzTimer=0;const v=$('mdvid');if(!v)return;v.pause();v.hidden=true;$('modes').classList.remove('wz');$('mdpanel').classList.remove('wz')}
-function playWarzone(v){v.currentTime=0;const pl=v.play();if(pl&&pl.catch)pl.catch(()=>{v.muted=true;v.play().catch(()=>{})})}
-/* The trailer loads and plays when the pointer is over Warzone (or it has focus); clicking only opens the coming-soon note. */
-function startWarzone(){clearTimeout(wzTimer);const v=$('mdvid');if(!v.src)v.src=TITLE_URLS.warzone;v.hidden=false;v.muted=muted;$('modes').classList.add('wz');
-  v.onended=()=>{clearTimeout(wzTimer);wzTimer=setTimeout(()=>{if(!v.hidden)playWarzone(v)},WZ_REPLAY)};playWarzone(v)}
-function renderWarzone(){const v=$('mdvid');if(v.hidden)startWarzone();modeOpen='war';
-  modePanel('<div class="mp-head"><button class="ghost mp-back" type="button">‹ Back</button><h2>Warzone</h2></div><p class="mp-kick">Coming soon</p><p class="mp-lede">Heroes and villains clash in open battle. Warzone is not playable yet.</p><button class="ghost" id="wzsound" type="button">'+(v.muted?'Sound on':'Sound off')+'</button>');
-  $('modes').classList.add('wz');$('mdpanel').classList.add('wz');$('wzsound').onclick=()=>{v.muted=!v.muted;$('wzsound').textContent=v.muted?'Sound on':'Sound off'}}
-function showModes(){const m=$('modes');m.hidden=false;m.classList.remove('open');stopWarzone();modeOpen=null;$('mdpanel').hidden=true;$('mdpanel').innerHTML='';$('mdart').style.backgroundImage='url('+TITLE_URLS[modeArt]+')';setModeArt('poster');$('mdlogo').src=TITLE_URLS.words;$('mdver').textContent='v'+GAME_VERSION;document.documentElement.style.setProperty('--stone','url('+TITLE_URLS.stone+')');const b=m.querySelector('[data-m=quick]');if(b&&!touchMode)try{b.focus({preventScroll:true})}catch(e){}}
-function hideModes(){stopWarzone();$('modes').hidden=true}
-function modePanel(html){const m=$('modes'),p=$('mdpanel');m.classList.add('open');p.hidden=false;p.innerHTML=html;p.scrollTop=0;const bk=p.querySelector('.mp-back');if(bk)bk.onclick=()=>{m.classList.remove('open');p.hidden=true;p.innerHTML='';stopWarzone();modeOpen=null;setModeArt('poster')}}
+function showModes(){const m=$('modes');m.hidden=false;m.classList.remove('open');modeOpen=null;$('mdpanel').hidden=true;$('mdpanel').innerHTML='';$('mdart').style.backgroundImage='url('+TITLE_URLS[modeArt]+')';setModeArt('poster');$('mdlogo').src=TITLE_URLS.words;$('mdver').textContent='v'+GAME_VERSION;document.documentElement.style.setProperty('--stone','url('+TITLE_URLS.stone+')');const b=m.querySelector('[data-m=quick]');if(b&&!touchMode)try{b.focus({preventScroll:true})}catch(e){}}
+function hideModes(){$('modes').hidden=true}
+function modePanel(html){const m=$('modes'),p=$('mdpanel');m.classList.add('open');p.hidden=false;p.innerHTML=html;p.scrollTop=0;const bk=p.querySelector('.mp-back');if(bk)bk.onclick=()=>{m.classList.remove('open');p.hidden=true;p.innerHTML='';modeOpen=null;setModeArt('poster')}}
 function renderStoryPanel(){
   const all=storyRead(),sv=all[storyTab]&&STORY_PICK[storyTab].includes(all[storyTab].char)?all[storyTab]:null,pickC=storyPickChar[storyTab],hero=storyTab==='hero',fin=sv&&sv.ci>=STORY.length-1&&sv.q>=STORY[STORY.length-1].beats.length;
   modePanel('<div class="mp-head"><button class="ghost mp-back" type="button">‹ Back</button><h2>Story</h2></div>'+
@@ -242,19 +232,18 @@ function changelogHtml(md){
     else{close();out+='<p>'+inl(l)+'</p>'}}
   close();return out;
 }
-function renderChangelog(){stopWarzone();modeOpen=null;modePanel('<div class="mp-head"><button class="ghost mp-back" type="button">‹ Back</button><h2>Changelog</h2></div><p class="mp-kick">Dayrim v'+esc(GAME_VERSION)+'</p><div class="mp-log">'+changelogHtml(CHANGELOG_MD)+'</div>')}
+function renderChangelog(){modeOpen=null;modePanel('<div class="mp-head"><button class="ghost mp-back" type="button">‹ Back</button><h2>Changelog</h2></div><p class="mp-kick">Dayrim v'+esc(GAME_VERSION)+'</p><div class="mp-log">'+changelogHtml(CHANGELOG_MD)+'</div>')}
 function initModes(){
   const m=$('modes');
   /* Story mode is paused while Quick Game is the focus; its code stays, ready to switch back on */
   m.querySelector('[data-m=story]').onclick=()=>{};
   m.querySelector('[data-m=quick]').onclick=()=>{audioOn();hideModes();if(G.mode!=='title')setMode('title')};
-  /* Warzone is greyed out too for now: no panel, no trailer on hover */
-  m.querySelector('[data-m=war]').onclick=()=>{};
-  if(false){const w=m.querySelector('[data-m=war]'),on=()=>{if(modeOpen!=='war'){audioOn();startWarzone()}},off=()=>{if(modeOpen!=='war')stopWarzone()};w.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')on()});w.addEventListener('focus',on);w.addEventListener('pointerleave',off);w.addEventListener('blur',off)}
+  /* Warzone: players against players (vslobby.js) */
+  m.querySelector('[data-m=war]').onclick=()=>vsOpen();
   /* Pointing at a mode shows its poster; leaving shows the open mode's poster, or the title poster */
-  const art={story:'story',quick:'quick'};m.querySelectorAll('.md-nav button').forEach(b=>{const k=art[b.dataset.m];if(!k)return;const on=()=>{if(modeOpen!=='war')setModeArt(k)},off=()=>{if(modeOpen!=='war')setModeArt(modeOpen==='story'?'story':'poster')};b.addEventListener('pointerenter',on);b.addEventListener('focus',on);b.addEventListener('pointerleave',off);b.addEventListener('blur',off)});
+  const art={story:'story',quick:'quick'};m.querySelectorAll('.md-nav button').forEach(b=>{const k=art[b.dataset.m];if(!k)return;const on=()=>{setModeArt(k)},off=()=>{setModeArt(modeOpen==='story'?'story':'poster')};b.addEventListener('pointerenter',on);b.addEventListener('focus',on);b.addEventListener('pointerleave',off);b.addEventListener('blur',off)});
   initRelax();
-  $('mdlog').onclick=renderChangelog;
+  $('mdlog').onclick=renderChangelog;initHomeApp();
   $('dlg').addEventListener('click',()=>dlgNext());$('dlgskip').addEventListener('click',ev=>{ev.stopPropagation();dlgSkip()});
   $('story-act').addEventListener('click',ev=>{ev.preventDefault();storyAct()});
 }
@@ -316,7 +305,7 @@ function talkTo(c){const p=G.p,set=talkSet(p.char),k=(talkIx[p.char]=(talkIx[p.c
   giverHp=p.hp;c.dx=p.x-c.x;c.dy=p.y-c.y;const n=Math.hypot(c.dx,c.dy)||1;c.dx/=n;c.dy/=n;
   // the villager says what is on their mind today (the weather, the stage, someone who needs help), then asks; you pick an answer
   const byes=TALK_SAD.test(ask)?TALK_SOFT:TALK_BYE,bye=byes[(G.t*3|0)%byes.length],need=sideUnmet(),opts=[a,b].map(r=>['talk',[r[0],['me: '+r[1],who+': '+bye]]]);
-  if(need){const d=sideDef(need.q.id);opts.push([()=>{store.set('dayrim-track',need.q.id);questGlow(need.q.id)},['Does anyone need help?',[who+': '+d.giver+' does. '+metres(need.d)+' from here, and looking worried. Follow the light.']]])}
+  if(need){const d=sideDef(need.q.id);opts.push([()=>{store.set('dayrim-track',need.q.id);questGlow(need.q.id)},['Does anyone need help?',[who+': '+d.giver+' does. '+metres(need.d)+' from here, and looking worried. Follow the path on the map.']]])}
   storyTalk([...(netOn()?[]:[who+': '+talkNews()]),{ask:who+': '+ask,opts}])}
 /* Someone out on this stage with a quest nobody has taken yet, the nearest first */
 function sideUnmet(){let best=null;for(const q of G.side||[]){if(q.st!==0)continue;const t=q.tg?q.tg.map(z=>({x:z[0],y:z[1]})):sideTargets(q.id);if(!t.length)continue;const d=Math.hypot(t[0].x-G.p.x,t[0].y-G.p.y);if(!best||d<best.d)best={q,d}}return best}
@@ -333,29 +322,33 @@ let giverAt=0,giverHp=0;
 /* A villain who helps is not called a hero */
 const storyTalk0=storyTalk,notHero=s=>s.replace(/\bHero\b/g,'Stranger').replace(/\bhero\b/g,'stranger');
 function giverTalk(g){const q=sideOf(g.q),d=sideDef(g.q);if(!q||!d||performance.now()-giverAt<700)return;const storyTalk=(L,e)=>storyTalk0(isHero(G.p.char)?L:L.map(x=>typeof x==='string'?notHero(x):x),e);const end=()=>{giverAt=performance.now()};giverHp=G.p.hp;const who='giver',me=G.p,gold=sidePay(d),task=sideTask(q.id);STORY_CAST[who]={n:d.giver,art:SPECS[d.art]?d.art:SPECS.Tourist?'Tourist':null};
-  const follow=()=>{store.set('dayrim-track',q.id);questGlow(q.id)},hi=['You there. You look like someone who finishes things.','Hero! One moment, before I lose my nerve.','Good, you stopped. Most people walk faster when they see my face.'][(G.t|0)%3],yes=['I will do it · '+gold+' gold'+(d.loot?' and treasure':''),[who+': '+(d.yes||'Thank you.'),...(netOn()?[]:[who+': '+task+' Follow the light.'])]];
+  const follow=()=>{store.set('dayrim-track',q.id);questGlow(q.id)},hi=['You there. You look like someone who finishes things.','Hero! One moment, before I lose my nerve.','Good, you stopped. Most people walk faster when they see my face.'][(G.t|0)%3],yes=['I will do it · '+gold+' gold'+(d.loot?' and treasure':''),[who+': '+(d.yes||'Thank you.'),...(netOn()?[]:[who+': '+task+' Follow the path on the map.'])]];
   if(q.st===2){storyTalk([who+': '+(d.won||'You did it. I will not forget this.'),'me: '+['Glad I could help.','Stay safe out here.','That is what I am here for.'][(G.t|0)%3]],end);return}
-  if(q.st===1){storyTalk([{ask:who+': '+(d.mid||'How goes it?')+(q.need>1?q.have>=1?' That is '+Math.floor(q.have)+(q.kind==='hold'?' of '+q.need+' seconds':' of '+q.need)+' so far.':' I need '+q.need+(q.kind==='hold'?' seconds':'')+' in all.':''),opts:[[follow,['Show me the way',task+' Follow the light.']],['talk',['I am on it','Be careful out there.']]]}],end);return}
+  if(q.st===1){storyTalk([{ask:who+': '+(d.mid||'How goes it?')+(q.need>1?q.have>=1?' That is '+Math.floor(q.have)+(q.kind==='hold'?' of '+q.need+' seconds':' of '+q.need)+' so far.':' I need '+q.need+(q.kind==='hold'?' seconds':'')+' in all.':''),opts:[[follow,['Show me the way',task+' Follow the path on the map.']],['talk',['I am on it','Be careful out there.']]]}],end);return}
   const S=d.story||[];
   // they tell you their trouble, then ask for exactly what the quest counts. Online the world does not wait, so the talk is one question
   storyTalk([...(netOn()?[]:[who+': '+hi,...S.map(s=>who+': '+s)]),{ask:who+': '+task+' Will you help?',opts:[[()=>{doAct('quest',q.id);follow()},yes],[()=>questGlow(q.id),['Not now',d.no||'Come back if you change your mind.']]]}],end)}
 function thinkAloud(){const p=G.p,set=talkSet(p.char),k=(talkIx['self'+p.char]=((talkIx['self'+p.char]??-1)+1))%set.self.length;selfTalk={s:set.self[k],t:SELF_T,id:p.id||1}}
 function lockValid(e){const p=G.p;return !!(e&&!e.dead&&e.hp>0&&G.enemies.includes(e)&&p&&Math.hypot(e.x-p.x,e.y-p.y)<LOCK_KEEP&&!(typeof concealed==='function'&&concealed(e,p)))}
 function lockNearest(){const p=G.p;let best=null,bd=LOCK_RANGE;for(const e of G.enemies){if(e.dead||e.hp<=0||(typeof concealed==='function'&&concealed(e,p)))continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<bd){bd=d;best=e}}return best}
-/* the watchtower's ladder, in every view: by its foot or the gap up top, E starts the climb; on it, E turns you round. S held while you back up
+/* the watchtower's ladder, in every view: by its foot or the gap up top, E takes hold of it, W and S climb, and on it E lets go. S held while you back up
    to the gap only counts as "climb on down" once it has been let go (climbHold) */
 function climbGo(){if(!climbDir(G.p))return false;if(!G.p.cl)climbHold=keys.has('KeyS')||keys.has('ArrowDown');doAct('climb');return true}
 function interact(){if(!G||!G.p||G.mode!=='play'||G.p.deadT>0)return;if(G.relax){if(relaxRide()==='far')relaxCall();return}if(G.p.cl){climbGo();return}if(G.story){const did=typeof storyAct==='function'&&storyAct();if(!did&&!climbGo()&&tpWant())povSlowKey();return}
   /* third person: while you hold an attack (through the sights), or while time is slow, E is always slow motion */
-  if(tpWant()&&(mouse.left||POV_SLOW.on)){povSlowKey();return}
+  if(tpWant()&&!G.p.sit&&(mouse.left||POV_SLOW.on)){povSlowKey();return}
+  if(!armOn(G.p)&&bowNear(G.p)){doAct('gun');return}
   if(climbGo())return;
+  /* a bench: sit down, or get up again */
+  if(G.p.sit||benchAt(G.p)){doAct('sit');return}
+  {const b=bunkAt(G.p);if(b){if(b.k==='shop'||b.k==='board'){menuTab=b.k==='shop'?'shop':'achievements';setMode('menu')}else doAct('bunk');return}if(bunkDoorAt(G.p)){doAct('bunk');return}}
   /* the secret stash's gun: standing by it, E takes it; holding it, E drops it (people nearby are talked to first) */
-  if(gunNear(G.p)){doAct('gun');return}
+  if(!armOn(G.p)&&armNear(G.p)){doAct('gun');return}
   const g=nearGiver();if(g){giverTalk(g);return}
   const c=nearTalker();if(c){talkTo(c);return}
   // third person: with nobody by you, E slows time (owner, 2026-12-12); the crosshair is the aim there, so no target lock
-  if(tpWant()){if(hellOn(G.p)&&!(mouse.left||mouse.right))doAct('gun');else povSlowKey();return}
-  if(hellOn(G.p)){doAct('gun');return}
+  if(tpWant()){if(armOn(G.p)&&!(mouse.left||mouse.right))doAct('gun');else povSlowKey();return}
+  if(armOn(G.p)){doAct('gun');return}
   if(aimLock){aimLock=null;text(G.p.x,G.p.y-80,'Target unlocked','#d0d8e8');return}
   const e=lockNearest();if(e){aimLock=e;text(G.p.x,G.p.y-80,'Target locked','#ffb070');sfx('ping');return}
   thinkAloud()}

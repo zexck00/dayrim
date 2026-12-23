@@ -26,13 +26,13 @@ function drawBossUlt(f){const a=AURA[f.art],col=a?a.c:'255,90,80',q=1-f.t/f.m,in
   if(!reduced){ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba('+col+','+(.45*fade).toFixed(2)+')';ctx.lineWidth=2;for(let i=0;i<28;i++){const an=i/28*TAU+q*.6,r0=R*(.25+((i*7)%5)*.05);ctx.beginPath();ctx.moveTo(cx+Math.cos(an)*r0,cy+Math.sin(an)*r0);ctx.lineTo(cx+Math.cos(an)*R,cy+Math.sin(an)*R);ctx.stroke()}ctx.globalCompositeOperation='source-over'}
   const ease=1-Math.pow(1-inn,3),sl=(ease-1)*W*1.2+out*W*1.2,bh=Math.min(H*.5,240,W*.42),by=cy-bh/2;
   ctx.translate(sl,0);ctx.beginPath();ctx.moveTo(-40,by+36);ctx.lineTo(W+40,by-36);ctx.lineTo(W+40,by+bh-36);ctx.lineTo(-40,by+bh+36);ctx.closePath();
-  const g=ctx.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba('+col+',.95)');g.addColorStop(.5,'rgba(24,8,12,.97)');g.addColorStop(1,'rgba(8,2,6,.97)');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#c9a26a';ctx.lineWidth=3;ctx.stroke();
+  const g=ctx.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba('+col+',.95)');g.addColorStop(.5,'rgba(24,8,12,.97)');g.addColorStop(1,'rgba(8,2,6,.97)');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#cfd4dc';ctx.lineWidth=3;ctx.stroke();
   // the boss's own picture breaks out of the banner, head and all
   const art=CAST[f.art],ph=Math.min(bh*1.45,H*.62),pw=art?art.w/art.h*ph:ph,shake=reduced?0:Math.sin(q*90)*3;if(art&&ATLAS.complete){ctx.imageSmoothingEnabled=true;ctx.drawImage(ATLAS,art.x,art.y,art.w,art.h,W*.03+shake,cy-ph*.6,pw,ph)}
   const tx=W*.04+pw*.9,maxW=W-tx-24,sz=Math.min(58,Math.max(22,maxW/Math.max(8,f.move.length)*1.5));ctx.textAlign='left';
-  ctx.font='900 '+Math.round(sz*.38)+'px "Cinzel",serif';ctx.fillStyle='#ff8f80';ctx.fillText('FINAL ATTACK',tx,cy-sz*.75,maxW);
-  ctx.font='900 '+Math.round(sz)+'px "Cinzel",serif';ctx.lineWidth=6;ctx.strokeStyle='rgba(12,4,4,.9)';ctx.strokeText(f.move,tx,cy+sz*.2,maxW);const tg=ctx.createLinearGradient(0,cy-sz*.6,0,cy+sz*.3);tg.addColorStop(0,'#fff6e2');tg.addColorStop(1,'#d8bf96');ctx.fillStyle=tg;ctx.fillText(f.move,tx,cy+sz*.2,maxW);
-  ctx.font='700 '+Math.round(sz*.36)+'px "Alegreya",serif';ctx.fillStyle='#e0b878';ctx.fillText(f.name,tx,cy+sz*.75,maxW);ctx.restore();
+  ctx.font='900 '+Math.round(sz*.38)+'px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.fillStyle='#ff8f80';ctx.fillText('FINAL ATTACK',tx,cy-sz*.75,maxW);
+  ctx.font='900 '+Math.round(sz)+'px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.lineWidth=6;ctx.strokeStyle='rgba(12,4,4,.9)';ctx.strokeText(f.move,tx,cy+sz*.2,maxW);const tg=ctx.createLinearGradient(0,cy-sz*.6,0,cy+sz*.3);tg.addColorStop(0,'#ffffff');tg.addColorStop(1,'#b9c0cb');ctx.fillStyle=tg;ctx.fillText(f.move,tx,cy+sz*.2,maxW);
+  ctx.font='700 '+Math.round(sz*.36)+'px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.fillStyle='#cfd4dc';ctx.fillText(f.name,tx,cy+sz*.75,maxW);ctx.restore();
   if(q>.74&&q<.9){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='rgba(255,'+(reduced?200:240)+',220,'+((reduced?.25:.8)*(1-(q-.74)/.16)).toFixed(2)+')';ctx.fillRect(0,0,W,H)}}
 /* ---------- Final attack warnings (Z-144) ----------
    Each beat's zones as plain shapes on the ground: red where it will hit, green where it is safe, gold for a shared
@@ -72,10 +72,10 @@ function drawFinal(e){const f=e.fin,sh=finShapes(e);if(!sh.length)return;const c
   c.save();c.setLineDash([12,8]);c.lineDashOffset=-G.t*40;
   for(const s of sh){finPath(c,s.p);c.fillStyle='rgba('+s.c+','+(s.solid?.85:s.safe?.3+.15*pul:.1+.26*q).toFixed(3)+')';c.fill();c.setLineDash(s.safe||s.solid?[]:[12,8]);
     c.lineWidth=s.solid?2:s.safe?4:3+2*pul;c.strokeStyle=s.solid?'rgba(235,255,240,.9)':s.safe?(s.c===FIN_DRAW.safe?'rgba(170,255,200,.95)':'rgba('+s.c+',.95)'):s.c===FIN_DRAW.danger?'rgba(255,'+Math.round(90+120*pul)+',80,.95)':'rgba('+s.c+',.95)';c.stroke()}
-  c.setLineDash([]);c.textAlign='center';c.font='900 30px "Cinzel",serif';c.lineWidth=5;c.strokeStyle='rgba(10,6,4,.85)';
+  c.setLineDash([]);c.textAlign='center';c.font='900 30px "Barlow","Helvetica Neue",Arial,sans-serif';c.lineWidth=5;c.strokeStyle='rgba(10,6,4,.85)';
   const say=(t,x,y,col)=>{c.strokeText(t,x,y);c.fillStyle=col;c.fillText(t,x,y)};
   if(f.k==='toll'&&f.z)say(String(Math.ceil(e.actT||0)),f.z.x,f.z.y+10,'#ffe6a0');
-  if(f.need&&!(f.cut>=f.need)){const a=e.ang+Math.PI;c.font='800 16px "Alegreya",serif';say('TAIL '+(f.cut||0)+'/'+f.need,e.x+Math.cos(a)*(e.r+26),e.y+Math.sin(a)*(e.r+26)+34,'#bff4ff')}
+  if(f.need&&!(f.cut>=f.need)){const a=e.ang+Math.PI;c.font='800 16px "Barlow","Helvetica Neue",Arial,sans-serif';say('TAIL '+(f.cut||0)+'/'+f.need,e.x+Math.cos(a)*(e.r+26),e.y+Math.sin(a)*(e.r+26)+34,'#bff4ff')}
   c.restore()}
 /* Lights out (the Cyber Dread's Overload and the Nameless King's Last Night): the stage goes black except a little light
    round each player and the boss, and every warning's outline is drawn again on top so it still reads. */
@@ -84,7 +84,7 @@ function drawFinalDark(cam,vw,vh,D3){const e=G.boss;if(!e||e.dead||!e.fin||!e.fi
   // third person: the dark lies on the land itself (vxMurk); here only the warnings' outlines, where they are in front of the camera, and the eye
   if(D3&&W3.f&&W3.f.cam&&W3.f.cam.tp>.5){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineWidth=2;for(const s of sh){ctx.beginPath();s.p.forEach((a,i)=>{const b=s.p[(i+1)%s.p.length],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/60));let o=null;for(let k=0;k<=n;k++){const P=vxScreen(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n,2),ok=P.w>CAM_NEAR_TP;if(ok&&o)ctx.lineTo(P.x,P.y);else if(ok)ctx.moveTo(P.x,P.y);o=ok}});ctx.strokeStyle='rgba('+(s.safe?'200,255,215':s.c)+',.9)';ctx.stroke()}
     const L=vxScreen(e.x,e.y,povTop(e)*.6),R=clamp(26*(L.k||1),10,60);if(L.w>CAM_NEAR_TP){const g=ctx.createRadialGradient(L.x,L.y,2,L.x,L.y,R);g.addColorStop(0,'rgba(255,60,50,.8)');g.addColorStop(1,'rgba(255,40,40,0)');ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(L.x-R,L.y-R,R*2,R*2)}ctx.restore();return}
-  if(D3&&W3.f){ctx.setTransform(dpr,0,0,dpr,0,0);const P=(x,y)=>vxScreen(x,y,0);ctx.fillStyle=dark;ctx.beginPath();ctx.rect(0,0,W,H);for(const o of holes){const s=vxScreen(o.x,o.y,12),R=o.r*(s.k||W3.f.s||zoom);ctx.moveTo(s.x+R,s.y);ctx.arc(s.x,s.y,R,0,TAU,true)}ctx.fill('evenodd');
+  if(D3&&W3.f&&W3.f.iso){ctx.setTransform(dpr,0,0,dpr,0,0);const P=(x,y)=>vxScreen(x,y,0);ctx.fillStyle=dark;ctx.beginPath();ctx.rect(0,0,W,H);for(const o of holes){const s=vxScreen(o.x,o.y,12),R=o.r*(s.k||W3.f.s||zoom);ctx.moveTo(s.x+R,s.y);ctx.arc(s.x,s.y,R,0,TAU,true)}ctx.fill('evenodd');
     ctx.lineWidth=2.5;for(const s of sh){finPath(ctx,s.p,P);ctx.strokeStyle='rgba('+(s.safe?'200,255,215':s.c)+',.9)';ctx.stroke()}
     const L=vxScreen(e.x,e.y,(e.ah||100)*.55),g=ctx.createRadialGradient(L.x,L.y,2,L.x,L.y,34);g.addColorStop(0,'rgba(255,60,50,.9)');g.addColorStop(1,'rgba(255,40,40,0)');ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(L.x-34,L.y-34,68,68)}
   else{const x=cam.x-vw/2-20,y=cam.y-vh/2-20;ctx.fillStyle=dark;ctx.beginPath();ctx.rect(x,y,vw+40,vh+40);for(const o of holes){ctx.moveTo(o.x+o.r,o.y);ctx.arc(o.x,o.y,o.r,0,TAU,true)}ctx.fill('evenodd');

@@ -42,7 +42,7 @@ uniform float murk;uniform vec4 lan[6];
 // zb: the zoom blur of a view change (amount, centre on screen)
 uniform float skyOn;uniform vec3 zb;
 // third person: the sky along the horizon (lowSky in sky.js), where the far land ends: its colour, the sun, the sun's colour; skK: dawn or dusk, sunlight, how much
-uniform vec3 skHor,skSun,skCol,skK;
+uniform vec3 skHor,skSun,skCol,skK,skRdg;
 // voxel light and air (VOXEL_CAMERA_PLAN.md A4): the camera's depth (cam: perspective on, near, far, distance; depthR the
 // isometric range), fog (fogCol, fog: amount, start, end beyond the hero), depth of field (dof: amount, sharp half-width, ramp,
 // radius in pixels), light shafts (shaft: amount, screen direction, time), a grade for weather and hour, and a small glow
@@ -110,7 +110,7 @@ void main(){
   // fog beyond the hero: thicker in rain and mist, its colour set by the stage, the weather and the hour
   // (in third person it ends in the sky's own colour that way; off: how much, for what must not darken or tint it again further down)
   float off=0.;if(fog.x>0.&&!sky){float f=fog.x*smoothstep(fog.y,fog.z,rd);vec3 fc=fogCol;
-    if(skK.z>0.){off=f*skK.z;vec3 lo=min(lowSky(normalize(vec2(1e-5)-wview(vUv).xy),skHor,skSun,skCol,skK.x,skK.y),1.);lo*=1.+4.*bloom*max(0.,dot(lo,vec3(.299,.587,.114))-.8);fc=mix(fc,lo,off);}col=mix(col,fc,f);}// lo: with the glow a bright sky gets above
+    if(skK.z>0.){off=f*skK.z;vec3 lo=min(lowSky(normalize(vec2(1e-5)-wview(vUv).xy),skHor,skSun,skCol,skK.x,skK.y),1.);lo*=1.+4.*bloom*max(0.,dot(lo,vec3(.299,.587,.114))-.8);/* what stands over the horizon keeps some of the hills' colour, or far trees are pale cut-outs before them */lo=mix(lo,skRdg,.42*smoothstep(-.005,.03,-normalize(wview(vUv)).z));fc=mix(fc,lo,off);}col=mix(col,fc,f);}// lo: with the glow a bright sky gets above
   // light shafts: soft slanting beams by day on forest and ruin stages, drifting slowly
   if(shaft.x>0.){vec2 p=vUv*vec2(res.x/res.y,1.);float a=dot(p,vec2(-shaft.z,shaft.y)),beam=smoothstep(.55,1.,n1(a*7.+shaft.w*.06))*smoothstep(.35,1.,n1(a*2.3-shaft.w*.03+5.));
     col+=shaftCol*beam*shaft.x*(.35+.65*vUv.y)*(1.-smoothstep(200.,900.,rd));}
@@ -131,7 +131,7 @@ void main(){
   if(useInk>.5&&!card){
     vec2 px=1./res;float d=depthAt(vUv),hit=0.;
     for(int k=0;k<4;k++){vec2 off=k==0?vec2(px.x,0.):k==1?vec2(-px.x,0.):k==2?vec2(0.,px.y):vec2(0.,-px.y);
-      float dn=depthAt(vUv+off);vec4 sn=texture2D(tScene,vUv+off);if(d-dn>edge&&abs(sn.a-.5)>.2)hit=max(hit,1.-haze(vUv+off));}
+      float dn=depthAt(vUv+off);vec4 sn=texture2D(tScene,vUv+off);if(d-dn>edge&&abs(sn.a-.5)>.2&&abs(sn.a-.9765)>.0055)hit=max(hit,1.-haze(vUv+off));}
     col=mix(col,ink,hit*.9);
   }
   col=mix(col,o.rgb,o.a);
@@ -148,6 +148,7 @@ void main(){
       float a=texture2D(tScene,vUv+d).a;if(WHO(a)){bool foe=FOE(a);if(foe)f=1.;n=max(n,1.-haze(vUv+d)*(foe?.75:1.));}}
       col=mix(col,f>.5?vec3(.36,.02,.05):ink*.45,.86*n*(hd>0.?.45:1.));}}
   vec3 base=col;
+  if(s.a>.971&&s.a<.982)off=max(off,.9);// a flame (fires.js) is its own light: the night does not dim it
   if(!sky)col=mix(col,tint.rgb,tint.a*(1.-off));
   // night is darker; the flashlight gives the real colours back inside its cone, and everything outside it goes a little darker still
   float torch=0.;
@@ -159,7 +160,7 @@ void main(){
   // black but for the land round each light, worked out from where every pixel stands, so the light lies on the ground and on what is in it.
   // The sky keeps half, your side stays readable, an enemy shows faintly, and the flashlight cuts through
   if(murk>0.){float L=0.;if(!sky){vec3 P=wpos(vUv);for(int i=0;i<6;i++){if(lan[i].z>0.)L=max(L,1.-smoothstep(lan[i].z*.6,lan[i].z*1.03,distance(P.xy,lan[i].xy)));}}
-    vec3 dk=col*(sky?.5:me?(FOE(s.a)?.2:.55):mix(.12,.5,off)),li=base*vec3(1.12,1.02,.84)+vec3(.045,.03,.005);col=mix(col,mix(dk,li,max(L,torch*.8)),murk);}
+    vec3 dk=col*(sky?.5:me?(FOE(s.a)?.2:.55):mix(.17,.5,off)),li=base*vec3(1.12,1.02,.84)+vec3(.045,.03,.005);col=mix(col,mix(dk,li,max(L,torch*.8)),murk);}
   // Sprites keep their hand-picked colours; the world and the effects go through dither and palette
   if(usePal>.5&&!(card&&o.a<.5)){
     if(useDither>.5)col+=(bayer(vUv*res)-.5)*spread;
@@ -207,7 +208,7 @@ export function createPost(renderer){
     res:{value:new Vector2(4,4)},ink:{value:new Vector3(.1,.08,.14)},tint:{value:new Vector4(0,0,0,0)},
     spread:{value:.045},edge:{value:.002},usePal:{value:1},useInk:{value:1},useDither:{value:1},
     grade:{value:new Vector3(1,1,1)},lift:{value:new Vector3(0,0,0)},sat:{value:1},
-    charInk:{value:0},hd:{value:0},dark:{value:0},murk:{value:0},lan:{value:Array.from({length:6},()=>new Vector4())},lampOn:{value:0},skyOn:{value:0},zb:{value:new Vector3()},skHor:{value:new Vector3()},skSun:{value:new Vector3(0,0,1)},skCol:{value:new Vector3()},skK:{value:new Vector3()},lamp:{value:new Vector4(0,0,1,0)},lampS:{value:new Vector2(1,1)},
+    charInk:{value:0},hd:{value:0},dark:{value:0},murk:{value:0},lan:{value:Array.from({length:6},()=>new Vector4())},lampOn:{value:0},skyOn:{value:0},zb:{value:new Vector3()},skHor:{value:new Vector3()},skRdg:{value:new Vector3()},skSun:{value:new Vector3(0,0,1)},skCol:{value:new Vector3()},skK:{value:new Vector3()},lamp:{value:new Vector4(0,0,1,0)},lampS:{value:new Vector2(1,1)},
     cam:{value:new Vector4(0,10,4000,0)},fog:{value:new Vector4(0,300,1200,0)},dof:{value:new Vector4(0,160,260,3)},shaft:{value:new Vector4(0,.6,.8,0)},
     fogCol:{value:new Vector3(.7,.75,.8)},grade2:{value:new Vector3(1,1,1)},lift2:{value:new Vector3(0,0,0)},shaftCol:{value:new Vector3(1,.92,.7)},depthR:{value:4000},bloom:{value:0},ray:{value:0},raySun:{value:new Vector3(0,1,0)},
     tFx:{value:null},hmT:{value:null},sunT:{value:null},invM:{value:new Matrix4()},fxA:{value:new Vector4()},fxB:{value:new Vector4()},fxC:{value:new Vector4()},

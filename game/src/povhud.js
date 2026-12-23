@@ -1,9 +1,9 @@
 /* ---------- The display in third person (owner request 2026-12-12: "beautify the design of the UI in game overall", "this fix apply to pov") ----------
-   The other views keep hudBody (render.js). In third person the hero stands in the lower middle and the crosshair goes all over the
-   picture, so everything sits in the corners and along the edges, in one style: dark glass with cut corners, gold studs and block icons.
-     bottom left    your face, name and level, life, mana and stamina, and what is working on you
-     bottom right   what you can do, each with its key, its icon and what is left of its wait; the ultimate fills with your rage
-     top left       the stage and its goal with a bar, your gold, and the party
+   Every view uses it; touch screens place the same parts with hudTouch, below. In third person the hero stands in the lower middle and the crosshair goes all over the
+   picture, so everything sits in the corners and along the edges, in one style: words alone, thin rings and small circles (minimal since 2026-12-23).
+     top left       your face in three rings (life, mana, stamina), unused skill points, what is working on you, then the party
+     bottom right   what you can do, in small circles with what is left of each wait; the ultimate fills with your rage
+     bottom left    the chat's lines
      top middle     a compass: the goal, the haven, the open gate, the party and strong enemies near you; a boss's life below it
      top right      the map, turned the way you look, and the clock
      bottom middle  what you can do right here, with its key (shop, talk, hop in, revive)
@@ -47,9 +47,9 @@ function pvIcon(id,col){const key=id+'|'+(col||'');let c=PV_IC.get(key);if(c)ret
   const g=c.getContext('2d'),v=pvRgb(col),sh=k=>'rgb('+v.map(n=>Math.round(clamp(k>1?n+(255-n)*(k-1):n*k,0,255))).join()+')',P={...PVP,x:sh(1),y:sh(1.5),z:sh(.6)};
   a.split('|').forEach((r,j)=>{for(let i=0;i<r.length;i++)if(P[r[i]]){g.fillStyle=P[r[i]];g.fillRect(i,j,1,1)}});PV_IC.set(key,c);return c}
 /* your own weapon as its icon: the game's drawing of it, held up to the right, at three times the size, cut to fit and with the dark line the block icons have */
-function pvWeapon(p){const own=pvArm(p);if(own)return pvIcon(own[0]);const w=p.weapon,sp=SPECS[p.char]||{},wc=w===sp.w?sp.wc:undefined,key='wpn|'+w+'|'+(wc||'');let c=PV_IC.get(key);if(c!==undefined)return c;c=null;
+function pvWeapon(p){const own=pvArm(p);if(own)return pvIcon(own[0]);const w=p.weapon,sp=SPECS[p.char]||{},wc=w===sp.w?sp.wc:undefined,key='wpn|'+w+'|'+(wc||'')+'|'+(p.wl||0);let c=PV_IC.get(key);if(c!==undefined)return c;c=null;
   if(w!=='fists'){const N=216,t=document.createElement('canvas');t.width=t.height=N;const g=t.getContext('2d',{willReadFrequently:true});g.scale(3,3);
-    try{drawWeaponSprite(g,w,28,46,UPRIGHT_W.has(w)?1.95:-.8,wc,'rgba(0,0,0,0)',false);const d=g.getImageData(0,0,N,N).data;let x0=N,y0=N,x1=-1,y1=-1;
+    try{drawWeaponSprite(g,w,28,46,UPRIGHT_W.has(w)?1.95:-.8,wc,'rgba(0,0,0,0)',false,p.wl||0);const d=g.getImageData(0,0,N,N).data;let x0=N,y0=N,x1=-1,y1=-1;
       for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(d[(y*N+x)*4+3]>70){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
       if(x1-x0>8){const n=Math.max(x1-x0,y1-y0)+12;c=document.createElement('canvas');c.width=c.height=n;c.big=true;const q=c.getContext('2d'),ox=(n-(x1-x0))/2-x0,oy=(n-(y1-y0))/2-y0;
         for(let i=0;i<12;i++){const a=i*TAU/12;q.drawImage(t,ox+Math.cos(a)*4,oy+Math.sin(a)*4)}q.globalCompositeOperation='source-in';q.fillStyle=PVP.k;q.fillRect(0,0,n,n);q.globalCompositeOperation='source-over';q.drawImage(t,ox,oy)}}catch(e){c=null}}
@@ -67,88 +67,73 @@ function pvPic(q){const down=q.deadT>0||q.respawnT>0,f=partyForm(q),key='pic|'+q
 
 /* ---- Pieces: text, boxes, bars, keys ---- */
 const pvPx=()=>hudK*dpr,pvSnap=v=>Math.round(v*pvPx())/pvPx();
-function pvT(t,x,y,px,col,o={}){ctx.font=(o.w||700)+' '+px+'px '+(o.f||'"Alegreya",serif');ctx.textAlign=o.a||'left';ctx.textBaseline='alphabetic';ctx.lineJoin='round';if(o.s!==0){ctx.lineWidth=o.s||3;ctx.strokeStyle='rgba(12,7,3,.82)';ctx.strokeText(t,x,y,o.m)}ctx.fillStyle=col;ctx.fillText(t,x,y,o.m)}
+function pvT(t,x,y,px,col,o={}){ctx.font=(o.w||700)+' '+px+'px '+UI_FONT;ctx.textAlign=o.a||'left';ctx.textBaseline='alphabetic';ctx.lineJoin='round';if(o.s!==0){ctx.lineWidth=o.s||2.4;ctx.strokeStyle='rgba(6,7,9,.7)';ctx.strokeText(t,x,y,o.m)}ctx.fillStyle=col;ctx.fillText(t,x,y,o.m)}
 /* a picture centred on x, y, about s wide; block icons get a whole number of screen pixels a block, so all blocks are the same size */
 function pvPut(c,x,y,s){if(!c)return;const px=pvPx(),S=c.big?s:Math.max(1,Math.round(s*px/13))*13/px;ctx.imageSmoothingEnabled=!!c.big;ctx.drawImage(c,pvSnap(x-S/2),pvSnap(y-S/2),S,S);ctx.imageSmoothingEnabled=false}
-function pvCut(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.lineTo(x+w-r,y+r);ctx.lineTo(x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.lineTo(x+w-r,y+h-r);ctx.lineTo(x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.lineTo(x+r,y+h-r);ctx.lineTo(x,y+h-r);ctx.lineTo(x,y+r);ctx.lineTo(x+r,y+r);ctx.closePath()}
-/* a soft dark patch behind text that stands on the sky: darkest at x0, gone at x1 (or at both ends, o.mid) */
-function pvShade(x0,x1,y,h,a=.5,mid=false){const g=ctx.createLinearGradient(x0,0,x1,0);g.addColorStop(0,'rgba(14,9,5,'+(mid?0:a)+')');if(mid)g.addColorStop(.5,'rgba(14,9,5,'+a+')');g.addColorStop(1,'rgba(14,9,5,0)');ctx.fillStyle=g;ctx.fillRect(Math.min(x0,x1),y,Math.abs(x1-x0),h)}
-/* dark glass: a soft dark edge, a thin line of gold inside it and a stud in each corner */
-function pvBox(x,y,w,h,o={}){x=pvSnap(x);y=pvSnap(y);w=pvSnap(w);h=pvSnap(h);const r=o.r||3,g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'rgba(44,32,20,.8)');g.addColorStop(1,'rgba(14,9,5,.76)');
-  pvCut(x-1.5,y-1.5,w+3,h+3,r);ctx.fillStyle='rgba(8,5,3,.62)';ctx.fill();pvCut(x,y,w,h,r);ctx.fillStyle=g;ctx.fill();ctx.fillStyle='rgba(255,230,180,.14)';ctx.fillRect(x+r,y,w-2*r,1.2);
-  ctx.strokeStyle=o.edge||'rgba(201,162,106,.5)';ctx.lineWidth=o.lw||1;pvCut(x+1.5,y+1.5,w-3,h-3,r);ctx.stroke();if(o.stud!==0){ctx.fillStyle=o.studs||'#d8ae6a';for(const [i,j] of [[0,0],[1,0],[0,1],[1,1]])ctx.fillRect(x+(i?w-r:0),y+(j?h-r:0),r,r)}}
-/* v: how full, o.g: what was just lost, o.c: light and dark colour, o.seg: a line every so much, o.fl: a flash */
-function pvBar(x,y,w,h,v,o){x=pvSnap(x);y=pvSnap(y);const r=h<6?1:2;pvCut(x-1.5,y-1.5,w+3,h+3,r);ctx.fillStyle='rgba(8,5,3,.8)';ctx.fill();ctx.save();pvCut(x,y,w,h,r);ctx.clip();ctx.fillStyle='rgba(52,38,26,.85)';ctx.fillRect(x,y,w,h);
-  const f=w*clamp(v,0,1);if(o.g>v){ctx.fillStyle='#ffe9b0';ctx.fillRect(x,y,w*clamp(o.g,0,1),h)}const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,o.c[0]);g.addColorStop(1,o.c[1]);ctx.fillStyle=g;ctx.fillRect(x,y,f,h);
-  ctx.fillStyle='rgba(255,250,230,.3)';ctx.fillRect(x,y,f,Math.max(1,h*.22));if(o.seg){ctx.fillStyle='rgba(12,7,3,.4)';for(let i=1;i<o.seg;i++)ctx.fillRect(pvSnap(x+w*i/o.seg),y,1,h)}if(o.fl>0){ctx.fillStyle='rgba(255,255,255,'+(.5*o.fl).toFixed(2)+')';ctx.fillRect(x,y,f,h)}ctx.restore()}
-/* a key cap from x, y to the right; the mouse buttons are a small mouse. Gives its width */
-const pvKeyW=(k,z)=>k==='LMB'||k==='RMB'?10*z:(ctx.font='700 '+10*z+'px "IBM Plex Mono",monospace',Math.max(13*z,ctx.measureText(k).width+6*z));
-function pvKey(k,x,y,z=1){const w=pvKeyW(k,z),h=13*z;x=pvSnap(x);y=pvSnap(y);if(k==='LMB'||k==='RMB'){const L=k==='LMB';pvCut(x-1,y-1,w+2,h+2,2*z);ctx.fillStyle=PVP.k;ctx.fill();pvCut(x,y,w,h,2*z);ctx.fillStyle='#ecdcb6';ctx.fill();ctx.fillStyle='#c8541e';ctx.fillRect(x+(L?1:5.5)*z,y+z,3.5*z,4.6*z);ctx.fillStyle=PVP.k;ctx.fillRect(x+4.5*z,y,z,6*z);ctx.fillRect(x,y+5.6*z,w,z);return w}
-  pvCut(x-1,y-1,w+2,h+3,2);ctx.fillStyle=PVP.k;ctx.fill();ctx.fillStyle='#a88a5c';ctx.fillRect(x,y+h-1,w,1.5);ctx.fillStyle='#ecdcb6';ctx.fillRect(x,y,w,h-1);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#2a1608';ctx.fillText(k,x+w/2,y+h/2);ctx.textBaseline='alphabetic';return w}
+/* a rounded shape; r at most half its height */
+function pvCut(x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+/* a soft dark patch behind words that stand on the sky: darkest at x0, gone at x1 (or at both ends, o.mid) */
+function pvShade(x0,x1,y,h,a=.5,mid=false){const g=ctx.createLinearGradient(x0,0,x1,0);g.addColorStop(0,'rgba(6,7,9,'+(mid?0:a)+')');if(mid)g.addColorStop(.5,'rgba(6,7,9,'+a+')');g.addColorStop(1,'rgba(6,7,9,0)');ctx.fillStyle=g;ctx.fillRect(Math.min(x0,x1),y,Math.abs(x1-x0),h)}
+/* v: how full, o.g: what was just lost, o.c: light and dark colour, o.fl: a flash */
+function pvBar(x,y,w,h,v,o){const r=h/2;pvCut(x-1,y-1,w+2,h+2,r+1);ctx.fillStyle='rgba(6,7,9,.6)';ctx.fill();ctx.save();pvCut(x,y,w,h,r);ctx.clip();const f=w*clamp(v,0,1);if(o.g>v){ctx.fillStyle='#f3f5f8';ctx.fillRect(x,y,w*clamp(o.g,0,1),h)}
+  const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,o.c[0]);g.addColorStop(1,o.c[1]);ctx.fillStyle=g;ctx.fillRect(x,y,f,h);if(o.fl>0){ctx.fillStyle='rgba(255,255,255,'+(.5*o.fl).toFixed(2)+')';ctx.fillRect(x,y,f,h)}ctx.restore()}
+/* a ring from the top, clockwise: v how full, g what was just lost */
+function pvRing(x,y,r,w,v,c,g=0,back=.5){const a=-Math.PI/2,arc=(k,col,lw)=>{if(k<=.004)return;ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();ctx.arc(x,y,r,a,a+TAU*Math.min(1,k));ctx.stroke()};
+  ctx.lineCap='butt';arc(1,'rgba(6,7,9,'+back+')',w+1.4);if(g>v)arc(g,'rgba(243,245,248,.9)',w);ctx.lineCap=v<.99?'round':'butt';arc(clamp(v,0,1),c,w);ctx.lineCap='butt'}
+/* a round picture */
+function pvRound(c,x,y,r,smooth){if(!c)return;ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.clip();ctx.imageSmoothingEnabled=!!smooth;ctx.drawImage(c,x-r,y-r,r*2,r*2);ctx.restore();ctx.imageSmoothingEnabled=false}
+/* a key, in words: light letters in a thin round line. Gives its width */
+const pvKeyW=(k,z)=>{ctx.font='700 '+10*z+'px '+UI_FONT;return Math.max(13*z,ctx.measureText(pvKeyName(k)).width+8*z)},pvKeyName=k=>k==='LMB'?'Click':k==='RMB'?'Right click':k;
+function pvKey(k,x,y,z=1){const w=pvKeyW(k,z),h=13*z;pvCut(x,y,w,h,h/2);ctx.fillStyle='rgba(6,7,9,.55)';ctx.fill();ctx.strokeStyle='rgba(226,234,246,.55)';ctx.lineWidth=.8;ctx.stroke();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f3f5f8';ctx.fillText(pvKeyName(k),x+w/2,y+h/2+.4);ctx.textBaseline='alphabetic';return w}
 
-/* ---- Bottom left: you ---- */
-const PV_ME={p:null,hp:0,gh:0,fl:0,wait:0,t:0};
-function pvVitals(p,x,y,q,lim=0){const M=PV_ME,now=performance.now()/1000,dt=Math.min(.1,Math.max(0,now-M.t)),mx=p.s.maxHp,hp=clamp(p.hp/mx,0,1);M.t=now;if(M.p!==p){M.p=p;M.hp=M.gh=hp;M.fl=0}
-  if(hp<M.hp-.003){M.fl=1;M.wait=.5}M.hp=hp;M.fl=Math.max(0,M.fl-dt*3.5);if((M.wait-=dt)<=0)M.gh+=(hp-M.gh)*Math.min(1,dt*6);if(M.gh<hp)M.gh=hp;const low=hp<.3&&hp>0,pu=reduced?.5:.5+.5*Math.sin(G.t*7),S=64*q,bx=x+S+12*q,nm=p.pname||label(p.char);
-  // the face, with the level on a gold plate and the way to the next one under it
-  pvBox(x,y,S,S,{edge:low?'rgba(255,90,70,'+(.5+.5*pu).toFixed(2)+')':'rgba(224,180,110,.75)',lw:1.5});{const f=pvFace(p);ctx.save();pvCut(x+3,y+3,S-6,S-6,2);ctx.clip();ctx.imageSmoothingEnabled=true;if(f)ctx.drawImage(f,x+3,y+3,S-6,S-6);if(M.fl>0){ctx.fillStyle='rgba(255,60,40,'+(.55*M.fl).toFixed(2)+')';ctx.fillRect(x,y,S,S)}ctx.restore();ctx.imageSmoothingEnabled=false}
-  pvBar(x+2,y+S+4.5*q,S-4,3.5*q,p.xp/xpNeed(p.lvl),{c:['#ffe07a','#d09a20']});
-  {ctx.font='900 '+12*q+'px "Cinzel",serif';const t=String(p.lvl||1),w=Math.max(19*q,ctx.measureText(t).width+9*q),X=x-4*q,Y=y+S-13*q;pvCut(X-1.5,Y-1.5,w+3,18*q,2);ctx.fillStyle=PVP.k;ctx.fill();const g=ctx.createLinearGradient(0,Y,0,Y+15*q);g.addColorStop(0,'#ffe9a0');g.addColorStop(1,'#d09a2c');pvCut(X,Y,w,15*q,2);ctx.fillStyle=g;ctx.fill();ctx.textAlign='center';ctx.fillStyle='#2a1608';ctx.fillText(t,X+w/2,Y+11.5*q)}
-  pvT(nm,bx-1,y+11*q,14*q,'#fff3d2',{f:'"Cinzel",serif',m:170*q});pvT(archOf(p.char).n,bx+Math.min(170*q,ctx.measureText(nm).width)+8*q,y+11*q,12*q,'#c9b48a',{w:600});
-  const W1=232*q;pvBar(bx,y+18*q,W1,17*q,hp,{g:M.gh,c:low?['#ff7a5c','#b01e14']:['#e8574a','#9c231b'],seg:10,fl:M.fl});pvT(Math.min(Math.ceil(p.hp),Math.round(mx))+' / '+Math.round(mx),bx+W1-6*q,y+31.5*q,14*q,'#fff8ea',{a:'right'});
-  pvBar(bx,y+40*q,W1*.86,11*q,p.mana/p.s.maxMana,{c:['#6fb0ff','#235aa8']});pvT(Math.floor(p.mana)+' / '+Math.round(p.s.maxMana),bx+W1*.86-5*q,y+49.8*q,11.5*q,'#eef5ff',{a:'right'});
-  {const s=stamNow(p)/stamMax(p);pvBar(bx,y+56*q,W1*.72,6*q,s,{c:s<.25?['#ffb85a','#b86a18']:[stamCol(p),'#3f7f2a']})}
-  // what is working on you, for how long: pills and gear, then the party's auras, then the stage's poison or rust
-  let cx=x,cy=y-29*q;const chip=(i,t,col,v)=>{ctx.font='700 '+12.5*q+'px "Alegreya",serif';const w=(i?22*q:8*q)+ctx.measureText(t).width+8*q,h=22*q;if(cx+w>(lim||x+S+W1+42*q)){cx=x;cy-=26*q}pvBox(cx,cy,w,h,{stud:0,r:2,edge:col});if(v!==undefined){ctx.globalAlpha*=.35;ctx.fillStyle=col;ctx.fillRect(cx+2,cy+2,(w-4)*clamp(v,0,1),h-4);ctx.globalAlpha/=.35}if(i)pvPut(i,cx+12*q,cy+h/2,13*q);pvT(t,cx+(i?22*q:8*q),cy+15.5*q,12.5*q,'#fff3d2');cx+=w+5*q};
-  for(const [v,n,i,c] of [[p.fastT,'Fast','fast','#6fb4ff'],[p.magicT,'Power','pill','#c88cff'],[p.bootsT,'Swift','dash','#9be3ff'],[p.ironT,'Iron','shield','#c8ccd8'],[p.fangT,'Fang','skull','#ff6b7a'],[p.emberT,'Ember','ember','#ffb040']])if(v>0)chip(pvIcon(i),n+' '+Math.ceil(v)+'s',c);
-  if(p.boonPending)chip(pvIcon('rune','255,212,90'),'Boon ready','#ffd45a');if(p.killerT>0)chip(pvIcon('skull'),'Citizens fear you '+Math.ceil(p.killerT)+'s','#ffb080');
-  if(G.players.length>1)for(const k of Object.keys(AURA_TYPES))if(auraHas(p,k))chip(null,AURA_TYPES[k].n,AURA_TYPES[k].col);
-  if(G.stage===5)chip(null,'Toxin '+Math.floor(p.toxin||0)+'%',(p.toxin||0)>=100?'#ff6a4a':'#a8d050',(p.toxin||0)/100);if(G.boss&&(G.boss.kit||G.stage)===5)chip(null,'Load '+Math.floor(p.toxicLoad||0)+'%','#d7b957',(p.toxicLoad||0)/100);
-  if(G.stage===7){const r=(p.rust||0)+(p.fieldRust||0);chip(null,'Rust '+Math.floor(r)+'%','#d08a58',r/(G.boss&&(G.boss.kit||G.stage)===7?RUST.max+GHOUL.fieldMax:RUST.max))}}
+/* ---- Top left: you. Your face in three rings, life outside, mana, then stamina; a yellow bubble counts the skill points you have not used ---- */
+const PV_ME={p:null,hp:0,gh:0,fl:0,wait:0,t:0},PV_COL={hp:'#ff4d42',low:'#ff7a5c',mana:'#4a9dff',stam:'#5fd76a'};
+function pvVitals(p,x,y,q,mw=190*q){const M=PV_ME,now=performance.now()/1000,dt=Math.min(.1,Math.max(0,now-M.t)),hp=clamp(p.hp/p.s.maxHp,0,1);M.t=now;if(M.p!==p){M.p=p;M.hp=M.gh=hp;M.fl=0}
+  if(hp<M.hp-.003){M.fl=1;M.wait=.5}M.hp=hp;M.fl=Math.max(0,M.fl-dt*3.5);if((M.wait-=dt)<=0)M.gh+=(hp-M.gh)*Math.min(1,dt*6);if(M.gh<hp)M.gh=hp;const low=hp<.3&&hp>0,pu=reduced?.5:.5+.5*Math.sin(G.t*7),R=29*q,w=3.6*q,g=1.5*q,cx=x+R+w/2,cy=y+R+w/2,st=clamp(stamNow(p)/stamMax(p),0,1),rf=R-3*(w+g)+w/2;
+  if(low){const h=ctx.createRadialGradient(cx,cy,R*.8,cx,cy,R*1.5);h.addColorStop(0,'rgba(255,60,50,'+(.25+.4*pu).toFixed(2)+')');h.addColorStop(1,'rgba(255,60,50,0)');ctx.fillStyle=h;ctx.fillRect(cx-R*1.5,cy-R*1.5,R*3,R*3)}
+  ctx.fillStyle='rgba(6,7,9,.45)';ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.fill();pvRound(pvFace(p),cx,cy,rf,true);if(M.fl>0){ctx.fillStyle='rgba(255,60,40,'+(.5*M.fl).toFixed(2)+')';ctx.beginPath();ctx.arc(cx,cy,rf,0,TAU);ctx.fill()}
+  pvRing(cx,cy,R,w,hp,low?PV_COL.low:PV_COL.hp,M.gh);pvRing(cx,cy,R-w-g,w,p.mana/p.s.maxMana,PV_COL.mana);pvRing(cx,cy,R-2*(w+g),w,st,st<.25?'#ffb85a':PV_COL.stam);
+  if(p.sp>0){const t=p.sp>99?'99':String(p.sp),r=(t.length>1?7.6:6.6)*q,by=cy+R;ctx.beginPath();ctx.arc(cx,by,r+1.3*q,0,TAU);ctx.fillStyle='rgba(6,7,9,.85)';ctx.fill();ctx.beginPath();ctx.arc(cx,by,r,0,TAU);ctx.fillStyle='#ffd21f';ctx.fill();pvT(t,cx,by+3.6*q,20*q,'#000',{a:'center',w:700,s:0})}
+  // your name and level, then what is working on you, as words alone
+  const X=cx+R+9*q;let Y=y+20*q;pvT(p.pname||fullName(p.char),X,Y,24*q,'#f3f5f8',{m:mw});pvT('Level '+(p.lvl||1),X,Y+=12*q,19*q,'#b9bfca',{w:600});
+  const L=[],say=(t,c)=>L.push([t,c]);for(const [v,n,c] of [[p.fastT,'Fast','#8fc4ff'],[p.magicT,'Power','#d2a4ff'],[p.bootsT,'Swift','#9be3ff'],[p.ironT,'Iron','#dfe4ec'],[p.fangT,'Fang','#ff8d99'],[p.emberT,'Ember','#ffc070'],[p.killerT,'Citizens fear you','#ffb080']])if(v>0)say(n+' '+Math.ceil(v),c);
+  if(p.boonPending)say('Boon ready','#ffe07a');if(G.players.length>1)for(const k of Object.keys(AURA_TYPES))if(auraHas(p,k))say(AURA_TYPES[k].n,AURA_TYPES[k].col);
+  if(G.stage===5)say('Toxin '+Math.floor(p.toxin||0)+'%',(p.toxin||0)>=100?'#ff7a5c':'#b8e060');if(G.boss&&(G.boss.kit||G.stage)===5)say('Load '+Math.floor(p.toxicLoad||0)+'%','#e6d27a');if(G.stage===7)say('Rust '+Math.floor((p.rust||0)+(p.fieldRust||0))+'%','#e0a070');
+  Y+=13*q;let lx=X;for(const [t,c] of L){ctx.font='600 '+19*q+'px '+UI_FONT;const tw=ctx.measureText(t).width+8*q;if(lx>X&&lx+tw>X+mw){lx=X;Y+=11*q}pvT(t,lx,Y,19*q,c,{w:600});lx+=tw}
+  return Math.max(cy+R+w/2+(p.sp>0?9*q:0),Y)+8*q}
+/* the party under you: a face with its life round it, the name, and what happened to them */
+function pvParty(p,x,y,q,mw=150*q){for(const o of G.players){if(o===p||!o.s||pvpRival(o))continue;const [st,sc]=partyStatus(o),v=clamp(o.hp/o.s.maxHp,0,1),r=12*q,cx=x+r+2*q,cy=y+r+1*q;ctx.fillStyle='rgba(6,7,9,.45)';ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.fill();pvRound(pvPic(o),cx,cy,r-2.2*q);pvRing(cx,cy,r,2.4*q,v,v>.5?PV_COL.stam:v>.25?'#ffb85a':PV_COL.hp);
+    pvT(o.pname||label(o.char),cx+r+7*q,cy+(st?-.5:3)*q,20*q,o.ai?'#dbe9c8':'#c4ecff',{m:mw});if(st)pvT(st,cx+r+7*q,cy+9.5*q,18*q,sc,{w:600});y+=2*r+7*q}return y}
 
 /* ---- Bottom right: what you can do ---- */
 const PV_USE=new Map();
-/* o: k its key, i its icon, n its name, cd what is left of the wait (1 to 0), sec the same in seconds, off: not now, on: working, c: how many you have, v: how full, col: its colour, t: a text on it */
-function pvSlot(x,y,s,o,q){x=pvSnap(x);y=pvSnap(y);const now=performance.now()/1000,cd=clamp(o.cd||0,0,1);let u=PV_USE.get(o.k);if(!u)PV_USE.set(o.k,u={cd:0,t:-9,r:-9,m:0});if(cd>u.cd+.12)u.t=now;if(cd<=0){if(u.m>1.5)u.r=now;u.m=0}else u.m=Math.max(u.m,o.sec||0);u.cd=cd;
-  const press=reduced?0:clamp(1-(now-u.t)/.16,0,1),back=clamp(1-(now-u.r)/.4,0,1),A=ctx.globalAlpha,dim=cd>0||o.off,pu=reduced?.5:.5+.5*Math.sin(G.t*6);ctx.save();if(press>0){ctx.translate(x+s/2,y+s/2);ctx.scale(1-press*.12,1-press*.12);ctx.translate(-x-s/2,-y-s/2)}
-  pvBox(x,y,s,s,{edge:o.on?'rgba(255,224,122,'+(.65+.35*pu).toFixed(2)+')':o.off?'rgba(150,84,64,.7)':'rgba(201,162,106,.62)',lw:o.on?2:1,studs:o.on?'#ffe9a0':o.off?'#7b4a3d':undefined});
-  if(o.v>0){const h=(s-6)*clamp(o.v,0,1),g=ctx.createLinearGradient(0,y+s,0,y);g.addColorStop(0,'rgba('+o.col+',.75)');g.addColorStop(1,'rgba('+o.col+',.3)');ctx.fillStyle=g;ctx.fillRect(x+3,y+s-3-h,s-6,h);if(o.v<1){ctx.fillStyle='rgba(255,245,215,.6)';ctx.fillRect(x+3,y+s-3-h,s-6,1.2)}}
-  ctx.globalAlpha=A*(dim?.45:1);pvPut(o.i,x+s/2,y+s/2,s*(o.i&&o.i.big?.7:.62));ctx.globalAlpha=A;
-  if(cd>0){const h=(s-4)*cd;ctx.fillStyle='rgba(8,5,3,.5)';ctx.fillRect(x+2,y+2,s-4,h);ctx.fillStyle='rgba(255,230,170,.5)';ctx.fillRect(x+2,y+1+h,s-4,1)}
-  if(back>0&&!o.off){ctx.globalAlpha=A*back*.55;ctx.fillStyle='#fff3c8';ctx.fillRect(x+2,y+2,s-4,s-4);ctx.globalAlpha=A}ctx.restore();
-  if(o.sec>1)pvT(String(Math.ceil(o.sec)),x+s/2,y+s/2+7*q,19*q,'#fff8ea',{a:'center',s:4});if(o.t)pvT(o.t,x+s/2,y+s/2+5*q,14*q,'#fff8ea',{a:'center',s:4});
-  if(o.c!==undefined)pvT(String(o.c),x+s-4*q,y+s-4*q,13.5*q,o.c>0?'#fff8ea':'#e0907a',{a:'right'});pvKey(o.k,x-3*q,y-5*q,q);
-  if(o.n)pvT(o.n,x+s/2,y+s+12.5*q,12*q,o.off?'#b8a28c':'#f6ead0',{a:'center',m:o.m||s+7*q,w:600})}
-/* what E does here and now: take or drop the big gun, talk, or slow time */
-function pvUse(p){if(p.cl)return['hand','Turn'];const cd=climbDir(p)?['hand','Climb']:null;if(G.story){const n=storyNear();return n?['talk',n.label]:cd||['slow','Slow time']}if(mouse.left||POV_SLOW.on)return['slow','Slow time'];return cd||(gunNear(p)?['hand','Take']:nearGiver()||nearTalker()?['talk','Talk']:hellOn(p)?['hand','Drop']:['slow','Slow time'])}
-function pvSkills(p,right,bottom,q){const WP=WEAPONS[p.weapon],ab=abilityOf(p),at=p.abilT||0,tk=archKey(p.char),tm=TEAM_ABILITY[tk],aimed=tk==='shooter'||tk==='medic'||tk==='scout',[un,ucol]=ultOf(p),full=p.rage>=100,S=46*q,gap=8*q,y=bottom-S-15*q,gun=hellOn(p),own=spellCol(p.char,'orb'),arm=pvArm(p);
-  const kind={unarmed:'fist',shield:'shield',heal:'heal',spell:'spell'}[WP.m]||'fist';
-  const main=[{k:'LMB',i:pvWeapon(p)||pvIcon(kind,own),n:arm?'Strike':p.weapon==='staff'?'Current':{unarmed:'Punch',melee:'Strike',shoot:'Shoot',spell:'Cast',shield:'Sword',heal:'Mend'}[WP.m],cd:p.cd.slash/(WP.cd*p.s.cdMul),off:WP.m==='spell'&&p.mana<WP.cost},{k:'RMB',i:pvIcon('shield'),n:'Shield',on:!!p.guard},...(povZoomer(p)?[{k:'Q',i:pvIcon('rune'),n:POV_Q.on?'Zoom out':'Zoom',on:POV_Q.on}]:[]),
-    ab&&{k:'C',i:pvIcon('rune',ab.col||own),n:p.abil?'Click to use':petOf(p)?'Wolf is out':quiverLabel(p)||ab.n,cd:p.abilCast?1-p.abilCast.t/p.abilCast.m:p.abil?0:at/SPECIAL_CD,sec:p.abil||p.abilCast?0:at,on:!!p.abil||!!petOf(p)||!!p.bzk||!!p.arrow},{k:'Z',i:pvIcon('heal'),n:'Heal',cd:p.cd.pull/5,sec:p.cd.pull,off:p.mana<22},
-    tm&&{k:'G',i:pvIcon('team'),n:tm.n,cd:(p.teamCd||0)/tm.cd,sec:p.teamCd||0,off:aimed&&!(p.teamCd>0)&&!teamTarget(p,tk)}].filter(Boolean);
-  // the ultimate stands at the end, bigger: it fills with rage, and glows when it is ready
-  const U=58*q;let x=right-U;if(full){const pu=reduced?.5:.5+.5*Math.sin(G.t*6),cx=x+U/2,cy=y+S-U/2,g=ctx.createRadialGradient(cx,cy,U*.3,cx,cy,U*(.85+.15*pu));g.addColorStop(0,'rgba('+ucol+',.6)');g.addColorStop(1,'rgba('+ucol+',0)');ctx.fillStyle=g;ctx.fillRect(cx-U,cy-U,U*2,U*2)}
-  pvSlot(x,y+S-U,U,{k:'B',i:pvIcon('ult',full?ucol:'170,150,130'),n:full?un:'Ultimate',on:full,v:p.rage/100,col:ucol,t:full?'':Math.floor(p.rage)+'%',m:U+22*q},q);x-=6*q;
-  for(let i=main.length-1;i>=0;i--){x-=S+gap;pvSlot(x,y,S,main[i],q)}
-  // the three clicks of a combination: how far you are, for as long as the next click still counts
-  if(!gun){const left=COMBO3.win+WP.cd*p.s.cdMul-(G.t-(p.csT===undefined?-9:p.csT)),on=left>0?(p.cs||0)+1:0;for(let i=0;i<3;i++){const r=(i<on?4:3)*q;ctx.save();ctx.translate(x+S/2+(i-1)*11*q+5*q,y-9*q);ctx.rotate(Math.PI/4);ctx.fillStyle=PVP.k;ctx.fillRect(-r-1.2,-r-1.2,2*r+2.4,2*r+2.4);ctx.fillStyle=i<on?i===2?'#ff9a4a':'#ffe07a':'rgba(132,106,74,.9)';ctx.fillRect(-r,-r,2*r,2*r);ctx.restore()}}
-  // above them, smaller: moving, the use key and the belt
-  const s=34*q,g2=8*q,Y=y-s-27*q,use=pvUse(p),slow=use[0]==='slow',net=netOn();
-  const small=[{k:'Space',i:pvIcon('jump'),n:p.rideWith||riding(p)?'Hop out':'Jump',off:p.lz>0||!!p.cl},{k:'Shift',i:pvIcon('dash'),n:'Dodge',cd:p.cd.dash/p.s.dashCd,off:!!p.cl},{k:'E',i:pvIcon(use[0]),n:use[1],on:slow&&POV_SLOW.on,off:slow&&net,v:slow&&!net?POV_SLOW.left/POV_SLOW.max:0,col:'110,170,255',m:s+16*q},null,
-    {k:'1',i:pvIcon('potion'),c:p.potions,cd:p.cd.potion,off:p.potions<=0},{k:'2',i:pvIcon('fast'),c:p.fast,on:p.fastT>0,off:p.fast<=0},{k:'3',i:pvIcon('pill'),c:p.magic,on:p.magicT>0,off:p.magic<=0},{k:'4',i:pvIcon('tonic'),c:p.stamina||0,off:!(p.stamina>0)}];
-  let X=right+g2;for(let i=small.length-1;i>=0;i--){const o=small[i];if(!o){X-=12*q;continue}X-=s+g2+(i<3?8*q:0);pvSlot(X,Y,s,o,q)}
-  // what you hold
-  {const n=gun?HELLGUN.n:arm?arm[1]:WP.n,t=gun?commas(p.hg)+' rounds':WP.p?'power '+WP.p:'change weapon',m=X-x-14*q;if(m>60*q){pvT(n,x,Y+12*q,14*q,'#ffe9b0',{m});const w=pvKey('Tab',x,Y+18*q,q);pvT(t,x+w+6*q,Y+29*q,12*q,'#c9b48a',{w:600,m:m-w-6*q})}}}
-
-/* ---- Top left: the stage, its goal, your gold and the party (list: who to show) ---- */
-function pvGoal(p,x,y,q,list){const w=290*q,h=48*q,k=trackedQuest(),S=G.swarm,c=objNow(),part=S||G.boss||G.shadeUp||G.gate.open?null:k?k.st===1&&k.need>1?k.have/k.need:null:c?c.need>1?c.have/c.need:null:Math.min(1,G.killsStage/quota(G.stage));
-  pvBox(x,y,w,h);{const s=34*q,X=x+7*q,Y=y+7*q,g=ctx.createLinearGradient(0,Y,0,Y+s);g.addColorStop(0,'#ffe9a0');g.addColorStop(1,'#c8902a');pvCut(X-1,Y-1,s+2,s+2,3);ctx.fillStyle=PVP.k;ctx.fill();pvCut(X,Y,s,s,3);ctx.fillStyle=g;ctx.fill();ctx.textAlign='center';ctx.font='900 '+20*q+'px "Cinzel",serif';ctx.fillStyle='#2a1608';ctx.fillText(S?'S':G.story?String(G.story.ci+1):String(G.stage),X+s/2,Y+24*q)}
-  const tx=x+50*q,gold=commas(Math.max(0,Math.floor(p.gold||0)));ctx.font='700 '+14*q+'px "Alegreya",serif';const gw=ctx.measureText(gold).width;pvT(gold,x+w-9*q,y+19*q,14*q,'#ffe48a',{a:'right'});pvPut(pvIcon('coin'),x+w-19*q-gw,y+14*q,13*q);
-  pvT(S?'The Swarm':G.story?STORY[G.story.ci].n:STAGES[G.stage-1].n,tx,y+19*q,16*q,'#fff3d2',{f:'"Cinzel",serif',m:w-86*q-gw});pvT(hudGoal(),tx,y+(part===null?37:34)*q,13.5*q,G.gate.open&&!G.boss?'#ff9a86':'#e6d9b8',{w:600,m:w-60*q});if(part!==null)pvBar(tx+1,y+39*q,w-62*q,3.5*q,part,{c:['#ffe07a','#d09a20']});
-  // a face, the name, life, and what happened to them
-  let Y=y+h+9*q;const s=26*q;for(const o of list){if(!o.s)continue;const [st,sc]=partyStatus(o),v=clamp(o.hp/o.s.maxHp,0,1);pvShade(x+s,x+s+230*q,Y-1,s+2);pvBox(x,Y,s,s,{stud:0,r:2,edge:ROLE_COL[archKey(o.char)]||'#888',lw:1.5});ctx.imageSmoothingEnabled=false;ctx.drawImage(pvPic(o),x+2,Y+2,s-4,s-4);
-    pvT(o.pname||label(o.char),x+s+7*q,Y+11*q,13*q,o.ai?'#d8ecb4':'#a8e4ff',{m:140*q});pvBar(x+s+7*q,Y+16.5*q,118*q,6*q,v,{c:v>.5?['#7fd07a','#34803c']:v>.25?['#ffb85a','#b86a18']:['#ff7a5c','#b01e14']});if(st)pvT(st,x+s+133*q,Y+23*q,12*q,sc,{w:600});Y+=32*q}
-  return Y}
+/* one round action. o: k its key (kept in the menu), i its icon, cd what is left of the wait (1 to 0), sec the same in seconds, off: not now, on: working, c: how many you have, v: how full, col: its colour */
+function pvDot(x,y,r,o,q){const now=performance.now()/1000,cd=clamp(o.cd||0,0,1);let u=PV_USE.get(o.k);if(!u)PV_USE.set(o.k,u={cd:0,t:-9,r:-9,m:0});if(cd>u.cd+.12)u.t=now;if(cd<=0){if(u.m>1.5)u.r=now;u.m=0}else u.m=Math.max(u.m,o.sec||0);u.cd=cd;
+  const press=reduced?0:clamp(1-(now-u.t)/.16,0,1),back=clamp(1-(now-u.r)/.5,0,1),A=ctx.globalAlpha,dim=cd>0||o.off;ctx.save();ctx.translate(x,y);ctx.scale(1-press*.12,1-press*.12);
+  const g=ctx.createLinearGradient(0,-r,0,r);g.addColorStop(0,'rgba(40,43,49,.62)');g.addColorStop(1,'rgba(6,7,9,.62)');ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=o.on?'rgba(243,245,248,.95)':'rgba(226,234,246,.28)';ctx.lineWidth=o.on?1.6:.9;ctx.stroke();
+  if(back>0&&!o.off){ctx.globalAlpha=A*back*.5;ctx.fillStyle='#fff';ctx.fill();ctx.globalAlpha=A}ctx.globalAlpha=A*(dim?.4:1);pvPut(o.i,0,0,r*(o.i&&o.i.big?1.35:1.12));ctx.globalAlpha=A;
+  if(o.v!==undefined)pvRing(0,0,r,2*q,o.v,'rgb('+o.col+')',0,0);if(cd>0)pvRing(0,0,r,1.6*q,1-cd,'rgba(226,234,246,.85)',0,0);ctx.restore();
+  if(o.sec>1)pvT(String(Math.ceil(o.sec)),x,y+4*q,24*q,'#fff',{a:'center'});if(o.c!==undefined)pvT(String(o.c),x+r*.82,y+r*.95,18*q,'#f3f5f8',{a:'center'})}
+/* what E does here and now: the ladder, the barracks, take or drop the big gun or the bow, talk, or slow time */
+const armWord=p=>armOn(p)?'':gunNear(p)?'Take the big gun':bowNear(p)?'Take the bow and arrows':'';
+/* small circles, no names and no keys (both are in the menu, under Controls): what you hold, your ability, heal, the team ability and the ultimate. Shield, zoom,
+   slow time and dodge show only while they matter; an item only while you have it */
+function pvSkills(p,right,bottom,q){const WP=WEAPONS[p.weapon],ab=abilityOf(p),at=p.abilT||0,tk=archKey(p.char),tm=TEAM_ABILITY[tk],aimed=tk==='shooter'||tk==='medic'||tk==='scout',[,ucol]=ultOf(p),full=p.rage>=100,r=13*q,gap=7*q,U=16*q,y=bottom-U,gun=hellOn(p),own=spellCol(p.char,'orb'),kind={unarmed:'fist',shield:'shield',heal:'heal',spell:'spell'}[WP.m]||'fist',use=POV_SLOW.on;
+  const main=[use&&{k:'E',i:pvIcon('slow'),on:true,v:POV_SLOW.left/POV_SLOW.max,col:'110,170,255'},p.cd.dash>.15&&{k:'Shift',i:pvIcon('dash'),cd:p.cd.dash/p.s.dashCd},POV_Q.on&&{k:'Q',i:pvIcon('rune'),on:true},p.guard&&{k:'RMB',i:pvIcon('shield'),on:true},
+    {k:'LMB',i:pvWeapon(p)||pvIcon(kind,own),cd:p.cd.slash/(WP.cd*p.s.cdMul),off:WP.m==='spell'&&p.mana<WP.cost},ab&&{k:'C',i:pvIcon('rune',ab.col||own),cd:p.abilCast?1-p.abilCast.t/p.abilCast.m:p.abil?0:at/SPECIAL_CD,sec:p.abil||p.abilCast?0:at,on:!!p.abil||!!petOf(p)||!!p.bzk||!!p.arrow},
+    kitOf(p)&&{k:'X',i:pvIcon('spell',own),cd:Math.min(1,(p.specT||0)/SPECIAL_CD),sec:p.specT||0},{k:'Z',i:pvIcon('heal'),cd:p.cd.pull/5,sec:p.cd.pull,off:p.mana<22},tm&&{k:'G',i:pvIcon('team'),cd:(p.teamCd||0)/tm.cd,sec:p.teamCd||0,off:aimed&&!(p.teamCd>0)&&!teamTarget(p,tk)}].filter(Boolean);
+  let x=right-U;if(full){const pu=reduced?.5:.5+.5*Math.sin(G.t*6),g=ctx.createRadialGradient(x,y,U*.6,x,y,U*(1.7+.3*pu));g.addColorStop(0,'rgba('+ucol+',.6)');g.addColorStop(1,'rgba('+ucol+',0)');ctx.fillStyle=g;ctx.fillRect(x-U*2,y-U*2,U*4,U*4)}
+  pvDot(x,y,U,{k:'B',i:pvIcon('ult',full?ucol:'150,156,168'),on:full,v:p.rage/100,col:full?'255,255,255':ucol},q);x-=U+gap+r;let wx=x;
+  for(let i=main.length-1;i>=0;i--){if(main[i].k==='LMB')wx=x;pvDot(x,y,r,main[i],q);x-=2*r+gap}
+  // the three clicks of a combination, while the next click still counts, and the rounds of the big gun
+  {const left=COMBO3.win+WP.cd*p.s.cdMul-(G.t-(p.csT===undefined?-9:p.csT)),on=left>0?(p.cs||0)+1:0;if(!gun&&on)for(let i=0;i<3;i++){ctx.fillStyle=i<on?'#f3f5f8':'rgba(226,234,246,.3)';ctx.beginPath();ctx.arc(wx+(i-1)*6*q,y-r-6*q,1.9*q,0,TAU);ctx.fill()}if(gun)pvT(commas(p.hg),wx,y-r-4*q,19*q,'#f3f5f8',{a:'center'})}
+  const s=8.5*q,Y=y-U-15*q;let X=right-s;for(const o of [{k:'4',i:pvIcon('tonic'),c:p.stamina||0},{k:'3',i:pvIcon('pill'),c:p.magic||0,on:p.magicT>0},{k:'2',i:pvIcon('fast'),c:p.fast||0,on:p.fastT>0},{k:'1',i:pvIcon('potion'),c:p.potions||0,cd:p.cd.potion}])if(o.c>0||o.on){pvDot(X,Y,s,o,q);X-=2*s+8*q}}
+/* the goal, in words alone, for a few seconds whenever it is a new one; it always stands in the menu */
+const PV_GOAL={s:'',t:0,show:5};
+/* the goal's title, and how much it shows: whole when it is new, then not at all */
+function pvGoalNow(){const S=G.swarm,name=S?'The Swarm':G.story?STORY[G.story.ci].n:STAGES[G.stage-1].n,k=trackedQuest(),s=name+'|'+hudGoal().replace(/[\d]+/g,'')+(k?k.id:''),now=performance.now()/1000;if(s!==PV_GOAL.s){PV_GOAL.s=s;PV_GOAL.t=now}
+  const a=now-PV_GOAL.t;return[name,clamp(a/.3,0,1)*clamp((PV_GOAL.show-a)/.8,0,1)]}
+function pvGoal(cx,y,q){const [name,k2]=pvGoalNow();if(k2<=.01||G.banner)return;const A=ctx.globalAlpha;ctx.globalAlpha=A*k2;pvT(name,cx,y,34*q,'#f3f5f8',{a:'center'});pvT(hudGoal(),cx,y+14*q,22*q,'#cfd5df',{a:'center',w:600});ctx.globalAlpha=A}
 
 /* ---- Top middle: the compass, and the boss ---- */
 /* is o the one the route leads to? A villain on the move is no longer where it was when the route was last drawn */
@@ -156,40 +141,37 @@ const pvLed=(o,R,n)=>!!(R&&R.to)&&(n<2||o.x===R.to.x&&o.y===R.to.y);
 const PV_COMP={span:Math.PI*1.05,names:{0:'E',3:'SE',6:'S',9:'SW',12:'W',15:'NW',18:'N',21:'NE'}};
 const pvDia=(X,Y,r,c)=>{ctx.save();ctx.translate(X,Y);ctx.rotate(Math.PI/4);ctx.fillStyle=PVP.k;ctx.fillRect(-r-1.5,-r-1.5,2*r+3,2*r+3);ctx.fillStyle=c;ctx.fillRect(-r,-r,2*r,2*r);ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(-r,-r,r,r);ctx.restore()};
 function pvCompass(p,cx,y,w,q){const yaw=TP.yaw||0,h=23*q,half=PV_COMP.span/2,at=a=>{const d=wrapA(a-yaw);return{x:cx+clamp(d/half,-1,1)*(w/2-10*q),out:Math.abs(d)>half,d}},A=ctx.globalAlpha,fade=X=>clamp((w/2-Math.abs(X-cx))/(w*.12),0,1),bear=o=>Math.atan2(o.y-p.y,o.x-p.x),yb=y+h+q;
-  {const g=ctx.createLinearGradient(cx-w/2,0,cx+w/2,0);g.addColorStop(0,'rgba(14,9,5,0)');g.addColorStop(.18,'rgba(14,9,5,.68)');g.addColorStop(.82,'rgba(14,9,5,.68)');g.addColorStop(1,'rgba(14,9,5,0)');ctx.fillStyle=g;ctx.fillRect(cx-w/2,y,w,h);const l=ctx.createLinearGradient(cx-w/2,0,cx+w/2,0);l.addColorStop(0,'rgba(216,174,106,0)');l.addColorStop(.5,'rgba(216,174,106,.8)');l.addColorStop(1,'rgba(216,174,106,0)');ctx.fillStyle=l;ctx.fillRect(cx-w/2,y,w,1);ctx.fillRect(cx-w/2,y+h-1,w,1)}
+  {const g=ctx.createLinearGradient(cx-w/2,0,cx+w/2,0);g.addColorStop(0,'rgba(4,4,4,0)');g.addColorStop(.18,'rgba(4,4,4,.68)');g.addColorStop(.82,'rgba(4,4,4,.68)');g.addColorStop(1,'rgba(4,4,4,0)');ctx.fillStyle=g;ctx.fillRect(cx-w/2,y,w,h);const l=ctx.createLinearGradient(cx-w/2,0,cx+w/2,0);l.addColorStop(0,'rgba(200,203,208,0)');l.addColorStop(.5,'rgba(200,203,208,.8)');l.addColorStop(1,'rgba(200,203,208,0)');ctx.fillStyle=l;ctx.fillRect(cx-w/2,y,w,1);ctx.fillRect(cx-w/2,y+h-1,w,1)}
   // up on the map is north
-  for(let i=0;i<24;i++){const P=at(i*TAU/24),n=PV_COMP.names[i];if(P.out)continue;ctx.globalAlpha=A*fade(P.x);if(n)pvT(n,P.x,y+16*q,(n[1]?11:14)*q,n==='N'?'#ffb08a':n[1]?'#c9b48a':'#fff3d2',{a:'center',f:'"Cinzel",serif',s:2});else{ctx.fillStyle='rgba(233,213,170,.55)';ctx.fillRect(P.x-.5,y+h*.36,1,h*.3)}}
+  for(let i=0;i<24;i++){const P=at(i*TAU/24),n=PV_COMP.names[i];if(P.out)continue;ctx.globalAlpha=A*fade(P.x);if(n)pvT(n,P.x,y+16*q,(n[1]?11:14)*q,n==='N'?'#ffb08a':n[1]?'#c8cbd0':'#f1f2f3',{a:'center',s:2});else{ctx.fillStyle='rgba(225,226,229,.55)';ctx.fillRect(P.x-.5,y+h*.36,1,h*.3)}}
   for(const e of G.enemies){if(e.dead||e.kind==='boss'||!(e.vill||e.elite||e.shade)||concealed(e,p)||dist(e,p)>900)continue;const P=at(bear(e));if(P.out)continue;ctx.globalAlpha=A*fade(P.x);ctx.fillStyle=PVP.k;ctx.fillRect(P.x-2.5*q,yb-5*q,5*q,8*q);ctx.fillStyle='#ff6a4a';ctx.fillRect(P.x-1.5*q,yb-4*q,3*q,6*q)}
-  const pic=(i,o,s)=>{const P=at(bear(o));if(P.out)return;ctx.globalAlpha=A*fade(P.x);pvPut(pvIcon(i),P.x,yb,s*q)};if(!p.nearSafe&&G.safe)pic('house',G.safe,13);if(G.gate&&G.gate.open&&!G.boss)pic('skull',G.gate,13);if(G.boss&&!G.boss.dead)pic('skull',G.boss,15);
-  for(const o of G.players){if(o===p||o.respawnT>0)continue;const P=at(bear(o));if(P.out)continue;ctx.globalAlpha=A*fade(P.x);pvDia(P.x,yb,2.8*q,o.deadT>0?'#ff9a70':'#6fd8ff')}
+  const pic=(i,o,s)=>{const P=at(bear(o));if(P.out)return;ctx.globalAlpha=A*fade(P.x);pvPut(pvIcon(i),P.x,yb,s*q)};if(!p.nearSafe&&G.safe&&!G.pvp)pic('house',G.safe,13);if(G.gate&&G.gate.open&&!G.boss)pic('skull',G.gate,13);if(G.boss&&!G.boss.dead)pic('skull',G.boss,15);
+  for(const o of G.players){if(o===p||o.respawnT>0||pvpHid(o))continue;const P=at(bear(o));if(P.out)continue;ctx.globalAlpha=A*fade(P.x);pvDia(P.x,yb,2.8*q,o.deadT>0?'#ff9a70':pvpRival(o)?'#ff6a5a':'#6fd8ff')}
   ctx.globalAlpha=A;
   // the goal: a gold diamond with the way there in metres; behind you, an arrow at the end you should turn to
   const T0=guideOn()?guideTargets():[],R=T0.length?guideRoute():null;for(const o of T0.slice(0,6)){const on=pvLed(o,R,T0.length),P=at(bear(o)),c=o.gate?'#ff9a80':'#ffd45a';if(!P.out){pvDia(P.x,yb,(on?4.6:3)*q,c);if(on)pvT(metres(R.len),P.x,yb+18*q,13*q,c,{a:'center'});continue}if(!on)continue;
     const s=P.d>0?1:-1,X=cx+s*(w/2-6*q),Y=y+h/2,tri=(a,b,f)=>{ctx.fillStyle=f;ctx.beginPath();ctx.moveTo(X+s*a*q,Y);ctx.lineTo(X-s*q,Y-b*q);ctx.lineTo(X-s*q,Y+b*q);ctx.closePath();ctx.fill()};tri(12,9,PVP.k);tri(9,6,c);pvT(metres(R.len),X-s*2*q,Y+25*q,13*q,c,{a:'center'})}
-  ctx.fillStyle=PVP.k;ctx.beginPath();ctx.moveTo(cx,y+8*q);ctx.lineTo(cx-6*q,y-2*q);ctx.lineTo(cx+6*q,y-2*q);ctx.closePath();ctx.fill();ctx.fillStyle='#fff3d2';ctx.beginPath();ctx.moveTo(cx,y+5.5*q);ctx.lineTo(cx-4*q,y-1*q);ctx.lineTo(cx+4*q,y-1*q);ctx.closePath();ctx.fill()}
-function pvBoss(e,cx,y,q){const w=Math.min(W*.4,430*q),x=cx-w/2,v=clamp((e.fleshTotal==null?e.hp:e.fleshTotal)/e.maxHp,0,1);if(!(e.pvG>=v))e.pvG=v;e.pvG+=(v-e.pvG)*.04;pvT(e.name,cx,y,18*q,'#fff3d2',{a:'center',f:'"Cinzel",serif',w:900,s:4,m:w});
-  pvBar(x,y+7*q,w,14*q,v,{g:e.pvG,c:['#f0604a','#8c1c16'],seg:10});pvBar(x+w*.08,y+25*q,w*.84,4.5*q,(e.guard||0)/(e.guardMax||100),{c:(e.staggerT||0)>0?['#ffe9a0','#e0a830']:['#a8d4ff','#3f7cc0']});const t=bossState(e);if(t)pvT(t[0],cx,y+44*q,13*q,t[1],{a:'center'})}
+  ctx.fillStyle=PVP.k;ctx.beginPath();ctx.moveTo(cx,y+8*q);ctx.lineTo(cx-6*q,y-2*q);ctx.lineTo(cx+6*q,y-2*q);ctx.closePath();ctx.fill();ctx.fillStyle='#f1f2f3';ctx.beginPath();ctx.moveTo(cx,y+5.5*q);ctx.lineTo(cx-4*q,y-1*q);ctx.lineTo(cx+4*q,y-1*q);ctx.closePath();ctx.fill()}
+function pvBoss(e,cx,y,q,mw=430*q){const w=Math.min(W*.4,mw),x=cx-w/2,v=clamp((e.fleshTotal==null?e.hp:e.fleshTotal)/e.maxHp,0,1);if(!(e.pvG>=v))e.pvG=v;e.pvG+=(v-e.pvG)*.04;pvT(e.name,cx,y,18*q,'#f1f2f3',{a:'center',w:700,s:4,m:w});
+  pvBar(x,y+7*q,w,14*q,v,{g:e.pvG,c:['#f0604a','#8c1c16'],seg:10});pvBar(x+w*.08,y+25*q,w*.84,4.5*q,(e.guard||0)/(e.guardMax||100),{c:(e.staggerT||0)>0?['#e7e9eb','#e0a830']:['#a8d4ff','#3f7cc0']});const t=bossState(e);if(t)pvT(t[0],cx,y+44*q,13*q,t[1],{a:'center'})}
 
 /* ---- What you can do right here, lowest first. With a free mouse the page's own buttons say hop in and the story's line ---- */
-function pvHere(p,bare){const L=[];if(p.deadT>0)return L;if(p.nearSafe&&!G.boss&&!onTower())L.push(['R','Shop, training and travel']);
-  if(bare){const d=climbDir(p);if(d&&(p.cl||!climbWhy(p)))L.push(['E',p.cl?d>0?'Climb back up':'Climb back down':d>0?'Climb the watchtower':'Climb down'])}
+function pvHere(p,bare){const L=[];if(p.deadT>0)return L;
+  if(bare){const d=climbDir(p);if(p.cl)L.push(['E','Let go'],['Space','Jump off'],['W S','Climb up or down']);else if(d&&!climbWhy(p)&&(armOn(p)||!bowNear(p)))L.push(['E',d>0?'Climb the watchtower':'Climb down']);const b=!d&&bunkAt(p);if(p.sit)L.push(['E','Get up']);else if(b)L.push(['E',b.n]);else if(!d&&benchAt(p))L.push(['E','Sit down']);else if(!d&&bunkDoorAt(p))L.push(['E',bunkDoorWord(p)])}
 
-  if(G.story){const n=bare&&storyNear();if(n)L.push(['F',n.label])}else{const g=nearGiver();if(gunNear(p))L.push(['E','Take the big gun']);else if(g){const s=(G.side||[]).find(v=>v.id===g.q);L.push(['E','Talk to '+((sideDef(g.q)||{}).giver||'them')+(s&&s.st===0?' about a quest':'')])}else if(nearTalker())L.push(['E','Talk'])}
+  if(G.story){const n=bare&&storyNear();if(n)L.push(['F',n.label])}else{const g=nearGiver();if(armWord(p))L.push(['E',armWord(p)]);else if(g){const s=(G.side||[]).find(v=>v.id===g.q);L.push(['E','Talk to '+((sideDef(g.q)||{}).giver||'them')+(s&&s.st===0?' about a quest':'')])}else if(nearTalker())L.push(['E','Talk'])}
   if(p.rideWith)L.push(['Space','Hop out']);else if(bare)if(riding(p)){if(seatedWith(p))L.push(['H','Drop them off']);else if(pickUpTarget(p))L.push(['H','Pick up'])}else if(canHopIn(p))L.push(['H','Hop in']);
   if(nearDowned())L.push(['F','Hold to revive']);return L}
-function pvPrompts(p,cx,y,q,bare,room,up){const L=pvHere(p,bare);ctx.font='700 '+14.5*q+'px "Alegreya",serif';if(L.some(([k,t])=>ctx.measureText(t).width+pvKeyW(k,1.25*q)+25*q>room))y=up;// no room between the life panel and the slots: above them
-  for(const [k,t] of L){ctx.font='700 '+14.5*q+'px "Alegreya",serif';const tw=ctx.measureText(t).width,kw=pvKeyW(k,1.25*q),w=tw+kw+25*q,h=27*q;pvBox(cx-w/2,y-h,w,h);pvKey(k,cx-w/2+8*q,y-h+5*q,1.25*q);pvT(t,cx-w/2+16*q+kw,y-h+18.5*q,14.5*q,'#fff3d2');y-=h+7*q}}
+function pvPrompts(p,cx,y,q,bare){for(const [k,t] of pvHere(p,bare)){ctx.font='700 '+22*q+'px '+UI_FONT;const tw=ctx.measureText(t).width,kw=pvKeyW(k,1.7*q),w=tw+kw+6*q,h=15*q;pvShade(cx-w*.8,cx+w*.8,y-h,h+2*q,.55,true);pvKey(k,cx-w/2,y-h+(h-22*q*.5)/2-1*q,1*q);pvT(t,cx-w/2+kw+6*q,y-4*q,22*q,'#f3f5f8');y-=h+5*q}}
 /* the goal in the world: a small diamond over it with the metres, quiet near the crosshair and gone in the scope; out of view, the compass shows the way */
 function pvMark(q){if(!guideOn()||TP.zm>.5)return;const T0=guideTargets(),R=T0.length?guideRoute():null,A=ctx.globalAlpha;for(const o of T0.slice(0,6)){const P=vxScreen(o.x,o.y,o.hunt?58:74);if(P.w!==undefined&&P.w<CAM_NEAR_TP)continue;const x=P.x/hudK,y0=P.y/hudK;if(!(x>30&&x<W-30&&y0>-60&&y0<H-110))continue;
     const on=pvLed(o,R,T0.length),far=on?R.len:Math.hypot(o.x-G.p.x,o.y-G.p.y);if(far<GUIDE.near)continue;const y=Math.max(84*q,y0-14*q),near=clamp(Math.hypot(x-W/2-TP.ax/hudK,y-H/2-TP.ay/hudK)/(80*q),.25,1),c=o.gate?'#ff9a80':'#ffd45a',b=reduced?0:Math.sin(G.t*4)*2*q;
     ctx.globalAlpha=A*near*(on?1:.7);pvDia(x,y+b,(on?5:3.6)*q,c);pvT(metres(far),x,y+b-12*q,13*q,c,{a:'center'});ctx.globalAlpha=A}}
-/* the map's window: eight-sided, in the same dark glass */
-function pvOct(x,y,w,h,c){ctx.beginPath();ctx.moveTo(x+c,y);ctx.lineTo(x+w-c,y);ctx.lineTo(x+w,y+c);ctx.lineTo(x+w,y+h-c);ctx.lineTo(x+w-c,y+h);ctx.lineTo(x+c,y+h);ctx.lineTo(x,y+h-c);ctx.lineTo(x,y+c);ctx.closePath()}
-function pvMap(right,y,q,n){const s=138*q,x=right-s,c=s*.29,wl=wxLabel(),yaw=TP.yaw||0,cx=x+s/2,cy=y+s/2;pvOct(x-5,y-5,s+10,s+10,c+2);ctx.fillStyle='rgba(8,5,3,.72)';ctx.fill();
-  drawMiniMap(x,y,s,s,36,{small:true,oct:c});pvOct(x-2,y-2,s+4,s+4,c+1);ctx.strokeStyle='#1a0f06';ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='#d8ae6a';ctx.lineWidth=2;ctx.stroke();pvOct(x+1.5,y+1.5,s-3,s-3,c);ctx.strokeStyle='rgba(255,236,196,.28)';ctx.lineWidth=1;ctx.stroke();
-  // north on the rim
-  {const a=-Math.PI/2-yaw-Math.PI/2,X=cx+Math.cos(a)*s*.5,Y=cy+Math.sin(a)*s*.5,r=8*q;ctx.fillStyle=PVP.k;ctx.beginPath();ctx.arc(X,Y,r+1.5,0,TAU);ctx.fill();ctx.fillStyle='#e8b04a';ctx.beginPath();ctx.arc(X,Y,r,0,TAU);ctx.fill();pvT('N',X,Y+3.8*q,11*q,'#2a1608',{a:'center',f:'"Cinzel",serif',w:900,s:0})}
-  pvShade(cx-s*.62,cx+s*.62,y+s+9*q,18*q,.55,true);pvT(wl.icon+' '+clock(G.hour)+' · '+wl.name,cx,y+s+22*q,13.5*q,n>.5?'#c8d4ff':'#ffe2a0',{a:'center',m:s+20})}
+/* the round map, with the clock and the weather under it in words alone */
+function pvMap(right,y,q,n){const s=128*q,x=right-s,wl=wxLabel(),cx=x+s/2,cy=y+s/2,tp=tpWant(),rot=tp?-(TP.yaw||0)-Math.PI/2:vxOn()?Math.PI/4:0;ctx.fillStyle='rgba(6,7,9,.5)';ctx.beginPath();ctx.arc(cx,cy,s/2+3*q,0,TAU);ctx.fill();
+  drawMiniMap(x,y,s,s,34,{small:true,round:1,rot});{const g=ctx.createLinearGradient(0,y,0,y+s);g.addColorStop(0,'rgba(243,245,248,.8)');g.addColorStop(.5,'rgba(120,126,138,.55)');g.addColorStop(1,'rgba(226,234,246,.12)');ctx.strokeStyle=g;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(cx,cy,s/2+1,0,TAU);ctx.stroke()}
+  {const a=-Math.PI/2+rot,X=cx+Math.cos(a)*s*.5,Y=cy+Math.sin(a)*s*.5,r=6*q;ctx.fillStyle='rgba(6,7,9,.85)';ctx.beginPath();ctx.arc(X,Y,r,0,TAU);ctx.fill();pvT('N',X,Y+3*q,19*q,'#f3f5f8',{a:'center',s:0})}
+  pvT(clock(G.hour)+' · '+wl.name,cx,y+s+14*q,21*q,n>.5?'#cdd8ff':'#e6eaf0',{a:'center',w:600,m:s+20})}
 
 /* ---- All of it ---- */
 const PV_OFF={cv:null},PV_DOM={bare:null,rest:null};
@@ -200,26 +182,38 @@ function povDom(){const L=$('screen').classList,bare=povBare(),rest=tpWant()&&G.
 /* it fades while the camera comes in or goes out, for the idle acts, and to a hint of itself through the sights */
 function hudPov(){const A=clamp((TP.k-.5)*2,0,1)*(1-povSoft(clamp(POV_IDLE.of*2.2,0,1)))*(1-.6*clamp(TP.zm-1,0,1));if(A>.98)return hudPovAll();
   // it is drawn on a sheet of its own first then, so it fades as one
-  const c=PV_OFF.cv||(PV_OFF.cv=document.createElement('canvas')),k=ctx;if(c.width!==canvas.width||c.height!==canvas.height){c.width=canvas.width;c.height=canvas.height}const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,c.width,c.height);ctx=g;try{hudPovAll()}finally{ctx=k}
+  const c=PV_OFF.cv||(PV_OFF.cv=document.createElement('canvas')),k=ctx;if(c.width!==canvas.width||c.height!==canvas.height){c.width=canvas.width;c.height=canvas.height}const g=uiText(c.getContext('2d'));g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,c.width,c.height);ctx=g;try{hudPovAll()}finally{ctx=k}
   if(A>.01){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=A;ctx.globalCompositeOperation='source-over';ctx.drawImage(c,0,0);ctx.restore()}}
 /* online: the room, its hope and difficulty in two lines, and who you are helping up; returns where it ends. What it says is netHud's (net.js) */
-function pvRoom(p,x,y,q){const chg=net.scaleNotice>performance.now(),hope=G.hope??0,sel=G.players.find(o=>o.id===p.reviveTarget&&o.deadT>0),down=G.players.some(o=>o!==p&&o.deadT>0),Y=y+3*q;pvShade(x,x+290*q,Y,(sel||down?53:37)*q,.55);
-  pvT('Room '+net.code,x+7*q,Y+15*q,14*q,'#ffe48a',{f:'"Cinzel",serif'});ctx.font='700 '+14*q+'px "Cinzel",serif';pvT('Hope '+hope+' / '+(G.hopeMax??0),x+19*q+ctx.measureText('Room '+net.code).width,Y+15*q,13*q,hope>1?'#e6d9b8':'#ff9a86');
-  pvT((chg?'Difficulty changed ×':'Difficulty ×')+partyScale().difficulty+' · Spent '+(G.hopeSpent||0)+' · Retry: '+(G.gate&&G.gate.open?'boss gate':'checkpoint'),x+7*q,Y+30*q,12.5*q,chg?'#8fe6ff':'#cdbf9c',{w:600,m:278*q});
-  if(sel)pvT('Reviving '+(sel.pname||label(sel.char))+' · '+Math.round(p.reviveProgress*100)+'%',x+7*q,Y+46*q,13*q,'#8fe6ff');else if(down)pvT('Hold F near an ally to revive',x+7*q,Y+46*q,13*q,'#d8e9ff');return Y+(sel||down?56:40)*q}
+function pvRoom(p,x,y,q,mw){if(G.pvp)return y;const chg=net.scaleNotice>performance.now(),hope=G.hope??0,sel=G.players.find(o=>o.id===p.reviveTarget&&o.deadT>0),down=G.players.some(o=>o!==p&&o.deadT>0);let Y=y+11*q;
+  pvT('Room '+net.code+' · Hope '+hope+' / '+(G.hopeMax??0),x,Y,19*q,hope>1?'#cfd5df':'#ff9a86',{w:600,m:mw});if(chg)pvT('Difficulty changed ×'+partyScale().difficulty,x,Y+=11*q,19*q,'#8fe6ff',{w:600});
+  if(sel)pvT('Reviving '+(sel.pname||label(sel.char))+' · '+Math.round(p.reviveProgress*100)+'%',x,Y+=11*q,19*q,'#8fe6ff');else if(down)pvT(touchMode?'Hold Revive near an ally':'Hold F near an ally to revive',x,Y+=11*q,19*q,'#d8e9ff');return Y+6*q}
 /* what stops you from playing on, in the middle of the view */
-function pvStop(p,cx,q){const say=(a,b,c)=>{const y=H*.36;pvShade(cx-260*q,cx+260*q,y-34*q,72*q,.7,true);pvT(a,cx,y,30*q,c,{a:'center',f:'"Cinzel",serif',s:5});pvT(b,cx,y+25*q,15*q,'#f2ecd8',{a:'center'})};
+function pvStop(p,cx,q){const say=(a,b,c)=>{const y=H*.36;pvShade(cx-260*q,cx+260*q,y-34*q,72*q,.7,true);pvT(a,cx,y,30*q,c,{a:'center',s:5});pvT(b,cx,y+25*q,15*q,'#f1f2f3',{a:'center'})};if(G.pvp&&pvpStop(p,say))return;
   if(G.mp&&net.down)say('Reconnecting','Trying to get back to room '+net.code,'#ffcf65');else if(G.mp&&p.respawnT>0)say('You bled out','Waking at the safehouse in '+Math.ceil(p.respawnT),'#ff8f80');
   else if(G.mp&&p.deadT>0)say('You are down',G.players.some(o=>o.reviveTarget===p.id&&o.reviveProgress>0)?downText(p):p.windDown?'Second Wind in '+Math.ceil(p.deadT):'Crawl to an ally · Bleeding out in '+Math.ceil(p.deadT),'#ff8f80');else if(!G.mp&&p.deadT>0)say('You are down','Second Wind in '+Math.ceil(p.deadT),'#ffcf65')}
-/* the party panel, the quest list and the chat (page elements), below y: all of them with a free mouse, without one only the chat's lines */
-function pvPanels(p,y,bare,q){const x=12,w=290;if(bare){const a=$('party');if(a&&!a.hidden)a.hidden=true;if(qlist&&!qlist.hidden)qlist.hidden=true;PARTY_H=QLIST_H=0}else drawPartyPanel(x,y,w,22,hudK);
-  let Y=y+PARTY_H;if(G.mp)Y=pvRoom(p,x,Y,q);if(!bare)drawQuestList(x,Y,w,hudK);drawChat(x,Y+QLIST_H,w,hudK)}
-function hudPovAll(){const p=G.p,q=clamp(W/1040,.74,1),bare=povBare(),cx=W/2,n=nightness(G.hour);ctx.setTransform(dpr*hudK,0,0,dpr*hudK,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=false;
-  pvMark(q);pvPanels(p,pvGoal(p,12,11,q,bare?G.players.filter(o=>o!==p):[]),bare,q);
-  // a narrow window has no room for the slots beside the life panel, so they stand above it
-  const sw=(64+54*(4+(abilityOf(p)?1:0)+(TEAM_ABILITY[archKey(p.char)]?1:0)))*q,tight=W<sw+366*q;
-  pvVitals(p,16*q,H-84*q,q,tight?W-sw-24*q:0);pvSkills(p,W-14*q,H-(tight?92:6)*q,q);pvMap(W-18,17,q,n);
-  const cw=Math.min(430*q,W-2*320*q);if(cw>170*q)pvCompass(p,cx,10,cw,q);if(G.boss&&!G.boss.dead)pvBoss(G.boss,cx,70*q,q);pvPrompts(p,cx,H-14*q,q,bare,tight?0:2*Math.min(cx-336*q,W-24*q-sw-cx),H-(tight?232:146)*q);
-  {const y=H*.4,x=bare?W-18:W-COMBO_X(false);ctx.save();ctx.translate(x,y);ctx.scale(.82,.82);ctx.translate(-x,-y);hudCombo(false,x);ctx.restore()}
-  pvStop(p,cx,q);
-  if(G.banner)drawBanner(G.banner,cx,H*.215,true);drawDanger();ctx.save();ctx.translate(0,G.boss?62*q:0);drawCamNote();ctx.restore()}
+/* page elements: with a mouse the party and the quests are in the menu (and the party in small under you), so only the chat's lines stay, at bottom left */
+function pvPanels(){const a=$('party');if(a&&!a.hidden)a.hidden=true;if(qlist&&!qlist.hidden)qlist.hidden=true;PARTY_H=QLIST_H=0;const k=hudK*.8,h=chatEl&&!chatEl.hidden?chatEl.offsetHeight:0;drawChat(14/.8,(H*hudK-h*k-12)/k,240,k)}
+/* one HUD for every view with a mouse (owner 2026-12-23: minimal). Touch screens: hudTouch below */
+function hudPovAll(){const p=G.p,q=clamp(W/1040,.8,1.15),tp=tpWant(),bare=povBare(),cx=W/2,n=nightness(G.hour);ctx.setTransform(dpr*hudK,0,0,dpr*hudK,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=false;
+  if(tp)pvMark(q);pvPanels();let y=pvVitals(p,14*q,12*q,q);y=pvParty(p,16*q,y,q);if(G.mp)pvRoom(p,16*q,y,q);
+  pvSkills(p,W-14*q,H-14*q,q);pvMap(W-16*q,14*q,q,n);const cw=Math.min(360*q,W-2*270*q);if(tp&&cw>150*q)pvCompass(p,cx,10,cw,q);
+  if(G.pvp)pvScore(cx,tp&&cw>150*q?44*q:10*q,q);else if(G.boss&&!G.boss.dead)pvBoss(G.boss,cx,(tp?64:30)*q,q);else pvGoal(cx,(tp?70:40)*q,q);pvPrompts(p,cx,H-16*q,q,bare);
+  {const y=H*.4,x=W-18*q;ctx.save();ctx.translate(x,y);ctx.scale(.6,.6);ctx.translate(-x,-y);hudCombo(false,x);ctx.restore()}
+  pvStop(p,cx,q);if(G.banner)drawBanner(G.banner,cx,H*.215,true);drawDanger();ctx.save();ctx.translate(0,G.boss?50*q:0);drawCamNote();ctx.restore();if(!tp)drawObjPointer()}
+/* the same HUD on a touch screen (owner 2026-12-23: "phones too"). The middle half of the picture stays empty (the same day): you, your party, the boss and
+   whatever there is to say stand in the left quarter, the round map (tap it for the large one) and the round buttons (page.html) in the right one */
+const hudMapS=()=>Math.min(96,(portraitMode?W*.5:W*.25)/hudK-(safeR+58)/hudK);
+/* words in a column w wide, over as many lines as they need (3 at most); returns the y below */
+function pvWords(s,x,y,w,px,col){ctx.font='700 '+px+'px '+UI_FONT;const h=Math.max(11,px*.5+3),L=[];let r='';for(const t of String(s||'').split(' ')){const n=r?r+' '+t:t;if(r&&ctx.measureText(n).width>w){L.push(r);r=t}else r=n}if(r)L.push(r);for(const t of L.slice(0,3))pvT(t,x,y+=h,px,col,{m:w});return y}
+function pvSay(x,y,w,q){const say=(a,b,k,c='#f3f5f8')=>{if(k<=.01)return y;const A=ctx.globalAlpha;ctx.globalAlpha=A*Math.min(1,k);y=pvWords(a,x,y,w,27*q,c);if(b)y=pvWords(b,x,y+1,w,21*q,'#cfd5df');ctx.globalAlpha=A;return y+5*q},now=performance.now(),b=G.banner,c=G.camNote,n=trackNote,N=POV_NOTE;
+  if(b)return say(b.a,b.b,b.t/.5,BANNER_DANGER.test((b.a||'')+' '+(b.b||''))?'#ffb0a6':'#f3f5f8');if(c)return say(c.s,'',c.t/.4);if(N.t>now/1000)return say(N.a,N.b,(N.t-now/1000)/.3);
+  if(n){const a=(now-n.t)/1000;if(a>3.6)trackNote=null;else return say(n.a,n.b,(3.6-a)/.4)}
+  if(G.link&&G.link.t>0)return say((G.link.ids||[]).includes(G.p.id)?'Linked '+G.link.n+(G.link.dmg?' · +'+Math.round(G.link.dmg*100)+'%':''):'Link now: tap Ultimate','',1,'#8fe6ff');
+  const [t,k]=pvGoalNow();return G.boss||G.pvp?y:say(t,hudGoal(),k)}
+function hudTouch(){const p=G.p,land=mobileLand(),q=clamp(Math.min(W,H*1.7)/660,.95,1.1),cx=W/2,l=safeL/hudK,x=10*q+l,w=(portraitMode?W*.5:W*.25)-x-6;ctx.setTransform(dpr*hudK,0,0,dpr*hudK,0,hudTop*dpr);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=false;
+  const a=$('party');if(a&&!a.hidden)a.hidden=true;if(qlist&&!qlist.hidden)qlist.hidden=true;PARTY_H=QLIST_H=0;UI_TXT.on=true;
+  try{if(tpWant())pvMark(q);let y=pvVitals(p,x,9*q,q,w-70*q);if(G.boss&&!G.boss.dead){pvBoss(G.boss,x+w/2,y+10*q,q,w);y+=(bossState(G.boss)?62:48)*q}y=pvParty(p,x+2*q,y,q,w-34*q);if(G.pvp)y=pvScoreTouch(x+2*q,y,w-4*q,q);else if(G.mp)y=pvRoom(p,x+2*q,y,q,w);
+    y=pvSay(x+2*q,y,w,q);chatEl.classList.toggle('solo',!G.mp);drawChat(x-2,y,Math.max(120,w),hudK,hudTop);
+    const s=hudMapS();pvMap(W-(safeR+52)/hudK,8*q,s/128,nightness(G.hour));pvStop(p,cx,q)}finally{UI_TXT.on=false}
+  ctx.setTransform(dpr*hudK,0,0,dpr*hudK,0,0);drawDanger();if(land){const el=$('joystick');if(el.hidden)el.hidden=false;joyHome()}}

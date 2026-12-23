@@ -8,7 +8,7 @@ Version: see [VERSION](VERSION). Changes: see [CHANGELOG.md](CHANGELOG.md).
 
 **Alone, with no server:** open `game/dayrim.html` in a browser. Progress saves in that browser.
 
-Play Game opens the game modes: **Story** (three chapters with their own maps, dialogue and objectives, for the first five heroes or villains), **Quick Game** (the ten stages, the Swarm and online play) and **Warzone** (not open yet). In Story, press **F** or the Talk button beside a named person or a chest.
+Play Game opens the game modes: **Story** (three chapters with their own maps, dialogue and objectives, for the first five heroes or villains), **Quick Game** (the ten stages, the Swarm and online play) and **Warzone** (online: Capture the Flag, Team Deathmatch and Free for All). In Story, press **F** or the Talk button beside a named person or a chest.
 
 **Online, on your computer** (needs Node 20 or newer):
 
@@ -107,6 +107,8 @@ Run the tests:
 ```bash
 cd game/server && npm test
 ```
+
+Change how the animals look: start the server and open <http://localhost:8080/editor> on the same computer. These [steps](game/models/animals/README.md) put the result in the game.
 
 Working on the game, human or agent? Read [AGENTS.md](AGENTS.md) for the rules and [HANDOFF.md](HANDOFF.md) for how it all fits together. Planned work is in [docs/TASKS.md](docs/TASKS.md) and [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
 

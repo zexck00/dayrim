@@ -10,6 +10,7 @@
 import {BufferGeometry,Float32BufferAttribute,Mesh,Points,Group,ShaderMaterial,MeshLambertMaterial,Color,Vector3,Vector4,DoubleSide,BackSide,PlaneGeometry,
   CustomBlending,AddEquation,OneFactor,ZeroFactor,OneMinusSrcAlphaFactor} from '../vendor/three.module.js';
 import {WXU,VX_FADE,NOISE_GLSL,landMaterial} from './weather.js';
+import {fallLook,dressFall} from './falls.js';
 
 /* chan: the channel on the cliff's top, from a spring len tiles back from the face (its head rises over head tiles) to the lip, half-wide
    w tiles with banks bank tiles wide, its bed bed of the cliff's height up (the cliff's top is .88 of it at its lowest), the water deep
@@ -26,9 +27,16 @@ export function caveZone(st){const F=st.fall;if(!F||!F.cave)return null;const T=
   return{cx,yl,y0,hw,in:(x,y)=>y<=yl&&y>=y0&&Math.abs(x-cx)<=hw,front:S=>Math.floor(yl/S+1e-6)*S,skip:x=>Math.abs(x-cx)<=SKIP*T,
     span:S=>[Math.ceil((cx-SKIP*T)/S-.5),Math.floor((cx+SKIP*T)/S-.5)]}}
 /* The channel (land.js cuts it): how much of it a point is in (1 in its bed, 0 off it), and its bed's height */
-export function channelAt(st,x,y){const F=st.fall;if(!F)return 0;const T=st.T,c=FALLS.chan,ax=Math.abs(x-(F.x+.5)*T),w=c.w*T,b=c.bank*T,y0=(F.face-c.len)*T;
+/* K: the stage's own fall (falls.js FALL_LOOK) */
+export function channelAt(st,x,y,K){const F=st.fall;if(!F)return 0;const T=st.T,c=Object.assign({},FALLS.chan,{w:K?K.w:FALLS.chan.w}),ax=Math.abs(x-(F.x+.5)*T),w=c.w*T,b=c.bank*T,y0=(F.face-c.len)*T;
   if(ax>=w+b||y>(F.face+FALLS.front)*T+T*.6||y<y0-c.head*T)return 0;const s=ax<=w?1:1-(ax-w)/b;let k=s*s*(3-2*s);if(y<y0){const t=1-(y0-y)/(c.head*T);k*=t*t*(3-2*t)}return k}
-export const channelBed=(k3,Lh,cliffH)=>-3+k3*(Lh+3+cliffH*FALLS.chan.bed);
+export const channelBed=(k3,Lh,cliffH,K)=>-3+k3*(Lh+3+cliffH*(K?K.bed:FALLS.chan.bed));
+/* The way down of the water, from the lip (s 0) to the pool (s 1): out, how far from the face; d, the share of the height fallen. Plain, it is
+   one curve; with ledges it lands on each, runs over it and falls again. ledges: where each stands (y1: its outer edge; w: half its width) */
+export function fallPath(K,hw){const E=K.ledges||[],pts=[],L=[],out=FALLS.out,wAt=d=>hw*(1+FALLS.spread*Math.sqrt(d));let d0=0,o0=0;
+  const drop=(d1,o1,n)=>{for(let i=0;i<=n;i++){const k=i/n;pts.push({out:o0+(o1-o0)*k,d:d0+(d1-d0)*k*k})}d0=d1;o0=o1};
+  for(const [d,run] of E){const y0=o0+4;drop(d,y0,5);const y1=y0+run*.72;for(let i=1;i<=3;i++){const k=i/3;pts.push({out:y0+(y1-y0)*k,d:d+(K.kind==='cap'?.018:.006)*k*k})}d0=d+(K.kind==='cap'?.018:.006);o0=y1;L.push({d,y0,y1,w:wAt(d)})}
+  drop(1,Math.max(out,o0+16),E.length?12:28);return{pts,ledges:L,w:wAt,out:Math.max(out,pts[pts.length-1].out)}}
 
 /* blending: colour premultiplied over what is there; the alpha already there is kept (the post pass reads water and cards from it) */
 const OVER={transparent:true,depthWrite:false,blending:CustomBlending,blendEquation:AddEquation,blendSrc:OneFactor,blendDst:OneMinusSrcAlphaFactor,blendSrcAlpha:ZeroFactor,blendDstAlpha:OneFactor};
@@ -43,7 +51,7 @@ return uFadeOn*step(.5,uFTp)*step(u,-9.)*max(1.-smoothstep(c*.75+6.,c*1.2+20.,a)
 /* The falling sheet: s from the lip (0) to the pool (1), u across (-1 to 1). The water speeds up as it falls, so its streaks stretch out
    (w: time along the fall); clear and glassy over the lip, white lower down, ragged at the sides */
 const SHEET_V=`attribute vec2 aU;varying vec2 vU;varying vec3 vP;void main(){vU=aU;vec4 p=modelMatrix*vec4(position,1.);vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`;
-const SHEET_F=`varying vec2 vU;varying vec3 vP;uniform float uT,uD,uHW,uDay;uniform vec3 uLight,uSky,uShal,uFoam;uniform vec4 uGlow;${NOISE_GLSL}${CONE}
+const SHEET_F=`varying vec2 vU;varying vec3 vP;uniform float uT,uD,uHW,uDay;uniform vec3 uLight,uSky,uShal,uFoam;uniform vec4 uGlow,uBack;${NOISE_GLSL}${CONE}
 void main(){float s=vU.y,u=vU.x,d=uD*s*s,w=sqrt(d+4.)*.9-uT*1.9,x=u*uHW;
   float a1=wxn(vec2(x*.19,w*.42)),a2=wxn(vec2(x*.47+11.,w*.9)),a3=wxn(vec2(x*.08+3.,w*.2)),st=a1*.45+a2*.3+a3*.25;
   float cl=smoothstep(.55,.85,wxn(vec2(x*.11+5.,w*1.7)));
@@ -53,6 +61,7 @@ void main(){float s=vU.y,u=vU.x,d=uD*s*s,w=sqrt(d+4.)*.9-uT*1.9,x=u*uHW;
   vec3 c=mix(uShal*.75+uSky*.3,uFoam,white)*uLight;
   c+=uLight*(smoothstep(.62,.9,a2)*.25+lip*.3);
   c+=uGlow.rgb*uGlow.a*(.35+.65*smoothstep(.45,.9,a1*.6+cl*.6))*(.6+.4*white);
+  c+=uBack.rgb*uBack.a*(1.-.55*white)*(1.-u*u*.7)*smoothstep(.05,.45,s)*(.75+.25*a3);
   a=min(a,1.)*(1.-.55*cone(vP));
   gl_FragColor=vec4(c*a,a);}`;
 
@@ -93,14 +102,14 @@ void main(){float r=length(gl_PointCoord-.5)*2.;float a=uSpray<.5?(1.-smoothstep
   gl_FragColor=vec4(min(uLight*vec3(.9,.94,.97),vec3(uSpray<.5?.82:1.))*a,a);}`;
 
 /* The cave's floor: light through the curtain rippling over it near the mouth, the shine of wet stone there, and the rings of the drips */
-const FLOOR_F=`varying vec2 vQ;varying vec3 vP;uniform float uT,uMouthY,uCX,uMW;uniform vec3 uLight;uniform vec4 uDrip[${FALLS.drips}];${NOISE_GLSL}
+const FLOOR_F=`varying vec2 vQ;varying vec3 vP;uniform float uT,uMouthY,uCX,uMW;uniform vec3 uLight;uniform vec4 uTint,uDrip[${FALLS.drips}];${NOISE_GLSL}
 void main(){float back=max(0.,uMouthY-vP.y),side=max(0.,abs(vP.x-uCX)-uMW),near=exp(-back/70.)*exp(-side/40.);
   float m=wxn(vP.xy*.045+vec2(uT*.15,-uT*.9))+wxn(vP.xy*.07+vec2(-uT*.2,-uT*1.3)),cs=1.-smoothstep(0.,.1,abs(m-1.));
   float wet=smoothstep(.55,.7,wxn(vP.xy*.025+3.));
-  vec3 c=uLight*near*(.2+.42*cs+.26*wet);float add=0.;
+  vec3 c=uLight*near*(.2+.42*cs*near+.26*wet);float add=0.;
   for(int i=0;i<${FALLS.drips};i++){vec4 D=uDrip[i];float age=mod(uT+D.w,D.z)-.45;if(age<0.||age>1.1)continue;float r=length(vP.xy-D.xy),R=2.+age*24.;
     add+=(1.-smoothstep(0.,1.6,abs(r-R)))*(1.-age/1.1)*.55;}
-  c+=vec3(.75,.85,.95)*add*(.25+.75*length(uLight)*.6);gl_FragColor=vec4(c,0.);}`;
+  c+=vec3(.75,.85,.95)*add*(.25+.75*length(uLight)*.6);c+=uTint.rgb*uTint.a*(1.-exp(-back/50.))*(.3+.9*wet+.5*cs);gl_FragColor=vec4(c,0.);}`;
 
 /* The drips themselves: a bright bead falling from the roof */
 const DRIP_V=PSIZE+`attribute vec4 aD;attribute vec2 aZ;uniform float uT,uH;varying float vA;
@@ -109,29 +118,43 @@ void main(){float age=mod(uT+aD.w,aD.z),f=clamp(age/.45,0.,1.);vec3 p=vec3(aD.xy
 const DRIP_F=`varying float vA;uniform vec3 uLight;void main(){float r=length(gl_PointCoord-.5)*2.;float a=(1.-smoothstep(.4,1.,r))*vA*.85;gl_FragColor=vec4((uLight*.6+.25)*a,a);}`;
 
 /* The cave's rock: the light from the mouth on what faces it, rippling through the water, with wet glints; m is the material to patch */
-function caveRock(m,U){const base=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{base(sh,r);Object.assign(sh.uniforms,{uCaveL:U.light,uMouth:U.mouth});
-  sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform vec3 uCaveL;uniform vec4 uMouth;\nvoid main() {').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+function caveRock(m,U){const base=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{base(sh,r);Object.assign(sh.uniforms,{uCaveL:U.light,uMouth:U.mouth,uCaveT:U.tint});
+  sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform vec3 uCaveL;uniform vec4 uMouth,uCaveT;\nvoid main() {').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 {vec3 V=uEye.w>.5?normalize(uEye.xyz-vWx):normalize(uEye.xyz),Nw=normalize(cross(dFdx(vWx),dFdy(vWx)));if(dot(Nw,V)<0.)Nw=-Nw;vec3 L=uMouth.xyz-vWx;float dl=length(L);L/=dl;
 float lam=max(dot(Nw,L),0.),near=exp(-max(0.,dl-30.)/uMouth.w);
 float m=wxn(vWx.xy*.05+vec2(uT*.2,vWx.z*.04-uT*1.1))+wxn(vWx.xz*.07+vec2(-uT*.25,-uT*1.4)),cs=1.-smoothstep(0.,.16,abs(m-1.));
 float gl=pow(max(dot(reflect(-L,Nw),V),0.),18.)*smoothstep(.45,.75,wxn(vWx.xy*.09+vWx.z*.05));
-totalEmissiveRadiance+=uCaveL*near*(lam*(.2+.55*cs)+gl*.6);}`)};m.customProgramCacheKey=()=>'cave-rock';return m}
+totalEmissiveRadiance+=uCaveL*near*(lam*(.3+.3*cs*near*near)+gl*.35);
+// bare rock: blotches, bands and dark cracks that stand still; the water's light ripples only near the mouth (Phase 21.6)
+float rk=wxn(vWx.xy*.09+vWx.z*.06)*.6+wxn(vWx.xz*.21+vWx.y*.13)*.4,cr=abs(wxn(vWx.xz*.06+vWx.y*.045+7.)+wxn(vWx.yz*.075+3.)-1.);
+diffuseColor.rgb*=(.7+.65*rk)*(.55+.45*smoothstep(0.,.07,cr))*(.9+.1*sin(vWx.z*.55+rk*5.));
+// the cave's own light (falls.js), on the bumps more than in the cracks, stronger away from the mouth
+totalEmissiveRadiance+=uCaveT.rgb*uCaveT.a*(.35+.9*rk)*(.4+.6*smoothstep(0.,.07,cr))*(.45+.55*(1.-near));}`)};m.customProgramCacheKey=()=>'cave-rock';return m}
+
+/* Leaves tumbling down with the water (aSeed: across, when, how far out, turn; color), and lights that wander in the cave */
+const BITS_V=PSIZE+`attribute vec4 aSeed;attribute vec3 color;uniform float uT,uH;uniform vec3 uLip,uFall;varying vec3 vC;varying float vR,vA;
+void main(){float k=fract(uT/(2.4+aSeed.w*1.4)+aSeed.y),s=k*k;vec3 p=uLip+vec3((aSeed.x*2.-1.)*uFall.x*(1.+.3*k)+sin(uT*3.+aSeed.w*20.)*5.,uFall.y*k+4.+aSeed.z*16.,-uFall.z*s+2.);
+  vC=color;vR=uT*(3.+aSeed.w*5.)+aSeed.z*6.;vA=smoothstep(0.,.05,k)*(1.-smoothstep(.96,1.,k));vec4 c=projectionMatrix*viewMatrix*vec4(p,1.);gl_Position=c;gl_PointSize=clamp(psize(p,13.+aSeed.w*7.,c,uH),2.,60.);}`;
+const BITS_F=`varying vec3 vC;varying float vR,vA;uniform vec3 uLight;void main(){vec2 q=gl_PointCoord-.5;float c=cos(vR),s=sin(vR);q=vec2(c*q.x-s*q.y,s*q.x+c*q.y);q.y/=.35+.65*abs(cos(vR*.7));float a=1.-step(1.,length(q*vec2(2.1,3.4)));if(a<.5||vA<.5)discard;gl_FragColor=vec4(vC*(uLight*.8+.15)*(.8+.4*step(0.,q.y)),1.);}`;
+const MOTE_V=PSIZE+`attribute vec4 aSeed;uniform float uT,uH,uSz;varying float vA;void main(){float t=uT*(.25+aSeed.w*.3);vec3 p=position+vec3(sin(t+aSeed.x*9.)*22.,cos(t*.8+aSeed.y*9.)*16.,sin(t*1.3+aSeed.z*9.)*11.);
+  vA=.25+.75*smoothstep(.1,.8,sin(uT*(.9+aSeed.w)+aSeed.x*30.)*.5+.5);vec4 c=projectionMatrix*viewMatrix*vec4(p,1.);gl_Position=c;gl_PointSize=clamp(psize(p,uSz*3.2,c,uH),2.,90.);}`;
+const MOTE_F=`varying float vA;uniform vec3 uCol;void main(){float r=length(gl_PointCoord-.5)*2.,a=(1.-smoothstep(.12,.3,r))+.42*pow(max(0.,1.-r),2.);gl_FragColor=vec4((uCol+.5*(1.-smoothstep(0.,.2,r)))*a*vA,0.);}`;
 
 /* Everything for st.fall, built with the land (land.js buildLand): field (the ground's heights), shape (landShape), th (the stage's look).
    update(o): world.js every frame; o.H: the drawing's height in pixels */
-export function buildFall(st,th,field,shape,light){const F=st.fall,Z=caveZone(st);if(!F||!Z)return null;
-  const T=st.T,k3=shape.k3,L=shape.L,g=new Group(),C=F.cave,cx=Z.cx,S=light?T/3:T/5,yf=Z.front(S),WZ=field.water,c3=x=>new Color(x),q=light?.5:1;
-  const bed=channelBed(k3,L.h,shape.cliffH),lipZ=bed+FALLS.chan.deep*k3,D=lipZ-WZ,hw=FALLS.chan.w*T,out=FALLS.out,land=yf+out,wat=th.water;
-  const U={t:WXU.time,light:FALLU.light,sky:FALLU.sky,day:FALLU.day,shal:{value:c3(wat.shallow)},foam:{value:c3(wat.fall||wat.foam||'#ffffff')},glow:{value:th.fallGlow?new Vector4(...c3(th.fallGlow[0]).toArray(),th.fallGlow[1]):new Vector4(0,0,0,0)},deep:{value:c3(wat.deep)},
+export function buildFall(st,th,field,shape,light,mats){const F=st.fall,Z=caveZone(st);if(!F||!Z)return null;
+  const T=st.T,k3=shape.k3,L=shape.L,g=new Group(),C=F.cave,cx=Z.cx,S=light?T/3:T/5,yf=Z.front(S),WZ=field.water,c3=x=>new Color(x),q=light?.5:1,K=fallLook(th),v4=a=>a?new Vector4(...c3(a[0]).toArray(),a[1]):new Vector4(0,0,0,0),CV=K.cave||{};
+  const bed=channelBed(k3,L.h,shape.cliffH,K),lipZ=bed+FALLS.chan.deep*k3,D=lipZ-WZ,hw=K.w*T,prof=fallPath(K,hw),out=prof.out,land=yf+out,wat=th.water;
+  const U={t:WXU.time,light:FALLU.light,sky:FALLU.sky,day:FALLU.day,tint:{value:v4(CV.tint)},back:{value:v4(K.back)},shal:{value:c3(K.shal||wat.shallow)},foam:{value:c3(K.foam||wat.fall||wat.foam||'#ffffff')},glow:{value:th.fallGlow?new Vector4(...c3(th.fallGlow[0]).toArray(),th.fallGlow[1]):new Vector4(0,0,0,0)},deep:{value:c3(wat.deep)},
     mouth:{value:new Vector4(cx,yf+18,field.z(cx,yf-T)+FALLS.mouth*k3*.45,120)},H:{value:1080},wind:{value:WXU.wdir.value}};
   const add=(m,o)=>{m.renderOrder=o;m.frustumCulled=false;g.add(m);return m};
 
-  // the sheet: a parabola from the lip (it leaves level and falls), spreading a little as it goes
-  {const NV=light?14:28,NU=light?8:16,pos=[],uv=[],idx=[];for(let i=0;i<=NV;i++){const s=i/NV;for(let j=0;j<=NU;j++){const u=j/NU*2-1,w=hw*(1+FALLS.spread*s)*(1+.04*Math.sin(u*9+s*3));
-      pos.push(cx+u*w,yf+2+out*s+Math.cos(u*1.6)*4*s,lipZ-D*s*s);uv.push(u,s)}}
+  // the sheet: from the lip down fallPath, spreading a little as it goes; its own s is the root of the height fallen, so streaks stretch with it
+  {const pts=light?prof.pts.filter((p,i)=>!(i%2)||i===prof.pts.length-1||K.ledges):prof.pts,NV=pts.length-1,NU=light?8:16,pos=[],uv=[],idx=[];for(const p of pts){const s=Math.sqrt(p.d);for(let j=0;j<=NU;j++){const u=j/NU*2-1,w=prof.w(p.d)*(1+.04*Math.sin(u*9+s*3));
+      pos.push(cx+u*w,yf+2+p.out+Math.cos(u*1.6)*4*s,lipZ-D*p.d);uv.push(u,s)}}
     for(let i=0;i<NV;i++)for(let j=0;j<NU;j++){const a=i*(NU+1)+j,b=a+NU+1;idx.push(a,b,a+1,a+1,b,b+1)}
     const geo=new BufferGeometry();geo.setAttribute('position',new Float32BufferAttribute(pos,3));geo.setAttribute('aU',new Float32BufferAttribute(uv,2));geo.setIndex(idx);
-    add(new Mesh(geo,new ShaderMaterial(Object.assign({vertexShader:SHEET_V,fragmentShader:SHEET_F,side:DoubleSide,uniforms:Object.assign({uT:U.t,uD:{value:D},uHW:{value:hw},uDay:U.day,uLight:U.light,uSky:U.sky,uShal:U.shal,uFoam:U.foam,uGlow:U.glow},FADE_U())},OVER))),4)}
+    add(new Mesh(geo,new ShaderMaterial(Object.assign({vertexShader:SHEET_V,fragmentShader:SHEET_F,side:DoubleSide,uniforms:Object.assign({uT:U.t,uD:{value:D},uHW:{value:hw},uDay:U.day,uLight:U.light,uSky:U.sky,uShal:U.shal,uFoam:U.foam,uGlow:U.glow,uBack:U.back},FADE_U())},OVER))),4)}
 
   // the stream on top, from its spring to the lip
   {const NV=light?8:16,pos=[],uv=[],idx=[],y0=(F.face-FALLS.chan.len-.2)*T;for(let i=0;i<=NV;i++){const s=i/NV,y=y0+(yf+2-y0)*s;for(const u of [-1,0,1])pos.push(cx+u*hw*1.06,y,lipZ),uv.push(u,s)}
@@ -143,6 +166,13 @@ export function buildFall(st,th,field,shape,light){const F=st.fall,Z=caveZone(st
   {const R=48,geo=new BufferGeometry(),pos=[],idx=[],N=24,W=hw*(1+FALLS.spread)*1.35;pos.push(0,0,0);for(let i=0;i<=N;i++){const a=i/N*Math.PI*2;pos.push(Math.cos(a)*(W+R*.4),Math.sin(a)*R*1.15,0)}
     for(let i=1;i<=N;i++)idx.push(0,i,i+1);geo.setAttribute('position',new Float32BufferAttribute(pos,3));geo.setIndex(idx);
     const m=add(new Mesh(geo,new ShaderMaterial(Object.assign({vertexShader:FOAM_V,fragmentShader:FOAM_F,side:DoubleSide,uniforms:{uT:U.t,uHW:{value:W},uR:{value:R},uLight:U.light,uFoam:U.foam}},OVER))),2);m.position.set(cx,land+6,WZ+.9)}
+  // and on each ledge, a smaller patch
+  for(const l of prof.ledges){const geo=new BufferGeometry(),pos=[0,0,0],idx=[],N=20,W=l.w*1.25,R=Math.max(10,(l.y1-l.y0)*1.1);for(let i=0;i<=N;i++){const a=i/N*Math.PI*2;pos.push(Math.cos(a)*l.w,Math.sin(a)*R*.8,0)}for(let i=1;i<=N;i++)idx.push(0,i,i+1);
+    geo.setAttribute('position',new Float32BufferAttribute(pos,3));geo.setIndex(idx);const m=add(new Mesh(geo,new ShaderMaterial(Object.assign({vertexShader:FOAM_V,fragmentShader:FOAM_F,side:DoubleSide,uniforms:{uT:U.t,uHW:{value:W},uR:{value:R},uLight:U.light,uFoam:U.foam}},OVER))),4);m.position.set(cx,yf+2+(l.y0+l.y1)/2,lipZ-D*l.d+1.6)}
+  // leaves in it
+  if(K.bits){const n=Math.round(K.bits[1]*q),seed=[],col=[],pos=[];for(let i=0;i<n;i++){seed.push(Math.random(),Math.random(),Math.random(),Math.random());const c=c3(K.bits[0][i%K.bits[0].length]);col.push(c.r,c.g,c.b);pos.push(cx,yf,lipZ)}
+    const geo=new BufferGeometry();geo.setAttribute('position',new Float32BufferAttribute(pos,3));geo.setAttribute('aSeed',new Float32BufferAttribute(seed,4));geo.setAttribute('color',new Float32BufferAttribute(col,3));
+    const m=add(new Points(geo,new ShaderMaterial({transparent:true,depthWrite:false,vertexShader:BITS_V,fragmentShader:BITS_F,uniforms:{uT:U.t,uH:U.H,uLight:U.light,uLip:{value:new Vector3(cx,yf+2,lipZ)},uFall:{value:new Vector3(hw,out,D)}}})),5);m.name='fall-leaves'}
 
   // mist and spray
   const base=new Vector3(cx,land,WZ+2);for(const spray of [0,1]){const n=Math.round((spray?FALLS.spray:FALLS.mist)*q),seed=[],pos=[];
@@ -168,6 +198,11 @@ export function buildFall(st,th,field,shape,light){const F=st.fall,Z=caveZone(st
     for(let i=i0;i<=i1+1;i++){const x=i*S,zb=ceil(x,yf),zt=shape.height(x,yf,1),n=5;for(let k=0;k<=n;k++){const z=zb+(zt-zb)*k/n,bd=.5+.5*Math.sin(z/k3*.21+hash(i,2)*4);
         pos.push(x,yf,z);cl.copy(F0).lerp(F1,bd*.7+.15).multiplyScalar((.8+.3*hash(i,k))*(.82+.18*k/n));col.push(cl.r,cl.g,cl.b)}}
     for(let i=0;i<=i1-i0;i++)for(let k=0;k<5;k++){const a=n0+i*6+k,b=a+6;idx.push(a,b,a+1,a+1,b,b+1)}
+    // the jambs (owner request 2026-12-22, b4): beside that front the land's face stands out past it, and from the ledge you looked into the gap
+    // between the two, through the hollow rock to the sky. A side of rock closes it, from the front out to where the face meets the ground
+    for(const i of [i0,i1+1]){const x=i*S,Y=[];for(let y=yf-S;y<yf+2.4*T;y+=S){Y.push(y);if(y>yf+.1&&mass(x,y)<.3)break}const n1=pos.length/3,n=8;
+      Y.forEach((y,j)=>{const zb=field.z(x,y)-2,zt=Math.max(zb+.1,y<=yf?shape.height(x,y,1):shape.height(x,y));for(let k=0;k<=n;k++){const z=zb+(zt-zb)*k/n,bd=.5+.5*Math.sin(z/k3*.21+j*.6);pos.push(x,y,z);cl.copy(F0).lerp(F1,bd*.6+.1).multiplyScalar((.78+.3*hash(j,k))*(.7+.3*k/n));col.push(cl.r,cl.g,cl.b)}});
+      for(let j=0;j<Y.length-1;j++)for(let k=0;k<n;k++){const a=n1+j*(n+1)+k,b=a+n+1;idx.push(a,b,a+1,a+1,b,b+1)}}
     const geo=new BufferGeometry();geo.setAttribute('position',new Float32BufferAttribute(pos,3));geo.setAttribute('color',new Float32BufferAttribute(col,3));geo.setIndex(idx);geo.computeVertexNormals();
     const m=new Mesh(geo,caveRock(landMaterial(new MeshLambertMaterial({vertexColors:true,side:DoubleSide}),{fade:true}),U));m.castShadow=m.receiveShadow=true;g.add(m);
     // a lid of rock under the roof, seen only from below: the third-person camera often stands in the rock behind the hero, and from there
@@ -178,18 +213,24 @@ export function buildFall(st,th,field,shape,light){const F=st.fall,Z=caveZone(st
 
   // the floor's light and the drips: spots under the higher part of the roof
   const drips=[],dz=[],RX=(C.a+.6)*T,RY=(C.b+.6)*T,ccy=(C.y+.5)*T;for(let t=0;drips.length<FALLS.drips*4&&t<400;t++){const x=cx+(Math.random()*2-1)*RX,y=ccy+(Math.random()*2-1)*RY;
-    if(mass(x,y)>.15||ceil(x,y)-field.z(x,y)<55*k3)continue;drips.push(x,y,2.2+Math.random()*3.2,Math.random()*5);dz.push(ceil(x,y)-2,field.z(x,y)+.5)}
+    if(mass(x,y)>.15||ceil(x,y)-field.z(x,y)<55*k3)continue;drips.push(x,y,(2.2+Math.random()*3.2)/Math.min(2.2,CV.drip||1)+.5*((CV.drip||1)>1),Math.random()*5);dz.push(ceil(x,y)-2,field.z(x,y)+.5)}
   const found=drips.length/4;while(drips.length<FALLS.drips*4){drips.push(-1e5,-1e5,9,0);dz.push(0,0)}
   {const x0=cx-(C.a+1.5)*T,y0=(C.y-C.b-1.5)*T,y1=yf+1.3*T,nx=Math.round((2*(C.a+1.5)*T)/S),ny=Math.round((y1-y0)/S),pos=[],idx=[];
     for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=x0+i*S,y=y0+j*S;pos.push(x,y,field.z(x,y)+.8)}
     for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1,xs=x0+(i+.5)*S,ys=y0+(j+.5)*S;if(mass(xs,ys)>.42||field.wet&&field.wet(xs,ys)>.3)continue;idx.push(a,a+1,b,a+1,b+1,b)}
     const geo=new BufferGeometry();geo.setAttribute('position',new Float32BufferAttribute(pos,3));geo.setIndex(idx);const v4=[];for(let i=0;i<FALLS.drips;i++)v4.push(new Vector4(drips[i*4],drips[i*4+1],drips[i*4+2],drips[i*4+3]));
-    add(new Mesh(geo,new ShaderMaterial(Object.assign({vertexShader:FOAM_V,fragmentShader:FLOOR_F,side:DoubleSide,uniforms:{uT:U.t,uMouthY:{value:yf},uCX:{value:cx},uMW:{value:1.5*T},uLight:U.light,uDrip:{value:v4}}},OVER))),1)}
+    add(new Mesh(geo,new ShaderMaterial(Object.assign({vertexShader:FOAM_V,fragmentShader:FLOOR_F,side:DoubleSide,uniforms:{uT:U.t,uMouthY:{value:yf},uCX:{value:cx},uMW:{value:1.5*T},uTint:U.tint,uLight:U.light,uDrip:{value:v4}}},OVER))),1)}
   {const n=FALLS.drips,pos=[],aD=[],aZ=[];for(let i=0;i<n;i++){pos.push(drips[i*4],drips[i*4+1],0);aD.push(drips[i*4],drips[i*4+1],drips[i*4+2],drips[i*4+3]);aZ.push(dz[i*2],dz[i*2+1])}
     const geo=new BufferGeometry();geo.setAttribute('position',new Float32BufferAttribute(pos,3));geo.setAttribute('aD',new Float32BufferAttribute(aD,4));geo.setAttribute('aZ',new Float32BufferAttribute(aZ,2));
     add(new Points(geo,new ShaderMaterial(Object.assign({vertexShader:DRIP_V,fragmentShader:DRIP_F,uniforms:{uT:U.t,uH:U.H,uLight:U.light}},OVER))),5)}
 
+  // the lights that wander in it, and the stage's own things on the cliff and in the cave (falls.js)
+  if(CV.motes){const [col,num,sz]=CV.motes,n=Math.round(num*q),pos=[],seed=[];for(let t=0;pos.length<n*3&&t<n*30;t++){const x=cx+(Math.random()*2-1)*RX,y=ccy+(Math.random()*2-1)*RY,H=ceil(x,y)-field.z(x,y);if(mass(x,y)>.2||H<45*k3)continue;pos.push(x,y,field.z(x,y)+14+Math.random()*(H-32));seed.push(Math.random(),Math.random(),Math.random(),Math.random())}
+    const geo=new BufferGeometry();geo.setAttribute('position',new Float32BufferAttribute(pos,3));geo.setAttribute('aSeed',new Float32BufferAttribute(seed,4));
+    const m=add(new Points(geo,new ShaderMaterial(Object.assign({vertexShader:MOTE_V,fragmentShader:MOTE_F,uniforms:{uT:U.t,uH:U.H,uSz:{value:sz},uCol:{value:c3(col)}}},OVER))),5);m.name='cave-motes'}
+  const dress=mats?dressFall({g,st,th,look:K,mats,field,shape,ceil,mass,light,cx,yf,hw,T,k3,lipZ,D,C,prof,zone:Z}):{};
+
   g.userData.update=o=>{if(o&&o.H)U.H.value=o.H};
-  g.userData.info={lipZ,D,land,yf,drips:found};
-  g.userData.dispose=()=>g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});
+  g.userData.ceil=ceil;g.userData.info={lipZ,D,land,yf,drips:found,hw,ledges:prof.ledges.length,dress};
+  g.userData.dispose=()=>g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!o.userData.shared)o.material.dispose()});
   return g}

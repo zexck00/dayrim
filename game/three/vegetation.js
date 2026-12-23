@@ -3,6 +3,7 @@
    boxy): lumpy leaf balls with ragged tufts, bent trunks with roots, curved blades of grass, weathered rocks.
    Shapes are built y-up like any Three.js primitive, then turned into the game's axes (x east, y south, z up).
    Canopies sway in the wind in the vertex shader; glowing parts (mushroom caps, crystals, lava) are unlit. */
+import {BANK_LOOK} from './banks.js';
 import {BufferGeometry,Float32BufferAttribute,InstancedMesh,Matrix4,Quaternion,Vector3,Euler,Color,Group,MeshBasicMaterial,
   CylinderGeometry,ConeGeometry,IcosahedronGeometry,DodecahedronGeometry,SphereGeometry,BoxGeometry,OctahedronGeometry,TorusGeometry,TubeGeometry,CatmullRomCurve3} from '../vendor/three.module.js';
 
@@ -262,15 +263,18 @@ EXTRAS.cobble=(t,v)=>{const p=[],g=new Color(t.gnd).lerp(new Color('#9a958a'),.6
   return p.concat(v===1?[]:bladesAt(t,v,4,1.5,3.4,1.2,v?5:-5,v?-5:5))};
 /* a bridge tile (40 × 40): five rounded planks across the way it runs (along x), on two beams */
 EXTRAS.deck=(t,v)=>[-13,13].map(z=>P(cyl(2,2,40,7),WOOD_D,0,.4,z,{rz:Math.PI/2,sway:0})).concat([0,1,2,3,4].map(i=>{const g=new CylinderGeometry(3.7,3.7,40.6+hs(i,v)*1.6,8,1);g.scale(1,1,.36);return P(g,[WOOD,WOOD_L,'#b48a58','#9a7044'][(i+v*2)%4],-16+i*8,2.5+hs(v,i)*.5,0,{rx:Math.PI/2,ry:0,sway:0})}));
-/* a rope fence along a path (GRAPHIC_UP_PLAN Phase 6): a post at each end of the 40-unit run, two ropes sagging between them */
-EXTRAS.fence=(t,v)=>{const sag=(y,s)=>[-1,1].map(k=>P(cyl(.5,.5,20.3,4),'#c8b48a',k*10,y-s/2,0,{rz:Math.PI/2+k*Math.atan2(s,20),sway:0}));
-  return[-20,20].map((x,i)=>P(cyl(1.5,1.9,19,6),i?WOOD_D:'#6e4e30',x,9,0,{rz:(hs(v,i)-.5)*.1,sway:0})).concat(sag(15,2.4),sag(8.5,1.8))};
 /* On the bed of the clear water (GRAPHIC_UP_PLAN Phase 7), in the stage's own bed colours (t.bed, from river.js): round stones half sunk
    in the sand, and a clump of water weed whose ribbons sway */
 EXTRAS.bedstone=(t,v)=>{const c=(t.bed&&t.bed.peb)||['#a29d90','#8d8a84','#77747c'];return[0,1,2].slice(0,v===2?2:3).map(i=>{const a=i*2.3+v,r=[5,3.4,2.6][i]*(.8+.4*hs(i,v));
   return P(rockGeo(r,i+v*7,.18,1),c[(i+v)%3],Math.cos(a)*i*5,r*.15,Math.sin(a)*i*4,{sy:.55,ry:i+v,sway:0,lit:.06*(hs(v,i)-.5)})})};
 EXTRAS.weed=(t,v)=>{const c=(t.bed&&t.bed.weed)||'#4c7a36',n=5+v;return Array.from({length:n},(_,i)=>{const a=i*2.39996+v,q=3.6*Math.sqrt((i+.5)/n),h=7+6*hs(i,v);
   return P(box(1.5,h,.35),i%2?c:mixc(c,'#b8d070',.3),Math.cos(a)*q,h/2,Math.sin(a)*q,{ry:a,rz:(hs(v,i)-.5)*.5,short:true,sway:.7})})};
+/* Z-230: the green plants of the dark stages' river banks, in the bank's own colours whatever the stage's are (banks.js) */
+const bankTh=t=>{const K=BANK_LOOK[t.tree]||BANK_LOOK.thorn;return Object.assign({},t,{grass:[K.col[0],K.col[1],K.col[2]],canopy:[K.col[0],K.col[1],K.col[2]],shrub:[K.col[2],K.col[0],K.col[2]],flower:K.flower})};
+/* Z-231: roots that arch out of the ground in the Midnight Warrens */
+EXTRAS.rootarch=(t,v)=>[[17,3.1,0,0],[10,2.1,5,9],[8,1.7,-7,-8]].slice(0,v===1?2:3).flatMap(([r,w,x,z],i)=>[P(new TorusGeometry(r,w,7,16,Math.PI),t.trunk,x,-1,z,{sy:.85+.2*hs(v,i),ry:i*1.9+v,sway:0,moss:mossOf(t,.9)})]);
+EXTRAS.bankgrass=(t,v)=>SMALL.grass(bankTh(t),v);EXTRAS.bankfern=(t,v)=>SMALL.fern(bankTh(t),v);EXTRAS.bankflower=(t,v)=>SMALL.flower(bankTh(t),v);
+EXTRAS.bankmoss=(t,v)=>{const b=bankTh(t);return[[5.5,0,0],[4,6,2.5],[3.4,-4.5,4]].map(([r,x,z],i)=>P(blob(r,v*5+i,.2,1),b.grass[(i+v)%2?2:0],x,.3,z,{sy:.42,sway:0,round:1}))};
 /* The kit helpers, for the whole bridges of bridges.js (Phase 6) */
 export {P as kitPart,merge as kitMerge,cyl as kitCyl,box as kitBox,blob as kitBlob};
 /* The same model as merged geometry (game axes, vertex colours), for tests and tools.
@@ -300,7 +304,7 @@ const builderOf=(th,t,v,k)=>t==='tree'?()=>TREES[TREES[k]?k:th.tree](th,v):t==='
    That view turns with every move of the mouse, so there the list is made from map squares of CELL units (lod.fx, fy, rx, ry: ahead and to the
    right; tx: how wide the view opens; max: how far): a square out of view is passed over whole, and nothing is created on the way
    (2026-12-13: one refresh took 3 to 8 ms, at every tenth of a turn). Items with out:1 lie past the map's edge and show only there; they come last. */
-const THIN=new Set(['grass','flower','fern','mush','lily','rock','cobble','reed','shore','leafpile','bones','bedstone','weed','bigleaf','roots']);
+const THIN=new Set(['bankgrass','bankfern','bankflower','bankmoss','grass','flower','fern','mush','lily','rock','cobble','reed','shore','leafpile','bones','bedstone','weed','bigleaf','roots']);
 /* Far cards (GRAPHIC_UP_PLAN Phase 2, 2026-12-17): past lod.card a tree is a flat picture of itself that turns to face the camera.
    CARD.make(b) is set by the world (world.js), which has the renderer to draw the pictures: it gets a kind's full shape (b.ims) and
    returns an instanced card mesh, or null. Without it (the node checks, and before the world is up) trees stay shapes. */
@@ -363,7 +367,7 @@ export function waterBorders(st,{deck=true}={}){
 /* Phase 10 (2026-12-17): besides its own extras, every stage has ferns, big-leaf plants and mossy rocks, by its tree kind. Big-leaf plants
    grow only beside water or at the foot of a hill; ferns mostly there. */
 export const MORE_EXTRAS={oak:[['bigleaf',60],['fern',30],['rock',16]],pine:[['fern',60],['rock',30],['bigleaf',10]],willow:[['bigleaf',50],['fern',24]],dead:[['rock',22],['fern',8]],
-  shroom:[['bigleaf',30],['fern',20]],cypress:[['bigleaf',16],['fern',16],['rock',10]],maple:[['fern',30],['bigleaf',16],['rock',16]],root:[['fern',40],['bigleaf',20]],thorn:[['rock',16]],spire:[['rock',10]]};
+  shroom:[['bigleaf',30],['fern',20]],cypress:[['bigleaf',16],['fern',16],['rock',10]],maple:[['fern',30],['bigleaf',16],['rock',16]],root:[['rootarch',26],['fern',40],['bigleaf',20]],thorn:[['rock',16]],spire:[['rock',10]]};
 export function scatterExtras(th,st,avoid=[]){
   const out=[],{map,ground,MW,MH,T}=st,N=MW*MH;
   const water=i=>ground&&(ground[i]===3);

@@ -1,7 +1,7 @@
 /* Weather and wind on the 3D landscape: one set of shared uniforms, and the shader pieces that use them.
    snow settles on everything that faces up, rain darkens the ground and lays puddles, wind bends plants and drives the
    water. The game eases the values (src/weather.js); nothing here touches the rules. */
-import {Vector2,Vector3,Vector4} from '../vendor/three.module.js';
+import {Vector2,Vector3,Vector4,DataTexture,LinearFilter,RepeatWrapping} from '../vendor/three.module.js';
 
 export const WXU={snow:{value:0},wet:{value:0},rain:{value:0},wind:{value:.3},time:{value:0},
   // where the wind blows, on the ground (world units; length 1, or less while it turns round)
@@ -13,10 +13,31 @@ export const WXU={snow:{value:0},wet:{value:0},rain:{value:0},wind:{value:.3},ti
   // under the clear water (GRAPHIC_UP_PLAN Phase 7; land.js sets them for each stage): the water's surface, what its colour does to what lies
   // deep in it, and how strongly the light ripples over the bed
   wz:{value:0},wabs:{value:new Vector3(1,1,1)},caus:{value:0}};
+/* Gusts (owner 2026-12-22: "when wind blows to that part, only that part moves"). The wind is a patchy map that drifts over the land
+   downwind: plants under a patch bend, rock and flutter, those between patches stand nearly still, and every area rocks at its own moment.
+   All plants read it from one small repeating picture: r the large patches, g their ragged edges, b each area's own moment.
+   N: pixels a side, cells: patches a side; big, small, area: world units one whole picture covers (so a patch is about big/cells across);
+   from, to: how much of the patches is wind; v: how fast they travel in units a second, still air and more per wind; beat: how far apart the
+   areas' moments lie (radians) */
+export const GUST={N:128,cells:16,big:4300,small:2100,area:3400,from:.36,to:.76,v:[34,58],beat:13};
+const gustPx=(()=>{const {N,cells:C}=GUST,px=new Uint8Array(N*N*4),h=(x,y,k)=>{let n=(((x%C)+C)%C)*374761393+(((y%C)+C)%C)*668265263+k*974634777|0;n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296},s=t=>t*t*(3-2*t);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)for(let k=0;k<4;k++){const u=x/N*C,v=y/N*C,i=Math.floor(u),j=Math.floor(v),a=s(u-i),b=s(v-j),n=(h(i,j,k)*(1-a)+h(i+1,j,k)*a)*(1-b)+(h(i,j+1,k)*(1-a)+h(i+1,j+1,k)*a)*b;px[(y*N+x)*4+k]=Math.round(n*255)}return px})();
+{const t=new DataTexture(gustPx,GUST.N,GUST.N);t.wrapS=t.wrapT=RepeatWrapping;t.minFilter=t.magFilter=LinearFilter;t.needsUpdate=true;WXU.gustT={value:t}}
+// gust: x, y how far the patches have drifted; z the wind added up over time, so a change of wind changes how fast plants rock and never makes them jump
+WXU.gust={value:new Vector3()};
+let gustAt0=null;
+export function gustStep(time){const U=WXU.gust.value,w=WXU.wind.value,d=WXU.wdir.value,dt=gustAt0===null?0:Math.max(0,Math.min(.1,time-gustAt0)),v=GUST.v[0]+GUST.v[1]*w;gustAt0=time;U.x+=d.x*v*dt;U.y+=d.y*v*dt;U.z+=w*dt}
+/* the wind at a spot, 0 still to 1 full, and that area's own moment: the same sums as the plants' shader (GUST_GLSL) */
+export function gustAt(x,y){const N=GUST.N,px=(u,v,k)=>{u=u*N-.5;v=v*N-.5;const i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,q=(m,n)=>gustPx[((((n%N)+N)%N)*N+((m%N)+N)%N)*4+k]/255;return(q(i,j)*(1-a)+q(i+1,j)*a)*(1-b)+(q(i,j+1)*(1-a)+q(i+1,j+1)*a)*b},g=WXU.gust.value;
+  const n=px((x-g.x)/GUST.big,(y-g.y)/GUST.big,0)*.86+px((x-g.x*1.2)/GUST.small,(y-g.y*1.2)/GUST.small,1)*.14,t=Math.max(0,Math.min(1,(n-GUST.from)/(GUST.to-GUST.from)));return[t*t*(3-2*t),px(x/GUST.area,y/GUST.area,2)*GUST.beat]}
+export const GUST_GLSL=`uniform sampler2D uGustT;uniform vec3 uGust;
+vec2 gustAt(vec2 p){float n=texture2D(uGustT,(p-uGust.xy)/${GUST.big.toFixed(1)}).r*.86+texture2D(uGustT,(p-uGust.xy*1.2)/${GUST.small.toFixed(1)}).g*.14;
+  return vec2(smoothstep(${GUST.from.toFixed(3)},${GUST.to.toFixed(3)},n),texture2D(uGustT,p/${GUST.area.toFixed(1)}).b*${GUST.beat.toFixed(1)});}
+`;
 /* The height of the land (three/land.js sets it when the landscape is built; flat until then). z: the ground itself;
    stand: where a body's feet go (a bridge's deck, the water's surface, else the ground); water: the water's surface;
    wet: a water tile (where the rules make you wade). */
-export const GROUND={z:()=>0,stand:()=>0,water:0,wet:()=>false};
+export const GROUND={z:()=>0,stand:()=>0,water:0,wet:()=>false,ceil:null};
 /* Voxel view: whatever stands between the camera and the hero thins out, so the hero is never hidden.
    hero: the local player's feet; on: 0 turns it off (DAYRIM_GFX.wallFade=false) */
 /* fr, fu: the camera's right and forward along the ground (third person turns them); back: how far behind the hero the camera
@@ -39,8 +60,8 @@ if(f>.01){vec2 q=floor(gl_FragCoord.xy),r=floor(q/2.);float b=(mod(mod(q.x,2.)*2
 /* Patch a material for the landscape. sway: plants bend in the wind (needs the sway attribute); fade: thin out in front of
    the hero; ground: puddles and fine grain (a flat ground with no thickness); lit: takes snow and rain */
 export function landMaterial(m,{sway=false,fade=false,ground=false,grain=ground,lit=true}={}){
-  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uWZ:WXU.wz,uWAbs:WXU.wabs,uCaus:WXU.caus,uSnow:WXU.snow,uWet:WXU.wet,uRain:WXU.rain,uWind:WXU.wind,uWDir:WXU.wdir,uT:WXU.time,uPush:WXU.push,uHero:VX_FADE.hero,uFadeOn:VX_FADE.on,uFSe:VX_FADE.se,uFCe:VX_FADE.ce,uFR:VX_FADE.fr,uFU:VX_FADE.fu,uFBack:VX_FADE.back,uFTp:VX_FADE.tp,uFCone:VX_FADE.cone,uCave:VX_FADE.cave,uCaveOn:VX_FADE.caveOn,uEye:VX_FADE.eye});
-    sh.vertexShader='varying vec3 vWx;uniform float uT,uWind;\n'+(sway?'attribute float sway;uniform vec4 uPush[16];uniform vec2 uWDir;\n':'')+sh.vertexShader
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uWZ:WXU.wz,uWAbs:WXU.wabs,uCaus:WXU.caus,uSnow:WXU.snow,uWet:WXU.wet,uRain:WXU.rain,uWind:WXU.wind,uWDir:WXU.wdir,uGustT:WXU.gustT,uGust:WXU.gust,uT:WXU.time,uPush:WXU.push,uHero:VX_FADE.hero,uFadeOn:VX_FADE.on,uFSe:VX_FADE.se,uFCe:VX_FADE.ce,uFR:VX_FADE.fr,uFU:VX_FADE.fu,uFBack:VX_FADE.back,uFTp:VX_FADE.tp,uFCone:VX_FADE.cone,uCave:VX_FADE.cave,uCaveOn:VX_FADE.caveOn,uEye:VX_FADE.eye});
+    sh.vertexShader='varying vec3 vWx;uniform float uT,uWind;\n'+(sway?'attribute float sway;uniform vec4 uPush[16];uniform vec2 uWDir;\n'+GUST_GLSL:'')+sh.vertexShader
       .replace('#include <begin_vertex>','#include <begin_vertex>\n'+(sway?`#ifdef USE_INSTANCING
 vec2 wp=instanceMatrix[3].xy;
 #else
@@ -51,20 +72,20 @@ mat3 wxIm=mat3(instanceMatrix);mat3 toL=transpose(wxIm)/max(dot(wxIm[0],wxIm[0])
 #else
 mat3 toL=mat3(1.);
 #endif
-/* Wind (2026-12-08). Every plant bends the same way, downwind (uWDir), never each its own way. Gusts roll across the land
-   downwind, so a row of trees bends one after another; each plant also rocks back and forth, and its leaves flutter more as
-   the wind rises. Calm weather is a gentle rock. sway above 3 marks a short plant (grass, ferns, flowers, reeds): it bends
+/* Wind (2026-12-08). Every plant bends the same way, downwind (uWDir), never each its own way. Gusts cross the land
+   downwind in patches (GUST): a plant bends, rocks and flutters while one passes over it and is nearly still between them. Each area
+   rocks at its own moment (ga.y), each plant a little off from its neighbours (own). uGust.z is the wind added up over time. sway above 3 marks a short plant (grass, ferns, flowers, reeds): it bends
    from 14 units up rather than 60, so it moves as much as a tree does. */
 {float sw=sway,H=60.,HP=60.;if(sw>3.){sw-=4.;H=14.;HP=30.;}
 float z=max(transformed.z,0.),wh=min(z/H,H<20.?1.5:9.),prof=(wh*wh+wh*.12)*sw;
 vec2 wd=uWDir;float wl=length(wd);vec2 wn=wl>.001?wd/wl:vec2(.7071,-.7071),pp=vec2(-wd.y,wd.x);
-float ph=dot(wp,wn)*.011,gu=.5+.5*sin(uT*(1.1+uWind*.9)-ph),g2=.5+.5*sin(uT*(2.3+uWind*1.4)-ph*2.3+wp.x*.004);gu*=gu;
-float os=sin(uT*(1.5+uWind*1.8)+wp.x*.031+wp.y*.023)*(.9+uWind*1.3),lean=uWind*(1.+4.*gu+1.*g2)+smoothstep(.4,1.3,uWind)*(3.+6.*gu);
+vec2 ga=gustAt(wp);float gu=ga.x,own=fract(sin(dot(wp,vec2(12.9898,78.233)))*43758.5453)*1.5,g2=.5+.5*sin(uT*2.3+uGust.z*1.4+ga.y*1.7+own);
+float os=sin(uT*1.5+uGust.z*1.8+ga.y+own)*(.9+uWind*1.3)*(.2+1.2*gu),lean=uWind*(.6+4.6*gu+1.6*g2*gu)+smoothstep(.4,1.3,uWind)*(1.5+8.*gu);
 vec2 bw=wd*(lean+os*.55)+pp*os*.25+(1.-wl)*vec2(.7071,-.7071)*os*.6;
 vec3 lb=toL*vec3(bw*prof,0.);transformed.xy+=lb.xy;transformed.z-=min(dot(lb.xy,lb.xy)/(2.*max(z,4.)),z*.3);
-float fl=sw*smoothstep(.12,.45,wh)*(uWind*uWind*.9+uWind*.35);
+float fl=sw*smoothstep(.12,.45,wh)*(uWind*uWind*.9+uWind*.35)*(.15+1.35*gu);
 if(fl>0.){vec3 q=transformed*.37+vec3(wp*.05,0.);
-transformed+=vec3(sin(uT*(5.+uWind*6.)+q.x+q.y*1.3),sin(uT*(5.7+uWind*6.)+q.y+q.z*1.7),.6*sin(uT*(6.3+uWind*5.)+q.z+q.x*1.1))*fl;}
+transformed+=vec3(sin(uT*5.+uGust.z*6.+q.x+q.y*1.3),sin(uT*5.7+uGust.z*6.+q.y+q.z*1.7),.6*sin(uT*6.3+uGust.z*5.+q.z+q.x*1.1))*fl;}
 vec2 pw=vec2(0.);for(int i=0;i<16;i++){vec4 q=uPush[i];if(q.w<=0.)continue;vec2 d=wp-q.xy;float l=length(d);if(l<q.z&&l>.001)pw+=d/l*(1.-l/q.z)*q.w;}
 if(dot(pw,pw)>0.){vec3 lp=toL*vec3(pw,0.);float hp=z/HP,k=(hp*hp*1.6+hp*.3)*sw*18.;transformed.xy+=lp.xy*k;transformed.z-=length(lp.xy)*k*.25;}}`:''))
       .replace('#include <project_vertex>',`#include <project_vertex>
@@ -79,7 +100,8 @@ vWx=(modelMatrix*w).xyz;}`);
 ${grain?`vec2 gp=vWx.xy+vWx.z*vec2(.63,-.41);float gr=wxn(gp*.55)*.5+wxn(gp*1.3)*.5;diffuseColor.rgb*=${ground?'.87+.26*gr':'.48+.62*gr+.42*smoothstep(.25,.75,wxn(gp*.19+wxn(gp*.42)*1.6))'};`:''}
 ${ground?'{float hz=clamp(vWx.z/5.,-1.,1.);diffuseColor.rgb*=hz>0.?mix(vec3(1.),vec3(1.12,1.09,.94),hz):mix(vec3(1.),vec3(.84,.9,.94),-hz);}':''}
 diffuseColor.rgb*=1.-uWet*(${ground?'.24':'.14'});
-${ground?`float pud=smoothstep(.62,.76,wxn(vWx.xy*.021+7.)*.75+n*.25+smoothstep(-1.,-3.5,vWx.z)*.32)*smoothstep(.15,.8,uWet)*(1.-uw);
+${ground?`/* Z-231: lava in the cracks of the Last Night glows of itself: the picture marks it (alpha .39) */float lava=smoothstep(.62,.45,diffuseColor.a);totalEmissiveRadiance+=diffuseColor.rgb*lava*(.85+.25*sin(uT*1.3+vWx.x*.02+vWx.y*.031));
+float pud=smoothstep(.62,.76,wxn(vWx.xy*.021+7.)*.75+n*.25+smoothstep(-1.,-3.5,vWx.z)*.32)*smoothstep(.15,.8,uWet)*(1.-uw);
 if(pud>0.){vec2 c=vWx.xy/15.,i=floor(c),f=fract(c)-.5-.28*(vec2(wxh(i),wxh(i+9.))-.5);float ph=fract(uT*1.15+wxh(i+3.)),rr=length(f);
 float ring=smoothstep(.045,0.,abs(rr-ph*.42))*(1.-ph)*uRain;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.46,.56,.66),pud*.55)+ring*pud*.5;}`:''}
 float sn=uSnow*(1.-uw)*smoothstep(.28,.62,up${ground?'':'*.9'}+(n-.5)*.5-(1.-uSnow)*.55);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.96,1.)*(.93+.1*n),sn*${ground?(grain?'mix(.4,.84,smoothstep(.8,.96,diffuseColor.a))*(.86+.2*n)':'(.5+.2*n)'):'.94'});

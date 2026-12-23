@@ -16,11 +16,12 @@ export function bigBlocks(v,lit){let g=BIG.get(v);if(g)return g;const s=v.size*2
     if(f)rows.push({w:s,d:s,h:s,c:Math.round(q.r/q.n)<<16|Math.round(q.g/q.n)<<8|Math.round(q.b/q.n),x:(q.x+.5)*s,y:(q.y+.5)*s,z:(q.z+.5)*s,f,lit})}
   g=joinGeo(rows);BIG.set(v,g);return g}
 /* the body as it stands now, in one geometry (position, normal, color, lit: what joinMat draws). own: how much of its own light the block
-   body and the drawn head have (CHAR_GLOW and VOX_GLOW in voxel.js). Sparks, flames and strings are left out, they are a pixel at that size */
+   body and the drawn head have (CHAR_GLOW and VOX_GLOW in voxel.js). Sparks, flames and strings are left out, they are a pixel at that size
+   (a flame is a picture and has no normals: taking one for a part of the body stopped the whole 3D view) */
 export function oneBody(root,own){root.updateMatrixWorld(true);IN.copy(root.matrixWorld).invert();const got=[];let nv=0,ni=0;
   const walk=o=>{if(!o.visible||o.userData.xr)return;
     if(o.isMesh){const m=o.material,u=m.userData,v=o.userData.vox,loose=u.mark&&u.nomark;let g=null,lit=-1,glow=0;
-      if(v){g=bigBlocks(v,own.head)}else if(!o.isInstancedMesh&&!loose){g=o.geometry;if(!g.attributes.lit){lit=own.body;glow=m.isMeshBasicMaterial?1:0}}
+      if(v){g=bigBlocks(v,own.head)}else if(!o.isInstancedMesh&&!loose&&o.geometry.attributes.normal){g=o.geometry;if(!g.attributes.lit){lit=own.body;glow=m.isMeshBasicMaterial?1:0}}
       if(g){M4.multiplyMatrices(IN,o.matrixWorld);got.push({g,m:M4.clone(),c:m.color,lit,glow});nv+=g.attributes.position.count;ni+=g.index.count}}
     for(const c of o.children)walk(c)};
   walk(root);

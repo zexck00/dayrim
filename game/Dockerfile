@@ -2,8 +2,8 @@ FROM node:22-alpine
 WORKDIR /app
 COPY server/package.json server/package-lock.json server/
 RUN cd server && npm ci --omit=dev
-COPY server/index.js server/sim.js server/sim-glue.js server/sync.js server/profiles.js server/
-COPY src/rig.js src/game.js src/
+COPY server/index.js server/sim.js server/sim-glue.js server/sync.js server/profiles.js server/versus.js server/
+COPY src/rig.js src/game.js src/versus.js src/
 COPY dayrim.html ./
 COPY assets ./assets
 ENV NODE_ENV=production PORT=8080 DATA_DIR=/data TRUST_PROXY=1
