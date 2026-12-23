@@ -21,7 +21,7 @@ The split below assumes these strengths. I don't know each person's skills, so s
 
 ## Progress snapshot — 2026-12-23, all 18 women redrawn, card and voxel body
 
-On `feature/aurora-horizon`. **This snapshot and all the ones below it from 2026-12-22 and 2026-12-23 (Z-216 to Z-254) are committed together on 2026-12-23, on the owner's word ("push and commit all this changes"). They are not on `dev`, so the public sites don't have them yet.** Where an older snapshot says "not committed when this was written", it now is.
+On `feature/aurora-horizon`. **This snapshot and all the ones below it from 2026-12-22 and 2026-12-23 (Z-216 to Z-254) are committed together on 2026-12-23, on the owner's word ("push and commit all this changes"). They are on `dev` since the same day (owner: "yes, push to dev"), which feeds the public test site; `main` and the main site don't have them.** Where an older snapshot says "not committed when this was written", it now is.
 
 - **Z-250, the other 17 women (steps 2 to 5 of [FEMALE_REDRAW_PLAN.md](FEMALE_REDRAW_PLAN.md)):** the owner looked at June and said go on. Willow, Riley, Agatha, Miriam, Nova, Vivian, Wren, Ember, Morgana, Lilith, Celeste, Ivy, Quinn, Pixie, Selene, Beatrix and Marina each have a new card, a new flat body and a new voxel body that show the same person, with a face of their own, new hair for 14 of them, and their own way to walk. Looks and movement only: when blows land, reach, damage and speed are as before. Picture: [female-cards-and-voxel.png](female-cards-and-voxel.png).
 - **Z-249, the sheet of all 40 cards** is made again with the 18 new ones: [character-cards.png](character-cards.png).
@@ -33,7 +33,7 @@ Checks on 2026-12-23: 1830 rule checks, 1014 story checks, 348 3D checks (10 new
 
 **Warnings:** the title art still shows the first designs (original art, not edited), and the voices were not changed. `docs/female-cards-and-voxel.png`, `character-cards.png` and `animals-cow-cat.png` are 3 to 4 MB each.
 
-**Next work:** the owner looks at the 17 women ([picture](female-cards-and-voxel.png)) and plays some of them, and looks at the cow and the cat; if those two are right, the other seven animals and the owner's own `.glb` models follow (Z-251). The owner also plays Mirror Jester (Z-252) and Z-221 to Z-248, on a real phone too; then a full `ai-trial.js` run, the drawing calls on Stages 9 and 10, and a push to `dev` when the owner wants this on the public sites.
+**Next work:** the owner looks at the 17 women ([picture](female-cards-and-voxel.png)) and plays some of them, and looks at the cow and the cat; if those two are right, the other seven animals and the owner's own `.glb` models follow (Z-251). The owner also plays Mirror Jester (Z-252) and Z-221 to Z-248, on a real phone too; then a full `ai-trial.js` run, the drawing calls on Stages 9 and 10, and `main` when the owner wants this on the main site.
 
 ## Progress snapshot — 2026-12-23, June drawn anew, the animal editor, cow and cat
 
