@@ -699,6 +699,13 @@ function freeSpot(x,y,r=14){if(!blocked(x,y,r)&&!hardIn(x,y,r*.7))return{x,y};co
 function dryNear(x,y,r=14){if(!blocked(x,y,r)&&!wetAt(x,y)&&!hardIn(x,y,r*.7))return{x,y};const tx=x/T|0,ty=y/T|0;
   for(let d=1;d<=14;d++){let best=null,bd=Infinity;for(let j=-d;j<=d;j++)for(let i=-d;i<=d;i++){if(Math.max(Math.abs(i),Math.abs(j))!==d)continue;const cx=(tx+i+.5)*T,cy=(ty+j+.5)*T;if(blocked(cx,cy,r)||wetAt(cx,cy)||hardIn(cx,cy,r*.7))continue;const k=Math.hypot(cx-x,cy-y);if(k<bd){bd=k;best={x:cx,y:cy}}}if(best)return best}
   return freeSpot(x,y,r)}
+/* The way out of the water on foot, round rocks and banks: the farthest spot in plain reach on the shortest way to dry open ground; null when no
+   land can be reached. dryNear alone is a straight line, and a few villagers walked against a wall for ever */
+function wadeOut(c){const r=c.r,X=i=>(i%MW+.5)*T,Y=i=>((i/MW|0)+.5)*T,free=(x,y)=>!blocked(x,y,r)&&!hardIn(x,y,r*.7),s=(c.y/T|0)*MW+(c.x/T|0),from=new Map([[s,-1]]),Q=[s];let end=-1;
+  for(let q=0;q<Q.length&&q<1600&&end<0;q++){const k=Q[q];for(const d of [1,-1,MW,-MW]){const n=k+d;if(from.has(n)||n<MW||n>=MW*(MH-1)||n%MW===0||n%MW===MW-1||!free(X(n),Y(n))||hardIn((X(n)+X(k))/2,(Y(n)+Y(k))/2,r*.7))continue;from.set(n,k);if(!wetAt(X(n),Y(n))){end=n;break}Q.push(n)}}
+  if(end<0)return null;const L=[];for(let k=end;k>=0;k=from.get(k))L.push(k);
+  for(const k of L){const x=X(k),y=Y(k),n=Math.ceil(Math.hypot(x-c.x,y-c.y)/8);let ok=true;for(let i=1;i<=n&&ok;i++)ok=free(c.x+(x-c.x)*i/n,c.y+(y-c.y)*i/n);if(ok)return{x,y}}
+  return{x:X(s),y:Y(s)}}
 /* Teleport: jump next to any teammate (online or AI) from the party list. One shared 60 second cooldown. */
 const TELEPORT_CD=60;
 const canTeleportTo=(p,q)=>!G.pvp&&!!p&&!!q&&q!==p&&!(q.deadT>0||q.respawnT>0)&&!(p.deadT>0||p.respawnT>0)&&!((p.tpT||0)>0)&&G.mode==='play';
@@ -2439,11 +2446,12 @@ function throwKit(a,side,d,from,col,F){const to=a.char?abilAim(a):{x:G.p.x,y:G.p
     pool:F.pool?{r:F.pool,t:F.t,dps:d*F.dps}:undefined});sfx('bolt')}
 function updateMove(a,dt){const mv=a.mv;if(!mv)return;mv.t+=dt;const M=KIT[mv.key][mv.id];while(mv.hit<M.hits.length&&mv.t>=M.hits[mv.hit]*mv.dur){fireMove(a,mv,mv.hit);mv.hit++}if(mv.t>=mv.dur)a.mv=null}
 function doMove(id){const p=G.p;if(p.carry||!kitOf(p)||p.guard||p.mv||p.stunT>0)return;if(id==='special'){if((p.specT||0)>0)return;p.specT=SPECIAL_CD*cdMulOf(p);G.banner=null}startMove(p,id,mouseAimX());if(id==='special')addLog('Special attack used. Ready again in '+Math.round(SPECIAL_CD*p.s.cdMul)+' seconds.')}
-/* fingers aim by themselves at the nearest enemy, except in third and first person, where the crosshair does (owner 2026-12-23) */
-/* Touch screens (owner 2026-12-24: "enable view when touching the screen at centre, it acts like view in cursor for pc ... if there is no touch, it will not
-   change the view"): a finger on the picture is the cursor (ui.js curAt), and where it was left it stays: x, y from the hero. The aim is automatic
-   only until the first such touch of a run */
-const touchCur={on:false,x:0,y:0,G:null};
+/* Touch screens seen from above (owner 2026-12-24, after playing it: the target "should be controlled by direction of the movement, the left hand, so right hand is
+   for adjusting the view/camera only"): the aim is the way the stick last went (a: ui.js curStep), in every kind of graphics. In third and first person it is
+   the crosshair's, and in relax mode nobody aims */
+const touchCur={on:false,a:0,G:null};
+/* how far a finger moved the view from the hero: px, py in the picture's pixels, x, y on the ground (ui.js viewStep). Always 0 with a mouse and on the server */
+const viewPan={px:0,py:0,x:0,y:0};
 const touchAuto=()=>touchMode&&!(G.p&&G.p.pov)&&!touchCur.on;
 const mouseAimX=()=>{const p=G.p;return touchAuto()?p.x+Math.cos(p.face):mouse.x};
 /* ---------- Abilities ----------
@@ -3202,14 +3210,14 @@ function updateNpcs(dt){const boss=!!G.boss;G.quipT-=dt;for(const p of G.players
     if(!threat)threat=fearedPlayer(c);
     if(threat||c.scare>0){const from=threat||p,a=Math.atan2(c.y-from.y,c.x-from.x)+Math.sin(G.t*3+c.walk)*.5,sp=c.sp*2.4;const hit=move(c,Math.cos(a)*sp*dt,Math.sin(a)*sp*dt);c.dx=Math.cos(a);c.dy=Math.sin(a);c.walk+=dt*14;if(hit){c.kx+=rnd(-90,90);c.ky+=rnd(-90,90)}if(threat&&threat!==p&&Math.random()<.008)say(c,'danger');continue}
     // the falconer stays at the camp, and walks back to it after a fright
-    if(c.campX!==undefined){const d=Math.hypot(c.campX-c.x,c.campY-c.y);c.t=1;if(d>10){c.dx=(c.campX-c.x)/d;c.dy=(c.campY-c.y)/d}else c.dx=c.dy=0}
-    if(c.t<=0){c.t=rnd(2,6);const a=pick([[1,0],[-1,0],[0,1],[0,-1],[0,0]]);c.dx=a[0];c.dy=a[1];
-      /* a villager who fled into the water wades back to land */
-      if(!(c.sw>0)&&wetAt(c.x,c.y)&&Math.random()<.8){const o=dryNear(c.x,c.y,c.r),b=Math.atan2(o.y-c.y,o.x-c.x);c.dx=Math.cos(b);c.dy=Math.sin(b);c.t=1}}
+    if(c.campX!==undefined){const d=Math.hypot(c.campX-c.x,c.campY-c.y);c.t=1;if(d>10||d>1&&wetAt(c.x,c.y)){c.dx=(c.campX-c.x)/d;c.dy=(c.campY-c.y)/d}else c.dx=c.dy=0}
+    if(c.t<=0){c.t=rnd(2,6);const a=pick([[1,0],[-1,0],[0,1],[0,-1],[0,0]]);c.dx=a[0];c.dy=a[1]}
+    /* a villager who fled into the water, or whose swim is over, wades out by the shortest way; one with a camp goes straight for the camp unless something stands in between */
+    if(c.sw>0||!wetAt(c.x,c.y))c.wt=c.wb=0;else if(c.campX===undefined||c.wb){c.wt=(c.wt||0)-dt;if(c.wt<=0){const o=wadeOut(c),d=o?Math.hypot(o.x-c.x,o.y-c.y):0;c.wa=d>1?Math.atan2(o.y-c.y,o.x-c.x):rnd(0,Math.PI*2);c.wt=d>1?clamp(d/c.sp,.1,1):.6}c.dx=Math.cos(c.wa);c.dy=Math.sin(c.wa);c.t=Math.max(c.t,.1)}
     /* calm villagers stop at the water's edge, or go in for a swim and come out again */
     if(c.sw>0&&(c.sw-=dt)<=0)c.t=0;
     if((c.dx||c.dy)&&!(c.sw>0)&&!wetAt(c.x,c.y)&&wetAt(c.x+c.dx*NPC_SHORE,c.y+c.dy*NPC_SHORE)){if(c.campX===undefined&&deepAt(c.x+c.dx*60,c.y+c.dy*60)&&Math.random()<NPC_SWIM.go){c.sw=rnd(...NPC_SWIM.t);c.t=2.5}else{c.dx=c.dy=0;c.t=Math.min(c.t,.6)}}
-    if(c.dx||c.dy){const before=[c.x,c.y];const k=deepAt(c.x,c.y)?NPC_SWIM.mul:1,hit=move(c,c.dx*c.sp*k*dt,c.dy*c.sp*k*dt);c.walk+=dt*8;if(hit&&before[0]===c.x&&before[1]===c.y)c.t=0}
+    if(c.dx||c.dy){const before=[c.x,c.y];const k=deepAt(c.x,c.y)?NPC_SWIM.mul:1,hit=move(c,c.dx*c.sp*k*dt,c.dy*c.sp*k*dt);c.walk+=dt*8;if(hit&&c.campX!==undefined&&wetAt(c.x,c.y))c.wb=1;if(hit&&before[0]===c.x&&before[1]===c.y){c.t=0;c.wb=1;c.wa=rnd(0,Math.PI*2);c.wt=.4}}
     if(G.quipT<=0&&dist(c,p)<120&&c.qt<=0){const hero=factionOf(p.char)==='hero',n=nightness(G.hour);const kind=(p.killerT||0)>0?'killer':boss?'boss':p.hp<p.s.maxHp*.35?'lowHp':G.gate.open&&Math.random()<.3?'gate':Math.random()<.4?(hero?'hero':'villain'):(n>.5?'idleNight':'idleDay');say(c,kind);G.quipT=rnd(4,8)}
   }
   G.npcs=G.npcs.filter(c=>!c.dead);
@@ -3223,9 +3231,9 @@ function trail(s,dt){const c=s.col||'255,200,120',f=s.fx;s.age=(s.age||0)+dt;s.t
 function tickFx(dt){for(const f of G.fx){f.t-=dt;if(f.k==='p'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92}}G.fx=G.fx.filter(f=>f.t>0);
   for(const f of G.fx){if(f.k==='g'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.93;f.vy*=.93}else if(f.k==='blood'||f.k==='gib'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vz+=760*dt;f.z+=f.vz*dt;if(f.spin)f.rot+=f.spin*dt;if(f.z>=0&&f.vz>0){if(f.k==='blood'){if(Math.random()<GORE.mark)addDecal(f.x,f.y,f.s*rnd(.9,2.2),false);f.t=0}else{addDecal(f.x,f.y,f.s*.8,false);f.vz*=-.32;f.vx*=.5;f.vy*=.5;f.spin*=.5;f.z=0}}}}
   for(const x of G.texts){x.t-=dt;x.y-=34*dt}G.texts=G.texts.filter(x=>x.t>0);G.shake*=Math.pow(.002,dt);
-  const c=G.cam,p=G.p,up=30+(G.relax?(p.fz||0)*.8:0);c.x+=(p.x-c.x)*Math.min(1,dt*8);c.y+=(p.y-up-c.y)*Math.min(1,dt*8);
+  const c=G.cam,p=G.p,up=30+(G.relax?(p.fz||0)*.8:0),gx=p.x+viewPan.x,gy=p.y-up+viewPan.y;c.x+=(gx-c.x)*Math.min(1,dt*8);c.y+=(gy-c.y)*Math.min(1,dt*8);
   /* the view never trails further than this behind you, however fast you run (a sprinting wolf used to leave the screen) */
-  const lx=p.x-c.x,ly=p.y-up-c.y,ld=Math.hypot(lx,ly);if(ld>CAM_LEASH){c.x=p.x-lx/ld*CAM_LEASH;c.y=p.y-up-ly/ld*CAM_LEASH}}
+  const lx=gx-c.x,ly=gy-c.y,ld=Math.hypot(lx,ly);if(ld>CAM_LEASH){c.x=gx-lx/ld*CAM_LEASH;c.y=gy-ly/ld*CAM_LEASH}}
 const CAM_LEASH=70;
 function steer(e,dt,sp,seen){const a=seen?Math.atan2(G.p.y-e.y,G.p.x-e.x):flowAngle(e);if(a===null||a===undefined)return;const sp2=sp*(e.slowT>0?.6:1);e.ang=a;move(e,Math.cos(a)*sp2*dt,Math.sin(a)*sp2*dt);e.walk=(e.walk||0)+dt*(sp2/18);e.moving=true}
 /* Enemy behaviour, all tuned here. Every attack still shows a wind-up: tracking stops before the hit, so a late dodge always works. */
@@ -3337,7 +3345,7 @@ function relaxSpot(from,min=0,max=Infinity){const W=G.w;let best=null,bd=-1;
   // a ring close by (the bike next to you) is looked for round the first place; anywhere else, among all the open tiles
   const near=max<1e6&&from.length;for(let i=0;i<(near?600:400);i++){let c;if(near){const a=Math.random()*TAU,d=min+Math.random()*(max-min);c=idx(clamp((from[0].x+Math.cos(a)*d)/T|0,0,MW-1),clamp((from[0].y+Math.sin(a)*d)/T|0,0,MH-1))}else c=pick(W.open);
     const tx=c%MW,ty=c/MW|0;if(tx<3||ty<3||tx>MW-4||ty>MH-4||W.ground[c]===3||W.ground[c]===4||W.thicket&&W.thicket[c])continue;
-    const o={x:(tx+.5)*T,y:(ty+.5)*T};if(inCave(o)||blocked(o.x,o.y,16))continue;const d=from.length?Math.min(...from.map(f=>Math.hypot(f.x-o.x,f.y-o.y))):0;
+    const o={x:(tx+.5)*T,y:(ty+.5)*T};if(inCave(o)||blocked(o.x,o.y,16)||hardIn(o.x,o.y,near&&i<450?46:16)/* room to walk round the bike */)continue;const d=from.length?Math.min(...from.map(f=>Math.hypot(f.x-o.x,f.y-o.y))):0;
     if(d>=min&&d<=max)return o;if(d<=max&&d>bd){bd=d;best=o}}
   return best||freeSpot((MW/2|0)*T,(MH/2|0)*T)}
 function relaxRun(name){G=baseState(false);G.p=freshPlayer(name);G.p.weapon='fists';G.p.weapons=['fists'];G.players=[G.p];recalc();relaxEnter();fillUp(G.p)}
@@ -3353,7 +3361,7 @@ function relaxEnter(){const p=G.p,P=RELAX.place;G.relax={t:0,found:false,togethe
   G.relax.mate={name:'Friend',art:RELAX.mate.art,x:m.x,y:m.y,r:9,home:{x:m.x,y:m.y},dx:0,dy:1,walk:0,moving:false,follow:false,seat:false,z:0,wt:2};
   G.cam={x:p.x,y:p.y};updateFlow()}
 /* the player's own wishes this frame: where to go, and up or down (Shift runs on foot) */
-function relaxInput(){const e=typeof relaxPovIn==='function'?cineVec()||relaxPovIn():null,v=e||moveVec(),t=typeof relaxPadIn==='function'?relaxPadIn():{};return{x:v.x,y:v.y,up:keys.has('Space')||!!t.up,down:keys.has('ShiftLeft')||keys.has('ShiftRight')||keys.has('KeyC')||!!t.down,/* the Fly button on touch screens: one tap for the three of Space */fly:!!t.fly,/* third person: S backs the bike up in a straight line */back:!!(e&&e.back)||!(e&&e.back!==undefined)&&typeof tpWant==='function'&&tpWant()&&(keys.has('KeyS')||keys.has('ArrowDown')||joy.on&&(joy.ry||0)>.7&&Math.abs(joy.rx||0)<.5)}}
+function relaxInput(){const e=typeof cineVec==='function'?cineVec():null,v=e||moveVec(),t=typeof relaxPadIn==='function'?relaxPadIn():{};return{x:v.x,y:v.y,up:keys.has('Space')||!!t.up,down:keys.has('ShiftLeft')||keys.has('ShiftRight')||keys.has('KeyC')||!!t.down,/* the Fly button on touch screens: one tap for the three of Space */fly:!!t.fly,/* third and first person: S backs the bike up in a straight line */back:!e&&typeof tpWant==='function'&&tpWant()&&(keys.has('KeyS')||keys.has('ArrowDown')||joy.on&&(joy.ry||0)>.7&&Math.abs(joy.rx||0)<.5)}}
 function relaxUpdate(dt,inp){const R=G.relax,p=G.p;G.t+=dt;R.t+=dt;G.hour=RELAX.hour;wxStep(dt);
   for(const c of G.w.cars){if(c.v){c.y+=c.s*dt;if(c.y<-60)c.y=MH*T+60;if(c.y>MH*T+60)c.y=-60}else{c.x+=c.s*dt;if(c.x<-60)c.x=MW*T+60;if(c.x>MW*T+60)c.x=-60}}
   relaxPlayer(p,dt,inp||relaxInput());relaxMate(dt);

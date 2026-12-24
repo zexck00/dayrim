@@ -26,7 +26,7 @@ function povFirst(){if(!G||G.mode!=='play'||!G.p||!tpWant()||store.get('dayrim-p
 /* zoomed in, the same hand movement turns the view less: by how much narrower the view is */
 const povZoomSens=()=>Math.tan(tpFov()/2)/Math.tan(TP_K.fov/2);
 /* dx, dy in screen pixels; right turns right, up looks up. A browser now and then reports one huge step: no single one counts for more than 250 */
-function tpLook(dx,dy){if(cineAny())return;/* the cinematic view is steered with the keys alone (views.js cineVec) */if(!(TP.k>0||tpWant())||G.mode!=='play'||!isFinite(dx)||!isFinite(dy)||!(dx||dy))return;povWake();TP.keep=null;const S=POV_SENS.k*povZoomSens();TP.mx+=clamp(dx,-250,250)*S;TP.my+=clamp(dy,-250,250)*S}
+function tpLook(dx,dy){if(cineAny())return;/* the cinematic view is steered with the keys alone (views.js cineVec) */if(!(TP.k>0||tpWant())||G.mode!=='play'||!isFinite(dx)||!isFinite(dy)||!(dx||dy))return;povWake();TP.keep=null;TP.lt=performance.now();const S=POV_SENS.k*povZoomSens();TP.mx+=clamp(dx,-250,250)*S;TP.my+=clamp(dy,-250,250)*S}
 /* once a frame, before the camera is worked out (tpCam): this frame's share of the movement still to come, for the aim, the camera and the head at once */
 const tpTurning=()=>Math.abs(TP.mx)+Math.abs(TP.my)+Math.abs(TP.nx)+Math.abs(TP.ny);
 /* how far down you can look: farther from the top of the watchtower, whose parapet would otherwise hide whoever stands within 360 units */
@@ -37,7 +37,7 @@ function tpSteer(dt){const Z=POV_AIM,dn=povDown(),m=tpTurning();if(m){const q=m<
    room, in the outer edge of the view, the view goes on turning that way (edgeV: at most so fast, in radians a second) */
 function tpFree(cx,cy){const r=canvas.getBoundingClientRect(),x=cx-r.left,y=cy-r.top;if(G.mode!=='play'){TP.cx=null;return}if(TP.cx!==null)tpLook(x-TP.cx,y-TP.cy);TP.cx=x;TP.cy=y}
 function tpEdge(dt){if(cineAny()||TP.cx===null||tpLocked()||!tpWant()||G.mode!=='play'||!document.hasFocus())return;const Z=POV_AIM,e=(v,m)=>{const u=v/m*2-1,q=(Math.abs(u)-1)/(Z.edge*2)+1;return q>0?Math.sign(u)*Math.min(1,q)*Math.min(1,q):0},
-  x=e(TP.cx,W),y=e(TP.cy,H),k=Z.edgeV*dt/TP_K.sens*POV_SENS.k*povZoomSens();if(x||y){povWake();TP.keep=null;TP.mx+=x*k;TP.my+=y*k*.4}}
+  x=e(TP.cx,W),y=e(TP.cy,H),k=Z.edgeV*dt/TP_K.sens*POV_SENS.k*povZoomSens();if(x||y){povWake();TP.keep=null;TP.lt=performance.now();TP.mx+=x*k;TP.my+=y*k*.4}}
 /* Who the crosshair is on: the nearest living enemy whose body, as drawn, is under it (with a little help for small, far ones),
    within reach and not behind a wall. Its size on screen comes from its feet and the top of its head. */
 const povVox=k=>FX3.layer&&FX3.layer.voxTop&&FX3.layer.voxTop(k);

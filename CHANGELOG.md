@@ -15,7 +15,12 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 - Some 3D pieces give a little the first time you use them on a stage. The barracks' chest, drawers, wardrobe and desk and the cracked boulders give a few coins. Apple trees, berry bushes and mushroom stumps drop food that restores life and stamina.
 - Pixel 3D is brighter and clearer, day and night. Trees, bushes, stones and lamp posts stand out from the ground, and the Midnight Warrens are dark but no longer black.
 - The flashlight (F) works in every graphics style and every view. It used to light up only in Voxel.
-- On touch screens, drag on the picture to look or aim, like the mouse on a computer. The view stays where you left it when you lift your finger. The lower left of the screen is still for walking.
+- On touch screens, seen from above, you aim the way you walk: the left hand moves you and turns the sight, and an attack finds an enemy that way. The right hand on the picture only moves the view, and it stays where you leave it. It is the same in Classic 2D, Pixel 3D and Voxel.
+- On touch screens in third and first person, drag on the picture to look round and aim, like the mouse on a computer. The view stays where you left it when you lift your finger.
+- The sight is brighter and clear in the middle. It used to be a dark disc over the thing you aim at.
+- Relax mode in first person: the mouse or a finger looks round, and the keys or the stick walk the way you look, as in the rest of the game.
+- On the bicycle in third and first person, W or the stick rides the way you look, and the view comes back to the front softly when you stop looking round. Seen from above, every key keeps its own direction, and the cinematic view is always steered by the keys or the stick alone.
+- Villagers who go for a swim come straight back to land afterwards. Now and then one stayed in the water for a long time.
 - Tap or click your round picture to open Skills.
 - The bicycle bell in Relax mode can be heard again: right click, B, or the Bell button on a phone.
 - Warzone starts in third person. V still goes through every view, Warzone remembers the one you choose there, and your own view and graphics come back after the match.

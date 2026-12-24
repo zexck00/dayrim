@@ -757,8 +757,8 @@ function drawAbility(q){const ab=abilityOf(q);if(!ab)return;if(q.cop&&!vxHero(q)
     else if(a.aim==='grab'){ring(a.x,a.y,20,.8)}
     else if(a.aim==='ally'){const x=a.x,y=a.y-82;ctx.fillStyle=rgba(.9);ctx.fillRect(x-3,y-9,6,18);ctx.fillRect(x-9,y-3,18,6);ring(a.x,a.y,24,.7)}
     else if(a.aim==='spot'){const pt=mine?clampRange(q,abilAim(q),ab.range):a;ring(pt.x,pt.y,ab.r,.85,true);ring(q.x,q.y,ab.range,.16,false)}
-    if(mine&&touchAuto()&&!touchAim&&(a.aim==='spot'||a.aim==='line'||ab.fx==='hurl'||ab.fx==='blitz')){ctx.setLineDash([]);ctx.font='700 11px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(20,13,7,.9)';const t='Touch the picture to aim';ctx.strokeText(t,q.x,q.y+22);ctx.fillStyle=rgba(1);ctx.fillText(t,q.x,q.y+22)}
-    else if(a.aim==='line'){let ang=a.a;if(mine){const m=abilAim(q);ang=Math.atan2(m.y-q.y,m.x-q.x)}const x=q.x+Math.cos(ang)*ab.len,y=q.y+Math.sin(ang)*ab.len,k=abilCharge(a,ab);ctx.setLineDash([8,6]);ctx.lineDashOffset=-spin*10;ctx.lineCap='round';lineTo(x,y-24,.25+.6*k,ab.w*.4+k*4)}
+    if(mine&&touchMode&&!q.pov&&!aimLock&&(a.aim==='spot'||a.aim==='line'||ab.fx==='hurl'||ab.fx==='blitz')){ctx.setLineDash([]);ctx.font='700 11px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(20,13,7,.9)';const t='Aim with the stick';ctx.strokeText(t,q.x,q.y+22);ctx.fillStyle=rgba(1);ctx.fillText(t,q.x,q.y+22)}
+    if(a.aim==='line'){let ang=a.a;if(mine){const m=abilAim(q);ang=Math.atan2(m.y-q.y,m.x-q.x)}const x=q.x+Math.cos(ang)*ab.len,y=q.y+Math.sin(ang)*ab.len,k=abilCharge(a,ab);ctx.setLineDash([8,6]);ctx.lineDashOffset=-spin*10;ctx.lineCap='round';lineTo(x,y-24,.25+.6*k,ab.w*.4+k*4)}
     else{const k=abilCharge(a,ab),pulse=.5+.5*Math.sin(G.t*5);
       if(ab.fx==='dual'){ring(q.x,q.y,26+3*pulse,.8);ring(q.x,q.y,40+6*pulse,.35,true);if(!reduced&&Math.random()<.5)feetP(q,'#b47cff')}
       else if(ab.fx==='brace')ring(q.x,q.y,ab.r,.55+.3*pulse);
@@ -1214,7 +1214,7 @@ function render(){
   hud();if(!touchMode)drawTrackNote();/* hudTouch says it at the side */
   if(G.p.ult)drawUlt(G.p.ult);
   {const bu=G.fx.find(f=>f.k==='bossult');if(bu)drawBossUlt(bu)}
-  if(!G.relax){if((aimHidden()||touchMode&&(tpWant()||touchCur.on))&&!cineOn()&&mouse.sx!==undefined&&!(tpWant()&&POV_IDLE.of>.02)&&!faceHot())drawCrosshair();if(tpWant())povOverlay()}
+  if(!G.relax){if((aimHidden()||touchMode&&(tpWant()||touchCur.on&&!(G.p.deadT>0||G.p.respawnT>0)))&&!cineOn()&&mouse.sx!==undefined&&!(tpWant()&&POV_IDLE.of>.02)&&!faceHot())drawCrosshair();if(tpWant())povOverlay()}
 }
 /* ---- Crosshairs (owner art, packed by tools/crosshairs.py into CROSSHAIR_URL) ----
    While playing with a mouse the system cursor is hidden and the game draws a crosshair of the hero's own: every hero
@@ -1239,12 +1239,15 @@ const XH_FORM={wolf:{id:49,col:'255,200,90'},truck:{id:46,col:'255,110,70'},bat:
 const XH_STAGE={1:['20,12,6',0],2:['20,12,6',0],3:['14,10,24',0],4:['246,238,220',1],5:['20,12,6',0],6:['20,12,6',0],7:['30,16,8',0],8:['246,238,220',1],9:['246,238,220',1],10:['246,238,220',1]};
 const XH={img:null,ok:false,cache:new Map(),kick:0,lastAtk:0};
 if(typeof CROSSHAIR_URL==='string'){XH.img=new Image();XH.img.onload=()=>{XH.ok=true};XH.img.src=CROSSHAIR_URL}
-/* one tinted crosshair: row (0 mask, 1 solid, 2 translucent), shape id, colour 'r,g,b'; cached per combination */
-function xhSprite(row,id,col){if(typeof col==='string'&&col[0]==='#'){const v=parseInt(col.slice(1,7),16);col=((v>>16)&255)+','+((v>>8)&255)+','+(v&255)}const key=row+'|'+id+'|'+col;let c=XH.cache.get(key);if(c)return c;const k=XH_IDS.indexOf(id);if(k<0||!XH.ok)return null;
+/* one tinted crosshair: row (0 mask, 1 solid, 2 translucent), shape id, colour 'r,g,b'; cached per combination. edge: only its frame, for the outline: the
+   see-through glass of the round ones, outlined eight times over, was a dark disc in front of what you aim at (owner 2026-12-24: "too dark, light it") */
+function xhSprite(row,id,col,edge){const key=row+'|'+id+'|'+col+(edge?'|e':'');let c=XH.cache.get(key);if(c)return c;const k=XH_IDS.indexOf(id);if(k<0||!XH.ok)return null;
   c=document.createElement('canvas');c.width=c.height=XH_CELL;const g=c.getContext('2d');g.drawImage(XH.img,k*XH_CELL,row*XH_CELL,XH_CELL,XH_CELL,0,0,XH_CELL,XH_CELL);
   const im=g.getImageData(0,0,XH_CELL,XH_CELL),d=im.data,[r,gg,b]=col.split(',').map(Number);
-  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const v=row===0?1:Math.min(1.1,d[i]/255*1.45+.12);d[i]=Math.min(255,r*v+(row===0?40:0));d[i+1]=Math.min(255,gg*v+(row===0?40:0));d[i+2]=Math.min(255,b*v+(row===0?40:0))}
+  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const v=row===0?1:Math.min(1,d[i]/255*.55+.68),m=row===0&&!edge?20:0,glass=d[i+3]<40/* the glass has 16, every frame 64 or more */;d[i]=Math.min(255,r*v+m);d[i+1]=Math.min(255,gg*v+m);d[i+2]=Math.min(255,b*v+m);d[i+3]=glass?edge?0:10:edge||row===1?255:Math.min(255,d[i+3]*(row===2?1.7:1.9))}
   g.putImageData(im,0,0);if(XH.cache.size>400)XH.cache.clear();XH.cache.set(key,c);return c}
+/* the sight's own colour at full strength and a little lighter: it keeps its hue and reads on grass, snow and at night */
+function xhLight(col){if(col[0]==='#'){const v=parseInt(col.slice(1,7),16);col=[(v>>16)&255,(v>>8)&255,v&255].join()}const q=col.split(',').map(Number),t=255/Math.max(1,...q),c=q.map(v=>v*t),l=c[0]*.299+c[1]*.587+c[2]*.114,k=clamp((195-l)/(255-l),0,.2);return c.map(v=>Math.round(v+(255-v)*k)).join()}
 /* which crosshair this moment calls for */
 function xhPick(p){const set=XHAIR[p.char]||XH_KIND[(WEAPONS[p.weapon]||{}).m]||XH_KIND.melee,hero=set.c||spellCol(p.char,'orb')||'240,194,60';
   if(typeof wolfForm==='function'&&wolfForm(p))return{row:0,id:XH_FORM.wolf.id,col:XH_FORM.wolf.col,glow:1};
@@ -1266,12 +1269,12 @@ function drawCrosshair(){const pv=tpWant()&&TP.k>.5,r=pv?null:canvas.getBounding
   let sc=XH_SIZE*(foe?.88:1)*(1+.22*XH.kick),rot=0,alpha=1;
   if(pk.charge!==undefined){sc*=1.35-.45*Math.min(1,pk.charge);rot=reduced?0:G.t*(pk.ready?2.5:1.2);if(pk.ready&&!reduced)sc*=1+.06*Math.sin(G.t*14)}
   if(pk.row===0&&!reduced)sc*=1+.05*Math.sin(G.t*6);
-  const spr=xhSprite(pk.row,pk.id,pk.col);if(!spr)return;ctx.save();ctx.translate(Math.round(x*dpr)/dpr,Math.round(y*dpr)/dpr);if(rot)ctx.rotate(rot);ctx.imageSmoothingEnabled=false;const h=sc/2;
-  // a wide dark outline on every stage (owner request 2026-12-02), so the shape reads on bright ground; a thin light line inside it on
+  const col=xhLight(pk.col),spr=xhSprite(pk.row,pk.id,col);if(!spr)return;ctx.save();ctx.translate(Math.round(x*dpr)/dpr,Math.round(y*dpr)/dpr);if(rot)ctx.rotate(rot);ctx.imageSmoothingEnabled=false;const h=sc/2;
+  // a dark outline on every stage (owner request 2026-12-02), so the shape reads on bright ground; a thin light line inside it on
   // dark stages and at night; red over an enemy
-  const soft=pk.row===2,ring=(im,d,al)=>{if(!im)return;ctx.globalAlpha=al;for(const [dx,dy] of XH_RING)ctx.drawImage(im,-h+dx*d,-h+dy*d,sc,sc)},dark=xhSprite(0,pk.id,'10,6,4');
-  ring(dark,3.5,soft?.28:.5);ring(dark,2,soft?.5:1);if(foe)ring(xhSprite(0,pk.id,'214,40,34'),1.5,.95);else if(lightInk)ring(xhSprite(0,pk.id,ink),1,.5);
-  if(pk.glow){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.2+(reduced?0:.08*Math.sin(G.t*5));const gl=xhSprite(0,pk.id,pk.col);ctx.drawImage(gl,-h*1.2,-h*1.2,sc*1.2,sc*1.2);ctx.globalCompositeOperation='source-over'}
+  const soft=pk.row===2,ring=(im,d,al)=>{if(!im)return;ctx.globalAlpha=al;for(const [dx,dy] of XH_RING)ctx.drawImage(im,-h+dx*d,-h+dy*d,sc,sc)},dark=xhSprite(0,pk.id,'10,6,4',true);
+  ring(dark,2.5,soft?.08:.14);ring(dark,1.25,soft?.35:.62);if(foe)ring(xhSprite(0,pk.id,'224,44,36',true),1.5,.95);else if(lightInk)ring(xhSprite(0,pk.id,ink,true),1,.35);
+  if(pk.glow){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.2+(reduced?0:.08*Math.sin(G.t*5));const gl=xhSprite(0,pk.id,col);ctx.drawImage(gl,-h*1.2,-h*1.2,sc*1.2,sc*1.2);ctx.globalCompositeOperation='source-over'}
   if(soft){ctx.globalAlpha=1;ctx.drawImage(spr,-h,-h,sc,sc)}
   ctx.globalAlpha=alpha;ctx.drawImage(spr,-h,-h,sc,sc);ctx.restore()}
 /* Fullscreen ultimate: world dims and nearly stops, a character banner slashes across, then flash and shockwaves */

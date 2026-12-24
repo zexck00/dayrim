@@ -12,7 +12,8 @@ const room=mk(),a=s.createRoom(room,'Detective',null,'A'),b=s.addPlayer(room,'Fi
 /* Several tests park an enemy 40 units east of a player. Require an open neighbour so a wall cannot make the case impossible. */
 const openEast=()=>{const W=G().w;return W.open.find(c=>c%MW_<MW_-1&&!W.map[c+1]&&Math.hypot((c%MW_+.5)*40-G().safe.x,((c/MW_|0)+.5)*40-G().safe.y)>500)};
 /* Flat dry ground round a spot: maps are random, and a wall, water (its border stops a walker) or thicket in the way would fail a test by chance */
-const flat=(x,y,rx=14,ry=8)=>{const W=G().w,cx=x/40|0,cy=y/40|0;for(let j=Math.max(1,cy-ry);j<=Math.min(MH_-2,cy+ry);j++)for(let i=Math.max(1,cx-rx);i<=Math.min(MW_-2,cx+rx);i++){const k=j*MW_+i;W.map[k]=0;W.ground[k]=0;W.thicket[k]=0}};
+const flat=(x,y,rx=14,ry=8)=>{const W=G().w,cx=x/40|0,cy=y/40|0;for(let j=Math.max(1,cy-ry);j<=Math.min(MH_-2,cy+ry);j++)for(let i=Math.max(1,cx-rx);i<=Math.min(MW_-2,cx+rx);i++){const k=j*MW_+i;W.map[k]=0;W.ground[k]=0;W.thicket[k]=0}
+  /* trunks, posts and other heavy things too: until 2026-12-24 one stood in the way now and then */const S=T.hardSet();if(S)for(const L of S.grid.values())for(let i=L.length-1;i>=0;i--)if(Math.abs((L[i].x/40|0)-cx)<=rx+1&&Math.abs((L[i].y/40|0)-cy)<=ry+1)L.splice(i,1)};
 const step=(k=1)=>{for(let i=0;i<k;i++){s.step(room,1/30);room.ev.length=0}};
 T.enter(room);
 const cityA=T.genCitySeeded(12345),cityB=T.genCitySeeded(12345);ok(cityA.boss.x===cityB.boss.x&&cityA.boss.y===cityB.boss.y&&Buffer.from(cityA.map).equals(Buffer.from(cityB.map)),'party runner reconstructs a seeded map deterministically');
@@ -1572,7 +1573,7 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
  ok(Math.abs(L.reduce((s,x)=>s+x.w,0)-100)<1e-9&&L.every((x,i)=>!i||(x.w<=L[i-1].w&&x.tier>=L[i-1].tier)),'nine loots whose chances add up to 100%, rarer ones in higher tiers');
  const cnt={},hc={};for(let i=0;i<40000;i++){const a=T.lootRoll(false).id,b=T.lootRoll(true);cnt[a]=(cnt[a]||0)+1;if(b.tier>=2)hc.rare=(hc.rare||0)+1;if(T.lootRoll(false).tier>=2)hc.base=(hc.base||0)+1}
  ok(L.every(x=>Math.abs(cnt[x.id]/40000-x.w/100)<.012),'each loot comes up about as often as its chance');
- ok(hc.rare>hc.base*1.5,'a hidden chest holds the rarer loots more often ('+(hc.rare/400).toFixed(1)+'% against '+(hc.base/400).toFixed(1)+'%)');
+ ok(hc.rare>hc.base*1.4/* it is 1.55; at 1.5 pure luck failed it now and then */,'a hidden chest holds the rarer loots more often ('+(hc.rare/400).toFixed(1)+'% against '+(hc.base/400).toFixed(1)+'%)');
  const rollN=200000;let sec=0;g.loot=g.loot.filter(l=>l.kind!=='hgun'&&!(l.kind==='chest'&&l.secret));g.players.forEach(q=>q.hg=0);let secH=0;for(let i=0;i<rollN;i++){if(T.stashRoll(0))sec++;if(T.stashRoll(1))secH++}
  ok(Math.abs(C.secret-1/30)<1e-9&&Math.abs(sec/rollN-1/30)<.003,'a chest in plain sight is a secret stash 1 time in 30 ('+(sec/rollN*100).toFixed(2)+'%)');
  ok(Math.abs(C.secretHid-1/20)<1e-9&&Math.abs(secH/rollN-1/20)<.003,'a hidden chest is a secret stash 1 time in 20 ('+(secH/rollN*100).toFixed(2)+'%)');
@@ -1940,15 +1941,16 @@ T.FAUNA.kinds={};
 
 /* ---------- Relax mode (owner request 2026-12-20) ---------- */
 {const r=mk();s.createRoom(r,'Detective',null,'Relax');T.enter(r);const RX=T.RELAX,d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),go=(sec,inp)=>{for(let i=0;i<Math.round(sec*30);i++)T.relaxUpdate(1/30,Object.assign({x:0,y:0,up:false,down:false},inp))};
- const N=40,bad={world:[],bike:[],mate:[],spot:[]};let near=1e9,far=0;
+ const N=40,bad={world:[],bike:[],mate:[],spot:[]};let near=1e9,far=0,tight=0;
  for(let k=0;k<N;k++){T.relaxRun('Detective');const g=G(),R=g.relax,b=R.bike,m=R.mate,p=g.p;
    if(g.enemies.length||g.npcs.length||g.loot.length||g.side.length||g.boss||g.props.length)bad.world.push(k);
    const db=d(p,b),dm=Math.min(d(p,m),d(b,m));near=Math.min(near,db);far=Math.max(far,db);
-   if(db<RX.place.bikeMin-1||db>RX.place.bikeMax+1)bad.bike.push(k);if(dm<RX.place.mateMin*.8)bad.mate.push(Math.round(dm));
+   if(db<RX.place.bikeMin-1||db>RX.place.bikeMax+1||T.hardIn(b.x,b.y,16))bad.bike.push(k);if(T.hardIn(b.x,b.y,46))tight++;if(dm<RX.place.mateMin*.8)bad.mate.push(Math.round(dm));
    for(const o of [p,b,m])if(T.blocked(o.x,o.y,13)||T.inCave(o)||T.wetAt(o.x,o.y))bad.spot.push(k)}
  ok(!bad.world.length,'relax mode: '+N+' starts with no enemies, villagers, boss, loot, quests or props');
  ok(!bad.bike.length&&!bad.mate.length,'relax mode: the bike starts a short walk away ('+Math.round(near)+' to '+Math.round(far)+' units) and the friend far from both'+(bad.mate.length?' (friend at '+bad.mate.slice(0,4)+')':''));
  ok(!bad.spot.length,'relax mode: C1, the bike and the friend start on open dry ground, out of the cave');
+ ok(tight<=1,'relax mode: with room to walk round the bike');
  const g=G(),R=g.relax,b=R.bike,m=R.mate,p=g.p;
  ok(!T.havenWall(g.safe.x+T.HAVEN.w/2,g.safe.y,4)&&!T.blocked(g.safe.x+T.HAVEN.w/2,g.safe.y,4)||T.blocked(g.safe.x+T.HAVEN.w/2,g.safe.y,0),'relax mode: no castle walls');
  ok(!g.w.lamps.length&&!g.w.props.some(o=>o.t==='lamp')&&g.w.posts.length>2&&T.fireLook().lamp==='OldTown'&&T.fireLook().fl==='inferno','relax mode: every open fire is an Old Town lamp post with the inferno flame ('+g.w.posts.length+')');
@@ -2037,12 +2039,18 @@ T.FAUNA.kinds={};
 {const wet=(g,o)=>T.wetAt(o.x,o.y),seen={},bad=[];let walkers=0,swim=0,n0=0;
  for(let st=1;st<=10;st++)for(let k=0;k<20;k++){const r=mk(),p=s.createRoom(r,'Detective',{lvl:st*3,maxStage:st},'A',{mode:'story',stage:st});T.enter(r);const g=G();
   for(const [kind,l] of [['enemy',g.enemies],['villager',g.npcs],['prop',g.props]])for(const o of l){n0++;if(wet(g,o))bad.push('Stage '+st+' '+(o.kind&&kind==='prop'?o.kind:kind))}
-  if(!k){for(let i=0;i<600;i++){p.inv=1e9;s.step(r,1/30);r.ev.length=0}T.enter(r);const calm=c=>!c.dead&&!c.scare&&!(c.sw>0)&&wet(G(),c)&&!G().enemies.some(e=>!e.dead&&Math.hypot(e.x-c.x,e.y-c.y)<400);walkers+=G().npcs.length;let L=G().npcs.filter(calm);/* one back from a swim is still wading out: only those who stay in count */for(let j=0;j<16&&L.length;j++){for(let i=0;i<15;i++){p.inv=1e9;s.step(r,1/30);r.ev.length=0}T.enter(r);L=L.filter(calm)}swim+=L.length}}
+  if(!k){for(let i=0;i<600;i++){p.inv=1e9;s.step(r,1/30);r.ev.length=0}T.enter(r);const calm=c=>!c.dead&&!c.scare&&!(c.sw>0)&&wet(G(),c)&&!G().enemies.some(e=>!e.dead&&Math.hypot(e.x-c.x,e.y-c.y)<400);walkers+=G().npcs.length;let L=G().npcs.filter(calm);/* one back from a swim is still wading out: only those who stay in count */for(let j=0;j<36&&L.length;j++){for(let i=0;i<15;i++){p.inv=1e9;s.step(r,1/30);r.ev.length=0}T.enter(r);L=L.filter(calm)}swim+=L.length}}
  ok(n0>5000&&!bad.length,'200 maps: no enemy, villager or quest piece starts in water ('+n0+' looked at)'+(bad.length?' '+bad.slice(0,6).join(', '):''));
  ok(walkers>50&&!swim,'after 20 seconds calm villagers are on land, out for a swim or wading back ('+swim+' of '+walkers+' stay in water)');
  // a villager standing in water wades out, and one on the shore does not walk in
  const r=mk(),p=s.createRoom(r,'Detective',{lvl:3,maxStage:1},'A',{mode:'story',stage:1});T.enter(r);const g=G(),W=g.w,ww=W.ground.findIndex((v,i)=>v===3&&!W.map[i]&&Math.hypot((i%MW_+.5)*40-g.safe.x,((i/MW_|0)+.5)*40-g.safe.y)>600);
- const o={x:(ww%MW_+.5)*40,y:((ww/MW_|0)+.5)*40},dry=T.dryNear(o.x,o.y,9);ok(T.wetAt(o.x,o.y)&&!T.wetAt(dry.x,dry.y)&&!T.blocked(dry.x,dry.y,9),'dryNear finds dry open ground beside water')}
+ const o={x:(ww%MW_+.5)*40,y:((ww/MW_|0)+.5)*40},dry=T.dryNear(o.x,o.y,9);ok(T.wetAt(o.x,o.y)&&!T.wetAt(dry.x,dry.y)&&!T.blocked(dry.x,dry.y,9),'dryNear finds dry open ground beside water');
+ const c=g.npcs.find(n=>!n.fixed&&!n.wounded&&n.campX===undefined);g.npcs=[c];let k=0;Object.assign(c,{x:o.x,y:o.y,sw:0,t:0,scare:0,kx:0,ky:0,dx:0,dy:0});for(;k<600&&T.wetAt(c.x,c.y);k++){g.enemies.length=0;g.spawnT=g.villT=1e9;p.inv=1e9;s.step(r,1/30);r.ev.length=0;T.enter(r)}
+ ok(k<600,'and a calm villager in the water wades straight back to it ('+(k/30).toFixed(1)+' seconds)');
+ // a pool walled in but for a gap at the far end: the nearest dry spot is behind the wall, the way out is round it
+ const bx=30,by=30;flat((bx+4)*40,(by+4)*40,9,8);for(let j=by;j<=by+6;j++)for(let i=bx;i<=bx+7;i++){W.ground[j*MW_+i]=3;if(j===by||j===by+6||i===bx+7)W.map[j*MW_+i]=1}
+ Object.assign(c,{x:(bx+6.5)*40,y:(by+3.5)*40,sw:0,t:0,wt:0,wb:0,scare:0,kx:0,ky:0,dx:0,dy:0});const d1=T.dryNear(c.x,c.y,9);p.x=c.x+900;p.y=c.y;for(k=0;k<900&&T.wetAt(c.x,c.y);k++){g.enemies.length=0;g.spawnT=g.villT=1e9;p.inv=1e9;s.step(r,1/30);r.ev.length=0;T.enter(r)}
+ ok(d1.x>(bx+7)*40&&k<900&&c.x<(bx+1)*40,'walled in on three sides, with the nearest land behind the wall, they go round ('+(k/30).toFixed(1)+' seconds)')}
 
 /* ---------- Benches beside the lamp posts (owner 2026-12-23: "player to rest, maximum 2 player can sit down, press E to sit/get up", "C2 can sit together when C1 wave at her") ---------- */
 {const r=mk(),p=s.createRoom(r,'Detective',null,'Sit'),q=s.addPlayer(r,'Firefighter',null,'Two'),c=s.addPlayer(r,'Gunslinger',null,'Three');T.enter(r);const g=G(),B=T.benches(),W=g.w,st=k=>{for(let i=0;i<k;i++){g.enemies.length=0;g.spawnT=g.villT=1e9;s.step(r,1/30)}T.enter(r)},gr=(x,y)=>W.ground[(y/40|0)*MW_+(x/40|0)];

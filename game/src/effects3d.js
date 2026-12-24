@@ -369,8 +369,8 @@ function vxInView(o){const f=W3.f;if(o===G.p&&fpOn()/* its middle is behind its 
    for 0.3 s of running one way and the mouse lean (24) ignores flicks; both are smoothed on their own springs, so no target
    jerks the view. A new zone must hold 1 s before the view starts to change. ---- */
 const VCAM_K={wPos:7,wDist:4,dead:8,lead:.22,leadMax:70,lean:.12,leanMax:60,snap:400};
-/* how far the cursor is from the hero: on a touch screen where a finger left it */
-const vxLean=p=>touchMode?touchCur:{x:mouse.x-p.x,y:mouse.y-p.y},vxLeans=()=>(!touchMode||touchCur.on)&&mouse.sx!==undefined&&G.mode==='play';
+/* how far the cursor is from the hero; on a touch screen only a finger moves the view */
+const vxLean=p=>({x:mouse.x-p.x,y:mouse.y-p.y}),vxLeans=()=>!touchMode&&mouse.sx!==undefined&&G.mode==='play';
 const VCAM_SOFT={wPos:3.5,dead:24,lead:.12,leadMax:36,leadW:1.5,leadAfter:.3,lean:.04,leanMax:24,leanW:2,flick:1500,cap:1.3,sprint:1.9,gvK:4,drift:2};
 const VCAM={x:null,y:null,vx:0,vy:0,gx:0,gy:0,gvx:0,gvy:0,hx:0,hy:0,hvx:0,hvy:0,t:null,G:null,th:null,vth:0,dm:1,vdm:0,fov:null,vfov:0,area:null};
 let vxCamIso=store.get('dayrim-vxcam')==='iso',camMotion=store.get('dayrim-cammotion')||(reduced?'reduced':'calm');
@@ -446,7 +446,7 @@ const tpFov=()=>Math.exp(tpMix(TP_K.zFov.map(Math.log)));
 const tpMag=()=>TP.zm>0?Math.tan(TP_K.zFov[0]/2)/Math.tan(tpFov()/2):1;
 /* the camera's view-change motion for the zoom blur: zoomV (ui.js camStep) and the third-person blend's speed */
 const CAMFX={zoomV:0};
-const tpWant=()=>typeof camMode!=='undefined'&&(camMode===3||camMode===4||touchMode&&!!G&&!!G.relax&&RXC.k==='pov'/* through his eyes, a finger looks round */)&&vxOn()&&G.mode!=='title'&&!!G.p;
+const tpWant=()=>typeof camMode!=='undefined'&&(camMode===3||camMode===4||!!G&&!!G.relax&&RXC.k==='pov'/* through his eyes, the mouse or a finger looks round */)&&vxOn()&&G.mode!=='title'&&!!G.p;
 const tpEase=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
 const wrapA=a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI;
 /* the pitch the camera circles at for a view that looks this far down: never under pMin, and it comes to a stop there softly */
@@ -575,7 +575,7 @@ function vxCamStep(rc){const M=FX3.mod,p=G.p,t=G.t,first=VCAM.x===null||VCAM.G!=
   const sh=M.camShake(G.shake>.05?G.shake/10:0,performance.now()/1000,camCalm()||reduced,soft),ox=sh.x,oy=sh.y,roll=sh.roll;VCAM.zone=want.zone;
   // up on the watchtower the whole camera stands that much higher (the hero keeps the same size) and shows up to a fifth more
   const s0=vxScale()*vxAreaK(vxScale())/VCAM.dm*(1-.22*clamp(W3.rise/WATCH.h,0,1)),D0=H/(2*s0*Math.tan(VCAM.fov/2)),si=Math.sin(VCAM.th),uk=W3.rise*Math.cos(VCAM.th)/si,s=s0*D0/(D0+W3.rise/si);
-  const C=tpCam({cx:VCAM.x+ox+M.ISO_U[0]*uk,cy:VCAM.y+oy+M.ISO_U[1]*uk,s,th:VCAM.th,roll,persp:true,fov:VCAM.fov,W,H},ox,oy);return relaxShot()&&relaxCam()||cineCam()||C}
+  const C=tpCam({cx:VCAM.x+viewPan.x+ox+M.ISO_U[0]*uk,cy:VCAM.y+viewPan.y+oy+M.ISO_U[1]*uk,s,th:VCAM.th,roll,persp:true,fov:VCAM.fov,W,H},ox,oy);return relaxShot()&&relaxCam()||cineCam()||C}
 /* ---- Ground marks (A5): footprints in sand, snow and mud, scorch after fire, cracks after slams, frost after big icy rings
    (other rings are hits, heals and buffs, so they leave nothing). Pooled:
    at most 64 (16 on light voxel), each fading over 12 s (footprints 6 s), drawn on the voxel ground layer. An effect seen
