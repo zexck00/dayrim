@@ -1073,6 +1073,7 @@ function drawLoot(l){if(l.kind==='chest'){drawChest(l);return}if(l.kind==='hgun'
     ctx.font='700 12px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.textAlign='center';const w=ctx.measureText(l.item.name).width;ctx.fillStyle='rgba(6,10,20,.82)';ctx.fillRect(l.x-w/2-4,l.y-73,w+8,16);ctx.fillStyle=c;ctx.fillText(l.item.name,l.x,l.y-61)}
   else if(l.kind==='gold'){ctx.fillStyle=c;ctx.beginPath();ctx.arc(l.x-2,y,3.2,0,TAU);ctx.arc(l.x+3,y+2,3.2,0,TAU);ctx.fill()}
   else if(POT_OF[l.kind]){ctx.fillStyle='rgba(6,10,20,.3)';ctx.beginPath();ctx.ellipse(l.x,l.y+7,8,3,0,0,TAU);ctx.fill();potPut(potPic(POT_OF[l.kind],96),l.x,y-4,24)}
+  else if(l.fr){const m=l.fr==='mush';if(m){ctx.fillStyle='#f0e6d0';ctx.fillRect(l.x-2,y-1,4,6)}ctx.fillStyle=l.fr==='berry'?'#7a4ae0':m?'#d8503a':'#e04038';ctx.beginPath();if(m)ctx.ellipse(l.x,y-1,6,4.5,0,Math.PI,TAU);else if(l.fr==='berry')for(const [i,j] of [[-3,1],[3,1],[0,-3]]){ctx.moveTo(l.x+i+3,y+j);ctx.arc(l.x+i,y+j,3,0,TAU)}else ctx.arc(l.x,y,5,0,TAU);ctx.fill();if(!m){ctx.fillStyle='#4aa040';ctx.fillRect(l.x,y-8,4,3)}}
   else{ctx.fillStyle=c;ctx.fillRect(l.x-6,y-3,6,6);ctx.fillStyle='#fff';ctx.fillRect(l.x,y-3,6,6)}}
 const TANK_BAR=new WeakMap();
 /* Voxel and Pixel 3D: marks that belong on the ground (danger cones, telegraphs, elite rings) are drawn on the ground layer even

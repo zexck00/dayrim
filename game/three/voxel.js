@@ -422,6 +422,9 @@ export const PROP_SHAPES={
   // ---- loot (Phase 8): what drops on the ground, floating and turning. The potions and pills are turned on a lathe (potions.js, POT_LOOT) ----
   lootGold:[[8,8,2,0xc89a2a,0,0,0,'bob'],[8,8,2,0xe8c95c,1,1,2,'bob'],[8,8,2,0xf6dc78,-1,0,4,'bob',1],[3,3,1,0xfff6c0,0,0,6,'bob',1]],
   lootFood:[[7,6,6,0xa8582c,2,0,3,'bob'],[5,4.6,4.6,0xc87038,3,0,4,'bob'],[6,1.8,1.8,0xf0e6d0,-4,0,5,'bob'],[1.8,3.4,2.4,0xf8f0dc,-7,0,4.8,'bob']],
+  lootApple:[[7,7,5.4,0xd83a34,0,0,1.6,'bob'],[5.4,5.4,7.4,0xe04840,0,0,.6,'bob'],[1.2,1.2,2.2,0x6a4426,0,0,8,'bob'],[3.4,1.8,1,0x58b048,2,0,9,'bob']],
+  lootBerry:[[4,4,4,0x6a3ad0,-2.4,1.6,1,'bob'],[4,4,4,0x7a4ae0,2.4,1.4,1.2,'bob'],[4,4,4,0x5a30b8,0,-2.2,1.4,'bob'],[3.6,3.6,3.6,0x8a5cf0,0,.2,4.4,'bob'],[4.6,2,1,0x58b048,1,0,8,'bob']],
+  lootMush:[[3.2,3.2,5,0xf0e6d0,0,0,0,'bob'],[8.4,8.4,2.4,0xc8402e,0,0,4.6,'bob'],[6,6,2,0xe0563e,0,0,7,'bob'],[1.8,1.8,.8,0xfff4e0,1.4,1,8.8,'bob'],[1.6,1.6,.8,0xfff4e0,-1.8,-1,8.8,'bob']],
   lootGem:[[6,6,6,'gem',0,0,6,'bob',1],[8,8,3,'gem',0,0,7.5,'bob',1],[4,4,3,'gem',0,0,12,'bob',1],[3,3,3,'gem',0,0,3,'bob',1]],
   // pressure plates (hold zones): a stone slab, green once held
   plate:[[48,24,2,'plate',0,0,0],[50,1.4,2.4,0xded2aa,0,-12,0],[50,1.4,2.4,0xded2aa,0,12,0],[1.4,24,2.4,0xded2aa,-24.5,0,0],[1.4,24,2.4,0xded2aa,24.5,0,0]]

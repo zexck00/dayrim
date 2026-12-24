@@ -4,8 +4,9 @@
    paths, at the water and on a hill to walk up. The normal game, alone or online, has all of them. Relax mode has those of Stage 1's fields, and a camp of its own.
    Warzone has none of them in its arena, so they change no fight, and only what hides nobody round it; E does nothing with them there (it belongs to the fight), and
    its ring is dressed from outside (pcRing). The story keeps its hand-made maps as they were.
-   What is heavy stands in the way (hardStop, at the end); the rest lets everybody through. None of them gives anything: E plays a clip, and E again plays the clip that undoes it.
-     G.pc  one figure (0-9a-z) for each piece: odd is open, taken, turned over; one that goes back by itself counts up
+   What is heavy stands in the way (hardStop, at the end); the rest lets everybody through. E plays a clip, and E again plays the clip that undoes it.
+   A few give something small the first time somebody uses them on a visit to the stage (PC_GIVE).
+     G.pc  one figure (0-9a-z) for each piece: odd is open, taken, turned over; one that goes back by itself counts up; 0: nobody has touched it yet
      G.lx  the lamps and candles somebody has switched by hand, until the evening or the morning does the same: "13+,1012-"
    A piece's number is its place in pieces() + 1, a lamp post's 1001 + its place in G.w.posts; p.sit is 1001 + 2 * place + seat on one of these seats. */
 
@@ -136,7 +137,7 @@ function pieces(){const n=pcMap();if(!n)return PC_NONE;const A=G.pvp&&G.arena,ke
 
 /* ---- their state ---- */
 const pcCount=i=>Math.max(0,PC_DIG.indexOf((G.pc||'')[i]||'0'));
-const pcPut=(i,n)=>{const s=(G.pc||'').padEnd(i+1,'0');G.pc=s.slice(0,i)+PC_DIG[n%36]+s.slice(i+1)};
+const pcPut=(i,n)=>{const s=(G.pc||'').padEnd(i+1,'0');G.pc=s.slice(0,i)+PC_DIG[n>35?n-34:n]+s.slice(i+1)};// never back to 0: that one gives again
 /* lamps and candles burn from dusk to dawn, each from a moment of its own, unless somebody has switched them */
 const pcDusk=v=>nightness(G.hour)>.12+.3*((v*.618034)%1);
 let PC_LX='',PC_HAND=new Map();
@@ -190,13 +191,20 @@ function pieceAt(p){if(!pcUse()||!p||p.fz>0||p.cl||p.sit||p.slp>0||p.deadT>0||p.
 const pcWord=v=>{if(v>1000)return PC_LAMP[+pcLit(v)];const o=pieces()[v-1];return o&&o.k?PC[o.id].w[o.k==='light'?+pcLit(v):o.k==='two'?pcCount(o.i)&1:0]:''};
 /* where the E sign floats */
 const pcSign=v=>{if(v>1000){const q=G.w.posts[v-1001];return q?{x:q.x,y:q.y,up:62}:null}const o=pieces()[v-1];return o?{x:o.x+o.cx*Math.cos(o.a)-o.cy*Math.sin(o.a),y:o.y+o.cx*Math.sin(o.a)+o.cy*Math.cos(o.a),up:Math.min(o.z>30?74:66,o.z+o.h+9)}:null};
+/* what a piece gives the first time it is used on a visit to the stage (owner 2026-12-24: "Yes, small rewards"): gold for whoever does it, a little more on later stages, or
+   fruit that falls beside it and restores life and stamina like other food; it lies there until somebody is hurt or tired. G.pc remembers it, so in a room it gives once for
+   everybody. Not in relax mode and the Swarm */
+const PC_GIVE={IronBoundChest:{gold:19},Wardrobe:{gold:7},ChestOfDrawers:{gold:7},WritingDesk:{gold:7},CrackedBoulder:{gold:4},AppleTree:{fr:'apple',n:2},BerryBush:{fr:'berry',n:1},TreeStump:{fr:'mush',n:1}};
+function pcGift(p,o){const g=PC_GIVE[o.id];if(!g||G.relax||G.swarm)return;
+  if(g.gold){const n=g.gold+G.stage;p.gold+=n;text(p.x,p.y-92,'+'+n+' gold','#e8c95c',true);sfx('loot');dirty();writeSave();return}
+  const a=Math.atan2(p.y-o.y,p.x-o.x),d=clamp(Math.hypot(p.x-o.x,p.y-o.y),24,44);for(let i=0;i<g.n;i++){const b=a+(i?-1:1)*.95/* to your sides, where you see it */,x=o.x+Math.cos(b)*d,y=o.y+Math.sin(b)*d,bad=blocked(x,y,6)||wetAt(x,y)||hardIn(x,y,4);G.loot.push({x:bad?p.x:x,y:bad?p.y:y,kind:'food',fr:g.fr,t:0})}}
 /* E by number v: the browser says which (it is the one with the sign), this checks that it is within reach and does it */
 function doPiece(v){const p=G.p;if(!pcUse()||!p||p.fz>0||p.cl||p.sit||p.slp>0||p.deadT>0||p.respawnT>0||riding(p))return false;
   if(v>1000){const q=(G.w.posts||[])[v-1001];if(!q||Math.hypot(q.x-p.x,q.y-p.y)>PC_REACH+26)return false;sfx(pcSwitch(v)?'pc_light':'pc_out');return true}
   const o=pieces()[v-1];if(!o||!o.k||o.k==='bed'||!!o.room!==bunkIn(p)||pcFar(o,p.x,p.y)[0]>PC_REACH+20)return false;
   if(o.k==='seat'){const n=pcFree(p,o);return n?sitOn(p,n):false}
   if(o.k==='light'){sfx(pcSwitch(v)?'pc_light':'pc_out');return true}
-  pcPut(o.i,pcCount(o.i)+1);sfx('pc_'+PC[o.id].n);return true}
+  const first=!pcCount(o.i);pcPut(o.i,pcCount(o.i)+1);sfx('pc_'+PC[o.id].n);if(first)pcGift(p,o);return true}
 /* their sounds, made here like the other small ones */
 Object.assign(LOOT_SND,{
   pc_wood:()=>{sNz(0,.05,'lowpass',900,260,.8,.2);sOsc(0,.1,'triangle',165,85,.1);sNz(.07,.09,'bandpass',520,380,6,.05)},pc_page:()=>{sNz(0,.15,'bandpass',2400,4200,1.2,.09);sNz(.1,.12,'bandpass',3600,2200,1.2,.06)},

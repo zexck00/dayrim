@@ -12,6 +12,7 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 - Warzone's arenas are about 15% wider.
 - In Warzone, every character has their way of fighting written below them: Melee, Marksman, Spellcaster, Healer or Tank.
 - Heavy things stand in your way now: tree trunks, big rocks, logs, lamp posts, open fires and the barracks' heavy furniture. Everybody walks round them, enemies too, and a high jump goes over the low ones. Bushes, grass, branches, seats and beds still let you through.
+- Some 3D pieces give a little the first time you use them on a stage. The barracks' chest, drawers, wardrobe and desk and the cracked boulders give a few coins. Apple trees, berry bushes and mushroom stumps drop food that restores life and stamina.
 - Pixel 3D is brighter and clearer, day and night. Trees, bushes, stones and lamp posts stand out from the ground, and the Midnight Warrens are dark but no longer black.
 - The flashlight (F) works in every graphics style and every view. It used to light up only in Voxel.
 - On touch screens, drag on the picture to look or aim, like the mouse on a computer. The view stays where you left it when you lift your finger. The lower left of the screen is still for walking.
@@ -34,6 +35,7 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 - In a Warzone match the menu shows the aim of the match and a Leave the match button.
 - Fixed: on phones the movement stick lay over the title and Warzone's first page.
 - Fixed: on phones the achievement note covered the map, and on tablets the Fullscreen button covered the lobby's code.
+- Fixed: food on the ground waited for nobody while a healthy friend stood beside it. Now it goes to the nearest player who needs it.
 - Fixed: pinching a menu on a phone made the whole page larger, and it stayed that way.
 - Fixed: when somebody turned see-through, everybody on screen could turn gold for a while.
 - Fixed: in Warzone, opponents behind a wall showed through it.

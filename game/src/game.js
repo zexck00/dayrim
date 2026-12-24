@@ -1082,7 +1082,8 @@ function madHunt(e,dt){const dx=e.madX-e.x,dy=e.madY-e.y,L=Math.hypot(dx,dy);e.w
   if(L>30&&!(e.madLook>0)){e.ang=Math.atan2(dy,dx);const v=e.sp*.85*(e.slowT>0?.5:1)*dt;if(move(e,dx/L*v,dy/L*v)){e.madLook=1}e.walk+=dt*7;e.moving=true}
   else{e.madLook=(e.madLook||0)+dt;e.ang+=Math.sin(e.madLook*1.7)*dt*2.4;if(e.madLook>2.4){e.madLook=0;const a=rnd(TAU),r=rnd(80,200),x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r;if(!blocked(x,y,e.r||14)){e.madX=x;e.madY=y}}}}
 function rusherTarget(e){if(e.role!=='rusher'||!e.aware)return null;const a=G.players.filter(q=>!q.deadT&&!q.respawnT&&dist(q,e)<600&&['shooter','medic'].includes(archKey(q.char)));return a.sort((a,b)=>dist(a,e)-dist(b,e))[0]||null}
-function nearestPlayer(o,human,low){let b=null,bd=Infinity;for(const q of alivePlayers()){if(human&&q.ai&&G.players.some(h=>!h.ai)||low&&q.fz>0)continue;const d=dist(q,o);if(d<bd){bd=d;b=q}}return b}
+/* need: only players it holds for */
+function nearestPlayer(o,human,low,need){let b=null,bd=Infinity;for(const q of alivePlayers()){if(human&&q.ai&&G.players.some(h=>!h.ai)||low&&q.fz>0||need&&!need(q))continue;const d=dist(q,o);if(d<bd){bd=d;b=q}}return b}
 const ownerOf=s=>G.players.find(q=>q.id===s.pid)||G.players[0];
 function shareXp(x){const me=G.p;for(const q of G.players){if(q.ai)continue;G.p=q;gainXp(x)}G.p=me}
 /* whatever p was in the middle of ends: when they go down, and in versus.js when they are knocked out */
@@ -3135,7 +3136,7 @@ function update(dt){if(G.relax){relaxUpdate(dt);return}if(G.pvp){pvpUpdate(dt);r
   G.shots=G.shots.filter(s=>s.life>0);G.enemies=G.enemies.filter(e=>!e.dead);
   for(const e of G.enemies.slice())hellBurn(e,dt);
   for(const l of G.loot.slice())if(l.kind==='chest'&&!l.o)chestStep(l);
-  G.loot=G.loot.filter(l=>{l.t+=dt;if(l.kind==='chest')return !l.o||G.t-l.ot<CHEST.stay;if(l.kind==='hgun'||l.kind==='tbow')return true;const p=nearestPlayer(l,true,true);if(l.kind==='food'&&(l.t>FAUNA.food.t||p&&!hungry(p)))return l.t<FAUNA.food.t;if(!p)return true;G.p=p;const d=dist(l,p),mag=(l.kind==='item'||(l.kind==='weapon'&&!p.weapons.includes(l.w)))?0:96;if(mag&&d<mag){const a=Math.atan2(p.y-l.y,p.x-l.x);l.x+=Math.cos(a)*300*dt;l.y+=Math.sin(a)*300*dt}if(d<(l.kind==='item'||l.kind==='weapon'?30:18)){pickup(l);return false}return true});
+  G.loot=G.loot.filter(l=>{l.t+=dt;if(l.kind==='chest')return !l.o||G.t-l.ot<CHEST.stay;if(l.kind==='hgun'||l.kind==='tbow')return true;const fd=l.kind==='food';if(fd&&l.t>FAUNA.food.t)return false;const p=nearestPlayer(l,true,true,fd?hungry:0)/* food waits for the nearest one who needs it: a healthy friend beside it kept it from everybody */;if(!p)return true;G.p=p;const d=dist(l,p),mag=(l.kind==='item'||(l.kind==='weapon'&&!p.weapons.includes(l.w)))?0:96;if(mag&&d<mag){const a=Math.atan2(p.y-l.y,p.x-l.x);l.x+=Math.cos(a)*300*dt;l.y+=Math.sin(a)*300*dt}if(d<(l.kind==='item'||l.kind==='weapon'?30:18)){pickup(l);return false}return true});
   if(G.shadeUp&&!shadesAlive()){G.shadeUp=false;G.shadeDone=true;G.banner={t:2.6,a:'The way is open',b:'The boss awaits at the gate'}}
   for(const q of alivePlayers()){if(G.gate.open&&!G.boss&&!G.clearPending&&!G.shadeUp&&!q.summon&&!(q.deadT>0||q.respawnT>0)&&dist(q,G.gate)<46){G.p=q;if(needShades())summonShades();else summonBoss()}}
   if(G.clearPending){G.clearPending-=dt;if(G.clearPending<=0){G.clearPending=0;if(G.mode==='play')setMode('clear')}}
@@ -3187,8 +3188,9 @@ function beastHit(a,from){if(a.st===5||ultSpares(G.p))return;const p=G.p,K=FAUNA
   if(a.hp>0)return;a.st=5;a.t=FAUNA.lie;for(let i=0;i<K.food;i++){const o=K.food>1?{x:a.x+rnd(-18,18),y:a.y+rnd(-18,18)}:a,l=a.k==='fish'||wetAt(o.x,o.y)||blocked(o.x,o.y,6)?a:o;G.loot.push({x:l.x,y:l.y,kind:'food',t:0})}}
 const beastShot=(a,s)=>a.st!==5&&Math.hypot(a.x-s.x,a.y-22-s.y)<a.r+s.r+6&&!(s.zd&&(s.z>a.z+FAUNA.kinds[a.k].h*(s.tl||1)+s.r+4||s.z<a.z-12-s.r));
 function beastArea(test,top=60){for(const a of G.fauna||[])if(a.st!==5&&a.z<top&&test(a))beastHit(a,G.p)}
+const FOOD_N={apple:'Apple',berry:'Berries',mush:'Mushroom'};
 const hungry=p=>p.hp<p.s.maxHp-.5||p.stam!==undefined&&p.stam<stamMax(p)-1;
-function eatFood(p,l){const F=FAUNA.food;p.hp=Math.min(p.s.maxHp,p.hp+p.s.maxHp*F.hp);p.stam=Math.min(stamMax(p),(p.stam===undefined?stamMax(p):p.stam)+F.stam);text(l.x,l.y-10,'Food','#e8b070');sfx('loot');dirty()}
+function eatFood(p,l){const F=FAUNA.food;p.hp=Math.min(p.s.maxHp,p.hp+p.s.maxHp*F.hp);p.stam=Math.min(stamMax(p),(p.stam===undefined?stamMax(p):p.stam)+F.stam);text(l.x,l.y-10,FOOD_N[l.fr]||'Food','#e8b070');sfx('loot');dirty()}
 function hillStep(){const H=G.w.hills;if(!H||!H.length||G.swarm||G.story||G.relax||G.demo)return;const D=G.hillDone&&G.hillDone.w===G.w?G.hillDone:(G.hillDone={w:G.w,s:new Set()});
   H.forEach((h,i)=>h.sites.forEach((s,j)=>{const k=i*8+j;if(D.s.has(k)||s.k==='none')return;const p=G.players.find(q=>!(q.deadT>0)&&!(q.respawnT>0)&&dist(q,s)<HILLS.near);if(!p)return;D.s.add(k);
     if(s.k==='npc'){for(let n=0;n<2;n++){const hp=26*stageScale(G.stage),x=s.x+(n?26:-24),y=s.y+(n?10:-6);G.npcs.push({name:pick(NPC_NAMES),x,y,r:9,dx:0,dy:1,t:0,walk:rnd(9),quip:null,qt:0,sp:rnd(34,56),hp,maxHp:hp,scare:0,kx:0,ky:0,flash:0,campX:x,campY:y})}return}

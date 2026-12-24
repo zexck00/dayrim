@@ -1464,7 +1464,7 @@ function vxKitPieces(inView){for(const f of G.fx)if(f.k==='brk'&&f.t>0&&(!inView
    stars circle a stunned head, webs wrap webbed legs, rust flakes off a rusting hero, Fast and Magic pills leave motes,
    and a carried canister or purifier is held up overhead. A downed hero lies with a pulsing glow and a revive ring that
    fills as a teammate brings them back. */
-const LOOT_SHAPE={food:'lootFood',gold:'lootGold',potions:'lootPotion',fast:'lootFast',magic:'lootMagic',stamina:'lootStamina'};
+const LOOT_SHAPE={apple:'lootApple',berry:'lootBerry',mush:'lootMush',food:'lootFood',gold:'lootGold',potions:'lootPotion',fast:'lootFast',magic:'lootMagic',stamina:'lootStamina'};
 /* Treasure chests and the secret stash's gun in blocks (owner request 2026-12-07): chests are block models whose lid swings
    back (three/voxel.js chest, chestS); the secret stash shines with a column of light, turning motes and sparkles; light
    rises from an open chest. The gun lies turning and pulsing in a ring of dark red flame. */
@@ -1484,7 +1484,7 @@ function vxLoot(l){if(!l||!l.kind)return false;if(l.kind==='chest')return vxChes
   if(l.kind==='weapon'){const sp=SPECS[G.p&&G.p.char]||{};W3.heroes.push({kind:'wpn',key:'wpn:'+l.w,wart:vxWeaponArt(l.w==='fists'?'fist':l.w,undefined,'#d9ac83'),x:l.x,y:l.y,z:6,size:1.6});
     if(!G.p.weapons.includes(l.w)){const W=WEAPONS[l.w];vxLabel(l,W.n+' (power '+W.p+')',40,'#f0c23c')}return true}
   if(l.kind==='item'){const c=parseInt(col.slice(1,7),16);W3.heroes.push(vxPropEntry(l,'lootGem',{key:'prop:gem'+l.item.rar,cols:{gem:c},face:0,size:1.2}));for(let z=0;z<54;z+=6)vxB(l.x,l.y,z,3*(1-z/60)+.6,c,1);vxLabel(l,l.item.name,72,col);return true}
-  const shape=LOOT_SHAPE[l.kind];if(!shape)return false;W3.heroes.push(vxPropEntry(l,shape,{face:0,size:POT_OF[l.kind]?1.15:1.3}));return true}
+  const shape=LOOT_SHAPE[l.fr]||LOOT_SHAPE[l.kind];if(!shape)return false;W3.heroes.push(vxPropEntry(l,shape,{face:0,size:POT_OF[l.kind]?1.15:1.3}));return true}
 function vxStatus(p){if(p.deadT>0||p.respawnT>0)return;const tm=G.t,sz=(typeof abilSize==="function"?abilSize(p):1),top=80*sz;
   if(p.stunT>0)for(let i=0;i<5;i++){const a=i*TAU/5+tm*4;vxB(p.x+Math.cos(a)*12,p.y+Math.sin(a)*12,top+Math.sin(a*2+tm*6)*2,2.6,i%2?0xfff080:0xffffff,1)}
   if(p.webT>0)for(let j=0;j<2;j++)for(let i=0;i<10;i++){const a=i*TAU/10+j*.3;vxB(p.x+Math.cos(a)*(12-j*2),p.y+Math.sin(a)*(12-j*2),4+j*8+((i+j)%2)*2,1.6,0xe6e6c8,0)}
