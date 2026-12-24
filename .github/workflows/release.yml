@@ -47,6 +47,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # "Re-run" on an old run builds its old commit again, and used to put that version on the site (2026-12-25, Release #51)
+      - name: Only the branch's newest commit goes out
+        run: |
+          head="$(git ls-remote origin "refs/heads/${GITHUB_REF_NAME}" | cut -f1)"
+          [ "$head" = "$GITHUB_SHA" ] || {
+            echo "::error::Not published: ${GITHUB_SHA:0:7} is not the newest commit of ${GITHUB_REF_NAME} (${head:0:7}). Re-run the newest Release instead."
+            exit 1
+          }
       - name: Work out the tags
         id: tags
         run: |
