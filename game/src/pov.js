@@ -22,7 +22,7 @@ function povSens(v,note){POV_SENS.k=Math.round(clamp(v,POV_SENS.min,POV_SENS.max
 /* a short note in the middle of the view; the same words again just start it over */
 const POV_NOTE={a:'',b:'',t:-9,say(a,b='',d=1.8){this.a=a;this.b=b;this.t=performance.now()/1000+d}};
 /* once, the first time the mouse steers this view: the keys that work differently here */
-function povFirst(){if(!G||G.mode!=='play'||!G.p||!tpWant()||store.get('dayrim-povkeys'))return;store.set('dayrim-povkeys','1');const m=povArm(G.p);if(touchMode){POV_NOTE.say('Drag on the right to look round.','Hold Attack and drag to aim.',7);return}POV_NOTE.say('Space jumps. A tap of Shift dodges.',m==='shoot'||m==='spell'?'Q zooms in. Hold the left button to charge':'Click up to three times for a combo',7)}
+function povFirst(){if(!G||G.mode!=='play'||!G.p||!tpWant()||store.get('dayrim-povkeys'))return;store.set('dayrim-povkeys','1');const m=povArm(G.p);if(touchMode){POV_NOTE.say('Touch the picture and drag to look round.','Hold Attack and drag to aim.',7);return}POV_NOTE.say('Space jumps. A tap of Shift dodges.',m==='shoot'||m==='spell'?'Q zooms in. Hold the left button to charge':'Click up to three times for a combo',7)}
 /* zoomed in, the same hand movement turns the view less: by how much narrower the view is */
 const povZoomSens=()=>Math.tan(tpFov()/2)/Math.tan(TP_K.fov/2);
 /* dx, dy in screen pixels; right turns right, up looks up. A browser now and then reports one huge step: no single one counts for more than 250 */
@@ -168,7 +168,7 @@ function povIdle(p,dt){const I=POV_IDLE,hurt=p.hp<I.hp-.01;I.hp=p.hp;if(I.who!==
     // the shorter way round to look at the face, a little from one side
     const b=wrapA(I.f+Math.PI-TP.yaw),q=[b+.55,b-.55].map(wrapA);I.orb=Math.abs(q[0])<Math.abs(q[1])?q[0]:q[1]}
   // the camera takes about five seconds to come round, and a third of one to go back. Reduced motion leaves it where it is
-  I.of=clamp(I.of+(I.on&&!reduced&&!camCalm()?dt/5:-dt/.34),0,1);I.back=Math.max(0,I.back-dt/.26);{const q=Math.min(1,dt*2.4);if(I.on||!I.of){I.cx+=(I.ox-I.cx)*(I.of?q:1);I.cy+=(I.oy-I.cy)*(I.of?q:1)}}if(!I.on)return;I.drift+=dt;
+  I.of=clamp(I.of+(I.on&&!reduced&&!camCalm()&&!touchMode/* there only a finger turns the view */?dt/5:-dt/.34),0,1);I.back=Math.max(0,I.back-dt/.26);{const q=Math.min(1,dt*2.4);if(I.on||!I.of){I.cx+=(I.ox-I.cx)*(I.of?q:1);I.cy+=(I.oy-I.cy)*(I.of?q:1)}}if(!I.on)return;I.drift+=dt;
   if(!I.id){if((I.gap-=dt)<=0)povIdleNext(p);return}
   const w=I.way,c=Math.cos(I.f),s=Math.sin(I.f),x0=I.ox,y0=I.oy;I.at+=dt;FX3.mod.idleWay(p.char,I.id,I.at,w,I.m,I.g);I.ox=c*w.x-s*w.y;I.oy=s*w.x+c*w.y;if(w.walk)I.d+=Math.hypot(I.ox-x0,I.oy-y0);
   while(I.said<I.says.length&&I.at>=I.says[I.said]){I.said++;povIdleSay(p)}
@@ -179,7 +179,7 @@ const povSoft=k=>k*k*(3-2*k);
 /* ---- The watchtower's ladder ----
    On the ladder the body looks at the tower, so the view comes round behind it by itself and you can look about 50 degrees to each side. When you reach the top the view looks down a little, over the land, unless the mouse moves. */
 function povLadder(dt){const p=G.p;if(!p||!tpWant()||G.mode!=='play')return;
-  if(p.cl){const w=twAt(p),q=wrapA(TP.yaw-(w?w.a+Math.PI:-Math.PI/2)),m=.9,x=Math.abs(q)-m;if(x>0)TP.yaw=wrapA(TP.yaw-Math.sign(q)*Math.min(x*Math.min(1,dt*7),4.5*dt));TP.ar=p.cl>0?1.4:0}
+  if(p.cl){const w=twAt(p),q=wrapA(TP.yaw-(w?w.a+Math.PI:-Math.PI/2)),m=.9,x=Math.abs(q)-m;if(x>0)TP.yaw=wrapA(TP.yaw-Math.sign(q)*Math.min(x*Math.min(1,dt*7),4.5*dt));TP.ar=p.cl>0&&!touchMode?1.4:0}
   else if(TP.ar>0){TP.ar-=dt;if(tpTurning()>.5||!(p.fz>0))TP.ar=0;else if(TP.el<.26)TP.el+=(.26-TP.el)*Math.min(1,dt*2.5)}}
 /* ---- Zoom, slow motion, and the tap that dodges ----
    Q zooms in and out for shooters and casters (owner request 2026-12-16; until then holding the attack zoomed): shooters through the

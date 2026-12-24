@@ -3,7 +3,7 @@
    that stand in the world are drawn in one go, whatever their colour. Three users:
      createFires(scene)   the stage's lamp posts (3D models, one kind a stage), what holds its open fires (HOLDERS, one kind a stage), their flames,
                           and the loose flames a frame asks for (f.flames: spells, burning ground, burning enemies)
-                          and the fire on a berserk hero (burn)
+                          and the low ring of fire round a hero's feet (rings)
      flameMesh(parent...) one flame fixed to a part of a body or a building (a hand, a staff, a wall torch, a candle)
      FLU                  what they share. Until the picture has loaded (FLU.ready), and in the tests, the old block flames are drawn instead.
    Which stage has which post, holder and flame: FIRE_LOOK in src/game.js. */
@@ -139,53 +139,57 @@ function smoothFlames(root,kind){const [c0,c1,c2,c3]=SMOOTH[kind]||SMOOTH.infern
     end(){g.instanceCount=n;for(const a of at)a.needsUpdate=true;for(const o of list)o.visible=n>0},count:()=>n,
     dispose(){for(const o of list){root.remove(o);o.material.dispose()}g.dispose();L.dispose()}}}
 
-/* Berserk (June, the Ranger; owner, 2026-12-23: less dense, subtle, but there, pulsing and burning, and properly drawn). One see-through fire a hero
-   instead of fifteen flames round her: a low rim and BURN_N small tongues that start on her outline (up both sides, round the head and hood; in heights of the hero),
-   grow, curl, come loose and die, each in its own time, all of them behind her, so her body stays clear and only its edge burns. They are drawn like
-   the owner's flames: in pixels of their size, in four flat greens and at twelve pictures a second. burn(L): x, y, z, how tall she stands, the beat 0..1,
-   a number of her own, and which way it leans (x, y). Drawn twice: its colour over the picture, then a flame's mark (.976), which leaves the colours alone. */
-export const BURN_MAX=8,BURN_N=17,BURN_TALL=50.3;// BURN_TALL: from her soles to the top of her hood, in the units of a body
-const BURN_W=1.3,BURN_H=1.75,BURN_VERT=`uniform float uT;uniform vec3 uR,uU;attribute vec4 aA,aB;varying vec2 vP;varying vec3 vB;
-void main(){vec2 q=vec2((position.x-.5)*${BURN_W.toFixed(2)},(1.-position.y)*${BURN_H.toFixed(2)}-.05);float h=aA.w;vP=q;vB=vec3(aB.xy,dot(uR.xy,aB.zw));
-  vec4 v=viewMatrix*vec4(aA.xyz+(uR*q.x+uU*q.y)*h,1.),a=projectionMatrix*v;
-  // it stands where she stands, but counts as a little farther off the higher it goes, so she is always in front of it
-  v.z-=h*(.02+.16*max(0.,q.y));vec4 b=projectionMatrix*v;a.z=b.z/b.w*a.w;gl_Position=a;}`,
-BURN_FRAG=`uniform float uT;varying vec2 vP;varying vec3 vB;
+/* The ring of fire round a hero's feet: everybody's aura (vxAuraRing in src/effects3d.js), the berserk Ranger's fire and an ultimate's. Owner, 2026-12-24:
+   "minimal, non-blocking the character and at ground level only"; until then flames stood behind the whole body, and a fire burned along the Ranger's outline, and in
+   third person both hid what you aimed at. One low ring a hero stands on the ground: small tongues that grow, curl and die, each in its own time, joined by a
+   creeping rim, and drawn like the owner's flames (in pixels of their size, in four flat shades, twelve pictures a second). rings(L), RING_N numbers each: x, y, the
+   floor (its height, or 0 for the ground), radius, how tall a flame is, how strongly it burns (0 to RING_TOP), colour (0xrrggbb), a number of its own. On the
+   ground it follows the slope and lies on the water. Drawn twice: its colour over the picture, then a flame's mark (.976), which leaves the colours alone. */
+export const RING_MAX=24,RING_N=8,RING_TOP=1.4;
+const RING_SEG=40,RING_H=1.5,RING_VERT=`attribute vec4 aA,aB,aC;varying vec2 vP,vS;varying vec4 vC;
+void main(){float a=position.x*6.2831853;vec2 d=vec2(cos(a),sin(a))*aA.w*(1.+.1*position.y);
+  // vS: how many flames' heights it is round, and its number; vP: where on it, in heights of a flame
+  vS=vec2(aA.w*6.2831853/aC.x,aC.w);vP=vec2(position.x*vS.x,position.y*${RING_H.toFixed(1)});vC=aB;
+  vec4 v=viewMatrix*vec4(aA.xy+d,aA.z+dot(d,aC.yz)+aC.x*vP.y,1.),o=projectionMatrix*v;
+  // it counts as a little nearer than it is, so that short grass does not hide it
+  v.z+=aA.w*.2;vec4 b=projectionMatrix*v;o.z=b.z/b.w*o.w;gl_Position=o;}`,
+RING_FRAG=`uniform float uT;varying vec2 vP,vS;varying vec4 vC;
 float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+vec2(1.,1.)),f.x),f.y);}
 float smax(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return max(a,b)+h*h*k*.25;}
-// how far outside her outline
-float body(vec2 p){float a=length(p-vec2(0.,clamp(p.y,.08,.5)))-(.13+.06*smoothstep(.1,.36,p.y)),b=length(p-vec2(0.,.75))-.25,k=clamp(.5+.5*(b-a)/.09,0.,1.);return mix(b,a,k)-.09*k*(1.-k);}
-void main(){vec2 p=(floor(vP*66.)+.5)/66.;float s=vB.y*3.7,t=floor(uT*12.)/12.,b=vB.x,top=0.,d=body(p),
-  // the rim that joins them: a low fire creeping up her outline
-  e=(.009+.042*vn(vec2(p.x*9.+s,p.y*8.-t*3.2)))*(.75+.45*b)*smoothstep(0.,.2,p.y)-max(d,0.);
-  for(int i=0;i<${BURN_N};i++){float f=float(i),c=t/(.7+.45*h1(vec2(f,s)))+h1(vec2(f,s+3.)),k=floor(c),u=c-k;// k: which of its lives, u: how far through it
-    float q=(f+.5+.8*(h1(vec2(f+k*7.,s+1.))-.5))/${BURN_N}.*2.-1.,a=abs(q),g=q<0.?-1.:1.,big=(.62+.58*h1(vec2(k,f+s)))*(.82+.42*b);
-    // where it starts, and which way her outline faces there
-    vec2 o,n;if(a<.6){float w=a/.6*1.75;n=vec2(sin(w)*g,cos(w));o=vec2(0.,.75)+n*.235;}else{float v=(a-.6)/.4;n=vec2(g,0.);o=vec2(g*(.175-.05*v),mix(.5,.1,v));}
-    vec2 r=normalize(n*.3+vec2(vB.z,1.)),m=p-o-r*.2*smoothstep(.5,1.,u);
-    float L=.29*big*smoothstep(0.,.35,u)*(1.-.4*smoothstep(.55,1.,u)),w=.058*big*smoothstep(0.,.22,u)*(1.-smoothstep(.55,1.,u)),y=dot(m,r)/max(L,.001),
-      x=dot(m,vec2(r.y,-r.x))-(sin(y*3.6-t*7.+f*2.4)*.05-g*.035*y)*max(0.,y)*big;
-    if(y>-.35&&y<1.){float z=w*(y<.22?sqrt(max(0.,1.-pow((.22-y)/.57,2.))):pow((1.-y)/.78,1.2))-abs(x);if(z>e)top=max(0.,y);e=smax(e,z,.02);}}
-  if(e<=.003||p.y<0.)discard;
+void main(){float N=max(5.,floor(vS.x/.6+.5)),s=vS.y*3.7,t=floor(uT*12.)/12.,on=vC.a,top=0.;
+  vec2 p=(floor(vP*11.)+.5)/11.;float i0=floor(p.x/vS.x*N),an=p.x/vS.x*6.2831853,
+  // the rim that joins them: a low fire creeping round
+  e=(.08+.2*vn(vec2(cos(an),sin(an))*vS.x*.5+vec2(s,-t*2.6)))*min(1.,on*1.4)-p.y;
+  for(int j=-1;j<=1;j++){float f=mod(i0+float(j),N),c=t/(.55+.45*h1(vec2(f,s)))+h1(vec2(f,s+3.)),k=floor(c),u=c-k,// k: which of its lives, u: how far through it
+      big=(.6+.52*h1(vec2(k,f+s)))*(.35+.65*on),L=big*smoothstep(0.,.32,u)*(1.-.4*smoothstep(.6,1.,u)),w=.2*(.5+.5*big)*smoothstep(0.,.2,u)*(1.-smoothstep(.62,1.,u)),y=p.y/max(L,.001),
+      x=p.x-(i0+float(j)+.5+.6*(h1(vec2(f+k*7.,s+1.))-.5))/N*vS.x-sin(y*3.4-t*7.+f*2.4)*.09*y*big;
+    if(y<1.){float z=w*(y<.25?sqrt(max(0.,1.-pow((.25-y)/.6,2.))):pow((1.-y)/.75,1.15))-abs(x);if(z>e)top=y;e=smax(e,z,.06);}}
+  if(e<=.004)discard;
 #ifdef MARK
   gl_FragColor=vec4(0.,0.,0.,.976);
 #else
-  float hot=e*(1.-.5*top)*(.95+.25*b)*(d<0.?.55:1.);vec4 c=hot>.041?vec4(.80,1.,.54,.62):hot>.024?vec4(.40,.90,.38,.58):hot>.011?vec4(.18,.72,.31,.56):vec4(.05,.42,.19,.52);gl_FragColor=c;
+  float hot=e*(1.-.5*top);vec3 c=vC.rgb;vec4 o=hot>.13?vec4(mix(c,vec3(1.),.72),.86):hot>.075?vec4(mix(c,vec3(1.),.3),.8):hot>.03?vec4(c,.74):vec4(c*.5,.62);o.a*=min(1.,on*2.);gl_FragColor=o;
 #endif
 }`;
-function burnMesh(root){const g=new InstancedBufferGeometry();g.setAttribute('position',QP);g.setIndex(QI);const A=new InstancedBufferAttribute(new Float32Array(BURN_MAX*4),4),B=new InstancedBufferAttribute(new Float32Array(BURN_MAX*4),4);A.setUsage(DynamicDrawUsage);B.setUsage(DynamicDrawUsage);g.setAttribute('aA',A);g.setAttribute('aB',B);g.instanceCount=0;
-  const list=[0,1].map(mark=>{const m=new ShaderMaterial({vertexShader:BURN_VERT,fragmentShader:BURN_FRAG,defines:mark?{MARK:1}:{},side:DoubleSide,transparent:true,depthWrite:false,uniforms:{uT:FLU.time,uR:FLU.R,uU:FLU.U},
+function ringMesh(root){const P=[],I=[];for(let i=0;i<=RING_SEG;i++){P.push(i/RING_SEG,0,0,i/RING_SEG,1,0);if(i<RING_SEG)I.push(i*2,i*2+2,i*2+3,i*2,i*2+3,i*2+1)}
+  const g=new InstancedBufferGeometry();g.setAttribute('position',new BufferAttribute(new Float32Array(P),3));g.setIndex(new BufferAttribute(new Uint16Array(I),1));g.instanceCount=0;
+  const [A,B,C]=['aA','aB','aC'].map(k=>{const a=new InstancedBufferAttribute(new Float32Array(RING_MAX*4),4);a.setUsage(DynamicDrawUsage);g.setAttribute(k,a);return a}),time={value:0};
+  const list=[0,1].map(mark=>{const m=new ShaderMaterial({vertexShader:RING_VERT,fragmentShader:RING_FRAG,defines:mark?{MARK:1}:{},side:DoubleSide,transparent:true,depthWrite:false,uniforms:{uT:time},
       blending:CustomBlending,blendEquation:AddEquation,blendSrc:mark?ZeroFactor:SrcAlphaFactor,blendDst:mark?OneFactor:OneMinusSrcAlphaFactor,blendSrcAlpha:mark?OneFactor:ZeroFactor,blendDstAlpha:mark?ZeroFactor:OneFactor});
-    m.userData={nomark:1,solid:false,smoked:1};const o=new Mesh(g,m);o.frustumCulled=false;o.renderOrder=7+mark;o.visible=false;root.add(o);return o});
-  return{set(L){let n=0;for(let i=0;i+7<L.length&&n<BURN_MAX;i+=8,n++){A.setXYZW(n,L[i],L[i+1],L[i+2],L[i+3]);B.setXYZW(n,L[i+4],L[i+5],L[i+6],L[i+7])}g.instanceCount=n;A.needsUpdate=B.needsUpdate=true;for(const o of list)o.visible=n>0},
+    m.userData={nomark:1,solid:false,smoked:1};const o=new Mesh(g,m);o.frustumCulled=false;o.renderOrder=7+mark;o.visible=false;root.add(o);return o}),
+    // how steep the ground is there; a wall or a cliff beside it is no slope
+    lean=(a,b,R)=>Math.abs(a-b)>R*1.8?0:(a-b)/(2*R);
+  return{set(L,t,calm){let n=0;time.value=calm?t*.35:t;for(let i=0;i+RING_N<=L.length&&n<RING_MAX;i+=RING_N,n++){const [x,y,up,R,h,on,c,k]=L.slice(i,i+RING_N),S=GROUND.stand,wet=!(up>0)&&GROUND.wet(x,y),flat=up>0||wet;
+      A.setXYZW(n,x,y,up>0?up:wet?GROUND.water:S(x,y),R);B.setXYZW(n,(c>>16&255)/255,(c>>8&255)/255,(c&255)/255,Math.min(RING_TOP,on));C.setXYZW(n,h,flat?0:lean(S(x+R,y),S(x-R,y),R),flat?0:lean(S(x,y+R),S(x,y-R),R),k)}
+      g.instanceCount=n;A.needsUpdate=B.needsUpdate=C.needsUpdate=true;for(const o of list)o.visible=n>0},
     count:()=>g.instanceCount,dispose(){for(const o of list){root.remove(o);o.material.dispose()}g.dispose()}}}
 
 const MODELS=new Map();
 const FAR=1900,FAR_LIGHT=1000,POOL=520;
 export function createFires(scene){
   const root=new Group();scene.add(root);const fl=quads(POOL);fl.attributes.aA.setUsage(DynamicDrawUsage);fl.attributes.aB.setUsage(DynamicDrawUsage);fl.instanceCount=0;
-  const flames=new Mesh(fl,MAT);flames.frustumCulled=false;flames.visible=false;root.add(flames);const burn=burnMesh(root);
+  const flames=new Mesh(fl,MAT);flames.frustumCulled=false;flames.visible=false;root.add(flames);const ring=ringMesh(root);
   const solidM=new MeshLambertMaterial({vertexColors:true}),holdM=new MeshLambertMaterial({vertexColors:true}),
     // the glass keeps the picture's mark (alpha) as it is, and takes the light of the flame in it
     glassM=new MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.3,depthWrite:false,blending:CustomBlending,blendEquation:AddEquation,blendSrc:SrcAlphaFactor,blendDst:OneMinusSrcAlphaFactor,blendSrcAlpha:ZeroFactor,blendDstAlpha:OneFactor});
@@ -204,13 +208,13 @@ export function createFires(scene){
     set(st){look=st.fire||null;if(!!soft!==!!(look&&look.smooth)){if(soft)soft.dispose();soft=look&&look.smooth?smoothFlames(root,look.fl):null}posts=look&&st.posts||[];fires=look?(st.props||[]).filter(o=>o.t==='lamp'):[];
       /* the benches by the posts (three/bench.js); st.benches: BENCH in src/game.js */drop(bench);bench=null;seats=look&&st.benches||[];if(seats.length){bench=inst(benchG=benchG||benchGeo(),holdM,seats.length);bench.castShadow=bench.receiveShadow=true}
       drop(hold);if(hold)holder.g.dispose();hold=holder=null;if(fires.length){holder=holderGeo(look.hold);hold=inst(holder.g,holdM,fires.length);hold.castShadow=hold.receiveShadow=true}lamps()},
-    /* f: the frame; see: is this ground point in the picture; view {R,U}; eye [x,y] or null */
-    update(f,{on,light,see,R,U,eye}){root.visible=!!on;if(!on)return;const t=f.time||0,A=fl.attributes.aA.array,B=fl.attributes.aB.array,wx=f.wx||{};let n=0;
+    /* f: the frame; see: is this ground point in the picture; view {R,U}; eye [x,y] or null; own: the posts whose flame is drawn elsewhere (three/pieces.js). f.lamps: which posts burn (all, if it is not there) */
+    update(f,{on,light,see,R,U,eye,own}){root.visible=!!on;if(!on)return;const t=f.time||0,A=fl.attributes.aA.array,B=fl.attributes.aB.array,wx=f.wx||{};let n=0;
       FLU.time.value=t;FLU.R.value.set(R[0],R[1],R[2]||0).normalize();FLU.U.value.set(U[0],U[1],U[2]).normalize();
       const far=light?FAR_LIGHT:FAR,ok=o=>see(o.x,o.y)&&!(eye&&Math.hypot(o.x-eye[0],o.y-eye[1])>far),hero=f.hero,near=o=>!!hero&&Math.hypot(o.x-hero.x,o.y-hero.y)<95;
       const add=(x,y,z,h,k,m,s)=>{if(n>=POOL)return;A[n*4]=x;A[n*4+1]=y;A[n*4+2]=z;A[n*4+3]=h;B[n*3]=k;B[n*3+1]=m;B[n*3+2]=s;n++},kind=look?flameNo(look.fl):0,kop=look?flameNo(look.op):0;
       const env=open=>({open,mv:look.mv,wind:wx.wind||0,rain:wx.rain||0,still:!!f.reduced});
-      if(soft)soft.start(FLU.R.value,FLU.U.value);if(solid||glass){let k=0;const e=env(!lamp.closed);for(const p of posts){if(!ok(p))continue;const z=GROUND.stand(p.x,p.y);O.position.set(p.x,p.y,z);O.rotation.set(0,0,p.a||0);O.updateMatrix();if(solid)solid.setMatrixAt(k,O.matrix);if(glass)glass.setMatrixAt(k,O.matrix);k++;
+      if(soft)soft.start(FLU.R.value,FLU.U.value);if(solid||glass){let k=0;const e=env(!lamp.closed);for(let i=0;i<posts.length;i++){const p=posts[i];if(!ok(p))continue;const z=GROUND.stand(p.x,p.y);O.position.set(p.x,p.y,z);O.rotation.set(0,0,p.a||0);O.updateMatrix();if(solid)solid.setMatrixAt(k,O.matrix);if(glass)glass.setMatrixAt(k,O.matrix);k++;if(f.lamps&&!f.lamps[i]||own&&own.has(i))continue;
           const c=Math.cos(p.a||0),s=Math.sin(p.a||0);lamp.fire.forEach((q,j)=>{const [m,st]=standMove(p.i*3+j,t,e),fx=p.x+q.x*c-q.y*s,fy=p.y+q.x*s+q.y*c;if(soft)soft.add(fx,fy,z+q.z,q.h*(look.size||1),smoothMove(m,f.reduced?0:t,st,p.i*.37),p.i+1);else add(fx,fy,z+q.z,q.h,kind,moveNo(m),st)})}
         for(const m of [solid,glass])if(m){m.count=k;m.instanceMatrix.needsUpdate=true}}
       /* a bench is as small as the bodies are (third person), and stands that much nearer its post: f.benchAt */
@@ -218,8 +222,8 @@ export function createFires(scene){
       if(hold){let k=0;const e=env(true);fires.forEach((p,i)=>{if(!ok(p))return;const z=GROUND.stand(p.x,p.y);O.position.set(p.x,p.y,z);O.rotation.set(0,0,i*1.3);O.updateMatrix();hold.setMatrixAt(k++,O.matrix);e.near=near(p);const [m,st]=standMove(i+200,t,e);add(p.x,p.y,z+holder.top,holder.h,kop,moveNo(m),st)});hold.count=k;hold.instanceMatrix.needsUpdate=true}
       const L=f.flames||[];for(let i=0;i+6<L.length;i+=7)add(L[i],L[i+1],L[i+2],L[i+3],L[i+4],L[i+5],L[i+6]);
       if(soft)soft.end();fl.instanceCount=n;flames.visible=FLU.ready&&n>0;fl.attributes.aA.needsUpdate=fl.attributes.aB.needsUpdate=true},
-    /* L: eight numbers a hero (BURN above) */
-    burn(L){burn.set(FLU.ready?L:[])},
-    info:()=>({look,posts:posts.length,fires:fires.length,flames:fl.instanceCount+(soft?soft.count():0),burns:burn.count(),shown:solid?solid.count:0,held:hold?hold.count:0,benches:seats.length,seen:bench?bench.count:0,tris:lamp?lamp.tris:0}),
-    dispose(){if(soft)soft.dispose();burn.dispose();drop(solid);drop(glass);drop(hold);drop(bench);if(benchG)benchG.dispose();if(holder)holder.g.dispose();scene.remove(root);fl.dispose();solidM.dispose();glassM.dispose();holdM.dispose()}};
+    /* L: RING_N numbers a hero (RING_N above); calm: reduced motion */
+    rings(L,t,calm){ring.set(L,t,calm)},
+    info:()=>({look,posts:posts.length,fires:fires.length,flames:fl.instanceCount+(soft?soft.count():0),rings:ring.count(),shown:solid?solid.count:0,held:hold?hold.count:0,benches:seats.length,seen:bench?bench.count:0,tris:lamp?lamp.tris:0}),
+    dispose(){if(soft)soft.dispose();ring.dispose();drop(solid);drop(glass);drop(hold);drop(bench);if(benchG)benchG.dispose();if(holder)holder.g.dispose();scene.remove(root);fl.dispose();solidM.dispose();glassM.dispose();holdM.dispose()}};
 }

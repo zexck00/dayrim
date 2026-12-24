@@ -344,7 +344,7 @@ function lootSnd(n){const g=LOOT_GAP[n];if(g){const t0=performance.now();if(t0-(
 const MASTER_VOL=.7;let mainBus=null;
 function mainOut(){if(!mainBus||mainBus.context!==ac){mainBus=ac.createGain();mainBus.gain.value=MASTER_VOL;mainBus.connect(ac.destination)}return mainBus}
 function sfx(n){if(muted||!ac)return;if(typeof playAsset==='function'&&playAsset(n))return;if(LOOT_SND[n]){try{lootSnd(n)}catch(e){}return}if(n==='bell'||n==='bell_strike'){bellSound(n==='bell'?196:262,n==='bell'?1:.55);return}if(n==='wolf_howl'||n==='wolf_bite'){try{(n==='wolf_howl'?wolfHowl:wolfBark)()}catch(e){}return}try{const [a,b,d,t]=SFX[n],o=ac.createOscillator(),g=ac.createGain(),now=ac.currentTime;o.type=t;o.frequency.setValueAtTime(a,now);o.frequency.exponentialRampToValueAtTime(b,now+d);g.gain.setValueAtTime(.04,now);g.gain.exponentialRampToValueAtTime(.001,now+d);o.connect(g).connect(mainOut());o.start(now);o.stop(now+d)}catch(e){}}
-function audioOn(){if(ac){if(ac.state==='suspended')ac.resume();return}try{ac=new (window.AudioContext||window.webkitAudioContext)();loadVoices();if(typeof loadSounds==='function')loadSounds()}catch(e){}}
+function audioOn(){if(ac){if(ac.state!=='running'&&ac.state!=='closed')ac.resume().catch(()=>{});return}try{ac=new (window.AudioContext||window.webkitAudioContext)();loadVoices();if(typeof loadSounds==='function')loadSounds()}catch(e){}}
 
 /* ---------- Items ---------- */
 function makeItem(slot,ilvl,rar,owner){
@@ -404,7 +404,7 @@ function hillAt(h,x,y){const dx=(x-h.x)/h.a,dy=(y-h.y)/h.b,r=Math.hypot(dx,dy);i
   for(const s of h.sites){const d=Math.hypot(x-s.x,y-s.y);if(d<s.r*1.9)z+=(s.z-z)*hillS((s.r*1.9-d)/(s.r*.9))}
   const q=h.dip,d=Math.hypot(x-q.x,y-q.y);if(d<q.r)z-=q.d*hillS(1-d/q.r);return Math.max(0,z)}
 const hillsAt=(H,x,y)=>{let z=0;for(const h of H)if(Math.abs(x-h.x)<h.a&&Math.abs(y-h.y)<h.b)z=Math.max(z,hillAt(h,x,y));return z};
-const hillZ=(x,y)=>G&&G.w&&G.w.hills&&G.w.hills.length?hillsAt(G.w.hills,x,y):0;
+const hillZ=(x,y)=>Math.max(G&&G.w&&G.w.hills&&G.w.hills.length?hillsAt(G.w.hills,x,y):0,pcTop(x,y)/* the owner's own hills (pieces.js) */);
 /* one hill in tiles (x,y its middle, a,b), with what u() (0 to 1) deals it */
 /* ---------- Fences (owner request 2026-12-22) ----------
    Short straight runs of fence beside the paths, never two in one place. A fence stops you: jump over it (in the views from above, dodge over it), or
@@ -692,12 +692,12 @@ function fallHurt(p,pk){const k=clamp((pk-DROP.safe)/(DROP.full-DROP.safe),0,1);
 const sameFloor=(a,b)=>Math.abs((a.fz||0)-(b.fz||0))<60;
 function blocked(x,y,r){const a=r*.8;return wall((x-a)/T|0,(y-a)/T|0)||wall((x+a)/T|0,(y-a)/T|0)||wall((x-a)/T|0,(y+a)/T|0)||wall((x+a)/T|0,(y+a)/T|0)||havenWall(x,y,a)||!!G.pvp&&pvpOut(x,y)}
 /* The nearest place someone of radius r can stand, searching outward tile by tile (walkable tiles all connect to the haven) */
-function freeSpot(x,y,r=14){if(!blocked(x,y,r))return{x,y};const tx=x/T|0,ty=y/T|0;
-  for(let d=1;d<=14;d++){let best=null,bd=Infinity;for(let j=-d;j<=d;j++)for(let i=-d;i<=d;i++){if(Math.max(Math.abs(i),Math.abs(j))!==d)continue;const cx=(tx+i+.5)*T,cy=(ty+j+.5)*T;if(blocked(cx,cy,r))continue;const k=Math.hypot(cx-x,cy-y);if(k<bd){bd=k;best={x:cx,y:cy}}}if(best)return best}
+function freeSpot(x,y,r=14){if(!blocked(x,y,r)&&!hardIn(x,y,r*.7))return{x,y};const tx=x/T|0,ty=y/T|0;
+  for(let d=1;d<=14;d++){let best=null,bd=Infinity;for(let j=-d;j<=d;j++)for(let i=-d;i<=d;i++){if(Math.max(Math.abs(i),Math.abs(j))!==d)continue;const cx=(tx+i+.5)*T,cy=(ty+j+.5)*T;if(blocked(cx,cy,r)||hardIn(cx,cy,r*.7))continue;const k=Math.hypot(cx-x,cy-y);if(k<bd){bd=k;best={x:cx,y:cy}}}if(best)return best}
   return{x:G.safe.x+60,y:G.safe.y+30}}
 /* The nearest dry place to stand, searching outward (Phase 21.1): whoever and whatever is put on the map starts on land */
-function dryNear(x,y,r=14){if(!blocked(x,y,r)&&!wetAt(x,y))return{x,y};const tx=x/T|0,ty=y/T|0;
-  for(let d=1;d<=14;d++){let best=null,bd=Infinity;for(let j=-d;j<=d;j++)for(let i=-d;i<=d;i++){if(Math.max(Math.abs(i),Math.abs(j))!==d)continue;const cx=(tx+i+.5)*T,cy=(ty+j+.5)*T;if(blocked(cx,cy,r)||wetAt(cx,cy))continue;const k=Math.hypot(cx-x,cy-y);if(k<bd){bd=k;best={x:cx,y:cy}}}if(best)return best}
+function dryNear(x,y,r=14){if(!blocked(x,y,r)&&!wetAt(x,y)&&!hardIn(x,y,r*.7))return{x,y};const tx=x/T|0,ty=y/T|0;
+  for(let d=1;d<=14;d++){let best=null,bd=Infinity;for(let j=-d;j<=d;j++)for(let i=-d;i<=d;i++){if(Math.max(Math.abs(i),Math.abs(j))!==d)continue;const cx=(tx+i+.5)*T,cy=(ty+j+.5)*T;if(blocked(cx,cy,r)||wetAt(cx,cy)||hardIn(cx,cy,r*.7))continue;const k=Math.hypot(cx-x,cy-y);if(k<bd){bd=k;best={x:cx,y:cy}}}if(best)return best}
   return freeSpot(x,y,r)}
 /* Teleport: jump next to any teammate (online or AI) from the party list. One shared 60 second cooldown. */
 const TELEPORT_CD=60;
@@ -708,7 +708,7 @@ function doTeleport(id){const p=G.p,q=G.players.find(o=>(o.id||1)===id);if(!canT
 /* A spot about d from o where someone of radius r stands clear of walls and of every body (solid bodies, 2026-12-10):
    first behind o (away from face), then round it; else the nearest open place */
 function bodySpot(o,r,d,face){const busy=(x,y)=>G.players.some(q=>q!==o&&bodyFree(q)&&Math.hypot(q.x-x,q.y-y)<(q.r||14)+r+BODY.gap)||G.enemies.some(e=>bodySolid(e)&&Math.hypot(e.x-x,e.y-y)<(e.r||12)+r+BODY.gap);
-  for(let k=0;k<12;k++){const a=face+Math.PI+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/6,x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d;if(!blocked(x,y,r)&&!busy(x,y))return{x,y}}
+  for(let k=0;k<12;k++){const a=face+Math.PI+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/6,x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d;if(!blocked(x,y,r)&&!hardIn(x,y,r*.7)&&!busy(x,y))return{x,y}}
   return freeSpot(o.x-Math.cos(face)*d,o.y+20,r)}
 /* Unstuck (U): out of a wall to the nearest open spot, otherwise back to the haven (or the edge of the boss arena) */
 const UNSTUCK_CD=10;
@@ -719,7 +719,7 @@ function doUnstuck(){const p=G.p;if(!p||p.deadT>0||p.respawnT>0||G.mode!=='play'
 /* Fast movers (a sprinting wolf covers 80 units in one slow frame) go in short steps, so nobody jumps over a wall */
 const MOVE_STEP=12;
 function move(e,dx,dy){const n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/MOVE_STEP);if(!(n>1))return moveStep(e,dx,dy);let hit=false;for(let i=0;i<n&&i<60;i++)hit=moveStep(e,dx/n,dy/n)||hit;return hit}
-function moveStep(e,dx,dy){if(e.fz>0)return watchMove(e,dx,dy);let hit=false;if(!blocked(e.x+dx,e.y,e.r)&&!(dx&&fenceStop(e,e.x+dx,e.y,dx,dy)))e.x+=dx;else hit=true;if(!blocked(e.x,e.y+dy,e.r)&&!(dy&&fenceStop(e,e.x,e.y+dy,dx,dy)))e.y+=dy;else hit=true;return hit}
+function moveStep(e,dx,dy){if(e.fz>0)return watchMove(e,dx,dy);let hit=false;const ox=e.x,oy=e.y;if(!blocked(e.x+dx,e.y,e.r)&&!(dx&&fenceStop(e,e.x+dx,e.y,dx,dy)))e.x+=dx;else hit=true;if(!blocked(e.x,e.y+dy,e.r)&&!(dy&&fenceStop(e,e.x,e.y+dy,dx,dy)))e.y+=dy;else hit=true;if(e.x!==ox||e.y!==oy)hardStop(e,ox,oy);/* trunks, rocks, lamp posts (pieces.js) */return hit}
 /* on the platform you walk inside its parapet; on the ladder only the climb moves you */
 function watchMove(p,dx,dy){const w=twAt(p);if(p.cl||p.fz<WATCH.h||!w)return true;const cx=w.x,cy=w.y,x=p.x+dx-cx,y=p.y+dy-cy,d=Math.hypot(x,y);if(p.lz>DROP.rail&&d>WATCH.walk&&!(w.k==='castle'&&x<-12/* the hall's roof is on that side */)){/* a jump goes over the parapet */p.x=cx+x;p.y=cy+y;if(d>WATCH.r)leaveTop(p);return false}const k=d>WATCH.walk?WATCH.walk/d:1;p.x=cx+x*k;p.y=cy+y*k;return k<1}
 /* Water borders (owner request 2026-12-02): wherever open ground or a bridge meets water there is a low border (rails on
@@ -831,6 +831,7 @@ function recalc(){
   if(p.pet){const o=p.boostOf,W=BEAST.wolf;if(o){s.dmg=o.dmg;s.maxHp=o.maxHp*W.hp;s.speed=o.speed*W.run;s.armor=o.armor}}
   else if(p.summon){const b=plus(SIG.Inventor.ally.boost),o=p.boostOf;if(o){s.dmg=Math.max(s.dmg,o.dmg)*b;s.maxHp=Math.max(s.maxHp,o.maxHp)*b;s.speed=Math.max(s.speed,o.speed)*b;s.armor=Math.max(s.armor,o.armor)*b}s.cdMul/=b}
   else if(p.ai){s.dmg*=AI_MATE.k;s.maxHp*=AI_MATE.k;s.speed*=AI_MATE.spd;s.cdMul*=AI_MATE.cd}
+  if(G.pvp)pvpStats(p,s);
   p.s=s;p.hp=Math.min(p.hp,s.maxHp);p.mana=Math.min(p.mana,s.maxMana);if(p.stam!==undefined)p.stam=Math.min(p.stam,s.maxStam);dirty();
 }
 function baseState(demo){return{mode:'title',demo,mp:false,players:[],t:0,hour:6,p:null,enemies:[],npcs:[],shots:[],loot:[],fx:[],texts:[],log:[],shake:0,flowT:0,banner:null,boss:null,spawnT:0,killsStage:0,stage:1,w:null,quipT:3,props:[],chain:{n:0,t:0,tier:null},link:null}}
@@ -849,7 +850,7 @@ function firesToPosts(w){const P=w.posts||[],sx=(w.start.x+6)*T,sy=(w.start.y+5)
    a blow or anything you do gets you up. off: from the post to the bench's middle, side and tp: how much of that is left with the small bodies of
    third person (the bench is drawn as small as they are); seat: from its middle to a seat; reach: how near E works; out, rise: how far in front of it
    you stand up, and how long that takes; was, more: at most so many by the posts of the old fires (relax mode has only those) and by the others; gap: tiles
-   between two of them. p.sit: 0, or 1 + 2 * bench + seat, below 0 while getting up */
+   between two of them. p.sit: 0, or 1 + 2 * bench + seat (from 1001: a seat of the owner's pieces, pieces.js), below 0 while getting up */
 const BENCH={off:60,big:1.3,/* quick mode's heroes are broader than C1 and C2: their benches are this much bigger */seat:17,reach:50,out:22,rise:.32,was:8,more:11,gap:9,tp:.45,half:38};
 function benchMake(w){const P=w.posts,big=w.props.filter(o=>!['grass','flower','fern','mush','shrub'].includes(o.t)),sx=(w.start.x+6)*T,sy=(w.start.y+5)*T,H=w.hills||[],all=[],
     g=(x,y)=>{const i=x/T|0,j=y/T|0;if(i<3||j<3||i>=MW-3||j>=MH-3)return 9;const c=idx(i,j);return w.map[c]||w.thicket[c]?9:w.ground[c]},far=(l,x,y,d)=>l.every(o=>Math.abs(o.x-x)>d||Math.abs(o.y-y)>d||Math.hypot(o.x-x,o.y-y)>d);
@@ -867,7 +868,7 @@ const benchK=()=>G.relax?1:BENCH.big,sitK=p=>G.relax?relaxBodyK():(p&&p.pov?BENC
 /* the middle of a bench, and a seat on it (0 or 1), at body size k */
 const benchMid=(o,k=1)=>{const d=o.sd*(22+(BENCH.off-22)*k),c=Math.cos(o.a),n=Math.sin(o.a);return{x:o.px-n*d,y:o.py+c*d}};
 const benchSeat=(o,s,k=1)=>{const m=benchMid(o,k),d=(s?1:-1)*BENCH.seat*k,c=Math.cos(o.a),n=Math.sin(o.a);return{x:m.x-n*d+c*2*k,y:m.y+c*d+n*2*k,a:o.a}};
-const sitAt=q=>{const n=Math.abs(q.sit)-1,o=benches()[n>>1];return o?benchSeat(o,n&1,sitK(q)):null};
+const sitAt=q=>{const n=Math.abs(q.sit)-1;if(n>=1000)return pcSeat(n-1000);const o=benches()[n>>1];return o?benchSeat(o,n&1,sitK(q)):null};
 const seatTaken=(n,p)=>G.players.some(q=>q!==p&&q.sit&&Math.abs(q.sit)===n&&!(q.deadT>0||q.respawnT>0))||!!(G.relax&&Math.abs(G.relax.mate.sit||0)===n);
 /* the seat E would take here: 1 + 2 * bench + seat, or 0 */
 function benchAt(p){if(!p||p.sit||!benches().length||p.fz>0||p.cl||p.slp>0||p.bike)return 0;const k=sitK(p);let b=0,bd=BENCH.reach;benches().forEach((o,i)=>{if(Math.abs(o.px-p.x)>160||Math.abs(o.py-p.y)>160)return;for(const s of [0,1]){const q=benchSeat(o,s,k),d=Math.hypot(p.x-q.x,p.y-q.y);if(d<bd&&!seatTaken(1+i*2+s,p)){bd=d;b=1+i*2+s}}});return b}
@@ -875,22 +876,23 @@ function benchAt(p){if(!p||p.sit||!benches().length||p.fz>0||p.cl||p.slp>0||p.bi
 const sitBusy=p=>p.deadT>0||p.respawnT>0||p.dashT>0||p.jcT>0||airborne(p)||p.jumpT>0||p.atkT>0||p.chg>0||p.castT>0||p.hitT>0||p.lungeT>0||p.stunT>0||p.webT>0||p.grabT>0||p.slp>0||!!p.cl||p.fz>0||!!p.beam||!!p.abilCast||!!p.carry||!!p.rideWith||!!p.bike||!!p.pet||riding(p)||batForm(p)||wolfForm(p)||wetAt(p.x,p.y);
 function sitUp(q){if(q.sit>0){q.sit=-q.sit;q.sitR=BENCH.rise}}
 /* E: sit down, or get up again */
-function doSit(){const p=G.p;if(!p||p.deadT>0||p.respawnT>0)return false;if(p.sit){sitUp(p);return true}const n=benchAt(p);if(!n)return false;if(sitBusy(p)){text(p.x,p.y-76,p.carry||p.rideWith||riding(p)?'Your hands are full':'Not now','#ffd080',true);return false}
+function doSit(){const p=G.p;if(!p||p.deadT>0||p.respawnT>0)return false;if(p.sit){sitUp(p);return true}const n=benchAt(p);return n?sitOn(p,n):false}
+function sitOn(p,n){if(sitBusy(p)){text(p.x,p.y-76,p.carry||p.rideWith||riding(p)?'Your hands are full':'Not now','#ffd080',true);return false}
   p.sit=n;p.sitF=false;p.sitR=0;p.guard=p.moving=p.sprint=false;p.holdT=0;p.gvx=p.gvy=0;return true}
 /* a body on its seat, or getting up in front of it; false once it stands */
-function sitHold(q,dt){const s=sitAt(q);if(!s){q.sit=0;return false}const up=q.sit<0,k=sitK(q);if(up)q.sitR-=dt;const f=up?BENCH.out*k*clamp(1.15-q.sitR/BENCH.rise,0,1):0,e=1-Math.exp(-dt*(up?16:9));
+function sitHold(q,dt){const s=sitAt(q);if(!s){q.sit=0;return false}const up=q.sit<0,k=sitK(q);if(up)q.sitR-=dt;const f=up?(s.o||BENCH.out*k)*clamp(1.15-q.sitR/BENCH.rise,0,1):0,e=1-Math.exp(-dt*(up?16:9));
   q.x+=(s.x+Math.cos(s.a)*f-q.x)*e;q.y+=(s.y+Math.sin(s.a)*f-q.y)*e;q.moving=false;if(up&&q.sitR<=0){q.sit=0;return false}return true}
 /* once a turn while p sits: v is where they push, up a wish to get up, busy ends it at once. True while they are on the bench */
 function sitStep(p,dt,v=moveVec(),up=false,busy=sitBusy(p)||!!(mouse.left||mouse.right||touchHold.slash||touchHold.guard)){if(!p.sit)return false;if(busy){p.sit=0;return false}
   // still walking as E was pressed: only a new push gets them up
   const push=Math.hypot(v.x,v.y)>.1;if(!push)p.sitF=true;if(up||push&&p.sitF)sitUp(p);const s=sitAt(p);if(s)p.face=p.moveA=s.a;p.sprint=p.guard=false;p.gvx=p.gvy=0;return sitHold(p,dt)}
-function stageMap(n,seed){const key=n+':'+seed;let w=STAGE_MAPS.get(key);if(!w){w=genCitySeeded(seed,n);w.key=key;STAGE_MAPS.set(key,w);if(STAGE_MAPS.size>12)STAGE_MAPS.delete(STAGE_MAPS.keys().next().value)}else w.mini();
+function stageMap(n,seed){const key=n+':'+seed;let w=STAGE_MAPS.get(key);if(!w){w=genCitySeeded(seed,n);w.key=key;w.props=treesApart(w.props,w.map);STAGE_MAPS.set(key,w);if(STAGE_MAPS.size>12)STAGE_MAPS.delete(STAGE_MAPS.keys().next().value)}else w.mini();
   const c=Object.assign({},w,{map:w.map.slice(),ground:w.ground.slice(),thicket:w.thicket.slice(),props:w.props.slice(),open:w.open.slice(),cover:w.cover.slice(),flow:new Int16Array(w.flow.length),queue:new Int32Array(w.queue.length)});if(n!==1)return c;firesToPosts(c);if(w.key===key&&w.bn)c.benches=w.bn;else c.benches=w.bn=benchMake(c);/* no shrub grows through one */c.props=c.props.filter(o=>o.t!=='shrub'||!c.benches.some(b=>Math.hypot(o.x-b.x,o.y-b.y)<60));return c}
 /* Things that belong to the map (quest givers, plates, bells, springs, the generator, the scout's camp) stand in the same place each time too:
    fixedSpots(k,fn) runs fn on a stream of the stage's own, k apart for each kind, and measures distances from the castle, not from the players */
 let FIXED_AT=null;
 const fixedSpots=(k,fn)=>{if(G.story||FIXED_AT)return fn();FIXED_AT=[G.safe];try{return seededRun(stagePlan(G.stage).seed*31+k*977,fn)}finally{FIXED_AT=null}};
-function placeInStage(n){const w=G.w;G.fd='';for(const f of w.fences||[]){f.dn=0;f.dt=-9;f.bt=undefined}G.safe={x:(w.start.x+6)*T,y:(w.start.y+5)*T};G.gate={x:(w.boss.x+6)*T,y:(w.boss.y+5)*T,open:G.killsStage>=quota(n)};G.tc={x:G.safe.x+HAVEN.w/2+WATCH.in,y:G.safe.y+HAVEN.ty,a:Math.PI,k:'castle'};if(G.story)towerRoom(G.tc);
+function placeInStage(n){const w=G.w;G.fd=G.pc=G.lx='';for(const f of w.fences||[]){f.dn=0;f.dt=-9;f.bt=undefined}G.safe={x:(w.start.x+6)*T,y:(w.start.y+5)*T};G.gate={x:(w.boss.x+6)*T,y:(w.boss.y+5)*T,open:G.killsStage>=quota(n)};G.tc={x:G.safe.x+HAVEN.w/2+WATCH.in,y:G.safe.y+HAVEN.ty,a:Math.PI,k:'castle'};if(G.story)towerRoom(G.tc);
   G.tw=w.tower?{x:w.tower.x*T,y:w.tower.y*T}:G.story?towerSpot():null;if(G.tw){G.tw.a=Math.PI/2;G.tw.k='lone'}G.tws1=G.tw?[G.tw]:[];G.tws=[G.tc].concat(G.tws1);G.bk=!G.story&&w.bunk?{x:w.bunk.x*T,y:w.bunk.y*T}:null}
 /* the hand-laid maps leave no room beside their castle: the tiles under its watchtower are opened and paved */
 function towerRoom(o){const w=G.w;for(let y=(o.y-WATCH.r-T)/T|0;y<=(o.y+WATCH.r+T)/T;y++)for(let x=(o.x-WATCH.r)/T|0;x<=(o.x+WATCH.r+T)/T;x++)if(x>1&&y>1&&x<MW-2&&y<MH-2&&Math.hypot((x+.5)*T-o.x,(y+.5)*T-o.y)<WATCH.r+T){const c=idx(x,y);if(w.ground[c]===3||w.ground[c]===4)continue;w.map[c]=0;w.ground[c]=2}
@@ -2331,7 +2333,7 @@ const TALK={
 };
 function say(c,kind,chance=1){if(c.dead||Math.random()>chance)return;const k=kind==='villain'?'villainArrive':kind;if(c.qt>.6&&!['hurt','hurtEnemy','witness'].includes(k))return;c.quip=pick(TALK[k]);c.qt=2.6}
 /* The wounded scout can't be hurt or knocked away until revived, so the objective can't vanish or slide out of reach */
-function hitNpc(c,d,a,byPlayer){if(c.dead||c.wounded||c.fixed)return;c.hp-=d;c.kx=(c.kx||0)+Math.cos(a)*180;c.ky=(c.ky||0)+Math.sin(a)*180;c.scare=4;c.flash=.1;sfx('hit');bleed(c.x,c.y-26,Math.cos(a),Math.sin(a),10);if(c.hp<=0)killNpc(c,a,byPlayer);else say(c,byPlayer?'hurt':'hurtEnemy')}
+function hitNpc(c,d,a,byPlayer){if(c.dead||c.wounded||c.fixed||byPlayer&&ultSpares(G.p))return;c.hp-=d;c.kx=(c.kx||0)+Math.cos(a)*180;c.ky=(c.ky||0)+Math.sin(a)*180;c.scare=4;c.flash=.1;sfx('hit');bleed(c.x,c.y-26,Math.cos(a),Math.sin(a),10);if(c.hp<=0)killNpc(c,a,byPlayer);else say(c,byPlayer?'hurt':'hurtEnemy')}
 /* ---------- Gore. Blood scales with the damage relative to the target's life, so a pistol pop bleeds little and an ultimate bleeds a lot. ---------- */
 const GORE={hit:26,kill:64,cap:420,trailT:.4,poolMin:16,poolMax:30,mark:.34};
 const GORE_KIT={necro:['#8c1820','#5e0f16','#e8dcc0'],toxic:['#3f6a2a','#26401a','#a8c070'],void:['#6a2a7a','#3e1a4a','#c090d8']};
@@ -2437,7 +2439,11 @@ function throwKit(a,side,d,from,col,F){const to=a.char?abilAim(a):{x:G.p.x,y:G.p
 function updateMove(a,dt){const mv=a.mv;if(!mv)return;mv.t+=dt;const M=KIT[mv.key][mv.id];while(mv.hit<M.hits.length&&mv.t>=M.hits[mv.hit]*mv.dur){fireMove(a,mv,mv.hit);mv.hit++}if(mv.t>=mv.dur)a.mv=null}
 function doMove(id){const p=G.p;if(p.carry||!kitOf(p)||p.guard||p.mv||p.stunT>0)return;if(id==='special'){if((p.specT||0)>0)return;p.specT=SPECIAL_CD*cdMulOf(p);G.banner=null}startMove(p,id,mouseAimX());if(id==='special')addLog('Special attack used. Ready again in '+Math.round(SPECIAL_CD*p.s.cdMul)+' seconds.')}
 /* fingers aim by themselves at the nearest enemy, except in third and first person, where the crosshair does (owner 2026-12-23) */
-const touchAuto=()=>touchMode&&!(G.p&&G.p.pov);
+/* Touch screens (owner 2026-12-24: "enable view when touching the screen at centre, it acts like view in cursor for pc ... if there is no touch, it will not
+   change the view"): a finger on the picture is the cursor (ui.js curAt), and where it was left it stays: x, y from the hero. The aim is automatic
+   only until the first such touch of a run */
+const touchCur={on:false,x:0,y:0,G:null};
+const touchAuto=()=>touchMode&&!(G.p&&G.p.pov)&&!touchCur.on;
 const mouseAimX=()=>{const p=G.p;return touchAuto()?p.x+Math.cos(p.face):mouse.x};
 /* ---------- Abilities ----------
    C readies the ability: it locks a target, picks an ally, aims a spot or line, grabs an enemy, or starts a
@@ -2695,10 +2701,11 @@ function pickVoice(){if(!('speechSynthesis'in window))return null;const vs=speec
 const VOICE_BUF={};let voiceSrc=null;
 /* Sound files are separate downloads (assets/), fetched only when sound is switched on.
    A small queue fetches a few at a time, so the first ones needed are not stuck behind the rest. */
-function fetchAudio(url){return fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no)))}
+/* hz: unpack at a lower rate, to save memory, where the browser can (OfflineAudioContext); it plays the same */
+function fetchAudio(url,hz){return fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>{let c=ac;if(hz)try{c=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,hz)}catch(e){c=ac}c.decodeAudioData(b,ok,no)}))}
 const AUDIO_Q=[];let audioBusy=0;
-function queueAudio(url,done,fail){AUDIO_Q.push({url,done,fail});pumpAudio()}
-function pumpAudio(){while(audioBusy<3&&AUDIO_Q.length){const j=AUDIO_Q.shift();audioBusy++;fetchAudio(j.url).then(j.done,j.fail||(()=>{})).finally(()=>{audioBusy--;pumpAudio()})}}
+function queueAudio(url,done,fail,hz){AUDIO_Q.push({url,done,fail,hz});pumpAudio()}
+function pumpAudio(){while(audioBusy<3&&AUDIO_Q.length){const j=AUDIO_Q.shift();audioBusy++;fetchAudio(j.url,j.hz).then(j.done,j.fail||(()=>{})).finally(()=>{audioBusy--;pumpAudio()})}}
 function loadVoices(){Object.entries(VOICE_CLIPS).forEach(([k,url])=>queueAudio(url,b=>{VOICE_BUF[k]=b}))}
 /* Recorded lines play through the game's audio. The browser's own speech is only the backup. */
 function voice(text){if(muted)return;if(typeof announceTier==='function'&&announceTier(text))return;(window.__voiceLog=window.__voiceLog||[]).push(text);const buf=VOICE_BUF[text.toLowerCase().replace(/\W+/g,'-').replace(/^-|-$/g,'')];
@@ -2758,17 +2765,18 @@ function tickUlt(dt){const u=G.p.ult,p=G.p;u.t+=dt;p.inv=Math.max(p.inv,.3);if(p
   while(u.hit<ULT_HITS.length&&u.t>=ULT_HITS[u.hit]){ultHit(u,u.hit);u.hit++}
   if(u.t>=ULT_LEN){G.p.ult=null;p.mv=null}}
 const bossUltDamage=(e,d)=>e.maxHp*.04/partyWeight();
-/* One ultimate hit, with the link bonus applied once, after the boss share is worked out. */
+/* One ultimate hit, with the link bonus applied once, after the boss share is worked out. It strikes villains, minions and bosses only: people, animals and
+   friends are spared, by it and by whatever lands while it runs (ultSpares; owner 2026-12-24) */
+const ultSpares=p=>!!(p&&p.ult);
 function ultDmgFor(e,p,lb){const sk=Math.max(...Object.values(p.stats)),d=p.s.dmg*STAT_MUL[sk-1]*dmgMul()*6;
   return e&&e.kind==='boss'?bossUltDamage(e,d)*(1+lb):d*(1+lb)}
 function ultHit(u,n){
-  const p=G.p,sk=Math.max(...Object.values(p.stats)),lb=linkBonus(p),d=p.s.dmg*STAT_MUL[sk-1]*dmgMul()*6;
+  const p=G.p,lb=linkBonus(p);
   shake(12);tone(70,28,.5,'sawtooth',.09);noiseHit(.45,.13);
   if(n===0){kitFire(p,'u');G.shots=G.shots.filter(s=>s.from!=='e');G.hazards=(G.hazards||[]).filter(h=>h.from!=='e')}
   G.fx.push({k:'ultStyle',x:p.x,y:p.y-30,t:.55,m:.55,char:p.char,phase:'burst',beat:n,c:u.col});
   for(const e of G.enemies.slice()){if(e.dead||e.fleshDown||e.scrapDown||dist(e,p)>(G.pvp?VERSUS.ultR:ULT_RADIUS))continue;const a=Math.atan2(e.y-p.y,e.x-p.x);G.fx.push({k:'ultStyle',x:e.x,y:e.y-25,t:.4,m:.4,char:p.char,phase:'impact',c:u.col});glowP(e.x,e.y-30,u.col,8,190,.5,4);const hp=e.fleshSplit&&G.flesh?G.flesh.one.fleshTotal:e.hp;hitEnemy(e,ultDmgFor(e,p,lb),a,260,true);const after=e.fleshSplit&&G.flesh?G.flesh.one.fleshTotal:e.hp;if(G.link&&G.link.ids.includes(p.id)&&!e.dead&&!e.fleshDown)G.link.hits.push({e,p,base:Math.max(0,hp-after)/(1+lb),bonus:lb})}
   for(const c of (G.props||[]).slice())if(c.kind==='scrapPart'&&!c.done&&dist(c,p)<ULT_RADIUS)scrapPartHit(c,p);bellBlast(p.x,p.y,Math.sqrt(ULT_RADIUS**2-(p.fz||0)**2),p);
-  for(const c of G.npcs)if(!c.dead&&dist(c,p)<ULT_RADIUS)hitNpc(c,d,Math.atan2(c.y-p.y,c.x-p.x),true);
 }
 /* ---------- Linked ultimates ---------- */
 const LINK_WINDOW=3;
@@ -2848,7 +2856,7 @@ const chestPlayers=()=>Math.max(1,Math.min(4,G.players.filter(q=>!q.ai&&!q.summo
 /* walls around a cell: none is open ground; four or more is a corner, a dead end or an alley */
 function wallsNear(tx,ty){let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if((dx||dy)&&wall(tx+dx,ty+dy))n++;return n}
 function chestSpots(n){const W=G.w,hide=[],open=[],out=[];
-  for(let i=0;i<3000;i++){const c=pick(W.open),tx=c%MW,ty=c/MW|0,x=(tx+.5)*T,y=(ty+.5)*T,o={x,y};if((W.ground&&W.ground[c]===3)||blocked(x,y,16)||dist(o,G.safe)<CHEST.safe||(G.gate&&dist(o,G.gate)<CHEST.gate))continue;const wn=wallsNear(tx,ty);if(wn>=4){o.hidden=1;hide.push(o)}else if(!wn)open.push(o)}
+  for(let i=0;i<3000;i++){const c=pick(W.open),tx=c%MW,ty=c/MW|0,x=(tx+.5)*T,y=(ty+.5)*T,o={x,y};if((W.ground&&W.ground[c]===3)||blocked(x,y,16)||hardIn(x,y,16)||dist(o,G.safe)<CHEST.safe||(G.gate&&dist(o,G.gate)<CHEST.gate))continue;const wn=wallsNear(tx,ty);if(wn>=4){o.hidden=1;hide.push(o)}else if(!wn)open.push(o)}
   const taken=o=>out.some(q=>dist(q,o)<CHEST.gap)||G.loot.some(l=>l.kind==='chest'&&dist(l,o)<CHEST.gap),take=(list,max)=>{for(const o of list){if(out.length>=max)break;if(!taken(o))out.push(o)}};
   take(hide,Math.round(n*CHEST.hideShare));take(open,n);take(hide,n);return out}
 function chestSpawn(n){if(G.story||G.swarm||G.demo||!G.w||!G.w.open)return 0;let k=0;
@@ -2923,7 +2931,7 @@ function pickup(l){
   if(l.kind==='food'){eatFood(p,l);return}
   if(l.kind==='gold'){p.gold+=l.amt;text(l.x,l.y-10,'+'+l.amt+' gold','#e8c95c');sfx('loot');dirty();return}
   if(l.kind==='weapon'){const W=WEAPONS[l.w];if(p.weapons.includes(l.w)){const g=1+G.stage;p.gold+=g;text(l.x,l.y-10,'+'+g+' gold','#e8c95c');sfx('loot');dirty();return}p.weapons.push(l.w);text(l.x,l.y-14,'New weapon: '+W.n,'#f0c23c',true);addLog('New weapon: <b>'+esc(W.n)+'</b>. Press Tab to change.');sfx('level');dirty();writeSave();return}
-  if(l.kind!=='item'){const nm={potions:'Potion',fast:'Fast Pill',magic:'Magic Pill'}[l.kind];p[l.kind]=Math.min(9,p[l.kind]+1);text(l.x,l.y-10,nm,'#86dccb');sfx('loot');dirty();return}
+  if(l.kind!=='item'){const nm=(SHOP.find(s=>s.id===l.kind)||{n:'Potion'}).n;p[l.kind]=Math.min(9,p[l.kind]+1);text(l.x,l.y-10,nm,'#86dccb');sfx('loot');dirty();return}
   const it=l.item,cur=p.gear[it.slot];sfx('loot');
   if(!cur){p.gear[it.slot]=it;recalc();addLog('<span class="r'+it.rar+'">'+esc(it.name)+'</span> worn.')}else{stash(it);addLog('<span class="r'+it.rar+'">'+esc(it.name)+'</span> added to bag.')}
   text(l.x,l.y-14,it.name,RAR[it.rar].c);dirty();
@@ -3102,7 +3110,7 @@ function update(dt){if(G.relax){relaxUpdate(dt);return}if(G.pvp){pvpUpdate(dt);r
   const real=dt;let slow=1;
   chainTick(real);tickLink(real);
   for(const p of G.players){G.p=p;if(p.ult){tickUlt(real);tagOwned(p);if(!G.mp&&p.ult)slow=p.ult.t<ULT_HITS[0]?.06:.45}else if(p.combo){p.comboT-=real;if(p.comboT<=0){p.combo=0;p.comboTier=null}}p.comboPop=Math.max(0,p.comboPop-real*4)}
-  dt*=slow;bossEggTick(dt);G.t+=dt;{const h0=G.hour;G.hour=(G.hour+dt/20)%24;if(duskCrossed(h0,G.hour)&&!G.swarm&&!G.story){G.banner={t:3,a:DAYNIGHT.warn.a,b:DAYNIGHT.warn.b};sfx('boss_warn')}}wxStep(dt);objStep(dt);sideStep(dt);
+  dt*=slow;bossEggTick(dt);G.t+=dt;{const h0=G.hour;G.hour=(G.hour+dt/20)%24;if(duskCrossed(h0,G.hour)&&!G.swarm&&!G.story){G.banner={t:3,a:DAYNIGHT.warn.a,b:DAYNIGHT.warn.b};sfx('boss_warn')}}wxStep(dt);pcStep();objStep(dt);sideStep(dt);
   for(const p of G.players){if(p.pet)petTurn(p,dt);else if(p.ai)aiTurn(p,dt);else updatePlayer(p,dt)}seatStep();summonTick(dt);
   valeTick(dt);G.p=G.players[0];
   G.flowT-=dt;if(G.flowT<=0){G.flowT=.25;updateFlow()}
@@ -3175,7 +3183,7 @@ function faunaStep(dt){const L=G.fauna;if(!L||G.relax)return;G.faunaT-=dt;if(G.f
     if(a.st===2)beastGo(a,K,K.w,dt)}
   if(gone)G.fauna=L.filter(a=>!a.gone)}
 /* a hit on an animal: what is near it bolts too */
-function beastHit(a,from){if(a.st===5)return;const p=G.p,K=FAUNA.kinds[a.k];a.hp--;a.flash=.16;for(const o of G.fauna)if(o.st!==5&&dist(o,a)<(o===a?1:170)){o.scare=FAUNA.scare;o.fx=from.x;o.fy=from.y;o.side=0}bleed(a.x,a.y-10-a.z*.3,0,-1,a.k==='butterfly'?0:4);sfx('hit');
+function beastHit(a,from){if(a.st===5||ultSpares(G.p))return;const p=G.p,K=FAUNA.kinds[a.k];a.hp--;a.flash=.16;for(const o of G.fauna)if(o.st!==5&&dist(o,a)<(o===a?1:170)){o.scare=FAUNA.scare;o.fx=from.x;o.fy=from.y;o.side=0}bleed(a.x,a.y-10-a.z*.3,0,-1,a.k==='butterfly'?0:4);sfx('hit');
   if(a.hp>0)return;a.st=5;a.t=FAUNA.lie;for(let i=0;i<K.food;i++){const o=K.food>1?{x:a.x+rnd(-18,18),y:a.y+rnd(-18,18)}:a,l=a.k==='fish'||wetAt(o.x,o.y)||blocked(o.x,o.y,6)?a:o;G.loot.push({x:l.x,y:l.y,kind:'food',t:0})}}
 const beastShot=(a,s)=>a.st!==5&&Math.hypot(a.x-s.x,a.y-22-s.y)<a.r+s.r+6&&!(s.zd&&(s.z>a.z+FAUNA.kinds[a.k].h*(s.tl||1)+s.r+4||s.z<a.z-12-s.r));
 function beastArea(test,top=60){for(const a of G.fauna||[])if(a.st!==5&&a.z<top&&test(a))beastHit(a,G.p)}
@@ -3343,7 +3351,7 @@ function relaxEnter(){const p=G.p,P=RELAX.place;G.relax={t:0,found:false,togethe
   G.relax.mate={name:'Friend',art:RELAX.mate.art,x:m.x,y:m.y,r:9,home:{x:m.x,y:m.y},dx:0,dy:1,walk:0,moving:false,follow:false,seat:false,z:0,wt:2};
   G.cam={x:p.x,y:p.y};updateFlow()}
 /* the player's own wishes this frame: where to go, and up or down (Shift runs on foot) */
-function relaxInput(){const e=typeof relaxPovIn==='function'?cineVec()||relaxPovIn():null,v=e||moveVec(),t=typeof relaxPadIn==='function'?relaxPadIn():{};return{x:v.x,y:v.y,up:keys.has('Space')||!!t.up,down:keys.has('ShiftLeft')||keys.has('ShiftRight')||keys.has('KeyC')||!!t.down,/* the Fly button on touch screens: one tap for the three of Space */fly:!!t.fly,/* third person: S backs the bike up in a straight line */back:!!(e&&e.back)||!(e&&e.back!==undefined)&&typeof tpWant==='function'&&tpWant()&&(keys.has('KeyS')||keys.has('ArrowDown'))}}
+function relaxInput(){const e=typeof relaxPovIn==='function'?cineVec()||relaxPovIn():null,v=e||moveVec(),t=typeof relaxPadIn==='function'?relaxPadIn():{};return{x:v.x,y:v.y,up:keys.has('Space')||!!t.up,down:keys.has('ShiftLeft')||keys.has('ShiftRight')||keys.has('KeyC')||!!t.down,/* the Fly button on touch screens: one tap for the three of Space */fly:!!t.fly,/* third person: S backs the bike up in a straight line */back:!!(e&&e.back)||!(e&&e.back!==undefined)&&typeof tpWant==='function'&&tpWant()&&(keys.has('KeyS')||keys.has('ArrowDown')||joy.on&&(joy.ry||0)>.7&&Math.abs(joy.rx||0)<.5)}}
 function relaxUpdate(dt,inp){const R=G.relax,p=G.p;G.t+=dt;R.t+=dt;G.hour=RELAX.hour;wxStep(dt);
   for(const c of G.w.cars){if(c.v){c.y+=c.s*dt;if(c.y<-60)c.y=MH*T+60;if(c.y>MH*T+60)c.y=-60}else{c.x+=c.s*dt;if(c.x<-60)c.x=MW*T+60;if(c.x>MW*T+60)c.x=-60}}
   relaxPlayer(p,dt,inp||relaxInput());relaxMate(dt);
@@ -3458,7 +3466,7 @@ function relaxRide(){const R=G.relax;if(!R)return'';const b=R.bike,p=G.p;
 function relaxCall(){const R=G.relax;if(!R)return'';const m=R.mate,p=G.p;if(m.follow)return'already';
   if(Math.hypot(p.x-m.x,p.y-m.y)>RELAX.mate.callR)return'far';m.follow=true;m.wt=0;m.hold=RELAX.mate.wave;if(!R.found){R.found=true;R.cue='found'}return'follow'}
 /* He waves from a bench: she waves back, comes over and sits down beside him, from as far as mate.sitR; she gets up when he does */
-function relaxSitCall(){const R=G.relax,m=R.mate,p=G.p;if(!(p.sit>0)||m.seat||m.sit||m.toSit||Math.hypot(p.x-m.x,p.y-m.y)>RELAX.mate.sitR)return false;m.follow=true;m.wt=0;m.hold=RELAX.mate.wave;m.toSit=((p.sit-1)^1)+1;m.sitT=0;if(!R.found){R.found=true;R.cue=R.cue||'found'}return true}
+function relaxSitCall(){const R=G.relax,m=R.mate,p=G.p;if(!(p.sit>0)||p.sit>1000||m.seat||m.sit||m.toSit||Math.hypot(p.x-m.x,p.y-m.y)>RELAX.mate.sitR)return false;m.follow=true;m.wt=0;m.hold=RELAX.mate.wave;m.toSit=((p.sit-1)^1)+1;m.sitT=0;if(!R.found){R.found=true;R.cue=R.cue||'found'}return true}
 /* the walk to her end of the bench: round it when she comes from behind, never through it or over his feet */
 function relaxToSeat(m,p,dt){const M=RELAX.mate,n=m.toSit-1,o=benches()[n>>1];if(!o||!(p.sit>0)||G.relax.bike.rider){m.toSit=0;return false}m.sitT+=dt;const k=relaxBodyK(),s=benchSeat(o,n&1,k),mid=benchMid(o,k),c=Math.cos(o.a),e=Math.sin(o.a),sd=n&1?1:-1,f=(m.x-mid.x)*c+(m.y-mid.y)*e,l=(-(m.x-mid.x)*e+(m.y-mid.y)*c)*sd,
     spot=(a,b)=>({x:mid.x+c*a-e*b*sd,y:mid.y+e*a+c*b*sd}),end=spot(20*k,BENCH.seat*k),to=f<12*k&&l<48*k?spot(Math.min(f,0),56*k):f<12*k?spot(24*k,50*k):l<0&&f<44*k?spot(48*k,Math.min(0,l+20*k)):end,x=to.x-m.x,y=to.y-m.y,q=Math.hypot(x,y);

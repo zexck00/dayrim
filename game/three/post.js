@@ -35,7 +35,7 @@ float lampVis(vec3 P,vec3 L){float v=1.;for(int k=1;k<12;k++){vec3 q=mix(P,L,flo
 const FRAG=`precision highp float;
 uniform sampler2D tScene,tDepth,tOver,tLut;uniform vec2 res;uniform vec3 ink,grade,lift;uniform vec4 tint;uniform float spread,edge,usePal,useInk,useDither,sat;
 // voxel view: the hero outline, the darker night and the flashlight (lamp: hero on screen and aim, lampS: ground units across the screen)
-uniform float charInk,dark,lampOn,hd;uniform vec4 lamp;uniform vec2 lampS;
+uniform float charInk,dark,lampOn,lampN,hd,pix,pixN;uniform vec4 lamp;uniform vec2 lampS;
 // third person: the dark of the Midnight Warrens and of a boss's lights out (murk: how much; lan: the lights on the ground, x, y, radius)
 uniform float murk;uniform vec4 lan[6];
 // skies (sky.js, 2026-12-11): skyOn while the sky dome shows; its pixels (nothing nearer drawn, depth 1) keep their own colours.
@@ -68,6 +68,8 @@ vec3 fxaa(vec2 uv){vec2 px=1./res;vec3 L=vec3(.299,.587,.114),m=texture2D(tScene
 // depth beyond the point the view centres on, in world units (negative is nearer the camera)
 // how much of this spot the fog has taken; outlines go with it in third person only (skyOn)
 float relDepth(vec2 uv);
+// the flashlight's beam at this spot, 0 to 1: the cone (x) and the pool of light round the feet (y). The same numbers are in TORCH (src/render.js)
+vec2 beam(vec2 uv){vec2 d=(uv-lamp.xy)*lampS;float L=length(d),ca=dot(d/max(L,1.),lamp.zw);return vec2(smoothstep(.8,.93,ca)*(1.-smoothstep(300.,560.,L)),.6*(1.-smoothstep(30.,120.,L)));}
 float haze(vec2 uv){return skyOn>0.&&fog.x>0.?fog.x*smoothstep(fog.y,fog.z,relDepth(uv)):0.;}
 float relDepth(vec2 uv){float z=texture2D(tDepth,uv).x*2.-1.;if(cam.x>.5){float n=cam.y,f=cam.z;return 2.*f*n/((f+n)-z*(f-n))-cam.w;}return z*depthR;}
 float h1(float x){return fract(sin(x*127.1)*43758.5453);}
@@ -103,6 +105,12 @@ void main(){
   if(ray>0.){if(!card&&fxOn>0.){vec4 F=textureLod(tFx,vUv,0.);col=col*F.a+col*F.rgb*2.;}}
   // the stage's colour grade (sprites keep their own colours)
   if(!card&&!sky)col=(mix(vec3(dot(col,vec3(.299,.587,.114))),col,sat)*grade+lift)*grade2+lift2;
+  // Pixel 3D (owner 2026-12-24: "brighten up the game generally, and make it clarity for the contents ... landscape, trees, bushes, lamp post"): every leaf and
+  // stone stands out a little more from what is round it, the shadows are opened up and the colours are fuller
+  if(pix>0.&&!card){vec2 px=1.5/res;vec3 near=(texture2D(tScene,vUv+vec2(px.x,px.y)).rgb+texture2D(tScene,vUv+vec2(-px.x,px.y)).rgb+texture2D(tScene,vUv+vec2(px.x,-px.y)).rgb+texture2D(tScene,vUv-px).rgb)*.25;
+    col=max(col+(s.rgb-near)*.55,0.);col=pow(col,vec3(.8))*1.07;float l=dot(col,vec3(.299,.587,.114));col=max(mix(vec3(l),col,1.2),0.);col=mix(col,1.-(1.-min(col,1.))*.92,smoothstep(.75,1.,l));
+    if(pixN>0.){vec2 w=9./res;vec3 f=(texture2D(tScene,vUv+vec2(w.x,0.)).rgb+texture2D(tScene,vUv-vec2(w.x,0.)).rgb+texture2D(tScene,vUv+vec2(0.,w.y)).rgb+texture2D(tScene,vUv-vec2(0.,w.y)).rgb+near*2.)/6.;
+      col*=1.+.85*pixN*(1.-smoothstep(.12,.5,pow(dot(f,vec3(.299,.587,.114)),.8)));}}// pixN, night and rain: only where it is dark round a point does it get lighter, so dark stages can be read, bright ones stay night and small shadows keep their depth
   // HD: dull colours gain the most saturation, greens get a little richer, and a soft S-curve adds depth
   if(hd>0.&&!card&&!sky){float l=dot(col,vec3(.299,.587,.114)),mx=max(col.r,max(col.g,col.b)),mn=min(col.r,min(col.g,col.b));
     col=mix(vec3(l),col,1.+.22*(1.-clamp((mx-mn)*2.5,0.,1.)));float gd=clamp((col.g-max(col.r,col.b))*5.,0.,1.);col*=mix(vec3(1.),vec3(.97,1.07,.95),gd*.7);
@@ -149,12 +157,13 @@ void main(){
       col=mix(col,f>.5?vec3(.36,.02,.05):ink*.45,.86*n*(hd>0.?.45:1.));}}
   vec3 base=col;
   if(s.a>.971&&s.a<.982)off=max(off,.9);// a flame (fires.js) is its own light: the night does not dim it
-  if(!sky)col=mix(col,tint.rgb,tint.a*(1.-off));
+  if(!sky)col=mix(col,tint.rgb,tint.a*(1.-off)*(1.-.5*pix));// Pixel 3D: a night you can see in
   // night is darker; the flashlight gives the real colours back inside its cone, and everything outside it goes a little darker still
   float torch=0.;
+  // Pixel 3D has no dark of its own (lampN: how much night it is): the same beam opens its blue tint
+  if(lampN>0.&&lampOn>0.){vec2 bm=beam(vUv);float lit=max(bm.x,bm.y)*lampOn;vec3 bc=base*vec3(1.42,1.33,1.08)+vec3(.05,.042,.017);bc=mix(bc,.62+(bc-.62)*.55,step(.62,bc));/* snow and wet stone don't burn out */col=mix(col,bc,lit*min(1.,lampN*1.2));}
   if(dark>0.&&!sky){bool who=me;col*=1.-(who?.08:.27)*dark*(1.-off);if(who)col=mix(col,base,.22*dark);
-    if(lampOn>0.){vec2 d=(vUv-lamp.xy)*lampS;float L=length(d),ca=dot(d/max(L,1.),lamp.zw),
-      cone=smoothstep(.8,.93,ca)*(1.-smoothstep(300.,560.,L)),pool=.6*(1.-smoothstep(30.,120.,L)),lit=max(cone,pool)*lampOn;torch=lit;
+    if(lampOn>0.){vec2 bm=beam(vUv);float cone=bm.x,lit=max(bm.x,bm.y)*lampOn;torch=lit;
       if(ray>0.){if(fxA.w>0.&&hmOn>0.&&lit>.01&&!who)lit*=mix(.2,1.,lampVis(wpos(vUv)+vec3(0.,0.,2.),heroW));if(fxC.z>0.)col+=base*vec3(1.,.96,.82)*cone*lampOn*dark*(.05+fog.x*.3);}
       col*=1.-.3*dark*lampOn*(1.-lit)*(1.-off);col=mix(col,base*vec3(1.1,1.02,.84)+vec3(.035,.028,.01),lit*min(1.,dark*1.2));}}
   // black but for the land round each light, worked out from where every pixel stands, so the light lies on the ground and on what is in it.
@@ -164,7 +173,7 @@ void main(){
   // Sprites keep their hand-picked colours; the world and the effects go through dither and palette
   if(usePal>.5&&!(card&&o.a<.5)){
     if(useDither>.5)col+=(bayer(vUv*res)-.5)*spread;
-    col=lut(col);
+    col=mix(lut(col),col,.5*pix);// half of its own colour: the 64 have few dark greens, and dim grass came out in brown and purple patches
   }
   if(ray>0.){if(fxDbg>0.){vec4 F=textureLod(tFx,vUv,0.);vec3 P=wpos(vUv);col=fxDbg<1.5?vec3(F.a):fxDbg<2.5?F.rgb*2.:fxDbg<3.5?vec3(clamp((hAt(P.xy)+40.)/260.,0.,1.)):vec3(step(sunH(P.xy),P.z+1.));}}
   gl_FragColor=vec4(col,1.);
@@ -208,7 +217,7 @@ export function createPost(renderer){
     res:{value:new Vector2(4,4)},ink:{value:new Vector3(.1,.08,.14)},tint:{value:new Vector4(0,0,0,0)},
     spread:{value:.045},edge:{value:.002},usePal:{value:1},useInk:{value:1},useDither:{value:1},
     grade:{value:new Vector3(1,1,1)},lift:{value:new Vector3(0,0,0)},sat:{value:1},
-    charInk:{value:0},hd:{value:0},dark:{value:0},murk:{value:0},lan:{value:Array.from({length:6},()=>new Vector4())},lampOn:{value:0},skyOn:{value:0},zb:{value:new Vector3()},skHor:{value:new Vector3()},skRdg:{value:new Vector3()},skSun:{value:new Vector3(0,0,1)},skCol:{value:new Vector3()},skK:{value:new Vector3()},lamp:{value:new Vector4(0,0,1,0)},lampS:{value:new Vector2(1,1)},
+    charInk:{value:0},hd:{value:0},pix:{value:0},pixN:{value:0},dark:{value:0},murk:{value:0},lan:{value:Array.from({length:6},()=>new Vector4())},lampOn:{value:0},lampN:{value:0},skyOn:{value:0},zb:{value:new Vector3()},skHor:{value:new Vector3()},skRdg:{value:new Vector3()},skSun:{value:new Vector3(0,0,1)},skCol:{value:new Vector3()},skK:{value:new Vector3()},lamp:{value:new Vector4(0,0,1,0)},lampS:{value:new Vector2(1,1)},
     cam:{value:new Vector4(0,10,4000,0)},fog:{value:new Vector4(0,300,1200,0)},dof:{value:new Vector4(0,160,260,3)},shaft:{value:new Vector4(0,.6,.8,0)},
     fogCol:{value:new Vector3(.7,.75,.8)},grade2:{value:new Vector3(1,1,1)},lift2:{value:new Vector3(0,0,0)},shaftCol:{value:new Vector3(1,.92,.7)},depthR:{value:4000},bloom:{value:0},ray:{value:0},raySun:{value:new Vector3(0,1,0)},
     tFx:{value:null},hmT:{value:null},sunT:{value:null},invM:{value:new Matrix4()},fxA:{value:new Vector4()},fxB:{value:new Vector4()},fxC:{value:new Vector4()},

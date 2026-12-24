@@ -196,12 +196,23 @@ function drawStoryEliteTag(e){if(tagsOff)return;const y=e.y-markTop(e)-4;ctx.tex
 /* ---------- Game modes screen ---------- */
 let storyTab='hero',storyPickChar={hero:STORY_PICK.hero[0],villain:STORY_PICK.villain[0]},storyWipe=false;
 const modesOn=()=>!$('modes').hidden;
-/* The modes screen art: the title poster, or the poster of the mode under the pointer or open. Two layers crossfade. */
-let modeArt='poster',modeOpen=null;
-function setModeArt(k){k=k||'poster';if(k===modeArt)return;modeArt=k;const a=$('mdart'),b=$('mdart2'),url='url('+TITLE_URLS[k]+')';if(b.classList.contains('on')){a.style.backgroundImage=url;b.classList.remove('on')}else{b.style.backgroundImage=url;b.classList.add('on')}}
-function showModes(){const m=$('modes');m.hidden=false;m.classList.remove('open');modeOpen=null;$('mdpanel').hidden=true;$('mdpanel').innerHTML='';$('mdart').style.backgroundImage='url('+TITLE_URLS[modeArt]+')';setModeArt('poster');$('mdlogo').src=TITLE_URLS.words;$('mdver').textContent='v'+GAME_VERSION;document.documentElement.style.setProperty('--stone','url('+TITLE_URLS.stone+')');const b=m.querySelector('[data-m=quick]');if(b&&!touchMode)try{b.focus({preventScroll:true})}catch(e){}}
+let modeOpen=null;
+/* ---- Z-263: the land behind the title, the modes, the character select and the Warzone page: one wide picture of a stage (tools/landscapes.py),
+   slid sideways, which is what a turning camera sees. It is chosen anew at every load, never the one of the last time, and stays the same (and
+   goes on moving) whichever of those screens is up. LAND.view: how many seconds one picture height takes; w, h: the picture ---- */
+const LAND={view:26,w:4,an:null,k:-1,n:0};
+const landOn=()=>splashOn()||!!G&&G.mode==='title';
+function landPan(){const im=$('landim'),b=$('land');if(!im||!b||!im.naturalWidth)return;const h=b.clientHeight,go=Math.max(0,h*im.naturalWidth/im.naturalHeight-b.clientWidth);if(!h)return;
+  const at=LAND.an?(LAND.an.currentTime||0)/LAND.ms:LAND.at;if(LAND.an)LAND.an.cancel();LAND.ms=Math.max(1,go/h*LAND.view*1000);
+  LAND.an=im.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d('+-go+'px,0,0)'}],{duration:LAND.ms,iterations:Infinity,direction:'alternate',easing:'cubic-bezier(.37,0,.63,1)'});LAND.an.currentTime=at*LAND.ms;if(reduced)LAND.an.pause()}
+function landInit(){const im=$('landim'),was=+store.get('dayrim-land');if(!im||!LAND_PICS.length)return Promise.resolve();let k=Math.random()*LAND_PICS.length|0;if(k===was)k=(k+1+(Math.random()*(LAND_PICS.length-1)|0))%LAND_PICS.length;
+  LAND.k=k;store.set('dayrim-land',''+k);LAND.at=Math.random()*2;im.src=LAND_PICS[k];addEventListener('resize',()=>setTimeout(landPan,60));
+  return(im.decode?im.decode():new Promise(ok=>{im.onload=ok})).then(()=>{landPan();im.classList.add('on')}).catch(()=>{})}
+/* shown on those screens only (ui.js asks every frame) */
+function landTick(){const b=$('land'),on=landOn();if(b&&b.hidden===on){b.hidden=!on;if(on)landPan()}return on}
+function showModes(){const m=$('modes');m.hidden=false;m.classList.remove('open');modeOpen=null;$('mdpanel').hidden=true;$('mdpanel').innerHTML='';$('mdlogo').src=TITLE_URLS.words;$('mdver').textContent='v'+GAME_VERSION;document.documentElement.style.setProperty('--stone','url('+TITLE_URLS.stone+')');const b=m.querySelector('[data-m=quick]');if(b&&!touchMode)try{b.focus({preventScroll:true})}catch(e){}}
 function hideModes(){$('modes').hidden=true}
-function modePanel(html){const m=$('modes'),p=$('mdpanel');m.classList.add('open');p.hidden=false;p.innerHTML=html;p.scrollTop=0;const bk=p.querySelector('.mp-back');if(bk)bk.onclick=()=>{m.classList.remove('open');p.hidden=true;p.innerHTML='';modeOpen=null;setModeArt('poster')}}
+function modePanel(html){const m=$('modes'),p=$('mdpanel');m.classList.add('open');p.hidden=false;p.innerHTML=html;p.scrollTop=0;const bk=p.querySelector('.mp-back');if(bk)bk.onclick=()=>{m.classList.remove('open');p.hidden=true;p.innerHTML='';modeOpen=null}}
 function renderStoryPanel(){
   const all=storyRead(),sv=all[storyTab]&&STORY_PICK[storyTab].includes(all[storyTab].char)?all[storyTab]:null,pickC=storyPickChar[storyTab],hero=storyTab==='hero',fin=sv&&sv.ci>=STORY.length-1&&sv.q>=STORY[STORY.length-1].beats.length;
   modePanel('<div class="mp-head"><button class="ghost mp-back" type="button">‹ Back</button><h2>Story</h2></div>'+
@@ -240,8 +251,6 @@ function initModes(){
   m.querySelector('[data-m=quick]').onclick=()=>{audioOn();hideModes();if(G.mode!=='title')setMode('title')};
   /* Warzone: players against players (vslobby.js) */
   m.querySelector('[data-m=war]').onclick=()=>vsOpen();
-  /* Pointing at a mode shows its poster; leaving shows the open mode's poster, or the title poster */
-  const art={story:'story',quick:'quick'};m.querySelectorAll('.md-nav button').forEach(b=>{const k=art[b.dataset.m];if(!k)return;const on=()=>{setModeArt(k)},off=()=>{setModeArt(modeOpen==='story'?'story':'poster')};b.addEventListener('pointerenter',on);b.addEventListener('focus',on);b.addEventListener('pointerleave',off);b.addEventListener('blur',off)});
   initRelax();
   $('mdlog').onclick=renderChangelog;initHomeApp();
   $('dlg').addEventListener('click',()=>dlgNext());$('dlgskip').addEventListener('click',ev=>{ev.stopPropagation();dlgSkip()});
@@ -334,11 +343,15 @@ function lockNearest(){const p=G.p;let best=null,bd=LOCK_RANGE;for(const e of G.
 /* the watchtower's ladder, in every view: by its foot or the gap up top, E takes hold of it, W and S climb, and on it E lets go. S held while you back up
    to the gap only counts as "climb on down" once it has been let go (climbHold) */
 function climbGo(){if(!climbDir(G.p))return false;if(!G.p.cl)climbHold=keys.has('KeyS')||keys.has('ArrowDown');doAct('climb');return true}
+/* the piece E means right now, or 0: only where they are drawn (the 3D views), and not with somebody to talk to, a gun to pick up, a target locked or an enemy about */
+function pieceNow(){const p=G&&G.p;if(!p||!pcUse()||G.mode!=='play'||!vxOn()||aimLock||climbDir(p)||armWord(p)||nearGiver()||nearTalker()||G.enemies.some(e=>!e.dead&&e.aware&&Math.hypot(e.x-p.x,e.y-p.y)<240))return 0;return pieceAt(p)}
 function interact(){if(!G||!G.p||G.mode!=='play'||G.p.deadT>0)return;if(G.relax){if(relaxRide()==='far')relaxCall();return}if(G.p.cl){climbGo();return}if(G.story){const did=typeof storyAct==='function'&&storyAct();if(!did&&!climbGo()&&tpWant())povSlowKey();return}
   /* third person: while you hold an attack (through the sights), or while time is slow, E is always slow motion */
   if(tpWant()&&!G.p.sit&&(mouse.left||POV_SLOW.on)){povSlowKey();return}
   if(!armOn(G.p)&&bowNear(G.p)){doAct('gun');return}
   if(climbGo())return;
+  /* one of the owner's pieces (pieces.js), if it is nearer than what else E could mean here */
+  if(!G.p.sit){const v=pieceNow();if(v){doAct('piece',v);return}}
   /* a bench: sit down, or get up again */
   if(G.p.sit||benchAt(G.p)){doAct('sit');return}
   {const b=bunkAt(G.p);if(b){if(b.k==='shop'||b.k==='board'){menuTab=b.k==='shop'?'shop':'achievements';setMode('menu')}else doAct('bunk');return}if(bunkDoorAt(G.p)){doAct('bunk');return}}

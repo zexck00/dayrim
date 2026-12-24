@@ -8,7 +8,7 @@ code arrives, and browsers cache the assets for good (a changed file gets a new 
     python3 tools/build.py            page + assets/ (what the server and Docker image use)
     python3 tools/build.py --inline   one self-contained file, dayrim-inline.html, everything embedded
 """
-import base64,hashlib,json,sys
+import base64,hashlib,json,re,sys
 from pathlib import Path
 root=Path(__file__).resolve().parent.parent
 INLINE='--inline' in sys.argv
@@ -43,10 +43,12 @@ sx=root/'sprites'/'sfx'
 clips=[('menu','menu.m4a'),('titleSong','title-song.m4a'),('tm1','title-menu-1.m4a'),('tm2','title-menu-2.m4a'),('tm3','title-menu-3.m4a'),('heroBrowse','hero-browse.m4a'),('villainBrowse','villain-browse.mp3'),('ambA','ambience-a.m4a'),('ambB','ambience-b.m4a')]+[(f.stem.replace('-','_'),f.name) for p in ('step-','an-','sfx-','mus-','wx-') for f in sorted(sx.glob(p+'*.m4a'))]
 data+='const SOUND_CLIPS='+J({k:asset(sx/f) for k,f in clips})+';\n'
 ti=root/'sprites'/'title'
-# poster: the title screen and the modes screen · story, quick: the modes screen behind each mode · warzone: the clip played on Warzone
-data+='const TITLE_URLS='+J({k:asset(ti/f,'title-'+k) for k,f in [('poster','poster.jpg'),('words','words.webp'),('stone','stone.webp'),('story','story.jpg'),('quick','quick.jpg'),('warzone','warzone.mp4')]})+';\n'
+# the DAYRIM letters and the stone cut from them. The old wallpapers and the Warzone clip that were beside them were deleted on 2026-12-24 (Z-271); git has them (d7d8a45)
+data+='const TITLE_URLS='+J({k:asset(ti/f,'title-'+k) for k,f in [('words','words.webp'),('stone','stone.webp')]})+';\n'
+# the land behind the title and the modes: two wide pictures of each stage, taken from the game by tools/landscapes.py
+data+='const LAND_PICS='+J([asset(root/'sprites'/'landscapes'/('land-%d-%s.webp'%(n,v)),'land-%d-%s'%(n,v)) for n in range(1,11) for v in 'ab'])+';\n'
 # the women's cards are repainted by tools/lady-cards.html
-data+='const CARD_ART='+J({'Patriot':asset(root/'sprites'/'hero-cards'/'falcon-ex.jpg','card-falcon-ex'),'Gunslinger':asset(root/'sprites'/'hero-cards'/'gunslinger.png','card-gunslinger'),**{n:asset(root/'sprites'/'cards-f'/(n.lower().replace(' ','-')+'.webp'),'card-'+n.lower().replace(' ','-')) for n in ('Ranger','Druid','Exorcist','Sage','Prodigy','Gravity Mage','Illusionist','Pyromancer','Phantom','Necromancer','Soul Stealer','Gravity Weaver','Mirror Jester','Toxin Alchemist','Chrono Thief','Void Empress','Swarm Queen','Deep Siren')}})+';\n'
+data+='const CARD_ART='+J({**{n:asset(root/'sprites'/'cards-f'/(n.lower().replace(' ','-')+'.webp'),'card-'+n.lower().replace(' ','-')) for n in ('Ranger','Druid','Exorcist','Sage','Prodigy','Gravity Mage','Illusionist','Pyromancer','Phantom','Necromancer','Soul Stealer','Gravity Weaver','Mirror Jester','Toxin Alchemist','Chrono Thief','Void Empress','Swarm Queen','Deep Siren')},**{n:asset(root/'sprites'/'cards-m'/(n.lower().replace(' ','-')+'.webp'),'card-'+n.lower().replace(' ','-')) for n in ('Detective','Vigilante','Guardian','Inventor','Firefighter','Gunslinger','Patriot','Chronomancer','Beastmaster','Voidwalker','Cyborg','Blood Reaper','Shadow Monarch','Puppeteer','Plague Doctor','Mad Scientist','Demon Knight','Mecha Tyrant','Ice Archmage','Ash Shaman','Soul Forger','Cyber Priest')}})+';\n'
 # Pictures of the ten stages for the stage select, taken from the game itself in third person
 data+='const STAGE_PICS='+J([asset(root/'sprites'/'stages'/('stage-%d.webp'%i),'stage-%d'%i) for i in range(1,11)])+';\n'
 # crosshairs: the owner's art packed by tools/crosshairs.py (mask, solid and translucent rows)
@@ -65,7 +67,25 @@ data+='const APP_LINKS='+J(APP)+';\n'
 data+='const RELAX_MODELS='+J({k:asset(root/'models'/'relax'/(k+'.glb'),'relax-'+k) for k in ('bike','boy','girl')})+';\n'
 # the owner's flames and lamp posts, packed by tools/fires.mjs: one picture of each, and the posts in 3D (one kind a stage, loaded with its stage)
 fires=root/'sprites'/'fires'
-data+='const FIRE_ART='+J({'flames':asset(fires/'flames.png','fire-flames'),'lamps':asset(fires/'lamps.png','fire-lamps'),'posts':{f.stem:asset(f,'lamp-'+f.stem) for f in sorted((root/'models'/'lamps').glob('*.glb'))}})+';\n'
+# the posts he has mended since (2026-12-23) come from models/lamp-posts, on every stage since 2026-12-24
+NEW_POSTS={f.stem:f for f in (root/'models'/'lamp-posts'/'3d').glob('*.glb')}
+data+='const FIRE_ART='+J({'flames':asset(fires/'flames.png','fire-flames'),'lamps':asset(fires/'lamps.png','fire-lamps'),'posts':{f.stem:asset(f,'lamp-'+f.stem) for f in [NEW_POSTS.get(f.stem,f) for f in sorted((root/'models'/'lamps').glob('*.glb'))]}})+';\n'
+# The owner's 3D pieces (2026-12-23): only the ones src/pieces.js places, and the lit copies of its lamps and candles. Each is a file of its own, fetched when
+# the hero comes near (three/pieces.js). The inline page has none of them: there the barracks keeps its own furniture
+def piece_files():
+    if INLINE:return {}
+    src=(root/'src'/'pieces.js').read_text();ids=set()
+    for k in ('PC_ROOM','PC_LAND','PC_BUGS','PC_CAMP'):ids|=set(re.findall(r"\['([A-Z]\w+)',",re.search('const '+k+r'=\[(.*?)\];\n',src,re.S)[1]))
+    ids|=set(re.findall(r"'([A-Z]\w+)'",re.search(r'const PC_ROOMS=\{(.*?)\};\n',src,re.S)[1]))
+    for k in ('PC_LANDS','PC_BUGS_AT'):ids|=set(re.findall(r"['\",]([A-Z]\w+) ",re.search('const '+k+r'=\{(.*?)\};\n',src,re.S)[1]))
+    where={f.stem:f for q in ('props/*/3d/*.glb','nature/*/3d/*.glb','lit/candles/*.glb') for f in sorted((root/'models').glob(q))}
+    # each stage's lamp post with its own flame built in (FIRE_LOOK and OLD_FIRE in src/game.js): the ones the nearest posts have
+    for lamp,fl in set(re.findall(r"\{lamp:'(\w+)',fl:'(\w+)'",(root/'src'/'game.js').read_text())):
+        d=root/'models'/'lit'/'lamp-posts';where[lamp+'_'+fl]=d/(lamp+'_lit.glb') if fl=='inferno' else d/fl/(lamp+'_lit_'+fl+'.glb');ids.add(lamp+'_'+fl)
+    ids|={i+'_lit' for i in ids if i+'_lit' in where};miss=sorted(i for i in ids if i not in where)
+    if miss:sys.exit('src/pieces.js places pieces that are not in models/: '+', '.join(miss))
+    return {i:asset(where[i],'piece-'+i) for i in sorted(ids)}
+data+='const PIECE_ART='+J(piece_files())+';\n'
 # The owner's animal looks, saved by tools/animal-editor.html: only what differs from the built-in ones (LOOKS in three/animals.js, which checks it again)
 def animal_looks():
     p=root/'models'/'animals'/'animals.json'
@@ -95,7 +115,7 @@ data+='const THREE_WORLD_URL='+J(asset(root/'vendor'/'three-world.js','three-wor
 repo=root.parent
 data+='const GAME_VERSION='+J((repo/'VERSION').read_text().strip())+';\n'
 data+='const CHANGELOG_MD='+J((repo/'CHANGELOG.md').read_text())+';\n'
-js=data+''.join((root/'src'/f).read_text()+'\n' for f in ['rig.js','game.js','versus.js','render.js','weather.js','guide.js','bigmap.js','monsters.js','story-map.js','story-data.js','story.js','net.js','effects3d.js','pov.js','povhud.js','select.js','relax.js','views.js','arena.js','vslobby.js','homeapp.js','ui.js'])
+js=data+''.join((root/'src'/f).read_text()+'\n' for f in ['rig.js','game.js','versus.js','pieces.js','render.js','weather.js','guide.js','bigmap.js','monsters.js','story-map.js','story-data.js','story.js','net.js','effects3d.js','pov.js','povhud.js','select.js','relax.js','views.js','arena.js','vslobby.js','homeapp.js','ui.js'])
 page=(root/'src/page.html').read_text()
 assert '/*GAME*/' in page
 out=page.replace('/*GAME*/','(()=>{\n"use strict";\n'+js+'})();')

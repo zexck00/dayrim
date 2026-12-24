@@ -36,7 +36,9 @@ const E=new Euler(),Q=new Quaternion(),V=new Vector3(),C=new Color();
    and corners (radius SMOOTH.k of the box's thinnest side, at most SMOOTH.max) and normals that turn round them, so the light rolls
    over a shoulder instead of breaking on an edge. The designs and colours are the same. Thin parts (under SMOOTH.min), glowing parts,
    boxes with hidden sides (f) and the light phone bodies stay sharp. Once the owner approves, every body goes in SMOOTH.who. */
-export const SMOOTH={who:new Set(['Ranger','Gunslinger','Guardian','Pyromancer','Cyborg','Necromancer','Demon Knight','Plague Doctor','Deep Siren','Mecha Tyrant','Druid','Prodigy','Sage','Exorcist','Gravity Mage','Illusionist','Phantom','Soul Stealer','Gravity Weaver','Toxin Alchemist','Chrono Thief','Mirror Jester','Void Empress','Swarm Queen']),k:.38,max:3.2,min:1.4};
+export const SMOOTH={who:new Set(['Ranger','Gunslinger','Guardian','Pyromancer','Cyborg','Necromancer','Demon Knight','Plague Doctor','Deep Siren','Mecha Tyrant','Druid','Prodigy','Sage','Exorcist','Gravity Mage','Illusionist','Phantom','Soul Stealer','Gravity Weaver','Toxin Alchemist','Chrono Thief','Mirror Jester','Void Empress','Swarm Queen',
+  // and the rest of the men, drawn anew (Z-264): all 40 are rounded now
+  'Detective','Vigilante','Inventor','Firefighter','Patriot','Chronomancer','Beastmaster','Voidwalker','Blood Reaper','Shadow Monarch','Puppeteer','Mad Scientist','Ice Archmage','Ash Shaman','Soul Forger','Cyber Priest']),k:.38,max:3.2,min:1.4};
 const RTPL=[];
 /* the unit box cut seg times a side, flipped as flipBox is */
 const roundTpl=seg=>{let t=RTPL[seg];if(!t){const g=new BoxGeometry(1,1,1,seg,seg,seg).scale(1,-1,1);t=RTPL[seg]={P:g.attributes.position.array,N:g.attributes.normal.array,I:g.index.array,n:g.attributes.position.count};g.dispose()}return t};
@@ -56,16 +58,18 @@ function joinRound(list,tone){let nv=0,ni=0;const flat=[],round=[];for(const r o
   const g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(P,3));g.setAttribute('normal',new BufferAttribute(N,3,true));g.setAttribute('color',new BufferAttribute(K,3,true));g.setAttribute('lit',new BufferAttribute(L,2,true));g.setIndex(new BufferAttribute(I,1));return g}
 /* A bar swept along a curve, smooth and tapering, with a point or a band where wanted (a bow, an arrowhead): it is joined into its part's mesh like the boxes.
    R: rings [x, y, z, how thick across the bend, how wide to the side (y), colour]; two rings in one place make a step. n: its sides, k: how much lighter its front is */
-export function rodOf(R,n,k){const P=[],N=[],K=[],I=[],m=R.length,far=(i,d)=>{let j=i+d;while(R[j]&&Math.hypot(R[j][0]-R[i][0],R[j][1]-R[i][1],R[j][2]-R[i][2])<1e-3)j+=d;return R[j]||R[i]},T=new Vector3(),X=new Vector3(),Y=new Vector3(0,1,0);
+export function rodOf(R,n,k,e=.75){const P=[],N=[],K=[],I=[],m=R.length,far=(i,d)=>{let j=i+d;while(R[j]&&Math.hypot(R[j][0]-R[i][0],R[j][1]-R[i][1],R[j][2]-R[i][2])<1e-3)j+=d;return R[j]||R[i]},T=new Vector3(),X=new Vector3(),Y=new Vector3(0,1,0);
   const put=(x,y,z,a,b,c,col)=>{P.push(x,y,z);N.push(a*127,b*127,c*127);C.setHex(col);const l=(1+k*a)*255;K.push(...[C.r,C.g,C.b].map(v=>Math.max(0,Math.min(255,v*l))))};
   R.forEach((r,i)=>{const u=far(i,1),v=far(i,-1);T.set(u[0]-v[0],u[1]-v[1],u[2]-v[2]).normalize();X.crossVectors(Y,T).normalize();
-    for(let j=0;j<n;j++){const a=(j+.5)/n*Math.PI*2,c=Math.cos(a),s=Math.sin(a),p=Math.sign(c)*Math.abs(c)**.75*r[3]/2,q=Math.sign(s)*Math.abs(s)**.75*r[4]/2,l=Math.hypot(c*r[4],s*r[3])||1,nx=c*r[4]/l,ny=s*r[3]/l;put(r[0]+X.x*p,r[1]+X.y*p+q,r[2]+X.z*p,X.x*nx,X.y*nx+ny,X.z*nx,r[5])}
+    for(let j=0;j<n;j++){const a=(j+.5)/n*Math.PI*2,c=Math.cos(a),s=Math.sin(a),p=Math.sign(c)*Math.abs(c)**e*r[3]/2,q=Math.sign(s)*Math.abs(s)**e*r[4]/2,l=Math.hypot(c*r[4],s*r[3])||1,nx=c*r[4]/l,ny=s*r[3]/l;put(r[0]+X.x*p,r[1]+X.y*p+q,r[2]+X.z*p,X.x*nx,X.y*nx+ny,X.z*nx,r[5])}
     if(i)for(let j=0;j<n;j++){const a=(i-1)*n+j,b=(i-1)*n+(j+1)%n;I.push(a,a+n,b,b,a+n,b+n)}
     if(!i||i===m-1){T.multiplyScalar(i?1:-1);const o=i*n;R[i].cap=[r,T.x,T.y,T.z,o]}});
   for(const i of [0,m-1]){const [r,x,y,z,o]=R[i].cap,e=P.length/3;put(r[0],r[1],r[2],x,y,z,r[5]);for(let j=0;j<n;j++){const a=o+j,b=o+(j+1)%n;i?I.push(e,b,a):I.push(e,a,b)}}return{P,N,K,I}}
+const MT=new Matrix4();
+function turnRod(m,M){for(let i=0;i<m.P.length;i+=3){V.set(m.P[i],m.P[i+1],m.P[i+2]).applyMatrix4(M);m.P[i]=V.x;m.P[i+1]=V.y;m.P[i+2]=V.z;V.set(m.N[i],m.N[i+1],m.N[i+2]).transformDirection(M).multiplyScalar(127);m.N[i]=V.x;m.N[i+1]=V.y;m.N[i+2]=V.z}return m}
 function withRods(g,rods,tone){const old=g.attributes,n0=old.position.count,nv=rods.reduce((a,r)=>a+r.m.P.length/3,0),P=new Float32Array((n0+nv)*3),N=new Int8Array((n0+nv)*3),K=new Uint8Array((n0+nv)*3),L=new Uint8Array((n0+nv)*2),I=new Uint32Array(g.index.count+rods.reduce((a,r)=>a+r.m.I.length,0));
   P.set(old.position.array);N.set(old.normal.array);K.set(old.color.array);L.set(old.lit.array);I.set(g.index.array);let a=n0,q=g.index.count;const tn=tone?tone[0]:1;
-  for(const {m} of rods){P.set(m.P,a*3);N.set(m.N,a*3);K.set(m.K.map(v=>Math.min(255,v*tn)),a*3);for(let i=0;i<m.P.length/3;i++)L[(a+i)*2]=BODY_LIT*255;for(const i of m.I)I[q++]=i+a;a+=m.P.length/3}
+  for(const {m,g:gl} of rods){P.set(m.P,a*3);N.set(m.N,a*3);K.set(m.K.map(v=>Math.min(255,v*(gl?1:tn))),a*3);for(let i=0;i<m.P.length/3;i++){L[(a+i)*2]=BODY_LIT*255;if(gl)L[(a+i)*2+1]=255}for(const i of m.I)I[q++]=i+a;a+=m.P.length/3}
   g.dispose();const o=new BufferGeometry();o.setAttribute('position',new BufferAttribute(P,3));o.setAttribute('normal',new BufferAttribute(N,3,true));o.setAttribute('color',new BufferAttribute(K,3,true));o.setAttribute('lit',new BufferAttribute(L,2,true));o.setIndex(new BufferAttribute(I,1));return o}
 export function joinGeo(list,tone,smooth){const rods=list.filter(r=>r.m);if(rods.length)return withRods(joinGeo(list.filter(r=>!r.m),tone,smooth),rods,tone);if(smooth&&!LITE.now)return joinRound(list,tone);if(LITE.now)list=list.filter(r=>r.g||Math.max(r.w,r.d,r.h)>=LITE.min);
   let n=0;for(const r of list)for(let f=0;f<6;f++)if(r.f===undefined||r.f>>SIDE[f]&1)n++;
@@ -95,13 +99,13 @@ export function joinRig(M,key){
   const p=(pa,w,d,h,c,x,y,z,g,rx,ry,rz)=>push(lists,pa,{w,d,h,c,x,y,z,g:g?1:0,rx:rx||0,ry:ry||0,rz:rz||0});
   const veil=(pa,w,d,h,c,x,y,z,rx,ry,rz)=>push(veils,pa,{w,d,h,c,x,y,z,g:1,rx:rx||0,ry:ry||0,rz:rz||0});
   const A=(pa,rows)=>{for(const r of rows)p(pa,...r)};
-  /* not for a group that is fixed (fix): only boxes are moved to the part above */
-  const rod=(pa,rings,o={})=>push(lists,pa,{m:rodOf(rings,LITE.now?5:o.n||8,o.k===undefined?.16:o.k)});
+  /* a round bar (rodOf). at: [x,y,z,rx,ry,rz] turns and moves it, g: it glows */
+  const rod=(pa,rings,o={})=>{const m=rodOf(rings,LITE.now?o.far||5:o.n||8,o.k===undefined?.16:o.k,o.e);if(o.at)turnRod(m,MT.makeRotationFromEuler(E.set(o.at[3],o.at[4],o.at[5])).setPosition(o.at[0],o.at[1],o.at[2]));return push(lists,pa,{m,g:o.g?1:0})};
   const g=(pa,x,y,z,rx,ry,rz)=>{const o=new Group();o.position.set(x||0,y||0,z||0);o.rotation.set(rx||0,ry||0,rz||0);pa.add(o);return o};
   /* a group that never moves (a crown, a bun, the links of a feeler): its boxes are drawn with the part it hangs on, so it costs no piece of its own */
   const still=[],fix=q=>{still.push(q);return q},deep=q=>{let n=0;for(;q;q=q.parent)n++;return n};
   const bake=()=>{const m=new Matrix4(),P=new Vector3(),K=new Vector3(),T=new Quaternion(),e=new Euler(),one=new Vector3(1,1,1);still.sort((a,b)=>deep(b)-deep(a));
-    for(const q of still){q.updateMatrix();for(const map of [lists,veils]){const l=map.get(q);if(!l)continue;map.delete(q);for(const r of l){m.compose(P.set(r.x,r.y,r.z),T.setFromEuler(e.set(r.rx,r.ry,r.rz)),one).premultiply(q.matrix).decompose(P,T,K);e.setFromQuaternion(T);
+    for(const q of still){q.updateMatrix();for(const map of [lists,veils]){const l=map.get(q);if(!l)continue;map.delete(q);for(const r of l){if(r.m){turnRod(r.m,q.matrix);push(map,q.parent,r);continue}m.compose(P.set(r.x,r.y,r.z),T.setFromEuler(e.set(r.rx,r.ry,r.rz)),one).premultiply(q.matrix).decompose(P,T,K);e.setFromQuaternion(T);
       push(map,q.parent,Object.assign({},r,{w:r.w*K.x,d:r.d*K.y,h:r.h*K.z,x:P.x,y:P.y,z:P.z,rx:e.x,ry:e.y,rz:e.z}))}}}still.length=0};
   M.part=p;M.clear=(...pas)=>pas.forEach(pa=>lists.delete(pa));M.live=live;M.grips=grips;M.own=own;M.flow=0;M.foe=undefined;
   const aura=g(M.root,0,0,0);M.aura=aura;/* pieces that float round the body and do not turn with a flip or a fall */
@@ -148,7 +152,7 @@ export function joinRig(M,key){
   const flame=(pa,x,y,z,o={})=>{const n=o.n||12,r=o.r||2,H=o.h||9,s=o.s||2.6,cols=o.cols||[0xffc858,0xff9a30,0xff641c,0xc03018],sp=o.sp||1.7;if(n>=10){const f=flameMesh(pa,x,y,z-H*.12,H*1.3,flameOf(cols[cols.length>>1]),'idle',rnd(n+x+z)*3);(M.vmeshes||(M.vmeshes=[])).push({material:{dispose(){}},dispose:f.dispose});
       // the flame in the hand that pulls the string of the watcher's bow (bow.js) dies down while it pulls
       const pull=pa===M.armL||pa===M.hdL,A=f.geometry.attributes.aA;let k=1;
-      live.push((h,t)=>{const b=pull&&M.wpnG&&M.wpnG.userData,q=b&&b.spare?1-b.k:1;if(q!==k){k=q;A.setW(0,H*1.3*k);A.needsUpdate=true}f.visible=FLU.ready&&k>.05;if(FLU.ready)f.userData.set(h.still?'idle':h.atk||h.anim==='attack'||h.anim==='cast'||h.anim==='charge'||h.anim==='beam'?'flare':h.moving?'sway':'idle',t)})}
+      live.push((h,t)=>{const b=pull&&M.wpnG&&M.wpnG.userData,q=b&&b.spare?1-b.k:1;if(q!==k){k=q;A.setW(0,H*1.3*k);A.needsUpdate=true}f.visible=FLU.ready&&k>.05&&!(h.fp&&(pa===M.armL||pa===M.armR));/* a fire on the shoulder is not in front of its own eyes */if(FLU.ready)f.userData.set(h.still?'idle':h.atk||h.anim==='attack'||h.anim==='cast'||h.anim==='charge'||h.anim==='beam'?'flare':h.moving?'sway':'idle',t)})}
     return motes(pa,n,(i,t,q)=>{const u=fr(t*sp+i/n+rnd(i)*.2),a=i*2.4+t*2,w=r*(1-u)*(.5+rnd(i+9)*.7);q.x=x+Math.cos(a)*w+(o.dx||0)*u*H;q.y=y+Math.sin(a)*w+(o.dy||0)*u*H;q.z=z+u*H;q.s=s*(1-u*.85)*(.6+rnd(i+4)*.6);q.c=cols[Math.min(cols.length-1,Math.floor(u*cols.length))]},{off:1})};
   /* strings, wires and lightning between two points given in the body's own frame: set(i,a,b,width) */
   const ropes=(n,c,glow)=>{const mat=loose(glow?new MeshBasicMaterial({color:c}):new MeshLambertMaterial({color:c}));mats.push(mat);const m=new InstancedMesh(UNIT,mat,n),O=new Object3D(),d=new Vector3(),z=new Vector3(0,0,1);m.frustumCulled=false;M.root.add(m);(M.vmeshes||(M.vmeshes=[])).push(m);for(let i=0;i<n;i++){O.scale.setScalar(1e-4);O.updateMatrix();m.setMatrixAt(i,O.matrix)}
@@ -231,6 +235,8 @@ export function joinRig(M,key){
       // a flail (hang and pv) flies out along the swing while the blow lasts, and drops back
       const sw=q.o.hang?q.o.pv>0?M.mv*Math.min(1,M.burst*1.8):0:M.mv;if(own&&sw&&q.s&&!(h.act==='stun'||h.act==='scared')&&M.aimW!==false){carried(q.a,QB).invert().multiply(q.a===M.armR?QW:QL);QB.multiply(q.s);QA.slerp(QB,sw)}
       if(q.o.reach&&(q.k>.01||M.mv>.01)&&!down)clear(q);q.G.quaternion.copy(QA);
+      // fp: how first person holds it: k smaller, x y z moved, rz turned to its holder; halfway back while guarding
+      const f1=q.o.fp;if(f1&&(h.fp||q.f1)){q.f1=!!h.fp;const u=h.fp?h.anim==='guard'?.5:1:0;q.G.scale.setScalar(1+((f1.k||1)-1)*u);q.G.position.set((q.o.x===undefined?1:q.o.x)+(f1.x||0)*u,(q.o.y||0)+(f1.y||0)*u,(q.o.z===undefined?-13.6:q.o.z)+(f1.z||0)*u);if(u&&f1.rz)q.G.rotateZ(f1.rz)}
       // a thrown flask is out of the hand for a moment
       if(own&&(M.now||mo).throws&&q.a===M.armR&&h.act==='hit'&&q.G.visible)q.G.visible=(h.u||0)<HIT.land||(h.u||0)>.85}
     aura.visible=!h.dead;for(const f of live)f(h,t);things(h)};

@@ -14,11 +14,11 @@ const blocks=G=>{const out=[];G.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o
 /* from a part to the weapon's own frame, however the part is nested */
 const inG=(o,G)=>{const m=new Matrix4();for(let q=o;q&&q!==G;q=q.parent){q.updateMatrix();m.premultiply(q.matrix)}return m};
 /* the weapon's length, the way it points and how wide it is along the way. z runs from the hand to its head. A bow (bow: where its wood leaves the grip) is measured from
-   the grip to its upper end: its ornament is built along that half, bent with the wood, and turned over for the other half */
-function measure(G,list,bow){const tri=[];let lo=new Vector3(1e9,1e9,1e9),hi=new Vector3(-1e9,-1e9,-1e9);
+   the grip to its upper end: its ornament is built along that half, bent with the wood, and turned over for the other half. dn: a short gun, whose muzzle is its head */
+function measure(G,list,bow,dn){const tri=[];let lo=new Vector3(1e9,1e9,1e9),hi=new Vector3(-1e9,-1e9,-1e9);
   for(const o of list){const g=o.userData.g0||o.geometry,P=g.attributes.position,I=g.index,M=inG(o,G);for(let i=0;i<I.count;i+=3){const T=[A,B,C].map((v,k)=>v.fromBufferAttribute(P,I.getX(i+k)).applyMatrix4(M));if(bow&&T.some(v=>v.z<bow))continue;for(const v of T){tri.push(v.x,v.y,v.z);lo.min(v);hi.max(v)}}}
   if(!tri.length){lo.set(-3,-3,-3);hi.set(3,3,3)}
-  const S=[hi.x-lo.x,hi.y-lo.y,hi.z-lo.z],ax=S.indexOf(Math.max(...S)),rest=[0,1,2].filter(i=>i!==ax),long=S[ax]>1.7*Math.max(S[rest[0]],S[rest[1]]),L=lo.toArray(),H=hi.toArray(),zi=long?ax:2,sg=long&&Math.abs(L[ax])>Math.abs(H[ax])?-1:1;
+  const S=[hi.x-lo.x,hi.y-lo.y,hi.z-lo.z],ax=S.indexOf(Math.max(...S)),rest=[0,1,2].filter(i=>i!==ax),long=S[ax]>1.7*Math.max(S[rest[0]],S[rest[1]]),L=lo.toArray(),H=hi.toArray(),zi=long?ax:2,sg=(long||dn)&&Math.abs(L[zi])>Math.abs(H[zi])?-1:1;
   const [p,q]=[0,1,2].filter(i=>i!==zi),yi=S[p]>S[q]?p:q,z=new Vector3().setComponent(zi,sg),y=new Vector3().setComponent(yi,1),x=new Vector3().crossVectors(y,z),basis=new Matrix4().makeBasis(x,y,z),inv=basis.clone().invert();
   const u0=sg>0?L[zi]:-H[zi],u1=sg>0?H[zi]:-L[zi],st=Math.max(1e-3,(u1-u0)/SL),W=Array.from({length:SL},()=>[9e9,-9e9,9e9,-9e9]);
   for(let i=0;i<tri.length;i+=9){const T=[A,B,C].map((v,k)=>v.set(tri[i+k*3],tri[i+k*3+1],tri[i+k*3+2]).applyMatrix4(inv)),a=Math.min(...T.map(v=>v.z)),b=Math.max(...T.map(v=>v.z));
@@ -57,7 +57,7 @@ function wear(M,G,F,lv,key,extra,low){const mat=M.lvMat||(M.lvMat=joinMat());if(
 /* h.wl: the level of the weapon in hand. Called after every setWeapon; does nothing until the weapon, its level or the view changes */
 export function dress(M,h,t){const lv=LEVELS[h.wl]?h.wl:0,key=lv?lv+'|'+(M.mine?1:0)+'|'+h.weapon+'|'+PVW.on+'|'+!!h.offArt:'';
   if(M.lvK!==key&&(M.lvK||key)){M.lvK=key;M.alpha=undefined;(M.lvG||[]).forEach(g=>g.parent&&g.parent.remove(g));M.lvG=[];M.lvT=[];(M.lvO||[]).forEach(o=>{o.geometry=o.userData.g0});M.lvO=[];M.foe=undefined;
-    if(lv){let n=0;if(M.mine&&M.grips)M.grips.forEach((q,i)=>{if(!q.G.visible)return;const list=blocks(q.G);list.forEach(o=>{if(!o.userData.g0)o.userData.g0=o.geometry});const F=measure(q.G,list,q.G.userData.bow),key=(list[0]?list.map(o=>o.userData.g0.uuid).join():'air')+'|'+i+'|'+lv;n++;list.forEach(o=>{o.geometry=tinted(o,q.G,F,lv,F.long?.82:.62);M.lvO.push(o)});wear(M,q.G,F,lv,key);if(F.bow)wear(M,q.G,F,lv,key,null,1)});
+    if(lv){let n=0;if(M.mine&&M.grips)M.grips.forEach((q,i)=>{if(!q.G.visible)return;const list=blocks(q.G);list.forEach(o=>{if(!o.userData.g0)o.userData.g0=o.geometry});const F=measure(q.G,list,q.G.userData.bow,q.o.strike==='blade'&&!q.o.up),key=(list[0]?list.map(o=>o.userData.g0.uuid).join():'air')+'|'+i+'|'+lv;n++;list.forEach(o=>{o.geometry=tinted(o,q.G,F,lv,F.long?.82:.62);M.lvO.push(o)});wear(M,q.G,F,lv,key);if(F.bow)wear(M,q.G,F,lv,key,null,1)});
       if(!n&&h.weapon==='fists'&&M.armL)for(const a of [M.hdR||M.armR,M.hdL||M.armL])wear(M,a,{...GLOVE,basis:new Matrix4().makeBasis(new Vector3(1,0,0),new Vector3(0,-1,0),new Vector3(0,0,-1))},lv,'glove|'+lv,glove(lv))}}
   if(lv&&M.lvT.length){M.lvT.forEach((o,i)=>{o.rotation.z=h.still?0:t*(lv===10?1.4:lv===7?5:lv===3?2.4:1.1)*(i%2?-1:1);o.position.z=h.still?0:Math.sin(t*2.2+i)*.5})}
   if(M.lvMat)M.lvMat.userData.flash.value=h.hit>0?Math.min(.9,h.hit*4):0}

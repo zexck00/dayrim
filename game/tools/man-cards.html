@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Men's cards</title>
+<!-- Paints the cards of the 22 men (Z-264, owner 2026-12-24), whole figures, one painter a card in man-figure.js, with the studio the women's cards
+     were painted in (lady-figure.js). The first cards in sprites/hero-cards and sprites/villain-cards are only read: their frame, title and
+     background stay. Open it from a local web server at game/ (?only=hero/detective paints one card); window.CARDS holds each card as a data URL
+     when window.DONE is done. They are saved in game/sprites/cards-m/ and listed in CARD_ART (game/tools/build.py). -->
+<style>body{background:#333;margin:0}canvas{width:444px;image-rendering:pixelated;margin:0 1px 2px 0;vertical-align:top}</style>
+<body><script src="lady-figure.js"></script><script src="man-figure.js"></script><script>
+const CARDS=window.CARDS={},ERR=window.ERR=[],ONLY=(new URLSearchParams(location.search).get('only')||'').split(',').filter(Boolean);
+// Falcon EX stands five cells higher on his card, with the 10 under him: he is painted in the same place as everyone and laid higher
+const FILE={'hero/patriot':'falcon-ex.jpg'},UP={'hero/patriot':5};
+window.DONE=Promise.all(Object.keys(MAN).filter(k=>!ONLY.length||ONLY.includes(k)).map(k=>new Promise(ok=>{const [d,n]=k.split('/'),c=document.createElement('canvas');document.body.append(c);const im=new Image();
+  im.onload=()=>{const big=im.width>300;let up=0;const s=big?document.createElement('canvas'):c;s.width=222;up=UP[k]||0;s.height=(big?Math.round(im.height*222/im.width):im.height)+up*2;const g=s.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=big;g.imageSmoothingQuality='high';g.drawImage(im,0,up*2,s.width,s.height-up*2);
+    const S=studio(g,s);try{MAN[k](S,man(S))}catch(e){ERR.push(k+': '+e.message+' '+(e.stack||'').split('\n')[1])}
+    // a card that came twice as large keeps its frame and title as sharp as they were: only the painted cells are laid over it
+    if(big){c.width=im.width;c.height=im.height;const q=c.getContext('2d');q.drawImage(im,0,0);const z=im.width/S.W;for(let y=0;y<S.H;y++)for(let x=0;x<S.W;x++){const v=S.main[y*S.W+x];if(v){q.fillStyle=v;q.fillRect(Math.round(x*z),Math.round((y-up)*z),Math.ceil(z),Math.ceil(z))}}}else S.finish();
+    CARDS[n]=c.toDataURL('image/webp',.93);ok()};im.src='../sprites/'+d+'-cards/'+(FILE[k]||n+'.png')})));
+</script>

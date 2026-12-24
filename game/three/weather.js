@@ -37,30 +37,38 @@ vec2 gustAt(vec2 p){float n=texture2D(uGustT,(p-uGust.xy)/${GUST.big.toFixed(1)}
 /* The height of the land (three/land.js sets it when the landscape is built; flat until then). z: the ground itself;
    stand: where a body's feet go (a bridge's deck, the water's surface, else the ground); water: the water's surface;
    wet: a water tile (where the rules make you wade). */
-export const GROUND={z:()=>0,stand:()=>0,water:0,wet:()=>false,ceil:null};
+export const GROUND={z:()=>0,stand:()=>0,tone:null,water:0,wet:()=>false,ceil:null};
 /* Voxel view: whatever stands between the camera and the hero thins out, so the hero is never hidden.
    hero: the local player's feet; on: 0 turns it off (DAYRIM_GFX.wallFade=false) */
 /* fr, fu: the camera's right and forward along the ground (third person turns them); back: how far behind the hero the camera
    stands (only what is between them fades; far for the views from above). tp (third person, 2026-12-12): what is in the way opens
    like a window instead: a soft cone from the camera to a little wider than the hero (cone: its slope), at every height, and all
    that is right in front of the lens. So the camera can stay where it is beside a hill rather than jump over it or in to the hero. */
-export const VX_FADE={hero:{value:new Vector2(-1e6,-1e6)},on:{value:1},se:{value:Math.sin(40*Math.PI/180)},ce:{value:Math.cos(40*Math.PI/180)},fr:{value:new Vector2(Math.SQRT1_2,-Math.SQRT1_2)},fu:{value:new Vector2(-Math.SQRT1_2,-Math.SQRT1_2)},back:{value:1e5},tp:{value:0},cone:{value:.3},cave:{value:new Vector4(0,0,-1,-1)},caveOn:{value:0},eye:{value:new Vector4(0,.55,.83,0)}};
+/* hz: how high the ground is under the hero (on a hill what lies lower than the feet stays) */
+export const VX_FADE={hero:{value:new Vector2(-1e6,-1e6)},hz:{value:0},on:{value:1},se:{value:Math.sin(40*Math.PI/180)},ce:{value:Math.cos(40*Math.PI/180)},fr:{value:new Vector2(Math.SQRT1_2,-Math.SQRT1_2)},fu:{value:new Vector2(-Math.SQRT1_2,-Math.SQRT1_2)},back:{value:1e5},tp:{value:0},cone:{value:.3},cave:{value:new Vector4(0,0,-1,-1)},caveOn:{value:0},eye:{value:new Vector4(0,.55,.83,0)}};
 /* eye: where the camera is (w 1), or the way it looks from (w 0) in the views from above. The scene's camera carries the whole view in its
    projection and stands at the origin, so the shaders' cameraPosition is no use: world.js sets this each frame */
 export const NOISE_GLSL=`float wxh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y);}
 float wxn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wxh(i),wxh(i+vec2(1.,0.)),f.x),mix(wxh(i+vec2(0.,1.)),wxh(i+vec2(1.,1.)),f.x),f.y);}`;
 /* a 4×4 ordered (Bayer) pattern: a pixel goes when its threshold is under the fade */
 // the camera's pitch comes in as uFSe, uFCe, since the follow camera tilts
-const FADE=`{vec2 d=vWx.xy-uHero;float u=dot(d,uFU),a=abs(dot(d,uFR)),up=u*uFSe+vWx.z*uFCe;
-float f=uFadeOn*step(u,-6.)*step(-uFBack,u)*smoothstep(7.,12.,vWx.z)*smoothstep(-6.,2.,up)*(1.-smoothstep(52.,70.,up))*(1.-smoothstep(24.,42.,a));float k=.78;
-if(uFTp>.5){float w=u+uFBack-30.,c=max(w,0.)*uFCone;k=1.03;f=uFadeOn*step(u,-9.)*smoothstep(7.,12.,vWx.z)*max(1.-smoothstep(c*.75+6.,c*1.2+20.,a),1.-smoothstep(24.,58.,w));}
+const FADE=`{vec2 d=vWx.xy-uHero;float u=dot(d,uFU),a=abs(dot(d,uFR)),hz=vWx.z-uHeroZ,up=u*uFSe+hz*uFCe;
+float f=uFadeOn*step(u,-6.)*step(-uFBack,u)*smoothstep(7.,12.,hz)*smoothstep(-6.,2.,up)*(1.-smoothstep(52.,70.,up))*(1.-smoothstep(24.,42.,a));float k=.78;
+if(uFTp>.5){float w=u+uFBack-30.,c=max(w,0.)*uFCone;k=1.03;f=uFadeOn*step(u,-9.)*smoothstep(7.,12.,hz)*max(1.-smoothstep(c*.75+6.,c*1.2+20.,a),1.-smoothstep(24.,58.,w));}
 bool inCave=vWx.x>uCave.x&&vWx.x<uCave.z&&vWx.y>uCave.y&&vWx.y<uCave.w;
 if(inCave){if(uFTp>.5&&uEye.w>.5)f*=1.-smoothstep(uEye.z+4.,uEye.z+16.,vWx.z);else f=max(f,uFadeOn*uCaveOn*smoothstep(16.,28.,vWx.z));}
 if(f>.01){vec2 q=floor(gl_FragCoord.xy),r=floor(q/2.);float b=(mod(mod(q.x,2.)*2.+mod(q.y,2.)*3.,4.)*4.+mod(mod(r.x,2.)*2.+mod(r.y,2.)*3.,4.)+.5)/16.;if(b<f*k)discard;}}`;
+/* Indoors nothing thins out in third person but what stands in a small room (the barracks' furniture, 2026-12-24): it has a switch and a distance of its own
+   (world.js sets them each frame; near: so many units nearer than a plant a thing may come to the lens; low: what is no higher than a table stays; cut: x0,y0,x1,y1, what lies beyond
+   is not drawn: with your back to a wall the lens stands outside it and looks through). thinMaterial: the same for a joined body's material (fade false: only the cut) */
+export const NO_CUT=[-1e9,-1e9,1e9,1e9],ROOM_THIN={on:{value:0},back:{value:1e5},hz:{value:0},near:16,low:24,cut:{value:new Vector4(...NO_CUT)}};
+export function thinMaterial(m,fade=true){const was=m.onBeforeCompile;m.onBeforeCompile=(sh,q)=>{was(sh,q);Object.assign(sh.uniforms,{uHero:VX_FADE.hero,uHeroZ:ROOM_THIN.hz,uFadeOn:ROOM_THIN.on,uFSe:VX_FADE.se,uFCe:VX_FADE.ce,uFR:VX_FADE.fr,uFU:VX_FADE.fu,uFBack:ROOM_THIN.back,uFTp:VX_FADE.tp,uFCone:VX_FADE.cone,uCave:VX_FADE.cave,uCaveOn:VX_FADE.caveOn,uEye:VX_FADE.eye,uCut:ROOM_THIN.cut});
+    sh.vertexShader='varying vec3 vWx;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvWx=(modelMatrix*vec4(transformed,1.)).xyz;');
+    sh.fragmentShader='varying vec3 vWx;uniform float uHeroZ,uFadeOn,uFSe,uFCe,uFBack,uFTp,uFCone,uCaveOn;uniform vec2 uHero,uFR,uFU;uniform vec4 uCave,uEye,uCut;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(vWx.x<uCut.x||vWx.y<uCut.y||vWx.x>uCut.z||vWx.y>uCut.w)discard;\n'+(fade?FADE:''))};m.customProgramCacheKey=()=>fade?'thin':'cut';return m}
 /* Patch a material for the landscape. sway: plants bend in the wind (needs the sway attribute); fade: thin out in front of
    the hero; ground: puddles and fine grain (a flat ground with no thickness); lit: takes snow and rain */
-export function landMaterial(m,{sway=false,fade=false,ground=false,grain=ground,lit=true}={}){
-  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uWZ:WXU.wz,uWAbs:WXU.wabs,uCaus:WXU.caus,uSnow:WXU.snow,uWet:WXU.wet,uRain:WXU.rain,uWind:WXU.wind,uWDir:WXU.wdir,uGustT:WXU.gustT,uGust:WXU.gust,uT:WXU.time,uPush:WXU.push,uHero:VX_FADE.hero,uFadeOn:VX_FADE.on,uFSe:VX_FADE.se,uFCe:VX_FADE.ce,uFR:VX_FADE.fr,uFU:VX_FADE.fu,uFBack:VX_FADE.back,uFTp:VX_FADE.tp,uFCone:VX_FADE.cone,uCave:VX_FADE.cave,uCaveOn:VX_FADE.caveOn,uEye:VX_FADE.eye});
+export function landMaterial(m,{sway=false,fade=false,ground=false,grain=ground,lit=true,thin=VX_FADE}={}){
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uWZ:WXU.wz,uWAbs:WXU.wabs,uCaus:WXU.caus,uSnow:WXU.snow,uWet:WXU.wet,uRain:WXU.rain,uWind:WXU.wind,uWDir:WXU.wdir,uGustT:WXU.gustT,uGust:WXU.gust,uT:WXU.time,uPush:WXU.push,uHero:VX_FADE.hero,uHeroZ:thin.hz,uFadeOn:thin.on,uFSe:VX_FADE.se,uFCe:VX_FADE.ce,uFR:VX_FADE.fr,uFU:VX_FADE.fu,uFBack:thin.back,uFTp:VX_FADE.tp,uFCone:VX_FADE.cone,uCave:VX_FADE.cave,uCaveOn:VX_FADE.caveOn,uEye:VX_FADE.eye});
     sh.vertexShader='varying vec3 vWx;uniform float uT,uWind;\n'+(sway?'attribute float sway;uniform vec4 uPush[16];uniform vec2 uWDir;\n'+GUST_GLSL:'')+sh.vertexShader
       .replace('#include <begin_vertex>','#include <begin_vertex>\n'+(sway?`#ifdef USE_INSTANCING
 vec2 wp=instanceMatrix[3].xy;
@@ -90,11 +98,14 @@ vec2 pw=vec2(0.);for(int i=0;i<16;i++){vec4 q=uPush[i];if(q.w<=0.)continue;vec2 
 if(dot(pw,pw)>0.){vec3 lp=toL*vec3(pw,0.);float hp=z/HP,k=(hp*hp*1.6+hp*.3)*sw*18.;transformed.xy+=lp.xy*k;transformed.z-=length(lp.xy)*k*.25;}}`:''))
       .replace('#include <project_vertex>',`#include <project_vertex>
 {vec4 w=vec4(transformed,1.);
+#ifdef USE_BATCHING
+w=batchingMatrix*w;
+#endif
 #ifdef USE_INSTANCING
 w=instanceMatrix*w;
 #endif
 vWx=(modelMatrix*w).xyz;}`);
-    sh.fragmentShader='varying vec3 vWx;uniform vec3 uWAbs;uniform float uWZ,uCaus,uSnow,uWet,uRain,uT,uFadeOn,uFSe,uFCe,uFBack,uFTp,uFCone,uCaveOn;uniform vec2 uHero,uFR,uFU;uniform vec4 uCave,uEye;\n'+NOISE_GLSL+'\n'+sh.fragmentShader.replace('void main() {','void main() {\n'+(fade?FADE:''));
+    sh.fragmentShader='varying vec3 vWx;uniform vec3 uWAbs;uniform float uWZ,uCaus,uSnow,uWet,uRain,uT,uHeroZ,uFadeOn,uFSe,uFCe,uFBack,uFTp,uFCone,uCaveOn;uniform vec2 uHero,uFR,uFU;uniform vec4 uCave,uEye;\n'+NOISE_GLSL+'\n'+sh.fragmentShader.replace('void main() {','void main() {\n'+(fade?FADE:''));
     if(lit)sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 {float up=normal.z,n=wxn(vWx.xy*.06)*.6+wxn(vWx.xy*.21)*.4,uw=smoothstep(uWZ-1.,uWZ-6.,vWx.z);
 ${grain?`vec2 gp=vWx.xy+vWx.z*vec2(.63,-.41);float gr=wxn(gp*.55)*.5+wxn(gp*1.3)*.5;diffuseColor.rgb*=${ground?'.87+.26*gr':'.48+.62*gr+.42*smoothstep(.25,.75,wxn(gp*.19+wxn(gp*.42)*1.6))'};`:''}

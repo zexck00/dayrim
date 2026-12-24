@@ -194,17 +194,24 @@ function drawProp(o){
    case'rock':{shadow(o.x,o.y,9);ctx.fillStyle=B.w[1];ctx.beginPath();ctx.moveTo(o.x-10,o.y);ctx.lineTo(o.x-6,o.y-9);ctx.lineTo(o.x+3,o.y-11);ctx.lineTo(o.x+10,o.y);ctx.closePath();ctx.fill();ctx.fillStyle=B.w[0];ctx.fillRect(o.x+1,o.y-7,7,7);break}
    case'ruin':{shadow(o.x,o.y,14);const h=[46,30,58][o.v||0];ctx.fillStyle='#8a8678';ctx.fillRect(o.x-10,o.y-h,20,h);ctx.fillStyle='#6c685c';ctx.fillRect(o.x+3,o.y-h,7,h);ctx.fillStyle='#a8a494';ctx.fillRect(o.x-12,o.y-h-5,24,6);ctx.fillStyle=B.leaf[0];ctx.fillRect(o.x-10,o.y-h+6,6,14);ctx.fillRect(o.x-4,o.y-10,10,10);break}
    case'lamp':{shadow(o.x,o.y,8);ctx.fillStyle='#3a3630';ctx.fillRect(o.x-3,o.y-24,6,24);ctx.fillStyle='#55504a';ctx.fillRect(o.x-8,o.y-28,16,5);if(fireFrame(o)>=0){drawFlame(ctx,o.x,o.y-27,26,fireLook().op,'idle',-(o.x*.13+o.y*.07)/8);break}const fl=Math.sin(t*14+o.x)*2;ctx.fillStyle='#ff8a30';ctx.beginPath();ctx.moveTo(o.x-6,o.y-28);ctx.quadraticCurveTo(o.x+fl,o.y-46,o.x+6,o.y-28);ctx.fill();ctx.fillStyle='#ffe080';ctx.beginPath();ctx.moveTo(o.x-3,o.y-28);ctx.quadraticCurveTo(o.x+fl,o.y-38,o.x+3,o.y-28);ctx.fill();break}
+   case'piece':drawHard(o);break;
    default:drawStoryProp(o);
   }
 }
+/* one of the owner's heavy pieces in the views that have no models (hardViews in pieces.js): a trunk with its crown, a rock or a log of the size that stands in the way.
+   o.k: "kind hx hy r h turn" */
+function drawHard(o){const [k,...v]=o.k.split(' '),[hx,hy,r,h,a]=v.map(Number),B=G.w.biome,C=k==='stone'?['#5c5a55','#8d8a82','#a5a298']:['#35261a','#5a4028',k==='tree'?'#5a4028':'#a87c4c'],H=k==='tree'?Math.min(70,26+r):Math.min(90,h*.75);
+  const at=(z,c,s=1)=>{ctx.save();ctx.translate(o.x,o.y-z);ctx.scale(1,.8);ctx.rotate(a*Math.PI/180);ctx.lineJoin='round';ctx.strokeStyle=ctx.fillStyle=c;ctx.lineWidth=2*r*s;ctx.strokeRect(-hx*s,-hy*s,2*hx*s,2*hy*s);ctx.fillRect(-hx*s,-hy*s,2*hx*s,2*hy*s);ctx.restore()};
+  at(-3,'rgba(8,8,16,.28)',1.06);const s=k==='stone'?.3:k==='tree'?.15:0;for(let z=0;z<H;z+=3)at(z,z<H*.4?C[0]:C[1],1-s*z/H);at(H,C[2],1-s);
+  if(k==='tree'){const R=clamp(20+r*.9,22,84),L=B.leaf;[[0,-.9,1,0],[-.75,-.35,.75,1],[.75,-.35,.75,2],[-.3,-1.5,.7,1],[.35,-1.2,.6,0]].forEach(([x,y,q,c])=>{ctx.fillStyle=L[c];ctx.beginPath();ctx.arc(o.x+x*R,o.y-H+y*R*.8,R*q,0,TAU);ctx.fill()})}}
 function poseOf(e,moving,attacking,facing){let anim='idle',f=Math.floor(G.t*2.4)%2,dir=dirOf(facing),flip=Math.cos(facing)<0;
   if(moving){anim='walk';f=walkFrame(e.walk)}
   return{anim,f,dir,flip:dir===2&&flip}}
-/* Kit attacks on the pixel figures: a coloured sweep for small and moderate, a rising aura for the special */
+/* Kit attacks on the pixel figures: a coloured sweep for small and moderate, a light on the ground round the feet for the special */
 function kitMoveFx(a,mv,key,col,behind){const q=clamp(mv.t/mv.dur,0,1),side=mv.side||1,cy=a.y-24;ctx.save();ctx.globalCompositeOperation='lighter';
-  if(mv.id==='special'){if(behind){const r=26+Math.sin(G.t*10)*3,g=ctx.createRadialGradient(a.x,cy,4,a.x,cy,r*2.2);g.addColorStop(0,'rgba('+col+',.55)');g.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(a.x,cy,r*2.2,r*2.4,0,0,TAU);ctx.fill();
+  if(mv.id==='special'){if(behind){const r=(26+Math.sin(G.t*10)*3)*2.2;ctx.save();ctx.translate(a.x,a.y+2);ctx.scale(1,.42);const g=ctx.createRadialGradient(0,0,4,0,0,r);g.addColorStop(0,'rgba('+col+',.55)');g.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();ctx.restore();
       ctx.strokeStyle='rgba('+col+',.7)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(a.x,a.y+2,30+q*18,10+q*6,0,0,TAU);ctx.stroke()}
-    else{for(let i=0;i<3;i++){const t=(G.t*1.6+i/3)%1,px=a.x+Math.sin(i*2.3+G.t*3)*16,py=a.y-t*64;ctx.fillStyle='rgba('+col+','+(1-t).toFixed(2)+')';ctx.fillRect(px-2,py-2,4,4)}
+    else{for(let i=0;i<3;i++){const t=(G.t*1.6+i/3)%1,px=a.x+Math.sin(i*2.3+G.t*3)*24,py=a.y+6-t*12;ctx.fillStyle='rgba('+col+','+(1-t).toFixed(2)+')';ctx.fillRect(px-2,py-2,4,4)}
       const NH=KIT.necro.special.hits;if(key==='necro'&&q>=NH[0]&&q<NH[NH.length-1]+.06){const len=374,sx=a.x+side*16,/* when and how far it hurts (game.js) */wob=Math.sin(G.t*40)*2,g=ctx.createLinearGradient(sx,0,sx+side*len,0);g.addColorStop(0,'rgba(170,255,210,.9)');g.addColorStop(1,'rgba(90,255,160,0)');ctx.fillStyle=g;ctx.fillRect(Math.min(sx,sx+side*len),cy-12-wob,len,24+wob*2);
         const g2=ctx.createLinearGradient(sx,0,sx+side*len,0);g2.addColorStop(0,'rgba(255,255,255,.9)');g2.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g2;ctx.fillRect(Math.min(sx,sx+side*len),cy-4,len,8)}}}
   else if(!behind){const big=mv.id==='moderate',R=big?62:46,arc=big?1.5:1.05,a0=side>0?0:Math.PI,st=a0-arc,en=st+2*arc*clamp(q*1.8,0,1);
@@ -257,12 +264,18 @@ function drawSing(S){const R=60+20*Math.sin(G.t*6),sp=reduced?0:G.t*5;ctx.save()
    turns once it is strong enough to fire. Beam: a start ball, a glowing body that reaches out, and an end cap. */
 /* Unique quick attack: the charge glows blue, then green (3 s), then red (6 s) */
 const TIER_COL=['','111,180,255','111,220,138','255,90,74','255,208,64'];// the last: gold (p.gAura)
-/* the same aura as in 3D (vxAuraRing): tongues of light round the whole body, only while you strike, charge or cast */
+/* The aura in the flat views, as in 3D (vxAuraRing): a low ring of fire on the ground round the feet, only while you strike, charge or cast, and all the time (green,
+   beating) while the Ranger is berserk. It is drawn before the body, which stands in it: nothing of it lies over the body or higher than the ankles.
+   drawFeet: k its size, o how strongly it burns; the tongues at the back first */
 const AURA2D=new WeakMap();
-function drawChargeTier(p){const t=p.gAura?4:p.chg>=1?p.chgTier||0:0,now=performance.now()/1000;let a=AURA2D.get(p);if(!a){a={on:0,at:now,ab:0,abT:-9};AURA2D.set(p,a)}const dt=Math.min(.1,Math.max(0,now-a.at));a.at=now;if(p.abil&&!a.ab)a.abT=G.t;a.ab=!!p.abil;
-  a.on=clamp(a.on+((auraBusy(p,p.chg||0)||G.t-a.abT<.9)&&!(p.deadT>0)?dt*9:-dt*2.4),0,1);const o=a.on;if(o<=.02||p.bzk)return;const own=spellCol(p.char,'orb'),col=t?TIER_COL[t]:own;
-  ctx.save();const g=ctx.createRadialGradient(p.x,p.y-28,6,p.x,p.y-28,58);g.addColorStop(0,'rgba('+own+','+(.2*o).toFixed(2)+')');g.addColorStop(1,'rgba('+own+',0)');ctx.fillStyle=g;ctx.fillRect(p.x-58,p.y-86,116,116);
-  const n=reduced?5:11;for(let i=0;i<n;i++){const u=i/(n-1)*2-1,x=p.x+u*25,h=(66-30*u*u)*o*(reduced?1:.84+.2*Math.sin(G.t*9+i*2.3)),w=7*(1-.3*Math.abs(u)),sw=reduced?0:Math.sin(G.t*6+i*1.7)*5,y=p.y+4-8*u*u;const f=ctx.createLinearGradient(0,y,0,y-h);f.addColorStop(0,'rgba('+(i%2?own:col)+','+((.42+.4*Math.abs(u))*o).toFixed(2)+')');f.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=f;ctx.beginPath();ctx.moveTo(x-w,y);ctx.quadraticCurveTo(x-w*.9+sw*.3,y-h*.5,x+sw,y-h);ctx.quadraticCurveTo(x+w*.9+sw*.3,y-h*.5,x+w,y);ctx.closePath();ctx.fill()}ctx.restore()}
+function drawFeet(p,k,o,col){const ctx=vxGround(),R=24*k,q=.42,n=reduced?14:20,t=reduced?0:G.t,L=R*1.7;ctx.save();ctx.translate(p.x,p.y+1);ctx.save();ctx.scale(1,q);const g=ctx.createRadialGradient(0,0,2,0,0,L);g.addColorStop(0,'rgba('+col+','+(.36*Math.min(1,o)).toFixed(2)+')');g.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,L,0,TAU);ctx.fill();ctx.restore();
+  for(let j=0;j<n;j++){const a=-Math.PI/2+(j%2?-1:1)*Math.ceil(j/2)*TAU/n,r=vxFr(j*.618+.1),b=Math.sin(Math.PI*Math.pow((t*(1.1+.5*r)+r*7)%1,.6)),x=Math.cos(a)*R,y=Math.sin(a)*R*q,h=((4+6*vxFr(j*.377))*(.35+.65*b)*o+1)*k,w=3.6*k*(.55+.45*b)*Math.min(1,o*1.6),s=Math.sin(t*7+j*2.4)*1.6*k;
+    for(const [f,c]of[[1,'rgba('+col+',.8)'],[.52,'rgba(255,255,255,.72)']]){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x-w*f,y);ctx.quadraticCurveTo(x-w*f*.8+s*.3,y-h*f*.5,x+s*f,y-h*f);ctx.quadraticCurveTo(x+w*f*.8+s*.3,y-h*f*.5,x+w*f,y);ctx.quadraticCurveTo(x,y+w*f*.7,x-w*f,y);ctx.fill()}}
+  ctx.restore()}
+function drawAura(p){const t=p.gAura?4:p.chg>=1?p.chgTier||0:0,k=p.chg||0,now=performance.now()/1000;let a=AURA2D.get(p);if(!a){a={on:0,at:now,ab:0,abT:-9,atk:0,rip:-9};AURA2D.set(p,a)}const dt=Math.min(.1,Math.max(0,now-a.at)),at=p.atkT||0;a.at=now;if(at>a.atk+.01)a.rip=G.t;a.atk=at;if(p.abil&&!a.ab)a.abT=G.t;a.ab=!!p.abil;
+  const up=!(p.deadT>0),bz=p.bzk&&up;a.on=clamp(a.on+((auraBusy(p,k)||G.t-a.abT<.9)&&up?dt*9:-dt*2.4),0,1);const own=bz?'70,200,95':spellCol(p.char,'orb'),q=Math.max(k,t/4),u=(G.t-a.rip)/.32;
+  if(bz){const b=vxBeatOf(p);drawFeet(p,1.12+.16*b,.8+.45*b,own)}else if(a.on>.02)drawFeet(p,1+.2*q,a.on*(.75+.4*q),t?TIER_COL[t]:own);
+  if(u>=0&&u<1){const ctx=vxGround(),R=26+u*28;ctx.save();ctx.strokeStyle='rgba('+own+','+(.8*(1-u)).toFixed(2)+')';ctx.lineWidth=3*(1-u)+.5;ctx.beginPath();ctx.ellipse(p.x,p.y+1,R,R*.42,0,0,TAU);ctx.stroke();ctx.restore()}}
 /* Chronomancer: the time-stop fan, the Time Field, the rewind after-images, frozen foes and the time buff on players */
 function drawTimeFx(){ctx.save();const VXS=vxOn();
   for(const f of G.fx){const q=1-f.t/f.m,al=clamp(1-q,0,1);if(VXS&&vxSigFx(f,q,al))continue;
@@ -448,14 +461,7 @@ function drawSigFx(){ctx.save();const VXS=vxOn();
     if(e.blazeT>0&&!reduced){const h=e.ah||60;for(let i=0;i<6;i++){const u=(G.t*2+i/6)%1,x=e.x+Math.sin(i*2.3+G.t*3)*(e.r||14)*.8,y=e.y-h*.2-u*h*.7;ctx.fillStyle=u<.3?'rgba(255,240,170,.9)':u<.7?'rgba(255,140,40,.8)':'rgba(200,50,20,.6)';ctx.fillRect(x-2,y-3,4,6*(1-u)+2)}}
     if(e.scaredT>0&&!reduced){const y=e.y-(e.ah||60)-8,j=Math.sin(G.t*30)*1.5;ctx.fillStyle='#d8b8ff';ctx.fillRect(e.x-8+j,y-10,3,8);ctx.fillRect(e.x-8+j,y,3,3);ctx.fillRect(e.x+5-j,y-10,3,8);ctx.fillRect(e.x+5-j,y,3,3)}}
   ctx.restore()}
-/* Berserk: dark green and black flames on the hero the whole time, and a ring at her feet */
-function drawBerserk(p){if(!p.bzk)return;const t=G.t;ctx.save();
-  const g=ctx.createRadialGradient(p.x,p.y-20,4,p.x,p.y-20,44);g.addColorStop(0,'rgba(40,140,60,.35)');g.addColorStop(.6,'rgba(8,30,12,.35)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y-20,44,0,TAU);ctx.fill();
-  const n=reduced?8:22;for(let i=0;i<n;i++){const u=(t*1.3+i*.618)%1,x=p.x+Math.sin(i*2.4+t*4)*(14-u*9),y=p.y-2-u*58,s=(7-u*5)+1;
-    ctx.fillStyle=u<.25?'rgba(100,255,122,'+(.8*(1-u)).toFixed(2)+')':u<.6?'rgba(25,110,45,.75)':'rgba(5,10,6,'+(.8*(1-u)).toFixed(2)+')';ctx.beginPath();ctx.moveTo(x-s,y);ctx.quadraticCurveTo(x,y-s*2.2,x+s,y);ctx.fill()}
-  ctx.lineWidth=3;ctx.strokeStyle='rgba(40,170,70,.6)';ctx.beginPath();ctx.ellipse(p.x,p.y,26+Math.sin(t*5)*3,(26+Math.sin(t*5)*3)*.5,0,0,TAU);ctx.stroke();
-  ctx.restore()}
-function drawChargeFx(p){drawBerserk(p);drawChargeTier(p);
+function drawChargeFx(p){
   const col=spellCol(p.char,'orb'),c=Math.cos(p.face),sn=Math.sin(p.face);
   /* Marksmen aim instead: the fan of the coming charged shot grows and brightens; a ring turns once it is ready. */
   if(p.chg>0&&shotUser(p)){const C=CHARGED_SHOT[p.weapon]||CHARGED_SHOT.pistol,k=p.chg,ok=k>=CHARGE.min,hx=p.x+c*20,hy=p.y-24+sn*20,L=(C.flash?C.flash.range:Math.min(260,C.sp*(C.life||.5)))*(.35+.65*k),n=C.flash?5:Math.max(1,Math.min(C.n,7)),sp=C.flash?C.flash.arc*2:C.spread;
@@ -603,6 +609,8 @@ function drawSleeper(p){ctx.save();ctx.translate(p.x,p.y+34);ctx.scale(.72,.72);
 /* on a bench, in the flat pictures: the body cut at the hips, as in the truck, and two feet that swing in turn for a while and then hang still */
 function drawSitter(p,flat){const s=sitAt(p),d=dirOf(s.a),fl=d===2&&Math.cos(s.a)<0,y=p.y-12,w=G.t/13+(p.id||1)*.37,u=w-Math.floor(w),k=reduced||u>.45&&u<.72?0:1,q=G.t*3.1+(p.id||1),foot=(i,v)=>{const sx=d===2?(fl?-1:1)*(7+v*3):i*4.2,z=d===2?0:v*2.2;ctx.fillStyle='#2e2a38';ctx.fillRect(p.x+sx-2.4,y-3,4.8,8-z);ctx.fillStyle='#17131c';ctx.fillRect(p.x+sx-2.8+(d===2?(fl?-1:1):0),y+4-z,5.8,3.4)},A=k*Math.sin(q),B=k*Math.sin(q+2.9);
   if(d!==1){foot(-1,A);foot(1,B)}blitSink=6;try{drawActor(p.char,Object.assign({},p,{y:y+2}),d,'idle',Math.floor(G.t*1.6)%2,fl,0,undefined,wpnLv(p),abilSize(p),motionOf(p,{anim:'idle',walk:0,moveA:s.a,face:s.a,q:0,kind:attackKind(p)}))}finally{blitSink=0}}
+/* a speck at the feet, for what hangs round a hero for a while (a potion, a cast, a full ultimate): it stays on the ground, in the 3D views too (lo: vxBit) */
+const feetP=(p,c,k='p')=>G.fx.push({k,lo:1,x:p.x+rnd(-18,18),y:p.y+rnd(-7,7),vx:rnd(-8,8),vy:-12,t:.4,m:.4,c,s:rnd(2,3)});
 function drawPlayer(p,abed){
   if(p.sit&&!W3.skip&&sitAt(p)&&!kitOf(p)){drawSitter(p);return}
   if(p.slp>0&&!abed&&!W3.skip){drawSleeper(p);return}
@@ -610,6 +618,7 @@ function drawPlayer(p,abed){
   if(p.loadMark||p.toxicLoad>0){ctx.save();ctx.textAlign='center';ctx.font='700 12px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#101a10';const t=(p.loadMark?'LOAD ':'')+Math.floor(p.toxicLoad||0)+'%';ctx.strokeText(t,p.x,p.y-135);ctx.fillStyle='#c9f68e';ctx.fillText(t,p.x,p.y-135);ctx.restore()}
   if((p.rust||0)+(p.fieldRust||0)>0){ctx.save();ctx.strokeStyle='rgba(210,130,70,'+Math.min(.8,.25+((p.rust||0)+(p.fieldRust||0))/100)+')';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(p.x,p.y-22,28,34,0,0,TAU);ctx.stroke();ctx.restore()}
   if(p.webT>0){ctx.save();ctx.strokeStyle='#e6e6c8';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y-16,23,13,0,0,TAU);ctx.moveTo(p.x-22,p.y-22);ctx.lineTo(p.x+22,p.y-8);ctx.moveTo(p.x+22,p.y-22);ctx.lineTo(p.x-22,p.y-8);ctx.stroke();ctx.restore()}
+  if(W3.skip!==p)drawAura(p);
   if(kitOf(p)){drawKitActor(p,p.moving&&!p.mv,p.walk,p.moving&&touchAuto()&&p.moveA!==undefined?p.moveA:p.face,{key:kitOf(p)});drawChargeFx(p);if(p.guard){ctx.strokeStyle='rgba(150,190,240,.85)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y-40,42,p.face-1,p.face+1);ctx.stroke()}return}
   shadow(p.x,p.y,p.r+2);
   const blink=p.inv>0&&p.dashT<=0&&Math.floor(G.t*22)%2===0;let anim='idle',f=idleFrame(p.char,G.t),face=p.face,rot=0,atkQ=0;
@@ -624,11 +633,11 @@ function drawPlayer(p,abed){
   else if(p.atkT>0){anim='attack';atkQ=1-p.atkT/(p.atkDur||.3);f=attackFrame(atkQ)}
   else if(p.pickT>0){anim='pickup';f=clamp(Math.floor((1-p.pickT/.45)*3),0,2)}
   else if(jumpOf(p)>=0){anim='run';f=1;if(p.moveA!==undefined)face=p.moveA}
-  else if(p.moving){anim=p.sprint?'run':'walk';f=walkFrame(p.walk);if(p.sprint&&p.moveA!==undefined)face=p.moveA;if(touchMode&&!p.pov&&p.moveA!==undefined&&!touchHold.slash)face=p.moveA}
+  else if(p.moving){anim=p.sprint?'run':'walk';f=walkFrame(p.walk);if(p.sprint&&p.moveA!==undefined)face=p.moveA;if(touchMode&&!p.pov&&!(p===G.p&&touchCur.on)&&p.moveA!==undefined&&!touchHold.slash)face=p.moveA}
   const dir=(anim==='dodge')?2:dirOf(face),flip=dir===2&&Math.cos(face)<0;
-  if(p.fastT>0&&Math.random()<.4)G.fx.push({k:'p',x:p.x,y:p.y-20,vx:0,vy:-20,t:.3,m:.3,c:'#6fb4ff',s:3});
-  if(p.magicT>0&&Math.random()<.4)G.fx.push({k:'p',x:p.x+rnd(-12,12),y:p.y-rnd(0,50),vx:0,vy:-30,t:.4,m:.4,c:'#c88cff',s:3});
-  if(p.castT>0&&Math.random()<.6)G.fx.push({k:'p',x:p.x+rnd(-14,14),y:p.y-rnd(0,56),vx:0,vy:-34,t:.4,m:.4,c:'#e0c8ff',s:2.5});
+  if(p.fastT>0&&Math.random()<.4)feetP(p,'#6fb4ff');
+  if(p.magicT>0&&Math.random()<.4)feetP(p,'#c88cff');
+  if(p.castT>0&&Math.random()<.6)feetP(p,'#e0c8ff');
   if(p.lungeT>0&&!reduced)for(let i=3;i>=1;i--)blit(ctx,p.char,p.x-Math.cos(p.lungeA||0)*i*14,p.y-Math.sin(p.lungeA||0)*i*14,dir,'attack',2,flip,0,.3/i,wpnLv(p),abilSize(p));
   const kind=attackKind(p),ride=riding(p),bat=batForm(p),me=ride?Object.assign({},p,dirOf(rideAng(p))===2?{x:p.x+(Math.cos(rideAng(p))<0?-12:12),y:p.y-27}:{x:p.x-(seatedWith(p)?SEAT_SIDE:0),y:p.y-(dirOf(rideAng(p))===1?40:32)}):bat?Object.assign({},p,{y:p.y-batLift(p)}):p;
   if(ride&&W3.skip!==p)drawTruck(p,false);if(bat&&W3.skip!==p)drawWings(p,false);
@@ -737,7 +746,7 @@ function drawRival0(e){
 /* Ability aim and cast, drawn by aim type: a crosshair on a target, a ring on a spot, a line, or a
    ring around you. While it casts: a tracer, a thrown orb, a beam or a closing ring. */
 /* the pieces of mirror round a jester who holds a copy, in the colour of what she copied (flat view) */
-function copyShards(q,col){ctx.save();ctx.fillStyle='rgba('+col+',.9)';ctx.strokeStyle='#f4fcff';ctx.lineWidth=1;for(let i=0;i<4;i++){const a=(reduced?0:G.t*2.2)+i*TAU/4,x=q.x+Math.cos(a)*26,y=q.y-30+Math.sin(a)*10;ctx.beginPath();ctx.moveTo(x,y-7);ctx.lineTo(x+4,y);ctx.lineTo(x,y+6);ctx.lineTo(x-3,y-1);ctx.closePath();ctx.fill();ctx.stroke()}ctx.restore()}
+function copyShards(q,col){ctx.save();ctx.fillStyle='rgba('+col+',.9)';ctx.strokeStyle='#f4fcff';ctx.lineWidth=1;for(let i=0;i<4;i++){const a=(reduced?0:G.t*2.2)+i*TAU/4,x=q.x+Math.cos(a)*26,y=q.y-2+Math.sin(a)*11;ctx.beginPath();ctx.moveTo(x,y-7);ctx.lineTo(x+4,y);ctx.lineTo(x,y+6);ctx.lineTo(x-3,y-1);ctx.closePath();ctx.fill();ctx.stroke()}ctx.restore()}
 function drawAbility(q){const ab=abilityOf(q);if(!ab)return;if(q.cop&&!vxHero(q))copyShards(q,ab.col);if(vxHero(q)){vxAbility(q,ab);return}const a=q.abil,c=q.abilCast,spin=reduced?0:G.t*2.4,col=ab.col,rgba=o=>'rgba('+col+','+o+')',mine=q===G.p;
   ctx.save();ctx.lineWidth=2;
   const ring=(x,y,r,o,dash)=>{ctx.setLineDash(dash?[6,6]:[]);ctx.lineDashOffset=-spin*8;ctx.strokeStyle=rgba(o);ctx.fillStyle=rgba(o*.14);ctx.beginPath();ctx.ellipse(x,y,r,r*.55,0,0,TAU);ctx.fill();ctx.stroke()};
@@ -748,10 +757,10 @@ function drawAbility(q){const ab=abilityOf(q);if(!ab)return;if(q.cop&&!vxHero(q)
     else if(a.aim==='grab'){ring(a.x,a.y,20,.8)}
     else if(a.aim==='ally'){const x=a.x,y=a.y-82;ctx.fillStyle=rgba(.9);ctx.fillRect(x-3,y-9,6,18);ctx.fillRect(x-9,y-3,18,6);ring(a.x,a.y,24,.7)}
     else if(a.aim==='spot'){const pt=mine?clampRange(q,abilAim(q),ab.range):a;ring(pt.x,pt.y,ab.r,.85,true);ring(q.x,q.y,ab.range,.16,false)}
-    if(mine&&touchAuto()&&!touchAim&&(a.aim==='spot'||a.aim==='line'||ab.fx==='hurl'||ab.fx==='blitz')){ctx.setLineDash([]);ctx.font='700 11px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(20,13,7,.9)';const t=portraitMode?'Drag on the right to aim':'Drag to aim';ctx.strokeText(t,q.x,q.y+22);ctx.fillStyle=rgba(1);ctx.fillText(t,q.x,q.y+22)}
+    if(mine&&touchAuto()&&!touchAim&&(a.aim==='spot'||a.aim==='line'||ab.fx==='hurl'||ab.fx==='blitz')){ctx.setLineDash([]);ctx.font='700 11px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(20,13,7,.9)';const t='Touch the picture to aim';ctx.strokeText(t,q.x,q.y+22);ctx.fillStyle=rgba(1);ctx.fillText(t,q.x,q.y+22)}
     else if(a.aim==='line'){let ang=a.a;if(mine){const m=abilAim(q);ang=Math.atan2(m.y-q.y,m.x-q.x)}const x=q.x+Math.cos(ang)*ab.len,y=q.y+Math.sin(ang)*ab.len,k=abilCharge(a,ab);ctx.setLineDash([8,6]);ctx.lineDashOffset=-spin*10;ctx.lineCap='round';lineTo(x,y-24,.25+.6*k,ab.w*.4+k*4)}
     else{const k=abilCharge(a,ab),pulse=.5+.5*Math.sin(G.t*5);
-      if(ab.fx==='dual'){ring(q.x,q.y,26+3*pulse,.8);ring(q.x,q.y,40+6*pulse,.35,true);if(!reduced&&Math.random()<.5)G.fx.push({k:'p',x:q.x+rnd(-16,16),y:q.y-rnd(0,52),vx:0,vy:-42,t:.5,m:.5,c:'#b47cff',s:3})}
+      if(ab.fx==='dual'){ring(q.x,q.y,26+3*pulse,.8);ring(q.x,q.y,40+6*pulse,.35,true);if(!reduced&&Math.random()<.5)feetP(q,'#b47cff')}
       else if(ab.fx==='brace')ring(q.x,q.y,ab.r,.55+.3*pulse);
       else if(ab.fx==='roar')ring(q.x,q.y,ab.r*(.4+.6*pulse),.4);
       else if(ab.fx==='push')ring(q.x,q.y,ab.r+ab.grow*k,.5+.4*k,k<1);
@@ -917,11 +926,12 @@ function drawNpc(c){if(c.campX!==undefined&&!W3.skip)drawCamp2D(c);shadow(c.x,c.
    fill the screen when they stood by the camera (Phase 21.4) */
 function npcMarks(c){if(c.hp<c.maxHp){const w=24,y=c.y-74;ctx.fillStyle='rgba(20,13,7,.8)';ctx.fillRect(c.x-w/2,y,w,3);ctx.fillStyle='#6fdca0';ctx.fillRect(c.x-w/2,y,w*Math.max(0,c.hp/c.maxHp),3)}
   if(c.qt>0){ctx.save();ctx.font='600 12px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.globalAlpha=Math.min(1,c.qt*3,(2.6-c.qt)*8+.2);speechBalloon(c.x,c.y-66,selfRows(c.quip),{max:220});ctx.restore()}if(c.fixed)drawStoryNpcTag(c)}
-/* A tumbling potion bottle: glass body with liquid, neck and cork. */
-function drawFlask(x,y,rot,c,k=1){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(k,k);
-  ctx.fillStyle='rgba(215,235,245,.85)';ctx.beginPath();ctx.arc(0,2,7,0,TAU);ctx.fill();ctx.fillRect(-2.5,-8,5,6);
-  ctx.fillStyle='rgb('+c+')';ctx.beginPath();ctx.arc(0,3,5.5,0,TAU);ctx.fill();ctx.fillStyle='#8a5a30';ctx.fillRect(-2,-11,4,3.5);
-  ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(-4,-1,2,3);ctx.restore()}
+/* A tumbling flask: the potion's own drawing (potDraw in povhud.js) with another drink in it. c: its colour, 'r,g,b' */
+const FLASKS=new Map();
+function drawFlask(x,y,rot,c,k=1){let v=FLASKS.get(c);if(!v){const n=String(c).split(',').map(Number),m=q=>'rgb('+n.map(a=>Math.round(q>0?a+(255-a)*q:a*(1+q))).join()+')';FLASKS.set(c,v=potPic('potion',96,[m(.5),m(0),m(-.55),m(.7)]))}
+  potPut(v,x,y,24*k,rot)}
+/* a potion's drawing, s wide, in the flat views */
+function potPut(v,x,y,s,rot=0){ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';ctx.drawImage(v,-s/2,-s/2,s,s);ctx.restore()}
 function drawShot(s){
   const c=s.col||'255,200,120',f=s.fx||'bullet',a=Math.atan2(s.vy,s.vx),lift=thrownLift(s),X=s.x,Y=s.y-lift;
   /* Thrown and lobbed shots leave a shadow on their ground track, so the arc reads */
@@ -982,7 +992,7 @@ function ultPattern(style,t,R){const family=style[2]||'rays',n=reduced?6:12,c=st
   ctx.restore()}
 function drawUltStyle(f){const style=ULT_STYLE[f.char]||[f.char,f.c,'rays','star'],q=clamp(1-f.t/f.m,0,1),impact=f.phase==='impact',r=impact?45:f.phase==='charge'?110:150+q*150;ctx.save();ctx.translate(f.x,f.y);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(1-q)*(reduced?.55:.85);ultPattern(style,q,r);ctx.strokeStyle='rgb('+style[1]+')';ctx.lineWidth=3;ctx.save();ctx.scale((impact?20:35)/30,(impact?20:35)/30);ultEmblem(style[3]);ctx.restore();ctx.restore()}
 function drawFxTop(){
-  {const p=G.p;if(p.rage>=100&&!G.p.ult){const q=.5+.5*Math.sin(G.t*7),[,c]=ultOf(p);ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba('+c+','+(.35+.5*q)+')';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(p.x,p.y+3,26+q*7,12+q*3,0,0,TAU);ctx.stroke();ctx.restore();if(Math.random()<.5)glowP(p.x+rnd(-20,20),p.y-rnd(0,70),c,1,30,.5,3)}}
+  {const p=G.p;if(p.rage>=100&&!G.p.ult){const q=.5+.5*Math.sin(G.t*7),[,c]=ultOf(p);ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba('+c+','+(.35+.5*q)+')';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(p.x,p.y+3,26+q*7,12+q*3,0,0,TAU);ctx.stroke();ctx.restore();if(Math.random()<.5)feetP(p,c,'g')}}
   const pv=vxOn()&&tpWant();G.fx.forEach(f=>{
     if(pv&&(f.k==='g'||f.k==='muz'||f.k==='spark')){vxBit(f);return}// third person: in the air where it happened, not flat on the ground
     if(f.k==='ultStyle')drawUltStyle(f);
@@ -1062,7 +1072,7 @@ function drawLoot(l){if(l.kind==='chest'){drawChest(l);return}if(l.kind==='hgun'
   if(l.kind==='item'){const g=ctx.createLinearGradient(0,l.y-54,0,l.y);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,c+'aa');ctx.fillStyle=g;ctx.fillRect(l.x-3,l.y-54,6,54);ctx.save();ctx.translate(l.x,y);ctx.rotate(.78);ctx.fillStyle=c;ctx.fillRect(-5,-5,10,10);ctx.fillStyle='#12203a';ctx.fillRect(-2,-2,4,4);ctx.restore();
     ctx.font='700 12px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.textAlign='center';const w=ctx.measureText(l.item.name).width;ctx.fillStyle='rgba(6,10,20,.82)';ctx.fillRect(l.x-w/2-4,l.y-73,w+8,16);ctx.fillStyle=c;ctx.fillText(l.item.name,l.x,l.y-61)}
   else if(l.kind==='gold'){ctx.fillStyle=c;ctx.beginPath();ctx.arc(l.x-2,y,3.2,0,TAU);ctx.arc(l.x+3,y+2,3.2,0,TAU);ctx.fill()}
-  else if(l.kind==='potions'){ctx.fillStyle=c;ctx.beginPath();ctx.arc(l.x,y+1,5.5,0,TAU);ctx.fill();ctx.fillStyle='#e8e4d8';ctx.fillRect(l.x-2,y-7,4,5)}
+  else if(POT_OF[l.kind]){ctx.fillStyle='rgba(6,10,20,.3)';ctx.beginPath();ctx.ellipse(l.x,l.y+7,8,3,0,0,TAU);ctx.fill();potPut(potPic(POT_OF[l.kind],96),l.x,y-4,24)}
   else{ctx.fillStyle=c;ctx.fillRect(l.x-6,y-3,6,6);ctx.fillStyle='#fff';ctx.fillRect(l.x,y-3,6,6)}}
 const TANK_BAR=new WeakMap();
 /* Voxel and Pixel 3D: marks that belong on the ground (danger cones, telegraphs, elite rings) are drawn on the ground layer even
@@ -1086,6 +1096,7 @@ function drawTower2D(){const C=havenLook();for(const w of towers()){ctx.save();c
 function drawBenchHint(){const n=touchMode||G.mode!=='play'||G.relax?0:benchAt(G.p);if(!n)return;const m=benchMid(benches()[(n-1)>>1],benchK());ctx.font='600 13px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#07080a';ctx.strokeText('Sit (E)',m.x,m.y+34);ctx.fillStyle='#f3f5f8';ctx.fillText('Sit (E)',m.x,m.y+34)}
 function drawBunk2D(){const s=bunkHere();if(!s)return;const C=havenLook(),W2=BUNK.w/2,D2=BUNK.d/2,t=BUNK.t,b=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(s.x+x,s.y+y,w,h)};b(-W2,-D2,W2*2,D2*2,'#8a6238');for(let i=1;i<9;i++)b(-W2,-D2+i*20,W2*2,1.5,'#6e4c2a');
   b(-34,-6,68,36,'#5a3a22');b(-30,-2,60,28,'#a87848');b(-10,8,8,8,'#f0c84a');for(const y of [-40,40]){b(-109,y-39,42,78,'#5a3a22');b(-106,y-36,36,72,'#e6dcc8');b(-106,y-14,36,50,C[5]);b(-102,y-34,28,14,'#ffffff')}b(-6,-80,46,14,'#5a3a22');for(let i=0;i<4;i++)b(-2+i*11,-77,6,8,['#d83a3a','#4a8ae0','#c88cff','#9be36a'][i]);b(-60,-80,40,14,'#6a625a');b(-50,-76,20,9,'#ff8a2a');b(92,-62,16,60,'#7a5230');b(100,28,8,36,'#c8a070');
+  /* the barracks' heavy furniture (pieces.js), where it stands in the way */for(const q of (hardSet()||{L:[]}).L)if(q.room&&q.id!=='OakTable'){const X=q.x-s.x,Y=q.y-s.y,u=q.hx+q.r,v=q.hy+q.r;b(X-u,Y-v-14,2*u,2*v+14,'#5a3a22');b(X-u+2,Y-v-12,2*u-4,2*v-2,'#9a6c40')}
   const w='#4a2f1a';b(-W2,-D2,W2*2,t,w);b(-W2,-D2,t,D2*2,w);b(W2-t,-D2,t,D2*2,w);for(const q of [-W2,BUNK.door/2])b(q,D2-t,W2-BUNK.door/2,t,w);
   /* the door, across the doorway or standing open outside it */if(s.shut){b(-BUNK.door/2,D2-t+2,BUNK.door,t-3,'#8a6038');b(BUNK.door/2-12,D2-t+3,5,4,'#e0b050')}else b(-BUNK.door/2-5,D2-2,6,BUNK.door*.6,'#8a6038');
   if(bunkDoorAt(G.p)&&!touchMode){ctx.font='600 13px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#07080a';ctx.strokeText(bunkDoorWord(G.p)+' (E)',s.x,s.y+D2+18);ctx.fillStyle='#f3f5f8';ctx.fillText(bunkDoorWord(G.p)+' (E)',s.x,s.y+D2+18)}}
@@ -1103,15 +1114,34 @@ function drawGate(){const g=G.gate;if(G.boss||G.swarm||G.relax||G.pvp)return;con
   if(o){ctx.strokeStyle='rgba(255,200,190,.8)';ctx.lineWidth=2;for(let i=0;i<3;i++){const a=t*2+i*2.1;ctx.beginPath();ctx.ellipse(g.x,g.y,32,18,0,a,a+1.4);ctx.stroke()}}
   if(tpWant()&&TP.k>.5)return;/* its word stands over it there: pov.js povGate */ctx.fillStyle='#223040';ctx.fillRect(g.x-52,g.y-60,104,20);ctx.fillStyle=o?'#ff8f80':'#a0a8b8';ctx.font='700 14px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.textAlign='center';ctx.fillText(o?'BOSS GATE':G.story?'SEALED':'LOCKED',g.x,g.y-45)}
 /* The Warrens' dark with round holes of light, on its own sheet: rings that cross stay open where they cross */
-let DARK_CV=null;function darkHoles(ls,x,y,w,h){const m=ctx.getTransform(),q=.5,c=DARK_CV||(DARK_CV=document.createElement('canvas')),cw=Math.max(1,Math.ceil(w*m.a*q)),ch=Math.max(1,Math.ceil(h*m.d*q)),k=m.a*q;if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch}const g=c.getContext('2d');
-  g.globalCompositeOperation='source-over';g.clearRect(0,0,cw,ch);g.fillStyle='rgba(2,4,14,.9)';g.fillRect(0,0,cw,ch);g.globalCompositeOperation='destination-out';g.fillStyle='#000';for(const [a,b,r] of ls){g.beginPath();g.arc((a-x)*k,(b-y)*k,r*k,0,TAU);g.fill()}ctx.drawImage(c,x,y,w,h)}
+let DARK_CV=null;function darkHoles(ls,x,y,w,h,{fill=['rgba(2,4,14,.9)'],beam=.8,iso=false}={}){const m=ctx.getTransform(),q=.5,c=DARK_CV||(DARK_CV=document.createElement('canvas')),cw=Math.max(1,Math.ceil(w*m.a*q)),ch=Math.max(1,Math.ceil(h*m.d*q)),k=m.a*q;if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch}const g=c.getContext('2d');
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,cw,ch);for(const s of fill){g.fillStyle=s;g.fillRect(0,0,cw,ch)}g.globalCompositeOperation='destination-out';g.fillStyle='#000';for(const [a,b,r] of ls){g.beginPath();g.arc((a-x)*k,(b-y)*k,r*k,0,TAU);g.fill()}
+  /* the flashlight opens it too, as it does in third person (post.js) */const L=torchAt();if(L&&beam>0){g.globalAlpha=beam;torchDraw(g,L,x,y,k,iso)}ctx.drawImage(c,x,y,w,h)}
+/* ---- The flashlight (F, torchOn in ui.js) in every kind of graphics (Z-272, owner 2026-12-24: "enable flashlight on all graphics, 2d,3d and so on") ----
+   Voxel and Pixel 3D work the beam out in the shader (vxLamp and pxLamp in effects3d.js, three/post.js); Classic 2D lays the night over the picture as a sheet with
+   the beam cut out of it. TORCH has the same numbers as the shader: the cone's edge (cosines), where it fades, and the pool of light round one's feet. Only your own
+   screen shows it. */
+const TORCH={cos:[.8,.93],far:[300,560],pool:.6,near:[30,120],up:16,back:124,side:330,col:[255,238,200],glow:.13,dim:.3};let TORCH_CV=null;
+/* where it is held and where it points, or null while it is off */
+function torchAt(){const p=G.p;return!torchOn||!p||p.deadT>0||p.respawnT>0?null:G.relax?relaxTorchAt():{x:p.x,y:p.y,z:(p.fz||0)+(p.lz||0),a:p.face||0}}
+/* how bright it is at x ahead and y to the side: 0 to 1 */
+function torchLit(x,y){const s=([a,b],v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)},L=Math.hypot(x,y);return Math.max(s(TORCH.cos,x/Math.max(L,1))*(1-s(TORCH.far,L)),TORCH.pool*(1-s(TORCH.near,L)))}
+/* the beam as a picture at half size, pointing right, painted once */
+function torchBeam(){if(TORCH_CV)return TORCH_CV;const w=(TORCH.far[1]+TORCH.back)/2,h=TORCH.side,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),I=g.createImageData(w,h);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4;I.data.set(TORCH.col,k);I.data[k+3]=255*torchLit(i*2+1-TORCH.back,j*2+1-TORCH.side)}g.putImageData(I,0,0);return TORCH_CV=c}
+/* put the beam on g, whose corner is at (x,y) and whose scale is k; iso: g is the screen of the voxel view, which looks at the ground aslant */
+function torchDraw(g,L,x=0,y=0,k=1,iso=false){let X=L.x,Y=L.y-TORCH.up-(L.z||0),e=[1,0,0,1];if(iso){const f=W3.f,C=f.cam,P=vxScreen(L.x,L.y,18+(L.z||0)),s=P.k||f.s,R=C&&C.R0||FX3.mod.ISO_R,U=C&&C.FU||FX3.mod.ISO_U,q=s*Math.sin(C?C.th:FX3.mod.ISO_ELEV);X=P.x;Y=P.y;e=[R[0]*s,-U[0]*q,R[1]*s,-U[1]*q]}
+  g.save();g.transform(e[0]*k,e[1]*k,e[2]*k,e[3]*k,(X-x)*k,(Y-y)*k);g.rotate(L.a);g.drawImage(torchBeam(),-TORCH.back,-TORCH.side,TORCH.far[1]+TORCH.back,TORCH.side*2);g.restore()}
+/* Classic 2D at night with the flashlight on: the night's colour, a little darker, open along the beam, and some warm light in it */
+function torchNight(cam,vw,vh,tint,n){const L=torchAt();if(!L||!(n>.02))return false;darkHoles([],cam.x-vw/2-20,cam.y-vh/2-20,vw+40,vh+40,{fill:['rgba('+tint.c.join(',')+','+tint.a.toFixed(3)+')','rgba(0,0,0,'+(TORCH.dim*n).toFixed(3)+')'],beam:Math.min(1,n*1.2)*.95});
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=TORCH.glow*n;torchDraw(ctx,L);ctx.restore();return true}
 /* the open fires and the lamp posts light a smaller ring there. Only the picture: what counts as light in the rules is still the lanterns (lanternLights) */
 const fireGlow=()=>{const near=o=>G.p&&Math.abs(o.x-G.p.x)<1500&&Math.abs(o.y-G.p.y)<1100;return(G.w.lamps||[]).filter(near).map(o=>[o.x,o.y,WARREN.light*.62]).concat((G.w.posts||[]).filter(near).map(o=>[o.x,o.y,WARREN.light*.7]))};
 function drawWarrenDark(cam,vw,vh,D3){if(G.stage!==8||G.story||(G.boss&&G.boss.fin&&G.boss.fin.dark))return;const ls=lanternLights().map(o=>[o.x,o.y,WARREN.light]).concat(fireGlow()),tk=D3&&W3.f&&W3.f.cam&&W3.f.cam.tp||0;if(tk>.99)return;// third person has its own dark (vxMurk)
   ctx.save();ctx.globalAlpha=1-tk;
-  if(D3&&W3.f&&W3.f.iso){/* Voxel only: in Pixel 3D the map's own places are right */ctx.setTransform(dpr,0,0,dpr,0,0);darkHoles(ls.map(o=>{const P=vxScreen(o[0],o[1],12);return[P.x,P.y,o[2]*(P.k||W3.f.s||zoom)]}),0,0,W,H);
+  if(D3&&W3.f&&W3.f.iso){/* Voxel only: in Pixel 3D the map's own places are right */ctx.setTransform(dpr,0,0,dpr,0,0);darkHoles(ls.map(o=>{const P=vxScreen(o[0],o[1],12);return[P.x,P.y,o[2]*(P.k||W3.f.s||zoom)]}),0,0,W,H,{iso:true});
     ctx.globalCompositeOperation='lighter';for(const o of ls){const P=vxScreen(o[0],o[1],12),R=o[2]*(P.k||W3.f.s||zoom),g=ctx.createRadialGradient(P.x,P.y,2,P.x,P.y,R);g.addColorStop(0,'rgba(255,222,130,.2)');g.addColorStop(1,'rgba(255,190,70,0)');ctx.fillStyle=g;ctx.fillRect(P.x-R,P.y-R,R*2,R*2)}}
-  else{const x=cam.x-vw/2-20,y=cam.y-vh/2-20;darkHoles(ls,x,y,vw+40,vh+40);
+  else{const x=cam.x-vw/2-20,y=cam.y-vh/2-20;darkHoles(ls,x,y,vw+40,vh+40,D3?{fill:['rgba(4,7,20,.7)'],beam:1}:{});/* Pixel 3D: dark, but not black (owner 2026-12-24) */
     ctx.globalCompositeOperation='lighter';for(const [ox,oy,R] of ls){const g=ctx.createRadialGradient(ox,oy-8,2,ox,oy-8,R);g.addColorStop(0,'rgba(255,222,130,.2)');g.addColorStop(1,'rgba(255,190,70,0)');ctx.fillStyle=g;ctx.fillRect(ox-R,oy-R-8,R*2,R*2)}}
   ctx.restore()}
 function render(){
@@ -1135,7 +1165,7 @@ function render(){
   G.fx.forEach(f=>{if(f.k==='ko'&&!(VX&&vxKo(f)))blit(ctx,f.name,f.x,f.y,2,'ko',0,false,Math.PI/2,clamp(f.t/f.m,0,1))});
   drawGuide(VX);if(VX)vxFences();else drawFences2D();
   if(D3)ctx=W3.octx;
-  const list=[...G.enemies.filter(e=>!e.pl&&!concealed(e,G.p)),...risenViews(),...G.players.filter(q=>!(q.respawnT>0)&&!(q===G.p&&G.relax)&&!pvpHid(q)),...G.loot,...G.npcs,...(G.relax?[]:G.fauna||[]),...(G.relax?relaxViews(VX):[]),...G.w.props.filter(inView),...(G.w.posts||[]).filter(inView),...(VX?[]:benches().filter(inView).map(benchProp))].filter(inView).sort((a,b)=>a.y-b.y);
+  const list=[...G.enemies.filter(e=>!e.pl&&!concealed(e,G.p)),...risenViews(),...G.players.filter(q=>!(q.respawnT>0)&&!(q===G.p&&G.relax)&&!pvpHid(q)),...G.loot,...G.npcs,...(G.relax?[]:G.fauna||[]),...(G.relax?relaxViews(VX):[]),...G.w.props.filter(inView),...(G.w.posts||[]).filter(inView),...(VX?[]:benches().filter(inView).map(benchProp).concat(hardViews().filter(inView)))].filter(inView).sort((a,b)=>a.y-b.y);
   const lc=ctx,lm=ctx.getTransform();list.forEach(o=>{
     /* thrown up (camera Phase 7): an enemy in the air is drawn az higher in both views; bosses are never thrown */
     const az=o.az>0&&o.kind!=='boss'?o.az:!VX&&o.stats&&G.relax?relaxLift2D(o):!VX&&o.stats&&o.lz>0?/* a jump or a fall, in the flat pictures */o.lz*.3:!VX&&o.stats&&o.fz>0?/* on the watchtower's ladder, in the flat pictures */o.fz/WATCH.h*24:0,hn=VX?W3.heroes.length:0,bn=VX?W3.blocks.length:0,fn=VX?W3.flames.length:0;if(az){ctx.save();ctx.translate(0,-az)}RICH.on=(o.stats||G.enemies.includes(o))?1:0;try{
@@ -1167,7 +1197,7 @@ function render(){
   const n=nightness(G.hour),tint=tintOf(G.hour,n);
   if(D3){w3End(w3Light(n,tint,inView));if(VX)vxTags()}
   else{
-  if(tint.a>.01){ctx.fillStyle='rgba('+tint.c.join(',')+','+tint.a.toFixed(3)+')';ctx.fillRect(cam.x-vw,cam.y-vh,vw*2,vh*2)}
+  if(!torchNight(cam,vw,vh,tint,n)&&tint.a>.01){ctx.fillStyle='rgba('+tint.c.join(',')+','+tint.a.toFixed(3)+')';ctx.fillRect(cam.x-vw,cam.y-vh,vw*2,vh*2)}
   if(n>.25){ctx.globalCompositeOperation='lighter';(G.shots||[]).forEach(s=>{if(inView(s)){const R=46,g0=ctx.createRadialGradient(s.x,s.y,1,s.x,s.y,R);g0.addColorStop(0,'rgba('+(s.col||'255,200,120')+','+(.35*n).toFixed(2)+')');g0.addColorStop(1,'rgba('+(s.col||'255,200,120')+',0)');ctx.fillStyle=g0;ctx.fillRect(s.x-R,s.y-R,R*2,R*2)}});const glow=(x,y,R,c,a)=>{const g=ctx.createRadialGradient(x,y,2,x,y,R);g.addColorStop(0,'rgba('+c+','+a+')');g.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=g;ctx.fillRect(x-R,y-R,R*2,R*2)};
     G.w.lamps.forEach(o=>{if(inView(o))glow(o.x,o.y-24,130,hexRgb(FLAME_LIGHT[fireLook().op]),(.28*n).toFixed(2))});
     (G.w.posts||[]).forEach(o=>{if(inView(o))glow(o.x+(Math.cos(o.a)<0?-1:1)*8,o.y-70,150,hexRgb(FLAME_LIGHT[fireLook().fl]),(.26*n).toFixed(2))});
@@ -1183,7 +1213,7 @@ function render(){
   hud();if(!touchMode)drawTrackNote();/* hudTouch says it at the side */
   if(G.p.ult)drawUlt(G.p.ult);
   {const bu=G.fx.find(f=>f.k==='bossult');if(bu)drawBossUlt(bu)}
-  if(!G.relax){if((aimHidden()||touchMode&&tpWant())&&!cineOn()&&mouse.sx!==undefined&&!(tpWant()&&POV_IDLE.of>.02))drawCrosshair();if(tpWant())povOverlay()}
+  if(!G.relax){if((aimHidden()||touchMode&&(tpWant()||touchCur.on))&&!cineOn()&&mouse.sx!==undefined&&!(tpWant()&&POV_IDLE.of>.02)&&!faceHot())drawCrosshair();if(tpWant())povOverlay()}
 }
 /* ---- Crosshairs (owner art, packed by tools/crosshairs.py into CROSSHAIR_URL) ----
    While playing with a mouse the system cursor is hidden and the game draws a crosshair of the hero's own: every hero

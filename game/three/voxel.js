@@ -12,6 +12,8 @@ import {createFar,farPose} from './far.js';
 import {animalModel,poseAnimal,lookOf,beastKey} from './animals.js';
 import {fpHold,fpBow} from './women.js';
 import {spareBow,holdBow,restArm,bowLoot} from './bow.js';
+import {potGeo,POT_LOOT} from './potions.js';
+export {potGeo,POT_LOOT,POT_KINDS,potTall} from './potions.js';
 import {GROUND} from './weather.js';
 import {VILLAINS} from './villains.js';
 import {HEROES,FORMS} from './heroes.js';
@@ -53,6 +55,9 @@ export const CAM_FOV=30*Math.PI/180,CAM_NEAR=10;
 /* (not marked transparent, so it stays in the solid list and renderOrder puts it between the two; it still blends) */
 export const XRAY_MAT=new MeshBasicMaterial({color:0xffd25a,transparent:false,opacity:.34,depthWrite:false,depthFunc:GreaterDepth,
   blending:CustomBlending,blendEquation:AddEquation,blendSrc:SrcAlphaFactor,blendDst:OneMinusSrcAlphaFactor,blendSrcAlpha:ZeroFactor,blendDstAlpha:OneFactor});
+/* every body shares it, so whatever changes one body's materials (setAlpha, darken, setFoe) leaves it alone: a body turning half see-through used to
+   move it to the see-through list, and then everybody on the screen was painted over in gold (until 2026-12-24) */
+XRAY_MAT.userData={nomark:1,solid:false,smoked:1};
 /* c.yaw (third person, 2026-12-11): the way the camera looks along the ground, in radians (x east, y south); left out, the
    fixed isometric direction (ISO_U, the view's up the screen). c.maxW: nothing farther than this level distance is drawn. */
 export const ISO_YAW=Math.atan2(ISO_U[1],ISO_U[0]);
@@ -126,11 +131,17 @@ export function hullVoxels(a,step=1){
   /* a woman's head (a.fig, ladyHead in rig.js): as round as on her card. Its corners are cut off, the face is one plane from brow to chin, and only the hair
      lies a block above it and the nose and lips stand out, in the middle, so no step runs across the whole face. plane: the face in the side picture; y0, y1: nose to lips */
   const g=a.fig,rim=(I,y)=>{let l=-1,r=-1;for(let q=0;q<w;q++)if(op(I,q,y)){if(l<0)l=q;r=q}return[l,r]};
-  for(let y=0;y<ny;y++){const py=c(y);let R=null;if(g){const f=rim(F,py),s=rim(S,py),b=Math.min(s[1],g.plane);R=[(f[0]+f[1])/2,(f[1]-f[0])/2+.6,(s[0]+b)/2,(b-s[0])/2+.6]}
-    for(let fx=0;fx<nx;fx++){const px=c(fx);if(!op(F,px,py))continue;const hair=g&&g.hair.has(col(F,px,py)),mid=g&&Math.abs(px-cx+.5),u=g&&Math.pow(Math.abs(px-R[0])/R[1],3.2);
-      for(let sz=0;sz<nx;sz++){const pz=c(sz);if(!op(S,pz,py)&&!(hair&&pz===g.plane+1&&op(S,g.plane,py)))continue;
-        if(g){const o=pz-g.plane;if(o>0){if(!(hair&&o===1&&u<.72||py>=g.y0&&py<=g.y1&&(o===1&&mid<(py>g.y0+3?2:1)||o===2&&mid<1&&py<g.y0+3)))continue}else if(u+Math.pow(Math.abs(pz-R[2])/R[3],3.2)>1)continue}
+  const H=g&&g.helm,ex=H?H.e:3.2,plane=H?w:g&&g.plane;
+  for(let y=0;y<ny;y++){const py=c(y);let R=null,sk=0,jt=0;if(g){const f=rim(F,py),s=rim(S,py),b=Math.min(s[1],plane);R=[(f[0]+f[1])/2,(f[1]-f[0])/2+.6,(s[0]+b)/2,(b-s[0])/2+.6];
+      // the jaw: under the cheekbones the face draws in towards the chin, more in front than at the ears
+      if(g.jaw&&!H&&py>g.jaw[0]){jt=(py-g.jaw[0])/(g.jaw[1]-g.jaw[0]);for(let q=0;q<w;q++)if(op(F,q,py)&&!g.hair.has(col(F,q,py)))sk=Math.max(sk,Math.abs(q-cx+.5)+.6)}}
+    for(let fx=0;fx<nx;fx++){const px=c(fx);if(!op(F,px,py))continue;const hair=g&&g.hair.has(col(F,px,py)),two=g&&g.two&&g.two.has(col(F,px,py)),mid=g&&Math.abs(px-cx+.5),u=g&&Math.pow(Math.abs(px-R[0])/R[1],ex);
+      for(let sz=0;sz<nx;sz++){const pz=c(sz);if(!op(S,pz,py)&&!((hair||two)&&pz>plane&&pz<=plane+(two?2:1)&&op(S,plane,py)))continue;
+        if(g){const o=pz-plane;if(o>0){if(!(hair&&o===1&&u<.72||two&&o<3&&u<.8||!g.bare&&py>=g.y0&&(g.man?py<=g.y1-3&&(o===1&&mid<(py>g.y0+1?3:2)||o===2&&mid<(py>g.y0+1?2:1))||py>g.y1-1&&py<g.y1+3&&o===1&&mid<4&&g.man:py<=g.y1&&(o===1&&mid<(py>g.y0+3?2:1)||o===2&&mid<1&&py<g.y0+3))))continue}
+          else if(u+Math.pow(Math.abs(pz-R[2])/R[3],ex)>1||jt&&!hair&&mid>sk*(1-jt*(g.man?.2:.3)*Math.max(0,1+o/8)))continue}
         grid[(y*nx+sz)*nx+fx]=1}}}
+  // a helmet's holes lie two blocks deep and its trim stands one block out
+  if(H)for(let y=0;y<ny;y++)for(let fx=0;fx<nx;fx++){const q=col(F,c(fx),c(y)),k=H.hole.has(q)?-2:H.trim.has(q)?1:0;if(!k)continue;let z=nx-1;while(z>0&&!at(fx,z,y))z--;if(z<=nx/2)continue;if(k<0){grid[(y*nx+z)*nx+fx]=0;grid[(y*nx+z-1)*nx+fx]=0}else if(z+1<nx)grid[(y*nx+z+1)*nx+fx]=1}
   const out=[],seen=[],size=step*k;// seen: which sides of each block are outside (bits +x -x +y -y +z -z), for joined bodies
   for(let y=0;y<ny;y++)for(let sz=0;sz<nx;sz++)for(let fx=0;fx<nx;fx++){if(!at(fx,sz,y))continue;
     const fr=sz+1>=nx||!at(fx,sz+1,y),bk=sz===0||!at(fx,sz-1,y),sd=fx===0||fx+1>=nx||!at(fx-1,sz,y)||!at(fx+1,sz,y),tp=y===0||!at(fx,sz,y-1),bt=y+1>=ny||!at(fx,sz,y+1);
@@ -408,12 +419,8 @@ export const PROP_SHAPES={
   scrap:[[20,14,14,0x9b8264,0,0,0],[21,1,1.6,0xffcf80,0,-7.2,4],[21,1,1.6,0xffcf80,0,-7.2,10],[3,3,3,0x6a5a48,-6,0,14],[4,2,2,0xffcf80,4,2,14]],
   // the clean spring in the toxin marsh: a stone basin with clear water
   spring:[[36,20,3,0x3a6a7a,0,0,0],[30,15,1,0x8fe8ff,0,0,3,'glow',1],[6,6,4,0x5a7a80,-17,-8,0],[5,5,3,0x5a7a80,16,7,0]],
-  // ---- loot (Phase 8): what drops on the ground, floating and turning ----
+  // ---- loot (Phase 8): what drops on the ground, floating and turning. The potions and pills are turned on a lathe (potions.js, POT_LOOT) ----
   lootGold:[[8,8,2,0xc89a2a,0,0,0,'bob'],[8,8,2,0xe8c95c,1,1,2,'bob'],[8,8,2,0xf6dc78,-1,0,4,'bob',1],[3,3,1,0xfff6c0,0,0,6,'bob',1]],
-  lootPotion:[[7,7,8,0xd83a3a,0,0,2,'bob',1],[8,8,2,0xa82a2a,0,0,1,'bob'],[3,3,4,0xe8e0d0,0,0,10,'bob'],[3.6,3.6,1.6,0x8a6a40,0,0,14,'bob']],
-  lootFast:[[9,4,4,0x4a8ae0,0,0,4,'bob',1],[4.6,4.4,4.4,0xe8f0ff,2.4,0,3.8,'bob']],
-  lootMagic:[[9,4,4,0x9a5ad8,0,0,4,'bob',1],[4.6,4.4,4.4,0xf0e8ff,2.4,0,3.8,'bob']],
-  lootStamina:[[7,7,8,0x7bc24a,0,0,2,'bob',1],[3,3,4,0xe8e0d0,0,0,10,'bob'],[3.6,3.6,1.6,0x8a6a40,0,0,14,'bob']],
   lootFood:[[7,6,6,0xa8582c,2,0,3,'bob'],[5,4.6,4.6,0xc87038,3,0,4,'bob'],[6,1.8,1.8,0xf0e6d0,-4,0,5,'bob'],[1.8,3.4,2.4,0xf8f0dc,-7,0,4.8,'bob']],
   lootGem:[[6,6,6,'gem',0,0,6,'bob',1],[8,8,3,'gem',0,0,7.5,'bob',1],[4,4,3,'gem',0,0,12,'bob',1],[3,3,3,'gem',0,0,3,'bob',1]],
   // pressure plates (hold zones): a stone slab, green once held
@@ -497,12 +504,14 @@ function propModel(name,cols){if(name==='sheep')return sheepModel();const M=rigB
     if(b[7]==='lid'){if(!M.lid){M.lid=new Group();M.lid.position.set(CHEST_HINGE[0],0,CHEST_HINGE[1]);M.inner.add(M.lid)}M.part(M.lid,b[0],b[1],b[2],c,b[4]-CHEST_HINGE[0],b[5],b[6]+b[2]/2-CHEST_HINGE[1],b[8]);continue}
     if(b[7]==='swing'){if(!M.swing){M.swing=new Group();M.swing.position.z=BELL_BEAM;M.inner.add(M.swing)}M.part(M.swing,b[0],b[1],b[2],c,b[4],b[5],b[6]+b[2]/2-BELL_BEAM,b[8]);continue}
     const m=M.part(M.inner,b[0],b[1],b[2],c,b[4],b[5],b[6]+b[2]/2,b[8]);if(b[7])anims.push([m,b[7],m.position.z,m.rotation.z])}
+  // a potion or a pill: one turned shape; a thrown flask tumbles about its middle
+  if(POT_LOOT[name]){const own=joinMat(),m=new Mesh(potGeo(POT_LOOT[name],LITE.on?9:16,cols&&cols.drink),own),d=M.dispose;m.castShadow=true;M.inner.add(m);anims.push([m,name==='thrown'?'tumble':'bob',2.6,0]);M.dispose=()=>{d();own.dispose()}}
   // the fire of a shrine is one of the owner's flames (fires.js)
   if(name==='shrine'){const f=M.fire=flameMesh(M.inner,0,0,32,24,'inferno','idle'),d=M.dispose;M.dispose=()=>{d();f.dispose()}}
   M.anims=anims;return M}
 function poseProp(M,h,t){if(M.sheep){poseSheep(M,h,t);return}M.root.position.set(h.x,h.y,(h.z||0)+footZ(h,M,t));M.root.rotation.z=h.face||0;M.root.scale.setScalar(h.size||1);
   if(M.swing)M.swing.rotation.y=h.swing||0;if(M.lid)M.lid.rotation.y=h.lid||0;
-  for(const [m,a,z0] of M.anims){if(a==='bob'){m.position.z=z0+Math.sin(t*3+h.x)*2.5;m.rotation.z=t*1.6}else if(a==='flame'){if(M.fire){M.fire.visible=FLU.ready;m.visible=!FLU.ready}m.scale.set(1,1,.8+.35*Math.abs(Math.sin(t*14+h.x)))}else if(a==='glow'){const k=.85+.15*Math.sin(t*4);m.scale.set(k,k,k)}
+  for(const [m,a,z0] of M.anims){if(a==='bob'){m.position.z=z0+Math.sin(t*3+h.x)*2.5;m.rotation.z=t*1.6}else if(a==='tumble'){const q=h.turn||0;m.rotation.y=q;m.position.set(-Math.sin(q)*7,0,-Math.cos(q)*7)}else if(a==='flame'){if(M.fire){M.fire.visible=FLU.ready;m.visible=!FLU.ready}m.scale.set(1,1,.8+.35*Math.abs(Math.sin(t*14+h.x)))}else if(a==='glow'){const k=.85+.15*Math.sin(t*4);m.scale.set(k,k,k)}
     // a bird's wings turn at the shoulder: a few beats, then a glide
     else if(a==='flapL'||a==='flapR'){const s=a==='flapL'?1:-1,k=.12+.5*Math.sin(t*11)*Math.max(0,Math.sin(t*.8)+.25),y=m.userData.y0===undefined?(m.userData.y0=m.position.y):m.userData.y0;m.rotation.x=s*k;m.position.y=y*Math.cos(k);m.position.z=z0+Math.abs(y)*Math.sin(k)}
     else if(a==='walk'||a==='walk2'){m.rotation.y=h.moving?Math.sin(t*12)*(a==='walk'?.6:-.6):0}}}
@@ -664,9 +673,12 @@ const HERO_SIZE=1.55,WHITE=new Color(1,1,1),DOME_GEO=new IcosahedronGeometry(1,1
 /* First person (Z-223): your own hero from its own eyes. The head is gone and the body stays behind the lens; the arms come up into the picture,
    held ready while nothing else moves them, and every attack plays as posed (June's bow is drawn for this view, fpHold in women.js). In model units: FPA.f forward, u up, o in towards the middle */
 const FPA={f:17,u:5.5,o:2.5,busy:new Set(['attack','charge','beam','cast','guard','pickup','hit']),R:[-.12,-1.32,0],L:[.16,-1.12,0],w:.82},fpQ=new Quaternion(),fpL=new Quaternion(),fpE=new Euler();
-function fpRest(M,h){if(!h.fp&&!M.fpS)return;if(!M.fpS)M.fpS=[M.armR,M.armL].map(a=>a.position.clone());M.armR.position.copy(M.fpS[0]);M.armL.position.copy(M.fpS[1]);M.head.visible=!h.fp;if(!h.fp)M.fpS=null}
+function fpRest(M,h){if(!h.fp&&!M.fpS)return;if(!M.fpS)M.fpS=[M.armR,M.armL].map(a=>a.position.clone());M.armR.position.copy(M.fpS[0]);M.armL.position.copy(M.fpS[1]);M.head.visible=!h.fp;if(!h.fp){M.fpS=null;if(M.fig&&M.fig.man)fpThin(M,1)}}
+/* a man's arm in first person: sleeve and shoulder plate thin enough to see past (F.fat, half their width, men.js), and thinner while a blow turns it end on; the hand and what it holds keep their size */
+function fpThin(M,w){for(const a of [M.armR,M.elR,M.armL,M.elL])for(const m of a.children)if(m.isMesh&&!m.userData.motes)m.scale.set(w,w,1)}
 function fpArms(M,h){if(h.dash>=0||h.dead){M.root.visible=false;return}const still=!FPA.busy.has(h.anim)&&!h.atk;if(M.fig&&(still||fpBow(M,h)))fpHold(M,FPA.w,fpQ.setFromEuler(fpE.set(...FPA.R)),fpL.setFromEuler(fpE.set(...FPA.L)),h);
   else for(const [a,r,s] of [[M.armR,FPA.R,1],[M.armL,FPA.L,-1]]){a.position.x+=FPA.f;a.position.z+=FPA.u;a.position.y+=s*FPA.o;if(still){fpQ.setFromEuler(fpE.set(...r));a.quaternion.slerp(fpQ,FPA.w)}}
+  if(M.fig&&M.fig.man)fpThin(M,still||fpBow(M,h)?Math.min(1,3.3/(M.fig.fat||1)):Math.min(.7,2.1/(M.fig.fat||1)));
   M.body.rotation.y*=.25;M.inner.rotation.x*=.4}
 function poseHero(M,h,t){
   if(M.house){poseHouse(M,h,t);return}if(M.tower){poseTower(M,h,t);return}if(M.bunk){poseBarracks(M,h,t);return}
@@ -832,7 +844,7 @@ export function createHeroes(root){
   /* bodies (not weapons, houses or props) are built light in the light voxel view (LITE in joined.js), under a key of their own */
   const isBody=h=>h.kind!=='beast'&&h.kind!=='fence'&&h.kind!=='wpn'&&h.kind!=='house'&&h.kind!=='tower'&&h.kind!=='bunk'&&h.kind!=='prop',keyOf=h=>h.kind==='beast'?beastKey(h):(h.key||h.kind||'det')+(LITE.on&&isBody(h)?'~lite':'');
   const build=h=>{LITE.now=LITE.on&&isBody(h);try{return make(h)}finally{LITE.now=false}};
-  const make=h=>{const M=h.kind==='fence'?fenceModel(h.stage,h.end):h.kind==='beast'?animalModel(h.beast,lookOf(h.beast,h.v,h.seed)):h.kind==='wpn'?h.key==='wpn:bow'?bowLoot():weaponModel(h.wart):h.kind==='house'?houseModel(h.fac,h.w):h.kind==='tower'?towerModel(h.fac,h.lone!==false):h.kind==='bunk'?barracksModel(h.fac):h.kind==='prop'?propModel(h.prop,h.cols):h.kind==='form'?formModel():h.kind==='wolf'?wolfModel():h.kind==='gwolf'?ghostWolfModel():h.kind==='boss'?bossModel(h.art):h.kind==='rig'||h.kind==='det'&&HEROES.Detective&&h.spec?rigModel(h.spec||{},h.name||'Detective',h.art):detectiveModel(h.art);M.phase=(n++)*1.7;root.add(M.root);
+  const make=h=>{const M=h.kind==='fence'?fenceModel(h.stage,h.end):h.kind==='beast'?animalModel(h.beast,lookOf(h.beast,h.v,h.seed)):h.kind==='wpn'?h.key==='wpn:bow'?bowLoot():weaponModel(h.wart):h.kind==='house'?houseModel(h.fac,h.w):h.kind==='tower'?towerModel(h.fac,h.lone!==false):h.kind==='bunk'?barracksModel(h.fac,!!h.fur):h.kind==='prop'?propModel(h.prop,h.cols):h.kind==='form'?formModel():h.kind==='wolf'?wolfModel():h.kind==='gwolf'?ghostWolfModel():h.kind==='boss'?bossModel(h.art):h.kind==='rig'||h.kind==='det'&&HEROES.Detective&&h.spec?rigModel(h.spec||{},h.name||'Detective',h.art):detectiveModel(h.art);M.phase=(n++)*1.7;root.add(M.root);
     // bodies (not weapons, houses or props) are drawn after the scenery, with a gold copy of each part drawn just before
     // them where scenery stands in front (the x-ray); only players show it, and only scenery can set it off
     if(h.kind!=='beast'&&h.kind!=='fence'&&h.kind!=='wpn'&&h.kind!=='house'&&h.kind!=='tower'&&h.kind!=='bunk'&&h.kind!=='prop'){M.chr=true;M.xrs=[];const parts=[];M.root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.nomark&&!o.userData.xr)parts.push(o)});
@@ -852,14 +864,14 @@ export function createHeroes(root){
         if(!M){M=arr.find(m=>m.used!==fr);if(!M){
             // someone coming near needs a full body: two new ones a frame at most, the others stay in one piece a moment longer
             const an=lod&&lod.far&&built>=2&&farPose(h);if(an&&far.has(h,key)&&far.draw(h,key,an,feet(h),h.size||HERO_SIZE,false))continue;built++;M=make1(h,key,arr)}
-          M.used=fr;if(M.uid!==h.uid){owner.delete(M.uid);M.uid=h.uid;M.lt=undefined;if(h.uid)owner.set(h.uid,M)}}
-        M.root.visible=true;poseHero(M,h,t);if(h.burn){const r=M.root;h.at=[r.position.x,r.position.y,r.position.z,r.scale.z]}if(M.vox&&(lod||M.lo)){const far=!!lod&&Math.hypot(h.x-lod.x,h.y-lod.y)>lod.r;M.lo=far;made+=lodHead(M,far,made<2)}}
+          M.used=fr;M.rival=!!(h.foe||h.riv);/* an opponent behind cover stays hidden */if(M.uid!==h.uid){owner.delete(M.uid);M.uid=h.uid;M.lt=undefined;if(h.uid)owner.set(h.uid,M)}}
+        M.root.visible=true;poseHero(M,h,t);if(M.vox&&(lod||M.lo)){const far=!!lod&&Math.hypot(h.x-lod.x,h.y-lod.y)>lod.r;M.lo=far;made+=lodHead(M,far,made<2)}}
       far.end();pool.forEach(arr=>{for(const M of arr)if(M.used!==fr)M.root.visible=false})},
     farInfo:()=>far.stats(),
     /* the near bodies drawn in the last picture */
     shown(){const l=[];pool.forEach(arr=>{for(const M of arr)if(M.used===fr)l.push(M)});return l},
     /* the x-ray (gold through scenery) for players' bodies; on: false turns it off everywhere */
-    xray(on){let n=0;pool.forEach(arr=>{for(const M of arr){if(!M.chr)continue;const w=on&&M.used===fr&&!M.abed&&!!M.uid&&String(M.uid)[0]==='p';if(w)n++;if(M.xron!==w){M.xron=w;for(const x of M.xrs)x.visible=w}}});return n},
+    xray(on){let n=0;pool.forEach(arr=>{for(const M of arr){if(!M.chr)continue;const w=on&&M.used===fr&&!M.abed&&!M.rival&&!!M.uid&&String(M.uid)[0]==='p';if(w)n++;if(M.xron!==w){M.xron=w;for(const x of M.xrs)x.visible=w}}});return n},
     /* how high a body's head reaches, hats and horns included (at size 1), once it has been built */
     top:key=>tops.get(key),
     dispose(){far.dispose();pool.forEach(arr=>arr.forEach(M=>{root.remove(M.root);M.dispose()}))}

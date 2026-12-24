@@ -9,7 +9,7 @@ import {createBake} from './bake.js';
 import {createCards} from './characters.js';
 import {VEG_KINDS,CARD} from './vegetation.js';
 import {createCardMaker,CARD_U,BAKE_LIGHT} from './cards.js';
-import {WXU,VX_FADE,GROUND,landMaterial,gustStep,gustAt} from './weather.js';
+import {WXU,VX_FADE,ROOM_THIN,NO_CUT,GROUND,landMaterial,gustStep,gustAt} from './weather.js';
 import {buildLand} from './land.js';
 import {buildWater} from './water.js';
 import {FALLU} from './waterfall.js';
@@ -31,7 +31,8 @@ export {setLooks as setBeastLooks} from './animals.js';
 import {camForeground} from './camera.js';
 import {LITE} from './joined.js';
 import {createRiders} from './riders.js';
-import {createFires,FLU,standMove,BURN_TALL} from './fires.js';
+import {createFires,FLU,standMove} from './fires.js';
+import {createPieces} from './pieces.js';
 export {FLU,standMove};
 export {parseRig,createRiderPainter,RIDER_EYE,FP_ARM,SPLIT as RIDER_SPLIT} from './riders.js';
 import {Group,MeshLambertMaterial} from '../vendor/three.module.js';
@@ -73,7 +74,7 @@ export function createWorld(canvas){
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=BasicShadowMap;
   const scene=new Scene(),cam=new Camera();cam.matrixAutoUpdate=false;cam.matrixWorldAutoUpdate=false;
   const cardMk=createCardMaker(renderer);CARD.make=(b,n)=>cardMk.make(b,n);const drawn={calls:0,tris:0};
-  const fires=createFires(scene),post=createPost(renderer),bake=createBake(renderer),light=createLighting(scene),cards=createCards(scene),vfx=createVfx(scene),combat=createCombat(scene,vfx),sky=createSky(scene);let lastT=null,lowN=0;
+  const fires=createFires(scene),pieces=createPieces(scene),post=createPost(renderer),bake=createBake(renderer),light=createLighting(scene),cards=createCards(scene),vfx=createVfx(scene),combat=createCombat(scene,vfx),sky=createSky(scene);let lastT=null,lowN=0;
   // ground decals (the 2D layer drawn under actors): a plane over the view, just above the ground
   const underCanvas=document.createElement('canvas');underCanvas.width=underCanvas.height=4;
   const underTex=new CanvasTexture(underCanvas);underTex.minFilter=underTex.magFilter=NearestFilter;underTex.colorSpace=NoColorSpace;underTex.flipY=false;underTex.generateMipmaps=false;
@@ -138,7 +139,7 @@ export function createWorld(canvas){
       theme=st.story?STAGE_THEMES[[0,2,5][st.ci||0]||0]:themeFor(st.stage);
       clear.set(st.edge);
       water=buildWater(st,theme,1.2);if(water)scene.add(water);else water=null;
-      vfx.setWeather(theme.weather);fires.set(st);
+      vfx.setWeather(theme.weather);fires.set(st);pieces.set(st);
       const u=post.uniforms;u.grade.value.set(...theme.grade);u.lift.value.set(...theme.lift);u.sat.value=theme.sat;u.ink.value.set(...tc.set(theme.ink).toArray());
       post.setLut(themeWeights(theme));fgTint(theme);showVox();
       return theme;
@@ -155,7 +156,9 @@ export function createWorld(canvas){
     riders:bufs=>{riders.set(bufs);return riders.ready()},
     /* the owner's flames and lamp posts (fires.js): where their files are; told once per layer */
     fires:a=>fires.load(a),fireInfo:()=>fires.info(),
-    debug:()=>({scene,vox,light,heroRoot,renderer}),
+    /* the owner's furniture, plants, rocks and insects (pieces.js): where their files are, told once per layer; roomReady: those of the house are all there */
+    pieces:a=>pieces.load(a),pieceInfo:()=>pieces.info(),roomReady:()=>pieces.room(),
+    debug:()=>({scene,vox,light,heroRoot,renderer,pieces}),
     /* f: {W,H,iw,ih,cx,cy,vw,vh,sun,amb,lights,tint,cardLight,cards:[{canvas,q,footY,dynamic}]} */
     frame(f){
       const sw=Math.round(f.W*f.dpr),sh=Math.round(f.H*f.dpr);
@@ -206,16 +209,17 @@ export function createWorld(canvas){
         const more=S.userData.update(C?(x,y)=>camInView(C,x,y,(90+70)*f.s):iso?(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,(90+70)*f.s):(x,y)=>Math.abs(x-f.cx)<f.vw/2+170&&y>f.cy-f.vh/2-130&&y<f.cy+f.vh/2+210,pv?{x,y,near:LOD_NEAR*zk,dim:LOD_DIM*zk,card:LOD_CARD*zk,thin:LOD_THIN,sx:f.cx,sy:f.cy,sr:LOD_SHADE*1.15,fx:C.FU[0],fy:C.FU[1],rx:C.R0[0],ry:C.R0[1],tx:tx+(1+tx*tx)*VEG_TURN*1.1,max:C.maxW||2600,skip:S.userData.grass?GRASS_SKIP:null}:null);if(more)vegAt=null}
         if(S&&S.userData.grass)S.userData.grass(pv)}
       under.position.set(f.cx,f.cy,2);under.scale.set(f.vw,f.vh,1);under.updateMatrix();underTex.needsUpdate=true;
-      // among hills the ground marks (rings, shadows, paths) lie on the slopes: the picture's plane bends with them
-      {const hz=iso&&lastSt&&lastSt.hills,P=underGeo.attributes.position;let any=false;if(hz){for(let i=0;i<P.count;i++){const z=hz(f.cx+P.getX(i)*f.vw,f.cy+P.getY(i)*f.vh);if(z)any=true;P.setZ(i,z?z+1.2:0)}}else if(underUp)for(let i=0;i<P.count;i++)P.setZ(i,0);if(any||underUp)P.needsUpdate=true;underUp=any}
+      // the ground marks (rings, warnings, shadows, paths) lie on the land as it rises, on hills and on bridges: the picture's plane bends with it (it was flat until Z-259, and every
+      // rise of more than 2 units, a fifth of the open ground, hid them). Over dips and water it stays level
+      if(iso||underUp){const P=underGeo.attributes.position;for(let i=0;i<P.count;i++){const z=iso?GROUND.stand(f.cx+P.getX(i)*f.vw,f.cy+P.getY(i)*f.vh):0;P.setZ(i,z>0?z+Math.min(1.2,z*.3):0)}P.needsUpdate=true;underUp=iso}
       if(vox){vox.userData.tide(f.tide||0);if(vox.userData.under)vox.userData.under(C&&C.tp>.5?C:null,water)}if(!iso)VX_FADE.on.value=0;
       // bodies in water stir it (water.js); a splash as one hops in or out (GROUND, land.js)
       {const U=WXU.wade.value,L=(f.heroes||[]).concat((iso&&f.riders||[]).filter(r=>r.grp===r.k)),tm=f.time||0;let n=0;for(const h of L){const w=GROUND.wet(h.x,h.y)&&!(h.z>1.5),k=h.uid||h.key||h.id||h,was=wetSeen.get(k);wetSeen.set(k,w);
         if(was!==undefined&&was!==w&&vfx&&!f.reduced)vfx.burst(h.x,h.y,GROUND.water+1,['#e8f4f8',theme.water.hi,theme.water.foam],{n:16,power:1,up:70,life:.5,size:2,glow:false});
         if(w&&n<8){if(was===false)splashAt.set(k,tm);const s=splashAt.get(k),q=s===undefined?0:Math.max(0,1-(tm-s)/.8);U[n++].set(h.x,h.y,h.moving?1:.55,q)}}for(;n<8;n++)U[n].z=0}
-      riders.update(iso?f.riders:null);
-      fires.update(f,{on:iso,light:voxLight,see:C?(x,y)=>camInView(C,x,y,150*f.s):(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,150),R:C?C.R0:ISO_R,U:C?C.V:BILL_V,eye:C&&C.tp>.5?C.E:null});
-      if(iso){LIFE.off=!!f.still;heroes.update(f.heroes||[],f.time||0,C&&C.tp>.5?{x:C.E[0],y:C.E[1],r:LOD_HEAD*zk,far:LOD_BODY*zk}:null);heroes.xray(f.xray!==false);{const L=[];for(const h of f.heroes||[])if(h.burn&&h.at)L.push(h.at[0],h.at[1],h.at[2],BURN_TALL*h.at[3],...h.burn);fires.burn(L)}dyn.update(f.blocks||[]);VX_FADE.on.value=f.fade===false?0:1;if(C){VX_FADE.se.value=Math.sin(C.th);VX_FADE.ce.value=Math.cos(C.th);VX_FADE.fr.value.set(C.R0[0],C.R0[1]);VX_FADE.fu.value.set(C.FU[0],C.FU[1]);VX_FADE.back.value=C.back||1e5;VX_FADE.tp.value=C.tp>.5?1:0;VX_FADE.cone.value=C.fx?C.W/2/C.fx*.36:.3;if(C.persp&&C.E)VX_FADE.eye.value.set(C.E[0],C.E[1],C.E[2],1);else VX_FADE.eye.value.set(0,.55,.83,0)}else VX_FADE.eye.value.set(0,.55,.83,0);if(f.hero)VX_FADE.hero.value.set(f.hero.x,f.hero.y);else VX_FADE.hero.value.set(-1e6,-1e6);
+      riders.update(iso?f.riders:null);const own=pieces.update(f,{on:iso,light:voxLight,land:vox,ground:(x,y)=>GROUND.stand(x,y),tone:GROUND.tone,top:!(C&&C.tp>.5),see:C&&C.tp>.5?null:C?(x,y)=>camInView(C,x,y,240*f.s):(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,240)});
+      fires.update(f,{on:iso,light:voxLight,own,see:C?(x,y)=>camInView(C,x,y,150*f.s):(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,150),R:C?C.R0:ISO_R,U:C?C.V:BILL_V,eye:C&&C.tp>.5?C.E:null});
+      if(iso){LIFE.off=!!f.still;heroes.update(f.heroes||[],f.time||0,C&&C.tp>.5?{x:C.E[0],y:C.E[1],r:LOD_HEAD*zk,far:LOD_BODY*zk}:null);heroes.xray(f.xray!==false);fires.rings(f.rings||[],f.time||0,!!f.reduced);dyn.update(f.blocks||[]);VX_FADE.on.value=f.fade===false?0:1;if(C){VX_FADE.se.value=Math.sin(C.th);VX_FADE.ce.value=Math.cos(C.th);VX_FADE.fr.value.set(C.R0[0],C.R0[1]);VX_FADE.fu.value.set(C.FU[0],C.FU[1]);VX_FADE.back.value=C.back||1e5;ROOM_THIN.on.value=f.rfade?1:0;ROOM_THIN.back.value=VX_FADE.back.value+ROOM_THIN.near;ROOM_THIN.hz.value=ROOM_THIN.low;ROOM_THIN.cut.value.set(...(C.cut||NO_CUT));VX_FADE.tp.value=C.tp>.5?1:0;VX_FADE.cone.value=C.fx?C.W/2/C.fx*.36:.3;if(C.persp&&C.E)VX_FADE.eye.value.set(C.E[0],C.E[1],C.E[2],1);else VX_FADE.eye.value.set(0,.55,.83,0)}else VX_FADE.eye.value.set(0,.55,.83,0);if(f.hero){VX_FADE.hero.value.set(f.hero.x,f.hero.y);VX_FADE.hz.value=Math.max(0,GROUND.stand(f.hero.x,f.hero.y))}else VX_FADE.hero.value.set(-1e6,-1e6);
         // the cave behind the waterfall (waterfall.js): in the views from above its roof opens while the hero is inside (weather.js FADE)
         {const R=vox&&vox.userData.caveRect,h=f.hero,O=VX_FADE.caveOn;if(R){VX_FADE.cave.value.set(R[0],R[1],R[2],R[3]);const want=h&&!(C&&C.tp>.5)&&h.x>R[0]&&h.x<R[2]&&h.y>R[1]&&h.y<R[3]+12?1:0;O.value+=(want-O.value)*Math.min(1,dt*5);if(Math.abs(want-O.value)<.01)O.value=want}else{VX_FADE.cave.value.set(0,0,-1,-1);O.value=0}}}
       // the follow camera: cards face it and take a perspective depth from their feet (pz: on, A, B, distance)
@@ -226,7 +230,7 @@ export function createWorld(canvas){
       if(f.opts){u.usePal.value=f.opts.pal?1:0;u.useInk.value=f.opts.ink?1:0;u.useDither.value=f.opts.dither?1:0}
       u.charInk.value=iso&&f.outline!==false?(hd?1:Math.max(1,Math.round(f.rw/f.W*1.2))):0;u.dark.value=iso?(f.dark||0):0;
       {const m=iso&&f.murk;u.murk.value=m?m.k:0;if(m){for(let i=0;i<6;i++){const l=m.l[i];u.lan.value[i].set(l?l[0]:0,l?l[1]:0,l?l[2]:0,0)}u.dark.value=Math.max(u.dark.value,m.k);u.invM.value.copy(cam.projectionMatrixInverse)}}
-      {const l=iso&&f.lamp;u.lampOn.value=l?l.on:0;if(l){u.lamp.value.set(l.u,l.v,l.ax,l.ay);u.lampS.value.set(l.sx,l.sy)}}
+      {const l=f.lamp;u.lampOn.value=l?l.on:0;u.lampN.value=l&&!iso?f.stage===8?1:f.night||0:0;/* Stage 8 is dark by day as well */u.pix.value=iso?0:1;u.pixN.value=iso?0:Math.min(1,(f.night||0)+.4*((f.wx&&f.wx.rain)||0));if(l){u.lamp.value.set(l.u,l.v,l.ax,l.ay);u.lampS.value.set(l.sx,l.sy)}}
       // the sky (sky.js): only while the view can see the horizon (third person and its blend); its numbers also colour the fog
       {const tp=C&&C.persp?(C.tp||0):0,S=tp>0?skyState(f.hour===undefined?12:f.hour,f.night||0,f.wx||{},SKY_MYST.has(theme.n)?1:0,theme.glow||'#c080ff',farLand(theme)):null;
         sky.update(C,tp,S,f.time||0,(f.stage||1)*1.37);skyUp=!!S;if(S)skyHor.copy(S.hor);u.skyOn.value=S?1:0;const z=iso&&f.zb;u.zb.value.set(z?z[0]:0,z?z[1]:.5,z?z[2]:.5);air(C,f,u,S)}
@@ -240,6 +244,6 @@ export function createWorld(canvas){
     },
     air:()=>vfx.air(),
     stats:()=>Object.assign(vfx.counts(),{far:heroes.farInfo(),draw:{calls:drawn.calls,tris:drawn.tris,budget:BUDGET}}),
-    dispose(){fires.dispose();CARD.make=null;cardMk.dispose();bake.dispose();sky.dispose();fgBox.dispose();fgLeaf.dispose();fgLeaf2.dispose();fgLeaf3.dispose();fgGrass.dispose();fgGrass2.dispose();fgStem.dispose();for(const o of [water,vox])if(o)o.userData.dispose();heroes.dispose();dyn.dispose();riders.dispose();vfx.dispose();combat.dispose();post.dispose();light.dispose();cards.dispose();underGeo.dispose();underMat.dispose();underTex.dispose();renderer.dispose()}
+    dispose(){fires.dispose();pieces.dispose();CARD.make=null;cardMk.dispose();bake.dispose();sky.dispose();fgBox.dispose();fgLeaf.dispose();fgLeaf2.dispose();fgLeaf3.dispose();fgGrass.dispose();fgGrass2.dispose();fgStem.dispose();for(const o of [water,vox])if(o)o.userData.dispose();heroes.dispose();dyn.dispose();riders.dispose();vfx.dispose();combat.dispose();post.dispose();light.dispose();cards.dispose();underGeo.dispose();underMat.dispose();underTex.dispose();renderer.dispose()}
   };
 }

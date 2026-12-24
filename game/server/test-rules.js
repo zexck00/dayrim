@@ -2131,4 +2131,61 @@ T.FAUNA.kinds={};
  {const room={};s.versusRoom(room,{mode:'tdm',size:1,stage:1,fac:['Heroes','Villains'],players:[{char:'Patriot',name:'A',tm:1},{char:'Mirror Jester',name:'B',tm:2}]});T.enter(room);const g=G(),[a,b]=g.players,st=()=>{b.x=a.x+120;b.y=a.y;b.input=Object.assign({},b.input,{ax:a.x,ay:a.y});s.step(room,1/30);room.ev.length=0;T.enter(room)};g.pvp.st='play';g.pvp.t=300;for(let i=0;i<8;i++)st();
   b.actions.push({n:'ability'});for(let i=0;i<3;i++)st();ok(b.cop==='Patriot','in a match she copies her opponent');T.pvpDown(b,a);ok(!b.cop,'and loses the copy when she falls')}
 }
+/* Warzone, 2026-12-24 (Z-260): a wider arena, and close fighters faster and tougher */
+{const V_=T.VERSUS,room=(chars,mode='tdm')=>{const r={};s.versusRoom(r,{mode,size:chars.length/2,stage:2,players:chars.map((c,i)=>({char:c,name:'W'+i,tm:i%2+1})),fac:['Heroes','Villains']});T.enter(r);return r},story=c=>{const r={ev:[],players:new Map()},p=s.createRoom(r,c,null,'S');T.enter(r);p.lvl=V_.lvl;G().p=p;T.recalc();return p};
+ const old={ctf:n=>n>1?820:720,tdm:n=>480+80*n,ffa:n=>Math.min(840,480+45*n)},k=[['ctf',1],['ctf',2],['tdm',1],['tdm',2],['tdm',3],['tdm',4],['ffa',2],['ffa',4],['ffa',8]].map(([m,n])=>T.pvpSpan(m,n)/old[m](n));ok(k.every(v=>v>1.12&&v<1.18),'versus: every arena is about 15% wider than it was ('+k.map(v=>v.toFixed(2)).join(' ')+')');
+ const bad=[];for(const c of [...T.HERO_LIST,...T.VILLAIN_LIST]){const a=story(c),p=room([c,c==='Ranger'?'Demon Knight':'Ranger']).G.players[0],far=['shoot','spell'].includes(T.WEAPONS[p.weapon].m),h=p.s.maxHp/a.s.maxHp,v=p.s.speed/a.s.speed;if(far?Math.abs(h-1)>1e-6||Math.abs(v-1)>1e-6:Math.abs(h-V_.near.hp)>1e-6||Math.abs(v-V_.near.speed)>1e-6)bad.push(c+' '+h.toFixed(2)+' '+v.toFixed(2))}
+ ok(!bad.length&&V_.near.hp>1&&V_.near.speed>1,'versus: whoever fights within reach has '+Math.round(V_.near.hp*100-100)+'% more health and '+Math.round(V_.near.speed*100-100)+'% more speed there, marksmen and casters as before, and nobody has it outside a match'+(bad.length?' ('+bad.join(', ')+')':''));
+ const r=room(['Vigilante','Ranger']),p=r.G.players[0];ok(Math.abs(p.hp-p.s.maxHp)<1,'versus: and they start with all of it')}
+/* The ultimate strikes villains, minions and bosses only (Z-266, owner 2026-12-24) */
+{const R={ev:[],players:new Map()},p=s.createRoom(R,'Detective',null,'Ult'),q=s.addPlayer(R,'Sage',null,'Friend');T.enter(R);const g=G();g.enemies=[];g.boss=null;g.fauna=[];const npc=g.npcs[0]||{};Object.assign(npc,{x:p.x+60,y:p.y+400,campX:undefined});p.y+=400;q.x=p.x-50;q.y=p.y;g.npcs=[npc];const deer={k:'cow',x:p.x+40,y:p.y+30,z:0,r:12,hp:3,st:0,t:9,hx:p.x+40,hy:p.y+30,v:0,a:0};
+ G().p=p;const foe=T.spawnEnemy?null:null,e=Object.assign({},{x:p.x+90,y:p.y,r:14});let made=null;for(let i=0;i<400&&!made;i++){s.step(R,1/30);R.ev.length=0;T.enter(R);made=G().enemies.find(o=>!o.dead)}
+ if(made){made.x=p.x+90;made.y=p.y;made.maxHp=made.hp=1e6}const N=G().npcs[0],nh=N.hp,qh=q.hp=q.s.maxHp;N.x=p.x+60;N.y=p.y+20;G().fauna=[deer];p.rage=100;G().p=p;const on=T.doUlt();for(let i=0;i<60;i++){N.x=p.x+60;N.y=p.y+20;if(made){made.x=p.x+90;made.y=p.y;made.dmg=0}T.enter(R);G().p=p;const d0=N.hp;if(p.ult)T.tickUlt(1/30);if(N.hp<d0)break}
+ ok(on&&made&&made.hp<1e6-10,'ultimate: the enemies in reach are struck');ok(N.hp===nh&&!N.dead&&deer.hp===3&&q.hp===qh,'ultimate: people, animals and friends right beside it are not');
+ p.ult={t:0,hit:9,name:'x',col:'1,1,1'};G().p=p;T.hitNpc(N,5,0,true);T.beastHit(deer,p);const spared=N.hp===nh&&deer.hp===3;p.ult=null;T.hitNpc(N,5,0,true);T.beastHit(deer,p);ok(spared&&N.hp===nh-5&&deer.hp===2,'ultimate: a shot that lands while it runs spares them too, and your other attacks work as before')}
+/* The pieces on all ten maps, in relax mode and in Warzone (Z-262) */
+{const R={},bad=[],few=[],beds=[];let all=0,seats=0;for(let n=1;n<=10;n++){T.playStage(R,n);const g=G(),w=g.w,L=T.pieces(),land=L.filter(o=>!o.room);all+=L.length;if(land.length<45||L.length-land.length<17||!T.pcHills(n).length)few.push(n+': '+land.length+' and '+(L.length-land.length));
+   for(const o of land){const i=(o.y/40|0)*156+(o.x/40|0);if(w.map[i]||w.ground[i]>1||T.blocked(o.x,o.y,2)||Math.abs(o.x-g.safe.x)<T.HAVEN.w/2+30&&Math.abs(o.y-g.safe.y)<T.HAVEN.d/2+30||T.towers().some(t=>Math.hypot(t.x-o.x,t.y-o.y)<T.WATCH.r+20)||T.bunkIn(o))bad.push(n+' '+o.id)}
+   const t=land.find(o=>o.k==='seat'&&T.pcTop(o.x,o.y)>30);if(t)seats++;for(const q of T.BUNK.spots.filter(q=>q.k==='bed')){const b=L.find(o=>o.room&&o.k==='bed'&&Math.hypot(o.x-g.bk.x-q.x,o.y-g.bk.y-q.y)<14);if(!b)beds.push(n)}}
+ ok(!few.length,'pieces: all ten maps have theirs, with a hill and a furnished barracks ('+all+' in all)'+few.join(', '));ok(!bad.length,'pieces: every one stands in a free, dry place'+(bad.length?' ('+bad.slice(0,8).join(', ')+')':''));ok(seats===10&&!beds.length,'pieces: every hill has a seat on its top, and both beds of every barracks are where one sleeps'+(beds.length||seats<10?' ('+seats+' seats, beds '+beds+')':''));
+ // relax mode: Stage 1's fields and its camp, no barracks; E works there
+ T.playStage(R,1);const g=G();const n0=T.pieces().filter(o=>!o.room).length;g.relax={};const L=T.pieces();ok(L.length===n0+T.PC_CAMP.length&&!L.some(o=>o.room)&&T.pcUse(),'pieces: relax mode has the fields\' pieces and a camp, and E uses them');
+ g.relax=null;
+ // Warzone: nothing that hides anybody, no hill, and E means the fight
+ const hide=[],on=[];for(let n=1;n<=10;n++){T.playStage(R,n);G().pvp={m:'tdm'};const L=T.pieces();for(const o of L)if(!T.pcFair(o.id)||o.room||o.k)hide.push(n+' '+o.id);if(T.pcHills(n).some(h=>T.pcTop(h.x,h.y))||T.pcUse())on.push(n);if(L.length<25)on.push(n+': '+L.length)}
+ ok(!hide.length&&!on.length,'pieces: in Warzone only what hides nobody, no hills, and E leaves them alone'+hide.slice(0,5).join(', ')+on.join(', '))}
+/* What is heavy stands in the way (Z-271, owner 2026-12-24: "block for heavy stuff, like post lamp, woods, trees etc") */
+{const R={},C=10,W=Math.floor(MW_*40/C),H=Math.floor(MH_*40/C),N=W*H,cut=[],near=[],inn=[],kinds=new Set(),stuck=[],deep=[];let walks=0,all=0;
+ for(let n=1;n<=10;n++){T.playStage(R,n);const g=G(),S=T.hardSet();all+=S.L.length;for(const q of S.L)kinds.add(q.id||'own');
+  // no part of the map is cut off by them
+  const b0=new Uint8Array(N),b1=new Uint8Array(N);for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=(i+.5)*C,y=(j+.5)*C,k=j*W+i;b0[k]=T.blocked(x,y,14)?1:0;b1[k]=b0[k]||T.hardIn(x,y,7.7)?1:0}
+  const fill=b=>{const F=new Uint8Array(N),q=[];const sx=(g.safe.x+60)/C|0,sy=(g.safe.y+30)/C|0;out:for(let r=0;r<30;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const k=(sy+j)*W+sx+i;if(!b[k]){q.push(k);F[k]=1;break out}}for(let h=0;h<q.length;h++)for(const m of [q[h]-1,q[h]+1,q[h]-W,q[h]+W])if(m>=0&&m<N&&!F[m]&&!b[m]){F[m]=1;q.push(m)}return F},A=fill(b0),B=fill(b1);let c=0;for(let k=0;k<N;k++)if(A[k]&&!B[k]&&!b1[k])c++;if(c>40)cut.push(n+': '+c);
+  // everything the barracks is for can still be reached
+  if(g.bk)for(const s of T.BUNK.spots){let got=false;for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const x=g.bk.x+s.x+i*C,y=g.bk.y+s.y+j*C;if(Math.hypot(i,j)*C<T.BUNK.reach-4&&B[(y/C|0)*W+(x/C|0)])got=true}if(!got)inn.push(n+' '+s.n)}
+  // the map's own trees leave room between them
+  const tr=g.w.props.filter(o=>o.t==='tree').sort((p,q)=>p.x-q.x);for(let i=0;i<tr.length;i++)for(let j=i+1;j<tr.length&&tr[j].x-tr[i].x<T.HARD.gap;j++)if(Math.hypot(tr[i].x-tr[j].x,tr[i].y-tr[j].y)<T.HARD.gap)near.push(n);
+  // an enemy finds its way round, whatever side it comes from, and never through
+  let own=0;for(const q of S.L){if(q.room||!q.id&&++own>40)continue;for(const a of [0,.8,1.57,2.6,3.14,4,4.71,5.5]){const D=q.R+60,c=Math.cos(a),s=Math.sin(a);let free=true;for(let k=0;k<=12&&free;k++)for(const w of [-q.R-30,0,q.R+30]){const f=(k/6-1)*D,x=q.x+c*f-s*w,y=q.y+s*f+c*w;if(T.blocked(x,y,16)||T.wetAt(x,y))free=false}const b={x:q.x+c*D,y:q.y+s*D},e={x:q.x-c*D,y:q.y-s*D,r:13,kind:'rival',mob:1};if(!free||T.hardIn(b.x,b.y,12)||T.hardIn(e.x,e.y,12))continue;
+     let i=0;const most=D*2/3.6*3;for(;i<most;i++){g.t+=1/30;const dx=b.x-e.x,dy=b.y-e.y,l=Math.hypot(dx,dy);if(l<14)break;T.move(e,dx/l*3.6,dy/l*3.6);if(T.hardIn(e.x,e.y,4))deep.push(n+' '+(q.id||'own'))}walks++;if(i>=most)stuck.push(n+' '+(q.id||'own')+' from '+a)}}}
+ ok(all>9000&&['own','GreatOak','LogPile','FieldBoulder','OakTable','Wardrobe'].every(k=>kinds.has(k)),'heavy: '+all+' things stand in the way on the ten maps, of '+kinds.size+' kinds');ok(!cut.length&&!inn.length,'heavy: they cut off no part of any map, and nothing in the barracks'+cut.concat(inn).join(', '));
+ ok(!near.length,'heavy: the map\'s own trees stand far enough apart to walk between any two'+(near.length?' ('+near.length+' too close)':''));ok(walks>1500&&!stuck.length&&!deep.length,'heavy: '+walks+' walks past them from every side, and nobody is stuck or goes through'+(stuck.length||deep.length?' ('+stuck.slice(0,4).concat(deep.slice(0,4)).join(', ')+')':''));}
+{const r=mk(),p=s.createRoom(r,'Detective',null,'Heavy');T.enter(r);const g=G(),L=T.hardSet().L,q=L.find(o=>o.id==='LogPile'),D=q.R+45,go=(k=60)=>{for(let i=0;i<k;i++)T.move(p,190/60,0)};g.p=p;
+ p.x=q.x-D;p.y=q.y;p.fz=p.lz=0;go();const stop=p.x<q.x-q.r-6;p.x=q.x-D;p.lz=q.h+10;go();const over=p.x>q.x+q.R;p.lz=0;p.x=q.x+2;p.y=q.y;let n=0;while(T.hardIn(p.x,p.y,7)&&n<200){T.move(p,190/60,0);n++}
+ ok(stop&&over&&n>2&&n<60,'heavy: a player stops at a log pile, jumps over it, and whoever stands in one is moved out ('+n+' steps)');
+ const post=g.w.posts.find(o=>!T.blocked(o.x,o.y,40)&&!T.hardIn(o.x-40,o.y,14)),b={x:post.x-40,y:post.y,r:34,kind:'boss'};p.x=post.x-40;p.y=post.y;p.lz=0;for(let i=0;i<30;i++){T.move(p,1.5,0);T.move(b,3,0)}ok(p.x<post.x-8&&b.x>post.x+20,'heavy: a lamp post stops a player, and a boss walks on');
+ const log=L.find(o=>o.id==='SawnLog');const was=T.hardGone(log);g.pc='0'.repeat(log.i)+'1';const gone=T.hardGone(log)&&!T.hardIn(log.x,log.y,2);g.pc='';ok(!was&&gone&&T.hardIn(log.x,log.y,2),'heavy: a log that was rolled away is not in the way any more');
+ const f=T.freeSpot(q.x,q.y,14);ok(!T.hardIn(f.x,f.y,7),'heavy: nobody is put down inside one');
+ const story=T.G.story;g.story={ci:0};ok(T.hardSet()===null&&!T.hardIn(q.x,q.y,5),'heavy: the story\'s hand-made maps are as they were');g.story=story}
+/* Warzone has none of the pieces in its arena (Z-262, put right in Z-271) */
+{const R={},bad=[];let own=0;for(let n=1;n<=10;n++){T.playStage(R,n);const g=G();for(const [m,k] of [['ctf',1],['ctf',2],['tdm',1],['tdm',4],['ffa',8]]){g.pvp=null;g.arena=null;const r=T.pvpSpan(m,k),f=T.pvpField(r);g.pvp={m};g.arena={x:f.x,y:f.y,r};for(const o of T.pieces())if(Math.hypot(o.x-f.x,o.y-f.y)<r)bad.push(n+m+k+' '+o.id);const L=T.hardSet().L;for(const q of L)if(Math.hypot(q.x-f.x,q.y-f.y)<r){if(q.id)bad.push(n+' '+q.id);else own++}
+   for(const b of f.bases){const o=T.freeSpot(b.x,b.y,13);if(Math.hypot(o.x-b.x,o.y-b.y)>60)bad.push(n+m+k+' base')}}}
+ ok(!bad.length&&own>500,'heavy: in Warzone no piece stands in any arena, only the map\'s own trees and lamp posts, and every base can be stood on'+(bad.length?' ('+bad.slice(0,5).join(', ')+')':''))}
+/* The pieces you use with E (Z-257) */
+{const R={ev:[],players:new Map()},p=s.createRoom(R,'Detective',null,'Pieces');T.enter(R);const L=T.pieces(),g=G(),use=v=>{p.actions.push({n:'piece',v});s.step(R,1/30);R.ev.length=0};
+ ok(L.length>60,'pieces: '+L.length+' on Stage 1');
+ const chest=L.find(o=>o.id==='IronBoundChest'),i=L.indexOf(chest)+1;p.x=chest.x;p.y=chest.y-20;p.face=Math.PI/2;const v=T.pieceAt(p);ok(v===i&&/Open/.test(T.pcWord(v)),'pieces: near the chest E says "'+T.pcWord(v)+'"');
+ const was=T.pcRead?g.pc:'';use(v);const one=G().pc;ok(one!==was&&/Close/.test(T.pcWord(v)),'pieces: E opens it, and then offers to close it');use(v);ok(/Open/.test(T.pcWord(v)),'pieces: E again closes it');
+ const keep=G().pc;p.x+=400;use(v);for(const x of ['a',-1,1e9,null,{},1.5,NaN])use(x);ok(G().pc===keep,'pieces: from far away, or with nonsense, nothing happens');
+ const seat=L.find(o=>o.id==='HalfLogBench'&&!o.room),k=L.indexOf(seat)+1;p.x=seat.x;p.y=seat.y+20;p.face=-Math.PI/2;const w=T.pieceAt(p);if(w===k){use(w)}ok(w===k&&p.sit>1000,'pieces: on a bench E sits you down')}
+
 console.log('\n'+n+' checks passed');

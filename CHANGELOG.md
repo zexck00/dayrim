@@ -4,6 +4,44 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ## [Unreleased]
 
+### 24 December 2026
+
+- Auras no longer hide your character or your aim. Charging, Berserk and the ultimate show a small ring of flames on the ground at your feet, in the same colours as before.
+- Rings, shadows and warnings on the ground follow the land. They used to vanish where the ground rises.
+- The ultimate (B) only strikes villains, minions and bosses. People, animals and friends beside you are not hurt by it any more.
+- Warzone's arenas are about 15% wider.
+- In Warzone, every character has their way of fighting written below them: Melee, Marksman, Spellcaster, Healer or Tank.
+- Heavy things stand in your way now: tree trunks, big rocks, logs, lamp posts, open fires and the barracks' heavy furniture. Everybody walks round them, enemies too, and a high jump goes over the low ones. Bushes, grass, branches, seats and beds still let you through.
+- Pixel 3D is brighter and clearer, day and night. Trees, bushes, stones and lamp posts stand out from the ground, and the Midnight Warrens are dark but no longer black.
+- The flashlight (F) works in every graphics style and every view. It used to light up only in Voxel.
+- On touch screens, drag on the picture to look or aim, like the mouse on a computer. The view stays where you left it when you lift your finger. The lower left of the screen is still for walking.
+- Tap or click your round picture to open Skills.
+- The bicycle bell in Relax mode can be heard again: right click, B, or the Bell button on a phone.
+- Warzone starts in third person. V still goes through every view, Warzone remembers the one you choose there, and your own view and graphics come back after the match.
+- On a computer or phone that is too slow, the voxel picture gets lighter by itself, down to a new lowest level. Settings has a Graphics level button to choose one yourself.
+- All potions, pills and drinks are drawn anew, in the shop, on the ground, on shelves and in the hand, and the shop shows them on cards with what they do and how many you have.
+- New 3D pieces stand on all ten maps, in Relax mode and round Warzone's arenas: furniture in the barracks, a wood yard, trees, a hill to climb, stones, branches and insects, different on each map. Come close and press E, or tap the button on a phone, to open, sit, sleep, light, pick up or push things. Lamps go on at night, and E switches them.
+- The 22 men have new cards and new bodies, and the two look alike. Hats, helmets, hoods, skulls, masks and goggles are kept and drawn anew, and their hips, knees and elbows bend.
+- All 40 characters have a softer jaw-line, and hoods are round at the back.
+- Every weapon except June's bow is drawn anew after its owner's card, in 3D, in the menus and in your hands in first person.
+- A landscape from one of the ten stages drifts slowly behind the title and the game modes, a different one each time you open the game. The old wallpapers are gone.
+- Relax mode has a small camp, and E works there too.
+- Your party is a short list under your round picture: a name, a thin life bar and what is wrong, in white letters without a box.
+- Chat is white letters without a box. Enter writes to your team and Shift+Enter to everybody. Tab, or a tap on the word before the line, switches.
+- The game starts faster: songs and 3D models load when they are needed, and a phone loads 8 MB before the title instead of 24.
+- On phones the menus have more room, small buttons are easier to hit, and the title and the character menu fit small screens.
+- On phones, going to another app pauses and saves the game and stops the sound. The screen stays lit while you play.
+- In a Warzone match the menu shows the aim of the match and a Leave the match button.
+- Fixed: on phones the movement stick lay over the title and Warzone's first page.
+- Fixed: on phones the achievement note covered the map, and on tablets the Fullscreen button covered the lobby's code.
+- Fixed: pinching a menu on a phone made the whole page larger, and it stayed that way.
+- Fixed: when somebody turned see-through, everybody on screen could turn gold for a while.
+- Fixed: in Warzone, opponents behind a wall showed through it.
+- Fixed: the castle's stone floor was washed out at noon.
+- Fixed: picking up a Stamina Tonic showed the word "undefined".
+- Fixed: the small face beside your name in the game menu was empty for some characters.
+- Fixed: in third person with your back to a wall of the barracks, you only saw the wall.
+
 ### 23 December 2026
 
 - All 18 women have a new card and a new body, and the two look alike: a new face, new clothes in the same colours, and new hair for 15 of them. Their knees and elbows bend, and their hair and skirts swing.

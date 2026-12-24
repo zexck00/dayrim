@@ -54,7 +54,7 @@ function drawWeather(){
   c.save();c.setTransform(dpr,0,0,dpr,0,0);c.globalAlpha=1;c.imageSmoothingEnabled=true;
   // the colour of the light: grey-blue under rain, cold under snow, warm in sun, green-blue at night (none of it under a roof)
   const wash=(r,g,b,a)=>{if(a>.004){c.fillStyle='rgba('+r+','+g+','+b+','+a.toFixed(3)+')';c.fillRect(0,0,W,H)}};
-  const ro=wxRoofed()?.15:1;wash(44,58,82,ro*v.gloom*(.17+.05*n));wash(206,222,246,ro*v.flake*.1*day);wash(255,196,96,ro*v.sun*.065*day*(1-v.gloom));
+  const ro=wxRoofed()?.15:1;wash(44,58,82,ro*v.gloom*(.17+.05*n)*(w3On()&&!(W3.f&&W3.f.iso)?.35:1)/* Pixel 3D stays clear in a storm too (Z-276) */);wash(206,222,246,ro*v.flake*.1*day);wash(255,196,96,ro*v.sun*.065*day*(1-v.gloom));
   // inside the hall or the cave the weather stays outside (Phase 21; in every view since 2026-12-22); only the lightning's flash comes in
   if(wxRoofed()){if(v.flash>.01)wash(214,226,255,(reduced?.05:.12)*v.flash);c.restore();return}
   const air=w3On(),tp3=air&&tpWant();// the 3D world has its own rain, snow, fireflies and wind (wxAir)
@@ -114,7 +114,7 @@ function ambWant(){const w=G.wx||{k:'sun',lv:1},n=nightness(G.hour),day=1-n,o={a
 /* One source per loop, started when it is first wanted and stopped once it has faded out */
 let ambGain=null,ambGains={},ambOff=0;const ambLive=k=>!!ambGains[k];
 /* Blends the last 80 ms of a loop into its first 80 ms, once per buffer, so the join cannot tick (audio compression roughens it) */
-const BLENDED=new Map();
+const BLENDED=new WeakMap();
 function loopBlend(s,b){let q=BLENDED.get(b);if(!q){const off=loopTrim(s,b),i=Math.round(s.loopStart*b.sampleRate),j=Math.round(s.loopEnd*b.sampleRate),n=Math.min(Math.round(b.sampleRate*.08),(j-i)>>2);
     for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let t=0;t<n;t++){const k=(t+1)/n*Math.PI/2;d[j-n+t]=d[j-n+t]*Math.cos(k)+d[i+t]*Math.sin(k)}}
     BLENDED.set(b,q={a:(i+n)/b.sampleRate,z:j/b.sampleRate,off})}
@@ -128,7 +128,7 @@ function gameAmbience(){const want=!muted&&!!ac&&!!G&&G.mode!=='title'&&!G.boss,
     // under a roof the air outside is heard through the walls: quieter and dull
     {const top=roofed?WX_IN.top:WX_IN.open;if(ambGain.top!==top){ambGain.top=top;ambGain.muf.frequency.setTargetAtTime(top,now,.25)}}
     const mix=ambWant();for(const k in AMB_LEVEL){const on=(mix[k]||0)*AMB_LEVEL[k]*(k==='ambA'&&songStage()?SONG.birds:1);let g=ambGains[k];
-      if(!g){if(on<.004||!SOUND_BUF[k])continue;const s=ac.createBufferSource();g=ac.createGain();s.buffer=SOUND_BUF[k];const off=loopBlend(s,SOUND_BUF[k]);g.gain.value=0;g.src=s;g.want=-1;s.connect(g).connect(ambGain);s.start(now,off);ambGains[k]=g}
+      if(!g){if(on<.004||!(SND_BIG.has(k)?longBuf(k):SOUND_BUF[k]))continue;const s=ac.createBufferSource();g=ac.createGain();s.buffer=SOUND_BUF[k];const off=loopBlend(s,SOUND_BUF[k]);g.gain.value=0;g.src=s;g.want=-1;s.connect(g).connect(ambGain);s.start(now,off);ambGains[k]=g}
       if(on<.004){g.idle=g.idle||now;if(now-g.idle>9){try{g.src.stop()}catch(e){}g.disconnect();delete ambGains[k];continue}}else g.idle=0;
       if(Math.abs(on-g.want)>.004){g.want=on;g.gain.setTargetAtTime(on,now,k==='ambA'?BIRDS.fade/3:1.4)}}}catch(e){}}
 /* The waterfall's roar (GRAPHIC_UP_PLAN Phase 8): made here from noise, nothing recorded. It grows as you come to the falling water: full

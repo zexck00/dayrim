@@ -22,6 +22,7 @@ let page,pageGz,pageTag,pageAt=0;
    A file caught half-written is left for the next request. The rules this server runs still change only with a restart. */
 function loadPage(){try{const at=fs.statSync(PAGE).mtimeMs;if(at===pageAt)return;const b=fs.readFileSync(PAGE);if(page&&!/<\/(script|html)>\s*$/.test(b.subarray(-200).toString()))return;page=b;pageAt=at;pageGz=zlib.gzipSync(b,{level:9});pageTag='"'+crypto.createHash('sha1').update(b).digest('hex').slice(0,16)+'"'}catch(e){if(!page)throw e}}
 loadPage();
+const PACKED=/\.(glb|js)$/,PACKS=new Map(),packed=name=>{let p=PACKS.get(name);if(!p){p=new Promise((ok,no)=>fs.readFile(path.join(ASSETS,name),(e,b)=>e?no(e):zlib.gzip(b,{level:7},(q,z)=>q?no(q):ok(z))));p.catch(()=>PACKS.delete(name));PACKS.set(name,p);if(PACKS.size>400)PACKS.delete(PACKS.keys().next().value)}return p};
 const rooms=new Map(),conns=new Set(),byToken=new Map(),perIp=new Map();
 
 /* /editor: the animal editor (tools/animal-editor.html) and the game files it reads, under an address of their own. Only for a browser on this
@@ -55,7 +56,9 @@ const server=http.createServer((req,res)=>{
     if(type&&/^[A-Za-z0-9_-]+\.[0-9a-f]{10}\.[a-z0-9]+$/.test(name)){
       return fs.stat(path.join(ASSETS,name),(err,st)=>{
         if(err||!st.isFile()){res.writeHead(404,{'Content-Type':'text/plain'});return res.end('Not found')}
-        const head={'Content-Type':type,'Content-Length':st.size,'Cache-Control':'public, max-age=31536000, immutable','Accept-Ranges':'bytes'};
+        /* 3D models and scripts go out packed (a model is about a fifth of its size then), kept in memory once packed: the names are hashes, so a file never changes */
+        if(PACKED.test(name)&&!req.headers.range&&/\bgzip\b/.test(req.headers['accept-encoding']||''))return packed(name).then(b=>{res.writeHead(200,{'Content-Type':type,'Content-Length':b.length,'Content-Encoding':'gzip','Cache-Control':'public, max-age=31536000, immutable',Vary:'Accept-Encoding'});res.end(req.method==='HEAD'?undefined:b)},()=>{res.writeHead(404,{'Content-Type':'text/plain'});res.end('Not found')});
+        const head={'Content-Type':type,'Content-Length':st.size,'Cache-Control':'public, max-age=31536000, immutable','Accept-Ranges':'bytes',...(PACKED.test(name)?{Vary:'Accept-Encoding'}:null)};
         /* Byte ranges, which browsers use to stream video (Safari will not play a video without them) */
         const m=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range||'');let start=0,end=st.size-1,code=200;
         if(m&&(m[1]||m[2])){start=m[1]?+m[1]:Math.max(0,st.size-(+m[2]));end=m[1]&&m[2]?Math.min(+m[2],st.size-1):st.size-1;if(start>end||start>=st.size){res.writeHead(416,{'Content-Range':'bytes */'+st.size});return res.end()}code=206;head['Content-Range']='bytes '+start+'-'+end+'/'+st.size;head['Content-Length']=end-start+1}
@@ -98,7 +101,8 @@ function accept(ws,ip){
 /* ---------- Messages ---------- */
 const cleanName=s=>{const n=String(s==null?'':s).replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,16);return n||'Player'};
 /* Party chat (owner request 2026-12-10): plain text only, control and direction-changing characters turned to spaces,
-   at most 120 characters, and at most 5 lines in any 8 seconds from one player; the browser shows it with esc() */
+   at most 120 characters, and at most 5 lines in any 8 seconds from one player; the browser shows it with esc(). In a match with sides a line goes to
+   your own team unless it says all (owner 2026-12-24); in a Free for All, and in a co-op room, everybody there gets it */
 const CHAT={max:120,burst:5,win:8000};
 const cleanChat=s=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,' ').replace(/\s+/g,' ').trim().slice(0,CHAT.max):'';
 const finite=(v,lo,hi)=>typeof v==='number'&&Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):0;
@@ -127,7 +131,7 @@ function handle(c,m){
   if(m.t==='leave'){leaveRoom(c);send(c.ws,{t:'left'});return}
   if(m.t==='chat'){const room=c.room,p=c.player;if(!room||!p)return;const txt=cleanChat(m.s);if(!txt)return;
     const now=Date.now();c.chat=(c.chat||[]).filter(t=>now-t<CHAT.win);if(c.chat.length>=CHAT.burst){send(c.ws,{t:'chat',id:0,n:'',s:'Slow down a little before sending more.'});return}c.chat.push(now);
-    const o={t:'chat',id:p.id,n:c.name||'Player',s:txt};for(const q of room.clients.values())send(q.ws,o);return}
+    const sides=!!room.vs&&room.mode!=='ffa',to=sides?m.to==='all'?'all':'team':room.vs?'all':'team',o={t:'chat',id:p.id,n:c.name||'Player',s:txt,to};for(const q of room.clients.values())if(!sides||to==='all'||q.player&&q.player.tm===p.tm)send(q.ws,o);return}
   if(m.t==='a'&&c.player){
     const n=String(m.n);if(c.room.vs&&!vs.ACTS.has(n))return;
     if(n==='travel'||n==='next'||n==='stay'){if(c.room.hostId===c.player.id)sim.hostAction(c.room,c.player,n,m.v);return}

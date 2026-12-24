@@ -22,12 +22,19 @@ const VERSUS={lvl:10,
   back:4,safe:2,count:4,over:12,extra:60,alone:12,
   rage:{deal:70,take:25,ko:15},bag:{potions:2,fast:0,magic:0,stamina:1},
   flag:{reach:34,base:62,lie:12,slow:.88},
+  /* near: whoever fights within arm's reach (blades, fists, shields, tools: pvpNear) is faster and lasts longer than marksmen and casters, who strike from afar */
+  near:{hp:1.25,speed:1.18},
+  /* the arena's radius: what a side, or everybody in a Free for All, adds to the first number, up to the last (15% wider since 2026-12-24) */
+  span:{ctf:[715,115,945],tdm:[550,92,920],ffa:[550,52,966]},
   /* even: what each character's hits are multiplied by here, so the strong and the weak ones are closer to each other (from 2,000 fights between
      AI players, 2026-12-23) */
   even:{Detective:.6,Inventor:.6,Gunslinger:.6,Patriot:.6,Pyromancer:.61,Sage:.6,Necromancer:.66,'Ice Archmage':.68,'Gravity Mage':.75,Phantom:.8,'Toxin Alchemist':.75,'Swarm Queen':.78,Firefighter:.81,Ranger:.78,Chronomancer:.86,'Gravity Weaver':.84,Puppeteer:.81,Illusionist:.87,'Void Empress':.88,'Soul Stealer':.91,Beastmaster:1.02,Guardian:1.1,'Chrono Thief':1.01,Voidwalker:1.14,'Mad Scientist':1.05,Vigilante:1.22,'Soul Forger':1.17,Druid:1.34,'Shadow Monarch':1.31,Exorcist:1.43,Prodigy:1.51,'Blood Reaper':1.36,'Demon Knight':1.36,Cyborg:1.6,'Deep Siren':1.6,'Ash Shaman':1.6,'Plague Doctor':1.6,'Cyber Priest':1.6,'Mecha Tyrant':1.6,'Mirror Jester':1.6},
   modes:{ctf:{n:'Capture the Flag',sizes:[1,2],time:360,goal:()=>3},tdm:{n:'Team Deathmatch',sizes:[1,2,3,4],time:300,goal:n=>5+5*n},ffa:{n:'Free for All',sizes:[8],time:300,goal:()=>10}},max:8};
 /* the arena's radius: n is players a side, or everybody in a Free for All */
-const pvpSpan=(m,n)=>m==='ctf'?(n>1?820:720):m==='ffa'?Math.min(840,480+45*n):480+80*n;
+const pvpSpan=(m,n)=>{const a=VERSUS.span[m];return Math.min(a[2],a[0]+a[1]*n)};
+/* who fights close up, and what a match gives them for it (recalc in game.js) */
+const pvpNear=c=>!['shoot','spell'].includes((WEAPONS[weaponOf(c)]||{}).m);
+const pvpStats=(p,s)=>{if(pvpNear(p.char)&&!p.summon){s.maxHp*=VERSUS.near.hp;s.speed*=VERSUS.near.speed}};
 const pvpTeams=()=>!!G.pvp&&G.pvp.m!=='ffa';
 let PVP_ALL=null;
 /* whose fight it is: a summoned ally or a wolf fights for the one who called it */

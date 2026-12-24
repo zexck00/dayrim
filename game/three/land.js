@@ -53,8 +53,8 @@ export const WALL_LOOK={
    the paths are paved */
 export const PATH_LOOK={oak:{walk:.15},pine:{walk:.1,needles:1},willow:{walk:.6},dead:{walk:.1},shroom:{walk:.45},
   cypress:{walk:.1},maple:{walk:.15},root:{walk:.2},thorn:{walk:.15},spire:{walk:0},pave:5};
-/* a path tile near the castle is paved (drawing only): within PATH_LOOK.pave tiles of its walls (st.avoid entries with w, h) */
-function paved(st,tx,ty){const T=st.T,x=(tx+.5)*T,y=(ty+.5)*T,P=PATH_LOOK.pave*T;return(st.avoid||[]).some(a=>a.w&&Math.abs(x-a.x)<a.w+P&&Math.abs(y-a.y)<a.h+P)}
+/* a path tile near the castle is paved (drawing only): within PATH_LOOK.pave tiles of its walls (st.avoid entries with w, h; soft: no building, one of the owner's pieces) */
+function paved(st,tx,ty){const T=st.T,x=(tx+.5)*T,y=(ty+.5)*T,P=PATH_LOOK.pave*T;return(st.avoid||[]).some(a=>a.w&&!a.soft&&Math.abs(x-a.x)<a.w+P&&Math.abs(y-a.y)<a.h+P)}
 /* Shape of the solid land: how much of it there is at a point (0 open ground, 1 deep inside), and its height.
    Phase 5 (2026-12-17): the outline is the smooth mask, so walls that run on the slant are curved slopes, not steps; a tile on its own keeps
    most of its height from the plain one (.85 of it), so nothing that blocks is drawn flat. The waterfall's cliff (st.fall, from the map,
@@ -153,6 +153,9 @@ function groundPicture(st,th,light,shape){
       d[o]=r[0]*s*255;d[o+1]=r[1]*s*255;d[o+2]=r[2]*s*255;d[o+3]=k!==0?196:hot&&wet<=.1&&m<.08?100:255}}
   g.putImageData(img,0,0);cv.mean=G0;return cv;
 }
+
+/* the ground picture's own colour at a point, 0 to 255 each: what the owner's hill takes at its foot (pieces.js). Read in blocks, only where it is asked for */
+const toneOf=(cv,W)=>{const P=cv.width/W,B=128,M=new Map();return(x,y)=>{const i=Math.max(0,Math.min(cv.width-1,Math.floor(x*P))),j=Math.max(0,Math.min(cv.height-1,Math.floor(y*P))),bi=i/B|0,bj=j/B|0,k=bj*4096+bi;let d=M.get(k);if(!d)M.set(k,d=cv.getContext('2d').getImageData(bi*B,bj*B,B,B).data);const o=((j-bj*B)*B+i-bi*B)*4;return[d[o],d[o+1],d[o+2]]}};
 
 /* The solid land as one surface, in pieces of CHUNK units so what is off screen is skipped. Phase 20 (2026-12-20): 640 made about 70
    pieces and the third-person view drew 69 of them at once, a draw call each for no saving; 1920 makes 12 */
@@ -259,7 +262,7 @@ export function landItems(st,th,light,shape){const CZ=caveZone(st);
   const gf=shape.field,WZ=gf?gf.water:0,gz=gf?gf.z:()=>0,z=(x,y)=>{const h=shape.height(x,y);return h>1?h-1.5:gz(x,y)},put=(t,x,y,v,o)=>out.push(Object.assign({t,x,y,v,z:t==='lily'?WZ+.3:t==='reed'?Math.max(gz(x,y),WZ-9*(gf?gf.k3:1)):z(x,y)},o));
   // trees: 5 or 6 kinds a stage (th.trees, weighted), in stands of one kind with others mixed in, the way woods grow
   const TK=th.trees||[[th.tree,1]],TW=TK.reduce((a,b)=>a+b[1],0),kindAt=(x,y)=>{let u=(noise(x/260+31,y/260+7)*.7+hash(x|0,y|0)*.3)*TW*.999;for(const [k,w] of TK){if((u-=w)<0)return k}return TK[0][0]};
-  for(const p of st.props)if(p.t!=='lamp'){const k=p.t==='tree'?kindAt(p.x,p.y):null;put(p.t,p.x,p.y,p.v,k?{k}:undefined);if(k&&!light&&hash(p.x|0,(p.y|0)+71)<(ROOTY[k]||0))put('roots',p.x,p.y,(p.v|0)%3)}
+  for(const p of st.props)if(p.t!=='lamp'){const k=p.t==='tree'?kindAt(p.x,p.y):null;put(p.t,p.x,p.y,p.v,k?st.own?{k,own:1}:{k}:undefined);if(k&&!light&&hash(p.x|0,(p.y|0)+71)<(ROOTY[k]||0))put('roots',p.x,p.y,(p.v|0)%3)}
   for(const e of scatterExtras(th,st,G))put(e.t,e.x,e.y,e.v);
   // shore stones sit at the water's edge, down the bank; bridges and their rails stay at the deck. The river's own bridges are built whole
   // (bridges.js, Phase 6), so their tiles get no planks or rails here; what hangs on them (webs, thorns) sits on their walls.
@@ -324,7 +327,8 @@ export function lone(items,light){const T=items.filter(p=>p.t==='tree'&&!p.out),
    don't overlap"). The map puts trees, bushes and grass tile by tile, so crowns ran into each other and grass grew through
    trunks and rocks. Big things are placed first and anything that would run into one already placed is left out: trees keep
    most of a crown's width apart, bushes and rocks stay off trunks and each other, and grass, ferns and flowers keep out from
-   under the thick of a crown and off bushes and rocks. Drawing only: the rules never read these. r: the footprint radius. */
+   under the thick of a crown and off bushes and rocks. Drawing only: the rules never read these, but nobody walks through the map's own
+   trees (own; src/pieces.js treesApart has already set them apart), so those are always here. r: the footprint radius. */
 /* Phase 10: the share of each kind of tree that shows its roots */
 const ROOTY={oak:.75,maple:.7,willow:.7,dead:.6,twist:.8,bloom:.5,pine:.35,fir:.3,ashen:.45,thorn:.5};
 const TREE_R={oak:22,pine:18,willow:24,dead:17,shroom:24,cypress:12,maple:22,root:22,thorn:16,spire:15,birch:14,bloom:20,poplar:11,sapling:10,fir:14,twist:20,mangrove:21,stalk:13,crystal:15,ashen:15};
@@ -333,11 +337,11 @@ const FOOT={bigleaf:9,shrub:11,bush:12,thicket:15,crag:12,rock:7,thornbush:10,st
 const KEEP=new Set(['deck','rail','shore','cobble','log','reed','lily','bedstone','weed','roots']),SMALLP=new Set(['bankgrass','bankfern','bankflower','bankmoss','grass','fern','flower','mush']);
 export const LAND_ROOM={tree:.8,bush:.85,small:.9,under:.6};
 export function declutter(items,th){const CELL=48,grid=new Map(),out=[],rad=p=>p.t==='tree'?(TREE_R[p.k]||TREE_R[th.tree]||20)*(p.sc||1):(FOOT[p.t]||7)*(p.sc&&p.t!=='grass'?Math.max(.6,p.sc):1);
-  const rank=p=>p.t==='tree'?0:SMALLP.has(p.t)?2:1,list=items.filter(p=>!KEEP.has(p.t)).map(p=>({p,r:rad(p),k:rank(p)})).sort((a,b)=>a.k-b.k||b.r-a.r);
+  const rank=p=>p.t==='tree'?0:SMALLP.has(p.t)?2:1,list=items.filter(p=>!KEEP.has(p.t)).map(p=>({p,r:rad(p),k:rank(p)})).sort((a,b)=>a.k-b.k||(b.p.own||0)-(a.p.own||0)||b.r-a.r);
   const near=(x,y,f)=>{const i0=Math.floor((x-90)/CELL),i1=Math.floor((x+90)/CELL),j0=Math.floor((y-90)/CELL),j1=Math.floor((y+90)/CELL);for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const l=grid.get(i+','+j);if(l)for(const o of l)if(f(o))return true}return false};
   for(const q of list){const {p,r,k}=q,x=p.x,y=p.y;
     const hit=near(x,y,o=>{const d=Math.hypot(o.p.x-x,o.p.y-y);
-      if(k===0)return o.k===0&&d<(r+o.r)*LAND_ROOM.tree;// trees keep most of a crown apart
+      if(k===0)return!p.own&&o.k===0&&d<(r+o.r)*LAND_ROOM.tree;// trees keep most of a crown apart
       if(k===1)return d<(o.k===0?o.r*LAND_ROOM.under+r*.5:(r+o.r)*LAND_ROOM.bush);// bushes and rocks: off trunks and each other
       return d<(o.k===0?o.r*LAND_ROOM.under:o.k===1?(r+o.r)*LAND_ROOM.small:(r+o.r)*.5)});// grass, ferns, flowers: out from under crowns, off bushes
     if(hit)continue;q.x=x;const key=Math.floor(x/CELL)+','+Math.floor(y/CELL);let l=grid.get(key);if(!l)grid.set(key,l=[]);l.push(q);out.push(p)}
@@ -348,9 +352,10 @@ export function buildLand(st,th,light=false,pixel=false){
   // story houses block like walls but stand on flat ground: their tiles are no hill (the house itself is a picture)
   if(st.bld&&st.bld.some(v=>v))st=Object.assign({},st,{map:st.map.map((v,i)=>v&&!st.bld[i]?1:0)});
   const {MW,MH,T}=st,root=new Group(),shape=landShape(st,th,pixel?.66:1);setKitDetail(light);shape.field=groundField(st,th,shape,light);
-  Object.assign(GROUND,{z:shape.field.z,stand:shape.field.stand,water:shape.field.water,wet:shape.field.wet});
+  /* st.tops: the ground of the owner's hills (src/pieces.js), models that stand on the land; feet, rain and pieces go by whichever is higher. Not in the Pixel 3D view, which does not draw them */
+  const tops=!pixel&&st.tops,over=f=>tops?(x,y)=>{const t=tops(x,y),v=f(x,y);return t>0&&t>v?t:v}:f,mine={z:over(shape.field.z),stand:over(shape.field.stand),water:shape.field.water,wet:shape.field.wet};Object.assign(GROUND,mine);
   {const RL=riverLook(th),a=new Color(RL.abs);WXU.wz.value=shape.field.water;WXU.wabs.value.set(a.r,a.g,a.b);WXU.caus.value=RL.caus}
-  const pic=groundPicture(st,th,light,shape),tex=new CanvasTexture(pic);shape.grass=pic.mean||null;tex.magFilter=LinearFilter;tex.minFilter=LinearMipmapLinearFilter;tex.anisotropy=4;tex.colorSpace=NoColorSpace;
+  const pic=groundPicture(st,th,light,shape),tex=new CanvasTexture(pic);shape.grass=pic.mean||null;GROUND.tone=toneOf(pic,st.MW*st.T);tex.magFilter=LinearFilter;tex.minFilter=LinearMipmapLinearFilter;tex.anisotropy=4;tex.colorSpace=NoColorSpace;
   const gm=landMaterial(new MeshLambertMaterial({map:tex}),{ground:true}),ground=groundMesh(st,shape.field,shape,gm),gg=ground.geometry;root.add(ground);
   // Beyond the map and under the hills the plain goes on in the stage's own ground colour, lit like the ground, so the horizon is land and a
   // hill the camera looks through has ground in it. (A line swallowed by its own comment had kept the old dark plane out since 2026-12-08.)
@@ -365,7 +370,7 @@ export function buildLand(st,th,light=false,pixel=false){
   // Phase 9: the grass and flowers that go with the third-person camera (grass.js); world.js moves it every frame
   const grass=light||pixel?null:buildGrass(st,th,shape,land.userData.grid,pic,{noise,maskSmooth,smooth,meadowPatch});if(grass)root.add(grass);root.userData.grass=grass?grass.userData.update:null;root.userData.grassInfo=grass?grass.userData.info:null;
   // Phase 7: the fish in the clear water (fish.js); world.js moves them every frame
-  const fish=buildFish(st,th,shape.field,light);if(fish)root.add(fish);root.userData.swim=fish?fish.userData.update:null;root.userData.fish=fish?fish.userData.count:0;
+  const fish=st.empty?null:buildFish(st,th,shape.field,light);if(fish)root.add(fish);root.userData.swim=fish?fish.userData.update:null;root.userData.fish=fish?fish.userData.count:0;
   // Phase 8: the waterfall, the cave behind it and the water and light there (waterfall.js)
   const fall=buildFall(st,th,shape.field,shape,light,{still,glow});if(fall)root.add(fall);GROUND.ceil=fall?fall.userData.ceil:null;root.userData.fall=fall?fall.userData.update:null;root.userData.fallInfo=fall?fall.userData.info:null;{const Z=caveZone(st);root.userData.caveRect=Z?[Z.cx-Z.hw,Z.y0,Z.cx+Z.hw,Z.yl]:null}
   // Past the map's edge (Phase 12, 2026-12-20): a ring of wooded hills made for it, and the river running on in its valley past the south edge
@@ -377,5 +382,5 @@ export function buildLand(st,th,light=false,pixel=false){
         c.frustumCulled=false;c.renderOrder=water.renderOrder;c.userData.river=1;past.add(c)}}
     past.visible=true;for(const c of past.children)if(c.userData.river)c.position.z=water.position.z};
   const tide=tidePlane(st);if(tide)root.add(tide);root.userData.tide=k=>{if(tide)tide.userData.set(k)};root.userData.pixel=!!pixel;root.userData.light=!!light;root.userData.blocks=items.userData.count+land.userData.quads;root.userData.glows=items.userData.glows;root.userData.info=items.userData.info;root.userData.update=items.userData.update;
-  root.userData.ground=shape.field;root.userData.dispose=()=>{if(GROUND.z===shape.field.z)Object.assign(GROUND,{z:()=>0,stand:()=>0,water:0,wet:()=>false,ceil:null});land.userData.dispose();items.userData.dispose();bridges.userData.dispose();if(fish)fish.userData.dispose();if(fall)fall.userData.dispose();if(grass)grass.userData.dispose();if(tide)tide.userData.dispose();for(const o of [gg,gm,tex,eg,em,wm,solid,glow,still])o.dispose();if(past){past.userData.dispose();for(const c of past.children)if(c.userData.river)c.geometry.dispose()}};
+  root.userData.ground=shape.field;root.userData.dispose=()=>{if(GROUND.z===mine.z)Object.assign(GROUND,{z:()=>0,stand:()=>0,water:0,wet:()=>false,ceil:null});land.userData.dispose();items.userData.dispose();bridges.userData.dispose();if(fish)fish.userData.dispose();if(fall)fall.userData.dispose();if(grass)grass.userData.dispose();if(tide)tide.userData.dispose();for(const o of [gg,gm,tex,eg,em,wm,solid,glow,still])o.dispose();if(past){past.userData.dispose();for(const c of past.children)if(c.userData.river)c.geometry.dispose()}};
   return root}

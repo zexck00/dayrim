@@ -10,7 +10,7 @@
    While the game holds the mouse nothing on the page can be clicked, so the buttons, the party panel and the quest list (page elements)
    wait until the mouse is free again (Esc). It only reads the game: nothing here decides an outcome. */
 
-/* ---- Block icons: 13 by 13, a letter a block (PVP). x, y and z take a colour of their own: plain, light and dark ---- */
+/* ---- Block icons: 13 by 13, a letter a block (PVP). x, y and z take a colour of their own: plain, light and dark. The potions and pills are drawn (potDraw, below) ---- */
 const PVP={k:'#1a0f06',w:'#fff6e0',l:'#dfe6ee',s:'#a9b4c2',d:'#5c6674',g:'#f0c23c',o:'#f08a30',r:'#e0483a',m:'#8a2420',b:'#4f9bea',n:'#23508a',c:'#9fe4f4',e:'#7fd07a',f:'#2f7a3c',p:'#b98aff',v:'#5f3aa0',h:'#9a6430',t:'#e0b88a'};
 const PV_ART={
   fist:'.............|..kkkkkkkk...|.kttkttkttkk.|.kttkttkttktk|.kttkttkttktk|.kttkttkttktk|.kkkkkkkkkttk|.kttttttttttk|.kttttttttthk|..kttttttthk.|..kttttttthk.|..khhhhhhhhk.|..kkkkkkkkkk.',
@@ -24,10 +24,6 @@ const PV_ART={
   slow:'.kkkkkkkkkkk.|.khhhhhhhhhk.|.kkkkkkkkkkk.|..kwccccclk..|...kgggggk...|....kgggk....|.....kgk.....|....kwglk....|...kwlgclk...|..kwgggggck..|.kkkkkkkkkkk.|.khhhhhhhhhk.|.kkkkkkkkkkk.',
   talk:'.............|..kkkkkkkkk..|.kwwwwwwwwwk.|kwwwwwwwwwwwk|kwwkwwkwwkwwk|kwwkwwkwwkwwk|kwwwwwwwwwwlk|.kwwwwwwwwlk.|..kkkwwkkkk..|....kwk......|....kk.......|.............|.............',
   hand:'.....kk......|..kkkttkk....|.kttkttktk...|.kttkttkttk..|.kttkttkttkk.|.kttkttkttktk|.ktttttttttk.|kkttttttttttk|ktttttttttttk|.ktttttttttk.|..kttttttthk.|...ktttttthk.|....kkkkkkk..',
-  potion:'....kkkkk....|....khhhk....|....kkkkk....|.....kck.....|.....kck.....|....kclck....|...kcrrrck...|..kcrrrrrck..|.kcrwrrrrrck.|.kcrrrrrrrck.|.kcmrrrrrmck.|..kcmmmmmck..|...kkkkkkk...',
-  fast:'......kkkk...|.....kgggk...|....kgggk....|...kgggk.....|..kgggkkkk...|.kggggggwk...|.kkkkgggk....|....kggk.....|...kggk......|..kggk.......|..kgk........|..kk.........|.............',
-  pill:'.............|.......kkkk..|......kppppk.|.....kpwppppk|....kppwpppvk|...kwpppppvk.|..kwwwpppvk..|.kwwwwwpvk...|kwwwwwwlk....|kwwwwwlk.....|kwwwwlk......|.kwwlk.......|..kkk........',
-  tonic:'....kkkkk....|....khhhk....|....kkkkk....|.....kck.....|....kkckk....|...kceeeck...|...kcweeck...|...kceeeck...|...kceeeck...|...kceefck...|...kceffck...|...kcfffck...|...kkkkkkk...',
   coin:'.............|....kkkkk....|..kkgggggkk..|.kggwwwggook.|.kgwgggggook.|kggwggkggggok|kggwgkkkggook|kggwggkggggok|.kggggggggok.|.kgggggggook.|..kkoooookk..|....kkkkk....|.............',
   skull:'.............|...kkkkkkk...|..kwwwwwwwk..|.kwwwwwwwwlk.|.kwkkwwwkklk.|.kwkrwwwrklk.|.kwkkwkwkklk.|.kwwwwkwwwlk.|..kwwwwwwlk..|...kwkwkwk...|...kwkwkwk...|....kkkkk....|.............',
   house:'......k......|.....kek.....|....keeek....|...keeeffk...|..keeeeeefk..|.keeeeeeeffk.|kkkkkkkkkkkkk|.ktttttttttk.|.kttkkkttttk.|.kttkhkttttk.|.kttkhkttttk.|.kttkhkttttk.|.kkkkkkkkkkk.',
@@ -42,8 +38,59 @@ const PV_ART={
 };
 /* the six who fight with a weapon of their own in third person only (three/heroes.js, villains.js): its icon and name */
 const PV_ARM={Cyborg:['blade','Arc blade'],'Mecha Tyrant':['maul','Cog maul'],Druid:['club','Thorn club'],'Plague Doctor':['saw','Bone saw'],'Cyber Priest':['mace','Cross mace'],Exorcist:['flail','Spiked censer']},pvArm=p=>p.weapon===weaponOf(p.char)&&PV_ARM[p.char]||null;
+/* ---- Potions and pills, drawn (owner request 2026-12-24: "re-draw all potions and its display on menu shops") ----
+   One drawing each on a field of 100 by 100, light from the top left: a round flask of life, the fast capsule with its bolt, the magic tablet with
+   its star, the tall green tonic, and a coin for the prices. The display, the finger buttons, the shop and what lies on the ground in the flat
+   views all use these; three/potions.js turns the same ones for the 3D views. */
+const POT_COL={potion:'255,96,92',fast:'96,170,255',pill:'190,126,255',tonic:'122,214,112',coin:'240,194,60'},POT_OF={potions:'potion',fast:'fast',magic:'pill',stamina:'tonic'};
+const potDraw=(()=>{const INK='#150b10',fill=(g,s)=>{g.fillStyle=s;g.fill()},ink=(g,w,c=INK)=>{g.lineWidth=w;g.strokeStyle=c;g.stroke()},
+  stops=(q,s)=>{s.forEach((c,i)=>q.addColorStop(i/(s.length-1),c));return q},lin=(g,x,y,u,v,...s)=>stops(g.createLinearGradient(x,y,u,v),s),rad=(g,x,y,r,...s)=>stops(g.createRadialGradient(x,y,0,x,y,r),s),
+  box=(g,x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()},
+  dot=(g,x,y,r,c)=>{g.beginPath();g.arc(x,y,r,0,TAU);fill(g,c)},curve=(g,p,w,c)=>{g.beginPath();g.moveTo(p[0],p[1]);g.quadraticCurveTo(p[2],p[3],p[4],p[5]);ink(g,w,c)},
+  star=(g,x,y,r,k,n=4)=>{g.beginPath();for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,q=i%2?r*k:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath()},
+  heart=(g,x,y,r)=>{g.beginPath();g.moveTo(x,y+r*.95);g.bezierCurveTo(x-r*1.55,y-r*.05,x-r*.95,y-r*1.15,x,y-r*.38);g.bezierCurveTo(x+r*.95,y-r*1.15,x+r*1.55,y-r*.05,x,y+r*.95);g.closePath()},
+  leaf=(g,x,y,r)=>{g.beginPath();g.moveTo(x-r*.8,y+r*.85);g.bezierCurveTo(x-r*1.05,y-r*.5,x-r*.05,y-r*1.05,x+r*.95,y-r*.95);g.bezierCurveTo(x+r*1.05,y+r*.15,x+r*.45,y+r*1.05,x-r*.8,y+r*.85);g.closePath()},
+  // the cork and the lip of a bottle whose neck is w wide and starts at y
+  top=(g,x,y,w,c)=>{g.beginPath();g.moveTo(x-w*.42,y-12);g.lineTo(x+w*.42,y-12);g.lineTo(x+w*.5,y+2);g.lineTo(x-w*.5,y+2);g.closePath();ink(g,6);fill(g,lin(g,x-w*.5,0,x+w*.5,0,'#e2b07a','#b97a44','#74441f'));dot(g,x-w*.12,y-7,1,'rgba(70,36,14,.55)');dot(g,x+w*.2,y-4.4,1.1,'rgba(70,36,14,.55)');
+    box(g,x-w*.72,y-1,w*1.44,8,3.6);ink(g,4.8);fill(g,lin(g,x-w*.7,0,x+w*.7,0,'#ffffff',c,'#8fb0c2'))},
+  /* a bottle: its outline (path), where the drink begins (y0), the drink's colours (light, plain, dark) and where it is brightest */
+  bottle=(g,path,y0,C,o)=>{path(g);ink(g,7);fill(g,lin(g,20,0,80,0,'#f6fcff','#cfe3ee','#93b0c0'));g.save();path(g);g.clip();
+    g.beginPath();g.moveTo(0,y0);g.quadraticCurveTo(50,y0+o.dip,100,y0);g.lineTo(100,100);g.lineTo(0,100);g.closePath();fill(g,rad(g,o.x,o.y,o.r,C[0],C[1],C[1],C[2]));
+    g.beginPath();g.ellipse(50,y0+o.dip*.36,o.rx,o.dip*.62,0,0,TAU);fill(g,lin(g,50-o.rx,0,50+o.rx,0,C[0],C[3]));
+    for(const [x,y,r] of o.bub){dot(g,x,y,r,'rgba(255,255,255,.34)');dot(g,x-r*.3,y-r*.35,r*.42,'rgba(255,255,255,.8)')}
+    path(g);ink(g,6.4,'rgba(226,242,250,.62)');path(g);ink(g,2.2,'rgba(255,255,255,.5)');g.restore()};
+  const flask=g=>{g.beginPath();g.moveTo(41,17);g.lineTo(41,33);g.bezierCurveTo(41,38,37,39.4,32,42.4);g.bezierCurveTo(23.5,47.8,19.5,55.6,19.5,64.4);g.bezierCurveTo(19.5,81.5,33,94,50,94);g.bezierCurveTo(67,94,80.5,81.5,80.5,64.4);g.bezierCurveTo(80.5,55.6,76.5,47.8,68,42.4);g.bezierCurveTo(63,39.4,59,38,59,33);g.lineTo(59,17);g.closePath()},
+    tall=g=>{g.beginPath();g.moveTo(42.4,16);g.lineTo(42.4,31);g.bezierCurveTo(42.4,38,31.5,38.4,30.5,48);g.lineTo(30,85);g.quadraticCurveTo(30,95,40,95);g.lineTo(60,95);g.quadraticCurveTo(70,95,70,85);g.lineTo(69.5,48);g.bezierCurveTo(68.5,38.4,57.6,38,57.6,31);g.lineTo(57.6,16);g.closePath()},
+    bolt=g=>{g.beginPath();for(const [x,y] of [[64,12],[39.5,48.5],[52.6,48.5],[45.6,80],[73.6,38.6],[59.2,38.6]])g.lineTo(x,y);g.closePath()};
+  return{
+    potion(g,c){const C=c||['#ff9d92','#ec3340','#7c0a1d','#ffc2b8'];bottle(g,flask,52,C,{dip:7,rx:27,x:42,y:62,r:44,bub:[[33,75,2.6],[66,60,2.2],[62,82,3],[70,72,1.6]]});
+      box(g,36.6,34,26.8,7,3);ink(g,4.6);fill(g,lin(g,37,0,63,0,'#fff0b0','#eab33a','#8f5a12'));top(g,50,14.6,17,'#d6e8f2');
+      if(!c){heart(g,50,71.5,12.6);fill(g,'rgba(80,4,18,.45)');heart(g,49.4,69.8,12.2);fill(g,lin(g,40,58,60,82,'#ffffff','#ffdcd4'))}
+      curve(g,[29,54,22.6,66,31.4,80],4.6,'rgba(255,255,255,.86)');dot(g,36.4,86,2.1,'rgba(255,255,255,.75)');curve(g,[74,70,71,80,63,86],2.6,'rgba(255,255,255,.34)');curve(g,[45.8,25.6,45.8,28,45.8,30.4],2.6,'rgba(255,255,255,.95)')},
+    tonic(g){bottle(g,tall,45,['#c9f59a','#55b83e','#14552a','#e4ffc4'],{dip:5,rx:19,x:42,y:56,r:44,bub:[[40,52,1.9],[60,51,2.4],[52,90,1.8]]});
+      g.save();tall(g);g.clip();g.beginPath();g.moveTo(20,58);g.quadraticCurveTo(50,64,80,58);g.lineTo(80,81);g.quadraticCurveTo(50,87,20,81);g.closePath();ink(g,3.4,'rgba(16,50,22,.6)');fill(g,lin(g,30,0,70,0,'#fffdf2','#f1e6c4','#c2ac7c'));curve(g,[24,61.6,50,67.4,76,61.6],1.5,'#c98f36');curve(g,[24,78.2,50,84,76,78.2],1.5,'#c98f36');g.restore();
+      leaf(g,50,72.6,7.4);fill(g,lin(g,43,66,57,80,'#79cf4c','#2b7c30'));curve(g,[43.6,79.6,48.6,73.6,54.4,68.4],1.5,'#eaffd2');
+      box(g,38.8,31.4,22.4,6,2.8);ink(g,4.6);fill(g,lin(g,39,0,61,0,'#f2dcb4','#c08a4e','#6d431f'));top(g,50,14.2,15,'#dcefe2');
+      curve(g,[36.6,44,34.4,48,34.8,55.6],3.8,'rgba(255,255,255,.88)');curve(g,[34.8,84.6,35.2,87.6,37.4,89.6],3,'rgba(255,255,255,.7)');curve(g,[46.6,24.4,46.6,26,46.6,28.2],2.2,'rgba(255,255,255,.95)')},
+    fast(g){const cap=(x0,x1)=>{g.beginPath();g.moveTo(0,-20);if(x1){g.lineTo(21,-20);g.arc(21,0,20,-Math.PI/2,Math.PI/2);g.lineTo(0,20)}else{g.lineTo(0,20);g.lineTo(-21,20);g.arc(-21,0,20,Math.PI/2,Math.PI*1.5)}g.closePath()};
+      // speed lines behind it
+      for(const p of [[7,69,13,64,19,59],[8,87,15.4,80.8,22.8,74.6],[25.4,92.4,31,87.6,36.6,83]]){curve(g,p,9,INK);curve(g,p,4.2,'#a9dcff')}
+      g.save();g.translate(56,46);g.rotate(-.7);g.scale(.9,.9);box(g,-41,-20,82,40,20);ink(g,7);cap(0,0);fill(g,lin(g,0,-20,0,20,'#ffffff','#eef3f8','#a7b6c6'));cap(0,1);fill(g,lin(g,0,-20,0,20,'#a6dcff','#2f83ea','#123f94'));
+      g.beginPath();g.moveTo(0,-20);g.lineTo(0,20);ink(g,3,'rgba(10,30,70,.55)');g.beginPath();g.moveTo(2.4,-19);g.lineTo(2.4,19);ink(g,1.4,'rgba(255,255,255,.5)');curve(g,[-27,-11,0,-13.6,25,-11.6],4.8,'rgba(255,255,255,.88)');dot(g,33.6,-6,2.4,'rgba(255,255,255,.8)');curve(g,[-24,14.4,4,17,28,13.4],2.4,'rgba(255,255,255,.25)');g.restore();
+      bolt(g);ink(g,7);fill(g,lin(g,44,8,66,84,'#fff9c0','#ffd61f','#f08a12'));g.beginPath();g.moveTo(61.6,19.4);g.lineTo(46,43.4);ink(g,2.6,'rgba(255,255,255,.85)')},
+    pill(g){const r=32;g.beginPath();g.arc(52,58,r,0,TAU);ink(g,7);g.beginPath();g.arc(48,46,r,0,TAU);ink(g,7);g.beginPath();g.moveTo(17.8,56.8);g.lineTo(21.6,68.8);g.moveTo(78.6,35.4);g.lineTo(82.6,47.4);ink(g,7);for(let i=0;i<=8;i++)dot(g,52-i*.5,58-i*1.5,r,i?lin(g,20,60,84,70,'#8a42dc','#5a1ea4','#3a1078'):lin(g,20,60,84,70,'#5a1ea4','#3a1078'));
+      dot(g,48,46,r,rad(g,38,32,48,'#f3dcff','#b26cf6','#6a26bc'));g.beginPath();g.arc(48,46,25.4,0,TAU);ink(g,3,'rgba(70,16,130,.6)');g.beginPath();g.arc(48.6,47,25.4,0,TAU);ink(g,1.5,'rgba(255,255,255,.4)');
+      dot(g,48,46,24,rad(g,48,46,24,'rgba(255,246,214,.95)','rgba(236,190,255,.5)','rgba(200,130,255,0)'));star(g,48.6,47.6,21,.34);fill(g,'rgba(60,10,110,.45)');star(g,48,46,21,.34);fill(g,lin(g,38,28,58,64,'#ffffff','#fff2b8','#ffc94a'));
+      g.beginPath();g.arc(48,46,28.6,Math.PI*1.06,Math.PI*1.42);ink(g,3.4,'rgba(255,255,255,.9)');dot(g,51.4,17.6,1.8,'rgba(255,255,255,.85)');
+      for(const [x,y,q] of [[84,18,11],[13,83,8],[88,86,5.4]]){star(g,x,y,q,.32);ink(g,5);fill(g,'#f7e6ff')}},
+    coin(g){g.beginPath();g.arc(50,53,40,0,TAU);g.arc(50,48,40,0,TAU);ink(g,8);dot(g,50,53,40,'#8a5a10');dot(g,50,48,40,rad(g,38,32,60,'#fff3b0','#f3c437','#c98916'));g.beginPath();g.arc(50,48,30,0,TAU);ink(g,4,'rgba(140,86,10,.8)');g.beginPath();g.arc(50.8,49.2,30,0,TAU);ink(g,2,'rgba(255,250,210,.7)');
+      star(g,50.6,50,20,.42,5);fill(g,'rgba(120,70,4,.6)');star(g,50,48,20,.42,5);fill(g,'#fff0a8');g.beginPath();g.arc(50,48,35.4,Math.PI*1.05,Math.PI*1.4);ink(g,4,'rgba(255,255,255,.85)')}}})();
+const POT_PIC=new Map();
+/* a drawing as a picture of S by S; c: another drink for the flask (light, plain, dark, surface) */
+function potPic(id,S=192,c){const key=id+S+(c||'');let v=POT_PIC.get(key);if(v)return v;v=document.createElement('canvas');v.width=v.height=S;v.big=true;v.fit=1.62;const g=v.getContext('2d');g.scale(S/100,S/100);g.lineJoin=g.lineCap='round';potDraw[id](g,c);POT_PIC.set(key,v);return v}
+const potUrl=id=>{const v=potPic(id);return v.url||(v.url=v.toDataURL())};
 const PV_IC=new Map(),PV_FACE={k:'',cv:null},pvRgb=s=>{s=String(s||'185,138,255');if(s[0]==='#'){const v=parseInt(s.slice(1,7),16);return[v>>16&255,v>>8&255,v&255]}return s.split(',').map(Number)};
-function pvIcon(id,col){const key=id+'|'+(col||'');let c=PV_IC.get(key);if(c)return c;const a=PV_ART[id];if(!a)return null;c=document.createElement('canvas');c.width=c.height=13;
+function pvIcon(id,col){if(potDraw[id])return potPic(id,96);const key=id+'|'+(col||'');let c=PV_IC.get(key);if(c)return c;const a=PV_ART[id];if(!a)return null;c=document.createElement('canvas');c.width=c.height=13;
   const g=c.getContext('2d'),v=pvRgb(col),sh=k=>'rgb('+v.map(n=>Math.round(clamp(k>1?n+(255-n)*(k-1):n*k,0,255))).join()+')',P={...PVP,x:sh(1),y:sh(1.5),z:sh(.6)};
   a.split('|').forEach((r,j)=>{for(let i=0;i<r.length;i++)if(P[r[i]]){g.fillStyle=P[r[i]];g.fillRect(i,j,1,1)}});PV_IC.set(key,c);return c}
 /* your own weapon as its icon: the game's drawing of it, held up to the right, at three times the size, cut to fit and with the dark line the block icons have */
@@ -70,7 +117,7 @@ function pvPic(q){const down=q.deadT>0||q.respawnT>0,f=partyForm(q),key='pic|'+q
 const pvPx=()=>hudK*dpr,pvSnap=v=>Math.round(v*pvPx())/pvPx();
 function pvT(t,x,y,px,col,o={}){ctx.font=(o.w||700)+' '+px+'px '+UI_FONT;ctx.textAlign=o.a||'left';ctx.textBaseline='alphabetic';ctx.lineJoin='round';if(o.s!==0){ctx.lineWidth=o.s||2.4;ctx.strokeStyle='rgba(6,7,9,.7)';ctx.strokeText(t,x,y,o.m)}ctx.fillStyle=col;ctx.fillText(t,x,y,o.m)}
 /* a picture centred on x, y, about s wide; block icons get a whole number of screen pixels a block, so all blocks are the same size */
-function pvPut(c,x,y,s){if(!c)return;const px=pvPx(),S=c.big?s:Math.max(1,Math.round(s*px/13))*13/px;ctx.imageSmoothingEnabled=!!c.big;ctx.drawImage(c,pvSnap(x-S/2),pvSnap(y-S/2),S,S);ctx.imageSmoothingEnabled=false}
+function pvPut(c,x,y,s){if(!c)return;const px=pvPx(),S=c.big?s:Math.max(1,Math.round(s*px/13))*13/px;ctx.imageSmoothingEnabled=!!c.big;if(c.big)ctx.imageSmoothingQuality='medium';ctx.drawImage(c,pvSnap(x-S/2),pvSnap(y-S/2),S,S);ctx.imageSmoothingEnabled=false}
 /* a rounded shape; r at most half its height */
 function pvCut(x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 /* a soft dark patch behind words that stand on the sky: darkest at x0, gone at x1 (or at both ends, o.mid) */
@@ -89,12 +136,21 @@ function pvKey(k,x,y,z=1){const w=pvKeyW(k,z),h=13*z;pvCut(x,y,w,h,h/2);ctx.fill
 
 /* ---- Top left: you. Your face in three rings, life outside, mana, then stamina; a yellow bubble counts the skill points you have not used. R: the ring's
    radius, nearly the map's (owner 2026-12-23: "larger or almost similar to the size of map") ---- */
+/* the round picture opens the skills page, on every screen (owner 2026-12-24). box: where it was drawn last, in CSS pixels. In third and first person the
+   mouse is the view, so there T is the way */
+const FACEUI={box:null,down:false};
+const faceOn=(cx,cy,more=0)=>{const b=FACEUI.box;if(!b||G.mode!=='play'||G.pvp||G.relax||performance.now()-b.t>500)return false;const r=canvas.getBoundingClientRect();return Math.hypot(cx-r.left-b.x,cy-r.top-b.y)<=b.r+more};
+const faceHot=()=>!touchMode&&!tpWant()&&mouse.sx!==undefined&&faceOn(mouse.sx,mouse.sy);
+/* the press is taken here and the page opens on the click that follows: opened at once, the menu's own tabs would be under the finger as it lifts */
+function faceTap(ev){const f=ev.pointerType==='touch';return FACEUI.down=!(!f&&(ev.button!==0||tpWant())||!faceOn(ev.clientX,ev.clientY,f?4:0))}
+function faceClick(ev){if(!FACEUI.down)return;FACEUI.down=false;if(!faceOn(ev.clientX,ev.clientY,8))return;menuTab='skills';setMode('menu')}
 const PV_ME={p:null,hp:0,gh:0,fl:0,wait:0,t:0},PV_COL={hp:'#ff4d42',low:'#ff7a5c',mana:'#4a9dff',stam:'#5fd76a'};
 function pvVitals(p,x,y,q,mw=190*q,R=57*q){const M=PV_ME,now=performance.now()/1000,dt=Math.min(.1,Math.max(0,now-M.t)),hp=clamp(p.hp/p.s.maxHp,0,1);M.t=now;if(M.p!==p){M.p=p;M.hp=M.gh=hp;M.fl=0}
   if(hp<M.hp-.003){M.fl=1;M.wait=.5}M.hp=hp;M.fl=Math.max(0,M.fl-dt*3.5);if((M.wait-=dt)<=0)M.gh+=(hp-M.gh)*Math.min(1,dt*6);if(M.gh<hp)M.gh=hp;const low=hp<.3&&hp>0,pu=reduced?.5:.5+.5*Math.sin(G.t*7),w=R*.098,g=R*.036,cx=x+R+w/2,cy=y+R+w/2,st=clamp(stamNow(p)/stamMax(p),0,1),rf=R-3*(w+g)+w/2;
   if(low){const h=ctx.createRadialGradient(cx,cy,R*.8,cx,cy,R*1.5);h.addColorStop(0,'rgba(255,60,50,'+(.25+.4*pu).toFixed(2)+')');h.addColorStop(1,'rgba(255,60,50,0)');ctx.fillStyle=h;ctx.fillRect(cx-R*1.5,cy-R*1.5,R*3,R*3)}
   ctx.fillStyle='rgba(6,7,9,.45)';ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.fill();pvRound(pvFace(p),cx,cy,rf,true);if(M.fl>0){ctx.fillStyle='rgba(255,60,40,'+(.5*M.fl).toFixed(2)+')';ctx.beginPath();ctx.arc(cx,cy,rf,0,TAU);ctx.fill()}
   pvRing(cx,cy,R,w,hp,low?PV_COL.low:PV_COL.hp,M.gh);pvRing(cx,cy,R-w-g,w,p.mana/p.s.maxMana,PV_COL.mana);pvRing(cx,cy,R-2*(w+g),w,st,st<.25?'#ffb85a':PV_COL.stam);
+  {const m=ctx.getTransform();FACEUI.box={x:(cx*m.a+m.e)/dpr,y:(cy*m.d+m.f)/dpr,r:(R+w/2)*m.a/dpr,t:performance.now()};if(!G.pvp&&faceHot()){ctx.fillStyle='rgba(6,7,9,.5)';ctx.beginPath();ctx.arc(cx,cy,rf,0,TAU);ctx.fill();pvT('Skills',cx,cy+6*q,26*q,'#fff',{a:'center'})}}
   if(p.sp>0){const t=p.sp>99?'99':String(p.sp),z=R/(48*q),r=(t.length>1?7.6:6.6)*q*z,by=cy+R;ctx.beginPath();ctx.arc(cx,by,r+1.3*q,0,TAU);ctx.fillStyle='rgba(6,7,9,.85)';ctx.fill();ctx.beginPath();ctx.arc(cx,by,r,0,TAU);ctx.fillStyle='#ffd21f';ctx.fill();pvT(t,cx,by+3.6*q*z,20*q*z,'#000',{a:'center',w:700,s:0})}
   // your name and level, then what is working on you, as words alone
   // on two lines where one is too narrow (phones)
@@ -104,9 +160,12 @@ function pvVitals(p,x,y,q,mw=190*q,R=57*q){const M=PV_ME,now=performance.now()/1
   if(G.stage===5)say('Toxin '+Math.floor(p.toxin||0)+'%',(p.toxin||0)>=100?'#ff7a5c':'#b8e060');if(G.boss&&(G.boss.kit||G.stage)===5)say('Load '+Math.floor(p.toxicLoad||0)+'%','#e6d27a');if(G.stage===7)say('Rust '+Math.floor((p.rust||0)+(p.fieldRust||0))+'%','#e0a070');
   Y+=13*q;let lx=X;for(const [t,c] of L){ctx.font='600 '+19*q+'px '+UI_FONT;const tw=ctx.measureText(t).width+8*q;if(lx>X&&lx+tw>X+mw){lx=X;Y+=11*q}pvT(t,lx,Y,19*q,c,{w:600});lx+=tw}
   return Math.max(cy+R+w/2+(p.sp>0?8*q*R/(48*q):0),Y)+8*q}
-/* the party under you: a face with its life round it, the name, and what happened to them */
-function pvParty(p,x,y,q,mw=150*q){for(const o of G.players){if(o===p||!o.s||pvpRival(o))continue;const [st,sc]=partyStatus(o),v=clamp(o.hp/o.s.maxHp,0,1),r=12*q,cx=x+r+2*q,cy=y+r+1*q;ctx.fillStyle='rgba(6,7,9,.45)';ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.fill();pvRound(pvPic(o),cx,cy,r-2.2*q);pvRing(cx,cy,r,2.4*q,v,v>.5?PV_COL.stam:v>.25?'#ffb85a':PV_COL.hp);
-    pvT(o.pname||label(o.char),cx+r+7*q,cy+(st?-.5:3)*q,20*q,o.ai?'#dbe9c8':'#c4ecff',{m:mw});if(st)pvT(st,cx+r+7*q,cy+9.5*q,18*q,sc,{w:600});y+=2*r+7*q}return y}
+/* the party under you, as quiet as it can be (owner 2026-12-24: "minimalist styles ... below rounded profile picture, but keep transparent white font styles"):
+   a small face, the name in white, and a thin line of life under it. The line turns red when they need you; what happened to them stands beside the name */
+function pvParty(p,x,y,q,mw=150*q){const r=8.5*q,X=x+2*r+7*q,w=Math.min(74*q,mw),A=ctx.globalAlpha;for(const o of G.players){if(o===p||!o.s||pvpRival(o))continue;const [st]=partyStatus(o),v=clamp(o.hp/o.s.maxHp,0,1),out=o.deadT>0||o.respawnT>0,low=out||v<=.25,cy=y+r,nm=o.pname||label(o.char);
+    ctx.globalAlpha=A*(out?.6:.92);pvRound(pvPic(o),x+r,cy,r);ctx.font='700 '+21*q+'px '+UI_FONT;const tw=Math.min(mw,ctx.measureText(nm).width);pvT(nm,X,cy+.5*q,21*q,'#fff',{m:mw,s:1.8});if(st)pvT(st,X+tw+6*q,cy+.5*q,18*q,'#fff',{w:600,s:1.8,m:Math.max(40*q,mw-tw)});
+    ctx.fillStyle='rgba(255,255,255,.26)';ctx.fillRect(X,cy+4.5*q,w,1.8*q);ctx.fillStyle=low?'#ff7a6a':'#fff';ctx.fillRect(X,cy+4.5*q,w*(out?0:v),1.8*q);y+=2*r+6*q}
+  ctx.globalAlpha=A;return y}
 
 /* ---- Bottom right: what you can do ---- */
 const PV_USE=new Map();
@@ -114,7 +173,7 @@ const PV_USE=new Map();
 function pvDot(x,y,r,o,q){const now=performance.now()/1000,cd=clamp(o.cd||0,0,1);let u=PV_USE.get(o.k);if(!u)PV_USE.set(o.k,u={cd:0,t:-9,r:-9,m:0});if(cd>u.cd+.12)u.t=now;if(cd<=0){if(u.m>1.5)u.r=now;u.m=0}else u.m=Math.max(u.m,o.sec||0);u.cd=cd;
   const press=reduced?0:clamp(1-(now-u.t)/.16,0,1),back=clamp(1-(now-u.r)/.5,0,1),A=ctx.globalAlpha,dim=cd>0||o.off;ctx.save();ctx.translate(x,y);ctx.scale(1-press*.12,1-press*.12);
   const g=ctx.createLinearGradient(0,-r,0,r);g.addColorStop(0,'rgba(40,43,49,.62)');g.addColorStop(1,'rgba(6,7,9,.62)');ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=o.on?'rgba(243,245,248,.95)':'rgba(226,234,246,.28)';ctx.lineWidth=o.on?1.6:.9;ctx.stroke();
-  if(back>0&&!o.off){ctx.globalAlpha=A*back*.5;ctx.fillStyle='#fff';ctx.fill();ctx.globalAlpha=A}ctx.globalAlpha=A*(dim?.4:1);pvPut(o.i,0,0,r*(o.i&&o.i.big?1.35:1.12));ctx.globalAlpha=A;
+  if(back>0&&!o.off){ctx.globalAlpha=A*back*.5;ctx.fillStyle='#fff';ctx.fill();ctx.globalAlpha=A}ctx.globalAlpha=A*(dim?.4:1);pvPut(o.i,0,0,r*(o.i&&o.i.big?o.i.fit||1.35:1.12));ctx.globalAlpha=A;
   if(o.v!==undefined)pvRing(0,0,r,2*q,o.v,'rgb('+o.col+')',0,0);if(cd>0)pvRing(0,0,r,1.6*q,1-cd,'rgba(226,234,246,.85)',0,0);ctx.restore();
   if(o.sec>1)pvT(String(Math.ceil(o.sec)),x,y+5*q,30*q,'#fff',{a:'center'});if(o.c!==undefined)pvT(String(o.c),x+r*.86,y+r*.98,21*q,'#f3f5f8',{a:'center'});
   pvT(pvKeyName(o.k),x,y-r-4.5*q,23*q,'#f3f5f8',{a:'center',m:2*r+7*q})}
@@ -161,7 +220,7 @@ function pvBoss(e,cx,y,q,mw=430*q){const w=Math.min(W*.4,mw),x=cx-w/2,v=clamp((e
 
 /* ---- What you can do right here, lowest first. With a free mouse the page's own buttons say hop in and the story's line ---- */
 function pvHere(p,bare){const L=[];if(p.deadT>0)return L;
-  if(bare){const d=climbDir(p);if(p.cl)L.push(['E','Let go'],['Space','Jump off'],['W S','Climb up or down']);else if(d&&!climbWhy(p)&&(armOn(p)||!bowNear(p)))L.push(['E',d>0?'Climb the watchtower':'Climb down']);const b=!d&&bunkAt(p);if(p.sit)L.push(['E','Get up']);else if(b)L.push(['E',b.n]);else if(!d&&benchAt(p))L.push(['E','Sit down']);else if(!d&&bunkDoorAt(p))L.push(['E',bunkDoorWord(p)])}
+  if(bare){const d=climbDir(p),v=pieceNow();if(p.cl)L.push(['E','Let go'],['Space','Jump off'],['W S','Climb up or down']);else if(d&&!climbWhy(p)&&(armOn(p)||!bowNear(p)))L.push(['E',d>0?'Climb the watchtower':'Climb down']);const b=!d&&bunkAt(p);if(p.sit)L.push(['E','Get up']);else if(v){/* its sign hangs over it (vxPieceSign); a phone's button has the word */if(touchMode)L.push(['E',pcWord(v)])}else if(b)L.push(['E',b.n]);else if(!d&&benchAt(p))L.push(['E','Sit down']);else if(!d&&bunkDoorAt(p))L.push(['E',bunkDoorWord(p)])}
 
   if(G.story){const n=bare&&storyNear();if(n)L.push(['F',n.label])}else{const g=nearGiver();if(armWord(p))L.push(['E',armWord(p)]);else if(g){const s=(G.side||[]).find(v=>v.id===g.q);L.push(['E','Talk to '+((sideDef(g.q)||{}).giver||'them')+(s&&s.st===0?' about a quest':'')])}else if(nearTalker())L.push(['E','Talk'])}
   if(p.rideWith)L.push(['Space','Hop out']);else if(bare)if(riding(p)){if(seatedWith(p))L.push(['H','Drop them off']);else if(pickUpTarget(p))L.push(['H','Pick up'])}else if(canHopIn(p))L.push(['H','Hop in']);
@@ -197,7 +256,7 @@ function pvStop(p,cx,q){const say=(a,b,c)=>{const y=H*.36;pvShade(cx-260*q,cx+26
   if(G.mp&&net.down)say('Reconnecting','Trying to get back to room '+net.code,'#ffcf65');else if(G.mp&&p.respawnT>0)say('You bled out','Waking at the safehouse in '+Math.ceil(p.respawnT),'#ff8f80');
   else if(G.mp&&p.deadT>0)say('You are down',G.players.some(o=>o.reviveTarget===p.id&&o.reviveProgress>0)?downText(p):p.windDown?'Second Wind in '+Math.ceil(p.deadT):'Crawl to an ally · Bleeding out in '+Math.ceil(p.deadT),'#ff8f80');else if(!G.mp&&p.deadT>0)say('You are down','Second Wind in '+Math.ceil(p.deadT),'#ffcf65')}
 /* page elements: with a mouse the party and the quests are in the menu (and the party in small under you), so only the chat's lines stay, at bottom left */
-function pvPanels(){const a=$('party');if(a&&!a.hidden)a.hidden=true;if(qlist&&!qlist.hidden)qlist.hidden=true;PARTY_H=QLIST_H=0;const k=hudK*.8,h=chatEl&&!chatEl.hidden?chatEl.offsetHeight:0;drawChat(14/.8,(H*hudK-h*k-12)/k,240,k)}
+function pvPanels(){const a=$('party');if(a&&!a.hidden)a.hidden=true;if(qlist&&!qlist.hidden)qlist.hidden=true;PARTY_H=QLIST_H=0;const k=hudK*.8,h=chatEl&&!chatEl.hidden?chatEl.offsetHeight:0;drawChat(14/.8,(H*hudK-h*k-12)/k,320,k)}
 /* one HUD for every view with a mouse (owner 2026-12-23: minimal). Touch screens: hudTouch below */
 function hudPovAll(){const p=G.p,q=clamp(W/1040,.8,1.15),tp=tpWant(),bare=povBare(),cx=W/2,n=nightness(G.hour);ctx.setTransform(dpr*hudK,0,0,dpr*hudK,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=false;
   if(tp)pvMark(q);pvPanels();let y=pvVitals(p,14*q,12*q,q);y=pvParty(p,16*q,y,q);if(G.mp)pvRoom(p,16*q,y,q);

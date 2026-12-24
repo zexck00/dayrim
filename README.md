@@ -35,13 +35,13 @@ Open http://localhost:8080, choose a character and press **Play online**. To try
 | Z | Heal |
 | B | Ultimate, when the rage gauge is full |
 | E | Talk to people, climb the castle's watchtower, or lock on to the nearest enemy |
-| F | Talk to a quest giver, hold to revive, otherwise the flashlight (Voxel graphics) |
+| F | Talk to a quest giver, hold to revive, otherwise the flashlight |
 | V | Camera view: Normal, Close up, Closest, and Third person (on a computer in Voxel) |
 | Space | Dodge |
 | Hold Shift | Sprint: 1.5 times as fast, costs mana, stops while attacking or shielding. On touch, drag the stick far out. |
 | Tab or mouse wheel | Change weapon |
 | 1, 2, 3 | Potion, Fast Pill, Magic Pill |
-| T | Skills and menu |
+| T | Skills and menu. A tap or click on your round picture opens Skills too; in third and first person the mouse is busy looking round, so press T there. |
 | R | Shop, gym and travel, at the safehouse |
 | J | Follow the next side quest. After the last one it follows the stage goal again. |
 | K | Quests: the stage goal and side quests. Track picks what the HUD line and arrow follow. |
@@ -65,7 +65,7 @@ In the third-person view some keys differ. Click the game to look around with th
 The camera holds its angle when something stands behind you: whatever is in the way turns see-through instead.
 | [ and ] | Mouse speed |
 
-Touch controls appear on phones and tablets in portrait and landscape. Drag on the game view to move; a temporary stick shows the direction. Aim is automatic. Hold Attack or Shield to keep using it, and hold Revive beside a downed ally or the wounded scout. The combat buttons show cooldowns, ultimate charge and common unavailable states; the nearby Revive button is highlighted. Every character gets an **Ability** button above the others: tap it to ready the ability, then tap it again to use it. While a spot or line is armed, drag with a second finger (or on the right half of the screen) to place it. Tap More for Weapon and Special, or Menu for skills and other options. The **2× damage** button consumes a Magic Pill and doubles damage for 20 seconds. **Spell** uses mana for an attack; the three asset villains use their moderate attack instead.
+Touch controls appear on phones and tablets in portrait and landscape. Drag on the lower left of the screen to move; a temporary stick shows the direction. Drag anywhere else on the picture to look or aim, like the mouse on a computer; the view stays where you leave it when you lift your finger. Seen from above, aim is automatic until you first touch the picture, and an attack still finds an enemy close to where you aim. Hold Attack or Shield to keep using it, and drag from the button to turn at the same time, and hold Revive beside a downed ally or the wounded scout. The combat buttons show cooldowns, ultimate charge and common unavailable states; the nearby Revive button is highlighted. Every character gets an **Ability** button above the others: tap it to ready the ability, then tap it again to use it. While a spot or line is armed, drag with a second finger (or on the right half of the screen) to place it. Tap More for Weapon and Special, or Menu for skills and other options. The **2× damage** button consumes a Magic Pill and doubles damage for 20 seconds. **Spell** uses mana for an attack; the three asset villains use their moderate attack instead.
 
 At the safehouse, open the menu and choose **Weapons** to upgrade an owned weapon. The two upgrades cost 80 and 180 gold; the menu shows tier progress, compares effects before purchase and explains unavailable upgrades. Necromancer, Void Empress and Toxin Alchemist upgrade their signature moves instead. At the final tier, pistols and bows pierce one additional enemy, shields interrupt ordinary enemy wind-ups, and healing weapons can restore a nearby ally on a hit.
 

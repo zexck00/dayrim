@@ -12,12 +12,13 @@
    Since the owner's request of 2026-12-22 (b5, b6) the hall has an inside of its own, apart from the stone outside: panelled walls and a
    boarded ceiling under the slates, a back door in the north wall, and in its north-east corner the way into the tower.
    Drawing only: the stations open the haven's own menus (effects3d.js vxSafe). */
-import {BufferGeometry,BufferAttribute,Group,Mesh} from '../vendor/three.module.js';
+import {BufferGeometry,BufferAttribute,Group,Mesh,MeshLambertMaterial} from '../vendor/three.module.js';
 import {joinMat,veilMat,PVW} from './joined.js';
 import {rigBase,CHAR_GLOW} from './voxel.js';
 import {weld} from './animals.js';
-import {GROUND} from './weather.js';
+import {GROUND,thinMaterial} from './weather.js';
 import {FLU,flameBunch} from './fires.js';
+import {potGeo} from './potions.js';
 /* A fire on something that holds it (a wall iron, a bowl, a candle): the owner's inferno flame in both castles (his request, 2026-12-22), and the old
    blocks until his picture has loaded. s: the size of the old block, whose foot is where the flame stands. */
 const inferno=(M,g,x,y,z,s)=>{const B=M.bunch||(M.bunch=new Map());let f=B.get(g);if(!f){f=flameBunch(g);B.set(g,f);M.flames.push(f);const d=M.dispose;M.dispose=()=>{d();f.dispose()}}f.userData.add(x,y,z-s*.6,s*(s>12?2.5:s>4.5?2.9:2.3),'inferno',s>12?'dance':'idle',M.flames.length*.37%3)};
@@ -39,9 +40,9 @@ export const houseAt=w=>w<HOUSE.w?HOUSE.small:HOUSE;
 /* the watchtower, from its own middle (WATCH in game.js; test-three checks the two against each other): the shaft, the platform's edge, its
    height, where the ladder hangs and where a climber stands under it, all on the side across from the door; in: the shaft's radius; door: half the doorway's width */
 export const TOWER={r:64,in:52,crown:66,h:400,ladder:47,foot:34,door:26,doorH:84};
-/* floating icons, block by block: [w,d,h,colour,x,y,z(centre),glow] */
+/* floating icons, block by block: [w,d,h,colour,x,y,z(centre),glow]; the shop's is a potion (potions.js): [which, x, y, z(foot), size] */
 const HOUSE_ICONS={
-  shop:[[7,7,8,0xd83a3a,0,0,0,1],[8,8,2,0xa82a2a,0,0,-4],[3,3,4,0xe8e0d0,0,0,6],[3.6,3.6,1.6,0x8a6a40,0,0,8.6],[2,7.4,2,0xff9a8a,0,0,1,1]],
+  shop:[['flask',0,0,-9,1.1]],
   weapons:[[2.4,1.4,16,0xc8d0d8,0,0,3,1],[1,1.6,13,0xffffff,0,0,4,1],[9,2.4,1.8,0xd9a22a,0,0,-5.6],[2,2,5,0x6a4a2a,0,0,-9],[2.8,2.8,2,0xd9a22a,0,0,-12.4]],
   gym:[[14,1.8,1.8,0xa8b0b8,0,0,0],[3,6,6,0x3a3a44,-6,0,0],[3,6,6,0x3a3a44,6,0,0],[1.6,7,7,0x55555e,-8.4,0,0],[1.6,7,7,0x55555e,8.4,0,0]],
   tower:[[3.4,3,9,0xf0c84a,0,0,-4,1],[13,3,3,0xd9a22a,0,0,1.8,1],[8.4,3,3,0xf0c84a,0,0,4.6,1],[3.8,3,3,0xffe9a0,0,0,7.4,1]],
@@ -49,16 +50,20 @@ const HOUSE_ICONS={
 };
 /* Static blocks of one group joined into at most three meshes: floor stones, everything else, and what glows. Each corner keeps its own colour
    (joinMat in joined.js), so a castle of three thousand blocks costs a few dozen draw calls (until 2026-12-13 one mesh per colour, 240 of them).
-   mats: [floor, rest, glow]. keep: meshes left alone (animated ones). Returns the new geometries, for dispose. */
+   mats: [floor, rest, glow]. keep: meshes left alone (animated ones). A turned thing (pot) brings its own colours. Returns the new geometries, for dispose. */
 function mergeParts(group,mats,floor=[],keep){const by=new Map(),made=[];
   for(const m of group.children.slice()){if(!m.isMesh||m.children.length||(keep&&keep.has(m))||!m.geometry.index)continue;m.updateMatrix();const k=m.material.isMeshBasicMaterial?2:floor.includes(m.material.color.getHex())?0:1;if(!by.has(k))by.set(k,[]);by.get(k).push(m)}
   for(const [kind,ms] of by){let nv=0,ni=0;for(const m of ms){nv+=m.geometry.attributes.position.count;ni+=m.geometry.index.count}
     const P=new Float32Array(nv*3),N=new Float32Array(nv*3),K=new Uint8Array(nv*3),L=new Uint8Array(nv*2),I=new Uint32Array(ni);let v=0,k=0;
     for(const m of ms){const g=m.geometry.clone().applyMatrix4(m.matrix),p=g.attributes.position.array,n=g.attributes.normal.array,ix=g.index.array,c=m.material.color,e=v+g.attributes.position.count;P.set(p,v*3);N.set(n,v*3);for(let q=0;q<ix.length;q++)I[k+q]=ix[q]+v;
-      for(let q=v;q<e;q++){K[q*3]=c.r*255+.5;K[q*3+1]=c.g*255+.5;K[q*3+2]=c.b*255+.5;L[q*2]=CHAR_GLOW*255+.5;L[q*2+1]=kind===2?255:0}v=e;k+=ix.length;g.dispose();group.remove(m)}
+      for(let q=v;q<e;q++){K[q*3]=c.r*255+.5;K[q*3+1]=c.g*255+.5;K[q*3+2]=c.b*255+.5;L[q*2]=CHAR_GLOW*255+.5;L[q*2+1]=kind===2?255:0}if(g.attributes.lit){K.set(g.attributes.color.array,v*3);L.set(g.attributes.lit.array,v*2);for(let q=v*3;q<e*3;q++)N[q]/=127}v=e;k+=ix.length;g.dispose();group.remove(m)}
     const geo=new BufferGeometry();geo.setAttribute('position',new BufferAttribute(P,3));geo.setAttribute('normal',new BufferAttribute(N,3));geo.setAttribute('color',new BufferAttribute(K,3,true));geo.setAttribute('lit',new BufferAttribute(L,2,true));geo.setIndex(new BufferAttribute(I,1));
     const one=new Mesh(geo,mats[kind]);one.castShadow=kind<2;group.add(one);made.push(geo)}
   return made}
+/* a bottle, a jar, a mug (potions.js) on its foot at x, y, z, in a group that mergeParts joins. s: its size, a: the way its label looks, n: its sides */
+const POT=new MeshLambertMaterial(),pot=(g,kind,x,y,z,s=1,a=0,n=9,col)=>{const m=new Mesh(potGeo(kind,n,col),POT);m.position.set(x,y,z);m.rotation.z=a;m.scale.setScalar(s);g.add(m);return m};
+/* the size at which each fits a shelf 13 units high */
+const POT_FIT={flask:.58,tonic:.55,jarFast:.58,jarMagic:.58};
 /* The Dread Keep's flag (owner request 2026-12-18, laid out in Sculta first): ten strips of dark red cloth with a black hem and a swallowtail,
    and the villains' mark on both faces, a horned skull with burning eyes (H horn, S bone, E eye). Each block keeps its strip as userData.k
    (0 to 4, the old five-strip scale) so poseHouse ripples the cloth and the mark together. Until then five loose slabs and a white square. */
@@ -203,12 +208,12 @@ export function houseModel(fac,w0){
     for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]])part(inner,4,4,62,L.wood,B.x+a*bw/2,B.y+b*bl/2,31);part(inner,bw+8,bl+8,4,sh,B.x,B.y,64);for(const s of [-1,1])part(inner,bw+8,2,12,sh,B.x,B.y+s*(bl/2+4),57);part(inner,14,3,14,L.emblem,B.x,B.y-bl/2+3,42);part(inner,18,18,18,L.wood,B.x+bw/2+16,B.y-bl/2+10,9);flame(inner,B.x+bw/2+16,B.y-bl/2+10,22,4.4)}
   // ---- stations: shop counter, weapon wall and anvil, training ground, a lectern to save at; each has a glowing floor tile ----
   const S={};for(const s of A.stations)S[s.k]=s;
-  {const s=S.shop,x=s.x+30;part(inner,16,78,22,L.wood,x,s.y,11);part(inner,20,82,3,L.trim,x,s.y,23.5);for(let k=0;k<7;k++){const c=[0xd83a3a,0x3ac85a,0x4a8ae0,0xe8c95c,0xb060e0][k%5];part(inner,6,6,8,c,x,s.y-30+k*10,29,1);part(inner,2.6,2.6,4,0xe8e0d0,x,s.y-30+k*10,35)}for(let j=0;j<3;j++){part(inner,12,84,3,L.dark,eX-7,s.y,14+j*13);for(let k=0;k<9;k++)part(inner,7,6,8,[0xc86a3a,0x5a8a4a,0x8a5ac0,0xd8b04a,0x4a7ac0][(k+j*2)%5],eX-8,s.y-36+k*9,19.5+j*13,(k+j)%4===0?1:0)}for(const q of [-1,1])part(inner,14,4,48,L.wood,eX-7,s.y+q*43,24)}
+  {const s=S.shop,x=s.x+30;part(inner,16,78,22,L.wood,x,s.y,11);part(inner,20,82,3,L.trim,x,s.y,23.5);for(let k=0;k<8;k++){const q=['flask','tonic','jarFast','coins','flask','jarMagic','tonic','flask'][k];pot(inner,q,x-(k%2?2:-1),s.y-35+k*10,25,q==='coins'?1:POT_FIT[q]*1.2,Math.PI+(hash(k,3)-.5)*.5,12)}for(let j=0;j<3;j++){part(inner,12,84,3,L.dark,eX-7,s.y,14+j*13);for(let k=0;k<9;k++){const q=['jarFast','flask','tonic','jarMagic'][(k+j*2)%4];pot(inner,q,eX-8,s.y-36+k*9,15.5+j*13,POT_FIT[q]*.88,Math.PI+(hash(k,j)-.5)*.6,8)}}for(const q of [-1,1])part(inner,14,4,48,L.wood,eX-7,s.y+q*43,24)}
   {const s=S.weapons,x=wX+5;part(inner,6,96,44,L.wood,x,s.y,24);for(let k=0;k<8;k++){const y=s.y-38+k*11,c=[0xd0d8e0,0xb02020,0xa8b0b8,L.trim][k%4];part(inner,3,2.6,30,c,x+5,y,28);part(inner,3.4,8,2.6,L.trim,x+5,y,k%2?38:16)}part(inner,20,12,8,0x3a3a44,s.x-20,s.y-26,17);part(inner,11,8,13,0x2c2c34,s.x-20,s.y-26,6.5);part(inner,26,14,4,0x4a4a55,s.x-20,s.y-26,22);part(inner,26,26,18,st[3],s.x-22,s.y+38,9);flame(inner,s.x-22,s.y+38,24,11,0xff8a2a)}
   {const s=S.gym,c=evil?0x8a7a6a:0xc8a070;for(const [a,b] of [[34,-26],[40,22]]){part(inner,5,5,44,L.wood,s.x+a,s.y+b,22);part(inner,15,18,24,c,s.x+a,s.y+b,30);part(inner,11,11,11,c,s.x+a,s.y+b,49);part(inner,4,40,4,L.wood,s.x+a,s.y+b,36);part(inner,2,8,8,0xc83a30,s.x+a-8,s.y+b,30)}for(let k=0;k<4;k++){part(inner,8,22,4,0x55555e,s.x-14+k*13,s.y+38,8);part(inner,7,9,9,0x2c2c34,s.x-14+k*13,s.y+30,6);part(inner,7,9,9,0x2c2c34,s.x-14+k*13,s.y+46,6)}part(inner,70,96,.6,evil?0x3a2018:0xb89858,s.x+10,s.y+4,1.6)}
   {const s=S.save,y=s.y-26;part(inner,26,26,5,st[3],s.x,y,3);part(inner,12,12,28,st[0],s.x,y,18);part(inner,30,22,4,L.trim,s.x,y,34).rotation.x=.3;part(inner,13,17,3,0xf4ecd8,s.x-6.6,y,38).rotation.x=.3;part(inner,13,17,3,0xe8dcc0,s.x+6.6,y,38).rotation.x=.3;for(const q of [-1,1]){part(inner,4,4,34,L.trim,s.x+q*22,y,17);flame(inner,s.x+q*22,y,38,4.6,evil?0xb02aff:0x6ab0ff)}}
   for(const s of A.stations){part(inner,30,30,.5,L.trim,s.x,s.y,2.2);part(inner,24,24,.6,s.col,s.x,s.y,2.5,1)}
-  M.icons=[];for(const s of A.stations){const g=new Group();g.position.set(s.x,s.y,48);inner.add(g);for(const b of HOUSE_ICONS[s.k])part(g,b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7]);M.icons.push({g,s})}
+  M.icons=[];for(const s of A.stations){const g=new Group();g.position.set(s.x,s.y,48);inner.add(g);for(const b of HOUSE_ICONS[s.k])b.length===5?pot(g,b[0],b[1],b[2],b[3],b[4],0,16):part(g,b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7]);M.icons.push({g,s})}
   // ---- along the walls: shelves under the windows, armour by the gate, benches, plants (villains: jars, cages, bones) ----
   const shelf=(g,s,y)=>{const x=s*(hx-T-7);part(g,14,60,42,evil?0x1c1614:L.dark,x,y,21);for(let j=0;j<3;j++)for(let b=0;b<8;b++){const i=(j*3+b+Math.round(y))&3,c=evil?[0xe8e0d0,0x3a8a3a,0x6a2a8a,0x8a1a1a][i]:[0x9a3030,0x2a4a8a,0x2a6a3a,0xc8a050][i];part(g,4,evil&&!i?5:6,9+((b*5+j)%3),c,x-s*7,y-24.5+b*7,8+j*13.4,evil&&(i===1||i===2)?1:0)}};
   shelf(gW,-1,-hy*.18);shelf(gE,1,hy*.12);if(big){shelf(gW,-1,hy*.72);shelf(gW,-1,-hy*.44)}
@@ -241,10 +246,11 @@ export function houseModel(fac,w0){
   const made=[].concat(...[gN,gW,gS,gE,cN,cS,roof,inner,grounds,out,doorL,doorR,...M.back,...M.icons.map(q=>q.g)].map(g=>mergeParts(g,own,L.floor,keep)),...glass.map(g=>mergeParts(g,[G0,G0,G0]))),d0=M.dispose;
   glass.forEach(g=>g.children.forEach(m=>{m.castShadow=false}));M.dispose=()=>{d0();made.forEach(g=>g.dispose());own.concat(G0).forEach(m=>m.dispose())};
   return M}
-/* in the third-person view the light stone fills the picture, and in full sun it burned out to white: darker there (floor, the rest) */
-const HOUSE_PV={hero:[.62,.86],villain:[1,1.1]};
+/* in the third-person view the light stone fills the picture, and in full sun it burned out to white: darker there (floor, the rest). From above the castle's floor
+   did the same around noon (Z-270) */
+export const HOUSE_PV={hero:[.62,.86],villain:[1,1.1]},HOUSE_TOP={hero:[.7,.94],villain:[1,1]};
 export function poseHouse(M,h,t){M.root.position.set(h.x,h.y,0);M.root.rotation.z=0;M.root.scale.setScalar(1);M.root.visible=true;
-  if(M.pvT!==PVW.on){M.pvT=PVW.on;const [f,o]=PVW.on?HOUSE_PV[M.fac]:[1,1];M.tint[0].color.setScalar(f);M.tint[1].color.setScalar(o)}
+  if(M.pvT!==PVW.on){M.pvT=PVW.on;const [f,o]=(PVW.on?HOUSE_PV:HOUSE_TOP)[M.fac];M.tint[0].color.setScalar(f);M.tint[1].color.setScalar(o)}
   const dt=M.lastT===null?1:Math.min(.1,Math.max(0,t-M.lastT));M.lastT=t;const ease=k=>Math.min(1,dt*k);
   // both leaves swing in for someone coming in and out for someone leaving, then shut behind them
   M.doorA+=((h.door||0)-M.doorA)*ease(5);M.doors[0].rotation.z=-M.doorA*1.6;M.doors[1].rotation.z=M.doorA*1.6;M.backA=(M.backA||0)+((h.back||0)-(M.backA||0))*ease(5);M.back[0].rotation.z=M.backA*1.6;M.back[1].rotation.z=-M.backA*1.6;
@@ -313,12 +319,13 @@ export function poseTower(M,h,t){M.root.position.set(h.x,h.y,0);M.root.rotation.
   M.icon.visible=!!h.near;M.icon.position.z=62+Math.sin(t*2.2)*2.5;M.icon.rotation.z=t*1.3}
 /* ---- The barracks (owner request 2026-12-22: "a small, simple classic home at or near the map centre"): plaster and dark timber under a
    shingle roof with its ridge from west to east, a chimney, one door in the south wall that opens and closes (h.door). Inside: two beds, a hearth, a potion shelf, a
-   counter, a board and a table with benches. Sizes and places from BUNK in game.js (test-three checks the two against each other) ---- */
+   counter, a board and a table with benches. Sizes and places from BUNK in game.js (test-three checks the two against each other). fur: the house the owner's
+   furniture stands in (src/pieces.js PC_ROOM, three/pieces.js): no beds, table or barrels of its own, and the north window makes room for the bookshelf ---- */
 export const BARRACKS={w:240,d:180,t:10,door:64,h:78,spots:[['bed',-88,-40],['bed',-88,40],['shelf',16,-54],['shop',80,-30],['board',82,46]]};
-export function barracksModel(fac){const M=rigBase(),{part}=M,evil=fac==='villain',B=BARRACKS;M.bunk=1;M.fac=evil?'villain':'hero';M.inner.position.z=0;M.body.position.z=0;M.lastT=null;M.flames=[];
+export function barracksModel(fac,fur=false){const M=rigBase(),{part}=M,evil=fac==='villain',B=BARRACKS;M.bunk=1;M.fac=evil?'villain':'hero';M.inner.position.z=0;M.body.position.z=0;M.lastT=null;M.flames=[];
   const C=evil?{wall:[0x4a444c,0x423c46],beam:0x1e1814,stone:[0x3c3f48,0x33363e],roof:[0x2a2028,0x33262e,0x221a22],floor:[0x3a2c26,0x32251f],wood:0x3a2a22,dark:0x1c1512,cloth:0x7a1010,sheet:0xb8a890,glass:0xff6a2a,trim:0x8a1a1a,fire:0x3cae54}
       :{wall:[0xe6d8b8,0xdccca8],beam:0x6a4426,stone:[0xa89c88,0x968a78],roof:[0x9a4a30,0x8a4029,0xa85638],floor:[0xa87a4a,0x9a6e42],wood:0x8a6038,dark:0x5a3a22,cloth:0x3a5ab0,sheet:0xf0e8d6,glass:0xffdf9a,trim:0xd9a22a,fire:0xff8a2a};
-  const inner=M.inner,sub=()=>{const q=new Group();inner.add(q);return q},front=sub(),roof=sub(),beam=beamKit(part),hx=B.w/2,hy=B.d/2,H=B.h,t=B.t,rise=58;M.front=front;M.roof=roof;
+  const inner=M.inner,sub=()=>{const q=new Group();inner.add(q);return q},front=sub(),roof=sub(),gear=sub()/* what thins out before the lens */,beam=beamKit(part),hx=B.w/2,hy=B.d/2,H=B.h,t=B.t,rise=58;M.front=front;M.roof=roof;
   const flame=(g,x,y,z,s,c)=>{inferno(M,g,x,y,z,s);const m=part(g,s,s,s*1.3,c||C.fire,x,y,z,1);M.flames.push(m);return m};
   // floor boards, a doorstep and a rug
   for(let i=0;i<10;i++)for(let j=0;j<3;j++)part(inner,(B.w-t*2)/3-.5,(B.d-t*2)/10-.5,1,C.floor[(i+j)%2],-hx+t+(j+.5)*(B.w-t*2)/3,-hy+t+(i+.5)*(B.d-t*2)/10,.5);
@@ -327,7 +334,7 @@ export function barracksModel(fac){const M=rigBase(),{part}=M,evil=fac==='villai
   const wall=(g,u0,u1,at,horiz)=>{const w=u1-u0,c=(u0+u1)/2,box=(ww,tt,hh,col,u,z,gw,off=0)=>horiz?part(g,ww,tt,hh,col,u,at+off,z,gw):part(g,tt,ww,hh,col,at+off,u,z,gw);box(w,t,14,C.stone[0],c,7);const n=Math.max(1,Math.round(w/40));for(let i=0;i<n;i++){box(w/n,t-2,H-14,C.wall[i%2],u0+(i+.5)*w/n,14+(H-14)/2)}
     for(let i=0;i<=n;i++)box(6,t+1.6,H,C.beam,Math.min(u1-3,Math.max(u0+3,u0+i*w/n)),H/2);box(w,t+1.2,5,C.beam,c,42);box(w,t+2.4,6,C.beam,c,H-3);return box};
   const win=(box,u)=>{box(26,t+3,26,C.beam,u,56);box(21,t+4,21,C.glass,u,56,1);box(2.4,t+5,21,C.beam,u,56);box(21,t+5,2.4,C.beam,u,56);box(30,t+8,3,C.stone[1],u,42)};
-  {const n=wall(inner,-hx,hx,-hy+t/2,true);win(n,72);const w=wall(inner,-hy,hy,-hx+t/2,false);win(w,0);const e=wall(front,-hy,hy,hx-t/2,false);win(e,10);
+  {const n=wall(inner,-hx,hx,-hy+t/2,true);win(n,fur?54:72);const w=wall(inner,-hy,hy,-hx+t/2,false);win(w,0);const e=wall(front,-hy,hy,hx-t/2,false);win(e,10);
     for(const s of [-1,1])win(wall(front,Math.min(s*B.door/2,s*hx),Math.max(s*B.door/2,s*hx),hy-t/2,true),s*78)}
   // the door hangs on its west post and swings outward (poseBarracks); lamp and sign beside it
   part(front,B.door+8,t+3,8,C.beam,0,hy-t/2,H-8);for(const s of [-1,1])part(front,5,t+3,H-10,C.dark,s*(B.door/2+1),hy-t/2,(H-10)/2);
@@ -342,23 +349,23 @@ export function barracksModel(fac){const M=rigBase(),{part}=M,evil=fac==='villai
   {const x=-40,y=-hy+t;part(inner,44,16,5,C.stone[1],x,y+8,3);for(const s of [-1,1])part(inner,8,12,34,C.stone[0],x+s*17,y+6,20);part(inner,46,15,6,C.stone[1],x,y+7,40);part(inner,28,10,H-44,C.stone[0],x,y+4,43+(H-44)/2);part(inner,26,2,30,0x17120f,x,y+1,20);for(let k=0;k<3;k++)part(inner,20-k*3,5,5,C.dark,x+(k-1)*3,y+6+k%2*4,7+k*3.4);for(let k=0;k<3;k++)flame(inner,x+(k-1)*7,y+8,15+k%2*4,8);
     part(inner,26,14,H+50,C.stone[1],x,-hy-6,(H+50)/2);part(inner,32,20,6,C.stone[0],x,-hy-6,H+50);for(let k=0;k<3;k++)part(inner,5,5,6,[C.trim,C.sheet,C.cloth][k],x-12+k*12,y+8,46)}
   // two beds along the west wall, their heads to the north; a cover lies flat on each and rises over whoever sleeps there (h.beds)
-  M.covers=[];for(const y of [-40,40]){const x=-88,w=42,d=78;part(inner,w,d,7,C.wood,x,y,7);part(inner,w-4,d-5,7,C.sheet,x,y,13);part(inner,w-10,14,5,0xffffff,x,y-d/2+11,18);
+  M.covers=[];if(!fur)for(const y of [-40,40]){const x=-88,w=42,d=78;part(inner,w,d,7,C.wood,x,y,7);part(inner,w-4,d-5,7,C.sheet,x,y,13);part(inner,w-10,14,5,0xffffff,x,y-d/2+11,18);
     part(inner,w+2,4,34,C.dark,x,y-d/2+1,17);part(inner,w-8,4.6,8,C.wood,x,y-d/2+1.4,26);part(inner,w+2,4,20,C.dark,x,y+d/2-1,10);for(const a of [-1,1])for(const b of [-1,1])part(inner,4,4,b<0?37:23,C.dark,x+a*w/2,y+b*(d/2-1),b<0?18.5:11.5);
     const flat=sub(),up=sub();part(flat,w-1,d*.66,2.4,C.cloth,x,y+d*.15,17.4);part(flat,w-.4,6,2.8,C.trim,x,y-d*.16,17.6);
     part(up,w+1,d*.56,20,C.cloth,x,y+d*.2,25);part(up,w-7,d*.52,4,C.cloth,x,y+d*.2,36.4);part(up,w+1.6,5,20.6,C.trim,x,y-d*.075,25);up.visible=false;M.covers.push([flat,up])}
   // the potion shelf, between the hearth and the window
-  {const x=17,y=-hy+t+6;part(inner,46,3,50,C.dark,x,y-4,30);for(const s of [-1,1])part(inner,3,12,54,C.wood,x+s*23,y,28);for(let j=0;j<3;j++){part(inner,46,12,2.6,C.wood,x,y,12+j*16);for(let k=0;k<5;k++){const c=[0xe04848,0x4a8ae0,0xc88cff,0x8ad85a][(k+j)%4];part(inner,5,5,6.4,c,x-17+k*8.6,y+1,16.6+j*16,1);part(inner,2.2,2.2,3.4,C.sheet,x-17+k*8.6,y+1,21.4+j*16)}}}
+  {const x=17,y=-hy+t+6;part(gear,46,3,50,C.dark,x,y-4,30);for(const s of [-1,1])part(gear,3,12,54,C.wood,x+s*23,y,28);for(let j=0;j<3;j++){part(gear,46,12,2.6,C.wood,x,y,12+j*16);/* jars of pills below, tonics in the middle, the flasks of life on top */for(let k=0;k<5;k++){const q=j===2?'flask':j===1?'tonic':k%2?'jarMagic':'jarFast';pot(gear,q,x-17.4+k*8.7,y+1,13.3+j*16,POT_FIT[q]*(j===1?1.06:1),Math.PI/2+(hash(k,j+7)-.5)*.6)}}}
   // the counter by the east wall, with goods behind it, and the board with your progress
-  part(inner,14,62,24,C.wood,99,-32,12);part(inner,18,66,3,C.dark,98,-32,25);for(let k=0;k<4;k++)part(inner,7,7,7,[C.trim,0xe04848,C.sheet,0x5a8a4a][k],99,-52+k*13,30,k===1?1:0);
+  part(gear,14,62,24,C.wood,99,-32,12);part(gear,18,66,3,C.dark,98,-32,25);for(let k=0;k<(fur?5:6)/* the owner's books lie at its south end */;k++){const q=['flask','coins','tonic','jarFast','jarMagic','flask'][k];pot(gear,q,97+(k%2)*3,-57+k*10,26.5,q==='coins'?1:POT_FIT[q]*1.15,Math.PI+(hash(k,5)-.5)*.6,11)}
   part(inner,3,38,30,C.dark,hx-t-2,46,52);part(inner,3.6,33,25,0xd8b888,hx-t-2.4,46,52);for(let k=0;k<4;k++)part(inner,4.2,10,8,[C.sheet,0xffe9a0,C.sheet,0x9ad0a0][k],hx-t-3,46+(k%2?8:-8),k<2?58:46);
   // the table with its benches, mugs and a candle; sacks and a barrel in the corners
-  part(inner,62,24,4,C.wood,0,14,25);for(const s of [-1,1]){part(inner,5,20,23,C.dark,s*25,14,12);part(inner,56,9,3,C.wood,0,14+s*22,14);for(const q of [-1,1])part(inner,4,8,13,C.dark,q*22,14+s*22,7)}
-  for(let k=0;k<4;k++)part(inner,4.4,4.4,5,k%2?C.trim:C.stone[1],-21+k*14,14+(k%2?6:-6),29.6);part(inner,3.4,3.4,7,C.sheet,2,14,30.4);flame(inner,2,14,36.4,3.2);
-  for(const [x,y,s] of [[92,-70,18],[70,-72,13],[-52,72,14]]){part(inner,s,s,s*1.3,C.wood,x,y,s*.65);part(inner,s+1.2,s+1.2,2,C.stone[1],x,y,s*.35);part(inner,s+1.2,s+1.2,2,C.stone[1],x,y,s)}
-  const keep=new Set(M.flames),own=[joinMat(),joinMat(),joinMat()],made=[].concat(...[inner,front,roof,leaf,...M.covers.flat()].map(q=>mergeParts(q,own,C.floor,keep))),d0=M.dispose;M.tint=own;M.dispose=()=>{d0();made.forEach(q=>q.dispose());own.forEach(m=>m.dispose())};
+  if(!fur)part(inner,62,24,4,C.wood,0,14,25);if(!fur)for(const s of [-1,1]){part(inner,5,20,23,C.dark,s*25,14,12);part(inner,56,9,3,C.wood,0,14+s*22,14);for(const q of [-1,1])part(inner,4,8,13,C.dark,q*22,14+s*22,7)}
+  const top=fur?28.1:27;for(let k=0;k<4;k++)pot(gear,'mug',-21+k*14,14+(k%2?6:-6),top,1.05,k*2.3+.6,10,k%2?C.wood:undefined);pot(gear,'candle',2,14,top,1,0,10);flame(inner,2,14,top+9.4,3.2);
+  if(!fur)for(const [x,y,s] of [[92,-70,18],[70,-72,13],[-52,72,14]]){part(inner,s,s,s*1.3,C.wood,x,y,s*.65);part(inner,s+1.2,s+1.2,2,C.stone[1],x,y,s*.35);part(inner,s+1.2,s+1.2,2,C.stone[1],x,y,s)}
+  const keep=new Set(M.flames),own=[0,1,2].map(()=>thinMaterial(joinMat(),false)),thin=thinMaterial(joinMat()),made=[].concat(...[inner,front,roof,leaf,...M.covers.flat()].map(q=>mergeParts(q,own,C.floor,keep)),mergeParts(gear,[thin,thin,thin],[],keep)),d0=M.dispose;M.tint=[own[0],own[1],thin];M.dispose=()=>{d0();made.forEach(q=>q.dispose());[...own,thin].forEach(m=>m.dispose())};
   return M}
 export function poseBarracks(M,h,t){M.root.position.set(h.x,h.y,0);M.root.rotation.z=0;M.root.scale.setScalar(1);M.root.visible=true;
-  if(M.pvT!==PVW.on){M.pvT=PVW.on;const [f,o]=PVW.on?HOUSE_PV[M.fac]:[1,1];M.tint[0].color.setScalar(f);M.tint[1].color.setScalar(o)}
+  if(M.pvT!==PVW.on){M.pvT=PVW.on;const [f,o]=PVW.on?HOUSE_PV[M.fac]:[1,1];M.tint[0].color.setScalar(f);M.tint[1].color.setScalar(o);M.tint[2].color.setScalar(o)}
   const cut=!!h.inside&&!h.shut;M.roof.visible=M.front.visible=!cut;poseFlames(M,t);
   // the door: 1 shut, 0 open (about 110 degrees, outward); it swings in a third of a second and shuts with a knock
   const to=h.door?1:0,dt=M.doorT===undefined?9:Math.max(0,Math.min(.1,t-M.doorT));M.doorT=t;M.doorK=M.doorK===undefined||h.still?to:M.doorK+Math.max(-dt*3.2,Math.min(dt*3.2,to-M.doorK));{const k=M.doorK,e=k*k*(3-2*k);M.leaf.rotation.z=1.92*(1-e)}

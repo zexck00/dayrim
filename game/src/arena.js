@@ -39,6 +39,16 @@ function pvScoreTouch(x,y,w,q){const V=G.pvp,p=G.p,ck=V.st==='play'?pvpClock(V.t
 function pvpStop(p,say){const V=G.pvp;if(G.mp&&net.down)return false;if(V.st==='count'){say(String(Math.max(1,V.t)),'Get ready','#ffe07a');return true}if(V.st==='play'&&p.respawnT>0){say('Knocked out','Back in '+Math.ceil(p.respawnT),'#ff8f80');return true}return true}
 /* the table of a match, for the pause card and the result */
 function pvpTableHtml(){const V=G.pvp,ctf=V.m==='ctf',th=t=>'<th scope="col">'+t+'</th>';return'<table class="vr-t"><thead><tr><th scope="col">Player</th>'+(ctf?th('Flags'):'')+th('Knockouts')+th('Falls')+'</tr></thead><tbody>'+pvpTable().map(q=>'<tr class="'+(q===G.p?'me ':'')+(pvpMine(q.tm)?'a':'b')+'"><th scope="row"><i style="'+vsFace(q.char)+'"></i><b>'+esc(pvpWho(q))+'</b><small>'+esc(label(q.char))+'</small></th>'+(ctf?'<td>'+(q.caps||0)+'</td>':'')+'<td>'+(q.kos||0)+'</td><td>'+(q.falls||0)+'</td></tr>').join('')+'</tbody></table>'}
+/* Warzone starts in third person (owner 2026-12-24), whatever view you play the rest in. V goes through all of them as always, and Warzone remembers its own
+   last view (dayrim-camvs). Third and first person only exist in voxel, so a match draws in voxel for them and gives your own graphics back after it.
+   A device too slow even for the lowest picture (vxStepDown) sees the match from above, in its own graphics; V brings third person back */
+const VSV={on:false,cam:0};
+function vsVoxel(on){on=on&&!FX3.failed;if(on===(gfxMatch==='voxel'))return;if(on&&gfxMode()==='voxel')return;gfxMatch=on?'voxel':'';const m=gfxMode();VX.want=m==='voxel';if(!VX.want&&VX.on)vxStop('');setFx3(m!=='classic');fx3Button.textContent=gfxLabel()}
+function vsView(on){if(on===VSV.on)return;VSV.on=on;cineStop();if(!on){camMode=VSV.cam;vsVoxel(false);camK=camGoal();camV=0;return}
+  VSV.cam=camMode;const s=parseInt(store.get('dayrim-camvs')||'',10);camMode=FX3.failed?Math.min(2,camMode):store.get('dayrim-vsslow')==='1'?0:s>=0&&s<5?s:3;vsVoxel(camMode>2);camK=camGoal();camV=0;G.camNote={t:5,s:CAM[camMode].n+(touchMode?'':' · V changes it'),i:camMode,n:camViews()}}
+/* V in a match */
+function vsCam(){store.set('dayrim-camvs',String(camMode));if(camMode>2){store.set('dayrim-vsslow','');vsVoxel(true)}}
+function vsSlow(){if(camMode<3||VSV.told)return false;VSV.told=true;camMode=0;store.set('dayrim-vsslow','1');tpUnlock();vsVoxel(false);vxSpeedReset();G.banner={t:4,a:'Seen from above, for speed',b:touchMode?'The view button brings third person back':'V brings third person back'};return true}
 /* the result, over the last picture of the fight, until the lobby is back */
 let vsResSt='';
 function pvpResult(){const V=G.pvp,el=$('vsres');if(!el)return;const st=V&&V.st==='over'&&net.inRoom?'over':'';if(st!==vsResSt){vsResSt=st;el.hidden=!st;if(st){const win=V.win,mine=win&&pvpMine(win);if(G.mode!=='play')setMode('play');tpUnlock();

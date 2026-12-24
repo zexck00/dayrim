@@ -35,7 +35,7 @@ function netDropped(ev){
   const rejoin={code:net.code,char:G.p.char};
   setTimeout(()=>{if(!net.inRoom)return;netConnect(()=>{net.wantRoom=rejoin;netSend({t:'join',code:rejoin.code,char:rejoin.char})})},Math.min(8000,700*Math.pow(1.6,net.retry)));
 }
-function netExit(){net.inRoom=false;const vs=VS.on;G.pvp=null;pvpResult();net.down=false;net.retry=0;net.wantRoom=null;net.pending=[];net.bossId=0;demoScene();setMode('title');if(vs)vsShow();else if(net.err)renderLobby()}
+function netExit(){net.inRoom=false;const vs=VS.on;vsView(false);G.pvp=null;pvpResult();net.down=false;net.retry=0;net.wantRoom=null;net.pending=[];net.bossId=0;demoScene();setMode('title');if(vs)vsShow();else if(net.err)renderLobby()}
 function netLeave(){netSend({t:'leave'});net.err='';netExit()}
 
 function netMessage(m){
@@ -50,15 +50,15 @@ function netMessage(m){
   if(m.t==='lobby')return vsLobby(m);
   if(m.t==='joined')return netJoined(m);
   if(m.t==='stage')return netStage(m);
-  if(m.t==='chat'){if(typeof m.s==='string'&&m.s)chatAdd(m.id?String(m.n||'Player').slice(0,16):'',m.s.slice(0,120),m.id===net.you,!m.id);return}
+  if(m.t==='chat'){if(typeof m.s==='string'&&m.s)chatAdd(m.id?String(m.n||'Player').slice(0,16):'',m.s.slice(0,120),m.id===net.you,!m.id,m.to);return}
   if(m.t==='host'){net.host=m.host;if(netIsHost())addLog('You are now the room host.');if(G.mode==='clear')setMode('clear');return}
   if(m.t==='left'){if(net.inRoom){net.err='This room closed.';netExit()}return}
 }
 function netJoined(m){if(typeof announce==='function')announce('start',2);
   if(net.code!==m.code)chatReset();net.lobby=false;net.pick=null;net.typed='';net.you=m.you;net.host=m.host;net.code=m.code;net.err='';net.down=false;net.retry=0;net.wantRoom=null;net.seq=0;net.pending=[];net.bossId=0;
   if(!net.inRoom||!G.mp){G=baseState(false);G.mp=true;G.log=[]}
-  const me=freshPlayer(m.char);me.id=m.you;me.pname=net.name;G.p=me;G.players=[me];me.x=m.x;me.y=m.y;recalc();net.inRoom=true;vsHide();VS.on=!!m.vs;net.vs=m.vs?1:0;
-  netStage(m);G.cam={x:me.x,y:me.y};setMode('play');if(m.vs)return;addLog('Room '+esc(m.code)+'. Share this code so friends can join.');if(m.you===m.host)chatAdd('','Room '+m.code+'. Friends can join with this code. Pause (Esc) for an invite link.',false,true);if(m.cleared)setMode('clear');
+  const me=freshPlayer(m.char);me.id=m.you;me.pname=net.name;G.p=me;G.players=[me];me.x=m.x;me.y=m.y;recalc();net.inRoom=true;vsHide();VS.on=!!m.vs;net.vs=m.vs?1:0;vsView(!!m.vs);
+  netStage(m);/* the arena at once: the 3D scenery is dressed for it (pcRing) */if(m.vs){if(typeof m.pv==='string')pvpRead(m.pv);if(Array.isArray(m.ar)&&m.ar.length===3&&m.ar.every(Number.isFinite))G.arena={x:m.ar[0],y:m.ar[1],r:m.ar[2]}}G.cam={x:me.x,y:me.y};setMode('play');if(m.vs)return;addLog('Room '+esc(m.code)+'. Share this code so friends can join.');if(m.you===m.host)chatAdd('','Room '+m.code+'. Friends can join with this code. Pause (Esc) for an invite link.',false,true);if(m.cleared)setMode('clear');
 }
 function netStage(m){
   const me=G.p;G.stage=m.stage;setMapSize(STAGE_MW,STAGE_MH);G.w=stageMap(m.stage,m.seed);const bin=atob(m.map);for(let i=0;i<bin.length;i++)G.w.map[i]=bin.charCodeAt(i);
@@ -88,7 +88,7 @@ function netSnapshot(m){
   if(applyList(m.z,E.z,'z'))G.hazards=[...E.z.values()];
   if(applyList(m.l,E.l,'l'))G.loot=[...E.l.values()];
   if(applyList(m.pr,E.pr,'pr'))G.props=[...E.pr.values()];
-  const g=m.g;if(g){if(g.hour!==undefined)G.hour=g.hour;if(g.fd)fenceRead(g.fd);if(g.bs!==undefined&&G.bk)G.bk.shut=g.bs?1:0;if(g.wx!==undefined)G.wx=wxRead(g.wx);if(g.kills!==undefined)G.killsStage=g.kills;if(g.hope!==undefined)G.hope=g.hope;if(g.hopeSpent!==undefined)G.hopeSpent=g.hopeSpent;if(g.ar!==undefined){try{G.arena=g.ar?JSON.parse(g.ar):null}catch(e){}}if(g.obj!==undefined){try{const o=JSON.parse(g.obj);G.obj={i:o.i,done:!!o.d,steps:[],cur:{have:o.h,need:o.n,label:o.l},tg:o.tg||[],holdNeed:o.hn||0}}catch(e){}}if(g.sd!==undefined){try{G.side=JSON.parse(g.sd).map(a=>({id:a[0],st:a[1],have:a[2],need:a[3],tg:a[4],kind:(sideDef(a[0])||{}).kind}))}catch(e){}}if(g.maxHope!==undefined)G.hopeMax=g.maxHope;if(g.gate!==undefined)G.gate.open=!!g.gate;if(g.td!==undefined)G.tide=g.td;if(g.sw!==undefined){try{const o=g.sw?JSON.parse(g.sw):null;G.swarm=o?{wave:o.w,left:o.l,breakT:o.b,over:!!o.o}:null}catch(e){}}if(g.time!==undefined&&Math.abs(G.t-g.time)>4)G.t=g.time;if(g.ch!==undefined){if(!G.chain)G.chain={n:0,t:0,tier:null};G.chain.n=g.ch}if(g.ct!==undefined){if(!G.chain)G.chain={n:0,t:0,tier:null};G.chain.t=g.ct}if(g.lk!==undefined){try{const L=g.lk?JSON.parse(g.lk):null;G.link=L?{n:L.n,t:L.t,dmg:(linkTier(L.n)||[0,0])[1],name:'',ids:L.in?[G.p.id]:[]}:null}catch(e){}}
+  const g=m.g;if(g){if(g.hour!==undefined)G.hour=g.hour;if(g.fd)fenceRead(g.fd);if(g.pc!==undefined||g.lx!==undefined)pcRead(g.pc,g.lx);if(g.bs!==undefined&&G.bk)G.bk.shut=g.bs?1:0;if(g.wx!==undefined)G.wx=wxRead(g.wx);if(g.kills!==undefined)G.killsStage=g.kills;if(g.hope!==undefined)G.hope=g.hope;if(g.hopeSpent!==undefined)G.hopeSpent=g.hopeSpent;if(g.ar!==undefined){try{G.arena=g.ar?JSON.parse(g.ar):null}catch(e){}}if(g.obj!==undefined){try{const o=JSON.parse(g.obj);G.obj={i:o.i,done:!!o.d,steps:[],cur:{have:o.h,need:o.n,label:o.l},tg:o.tg||[],holdNeed:o.hn||0}}catch(e){}}if(g.sd!==undefined){try{G.side=JSON.parse(g.sd).map(a=>({id:a[0],st:a[1],have:a[2],need:a[3],tg:a[4],kind:(sideDef(a[0])||{}).kind}))}catch(e){}}if(g.maxHope!==undefined)G.hopeMax=g.maxHope;if(g.gate!==undefined)G.gate.open=!!g.gate;if(g.td!==undefined)G.tide=g.td;if(g.sw!==undefined){try{const o=g.sw?JSON.parse(g.sw):null;G.swarm=o?{wave:o.w,left:o.l,breakT:o.b,over:!!o.o}:null}catch(e){}}if(g.time!==undefined&&Math.abs(G.t-g.time)>4)G.t=g.time;if(g.ch!==undefined){if(!G.chain)G.chain={n:0,t:0,tier:null};G.chain.n=g.ch}if(g.ct!==undefined){if(!G.chain)G.chain={n:0,t:0,tier:null};G.chain.t=g.ct}if(g.lk!==undefined){try{const L=g.lk?JSON.parse(g.lk):null;G.link=L?{n:L.n,t:L.t,dmg:(linkTier(L.n)||[0,0])[1],name:'',ids:L.in?[G.p.id]:[]}:null}catch(e){}}
     if(g.ban!==undefined){if(g.ban){const b=JSON.parse(g.ban);G.banner={a:b.a,b:b.b,t:b.t}}else G.banner=null}
     if(g.boss!==undefined)net.bossId=g.boss;if(g.bd!==undefined)G.bossDown=g.bd}
   G.boss=net.bossId?E.e.get(net.bossId)||null:null;

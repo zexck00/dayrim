@@ -5,7 +5,9 @@
    z up (feet 0, shoulders 28, chin 29.5); head parts are measured from the chin, and the drawn face is about 9 in front.
    The weapon arm is R. Drawing only. */
 import {KIT3} from './villains.js';
-import {woman,slimLegs,slimArms,skirt,hoodBack,sideHair,braid,bowOf,bust,hipsOf,tails,gown,bells,locks,hoodUp,hoodDown,leaves,strip,cuffs,shawl,beam,tone} from './women.js';
+import {woman,slimLegs,slimArms,skirt,hoodBack,sideHair,braid,bowOf,bust,hipsOf,tails,gown,bells,locks,hoodUp,hoodDown,leaves,strip,cuffs,shawl,beam,ragged,tone} from './women.js';
+import {ARMS,revolver,orb} from './arms.js';
+import {man,chest,bar,band,legsM,armsM,hipsM,wide,coatM,gownM,lapels,collar,stack,pauldron,horn,ears,fedora,fireHat} from './men.js';
 const {torso,mantle,belt,boots,legs,arms,disc,ball,GOLD,STEEL,LEATD}=KIT3;
 const GUN=0x2a2c34,GUN2=0x3c3f48,WOOD=0x8a5a32,WOODD=0x5c3a20,WHITE=0xeeeae0;
 /* a long coat: the body, the front left open on what is under it, lapels, a turned-up collar, and three skirt panels that swing
@@ -24,39 +26,40 @@ const knot=(J,c,z,e)=>{const {g,A,H,live,M}=J,kn=g(H,-9.3,0,z);A(kn,[[2,3,3,c,0,
   live.push((h,t)=>{tl.forEach((q,i)=>{q.rotation.y=.5+M.flow*.6+Math.sin(t*3+i)*.1;q.rotation.x=(i?-1:1)*.25-(M.swS||0)*.35})})};
 
 export const HEROES={
-/* 1: brown fedora, tan trench coat open on a dark suit, white shirt and tie; the gold badge in his free hand */
-Detective(M,J){const {A,g,I,H,L,R}=J,C=0x9a7a48,D=0x6e5530,HAT=0x6b5540,HB=0x2e241a,S=0xf0c8a0;
-  coat(J,C,D,{under:0x34302e,ow:5,len:8.6,btn:0x4a3a24});A(I,[[1.1,2.4,6,0xe8e2d4,5.5,0,25.6],[1.3,1.3,7,0x2a2e3a,5.8,0,23.4],[1.4,1.8,1.4,0x2a2e3a,5.9,0,26.8],[10.8,14.4,1.8,D,0,0,15]]);
-  for(const s of [1,-1])A(I,[[2,5,1.6,D,1,s*7.4,27.6]]);
-  pants(J,0x3a3632,0x1c1a18);arms(J,a=>{J.arm(a,C,S);A(a,[[5.2,5.2,1.8,D,0,0,-10.2]])});
-  const h=g(H,-.8,0,15.2,0,-.08,0);A(h,[[25,25,1.4,HAT,0,0,0],[24,1.4,1.4,0x5a4632,0,12.2,.2],[24,1.4,1.4,0x5a4632,0,-12.2,.2],[15.6,15.6,7.6,HAT,-.6,0,4.2],[16,16,2.2,HB,-.6,0,1.6],[4,16,1.4,0x5a4632,1.6,0,8.6],[3,7,1,0x5a4632,-4.6,0,8.4]]);
-  const b=g(L,2.4,0,-15.2);A(b,[[1.2,4.4,6,0x3a2a1a,0,0,-.6],[1,3.6,4,GOLD,.5,0,.2],[1.2,1.8,1.8,0xffe680,.7,0,.6,1]]);
-  J.stance([.2,-.8],[-.15,-1.02]);
-  const s=J.grip(R,{strike:'blade',x:2,z:-14.6,carry:[0,.15,0]});A(s,[[2.4,2,9,GUN,.9,0,-4.4],[4.2,2.2,2.8,GUN2,-1.4,0,.2],[1.6,2.2,2.4,GUN,-.2,0,-1.6],[2,2.2,1.6,0x6a4a2e,-1.5,0,1.8],[1,1,1,0x8a8f98,1.9,0,-8.4]])},
+/* 1, drawn anew (Z-264) from his card: a brown fedora, stubble, a tan trench coat with its collar up over a dark suit, a white shirt and a tie, the gold badge held out in his free hand */
+Detective(M,J){const {A,g,H,I,L,R}=J,C=0x94744a,CL=0xa5845a,D=0x6e5432,SU=0x3a3234,S=0xe2a982,F=man(J,{bend:[-1.05,-.35]});
+  legsM(J,{c:0x3c3436,b:0x242126,sole:0x121013});armsM(J,{c:C,d:D,f:C,t:D,s:S});chest(J,{c:C,s:S});
+  bar(J,0,5.4,SU,.05,14.4,28.6);bar(J,0,2.8,0xe8e4da,.2,24.4,28.8);bar(J,0,1.3,0x23242e,.36,18.6,27.8);A(I,[[1.1,1.9,1.5,0x2e303c,4.7,0,27.4]]);for(const z of [22.6,19.8,17])A(I,[[.5,.8,.8,0x1c181a,4.5,-1.7,z]]);
+  lapels(J,CL,D);collar(J,C,CL);for(const s of [1,-1])A(I,[[5,3,.8,D,0,s*6.2,29.6],[1,1.2,1.2,D,1.6,s*6.4,30.1]]);
+  hipsM(J,{c:SU,b:0x2a2224});coatM(J,{c:C,d:D,e:CL,h:D,len:11,o:1.7,f:.19});A(F.hips,[[9.6,13.4,1.7,D,-.3,0,1.4],[.9,2.2,2.4,0x4a3620,4.6,-3.6,1.4]]);for(const s of [1,-1])A(F.hips,[[4.4,.8,1.2,D,1,s*8,-3.4,0,s*.19]]);
+  ears(J,S);fedora(J,0x7e6240,0x2c2830);
+  const b=g(M.hdL,2.6,0,-14.4);A(b,[[1.1,4.2,6,0x3a2a1a,0,0,-.4]]);stack(J,g(b,.5,0,.2,0,Math.PI/2,0),0,0,[[0,.5,4,3.8,0xb8862a],[.5,1,3,2.8,GOLD]],10);A(b,[[.5,1.3,1.3,0xffe680,1.7,0,.2,1]]);
+  J.stance([.22,-.55],[-.15,-.62]);
+  const s=J.grip(R,{strike:'blade',x:2,z:-14.6,carry:[0,.15,0]});revolver(J,s)},
 
-/* 2: black hoodie with the hood up, a mask over the eyes, harness straps, pouches, knee pads and a grappling hook */
-Vigilante(M,J){const {p,A,I,R}=J,C=0x2a2c36,D=0x1c1d24,E=0x343744,ST=0x3a3326;J.eyes(0xeeeae0);
-  torso(J,C);A(I,[[1,8.4,4.4,E,5.3,0,17],[1.1,.8,13,D,5.5,0,22],[1.2,1.8,17,ST,5.7,0,22,0,.62],[1.2,1.8,17,ST,5.8,0,22,0,-.62],[1.6,2.6,2.6,0x8a8f98,6.2,0,22.8]]);
-  belt(J,0x2a2620,14.6,{buckle:0x6a6a70});for(const s of [1,-1])A(I,[[3.4,3.4,3.6,0x3a3a34,4.6,s*5,12.6],[3.6,3.6,1,0x2a2a26,4.6,s*5,14.2]]);
-  pants(J,0x23252f);legs(J,l=>A(l,[[1.8,5.2,3.6,0x3a3c46,3.2,0,-6],[2,4,1,0x4a4c56,3.4,0,-4.6]]));boots(J,0x1a1a20,0x101014,{h:5.4});
-  arms(J,a=>{J.arm(a,C,0x15161e);A(a,[[5.2,5.2,3,0x15161e,0,0,-11],[1.2,3,1.2,0xe2b48a,2.5,0,-14.8]])});
-  J.hood(0x20222c,0x2c2e38,{d:0x18191f});
-  J.stance([.3,-.9],[-.3,-.9]);
-  const s=J.grip(R,{strike:'blade',x:1.6,z:-14.2,carry:[0,.2,0]});A(s,[[2,2,5,0x3a3c44,0,0,-1.6],[1.4,1.4,7,STEEL,0,0,-7.4],[1.4,1.4,4,STEEL,0,1.6,-12.2],[1.4,3.8,1.4,STEEL,0,2.6,-13.8],[1.4,1.4,3.4,STEEL,0,3.8,-12.2],[1.2,1.2,1.6,0xd0d4dc,0,3.8,-10],[1.4,1.4,4,STEEL,0,-1.6,-12.2],[1.4,3.8,1.4,STEEL,0,-2.6,-13.8],[1.4,1.4,3.4,STEEL,0,-3.8,-12.2]]);
-  for(let k=0;k<5;k++)p(I,4.6,1.2,1.2,0x8a7a5a,-2+k*.2,7.8,12+k*1.1,0,0,.3*k)},
+/* 2, drawn anew (Z-264) from his card: a dark hoodie with the hood up, a black mask over white eyes and a cloth over the mouth, gloves without fingers, knee pads, a rope at the belt and a grappling hook */
+Vigilante(M,J){const {A,g,I,L,R}=J,C=0x353640,CL=0x4a4b57,D=0x24252d,G=0x1c1d24,S=0xd99c74,F=man(J,{bend:[-.85,-.6]});J.eyes(0xf0f4f8);
+  legsM(J,{c:0x3b434b,b:0x2a2b33,sole:0x14141a,cuff:0x3c3e48,low:2,ch:1.2,kn:0x5a6068});armsM(J,{c:C,d:D,f:C,t:D,s:G});for(const e of [M.elL,M.elR])A(e,[[2.6,3,1.2,S,.3,0,-8.4],[1.2,1.2,1,S,2.1,0,-7.3]]);
+  chest(J,{c:C});bar(J,0,.7,D,.12,14.4,26.4);bar(J,0,9.4,0x2b2c35,.14,15.4,19.4);bar(J,0,9.4,CL,.18,19.2,19.9);for(const s of [1,-1])A(I,[[.6,.6,5,0xc8ccd4,4.95,s*2,24.6-(s>0?.6:0)],[.8,.8,.9,0x8a8f98,5,s*2,21.8-(s>0?.6:0)]]);
+  // the straps of his pack, the pouches and the coil of rope
+  for(const s of [1,-1]){band(J,s*5,28.8,s*4.4,20.4,1.3,0x2a2622);A(I,[[1.4,1.4,9,0x2a2622,-4.6,s*4.4,24]])}A(I,[[4,9.4,10.4,0x2a2b33,-6.4,0,22.4],[4.2,8,1,CL,-6.5,0,26.4],[1,5,4,D,-8.6,0,20.4]]);
+  hipsM(J,{c:0x3b434b,b:0x22232a,k:0x8a8f98});for(const s of [1,-1])A(F.hips,[[3,3.2,3.4,0x3a3a34,3.2,s*4.6,-.2],[3.2,3.4,1,0x2a2a26,3.2,s*4.6,1.2]]);const c=J.fix(g(F.hips,-.6,6.6,-1.2));for(let k=0;k<10;k++){const a=k*Math.PI/5;A(c,[[1.9,1.2,1.4,k%2?0x9a8a66:0x7a6a48,Math.cos(a)*2.6,.2*(k%3),Math.sin(a)*2.6,0,0,-a]])}
+  hoodUp(J,0x3a3b46,0x50525f,0x2b2c35);J.stance([.4,-.75],[-.35,-.8]);
+  const s=J.grip(R,{strike:'blade',x:1.6,z:-14.2,carry:[0,.2,0]});ARMS.Vigilante(J,s);},
 
-/* 3: dark plate with gold trim, a full helm with a T visor and a gold crest, round shoulders, a gold sword and a kite shield */
-Guardian(M,J){M.ownHead=1;M.ownOff=1;const {p,A,I,H,L,R}=J,K=0x3a3c48,B=0x484a58,N=0x2e3038,X=0x50525e;
-  torso(J,K);A(I,[[1.6,12.4,10,B,5.4,0,23.8],[1.8,1.6,8,GOLD,6.2,0,23.6],[1.8,6,1.6,GOLD,6.2,0,25.2],[1.7,12.8,.8,GOLD,5.5,0,28.6],[1.6,13,9,B,-5.3,0,24]]);
-  for(let k=0;k<3;k++)p(I,11,14.8,1.8,k%2?0x34363f:0x444654,0,0,17.6-k*1.9);belt(J,0x2a2420,14,{buckle:GOLD});for(const s of [1,-1])A(I,[[10.8,6.6,4.4,K,0,s*3.6,11.4],[11,6.8,.8,GOLD,0,s*3.6,9.4]]);
-  legs(J,l=>A(l,[[6.6,6,6,K,.2,0,-3],[2,5.6,3,X,3,0,-6],[1.4,3,2,GOLD,3.8,0,-6],[6.8,6.2,4,B,.2,0,-9.2]]));boots(J,K,GOLD);
-  arms(J,a=>{J.arm(a,N,K,{w:5});A(a,[[9,9,5,B,0,0,.4],[9.6,9.6,1.2,GOLD,0,0,-2.2],[7,7,2,X,0,0,3],[5.8,5.8,5,B,0,0,-9],[6,6,.8,GOLD,0,0,-6.6],[4.8,4.8,3.4,K,0,0,-13.4]])});
-  A(H,[[16,17,15,K,0,0,7.8],[14,15,3,B,-.4,0,16.6],[1.2,15.4,13,B,8.2,0,7.4],[1.4,11,1.8,0x0a0a0e,8.7,0,9.6],[1.4,2.4,6.4,0x0a0a0e,8.7,0,5.8],[1.5,12.6,.8,GOLD,8.8,0,11],[1.5,.8,6.6,GOLD,8.8,1.6,5.8],[1.5,.8,6.6,GOLD,8.8,-1.6,5.8],[16,1.6,2.6,GOLD,-.6,0,18.2],[16.4,17.4,1,GOLD,0,0,.6],[1,1.6,1,0xffd870,8.95,2.6,9.6,1],[1,1.6,1,0xffd870,8.95,-2.6,9.6,1]]);
-  for(const s of [1,-1])A(H,[[6,1.4,9,X,4,s*8.6,5.4],[1,1,1,GOLD,7.2,s*9.4,8]]);
-  J.stance([.3,-.75],[-.15,-1.05]);
+/* 3, drawn anew (Z-264) from his card: dark plate edged with gold, a great helm with a T of darkness and a gold crest, round shoulders, a glowing sword and a kite shield with a gold cross */
+Guardian(M,J){M.ownOff=1;const {A,g,I,H,L,R}=J,K=0x4a4c58,KL=0x6a6d7c,N=0x2e3038,D=0x3a3c46,G=0xd9a22a,GL=0xffd870,F=man(J,{arm:9.6,leg:3.9,k:1.12,calm:.2,bend:[-.7,-.5]});J.eyes(0xc8902a);
+  legsM(J,{c:D,b:K,sole:G,cuff:G,low:2,k:1.08,kn:G,sh:KL});armsM(J,{c:N,f:K,t:G,s:N,k:1.05});arms(J,(a,s)=>pauldron(J,a,s,{r:5,c:K,l:KL,t:G,p:D,z:.4}));
+  // the breast plate in two halves, a gold cross on it, plates over the belly
+  chest(J,{c:D,t:N});for(const s of [1,-1])A(I,[[1.4,6.2,5.6,K,5,s*3.3,25,0,s*.06],[1.2,4.6,1.2,KL,5.5,s*3.5,27.2,0,s*.14],[1.3,6.8,.8,G,5.2,s*3.4,22,0,s*.14]]);A(I,[[.8,1.5,7,G,6,0,24.6],[.8,5.6,1.5,G,6,0,25.8],[.8,1.4,1.4,GL,6.3,0,25.8,1],[1.6,12.6,1,G,4.3,0,28.6],[2,13.6,8.6,K,-4.6,0,24.4],[2.1,1.2,8.6,G,-4.8,0,24.4]]);
+  for(let k=0;k<3;k++)A(I,[[9.4,12.6-k*.4,1.6,k%2?D:K,0,0,20.4-k*1.9],[9.7,12.8-k*.4,.4,N,0,0,19.5-k*1.9]]);
+  hipsM(J,{c:D,b:0x2a2420,k:G,kc:GL});for(const s of [1,-1]){const q=g(F.hips,.2,s*3.8,-1);A(q,[[9,6.4,4.6,K,0,s*.8,-1.6,0,s*.1],[9.3,6.7,.9,G,0,s*1,-3.8,0,s*.1],[.8,2.6,2.6,KL,4.6,s*.8,-1.2]]);J.live.push(()=>{q.rotation.y=(s>0?M.legL:M.legR).rotation.y*.45})}const fr=g(F.hips,4.4,0,-1.4);A(fr,[[1,3.4,6,0x7a2a24,0,0,-2.8],[1.1,3.6,.9,G,0,0,-5.6]]);J.live.push(()=>{fr.rotation.y=-Math.abs(M.legL.rotation.y)*.7});
+  // the crest over the helm
+  horn(J,H,[[8.6,0,14.4,1.6,G,2],[5.6,0,17.6,1.8,G,2.4],[0,0,19.3,1.8,G,2.6],[-5.8,0,17.9,1.8,G,2.4],[-9.6,0,13.6,1.6,G,2]],8);for(const s of [1,-1])A(H,[[2.2,1,2.2,G,.6,s*9.8,8],[1.2,1.2,1.2,KL,.6,s*10,8]]);
+  J.stance([.35,-.7],[-.2,-.75]);
   // the shield stays upright on the arm, facing forward
-  const sh=J.grip(L,{up:1,x:4.6,y:2.4,z:-9,strike:'keep'});A(sh,[[2,15.6,10,K,0,0,3],[2,13.2,5,K,0,0,-4.4],[2,9.4,4,K,0,0,-8.8],[2,5,3,K,0,0,-12],[2,1.8,2,K,0,0,-14.2],[2.1,16.4,1.2,GOLD,0,0,8.4],[2.1,1.2,11.6,GOLD,0,7.9,1.6],[2.1,1.2,11.6,GOLD,0,-7.9,1.6],[2.1,1.2,5,GOLD,0,5.6,-6.4],[2.1,1.2,5,GOLD,0,-5.6,-6.4],[2.1,1.2,4,GOLD,0,3.2,-10.6],[2.1,1.2,4,GOLD,0,-3.2,-10.6],[2.2,1.6,19,GOLD,.1,0,-2],[2.2,10.4,1.6,GOLD,.1,0,3.4],[1,2.4,2.4,0xfff0a0,1.2,0,3.4,1]]);
-  const s=J.grip(R,{strike:'blade',x:1.4,z:-14.2,carry:[0,.25,0]});A(s,[[1.8,1.8,4,0x4a3020,0,0,.4],[2.4,2.4,1.6,GOLD,0,0,2.8],[2.4,7,1.6,GOLD,0,0,-2.2],[2.6,1.2,17,0xf8e090,0,0,-11.6,1],[1,1.4,17,0xfff4c0,0,0,-11.6,1],[1.6,.8,2,0xfff8d8,0,0,-20.8,1]])},
+  const sh=J.grip(L,{up:1,x:4.6,y:2.4,z:-9,strike:'keep',fp:{k:.6,x:-5.5,y:2.6,z:-4}});ARMS['Guardian shield'](J,sh,GOLD);
+  const s=J.grip(R,{strike:'blade',x:1.4,z:-14.2,carry:[0,.25,0]});ARMS.Guardian(J,s,GOLD)},
 
 /* 4, drawn anew (Z-250) from her new card: auburn hair with a side braid, the hood pushed back, a grey tunic under a laced leather bodice, belt and
    pouches, a short skirt, tall boots, bracers, a green cloak, a quiver and the longbow. Her figure and the way she moves are in women.js */
@@ -79,38 +82,40 @@ Ranger(M,J){const {A,g,I,R}=J,C=0x474c51,CD=0x34383d,G=0x2f5a30,GD=0x203f24,GL=0
   // the bow stays upright in her left hand, out at her side so it is seen from behind too: the grip in her fist, its curve to the front, the string behind and just outside her forearm
   bowOf(J,J.grip(R,{up:1,x:.1,z:-12.9,strike:'keep',carry:[0,0,.45]}),{w:0x9a673a,d:LD,l:0x3a2616,ll:0x54361f,s:SI})},
 
-/* 5: messy hair and green goggles, a brown coat, a metal left arm, a pack of tanks and pipes, and a ray gun */
-Inventor(M,J){const {A,I,L,R}=J,C=0x6a4a2a,D=0x4e3420,ME=0x8a929c,MD=0x5a626c,CU=0xc8742a,G=0x3ac85a;
-  coat(J,C,D,{under:0x7a8a70,ow:4.6,len:10});A(I,[[1.1,4,1.2,0x5a6a50,5.6,0,26],[10.8,14.4,1.8,0x3a2a1a,0,0,14.8],[1.2,2.4,2,0xb8bcc4,5.9,0,14.8]]);
-  pants(J,0x2c3a5a,0x3a2a1a);J.arm(R,C,0xf0c8a0);A(R,[[5.2,5.2,1.6,D,0,0,-10]]);
-  // the metal arm, with a copper pipe, a glowing joint and claw fingers
-  J.arm(L,ME,MD,{w:4.8});A(L,[[6,6,4,MD,0,0,-.4],[5,5,2,0x3a3e44,0,0,-6.4],[1,1.2,9,CU,2.8,0,-6],[1.2,1.2,1.2,G,2.8,0,-6.4,1],[4.6,4.6,3.6,0x9aa2ac,0,0,-12.8],[1.4,1.2,3.4,0x9aa2ac,2,1.6,-15.6],[1.4,1.2,3.4,0x9aa2ac,2,-1.6,-15.6],[1.4,1.2,2.8,0x9aa2ac,-1.2,0,-15.2]]);
-  A(I,[[5,12,12,0x5a4a3a,-8,0,23],[4,4,13,0x9aa2ac,-11.2,3.4,24],[4,4,13,0x9aa2ac,-11.2,-3.4,24],[4.4,4.4,1,CU,-11.2,3.4,30.4],[4.4,4.4,1,CU,-11.2,-3.4,30.4],[4.4,4.4,1,CU,-11.2,3.4,18],[4.4,4.4,1,CU,-11.2,-3.4,18],[1.4,1.4,3,MD,-11.2,3.4,32],[1.4,1.4,3,MD,-11.2,-3.4,32],[1.6,1.6,7,CU,-7,7.2,30.4,0,0,.6],[1.6,6,1.6,CU,-3,8.4,33],[1.2,1.2,1.2,G,-11.2,0,27,1]]);
-  J.motes(I,4,(i,t,q)=>{const u=J.fr(t*.5+i/4);q.x=-11.2;q.y=(i%2?3.4:-3.4)+Math.sin(t+i)*.8;q.z=34+u*7;q.s=1.6*(1-u)+.2;q.c=0xc8ccd0});
-  J.stance([.18,-.95],[-.15,-1]);
-  const s=J.grip(R,{strike:'blade',x:2,z:-14.4,carry:[0,.15,0]});A(s,[[4,2.4,3,0x7a4a2a,-1.8,0,-.2],[3.4,3,6.4,0x9aa2ac,.8,0,-3.6],[4.6,4.6,1.4,CU,.8,0,-5],[4.6,4.6,1.4,CU,.8,0,-7.2],[2,2,4,MD,.8,0,-9.4],[2.8,2.8,1.4,G,.8,0,-11.6,1],[1.2,1.2,3,G,2.6,0,-4,1]])},
+/* 5, drawn anew (Z-264) from his card: brown hair swept back, round green goggles and a grin, a brown coat over a grey shirt with a green cravat, jeans, an arm of metal with pipes that comes from the machine on his back, and a small ray tool */
+Inventor(M,J){const {A,g,I,H,L,R}=J,C=0x7a4a2a,CL=0x8a5632,D=0x5a341c,SH=0xaab2a2,S=0xe6ac86,ME=0x8a929c,ML=0xb8c0ca,MD=0x5a626c,CU=0xc8742a,G=0x3ac85a,F=man(J,{bend:[-.7,-.95]});
+  legsM(J,{c:0x34465e,b:0x2e201a,sole:0x17100c});armsM(J,{on:-1,c:C,d:D,f:C,t:D,s:S});chest(J,{c:C,s:S});
+  bar(J,0,5.6,SH,.05,14.4,28.6);bar(J,-1.7,.5,0x8a9284,.12,14.4,25);bar(J,1.9,.5,0x8a9284,.12,14.4,25);for(const z of [22.4,19.4,16.6])A(I,[[.5,.8,.8,0x5a6054,4.6,0,z]]);A(I,[[1.3,3.8,2.4,0x4a9a48,4.4,0,27.8],[1.2,2,3.6,0x3a7a3a,5,.4,25.4,0,.1],[1.1,1.6,2.4,0x5ab058,5.1,-1,26,0,-.3]]);
+  lapels(J,CL,D);collar(J,C,CL,{h:2.8});hipsM(J,{c:0x34465e,b:0x2a2018,k:0xc8ccd4});coatM(J,{c:C,d:D,e:CL,h:D,len:10.6,o:1.9,f:.2});for(const s of [1,-1])A(F.hips,[[4,1,3.6,CL,1.2,s*7.6,-4.6,0,s*.2],[4.2,1.1,1,D,1.2,s*7.5,-3.2,0,s*.2]]);
+  // the arm of metal: round plates, a pipe of copper, a joint that glows and a claw
+  M.clear(L);stack(J,L,0,0,[[-1.6,1.8,6.6,6.2,ME],[1.8,3,4.6,4.4,ML],[-2.4,-1.6,7,6.6,CU],[-6.4,-2.4,4.6,4.4,MD]],10);stack(J,M.elL,0,0,[[-1.4,1.4,4.4,4.4,CU],[-2.4,-1.4,6,5.8,ML],[-5.2,-2.4,5.4,5.2,ME],[-6,-5.2,6,5.8,CU]],10);A(M.elL,[[1.2,1.6,1.6,G,2.8,0,-3.8,1],[3.4,3.4,1.6,MD,0,0,-6.8],[1.3,1.2,3.2,ML,1.7,1.4,-8.2,0,0,.2],[1.3,1.2,3.2,ML,1.7,-1.4,-8.2,0,0,.2],[1.3,1.4,2.8,ML,-1.3,0,-8,0,0,-.2]]);
+  // the machine: a box with a green window, two tanks and pipes that run up over the shoulder to the arm
+  A(I,[[4.4,11,11,0x5a4a3a,-7,0,22.6],[.8,5,4.4,0x2a322c,-9.4,0,22.4],[.8,3.8,3.2,G,-9.7,0,22.4,1],[.7,8,.9,CU,-9.4,0,26.6]]);for(const s of [1,-1])stack(J,I,-8.4,s*6.2,[[15.6,16.6,4,4,CU],[16.6,27.4,3.8,3.8,ME],[27.4,28.6,4.2,4.2,CU],[28.6,30,2.4,2.4,ML]],10);
+  horn(J,I,[[-8.4,6.2,29,2.6,ML],[-8.6,6.8,33,2.8,ME],[-7.4,8.8,36,2.9,ML],[-4.4,10.8,35.4,2.9,ME],[-2.2,11.4,32.6,2.8,ML],[-1.2,11,29.6,2.8,ME]],10);horn(J,I,[[-8.6,2,27,1.5,CU],[-10.2,3,32,1.6,CU],[-9.8,6.2,36.4,1.6,CU],[-6.6,10.6,38,1.6,CU],[-3,13,34,1.5,CU],[-1.4,12.4,29.4,1.5,CU]],8);
+  ears(J,S);J.motes(I,4,(i,t,q)=>{const u=J.fr(t*.5+i/4);q.x=-8.4;q.y=(i%2?6.2:-6.2)+Math.sin(t+i)*.8;q.z=30+u*8;q.s=1.7*(1-u)+.2;q.c=0xc8ccd0});
+  J.stance([.18,-.6],[-.15,-.55]);
+  const s=J.grip(R,{strike:'blade',x:2,z:-14.4,carry:[0,.15,0]});ARMS.Inventor(J,s,{g:G,cu:CU})},
 
-/* 6: a black helmet with a red and gold badge, a turnout coat with yellow and silver bands, an air tank and a red axe */
-Firefighter(M,J){const {A,g,I,H,R}=J,C=0x2e2a24,Y=0xe8d84a,SV=0xc0c4c8,BK=0x1c1c20;
-  torso(J,C);A(I,[[10.6,14.2,5,C,0,0,11.6],[10.8,14.3,2.2,Y,0,0,24.6],[10.9,14.4,.8,SV,0,0,24.6],[10.8,14.3,2.2,Y,0,0,16.6],[10.9,14.4,.8,SV,0,0,16.6],[10.8,14.3,2,Y,0,0,10.4],[1,1.6,14,Y,5.4,4,21],[1,1.6,14,Y,5.4,-4,21],[1,.9,14,0x8a8478,5.5,0,20],[4,14.4,3.4,C,-.6,0,29.8]]);
-  for(const s of [1,-1])A(I,[[12,1.6,1.2,0x2a2622,0,s*4.4,29.8],[1.4,2,4,0x2a2622,5.6,s*4.4,26.6]]);
-  A(I,[[5,6.4,14,0xb8b0a0,-8.8,0,24],[5.2,6.6,1.2,0x8a8478,-8.8,0,30.2],[2.4,2.4,2,0x6a6458,-8.8,0,32],[1,9,1.4,0x2a2622,-6.4,0,27.6],[1,9,1.4,0x2a2622,-6.4,0,19.6]]);
-  legs(J,l=>A(l,[[6,5.4,9.4,C,0,0,-5],[6.1,5.5,1.8,Y,0,0,-7.4],[6.2,5.6,.6,SV,0,0,-7.4]]));boots(J,BK,0xe8b82a,{h:5});
-  arms(J,a=>{J.arm(a,C,BK);A(a,[[5.2,5.2,2,Y,0,0,-8],[5.3,5.3,.7,SV,0,0,-8],[5,5,3.6,BK,0,0,-12.8]])});
-  // the helmet: a dome with a comb, a long brim at the back and the badge on the front
-  const h=g(H,0,0,13.2);A(h,[[18,17,6,BK,-.6,0,2.6],[13.4,12.6,3,BK,-.8,0,6.6],[20,18,1.4,BK,-1,0,-.2],[9,18.6,1.4,BK,-10.4,0,-1.4,0,0,-.15],[15,1.8,1.8,0x34343a,-.6,0,8.6],[18.2,17.2,1,0xc89a2a,-.6,0,.9],[1.6,6.4,7.4,0xc82828,9,0,3.4],[1.8,4.2,4.8,GOLD,9.2,0,3.6],[1.9,2.2,2.6,0xc82828,9.3,0,3.8]]);
-  J.stance([.25,-.92],[-.2,-.95]);
-  const s=J.grip(R,{strike:'blade',x:1.4,z:-14,carry:[0,.1,0]});A(s,[[1.9,1.9,19,0xb02020,0,0,-7.4],[2.2,2.2,2,0x2a2a30,0,0,1.2],[6.6,1.6,7.6,STEEL,3.3,0,-16.6],[1.2,1.8,7.8,0xe0e6ee,6.8,0,-16.6],[2.8,2,3,0x3a3a40,-1.6,0,-16.6],[1.4,1.6,2,STEEL,-3.6,0,-16.6]])},
+/* 6, drawn anew (Z-264) from his card: a black helmet with a red and gold shield and a long brim behind, stubble, dark turnout gear with yellow and grey bands, an air tank, yellow boots and a red axe */
+Firefighter(M,J){const {A,g,I,H,L,R}=J,C=0x4c4438,CL=0x5e5546,D=0x332d25,Y=0xe6d83a,SV=0xb4b6ae,S=0xdca07a,BK=0x2c2c34,F=man(J,{arm:9,leg:3.7,k:1.05,bend:[-.7,-.75]}),bands=(q,w,d,z,x=0)=>A(q,[[w,d,.9,Y,x,0,z+.75],[w-.05,d-.05,.8,SV,x,0,z],[w,d,.9,Y,x,0,z-.75]]);
+  legsM(J,{c:0x40392f,b:0xdca02a,sole:0x8a5f18,cuff:0xb88020,low:2.6,ch:1.2});for(const n of [F.knL,F.knR])bands(n,5.5,5.2,-1.2);armsM(J,{c:C,f:C,t:D,s:0x4e4e58});for(const e of [M.elL,M.elR])bands(e,4.9,4.7,-3.2);for(const a of [L,R])bands(a,5.1,4.9,-3.6);
+  chest(J,{c:C});collar(J,C,CL,{h:3});bands(I,9.3,14.1,23.6,.2);bands(I,7.9,10.6,16.2);bar(J,0,1.2,D,.14,14.4,29);for(const z of [27.4,21,18.8])A(I,[[.7,2.4,1,0x8a8f98,4.9,.4,z]]);
+  // the straps, the air tank and the hose over his shoulder
+  for(const s of [1,-1]){band(J,s*4.6,29,s*4.8,18.4,1.7,0x2a2622,.32);A(I,[[1.1,2.1,1.4,0x9aa0aa,5.3,s*4.7,22]])}A(I,[[8.4,2,1.1,0x2a2622,-.2,4.6,30.8],[8.4,2,1.1,0x2a2622,-.2,-4.6,30.8],[1.6,10,12,0x2a2622,-5.2,0,22]]);stack(J,I,-8.6,0,[[14.6,16,4.4,4.8,0x6a6e76],[16,27.6,6.2,6.6,0xb8b0a0],[27.6,29.4,5,5.4,0x9a9486],[29.4,31.4,2.2,2.2,0x6a6e76],[19,20,6.5,6.9,0x2a2622],[25,26,6.5,6.9,0x2a2622]],12);
+  horn(J,I,[[-8.2,-1,30.8,1.4,BK],[-6,-5,32.6,1.5,BK],[-1,-7.4,31.8,1.5,BK],[3.4,-6.6,28,1.5,BK],[5.4,-5.4,23.4,1.4,BK]],8);A(I,[[1.6,2.4,2.4,0x9aa0aa,5.6,-5.3,22.4],[.6,1.4,1.4,0xc82828,6.4,-5.3,22.4]]);
+  hipsM(J,{c:C,b:0x2a2622,k:0xc8ccd4});const k=[1,-1].map(s=>{const q=g(F.hips,0,s*3.4,-1);A(q,[[9.2,6.4,4.6,C,0,s*.5,-1.8,0,s*.06]]);A(q,[[9.5,6.7,.8,Y,0,s*.6,-3.2,0,s*.06],[9.45,6.65,.6,SV,0,s*.6,-3.8,0,s*.06]]);return q});J.live.push(()=>k.forEach((q,i)=>{q.rotation.y=(i?M.legR:M.legL).rotation.y*.5}));
+  ears(J,S);fireHat(J,BK,{b:0xc89a2a,s:0xc82828,k:GOLD});J.stance([.3,-.65],[-.22,-.6]);
+  const s=J.grip(R,{strike:'blade',x:1.4,z:-14,carry:[0,.1,0]});ARMS.Firefighter(J,s)},
 
-/* 7: long dark hair under a purple bandana, a long duster, a vest crossed by two ammo belts, a gun belt and a shotgun */
-Gunslinger(M,J){M.ownOff=1;const {p,A,I,L,R}=J,C=0x3a3430,D=0x2a2420,V=0x5a4a3e,BR=0xc8962a;
-  coat(J,C,D,{under:V,ow:6,len:11.4,btn:BR});for(const k of [-1,1])for(let i=0;i<5;i++){p(I,1.2,2.2,2.2,0x3a2618,5.7,k*(3.6-i*1.8),25.6-i*2.4);p(I,1.3,1,1.2,BR,6.2,k*(3.6-i*1.8),25.6-i*2.4)}
-  A(I,[[11,14.6,2.2,0x4a3220,0,0,14.4],[1.2,3.4,2.6,BR,5.8,0,14.4],[3,3,7,0x3a2618,1,-7.6,11.6]]);
-  pants(J,0x3a3430);boots(J,0x2a201a,0x15100c,{h:6});
-  arms(J,a=>{J.arm(a,C,0xe2b48a);A(a,[[5.4,5.4,2,D,0,0,-10.4],[4.6,4.6,2.6,0x2a201a,0,0,-12.4]])});
-  knot(J,0x7a3ab0,10);
-  J.stance([.2,-.95],[-.25,-1]);
-  const gun=G=>A(G,[[2.6,2.2,6,WOOD,-.8,0,3],[3,2.4,4,GUN,0,0,-1],[1.5,1.3,14,GUN,.7,.72,-10],[1.5,1.3,14,GUN,.7,-.72,-10],[2,2.8,4,WOOD,-.6,0,-6],[2,2.9,1,0x8a8f98,.6,0,-16.4],[1.4,1.4,1.6,BR,-.6,0,-2.8]]);
+/* 7, drawn anew (Z-264) from his card: shaggy dark hair under a purple band whose tails fly behind, stubble, a long grey-brown coat with torn ends, two belts of cartridges over a vest, a silver buckle and his guns */
+Gunslinger(M,J){M.ownOff=1;const {p,A,g,I,L,R}=J,C=0x5c5242,CL=0x6e6352,D=0x3e372c,V=0x857c6a,LE=0x7a4a26,LD=0x543218,BR=0xd9a640,S=0xd2966c,F=man(J,{bend:[-.55,-.6]});
+  legsM(J,{c:0x4a443a,b:0x543a28,sole:0x2a1c14,cuff:0x6e4e36,low:1.4,ch:1.3});for(const n of [F.knL,F.knR])A(n,[[5.6,5.2,.7,0x3a281c,-.1,0,-3.6],[.8,1.4,1.2,0xb0b4bc,2.8,0,-3.6]]);armsM(J,{c:C,d:D,f:C,t:D,s:0x3a302a});for(const e of [M.elL,M.elR])A(e,[[2.4,2.8,1.2,S,.4,0,-8.3]]);
+  chest(J,{c:C,s:S});bar(J,0,7.4,V,.05,14.4,28.4);for(const s of [1,-1]){band(J,s*4.4,28.4,-s*4.4,16.8,2.4,LE,s>0?.3:.38);const n=7;for(let k=0;k<n;k++){const u=(k+.5)/n,z=28-u*10.8,y=s*(4.2-u*8.4);A(I,[[.8,.8,1.7,BR,(z<18.4?3.7:z<22?4.2:4.65)+.75,y,z,0,-s*.6]])}}
+  lapels(J,CL,D,{y:3.6});collar(J,C,CL);hipsM(J,{c:0x4a443a,b:0x8e939c,k:0xe0e4ea,kc:0x7a808a});A(F.hips,[[8.6,11.2,1.6,LE,0,0,-.6,0,.1],[3.2,2.2,6.4,LD,.4,-6.6,-3,0,.06],[3,3,3,LD,2.6,4.8,-1.4]]);
+  coatM(J,{c:C,d:D,e:CL,len:11.8,o:2.2,f:.2});ragged(J,F.hips,{rx:6.4,ry:9,z:-10.6,l:3.4,c:C,d:D,n:18,f:.14});
+  stack(J,J.H,-.6,0,[[10.6,13.2,20.8,20.6,0x7a3ab0],[11.6,12.1,21,20.8,0x9a58d0]],16);knot(J,0x7a3ab0,11.6,0x9a58d0);ears(J,S);
+  J.stance([.25,-.65],[-.3,-.7]);
+  const gun=G=>ARMS.Gunslinger(J,G);
   gun(J.grip(R,{strike:'blade',x:2,z:-13.4,carry:[-.3,-1.25,0],reach:18}));
   // the second gun of Dual Guns, in the other hand; shown only while it is out
   const o=J.grip(L,{strike:'blade',x:2,z:-13.4,carry:[.3,-1.25,0]});gun(o);M.offOwn=o},
@@ -132,7 +137,7 @@ Prodigy(M,J){const {A,g,H,R,I,live}=J,C=0x5e3854,D=0x452840,CL=0x7a4c6c,SH=0x5a3
   locks(J,[[-5.8,2.8,18.8,[[4.2,4.4,4.4],[5,5.6,4.6],[5,5.8,5],[4.4,5,5],[3.2,3.6,5]],{up:1,ry:-.34,cy:[-.44,-.6,-.66,-.3],rx:-.4,cx:[-.42,-.5,-.5,-.2],m:.8}]],{c:HR,d:HD,hi:HL});
   J.stance([.34,.3],[-.45,-1.75]);
   // the bat rests back over her shoulder between swings
-  const s=J.grip(R,{up:1,x:1.4,z:-14,carry:[.75,-.55,0]});A(s,[[1.6,1.6,6,WOODD,0,0,1],[2.2,2.2,1,WOODD,0,0,-2.2],[1.8,1.8,3,0x2a2a30,0,0,-.4],[2.6,2.6,9,0xc89a60,0,0,8.4],[3.2,3.2,7,0xd8aa70,0,0,14.6],[3,3,1,0xb88a50,0,0,18.4]])},
+  const s=J.grip(R,{up:1,x:1.4,z:-14,carry:[.75,-.55,0]});ARMS.Prodigy(J,s)},
 
 /* 9, drawn anew (Z-250) from her new card: grey hair in a bun, gold glasses, a long black coat open on a rust waistcoat and dark trousers, a white collar, and an
    open spellbook with purple light */
@@ -149,32 +154,25 @@ Sage(M,J){const {A,I,H,R}=J,C=0x38383c,D=0x26262a,CL=0x54534e,W=0x8a4636,WL=0x9f
   for(const [a,b,e] of [[1,.7,.7],[.7,1,.7],[.7,.7,1]])A(H,[[8.4*a,8.4*b,8.4*e,HL,-3.6,3,21.6]]);A(H,[[5.4,5.4,1.4,HD,-3.4,2.8,18],[.8,5.6,.8,HR,.5,3,22.6,0,.5],[.8,5.6,.8,HR,.5,3,20.6,0,-.4],[7,.8,.8,HR,-3.6,7.1,21.6,0,0,.4]]);
   J.stance([.22,.2],[-.05,-1.12]);
   // the book lies open in the hand, its pages lit, purple sparks rising
-  const s=J.grip(R,{up:1,x:3,z:-14.6,strike:'keep',carry:[0,-.25,0]});A(s,[[5.6,4.6,.9,0x5a3418,0,2.4,0,0,-.28],[5.6,4.6,.9,0x5a3418,0,-2.4,0,0,.28],[5.2,4.2,.8,0xe8dcc0,0,2.2,.7,0,-.28],[5.2,4.2,.8,0xe8dcc0,0,-2.2,.7,0,.28],[5.8,1.2,1.4,0x3a2010,0,0,-.2],[1,1,.4,PU,0,1.8,1.3,1],[1,1,.4,PU,0,-2,1.3,1]]);
+  const s=J.grip(R,{up:1,x:3,z:-14.6,strike:'keep',carry:[0,-.25,0]});ARMS.Sage(J,s,PU);
   J.motes(s,9,(i,t,q)=>{const u=J.fr(t*.7+i/9),a=i*2.4+t;q.x=Math.cos(a)*1.6*(1+u);q.y=Math.sin(a)*2.4*(1+u);q.z=1.6+u*12;q.s=1.6*(1-u)+.3;q.c=u<.3?0xe8c8ff:i%2?PU:0x7a30c0})},
 
-/* 10: Falcon EX (key Patriot; his card is falcon-ex.jpg): a blue helm with white wings, red trim, a glowing V visor and a silver
-   jaw guard, a red scarf, a red falcon on a silver chest, feathered blue shoulders, a red gauntlet with cyan knuckles, a glowing orb
-   on the other wrist, a red cape, and red and white shins */
-Patriot(M,J){M.ownHead=1;const {p,A,g,I,H,L,R,live}=J,B=0x2f55c8,BL=0x4a78e8,BD=0x24439e,RD=0xd82a2a,RDD=0xb81e2a,W=0xf0f0f0,SV=0xc8ccd6,CY=0x6fe8ff,VS=0x0e1622;
-  torso(J,B);A(I,[[1.8,13,9.6,SV,5.4,0,24.2],[1.6,12.6,9.6,SV,-5.4,0,24.2],[1.2,5,4.6,0xe4e8f0,5.3,0,17.6],[1.2,1.6,4.6,BD,5.35,3.4,17.6],[1.2,1.6,4.6,BD,5.35,-3.4,17.6],[10.8,14.4,2,0xe8eaf0,0,0,14.6],[1.2,3.4,2.6,SV,5.9,0,14.6],[1.3,1.6,1.4,CY,6.1,0,14.6,1]]);
-  J.pix(I,['R         R','RR       RR',' RRR   RRR ','  RRRRRRR  ','    RRR    ','     R     '],{R:RD},{x:6.4,z:24.6,k:.85,d:1});
-  // the scarf: a band round the neck, a knot in front and a tail that streams behind
-  A(I,[[11.6,15.6,2.6,RD,0,0,28.8],[1.4,6,3.2,RD,6,0,27],[1.5,2.4,2.4,RDD,6.3,0,26.6]]);const sc=g(I,-5.8,4,28.4);A(sc,[[1.2,3.2,9,RD,0,0,-4.5],[1.3,3.4,1.2,RDD,0,0,-8.6]]);
+/* 10, drawn anew (Z-264) from his card (Max Falcon EX): a blue helm with a silver falcon over the brow, a visor of cyan light and three wings of silver and blue on each side, a red scarf, white armour with a red falcon, blue and white shoulders, a red cape, red knees, and cyan light in both fists */
+Patriot(M,J){const {A,g,I,H,L,R,live}=J,B=0x2f6ad8,BL=0x5a92f4,BD=0x24439e,RD=0xd82a2a,RDD=0xa81a24,W=0xe4e8f0,SV=0xb4c0d4,CY=0x6fe8ff,F=man(J,{arm:9.2,leg:3.7,k:1.06,calm:.25,bend:[-.95,-.95]});J.eyes(0x30b8e0,0x6fe8ff);
+  legsM(J,{c:W,b:0x2f55c8,sole:W,cuff:RD,low:1.8,ch:1.2,kn:RD,sh:W});armsM(J,{c:W,d:SV,f:B,t:W,s:RD});arms(J,(a,s)=>{pauldron(J,a,s,{r:5,c:B,l:BL,t:W,p:SV,z:.4});
+    // three feathers off each shoulder
+    for(let k=0;k<3;k++)A(a,[[2.4,1.2,6.4-k,k%2?W:BL,-2.4-k*1.1,s*(4.4+k*.4),1.6-k*.8,0,-s*(.7+k*.22),-.5]])});for(const e of [M.elL,M.elR])A(e,[[1,3,1.4,CY,2.5,0,-3,1],[1,2.8,1,CY,2.2,0,-7.6,1]]);
+  chest(J,{c:0x2f55c8,t:W});for(const s of [1,-1])A(I,[[1.4,6,5.6,W,5,s*3.2,24.8,0,s*.08],[1.3,4.4,1,SV,5.2,s*3.4,21.9,0,s*.16],[1.2,2.4,3.6,W,4.4,s*2.2,18.6]]);A(I,[[2,13,8,W,-4.6,0,24.4],[2.1,1,8,SV,-4.8,0,24.4]]);
+  J.pix(I,['R         R','RR       RR',' RRR   RRR ','  RRRRRRR  ','    RRR    ','     R     '],{R:RD},{x:6,z:24.8,k:.9,d:.9});
+  // the scarf: a thick round of cloth, a knot in front and a tail that streams behind
+  stack(J,I,-.4,0,[[28.2,30,11.4,14,RD],[30,31,10.6,12.8,0xe84848]],14);A(I,[[1.6,6.6,2.6,RD,5.2,0,28.2,0,.08],[1.7,2.8,2.6,RDD,5.5,.4,27.2]]);const sc=g(I,-5.6,4,29.4);A(sc,[[1.2,3.4,9,RD,0,0,-4.5],[1.3,3.6,1.2,RDD,0,0,-8.6]]);
   live.push((h,t)=>{sc.rotation.y=.7+M.flow*.8+Math.sin(t*4)*.14;sc.rotation.x=-.35+Math.sin(t*2.6)*.08-(M.swS||0)*.45});
-  J.cape(I,{x:-6.6,z:27.4,len:21,w:16,w2:21,c:RD,c2:0xc42424,lin:0x8a1420,n:5,wrap:2.6});
-  legs(J,l=>A(l,[[5.9,5.4,6,B,0,0,-3.2],[2.2,5.8,3.4,W,3,0,-6.2],[1.4,3,1.6,RD,4.2,0,-6.2],[6.2,5.8,4.4,RD,.2,0,-9.4],[1.4,5.9,4,W,3.2,0,-9.8]]));boots(J,W,RD,{h:3.6});
-  // feathered shoulders, silver arms and blue forearm guards
-  arms(J,a=>{J.arm(a,SV,W,{w:4.6});A(a,[[8.6,8.6,4.6,B,0,0,.8],[8.8,8.8,1.2,W,0,0,-1.8],[8,8.4,1.4,BL,-.2,0,-3],[7.2,8,1.2,W,-.4,0,-4.2],[6.4,7.4,1.2,B,-.6,0,-5.2],[5.6,5.6,4.6,B,0,0,-9.6],[5.8,5.8,.8,RD,0,0,-7.4]])});
-  A(R,[[5.6,5.6,4.2,RD,0,0,-13.4],[5.8,5.8,1,RDD,0,0,-11.2],[1.2,4.4,1.4,CY,2.95,0,-14.4,1]]);
-  A(L,[[5.2,5.2,3.6,W,0,0,-13.4]]);disc(J,L,3.2,1,SV,2.6,0,-10.4);ball(J,L,2.2,CY,3.2,0,-10.4,1);
-  // the helm: shell and dome, red trim round the visor and over the top, the V of light, the jaw guard and lights at the ears
-  A(H,[[16,17,14,B,-.2,0,8.2],[13,15,3,B,-.6,0,16.4],[10,12,1.6,BL,-1,0,18.2],[1.2,15.4,7.4,VS,8.2,0,9.2],[1.4,15,4.6,SV,8.2,0,3.2],[1.5,1,3.2,0x6a7080,8.95,2.2,3],[1.5,1,3.2,0x6a7080,8.95,0,3],[1.5,1,3.2,0x6a7080,8.95,-2.2,3],
-    [1.4,15.6,1.2,RD,8.4,0,13.4],[1.4,1.2,7,RD,8.4,7.6,9.6],[1.4,1.2,7,RD,8.4,-7.6,9.6],[1.6,2.4,4.4,RD,8.2,0,15.6],[13,2.4,1,RD,-1.2,0,19.4],[16.4,17.4,1,BD,-.2,0,1.4]]);
-  J.pix(H,['CC         CC',' CCC     CCC ','  CCCC CCCC  ','    CCCCC    ','      C      '],{C:[CY,1]},{x:8.95,z:9.6,k:.9,d:.8});
-  for(const s of [1,-1]){A(H,[[3,1.2,3,SV,1.6,s*8.9,7.4],[2,1.4,2,CY,1.6,s*9.3,7.4,1]]);
-    // a wing rising from each side of the helm, leaning out and back
-    const wg=g(H,-2,s*8.4,10.4,0,-.28,0);[[13,W],[14.6,BL],[12.4,B],[10,W],[7.6,BL]].forEach(([l,c],k)=>{const f=g(wg,-k*1.4,0,0,-s*(.08+k*.17),0,0);A(f,[[1.8,3.2,l,c,0,0,l/2],[1.9,2,2.4,k%2?W:BL,0,s*.5,l-.6]])});A(wg,[[3.4,3.4,3.4,RD,-1.8,s*.6,1]])}
-  J.stance([.35,-.55],[-.25,-1.3]);
+  J.cape(I,{x:-6.6,z:28.6,len:22,w:14,w2:21,c:RD,c2:0xc42424,lin:0x7a141e,gore:1,folds:0x8a1620,n:5,wrap:2.6});
+  hipsM(J,{c:W,b:RD,k:SV,kc:CY});for(const s of [1,-1])A(F.hips,[[6,1.4,4.4,W,.4,s*5.8,-1.6,0,s*.16],[6.2,1.5,.8,RD,.4,s*6.2,-3.6,0,s*.16]]);
+  // the falcon over the brow with its beak, and the wings: three long feathers behind each other on each side
+  A(H,[[2.2,3,3.4,SV,9.6,0,14.6,0,0,.3],[2.4,1.8,2,0xe0b84a,10.8,0,12.6,0,0,.5]]);horn(J,H,[[9,0,15.6,2,RD,2.4],[3.6,0,18.8,2.2,RD,2.6],[-3,0,19.4,2.2,RD,2.6],[-8.6,0,16.4,2,RD,2.2]],8);
+  for(const s of [1,-1]){stack(J,g(H,.6,s*9.2,9.4,-s*Math.PI/2,0,0),0,0,[[0,1.4,5.6,5.6,SV],[1.4,2,3.6,3.6,RD]],12);A(H,[[1.2,1,1.2,CY,.6,s*11.4,9.4,1]]);[[0,17,W,BL],[-2.2,14.4,BL,W],[-4.2,11.6,W,B]].forEach(([x,l,c,c2],k)=>{const q=J.fix(g(H,x,s*(9.8+k*.3),9.6,-s*(.16+k*.16),-.34-k*.24,0));A(q,[[3.4,1.1,l*.62,c,0,0,l*.31],[2.7,1.2,l*.3,c,-.1,0,l*.72],[1.7,1.1,l*.16,c2,-.3,0,l*.94],[.8,1.3,l*.8,c2,1.1,0,l*.42],[1.2,1.25,1,c2,-1.4,0,l*.3]])})}
+  J.stance([.3,-.75],[-.25,-.95]);
   // the wind round the fist (his weapon)
   const s=J.grip(R,{x:1,z:-14,strike:'keep'});J.motes(s,8,(i,t,q)=>{const a=t*9+i*.8,u=J.fr(t*1.4+i/8);q.x=Math.cos(a)*(3.4+u*1.6);q.y=Math.sin(a)*(3.4+u*1.6);q.z=-1+u*4;q.s=1.2*(1-u)+.3;q.c=i%3?CY:0xe8fbff})},
 
@@ -211,41 +209,45 @@ Pyromancer(M,J){const {p,A,I,H,R}=J,C=0x5e493b,D=0x463529,CL=0x7a6250,O=0xdc6c2a
   J.stance([.44,-.35],[-.44,-.35]);
   const s=J.grip(R,{x:2,z:-15.6,strike:'keep'});J.flame(s,0,0,0,fire);p(s,2.4,2.4,2.4,0xffe080,0,0,.6,1)},
 
-/* 13: brown hair and green goggles, a long dark coat on a brown waistcoat with a gold chain, a big pocket watch and a clock of light */
-Chronomancer(M,J){const {A,g,I,R,live,aura}=J,C=0x20222c,D=0x15161e,W=0x6a4a2a,CY=0x6fd6ff;
-  coat(J,C,D,{under:W,ow:5.4,len:13});A(I,[[1.2,3,2.4,0xe8e4d8,5.7,0,27.4],[1.3,1.6,4,0x3a7ab8,6,0,25.6],[1,.6,5,GOLD,5.85,1.2,19.6,0,.6],[1.2,1,1,GOLD,5.9,0,22.4],[1.2,1,1,GOLD,5.9,0,19.6]]);
-  pants(J,C,0x1c1a18);arms(J,a=>{J.arm(a,C,0xf0c8a0);A(a,[[5.2,5.2,1.8,D,0,0,-10.2]])});
+/* 13, drawn anew (Z-264) from his card: brown hair combed up, green goggles rimmed with gold, a long dark coat over a rust waistcoat with a grey tie and a gold chain, a big pocket watch, and a clock of blue light behind him */
+Chronomancer(M,J){const {A,g,I,H,R,live,aura}=J,C=0x3a3840,CL=0x54525c,D=0x26242c,W=0x6e4634,S=0xe2a682,CY=0x6fd6ff,G=0xc89a3a,F=man(J,{bend:[-.35,-1]});
+  legsM(J,{c:0x40353a,b:0x26242a,sole:0x121114});armsM(J,{c:C,d:D,f:C,t:G,s:S});chest(J,{c:C,s:S});
+  bar(J,0,6,W,.05,14.4,27);bar(J,0,3,0xe8ecf2,.2,26,28.8);bar(J,0,1.7,0x64748a,.34,21.6,27.8);A(I,[[1.1,2.2,1.6,0x7688a0,4.7,0,27.6]]);for(const z of [22.8,20,17.2])A(I,[[.6,.9,.9,0xe0b84a,(z<18.4?3.7:4.2)+.6,1.9,z]]);horn(J,I,[[4.8,1.8,19.6,.6,G],[5.1,.6,18.4,.6,G],[4.9,-1,18.2,.6,G],[4.7,-2.6,19.6,.6,G]],6);
+  lapels(J,CL,D);collar(J,C,CL);hipsM(J,{c:0x40353a,b:0x2a2224,k:G});coatM(J,{c:C,d:D,e:CL,h:CL,len:12.6,o:1.8,f:.18});ears(J,S);
   // a ring of light behind him with the twelve marks of a clock, turning slowly
   const rg=g(aura,-10,0,25);for(let k=0;k<36;k++){const a=k/36*Math.PI*2;J.veil(rg,.8,k%3?1.6:2.6,k%3?1.6:2.6,k%3?0x3aa8e0:CY,0,Math.cos(a)*19,Math.sin(a)*19)}for(let k=0;k<12;k++){const a=k/12*Math.PI*2;J.veil(rg,.8,1.4,3.4,0xbff0ff,0,Math.cos(a)*15.6,Math.sin(a)*15.6,a,0,0)}
   J.veil(rg,.8,1.2,11,CY,.2,0,4.6);J.veil(rg,.8,1.2,8,CY,.2,3,-1,1.2,0,0);live.push((h,t)=>{rg.rotation.x=t*.25});
-  J.stance([.2,-.9],[-.12,-1.25]);
+  J.stance([.2,-.7],[-.12,-.7]);
   // the watch on its chain, face out
-  const s=J.grip(R,{up:1,x:2.6,z:-15.6,strike:'keep'});disc(J,s,3.8,1.4,GOLD,0,0,0);disc(J,s,3.1,1.6,0xe8f8ff,.2,0,0,1);A(s,[[1.7,.5,2.6,D,.6,0,1.1],[1.7,1.8,.5,D,.6,.8,0],[1.6,1.6,1.6,GOLD,0,0,4.4],[2.2,.8,.8,GOLD,0,0,5.6]]);
+  const s=J.grip(R,{up:1,x:2.6,z:-15.6,strike:'keep',fp:{rz:2.7}});ARMS.Chronomancer(J,s,GOLD);
   J.motes(s,6,(i,t,q)=>{const u=J.fr(t*.6+i/6),a=i*1.05+t*1.3;q.x=.4;q.y=Math.cos(a)*(4.6+u*3);q.z=Math.sin(a)*(4.6+u*3);q.s=1.2*(1-u)+.2;q.c=CY})},
 
-/* 14: long hair and a full beard, a fur mantle, bare arms with bracers, leather straps and a spear */
-Beastmaster(M,J){const {p,A,I,H,R}=J,SK=0xc49068,LE=0x6a4a2e,FU=0x8a8478,FD=0x6a6458,HR=0x5a3a20;
-  torso(J,LE);A(I,[[1.2,1.8,17,LEATD,5.6,0,22,0,.6],[1.2,1.8,17,LEATD,5.7,0,22,0,-.6],[1.6,2.4,2.4,0x9a9080,6.2,0,22.4],[1,6,6,SK,5.1,0,26.6]]);belt(J,LEATD,14.6,{buckle:0x9a8a6a});A(I,[[3,3.4,3.4,LE,4.6,5,12.6],[10.8,14.4,4,0x5a3a20,0,0,11.6]]);
-  mantle(J,FU,FD,{w:21,q:13,rag:2.4});for(let k=0;k<6;k++)p(I,3,3,2.4,k%2?FU:0x9a9488,-3+((k*5)%7)-3,-8+k*3.2,30);
-  legs(J,l=>A(l,[[5.9,5.4,9,0x4a4a44,0,0,-5],[6.2,5.8,1,LEATD,0,0,-3.4],[6.2,5.8,1,LEATD,0,0,-6.6]]));boots(J,0x6a4a2a,FU,{h:6});
-  arms(J,a=>{J.arm(a,SK,SK,{w:4.8});A(a,[[5.6,5.6,4.6,LE,0,0,-10.2],[5.8,5.8,.8,LEATD,0,0,-8]])});
-  A(H,[[3,11,6,HR,8.4,0,1.4],[2.4,8,3.4,HR,8.8,0,-1.6],[1.6,4,2,HR,9.4,0,-3.4],[1.4,5,1.4,HR,9.6,0,4.6]]);
-  J.stance([.3,-.95],[-.2,-1.1]);
-  const s=J.grip(R,{up:1,x:1.2,z:-14,carry:[.35,-.2,0],reach:26});A(s,[[1.6,1.6,36,WOOD,0,0,4],[2,2,2.4,LEATD,0,0,20.6],[1.4,3.6,6,STEEL,0,0,24.6],[1.2,2.4,3,STEEL,0,0,28.6],[1,1,2,0xd0d4dc,0,0,31]])},
+/* 14, drawn anew (Z-264) from his card: a long brown mane and a full beard, tan skin, a mantle of grey fur, straps over a bare chest, a skirt of fur, brown boots and a spear */
+Beastmaster(M,J){const {p,A,g,I,H,R}=J,SK=0xc4875f,SD=0x9a6244,SL=0xd89a70,LE=0x6a4630,LD=0x4a3020,FU=0x8c8678,FL=0xb0aa9c,FD=0x6e685c,HR=0x5e3e2a,HD=0x422a1c,HL=0x7a5438,F=man(J,{arm:9.2,leg:3.7,k:1.06,bend:[-.5,-.7]});
+  legsM(J,{c:0x5c5c56,b:0x7a4a30,sole:0x3a2216,cuff:FU,low:1.8,ch:1.8});for(const n of [F.knL,F.knR])A(n,[[5.7,5.4,.8,LD,-.1,0,-4.2]]);armsM(J,{c:SK,u:SK,f:LE,t:LD,s:SK});arms(J,a=>A(a,[[5.2,5,3,SL,.3,0,-1.6]]));
+  // a bare chest: two broad muscles, the line down the middle, the belly in pairs
+  chest(J,{c:SK,s:SK});for(const s of [1,-1])A(I,[[1,5.6,4,SL,4.8,s*3.1,25,0,s*.06],[1.05,5.2,.6,SD,4.8,s*3.1,22.9,0,s*.12]]);for(let k=0;k<3;k++)for(const s of [1,-1])A(I,[[.7,2.6,1.6,SL,(k?3.7:4.2)+.2,s*1.8,20.4-k*2.1]]);bar(J,0,.6,SD,.24,14.4,26);
+  band(J,5,28.4,-5,16.4,1.9,LE,.4);band(J,-5,28.4,5,16.4,1.9,LD,.34);stack(J,g(I,5.4,0,22.4,0,Math.PI/2,0),0,0,[[0,.6,3.4,3.4,0x8a8f98],[.6,1,2.2,2.2,0xc8ccd4]],10);
+  // the mantle: tufts of fur all the way round in two rows
+  for(let r=0;r<2;r++)for(let k=0;k<16;k++){const a=(k+r*.5)*Math.PI/8,l=4.2+J.rnd(k*3+r)*2.4;p(I,3.2,3.6,l,(k+r)%3?FU:r?FD:FL,-.6+Math.cos(a)*(5+r*1.2),Math.sin(a)*(8.2+r*2.2),29.4-r*2.2,0,-Math.sin(a)*(.35+r*.25),Math.cos(a)*(.25+r*.2))}A(I,[[8.6,14.6,2.4,FL,-1,0,30.2]]);
+  hipsM(J,{c:LE,b:0x3a2a20,k:0xc8ccd4});ragged(J,F.hips,{rx:4.6,ry:6.4,z:-.2,l:7.4,c:0x7a5230,d:0x5c3c22,n:20,f:.22});A(F.hips,[[2.8,3.2,3.4,LD,3.4,-5,-1],[1,1.2,2.8,0xece2c6,4.6,3.4,-1.6,0,.2],[1,1.1,2.2,0xece2c6,4.7,1.9,-1.4]]);
+  // the beard on his chest and the mane over his shoulders
+  const Q=(rx,ry,m=.6)=>({rx,ry,cy:.03,m});locks(J,[[8.6,0,1.6,[[3,8.4,3.2],[2.6,6,3.2],[1.9,3,2.8]],Q(0,.12,.5)],[1,9.6,5,[[4.2,2.4,5.4],[3.6,2.2,4.6],[2.6,1.8,3.6]],Q(.12,.05)],[1,-9.6,5,[[4.2,2.4,5.4],[3.6,2.2,4.6],[2.6,1.8,3.6]],Q(-.12,.05)],[-9.4,0,5,[[2.8,15,5],[2.6,13,5],[2.2,9,4.4]],Q(0,.1)]],{c:HR,d:HD,hi:HL});ears(J,SK);
+  J.stance([.35,-.75],[-.22,-.7]);
+  const s=J.grip(R,{up:1,x:1.2,z:-14,carry:[.35,-.2,0],reach:26});ARMS.Beastmaster(J,s)},
 
-/* 15: a hooded cloak full of stars, a dark face, purple light in the veins of the arm and a black hole over the open hand; it floats */
-Voidwalker(M,J){const {p,A,g,I,R,live,aura}=J,C=0x14142a,D=0x0e0e20,E=0x1c1c38,PU=0x8a5af0,ST=[0xd8c8ff,0xffffff,0xa880ff];J.eyes(0xa050d8,0xc080ff);M.clear(M.legL,M.legR);
-  torso(J,C);mantle(J,C,D,{w:21,rag:2});const rb=J.robe({c:C,d:D,e:E,z:15.4,len:15,a:[11,15],b:[16,22],n:3,rag:3.2});
-  const cp=J.cape(I,{x:-6.2,z:27.6,len:24,w:18,w2:24,c:C,c2:0x18183a,lin:0x0a0a18,n:5,rag:2});
-  rb.forEach((q,i)=>{for(let k=0;k<4;k++)p(q,.6,.9,.9,ST[k%3],J.rnd(i*9+k)>.5?6:-6,(J.rnd(i*5+k)-.5)*14,-1-J.rnd(i*3+k)*4,1)});
-  cp.forEach((q,i)=>{for(let k=0;k<4;k++)p(q,.6,.9,.9,ST[k%3],-1,(J.rnd(i*5+k+40)-.5)*16,-1-J.rnd(i*3+k+40)*4,1)});
-  for(let k=0;k<8;k++)p(I,.6,.9,.9,ST[k%3],5.3,(J.rnd(k)-.5)*11,15+J.rnd(k+7)*12,1);
-  J.hood(0x1c1c34,0x2a2a48,{d:D});
-  arms(J,a=>{J.arm(a,C,0x2a1a40);J.sleeve(a,C,{w:7.4,e:E})});A(R,[[1,1,9,PU,2.5,.6,-8.6,1],[1,1,4,PU,2.5,-.8,-5.6,1]]);
+/* 15, drawn anew (Z-264) from his card: a grey hood and cloak round a body made of night with stars in it, two violet eyes and no face, light along the edge of the hand and a black hole over it; he floats */
+Voidwalker(M,J){const {p,A,g,I,R,live,aura}=J,C=0x4c4c58,CL=0x62626e,D=0x34343e,N=0x17142e,ND=0x0f0d20,NL=0x2a2550,PU=0x8a5af0,ST=[0xd8c8ff,0xffffff,0xa880ff],F=man(J,{bend:[-.7,-.9]});F.fl=1;J.eyes(0xa256f0,0xc890ff);
+  legsM(J,{c:N,b:ND,sole:ND});armsM(J,{c:N,f:N,s:NL});chest(J,{c:N});bells(wide(J,1.1),{c:N,e:NL,in:0x05040c,w:6.6});for(const e of [M.elL,M.elR])A(e,[[.5,.7,5.4,PU,1.9,1.5,-7,1],[.5,2.8,.6,PU,1.9,0,-8.2,1],[.5,.7,2.2,PU,2.9,-.4,-6.2,1]]);
+  hipsM(J,{c:N});const rb=gownM(J,{c:N,d:ND,e:NL,len:13.4,b:[13.6,17.4],rag:4.4});
+  const cp=J.cape(I,{x:-6.4,z:29.4,len:26,w:16,w2:25,c:C,c2:0x464652,lin:ND,gore:1,folds:D,n:5,wrap:4.4,rag:3.4,droop:.1});shawl(wide(J,1.18),{c:C,l:CL});
+  rb.forEach((q,i)=>{for(let k=0;k<6;k++){const w=J.rnd(i*7+k)>.6?1.2:.8;p(q,.6,w,w,ST[k%3],5.2+i*1.1,(J.rnd(i*5+k)-.5)*13,-1-J.rnd(i*3+k)*4,1)}});for(let k=0;k<10;k++){const z=15+J.rnd(k+7)*12,w=k%4?.8:1.3;p(I,.6,w,w,ST[k%3],(z<18.4?3.7:z<22?4.2:4.65)+.2,(J.rnd(k)-.5)*9.4,z,1)}
+  cp.forEach((q,i)=>{for(let k=0;k<3;k++)p(q,.6,.9,.9,ST[k%3],1.2,(J.rnd(i*5+k+40)-.5)*15,-1-J.rnd(i*3+k+40)*4,1)});
+  hoodUp(J,C,CL,D);
   J.motes(aura,10,(i,t,q)=>{const u=J.fr(t*.3+i/10);q.x=-4+Math.cos(i*2.4)*6;q.y=Math.sin(i*2.4)*8;q.z=2+u*6;q.s=(2.6-u*2);q.c=i%2?0x2a1a50:0x1a1030});
-  J.stance([.3,-.75],[-.15,-1.3]);
+  J.stance([.45,-.6],[-.25,-.8]);
   // the black hole: a dark heart, a turning ring of purple light and sparks falling in
-  const s=J.grip(R,{up:1,x:2,z:-19,strike:'keep'});ball(J,s,2.3,0x05030a,0,0,0);const rg=g(s,0,0,0);for(let k=0;k<16;k++){const a=k/16*Math.PI*2;p(rg,1,1.6,1.6,k%2?PU:0xc8a8ff,0,Math.cos(a)*4.2,Math.sin(a)*4.2,1)}
+  const s=J.grip(R,{up:1,x:2,z:-19,strike:'keep'});const rg=g(s,0,0,0);ARMS.hole(J,s,rg,{r:2.5,c:PU,l:0xc8a8ff,d:0x5a30a8});
   live.push((h,t)=>{rg.rotation.x=t*2.2});J.motes(s,8,(i,t,q)=>{const u=J.fr(t*1.2+i/8),a=i*.8-t*3;q.x=0;q.y=Math.cos(a)*7*(1-u);q.z=Math.sin(a)*7*(1-u);q.s=1.2*(1-u)+.2;q.c=i%2?PU:0xe0d0ff})},
 
 /* 16, drawn anew (Z-250) from her new card: long straight silver hair, a black cassock with a waist and a white collar, a white and gold stole, a gold cross, a
@@ -264,11 +266,11 @@ Exorcist(M,J){const {p,A,g,I,H,L,R}=J,C=0x2e2e39,D=0x1f1f28,E=0x3c3c48,W=0xece2c
   const b=g(M.hdL,2.4,0,-15.2);A(b,[[4.6,2.6,6.2,0x5c3422,0,0,0],[4.2,2.8,5.6,0xf2e6c8,.3,0,0],[4.7,.5,6.3,0x7a4a30,0,1.4,0],[4.7,.5,6.3,0x7a4a30,0,-1.4,0],[2.6,3.4,.8,GOLD,.2,0,1],[.8,3.4,3.2,GOLD,.2,0,.2]]);
   J.stance([.25,-1.0],[-.2,-.95]);
   // the censer hangs on its chain and swings; light shows through its slits and sparks drift up
-  const s=J.grip(R,{hang:1,x:1,z:-14,pv:-1});A(s,[[.6,.6,9,0xb8a060,0,0,-4.5],[4.6,4.6,4.4,GOLD,0,0,-11.2],[3.2,3.2,1.4,GOLD,0,0,-8.4],[1.6,1.6,1.4,GOLD,0,0,-7.2],[5,5,1,0xb8862a,0,0,-13.6],[1.2,1.4,2.6,0xffd860,2.35,0,-11.2,1],[1.4,1.2,2.6,0xffd860,0,2.35,-11.2,1],[1.4,1.2,2.6,0xffd860,0,-2.35,-11.2,1]]);
+  const s=J.grip(R,{hang:1,x:1,z:-14,pv:-1});ARMS.Exorcist(J,s,GOLD);
   J.motes(s,8,(i,t,q)=>{const u=J.fr(t*.8+i/8);q.x=Math.sin(i*2.4)*2*(1+u*2);q.y=Math.cos(i*2.4)*2*(1+u*2);q.z=-10+u*12;q.s=1.2*(1-u)+.2;q.c=u<.4?0xfff0a0:0xffc040});
   // third person: the censer is a flail, with a haft, a chain of links and spikes on the burning ball
-  const f=J.grip(R,{hang:1,strike:'blade',x:1.4,z:-14,pv:1});A(f,[[1.9,1.9,9,0x5a3418,0,0,1.6],[2.4,2.4,1.2,GOLD,0,0,6.2],[2.4,2.4,1.2,GOLD,0,0,-2.8]]);for(let k=0;k<4;k++)A(f,[[k%2?.7:1.9,k%2?1.9:.7,1.7,0xc8ccd4,0,0,-4.2-k*1.6]]);
-  A(f,[[5.6,5.6,5.2,GOLD,0,0,-13],[4.2,4.2,1.6,0xb8862a,0,0,-9.9],[4.2,4.2,1.6,0xb8862a,0,0,-16.2],[5.9,1.8,2.6,0xffe070,0,0,-13,1],[1.8,5.9,2.6,0xffe070,0,0,-13,1]]);for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4;A(f,[[2.6,1.5,1.5,0xe6ebf2,Math.cos(a)*4.4,Math.sin(a)*4.4,-13,0,0,0,a],[1.4,.9,.9,0xffffff,Math.cos(a)*6.2,Math.sin(a)*6.2,-13,0,0,0,a]])}A(f,[[1.5,1.5,2.4,0xe6ebf2,0,0,-18]]);
+  const f=J.grip(R,{hang:1,strike:'blade',x:1.4,z:-14,pv:1});ARMS['Exorcist flail'](J,f,GOLD);
+  
   J.motes(f,8,(i,t,q)=>{const u=J.fr(t*.8+i/8);q.x=Math.sin(i*2.4)*2.4*(1+u*2);q.y=Math.cos(i*2.4)*2.4*(1+u*2);q.z=-12+u*13;q.s=1.3*(1-u)+.2;q.c=u<.4?0xfff0a0:0xffc040})},
 
 /* 17, drawn anew (Z-250) from her new card: brown hair that floats upwards, violet eyes, a dark suit with violet seams, a cloak with a starry lining, violet
@@ -290,7 +292,7 @@ Exorcist(M,J){const {p,A,g,I,H,L,R}=J,C=0x2e2e39,D=0x1f1f28,E=0x3c3c48,W=0xece2c
   live.push((h,t)=>{st.forEach(o=>{const a=o.a0+t*.55;o.q.position.set(Math.cos(a)*17,Math.sin(a)*17,22+Math.sin(t*1.3+o.i*2)*5+o.i*3);o.q.rotation.set(t*.4+o.i,t*.3,t*.5)})});
   J.stance([.5,-.4],[-.35,-1]);
   // a larger black hole than before, two rings of light round its dark heart
-  const s=J.grip(R,{up:1,x:2,z:-17.6,strike:'keep'});ball(J,s,2.7,0x05030a,0,0,0);const rg=g(s,0,0,0);for(let k=0;k<14;k++){const a=k/14*Math.PI*2;p(rg,1.1,1.6,1.6,k%2?PU:PL,Math.cos(a)*4.6,Math.sin(a)*4.6,0,1)}for(let k=0;k<9;k++){const a=k/9*Math.PI*2+.3;p(rg,.8,1.2,.8,k%2?PM:0x5a30a8,Math.cos(a)*6.6,Math.sin(a)*6.6,0,1)}
+  const s=J.grip(R,{up:1,x:2,z:-17.6,strike:'keep'});const rg=g(s,0,0,0);ARMS.hole(J,s,rg,{r:2.8,c:PU,l:PL,d:0x5a30a8,flat:1,big:1});
   live.push((h,t)=>{rg.rotation.z=t*2.6})},
 
 /* 18, drawn anew (Z-250) from her new card: long moss-green hair with leaves in it, antlers, the hood pushed back, leaves round her neck, a bark-brown bodice and
@@ -316,23 +318,26 @@ Druid(M,J){const {p,A,I,H,L,R}=J,G=0x4a6726,GD=0x1c282b,GL=0x869f3a,GK=0x35491c,
   J.stance([.42,-.35],[-.42,-.35]);
   const s=J.grip(R,{x:2,z:-15.6,strike:'keep',pv:-1});J.flame(s,0,0,0,fire);p(s,2.2,2.2,2.2,0xd8ffc8,0,0,.6,1);
   // third person: a club grown from one root, thorns all round its head and the same fire caught in it
-  const c=J.grip(R,{up:1,x:1.6,z:-14.2,carry:[.34,.3,0],reach:27,pv:1}),B1=0x6a4a2a,B2=0x4c3420,B3=0x86643c,TH=0xe4d8b0;A(c,[[2.2,2.2,12,B1,0,0,1],[2.6,2.4,3,B2,.2,0,-5.4],[2.6,2.8,7,B1,.5,.3,9.6],[3.6,3.6,6,B3,.1,-.2,14.4],[5.4,5.2,6,B1,0,0,19.4],[6.6,6.4,6,B2,.2,.2,23.6],[4.6,4.8,3,B1,0,0,27.4],[2.9,2.7,1.1,GL,0,0,4],[2.9,2.7,1.1,GL,.2,.1,8.2],[2.8,1.2,2,GL,-.4,2.2,12.4,0,.5],[2.8,1.2,2,GL,.6,-2.4,15.4,0,-.5],[6.9,2,2.2,0x8bff8b,.2,.2,21.6,1],[2,6.7,2.2,0x8bff8b,.2,.2,24.4,1]]);
-  for(let k=0;k<10;k++){const a=k*2.4,z=17.6+k*1.05,r=k<3?3.4:4.2;A(c,[[2.6,1.3,1.3,TH,Math.cos(a)*r,Math.sin(a)*r,z,0,0,0,a],[1.3,.8,.8,0xfffbe8,Math.cos(a)*(r+1.8),Math.sin(a)*(r+1.8),z,0,0,0,a]])}J.flame(c,0,0,27,{n:12,r:2.4,h:9,s:2.6,cols:fire.cols})},
+  const c=J.grip(R,{up:1,x:1.6,z:-14.2,carry:[.34,.3,0],reach:27,pv:1}),B1=0x6a4a2a,B2=0x4c3420,B3=0x86643c,TH=0xe4d8b0;ARMS.Druid(J,c,{b:B1,d:B2,l:B3,g:GL});
+  for(let k=0;k<10;k++){const a=k*2.4,z=17.6+k*1.05,r=k<3?3.4:4.2;J.rod(c,[[r-1.6,0,0,1.7,1.7,TH],[r+.6,0,.3,1.2,1.2,TH],[r+2.8,0,1,.1,.1,0xfffbe8]],{n:6,far:4,at:[0,0,z,0,0,a]})}J.flame(c,0,0,27,{n:12,r:2.4,h:9,s:2.6,cols:fire.cols})},
 
-/* 19: a cyan visor and a headset, grey armour plates with a glowing core, a metal left arm crackling with lightning, metal fists */
-Cyborg(M,J){const {A,I,H,L,R,live}=J,K=0x5a6068,P=0x7a828c,D=0x3a4048,CY=0x6fd6ff;
-  torso(J,K);A(I,[[1.6,12,9,P,5.4,0,24.4],[1.2,3.6,3.6,CY,6.4,0,24.6,1],[1.4,5,5,D,6,0,24.6]]);for(let k=0;k<3;k++)A(I,[[1.4,4.6,2,P,5.4,2.6,18.6-k*2.3],[1.4,4.6,2,P,5.4,-2.6,18.6-k*2.3]]);A(I,[[11,14.6,2,D,0,0,14.2],[11,15,1.6,P,0,0,28.8],[1.6,12,10,P,-5.4,0,23.6]]);
-  J.arm(R,K,0x9aa4ae,{w:5});A(R,[[5.6,5.6,5,P,0,0,-9],[5.8,5.8,4.6,0x9aa4ae,0,0,-13.4],[1.2,5.8,1,D,2.4,0,-12]]);
-  J.arm(L,0x6a7078,0x8a929c,{w:5});A(L,[[5.4,5.4,2,D,0,0,-6.4],[1,1,9,CY,2.7,0,-8,1],[5.6,5.6,4.4,0x8a929c,0,0,-13.2],[1,1,1,CY,2.9,1.6,-13,1],[1,1,1,CY,2.9,-1.6,-13,1]]);
-  arms(J,a=>A(a,[[7.6,7.6,4.6,P,0,0,.6],[8,8,1,D,0,0,-1.6]]));
-  legs(J,l=>A(l,[[6.6,6,6,0x6a7078,.2,0,-3],[2,5.6,3,P,3,0,-6.4],[1,1,1,CY,4,0,-6.4,1],[6.8,6.2,4.4,K,.2,0,-9.4]]));boots(J,D,0x6a7078);
-  for(const s of [1,-1])A(H,[[4,2,5,D,0,s*9.6,7.4],[2,1.4,2,CY,1.4,s*10.4,7.4,1]]);A(H,[[1.2,1.2,6,D,4.6,-9.8,3.6,0,0,.6],[1.6,1.6,1.6,D,7.4,-9.6,1.4]]);
+/* 20, drawn anew (Z-264) from his card: short brown hair, a visor of cyan light, an orange earpiece, grey armour shaped like muscles, a broken arm with bare wires and lightning, a metal fist */
+Cyborg(M,J){const {A,g,I,H,L,R,live}=J,K=0x5a626b,P=0x6c757e,PL=0x929ca6,D=0x3a4048,CY=0x6fd6ff,O=0xf0902a,S=0xd89c76,F=man(J,{arm:9.2,leg:3.7,k:1.08,calm:.22,bend:[-.75,-.75]});
+  legsM(J,{c:0x4e565e,b:P,sole:D,cuff:PL,low:1.8,kn:PL,sh:PL});for(const l of [M.legL,M.legR])A(l,[[6,3.6,5.6,P,.5,0,-3],[6.3,.7,5.6,D,.5,0,-3]]);
+  armsM(J,{on:-1,c:K,u:P,f:P,t:D,s:PL});pauldron(J,R,-1,{r:4.7,c:P,l:PL,t:D});
+  // the other arm: torn open below the shoulder, wires, a rod and a hand of bare metal
+  M.clear(L);pauldron(J,L,1,{r:4.7,c:P,l:PL,t:D});A(L,[[4.2,4,2.6,K,0,0,-3.6],[1.2,1.4,2.2,PL,1.6,1.2,-5.4,0,.3],[1.2,1.2,1.8,PL,-1.4,-1.2,-5.2,0,-.3],[2.2,2.2,3.4,D,0,0,-5.6]]);A(M.elL,[[2,2,3,D,0,0,.2],[1,1,5,CY,1.2,.8,-1.6,1,.1],[.8,.8,5,O,-1,.9,-1.6,0,-.1],[1.6,1.6,4.4,PL,0,-.6,-2],[5,4.8,1.2,D,0,0,-3.8],[4.6,4.4,2,P,0,0,-5],[4.2,3.8,2.4,PL,.2,0,-6.8],[1.2,1.2,2.4,PL,2.1,1.2,-8.2],[1.2,1.2,2.6,PL,2.1,0,-8.4],[1.2,1.2,2.4,PL,2.1,-1.2,-8.2],[1.4,1.4,2,PL,.8,-2.4,-7,0,.4]]);
+  // armour like muscles
+  chest(J,{c:K,t:D,s:S});for(const s of [1,-1])A(I,[[1.5,6,5.2,P,5,s*3.2,25,0,s*.08],[1.2,4.6,1,PL,5.6,s*3.3,26.8,0,s*.12],[2,5.6,7.4,P,-4.4,s*3,24.6,0,s*.08]]);for(let k=0;k<3;k++)for(const s of [1,-1])A(I,[[.9,3,1.9,P,(k?3.7:4.2)+.3,s*1.9,20.6-k*2.3],[.95,2,.5,PL,(k?3.7:4.2)+.35,s*1.8,21.2-k*2.3]]);
+  A(I,[[.9,2.4,2.4,O,6,3.6,25.4],[.9,1.2,1.2,0xffd090,6.2,3.6,25.4,1],[1.2,2,9,D,-5.4,0,24],[1,.9,7,CY,-5.9,0,24.2,1],[7.4,10.6,1.2,D,-.2,0,30.4]]);hipsM(J,{c:K,b:D,k:PL,kc:CY});for(const s of [1,-1])A(F.hips,[[5.4,1.4,4,P,.2,s*5.6,-1.4,0,s*.14]]);
+  // the visor wraps back to the earpiece with its little microphone
+  for(const s of [1,-1])A(H,[[11,1.2,3.2,D,3.8,s*9.7,8.8],[7,.8,1.4,CY,5.4,s*10.2,8.9,1]]);stack(J,g(H,-1,9.8,7.6,-Math.PI/2,0,0),0,0,[[0,1.6,6,6,D],[1.6,2.6,4.4,4.4,O]],12);stack(J,g(H,-1,-9.8,7.6,Math.PI/2,0,0),0,0,[[0,1.6,6,6,D],[1.6,2.6,4.4,4.4,O]],12);A(H,[[7,.9,.9,D,2.8,-10.8,3.4,0,0,.35,.1],[1.5,1.4,1.4,O,6.4,-10.4,1.8]]);
   // lightning crackles round the metal hand
   const ro=J.ropes(10,0x8adcff,1),a=J.v3(0,0,0),b=J.v3(0,0,0),q=J.v3(0,0,0),pr=J.v3(0,0,0);
-  live.push((h,t)=>{const r=Math.floor(t*16);for(let k=0;k<2;k++){J.at(L,2,0,-14,a);const on=J.rnd(r+k*13)>.3;pr.copy(a);for(let i=0;i<5;i++){if(!on){ro.set(k*5+i,a,a,.01);continue}q.set(a.x+(J.rnd(r+i*3+k*7)-.5)*12,a.y+(J.rnd(r+i*5+k)-.5)*12,a.z+(J.rnd(r+i*7+k*3)-.3)*14);b.copy(pr).lerp(q,.6);ro.set(k*5+i,pr,b,.7);pr.copy(b)}}});
-  J.stance([.25,-.8],[-.25,-.8]);
+  live.push((h,t)=>{const r=Math.floor(t*16);for(let k=0;k<2;k++){J.at(M.hdL,1,0,-8-k*5,a);const on=J.rnd(r+k*13)>.3;pr.copy(a);for(let i=0;i<5;i++){if(!on){ro.set(k*5+i,a,a,.01);continue}q.set(a.x+(J.rnd(r+i*3+k*7)-.5)*12,a.y+(J.rnd(r+i*5+k)-.5)*12,a.z+(J.rnd(r+i*7+k*3)-.3)*14);b.copy(pr).lerp(q,.6);ro.set(k*5+i,pr,b,.7);pr.copy(b)}}});
+  J.stance([.3,-.7],[-.3,-.75]);
   // third person: an arc blade that folds out of the right forearm
-  const bl=J.grip(R,{strike:'blade',x:3.4,z:-10.6,carry:[0,-.72,0],reach:24,pv:1});A(bl,[[3,5.4,7,K,-.6,0,1.4],[3.2,3.6,5,P,-.2,0,1.6],[1,1.2,5,CY,1.5,0,1.6,1],[3.4,4.6,1.6,D,0,0,-2.6],[1.5,4.2,19,0x4ab8f0,0,0,-12.6,1],[1.9,1.9,20,0xe4faff,0,0,-12.8,1],[1.3,2.8,3,0x4ab8f0,0,0,-23.2,1],[1.1,1.4,2,0xe4faff,0,0,-25.4,1]]);
+  const bl=J.grip(R,{strike:'blade',x:3.4,z:-10.6,carry:[0,-.72,0],reach:24,pv:1});ARMS.Cyborg(J,bl,{k:K,p:P,c:CY});
   J.motes(bl,6,(i,t,q)=>{const r=Math.floor(t*18)+i*7;q.x=(J.rnd(r)-.5)*3;q.y=(J.rnd(r+3)-.5)*6;q.z=-4-J.rnd(r+5)*20;q.s=.5+J.rnd(r+9)*.9;q.c=i%2?0xffffff:0x8adcff})},
 
 /* 20, drawn anew (Z-250) from her new card: red waves under a top hat with a wide brim, blue eyes, a dark tailcoat on a red waistcoat, a red bow tie, white
@@ -353,7 +358,7 @@ Illusionist(M,J){const {A,g,I,H,L,R,aura}=J,C=0x3a404d,D=0x262a36,CL=0x50586a,RD
   const c1=g(M.hdL,2,0,-15.6);A(c1,[[.5,3.2,4.6,W,0,0,0],[.55,1.2,1.2,0xc81818,.05,0,.4]]);
   J.motes(aura,8,(i,t,q)=>{const u=J.fr(t*.5+i/8),a=i*2.4+t;q.x=Math.cos(a)*(10+u*4);q.y=Math.sin(a)*(10+u*4);q.z=10+u*30;q.s=1.4*(1-u)+.2;q.c=i%2?0xd080ff:0xffffff});
   J.stance([.4,-.6],[-.3,-1]);
-  const s=J.grip(R,{up:1,x:2.4,z:-15,strike:'keep'});for(let k=0;k<4;k++){const y=(k-1.5)*1.3,r=(k-1.5)*.32;A(s,[[.5,3.4,4.8,k%2?W:0xf6f0e4,-k*.1,y,0,0,r],[.55,1.2,1.2,k%2?0xc81818:D,.05-k*.1,y+Math.sin(r)*-.6,Math.cos(r)*.6,0,r]])}}
+  const s=J.grip(R,{up:1,x:2.4,z:-15,strike:'keep',fp:{rz:2.8}});ARMS.Illusionist(J,s,{w:W,d:D})}
 };
 
 /* The Detective's Wolf Form, as the 2D drawing has him (drawWolf in render.js): an upright werewolf in his police cap with its

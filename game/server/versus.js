@@ -36,7 +36,7 @@ module.exports=({rooms,sim,send,err,makeCode,stageInfo,maxRooms,TICK,SNAP_EVERY}
     if(r.st==='play'&&m.p){sim.versusAuto(r,m.p,true);m.goneAt=dropped?Date.now():1}else if(dropped)m.goneAt=Date.now();else r.members=r.members.filter(q=>q!==m);
     if(!dropped)m.token=null;host(r);if(!r.clients.size){r.emptyAt=dropped?Date.now():1;return}tell(r)}
   /* put a member into the running match */
-  function into(r,m){const c=m.c,p=m.p;c.player=p;c.known=newClient();send(c.ws,Object.assign({t:'joined',vs:1,code:r.code,you:p.id,host:0,char:p.char,x:p.x,y:p.y,cleared:false},stageInfo(r)))}
+  function into(r,m){const c=m.c,p=m.p;c.player=p;c.known=newClient();send(c.ws,Object.assign({t:'joined',vs:1,code:r.code,you:p.id,host:0,char:p.char,x:p.x,y:p.y,cleared:false},sim.versusInfo(r),stageInfo(r)))}
   function start(r){r.members=r.members.filter(m=>m.c||m.ai);if(why(r))return tell(r);
     const n=r.stage||1+(Math.random()*L.stages|0),fac=teams(r)?[1,2].map(s=>facOf(r,s)==='hero'?'Heroes':'Villains'):null;r.members.forEach((m,i)=>{m.tm=teams(r)?m.side:i+1});
     sim.versusRoom(r,{mode:r.mode,size:r.size,stage:n,players:r.members,fac});r.stageChanged=false;r.tick=0;r.st='play';r.last=null;for(const m of r.members)if(m.c)into(r,m);tell(r);console.log('versus',r.code,'starts',r.mode,'on stage',n)}

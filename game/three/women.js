@@ -99,11 +99,16 @@ export function locks(J,list,o){const {M,A,g,H,live}=J,F=M.fig;list.forEach(([x,
       for(let k=0;k<N;k++){const r=(k*7+e0*3+i)%4,L=last?l*(.62+.38*((k*5+e0)%3)/2):l+.5+r*.22,c=P[N<3?k*2:[2,0,1,0,2,0,1][(k+e0)%7]],W=w*(1-.13*((k+e0)%3)),Y=s*(k-(N-1)/2)*b;const D=Math.min(b+.24,1.38),X=(k%2?.1:-.08)*w;if(see)J.veil(p,W,D,L,c,X,Y,-u*L/2);else if(w>3)A(p,[[W*.54,D,L,c,X+W*.24,Y,-u*L/2,G],[W*.54,D,L*(last?.8:1),P[(k+e0+1)%3],X-W*.24,Y,-u*L*(last?.4:.5),G]]);else A(p,[[W,D,L,c,X,Y,-u*L/2,G]])}
       if(!see&&d<5)A(p,[[w*.34,.6,l*.9,P[2],-w*.12,s*(d/2+.05),-u*l*.48,G]]);if(one(i)){J.fix(p).rotation.set(of(q.cx,i),of(q.cy,i),0);ch.push(null)}else ch.push(p);if(i<n-1)p=g(p,0,0,-u*l)});
     live.push((h,t)=>{const f=M.flow||0,sw=M.swS||0;ch.forEach((b,i)=>{if(!b)return;const e=one(i+1)&&i<n-1?.05:0;b.rotation.y=(i?of(q.cy,i):q.ry||0)+u*m*(f*((i?.1:.26)+e)-F.wx*((i?.1:.14)+e))+Math.sin(t*2*v-i*.8+x+y)*(q.up?.07:.014+.03*f)*m;b.rotation.x=(i?of(q.cx,i):q.rx||0)+u*m*(F.wy*((i?.1:.14)+e)-sw*((i?.07:.16)+e*.7))+Math.sin(t*1.5*v-i*.7+y)*(q.up?.06:.014)*m})})})}
-/* A hood that is up, as round as hoodBack: its rim (l) stands round her face and hair at o.f in front, with a thin line of light along it (o.g its colour), and its tip falls behind */
-export function hoodUp(J,c,l,d,o={}){const {A,H}=J,R=12.3,Z=8.4,f=o.f===undefined?5:o.f,L=f+10,m=f-L/2,G=o.g;
-  for(const s of [1,-1]){for(const a of [0,.42,.84,1.26]){if(!a&&s<0)continue;const y=s*Math.sin(a)*R,u=Math.cos(a)*R*1.02;A(H,[[L,6.4,2,c,m,y,Z+u,0,-s*a],[1.7,6.5,2.5,l,f,y*1.01,Z+u*1.01,0,-s*a],[5,5.6,2.4,c,-10.8,y*.9,Z-.6+u*.9,0,-s*a]]);if(G!==undefined)A(H,[[.6,6.3,.7,G,f+.8,y*.955,Z+u*.955,1,-s*a]])}
-    A(H,[[L,2,14.6,c,m,s*12.2,3.6],[1.7,2.5,15,l,f,s*12.35,3.8],[4.8,2.4,11.4,c,-10.8,s*10.8,4.4],[L-1,2.2,5.4,c,m-.4,s*10.6,-4.8,0,s*.55],[1.7,2.6,5.8,l,f-.4,s*10.5,-5,0,s*.55]]);if(G!==undefined)A(H,[[.6,.7,14.8,G,f+.8,s*11.4,3.8,1],[.6,.7,5.4,G,f+.5,s*9.7,-4.7,1,s*.55]])}
-  A(H,[[2.6,21,14.6,c,-11.4,0,6.2],[2.6,16.8,19.4,c,-11.4,0,8.2],[3,17.6,12,c,-12.8,0,6.4],[3.4,11,8,c,-13.4,0,13.2],[4,6.6,5,c,-15.4,0,12.4],[3,4.4,5,d,-16.8,0,9.4],[2,2.8,3.6,d,-17,0,6],[.8,1,15,d,-14.4,4.6,3.6],[.8,1,15,d,-14.4,-4.6,3.6],[9,17,3.4,c,-6.6,0,-4.6]])}
+/* A hood that is up: its rim (l) stands round her face and hair at o.f in front, with a thin line of light along it (o.g its colour). Behind that it closes like a
+   dome, ring by ring, to a soft peak that falls back, and gathers to the nape, so the shoulders show from behind and from above (a barrel until 2026-12-24) */
+export function hoodUp(J,c,l,d,o={}){const {A,H}=J,R=12.3,Z=8.4,f=o.f===undefined?5:o.f,L=f+5,m=f-L/2,G=o.g,B=x=>R*Math.pow(1-Math.pow(clamp((-2-x)/13,0,.995),2.3),1/2.3);
+  for(const s of [1,-1]){for(const a of [0,.42,.84,1.26]){if(!a&&s<0)continue;const y=s*Math.sin(a)*R,u=Math.cos(a)*R*1.02;A(H,[[L,6.4,2,c,m,y,Z+u,0,-s*a],[1.7,6.5,2.5,l,f,y*1.01,Z+u*1.01,0,-s*a]]);if(G!==undefined)A(H,[[.6,6.3,.7,G,f+.8,y*.955,Z+u*.955,1,-s*a]])}
+    A(H,[[L,2,14.6,c,m,s*12.2,3.6],[1.7,2.5,15,l,f,s*12.35,3.8],[L-1,2.2,5.4,c,m-.4,s*10.6,-4.8,0,s*.55],[1.7,2.6,5.8,l,f-.4,s*10.5,-5,0,s*.55]]);if(G!==undefined)A(H,[[.6,.7,14.8,G,f+.8,s*11.4,3.8,1],[.6,.7,5.4,G,f+.5,s*9.7,-4.7,1,s*.55]])}
+  [[-2.6,3.4],[-5.4,3.6],[-8,3.4],[-10.3,3.5],[-12.2,3.8],[-13.7,3.9]].forEach(([x,w])=>{const r=B(x),q=-Math.atan((B(x+1)-B(x-1))/2)*.94;for(let n=-5;n<=5;n++){const a=n*.42;A(H,[[w,r*.43+1.2,1.9,c,x,-Math.sin(a)*r,Z+Math.cos(a)*r*1.02,0,a,q]])}});
+  // the end of the dome with its peak; and the cloth from there down to the nape, narrower and narrower, with a hem
+  A(H,[[2,10.4,10.4,c,-14,0,Z],[2,10.4,10.4,c,-13.9,0,Z,0,.785],[4,6.4,4.6,c,-14.4,0,Z+3,0,0,-.5],[3.4,3.4,2.8,c,-16.2,0,Z+1,0,0,-.75]]);
+  for(const s of [1,-1])A(H,[[7.4,2,9,c,-5.4,s*10.9,-.4,0,s*.16,0,s*.18],[7,2.1,4.4,c,-5.4,s*9.4,-4.8,0,s*.5,0,s*.2],[5,2,7.4,c,-10.4,s*6.8,-.4,0,s*.1,.12,s*.95],[4.4,2,4,c,-9.6,s*6,-4.8,0,s*.1,.3,s*.95],[4.6,2.3,.9,l,-9.2,s*5.8,-6.7,0,0,.3,s*.95]]);
+  A(H,[[2.4,9.4,8,c,-12,0,-.2,0,0,.14],[2.4,8.6,4,c,-10.8,0,-4.8,0,0,.34],[2.6,8.8,.9,l,-10.4,0,-6.7,0,0,.34],[.6,.8,9,d,-13.2,0,.2,0,0,.14],[7,13,3,c,-5.4,0,-5]])}
 /* a hood lowered round the neck: a thick ring that rises behind, its edge l */
 export function hoodDown(J,c,l,d){const {A,I}=J;A(I,[[4.4,13.4,4.4,c,-5.6,0,28.8],[3,11.4,3.6,c,-7.6,0,26.6],[2.4,7.6,3.2,d,-8.8,0,24.2],[1.6,9.4,1.2,l,-4.6,0,31.2]]);
   for(const s of [1,-1])A(I,[[9,3.4,3.8,c,-.6,s*6,28.6,0,s*-.22],[8.6,1.1,1.1,l,-.8,s*4.9,30.6,0,s*-.22],[2.6,5.4,3.4,c,4,s*3.2,27.4,0,s*.42],[2.7,5.6,.9,l,4.2,s*2.6,29,0,s*.42]])}
@@ -134,7 +139,7 @@ function reachTo(a,to,px,py,pz,k){const u=FIG.elbow,v=FIG.hand;D.copy(to).sub(a.
 /* First person: her forearms come up into the picture from below, with bracer and hand in sight, while nothing else moves them; what she holds stays
    turned as in a straight arm (W). R, L: where the shoulder (s) goes from its place and where the hand (h) is held, in the upper body's frame */
 const FPW={R:{s:[18,-.8,-2],h:[29,-4,30.5]},L:{s:[17,.8,-2.5],h:[27.5,4.4,29.6]}},WQ=new Quaternion(),PV=new Vector3();
-export function fpLady(M,a,el,hd,o,W,k){const s=a===M.armR?-1:1;a.position.x+=o.s[0];a.position.y+=o.s[1];a.position.z+=o.s[2];WQ.copy(a.quaternion).slerp(W,k);
+export function fpLady(M,a,el,hd,o,W,k){const s=a===M.armR?-1:1;if(M.fig.man)a.position.y=s*Math.min(s*a.position.y,10);/* the widest shoulders come in, or their hands do not meet */a.position.x+=o.s[0];a.position.y+=o.s[1];a.position.z+=o.s[2];WQ.copy(a.quaternion).slerp(W,k);
   el.rotation.y=-reachTo(a,TO.set(...o.h),-.3,s,-.9,k)*k;hd.quaternion.copy(a.quaternion).multiply(el.quaternion).invert().multiply(WQ);hd.position.set(0,0,-FIG.hand).sub(PV.set(0,0,-FIG.elbow-FIG.hand).applyQuaternion(hd.quaternion));M.fig.fp=1}
 /* and her bow: at rest it stands beside her wrist (rest). As she draws it the bow arm goes out to the middle (R), the other hand takes the string (on),
    brings it back past the lens with the arrow (back) and flies open as the arrow leaves (go). The shared pose turns her side on, which would put her upper arm in front of her eyes */
@@ -157,13 +162,13 @@ export function grace(M,h,t,t0,dt,posed,down){const F=M.fig,e=k=>posed?1:1-Math.
   F.run+=((h.anim==='run'||h.sprint&&h.anim!=='walk'?1:0)-F.run)*e(8);const quiet=(h.anim==='idle'||!h.anim&&!h.moving)&&!down&&!h.act&&!h.atk&&!h.seated&&!(h.sit>0)&&!h.fp&&!h.wave&&!h.salute&&!M.wading;F.idle+=((quiet?1:0)-F.idle)*e(5);
   const w=down||F.fl?0:M.wk,r=F.run*w,l=w-r,i=F.fl?0:F.idle*(1-w),q=Math.sin(t0*.42+p0),ws=F.ws=q/Math.sqrt(q*q+.05);// ws 1: the left leg is the free one, -1: the right
   // F.calm: how much of the sway and the turn of the shoulders she has (1 if it is not given)
-  const cm=F.calm||1,lc=l*cm,rc=r*cm,hy=-s*(.95*lc+.6*rc)-ws*.85*i,roll=-s*(.1*lc+.06*rc)-ws*.1*i,tw=c*(.1*lc+.2*rc),back=-c*(.075*lc+.13*rc);
-  F.hy=hy;F.hips.position.y=hy;F.hips.rotation.set(roll,0,c*(.2*lc+.28*rc)-back);F.upL=M.legL.position.z-(M.legZ||13);F.upR=M.legR.position.z-(M.legZ||13);M.legL.position.y=FIG.leg+hy;M.legR.position.y=-FIG.leg+hy;M.legL.position.z+=roll*FIG.leg;M.legR.position.z-=roll*FIG.leg;
+  const cm=F.calm||1,lc=l*cm,rc=r*cm,is=F.man?.45:1,hy=-s*(.95*lc+.6*rc)-ws*.85*i*is,roll=-s*(.1*lc+.06*rc)-ws*.1*i*is,tw=c*(.1*lc+.2*rc),back=-c*(.075*lc+.13*rc);
+  F.hy=hy;F.hips.position.y=hy;F.hips.rotation.set(roll,0,c*(.2*lc+.28*rc)-back);F.upL=M.legL.position.z-(M.legZ||13);F.upR=M.legR.position.z-(M.legZ||13);const lg=F.leg||FIG.leg;/* a man stands wider (men.js) */M.legL.position.y=lg+hy;M.legR.position.y=-lg+hy;M.legL.position.z+=roll*lg;M.legR.position.z-=roll*lg;
   M.inner.position.z-=.9*c*c*l+1.3*c*c*r;M.inner.position.y=-hy*.3;M.inner.rotation.z+=back-tw;M.inner.rotation.x=M.inner.rotation.x*(1-.55*w)*(1-i)+.03*ws*i;M.head.rotation.z+=(tw-back)*(1-(M.mv||0));M.head.rotation.x-=.05*ws*i;
   // a slower breath than the others'
   const b=Math.sin(t*1.45+p0)*still;M.inner.position.z+=i*(.3*b-.5*Math.sin(t*2.4+p0));M.armL.position.z=M.armR.position.z=28+.22*b*i-.2;
   // narrower and shorter steps, arms close to the body
-  M.legL.rotation.y*=1-.14*l;M.legR.rotation.y*=1-.14*l;const cl=.6*w;M.armL.rotation.x=lerp(M.armL.rotation.x,.07,cl);M.armR.rotation.x=lerp(M.armR.rotation.x,-.09,F.bow?0:cl);M.armL.rotation.y*=1-.22*l-.3*r;M.armR.rotation.y*=1-.22*l-.3*r;
+  const sh=F.man?.04:.14;M.legL.rotation.y*=1-sh*l;M.legR.rotation.y*=1-sh*l;const cl=(F.man?.25:.6)*w;M.armL.rotation.x=lerp(M.armL.rotation.x,.07,cl);M.armR.rotation.x=lerp(M.armR.rotation.x,-.09,F.bow?0:cl);M.armL.rotation.y*=1-.22*l-.3*r;M.armR.rotation.y*=1-.22*l-.3*r;
   // the wind where she stands, in her own frame
   {const d=WXU.wdir.value,a=still*WXU.wind.value*(.25+.75*(h.x===undefined?0:gustAt(h.x,h.y)[0])),cf=Math.cos(h.face||0),sf=Math.sin(h.face||0),k=e(3);F.wx+=((d.x*cf+d.y*sf)*a-F.wx)*k;F.wy+=((d.y*cf-d.x*sf)*a-F.wy)*k}
   // a hand to her braid for three seconds in every eleven, when the hand is free
@@ -182,7 +187,7 @@ export function graceLimbs(M,h,t,down){const F=M.fig;if(F.fp){F.fp=0;for(const q
   const T0=M.body.rotation.y,ct=Math.cos(T0),st=Math.sin(T0),tip=M.inner.rotation.x+M.body.rotation.x,on=down||F.fl||air>=0||sit||h.anim==='climb'||h.anim==='fly'||M.wading||(M.swimK||0)>.05||h.getup>0&&h.getup<1?0:1;
   for(const [leg,kn,an,sg,up0,kn0] of [[M.legL,F.knL,F.anL,1,F.upL,a],[M.legR,F.knR,F.anR,-1,F.upR,b]]){const free=Math.max(0,ws*sg)*i,up=Math.max(0,s*sg)*w;
     // the feet towards one line in a walk, the free one a little out in a stand
-    leg.rotation.x+=((lerp(FIG.leg,1.1,w*k)-FIG.leg+free*.9)*sg-(F.hy||0))/13*Math.max(w*k,i);let K=kn0,P=0;
+    leg.rotation.x+=((lerp(F.leg||FIG.leg,F.man?(F.leg*.78):1.1,w*k)-(F.leg||FIG.leg)+free*(F.man?.6:.9))*sg-(F.hy||0))/13*Math.max(w*k,i);let K=kn0,P=0;
     if(on){leg.position.z-=(up0||0);let g=1;const lx=M.inner.position.x,lz=leg.position.z+M.inner.position.z,px=lx*ct+lz*st,pz=M.body.position.z+(lz*ct-lx*st)*M.body.scale.z,R=FIG.knee+FIG.ankle,phi=leg.rotation.y+T0-up*(.12*l+.3*r),
         dx=-R*Math.sin(phi)+free*2.2,dz=FIG.sole+up*(2.9*l+6.4*r)/Math.max(w,.01)-pz,d=Math.min(R-.03,Math.max(3,Math.hypot(dx,dz))),al=Math.atan2(-dx,-dz);
       g=Math.max(clamp((FIG.knee+FIG.ankle+FIG.sole+1.6-pz)/1.2,0,1),Math.min(1,up*1.5));const n=Math.acos(clamp((FIG.knee**2+d*d-FIG.ankle**2)/(2*FIG.knee*d),-1,1)),m=Math.PI-Math.acos(clamp((FIG.knee**2+FIG.ankle**2-d*d)/(2*FIG.knee*FIG.ankle),-1,1)),psi=al-n+m;
@@ -197,6 +202,8 @@ export function graceLimbs(M,h,t,down){const F=M.fig;if(F.fp){F.fp=0;for(const q
   if(F.arrow){F.pull=0;F.aim=pull?mv:0}
   if(pull){const u=h.u||0,go=h.act==='hit'?clamp((u-.04)/.1,0,1):0,back=drawn(h),e=M.armR,d=F.dir||PV;d.set(1,0,0).applyQuaternion(Q.copy(M.body.quaternion).multiply(M.inner.quaternion).invert());
     TO.set(0,0,-FIG.elbow-6.7).applyQuaternion(e.quaternion).add(e.position);const n=Math.hypot(d.x,d.y)||1;TO.x-=d.y/n*BOW.rest[0];TO.y+=d.x/n*BOW.rest[0];TO.z+=BOW.rest[1];TO.addScaledVector(d,lerp(BOW.string,-BOW.draw,back)-6*go);if(go){TO.y+=5.6*go;TO.z+=1.4*go}
+    // a very wide man's shoulder gives until his hand is at the string; it goes back before the next pose (restArm in bow.js)
+    if(F.man){const q=TO.distanceTo(M.armL.position)-FIG.elbow-FIG.hand+.1;if(q>0){M.bowSh=(M.bowSh0||(M.bowSh0=new Vector3())).copy(M.armL.position);M.armL.position.addScaledVector(D.copy(TO).sub(M.armL.position).normalize(),q*mv)}}
     const B=reachTo(M.armL,TO,-.8,.75,.35,mv);E[0]=lerp(E[0],-B,mv);
     if(F.arrow&&!go){F.arrow.visible=true;F.arrow.position.copy(TO);F.arrow.quaternion.setFromUnitVectors(X.set(1,0,0),d);F.pull=back*mv}}
   if(h.fp)E[0]=E[1]=0;M.elL.rotation.y=E[0];M.elR.rotation.y=E[1]}

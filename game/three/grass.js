@@ -121,7 +121,9 @@ function grassMat(code,U,key){const m=landMaterial(new MeshLambertMaterial({vert
    picture (a canvas); h: land.js's helpers {noise,maskSmooth,smooth}. Returns a group; userData.update(C) each frame, C the
    third-person camera (else null: hidden) */
 export function buildGrass(st,th,shape,grid,pic,h){
-  const {MW,MH,T,map}=st,gnd=st.ground||[],bld=st.bld,L=GRASS_LOOK[th.tree]||GRASS_LOOK.oak,{S,nx,ny}=grid,W=nx+1,HT=ny+1,f=shape.field,WZ=f.water,CZ=caveZone(st),AV=(st.avoid||[]).filter(a=>a.w),{noise,maskSmooth,smooth,meadowPatch}=h;
+  const {MW,MH,T,map}=st,gnd=st.ground||[],bld=st.bld,L=GRASS_LOOK[th.tree]||GRASS_LOOK.oak,{S,nx,ny}=grid,W=nx+1,HT=ny+1,f=shape.field,WZ=f.water,CZ=caveZone(st),{noise,maskSmooth,smooth,meadowPatch}=h;
+  // no grass on the floors of buildings, nor under the owner's pieces (a pebble would be lost in it): the st.avoid entries with w, h
+  const AV=new Uint8Array(W*HT);for(const a of st.avoid||[])if(a.w)for(let j=Math.max(0,Math.ceil((a.y-a.h)/S));j<HT&&j*S<a.y+a.h;j++)for(let i=Math.max(0,Math.ceil((a.x-a.w)/S));i<W&&i*S<a.x+a.w;i++)if(Math.abs(i*S-a.x)<a.w&&Math.abs(j*S-a.y)<a.h)AV[j*W+i]=1;
   const meadow=(i,j)=>i<0||j<0||i>=MW||j>=MH||map[j*MW+i]||bld&&bld[j*MW+i]||gnd[j*MW+i]?0:1;
   const pw=pic.width,ph=pic.height,PX=pic.getContext('2d').getImageData(0,0,pw,ph).data,P=pw/MW;
   // Z-230: along the dark stages' river the grass is green, thick, higher and hardly dry; the colour picture's alpha is how much a blade takes
@@ -133,7 +135,7 @@ export function buildGrass(st,th,shape,grid,pic,h){
     else{d=hill?grid.GK[k]:smooth(.4,.78,maskSmooth(meadow,x/T-.5,y/T-.5))*smooth(WZ+.4,WZ+2,zg);const q=(Math.min(ph-1,y/T*P|0)*pw+Math.min(pw-1,x/T*P|0))*4;r=PX[q];g=PX[q+1];b=PX[q+2]}
     // in patches with open ground and bare earth between (land.js meadowPatch), the edges thinning and shortening
     const d0=d,mp=meadowPatch(x,y);d*=L.d*Math.min(1.15,.03*(1-mp.dirt)+1.15*mp.grass);const gb=GB?GB(x,y):0;if(gb>0)d=Math.max(d,d0*Math.min(1,gb*1.5)*GB.look.h*(.72+.28*mp.grass));
-    if(CZ&&CZ.in(x,y)||AV.some(a=>Math.abs(x-a.x)<a.w&&Math.abs(y-a.y)<a.h))d=0;
+    if(CZ&&CZ.in(x,y)||AV[k])d=0;
     const fl=Math.max(L.fl,gb*(GB?GB.look.fl:0))*smooth(.6,.74,noise(x/75+13,y/75+5))*smooth(.35,.6,d),dry=(1-gb*.85)*Math.min(1,L.dry*(.4+1.2*smooth(.45,.8,noise(x/110+3,y/110+40))));
     D[k*4]=toH(hill?hz:zg);D[k*4+1]=toH(d);D[k*4+2]=toH(fl);D[k*4+3]=toH(dry);C8[k*4]=r;C8[k*4+1]=g;C8[k*4+2]=b;C8[k*4+3]=255*(1-gb)}
   const dt=new DataTexture(D,W,HT,RGBAFormat,HalfFloatType),ct=new DataTexture(C8,W,HT,RGBAFormat,UnsignedByteType);

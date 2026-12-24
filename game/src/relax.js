@@ -6,7 +6,7 @@
    sound (RXS). Sound levels are RELAX_SND; ui.js and weather.js read them for the night song, the finding song and the ambience. */
 const RELAX_TXT={parts:['When things get too tough,',' it\'s best to chill out,',' relax,',' and think about how far you\'ve come so far.'],at:[300,2300,3900,4800],go:'Continue',back:'Go back',buttons:7000};
 /* how loud, as a share of full: the night song sits well over the ambience, weather and waterfall (owner: "the song is more louder") */
-const RELAX_SND={night:.5,found:.45,amb:.4,voice:1.1,foley:.6,/* the bike riding and flying, over the rest (owner 2026-12-22: "volume up the bike sound") */ride:4.2,fly:2.2};
+const RELAX_SND={night:.5,found:.45,amb:.4,voice:1.1,foley:.6,/* the bike riding and flying, over the rest (owner 2026-12-22: "volume up the bike sound") */ride:4.2,fly:2.2,/* the bell, well over the ride (owner 2026-12-24: "bell doesnt work on relax mode"; it rang at a third of this and nobody could hear it) */bell:1};
 /* the page's own relax state: the intro's timers, the hint on screen and a message after a cue */
 const RXU={timers:[],src:null,hint:'',ha:0,say:null,msg:null,song:false,rideAt:-99,farOn:false,far:0,mapSeen:false};
 /* the far view (V, owner 2026-12-20): the camera pulls back to zoom of its usual closeness; in third person it stands tp times further
@@ -33,42 +33,44 @@ function relaxIntroKey(ev){if(ev.code==='Escape'){relaxBack();return}if((ev.code
 function initRelax(){const b=$('modes')&&$('modes').querySelector('[data-m=relax]');if(b)b.onclick=relaxIntro;const go=$('rxgo'),bk=$('rxback');if(go)go.onclick=relaxBegin;if(bk)bk.onclick=relaxBack;
   const pad=$('rxpad');if(pad){pad.addEventListener('pointerdown',rxPadDown);['pointerup','pointercancel','lostpointercapture'].forEach(n=>pad.addEventListener(n,rxPadUp));pad.addEventListener('contextmenu',ev=>ev.preventDefault())}}
 /* ---- keys in play: E rides, Q calls the friend (C1 waves; near them, they follow: owner 2026-12-22, F did both and clashed), F is the
-   flashlight, V the far view, M the sound, R looks up, and the right mouse button rings the bell (Space and Shift are read as held keys by relaxInput in game.js:
+   flashlight, V the far view, M the sound, R looks up, and the right mouse button or B rings the bell (Space and Shift are read as held keys by relaxInput in game.js:
    on foot Space jumps; on the bike it pedals fast, three taps fly with the friend on, Shift comes down); everything else is quiet here ---- */
 function relaxKey(ev){const c=ev.code;
   if(c==='KeyE'){rxRide();return true}
-  if(c==='KeyF'){if(!ev.repeat)relaxTorch(!torchOn);return true}
+  if(c==='KeyF'){if(!ev.repeat)relaxTorch(!torchOn);return true}if(c==='KeyB'){if(!ev.repeat)relaxBell();return true}
   if(c==='KeyQ'){if(!ev.repeat)relaxWave();return true}if(c==='KeyR'){if(!ev.repeat)relaxLook();return true}
   if(c==='KeyV'){if(!ev.repeat)relaxView();return true}if(c==='KeyM'){toggleSound();return true}if(c==='KeyT'){if(!ev.repeat)setMode('menu');return true}
   if((c==='BracketLeft'||c==='BracketRight')&&tpWant())povSens(POV_SENS.k+(c==='BracketLeft'?-1:1)*POV_SENS.step,true);
   if(c==='Space'||c==='Tab')ev.preventDefault();return true}
-function rxRide(){const p=G.p,b=G.relax.bike;/* a bench is nearer than the bike (or he sits on one): that is what E means */if(p.sit||rxBench()){if(doSit()&&p.sit>0)RXU.sitAt=G.relax.t;return}
+function rxRide(){const p=G.p,b=G.relax.bike;/* a bench is nearer than the bike (or he sits on one): that is what E means. So is one of the owner's pieces */{const v=rxPiece();if(v){doPiece(v);if(p.sit>0)RXU.sitAt=G.relax.t;return}}if(p.sit||rxBench()){if(doSit()&&p.sit>0)RXU.sitAt=G.relax.t;return}
   const r=relaxRide();if(r==='on'){RXU.rideAt=G.relax.t;relaxTorch(true,true)}else if(r==='far')relaxSay('The bike is not close enough')}
 /* ---- touch screens (owner 2026-12-22): the stick is the game's own; the buttons are #rxpad in page.html. The big one (go) runs, pedals fast or
    climbs, whichever fits now; the one beside it (two) jumps, takes off or comes down, and keeps the meaning it had when it was pressed, so
    the tap that takes off never turns into coming down. on: held buttons by finger; tap: pressed since the last step, so a quick tap counts ---- */
 /* the seat E would take, unless the bike is nearer */
 function rxBench(){const p=G.p,b=G.relax.bike;if(b.rider||b.go||p.sit)return 0;const n=benchAt(p);if(!n)return 0;const s=benchSeat(benches()[(n-1)>>1],(n-1)&1,sitK(p)),d=Math.hypot(p.x-b.x,p.y-b.y);return d<RELAX.bike.reach&&d<Math.hypot(p.x-s.x,p.y-s.y)?0:n}
+/* the piece E would use (pieces.js), unless the bike is nearer */
+function rxPiece(){const p=G.p,b=G.relax.bike;if(b.rider||b.go||b.mount>0||b.off||p.sit)return 0;const v=pieceNow(),s=v&&pcSign(v);if(!s)return 0;const d=Math.hypot(p.x-b.x,p.y-b.y);return d<RELAX.bike.reach&&d<Math.hypot(p.x-s.x,p.y-s.y)?0:v}
 const RXP={on:new Map(),tap:new Set(),st:'',el:null};
 function relaxPadReset(){RXP.on.clear();RXP.tap.clear();const el=$('rxpad');if(el)el.querySelectorAll('.held').forEach(b=>b.classList.remove('held'))}
 function relaxPadIn(){const b=G.relax.bike,h=k=>RXP.tap.has(k)||[...RXP.on.values()].includes(k),go=h('go'),o={up:b.rider?go:h('jump'),down:b.rider?h('down'):go,fly:RXP.tap.has('fly')};RXP.tap.clear();return o}
 function rxPadTwo(){const b=G.relax.bike;return!b.rider?'jump':b.fly||b.z>0?'down':'fly'}
 /* the words and the light on the buttons follow what C1 is doing; written only when something changed */
 function relaxPad(){if(!touchMode||G.mode!=='play')return;if(mobileLand()&&!joy.on){$('joystick').hidden=false;joyHome()}const R=G.relax,b=R.bike,m=R.mate,p=G.p,busy=!!(b.go||b.mount>0||b.off||b.landing),two=rxPadTwo(),air=two==='down',
-  can=b.rider||Math.hypot(p.x-b.x,p.y-b.y)<RELAX.bike.reach,sit=p.sit?2:rxBench()?1:0,ask=p.sit>0&&!m.sit&&!m.toSit&&Math.hypot(p.x-m.x,p.y-m.y)<RELAX.mate.sitR,call=ask||!m.follow&&Math.hypot(p.x-m.x,p.y-m.y)<RELAX.mate.callR,st=[sit,ask,b.rider,busy,two,can,call,!!b.mate,torchOn,RXC.k].join();
+  can=b.rider||Math.hypot(p.x-b.x,p.y-b.y)<RELAX.bike.reach,pv=rxPiece(),sit=p.sit?2:rxBench()?1:0,ask=p.sit>0&&p.sit<1000&&!m.sit&&!m.toSit&&Math.hypot(p.x-m.x,p.y-m.y)<RELAX.mate.sitR,call=ask||!m.follow&&Math.hypot(p.x-m.x,p.y-m.y)<RELAX.mate.callR,st=[pv?pcWord(pv):'',sit,ask,b.rider,busy,two,can,call,!!b.mate,torchOn,RXC.k].join();
   if(st===RXP.st)return;RXP.st=st;const q=(k,s,c={})=>{const e=$('rxpad').querySelector('[data-r='+k+']');if(s)e.lastElementChild.textContent=s;e.classList.toggle('dim',!!c.dim);e.classList.toggle('ready',!!c.ready);if(c.on!==undefined)e.setAttribute('aria-pressed',String(c.on))};
   q('go',b.rider?air?'Up':'Fast':'Run');q('two',two==='jump'?'Jump':air?'Down':'Fly',{dim:two==='fly'&&(!b.mate||busy)});$('rxpad').querySelector('[data-r=two] svg').style.transform=air?'rotate(180deg)':'';
-  q('ride',sit===2?'Get up':sit?'Sit':b.rider?air?'Land':'Get off':'Get on',{dim:!sit&&(busy||!can),ready:!!sit||!b.rider&&can&&!busy});q('bell','Bell',{dim:!b.rider||busy});q('wave',call?'Call':'Wave',{ready:call});q('light','',{on:torchOn});q('view','',{on:RXC.k!=='normal'});$('rxpad').classList.toggle('cine',RXC.k==='cine')}
+  q('ride',pv?pcWord(pv):sit===2?'Get up':sit?'Sit':b.rider?air?'Land':'Get off':'Get on',{dim:!pv&&!sit&&(busy||!can),ready:!!pv||!!sit||!b.rider&&can&&!busy});q('bell','Bell',{dim:!b.rider||busy});q('wave',call?'Call':'Wave',{ready:call});q('light','',{on:torchOn});q('view','',{on:RXC.k!=='normal'});$('rxpad').classList.toggle('cine',RXC.k==='cine')}
 function rxPadDown(ev){const e=ev.target.closest('button');if(!e||!G||!G.relax||G.mode!=='play')return;ev.preventDefault();const k=e.dataset.r,b=G.relax.bike;
   if(k==='go'||k==='two'){const a=k==='go'?'go':rxPadTwo();if(a==='fly'&&!b.mate){relaxSay('You can fly when your friend is on the back');return}RXP.on.set(ev.pointerId,a);RXP.tap.add(a);e.classList.add('held');try{e.setPointerCapture(ev.pointerId)}catch(x){}}
-  else if(k==='ride')rxRide();else if(k==='bell'){if(b.rider)relaxBell();else relaxSay('The bell is on the bike')}else if(k==='wave')relaxWave();else if(k==='light')relaxTorch(!torchOn);else if(k==='view')relaxView();else if(k==='menu')setMode('menu')}
+  else if(k==='ride')rxRide();else if(k==='bell')relaxBell();else if(k==='wave')relaxWave();else if(k==='light')relaxTorch(!torchOn);else if(k==='view')relaxView();else if(k==='menu')setMode('menu')}
 function rxPadUp(ev){if(RXP.on.delete(ev.pointerId)){const e=ev.target.closest('button');if(e)e.classList.remove('held')}}
 /* ---- the menu (T, the Menu buttons; owner 2026-12-22: "like the menu for quick-mode", without the shop, the gym and the rest of the fighting):
    the same sheet with tabs of its own. Every choice shows all its options, the one in use lit; a row is [name, what it does, options], an
    option [key, label, in use, off]. rxPick does what a key says, then the page is drawn again ---- */
 const RX_TABS=[['views','Views'],['quality','Quality'],['settings','Settings'],['controls','Controls']];
-const RX_KEYS=[['W A S D','Walk, or steer the bike'],['Shift','Run on foot. In the air, come down'],['Space','Jump on foot. Hold it on the bike to pedal fast'],['Space 3 times','Take off, with your friend on the back. Hold it to climb, let go to glide'],['E','Get on or off the bike. In the air, land. By a bench, sit down or get up'],['Right click','Ring the bell'],['Q','Wave, or call your friend. From a bench, they come and sit with you'],['R','Look up at the sky'],['F','Flashlight'],['V','Next view'],['M','Sound'],['T','This menu'],['Esc','Pause']],
-  RX_TOUCH=[['Stick','Walk, or steer the bike'],['Run, Fast, Up','Hold to run, pedal fast or climb'],['Jump, Fly, Down','Jump on foot, take off with your friend, or come down'],['Get on, Sit','Get on or off the bike. In the air, land. By a bench, sit down or get up'],['Bell','Ring the bell'],['Wave','Wave, or call your friend. From a bench, they come and sit with you'],['Light','Flashlight'],['View','Next view']];
+const RX_KEYS=[['W A S D','Walk, or steer the bike'],['Shift','Run on foot. In the air, come down'],['Space','Jump on foot. Hold it on the bike to pedal fast'],['Space 3 times','Take off, with your friend on the back. Hold it to climb, let go to glide'],['E','Get on or off the bike. In the air, land. By a bench, sit down or get up'],['Right click, B','Ring the bell'],['Q','Wave, or call your friend. From a bench, they come and sit with you'],['R','Look up at the sky'],['F','Flashlight'],['V','Next view'],['M','Sound'],['T','This menu'],['Esc','Pause']],
+  RX_TOUCH=[['Stick','Walk, or steer the bike'],['Drag on the picture','Look round, in first person and in third person'],['Run, Fast, Up','Hold to run, pedal fast or climb'],['Jump, Fly, Down','Jump on foot, take off with your friend, or come down'],['Get on, Sit','Get on or off the bike. In the air, land. By a bench, sit down or get up'],['Bell','Ring the bell'],['Wave','Wave, or call your friend. From a bench, they come and sit with you'],['Light','Flashlight'],['View','Next view']];
 function rxMenuRows(tab){const vx=rxCan3(),pc=!coarsePointer(),up=q=>q[0].toUpperCase()+q.slice(1);
   if(tab==='views')return[['View','How you see the ride. '+(vx?touchMode?'':'V changes it while you play.':'First person and cinematic need Voxel graphics.'),RX_VIEWS.map(k=>['view:'+k,RX_VIEW_N[k].replace(' view',''),RXC.k===k,!vx&&(k==='pov'||k==='cine')])],
     ['Camera motion','How much the camera moves by itself',CAM_MOTIONS.map(k=>['motion:'+k,up(k),camMotion===k])],...(vx&&pc?[['Camera','Follow turns with you. Isometric keeps its angle',[['iso:','Follow',!vxCamIso],['iso:1','Isometric',vxCamIso]]]]:[])];
@@ -103,7 +105,7 @@ const relaxShot=()=>!!(G&&G.relax&&(RXC.k==='pov'||RXC.k==='cine')&&vxOn()&&RXA.
 /* the two views that need the 3D world can be chosen: it is on, or starts by itself as soon as play goes on (it is never on behind a menu) */
 const rxCan3=()=>vxOn()||VX.want&&FX3.enabled&&!FX3.failed;
 function relaxView(){const L=rxCan3()?RX_VIEWS:RX_VIEWS.slice(0,2);relaxSetView(L[(L.indexOf(RXC.k)+1)%L.length])}
-function relaxSetView(k){if(RXC.k==='cine'&&k!=='cine'&&CINK.p===G.p&&tpWant())TP.yaw=wrapA(CINK.a);RXC.k=k;RXU.farOn=k==='far';RXC.lx=RXC.le=RXC.turn=0;RXC.eye=null;RXC.yaw=G.relax.bike.rider?G.relax.bike.a:G.p.face||0;RXC.h=RXC.yaw;if(k==='cine'){RXC.i=0;rxCut()}relaxSay(RX_VIEW_N[k])}
+function relaxSetView(k){if(RXC.k==='cine'&&k!=='cine'&&CINK.p===G.p&&tpWant())TP.yaw=wrapA(CINK.a);RXC.k=k;RXU.farOn=k==='far';RXC.lx=RXC.le=RXC.turn=0;RXC.eye=null;RXC.yaw=G.relax.bike.rider?G.relax.bike.a:G.p.face||0;RXC.h=RXC.yaw;if(k==='cine'){RXC.i=0;rxCut()}relaxSay(RX_VIEW_N[k]+(touchMode&&k==='pov'?'. Drag on the picture to look round':''))}
 /* how high the ground is under C1 (over hills in flight, the eased height the bike keeps over them), and the middle of the riders over the
    game's own height (p.fz); own: only the riders' own part, for third person, which knows the ground */
 const rxLand=()=>{const g=relaxGround();if(g!==null)return g;const M=FX3.mod&&FX3.mod.GROUND;return M?M.stand(G.p.x,G.p.y):0};
@@ -208,22 +210,17 @@ function relaxBeacon(o,VX){const t=G.t,z=62+Math.sin(t*1.6)*6,dx=Math.sin(t*.9)*
   const y=o.y-z,g=ctx.createRadialGradient(o.x+dx,y,0,o.x+dx,y,26);g.addColorStop(0,'rgba(255,244,200,.95)');g.addColorStop(.25,'rgba(255,226,150,.55)');g.addColorStop(1,'rgba(255,220,140,0)');ctx.fillStyle=g;ctx.fillRect(o.x+dx-26,y-26,52,52)}
 /* lights in the voxel view (the friend's light, the bike's lamp) and glows in the flat views */
 function relaxLights(lights){const R=G.relax,b=R.bike,m=R.mate;if(!R.found)lights.push({x:m.x,y:m.y,z:64,col:'#ffe0a0',r:240,i:1.1});
-  if(b.rider)lights.push({x:b.x+Math.cos(b.a)*24,y:b.y+Math.sin(b.a)*24,z:24+b.z,col:'#fff0c0',r:170,i:.8});
-  // the flashlight: voxel has its own beam (vxLamp); Pixel 3D gets pools of light along where you face
-  if(torchOn&&!(W3.f&&W3.f.iso)){const s=relaxTorchAt();for(const [d,r,i] of RX_TORCH.pools)lights.push({x:s.x+Math.cos(s.a)*d,y:s.y+Math.sin(s.a)*d,z:RX_TORCH.z+s.z,col:'#fff2cc',r,i})}}
-function relaxGlows(glow,n){const R=G.relax,b=R.bike,m=R.mate;if(!R.found)glow(m.x,m.y-40,170,'255,225,160',(.35*n+.12).toFixed(2));if(b.rider)glow(b.x+Math.cos(b.a)*30,b.y+Math.sin(b.a)*30-(b.z*.8),110,'255,240,190',(.3*n).toFixed(2));
-  if(torchOn){const s=relaxTorchAt();for(const [d,r,i] of RX_TORCH.pools)glow(s.x+Math.cos(s.a)*d,s.y+Math.sin(s.a)*d-s.z,r*.7,'255,244,214',(i*(.3*n+.05)).toFixed(2))}}
-/* the flashlight's light: pools at d units ahead, r wide and i bright, from where the boy is shown and the way he faces; in Pixel 3D
-   they are lights z units over the ground (low, so the pools read against the night) */
-const RX_TORCH={pools:[[50,80,1.6],[112,100,1.4],[180,120,1.1]],z:14};
+  if(b.rider)lights.push({x:b.x+Math.cos(b.a)*24,y:b.y+Math.sin(b.a)*24,z:24+b.z,col:'#fff0c0',r:170,i:.8});}
+function relaxGlows(glow,n){const R=G.relax,b=R.bike,m=R.mate;if(!R.found)glow(m.x,m.y-40,170,'255,225,160',(.35*n+.12).toFixed(2));if(b.rider)glow(b.x+Math.cos(b.a)*30,b.y+Math.sin(b.a)*30-(b.z*.8),110,'255,240,190',(.3*n).toFixed(2));}
+/* the flashlight (torchAt in render.js): from where the boy is shown and the way he faces */
 function relaxTorchAt(){const p=G.p,Y=RXA.boy;return Y&&Y.init?{x:Y.x,y:Y.y,z:Y.z||0,a:relaxPov()?RXC.yaw:Y.yaw}:{x:p.x,y:p.y,z:p.fz||0,a:p.face||0}}
 /* ---- the words on screen: one hint at the bottom, a short reply to a key, and a message when something good happens ---- */
 /* the 3D files did not come (most often a page left open while the game was updated): say what helps, for a while. From a file there is nothing to reload */
 const rxBroken=()=>(RXM.st==='failed'||FX3.failed)&&location.protocol!=='file:';
 function relaxHint(){if(rxBroken()&&G.relax.t<30)return'Some 3D files did not load. Reload the page to get them';const R=G.relax,b=R.bike,m=R.mate,p=G.p,dB=Math.hypot(p.x-b.x,p.y-b.y),dM=Math.hypot(p.x-m.x,p.y-m.y),near=!m.follow&&dM<RELAX.mate.callR,k=(key,tap)=>touchMode?tap:key;
-  if(b.go||b.mount>0||b.off)return'';if(p.sit){const q=R.t-(RXU.sitAt||0);return m.toSit||m.sit?q<6?k('E to get up',''):'':dM<RELAX.mate.sitR?k('Press Q to call your friend over · E to get up','Tap Call to call your friend over'):q<8?k('E to get up · V to change the view',''):''}if(rxBench())return k('Press E to sit down','Tap Sit to sit down');if(b.rider){if(b.landing)return b.landTo?'Finding a clear place to land':'Coming down';if(b.mate)return b.fly?b.up?b.upT<14||b.glT<1?k('W to go forward · Hold Space to climb · Let go to glide · Shift to come down','Hold Up to climb · Let go to glide'):'':'':k('Tap Space 3 times to fly · Right click rings the bell · E to get off','Tap Fly to take off');
+  if(b.go||b.mount>0||b.off)return'';if(p.sit){const q=R.t-(RXU.sitAt||0);return m.toSit||m.sit?q<6?k('E to get up',''):'':dM<RELAX.mate.sitR&&p.sit<1000?k('Press Q to call your friend over · E to get up','Tap Call to call your friend over'):q<8?k('E to get up · V to change the view',''):''}{const v=rxPiece();if(v)return touchMode?'':'Press E: '+pcWord(v)}if(rxBench())return k('Press E to sit down','Tap Sit to sit down');if(b.rider){if(b.landing)return b.landTo?'Finding a clear place to land':'Coming down';if(b.mate)return b.fly?b.up?b.upT<14||b.glT<1?k('W to go forward · Hold Space to climb · Let go to glide · Shift to come down','Hold Up to climb · Let go to glide'):'':'':k('Tap Space 3 times to fly · Right click or B rings the bell · E to get off','Tap Fly to take off');
     if(near)return k('Press Q to call your friend','Tap Call to call your friend');if(m.follow)return'Slow down next to your friend so they can hop on';
-    const rt=R.t-RXU.rideAt;return rt<8?k('Look for your friend · Hold Space to pedal fast · E to get off','Look for your friend · Hold Fast to speed up'):rt<15?k('Right click rings the bell · Q to wave and call · R to look up',''):''}
+    const rt=R.t-RXU.rideAt;return rt<8?k('Look for your friend · Hold Space to pedal fast · E to get off','Look for your friend · Hold Fast to speed up'):rt<15?k('Right click or B rings the bell · Q to wave and call · R to look up',''):''}
   if(dB<RELAX.bike.reach)return m.follow?k('Press E to ride together','Tap Get on to ride together'):k('Press E to ride','Tap Get on to ride');
   if(near)return k('Press Q to call your friend','Tap Call to call your friend');if(m.follow)return'Walk back to the bike together';
   return R.t<8?'Take a walk. A bike is waiting nearby':R.t<16?k('Space to jump · F for the flashlight · V to change the view',''):''}
@@ -292,8 +289,8 @@ function rxGest(who,k,at=0){RXA.g[who]={k,t:-at,d:who==='girl'?{wave:2.5,look:2.
 const rxNear=r=>{const R=G.relax,m=R.mate,p=G.p;return m.seat||Math.hypot(p.x-m.x,p.y-m.y)<r};
 /* C2 waves back: standing still for it when she is on foot */
 function rxAnswer(k,at){if(!rxNear(320)||RXA.g.girl)return;rxGest('girl',k,at);const m=G.relax.mate;if(k==='wave'&&!m.seat&&!m.sit&&!m.toSit)m.hold=at+RX_CLIP.wave*.8}
-/* the bell (right click, on the bike): the clip starts just before his thumb reaches the lever */
-function relaxBell(){const R=G&&G.relax,g=RXA.g.boy;if(!R||G.mode!=='play'||!R.bike.rider||R.bike.mount>0||R.bike.off||g&&g.k==='bell'&&g.t<1)return;rxGest('boy','bell');RXA.g.boy.t=.3;rxAnswer('wave',.6)}
+/* the bell (right click or B, on the bike): the clip starts just before his thumb reaches the lever */
+function relaxBell(){const R=G&&G.relax,g=RXA.g.boy;if(R&&G.mode==='play'&&!R.bike.rider&&!R.bike.off)relaxSay('The bell is on the bike');if(!R||G.mode!=='play'||!R.bike.rider||R.bike.mount>0||R.bike.off||g&&g.k==='bell'&&g.t<1)return;rxGest('boy','bell');RXA.g.boy.t=.3;rxAnswer('wave',.6)}
 /* Q: C1 waves; the friend, when near and not following yet, waves back and comes along (relaxCall), and later just waves back */
 function relaxWave(){const R=G.relax,b=R.bike,busy=b.go||b.mount>0||b.off;if(relaxSitCall()){rxGest('boy','wave');rxGest('girl','wave',.45);return}if(relaxCall()==='follow'){if(!busy)rxGest('boy','wave');rxGest('girl','wave',.35);return}
   if(busy||RXA.g.boy&&RXA.g.boy.k==='wave')return;rxGest('boy','wave');rxAnswer('wave',.7)}
@@ -431,7 +428,9 @@ function rxHiss(type,f0,f1,q,dur,vol,att=.004,at=0){if(!RXS.bus||!(vol>0))return
 function rxTone(type,f0,f1,dur,vol,att=.004,at=0,bp=0){if(!RXS.bus||!(vol>0))return;try{const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);let end=o;if(bp){const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=bp;f.Q.value=3;o.connect(f);end=f}
   end.connect(g).connect(RXS.bus);o.start(t);o.stop(t+dur+.05)}catch(e){}}
-const rxDing=()=>{rxTone('sine',2640,2610,.9,.08,.003);rxTone('sine',3960,3920,.55,.034,.003)};
+/* a bicycle bell: one push of the thumb is four quick strikes on a small steel dome, two of whose notes lie so close that they shimmer. [pitch, how loud, seconds] */
+const RX_BELL=[[2050,.3,1.5],[2063,.18,1.3],[4870,.13,.7],[8100,.05,.3]];
+const rxDing=()=>{for(let i=0;i<4;i++)for(const [f,v,d] of RX_BELL)rxTone('sine',f,f*.998,d,v*RELAX_SND.bell*(1-.12*i),.002,i*.05)};
 const rxFeathers=on=>{for(let i=0;i<5;i++)rxHiss('bandpass',on?900+i*260:2000-i*240,on?1300+i*260:1500-i*200,1.2,.2,.09*RELAX_SND.fly,.07,i*.13)};
 const rxFlap=v=>{v*=RELAX_SND.fly;rxHiss('bandpass',420,190,.8,.34,.24*v,.1);rxHiss('highpass',2600,1800,.7,.16,.018*v,.05,.04)};
 const rxStand=()=>{rxHiss('bandpass',2600,1900,3,.05,.1,.002);rxTone('triangle',150,70,.08,.05,.002,.015)};
@@ -449,7 +448,7 @@ function rxSteps(B,was,vol,side){const s0=Math.floor((was-.1)*2),s1=Math.floor((
 const rxGround=(x,y)=>STEP_OF[G.w.ground[idx(clamp(x/T|0,0,MW-1),clamp(y/T|0,0,MH-1))]||0]||'dirt';
 /* the tyres' sound on each ground: how loud, the filter's centre (and how much it rises with speed) */
 const RX_ROLL={dirt:[1,480,1],dirtv2:[.8,380,.8],stone:[1.2,1100,2],wood:[1.1,700,1],water:[1.4,1500,.5]};
-function relaxSound(dt){const on=!!(G&&G.relax&&ac&&!muted&&G.mode==='play'&&RXA.bike);if(!on){if(RXS.bus)rxStop();return}if(!RXS.bus){rxStart();if(!RXS.bus)return}
+function relaxSound(dt){const on=!!(G&&G.relax&&ac&&!muted&&G.mode==='play'&&RXA.bike);if(!on){RXA.ding=0;if(RXS.bus)rxStop();return}if(!RXS.bus){rxStart();if(!RXS.bus)return}
   const R=G.relax,b=R.bike,m=R.mate,p=G.p,A=RXA.bike,Y=RXA.boy,Gl=RXA.girl,air=b.z>0,K=RX_MODEL;
   const idle=Y.lo.w.Idle||0,w=RXS.was||{rider:b.rider,seat:m.seat,fly:b.fly,up:b.up,off:b.off&&b.offT>0,fu:A.fu,v:b.v,cu:A.cu,ph:Y.ph,gph:Gl.ph,gu:Gl.u,idle,lz:0};
   for(;RXA.ding>0;RXA.ding--)rxDing();if(b.rider&&!w.rider){rxRustle();rxCreak(.9,RELAX.bike.on*.8)}for(;A.clack>0;A.clack--)rxStand();if(A.knock>0){rxTone('triangle',210,95,.07,.05*A.knock,.002);A.knock=0}if(b.off&&b.offT>0&&!w.off)rxRustle();if(m.seat&&!w.seat)rxHop(b.mateT>0?.6*RELAX.mate.on:0);if(!m.seat&&w.seat)rxTone('sine',105,58,.09,.045,.004);

@@ -8,6 +8,8 @@ The card on the left and the voxel body on the right, as the character menu show
 
 ![The 18 women, card and voxel body](female-cards-and-voxel.png)
 
+Since 2026-12-24 (Z-264) their heads narrow to a smaller chin and jaw, on the owner's word that they looked like a bottle cap, and hoods close to a round peak. The men followed: [MALE_REDRAW_PLAN.md](MALE_REDRAW_PLAN.md).
+
 All 40 cards on one sheet: [character-cards.png](character-cards.png). June before and after: [june-before-after.png](june-before-after.png); her bow there is the first one. Her new bow, held by the grip (Z-255): [june-bow.png](june-bow.png).
 
 ## What was wrong (all of it is fixed)

@@ -355,7 +355,7 @@ Every enemy has one job, so that a party has to prioritize.
 
 ## 12. Characters
 
-Owner decisions of 2026-12-23: 18 of the 40 characters are women (9 heroes, 9 villains), every character has a first name ("Joe The Detective"), and menus are black and chrome instead of the brown medieval style. The auras round a character burn only in action. The 18 women are drawn anew (built 2026-12-23), each with her own face, hair, body and way of moving, and her card, flat body and voxel body show the same person. The redraw never changes when a blow lands, how far it reaches, damage or speed.
+Owner decisions of 2026-12-23: 18 of the 40 characters are women (9 heroes, 9 villains), every character has a first name ("Joe The Detective"), and menus are black and chrome instead of the brown medieval style. The auras burn only in action, and since 2026-12-24 only on the ground at the feet, so they never cover the character or the aim. The 18 women are drawn anew (built 2026-12-23), each with her own face, hair, body and way of moving, and her card, flat body and voxel body show the same person. The redraw never changes when a blow lands, how far it reaches, damage or speed.
 
 Elements below are a first pass. Z may change any of them to match the final art.
 
@@ -599,7 +599,7 @@ Hero parties and villain parties hear the same stage themes, with a different in
 
 **Browser limit:** browsers keep Esc for leaving fullscreen themselves, and usually don't tell the game about the key press. So the game has to react to the fullscreen change itself instead of the key.
 
-**Phones:** the button only shows if the device supports it, as iPhones don't allow it in a normal browser page. Touch players never see a crosshair.
+**Phones:** the button only shows if the device supports it, as iPhones don't allow it in a normal browser page. Touch players saw no crosshair until 2026-12-24; now it shows where they last touched the picture.
 
 ### Full HD and clarity
 
@@ -687,6 +687,16 @@ The owner asked for these during playtesting on dev. They change the design abov
 - **Music while exploring (2026-12-17 and 18, owner request):** at night the owner's "Reaching Mid-dream" plays once in full while you explore, then again after 50 s of quiet if it is still night; walking into the cave behind the waterfall plays "Bucket of Stardust" once, in full, and the music of that moment carries on after it. Boss music, the victory music and the new-stage song come first. This adds to the music plan in section 18; the day and night stage themes with layers are not made yet.
 - **Modes:** Story mode is paused (greyed out) so work can focus on Quick Game.
 - **Warzone (2026-12-23, owner request):** players fight each other in Capture the Flag, Team Deathmatch and Free for All, online only. The design above is co-op only; these modes have their own numbers (`VERSUS`): level 10 for everybody, limited damage in one blow, short stuns, and damage evened out between characters. Nothing carries over to a saved game.
+- **Warzone, changed on 2026-12-24 (owner request):** arenas are about 15% wider, characters who fight close up have 25% more health and 18% more speed there, and a match starts in third person. In AI duels close fighters won only 37% of the knockouts against marksmen and casters; now it is 53%. The game does not say these numbers (owner 2026-12-24); the lobby writes each character's kind below them: Melee, Marksman, Spellcaster, Healer or Tank.
+- **Title and modes (2026-12-24, owner request):** a moving landscape of a stage instead of wallpapers.
+- **Chat (2026-12-24, owner request):** two channels, team and all, in white letters without a box.
+- **The 3D pieces (2026-12-24)** give nothing: E only plays their movement. In Warzone they stand only outside the arena, so they change no fight.
+- **Touch view (2026-12-24, owner request):** a finger on the picture is what the mouse is on a computer, in every graphics style: it turns the view in third and first person and moves the aim when seen from above. With no finger down nothing changes. Aim from above is automatic only until the first touch. The lower left stays the walking stick.
+- **The flashlight (2026-12-24, owner request)** works in Classic 2D, Pixel 3D and Voxel, in every view, and in Relax mode. It is light only: enemies don't notice it. It does not open the dark of a last boss's "lights out" in the flat views, because finding the light is that attack's point.
+- **Pixel 3D's light (2026-12-24, owner request):** brighter and clearer than Voxel on purpose. Its small set of colours turned dim greens into purple and brown. The Midnight Warrens stay darker than other stages, but you can make out the ground.
+- **The round picture (2026-12-24, owner request)** opens Skills. Not in a Warzone match, where nobody trains, and not in Relax mode.
+- **Heavy things block the way (2026-12-24, owner request):** on the ten stage maps nobody walks through tree trunks, big rocks, logs, lamp posts, open fires, ruins or heavy furniture. Enemies and AI teammates walk round them, a high jump goes over low ones, and bosses and very big enemies are not stopped. Shots still pass, so nobody can hide behind a tree from marksmen. Bushes, grass, seats and beds let everybody through.
+- **The ultimate (2026-12-24, owner request)** strikes villains, minions and bosses only. People, animals and friends are spared.
 - **Mirror Jester (2026-12-23, owner request):** everything Mirror Jester does hits +2, the held attack is a fan of mirror shards that come back, and the Ability copies another player's Ability for one use. Playing alone it copies enemy villains, so the Ability still has something to copy.
 
 ## 21. The Swarm
