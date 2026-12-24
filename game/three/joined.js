@@ -221,7 +221,7 @@ export function joinRig(M,key){
     // starts or stops, plus the forward swing from the body's own speed changes (M.swF, poseLife in voxel.js)
     {const ft=(h.moving&&!h.dead?(h.anim==='run'||h.sprint?1:.55):h.dash>=0?.8:0)+(M.swF||0)*.35;if(first){M.flow=ft;M.flowV=0}else{M.flowV=(M.flowV||0)+(49*(ft-M.flow)-7*(M.flowV||0))*dt;M.flow=clamp(M.flow+M.flowV*dt,-.35,1.4)}}
     const wk=h.moving&&!down&&!(h.jump>=0)&&!(h.air>=0)&&h.anim!=='hit'?1:0;M.wk=posed?wk:M.wk+(wk-M.wk)*e(9);
-    const w=down?0:STANCE[h.anim]||0;M.sw=posed?w:(M.sw||0)+(w-(M.sw||0))*e(11);
+    const w=down||h.hol?0:STANCE[h.anim]||0;/* a weapon put away (holster.js): the arms hang */M.sw=posed?w:(M.sw||0)+(w-(M.sw||0))*e(11);
     if(M.stance)for(const [a,s] of [[M.armL,M.stance.L],[M.armR,M.stance.R]]){const r=a.rotation,k=a===M.armR&&M.fig&&M.fig.bow?Math.min(1,M.sw*1.9):M.sw;/* the arm with a bow stays out at the side on the move too, so the bow is in sight from behind */r.set(lerp(r.x,s[0],k),lerp(r.y,s[1]+r.y*.3,k),lerp(0,s[2]||0,k))}
     if(mo0&&!down)GAITS[mo0.gait](M,M.wk,h.ph!==undefined?h.ph:(h.walk||0)/4*Math.PI*2,t);
     if(M.fig)grace(M,h,t,t0,dt,posed,down);

@@ -36,6 +36,8 @@ const FRAG=`precision highp float;
 uniform sampler2D tScene,tDepth,tOver,tLut;uniform vec2 res;uniform vec3 ink,grade,lift;uniform vec4 tint;uniform float spread,edge,usePal,useInk,useDither,sat;
 // voxel view: the hero outline, the darker night and the flashlight (lamp: hero on screen and aim, lampS: ground units across the screen)
 uniform float charInk,dark,lampOn,lampN,hd,pix,pixN;uniform vec4 lamp;uniform vec2 lampS;
+// the other players' flashlights: how many, each one's place on the map, height and direction; othS: Pixel 3D's piece of the map (middle, size)
+uniform float othN;uniform vec4 oth[6],othS;
 // third person: the dark of the Midnight Warrens and of a boss's lights out (murk: how much; lan: the lights on the ground, x, y, radius)
 uniform float murk;uniform vec4 lan[6];
 // skies (sky.js, 2026-12-11): skyOn while the sky dome shows; its pixels (nothing nearer drawn, depth 1) keep their own colours.
@@ -74,7 +76,12 @@ float haze(vec2 uv){return skyOn>0.&&fog.x>0.?fog.x*smoothstep(fog.y,fog.z,relDe
 float relDepth(vec2 uv){float z=texture2D(tDepth,uv).x*2.-1.;if(cam.x>.5){float n=cam.y,f=cam.z;return 2.*f*n/((f+n)-z*(f-n))-cam.w;}return z*depthR;}
 float h1(float x){return fract(sin(x*127.1)*43758.5453);}
 float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
-${RAY_LIB}${LOW_SKY}// the first sample nearer than the water and not water itself is the reflection; the colour is read only for samples that pass the depth test
+${RAY_LIB}${LOW_SKY}// the others' beams at this spot: beam() from their places, worked out on the map, so it is right in every view
+float others(vec2 uv){vec3 P=pix>.5?vec3(othS.xy+(uv-.5)*othS.zw,0.):wpos(uv);float m=0.;
+  for(int i=0;i<6;i++){if(float(i)>=othN)break;vec4 o=oth[i];vec2 d=P.xy-o.xy;float L=length(d),ca=dot(d/max(L,1.),vec2(cos(o.w),sin(o.w))),v=max(smoothstep(.8,.93,ca)*(1.-smoothstep(300.,560.,L)),.6*(1.-smoothstep(30.,120.,L)));
+    if(pix<.5)v*=1.-smoothstep(150.,260.,abs(P.z-o.z));m=max(m,v);}
+  return m;}
+// the first sample nearer than the water and not water itself is the reflection; the colour is read only for samples that pass the depth test
 vec3 rayReflect(vec2 uv,float z,vec3 base){
   vec2 px=1./res;
   for(int i=0;i<18;i++){float k=float(i+1),side=sin(uv.y*70.+k*.7)*.45*k;vec2 q=uv+vec2(side*px.x,k*2.5*px.y);
@@ -161,10 +168,11 @@ void main(){
   // night is darker; the flashlight gives the real colours back inside its cone, and everything outside it goes a little darker still
   float torch=0.;
   // Pixel 3D has no dark of its own (lampN: how much night it is): the same beam opens its blue tint
-  if(lampN>0.&&lampOn>0.){vec2 bm=beam(vUv);float lit=max(bm.x,bm.y)*lampOn;vec3 bc=base*vec3(1.42,1.33,1.08)+vec3(.05,.042,.017);bc=mix(bc,.62+(bc-.62)*.55,step(.62,bc));/* snow and wet stone don't burn out */col=mix(col,bc,lit*min(1.,lampN*1.2));}
+  if(lampN>0.&&(lampOn>0.||othN>0.)){vec2 bm=beam(vUv);float lit=max(bm.x,bm.y)*lampOn;if(othN>0.)lit=max(lit,others(vUv));vec3 bc=base*vec3(1.42,1.33,1.08)+vec3(.05,.042,.017);bc=mix(bc,.62+(bc-.62)*.55,step(.62,bc));/* snow and wet stone don't burn out */col=mix(col,bc,lit*min(1.,lampN*1.2));}
   if(dark>0.&&!sky){bool who=me;col*=1.-(who?.08:.27)*dark*(1.-off);if(who)col=mix(col,base,.22*dark);
-    if(lampOn>0.){vec2 bm=beam(vUv);float cone=bm.x,lit=max(bm.x,bm.y)*lampOn;torch=lit;
+    if(lampOn>0.||othN>0.){vec2 bm=beam(vUv);float cone=bm.x,lit=max(bm.x,bm.y)*lampOn;
       if(ray>0.){if(fxA.w>0.&&hmOn>0.&&lit>.01&&!who)lit*=mix(.2,1.,lampVis(wpos(vUv)+vec3(0.,0.,2.),heroW));if(fxC.z>0.)col+=base*vec3(1.,.96,.82)*cone*lampOn*dark*(.05+fog.x*.3);}
+      if(othN>0.)lit=max(lit,others(vUv));torch=lit;
       col*=1.-.3*dark*lampOn*(1.-lit)*(1.-off);col=mix(col,base*vec3(1.1,1.02,.84)+vec3(.035,.028,.01),lit*min(1.,dark*1.2));}}
   // black but for the land round each light, worked out from where every pixel stands, so the light lies on the ground and on what is in it.
   // The sky keeps half, your side stays readable, an enemy shows faintly, and the flashlight cuts through
@@ -217,7 +225,7 @@ export function createPost(renderer){
     res:{value:new Vector2(4,4)},ink:{value:new Vector3(.1,.08,.14)},tint:{value:new Vector4(0,0,0,0)},
     spread:{value:.045},edge:{value:.002},usePal:{value:1},useInk:{value:1},useDither:{value:1},
     grade:{value:new Vector3(1,1,1)},lift:{value:new Vector3(0,0,0)},sat:{value:1},
-    charInk:{value:0},hd:{value:0},pix:{value:0},pixN:{value:0},dark:{value:0},murk:{value:0},lan:{value:Array.from({length:6},()=>new Vector4())},lampOn:{value:0},lampN:{value:0},skyOn:{value:0},zb:{value:new Vector3()},skHor:{value:new Vector3()},skRdg:{value:new Vector3()},skSun:{value:new Vector3(0,0,1)},skCol:{value:new Vector3()},skK:{value:new Vector3()},lamp:{value:new Vector4(0,0,1,0)},lampS:{value:new Vector2(1,1)},
+    charInk:{value:0},hd:{value:0},pix:{value:0},pixN:{value:0},dark:{value:0},murk:{value:0},lan:{value:Array.from({length:6},()=>new Vector4())},lampOn:{value:0},lampN:{value:0},skyOn:{value:0},zb:{value:new Vector3()},skHor:{value:new Vector3()},skRdg:{value:new Vector3()},skSun:{value:new Vector3(0,0,1)},skCol:{value:new Vector3()},skK:{value:new Vector3()},lamp:{value:new Vector4(0,0,1,0)},lampS:{value:new Vector2(1,1)},othN:{value:0},oth:{value:Array.from({length:6},()=>new Vector4())},othS:{value:new Vector4(0,0,1,1)},
     cam:{value:new Vector4(0,10,4000,0)},fog:{value:new Vector4(0,300,1200,0)},dof:{value:new Vector4(0,160,260,3)},shaft:{value:new Vector4(0,.6,.8,0)},
     fogCol:{value:new Vector3(.7,.75,.8)},grade2:{value:new Vector3(1,1,1)},lift2:{value:new Vector3(0,0,0)},shaftCol:{value:new Vector3(1,.92,.7)},depthR:{value:4000},bloom:{value:0},ray:{value:0},raySun:{value:new Vector3(0,1,0)},
     tFx:{value:null},hmT:{value:null},sunT:{value:null},invM:{value:new Matrix4()},fxA:{value:new Vector4()},fxB:{value:new Vector4()},fxC:{value:new Vector4()},

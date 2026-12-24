@@ -18,19 +18,22 @@ export function bigBlocks(v,lit){let g=BIG.get(v);if(g)return g;const s=v.size*2
 /* the body as it stands now, in one geometry (position, normal, color, lit: what joinMat draws). own: how much of its own light the block
    body and the drawn head have (CHAR_GLOW and VOX_GLOW in voxel.js). Sparks, flames and strings are left out, they are a pixel at that size
    (a flame is a picture and has no normals: taking one for a part of the body stopped the whole 3D view) */
+const bones=o=>{o.skeleton.update();const out=[],q=new Matrix4(),bm=o.bindMatrix,bi=o.bindMatrixInverse;o.skeleton.bones.forEach((b,i)=>{q.fromArray(o.skeleton.boneMatrices,i*16).multiply(bm).premultiply(bi);out.push(new Matrix3().setFromMatrix4(q))});return out};
 export function oneBody(root,own){root.updateMatrixWorld(true);IN.copy(root.matrixWorld).invert();const got=[];let nv=0,ni=0;
   const walk=o=>{if(!o.visible||o.userData.xr)return;
     if(o.isMesh){const m=o.material,u=m.userData,v=o.userData.vox,loose=u.mark&&u.nomark;let g=null,lit=-1,glow=0;
       if(v){g=bigBlocks(v,own.head)}else if(!o.isInstancedMesh&&!loose&&o.geometry.attributes.normal){g=o.geometry;if(!g.attributes.lit){lit=own.body;glow=m.isMeshBasicMaterial?1:0}}
-      if(g){M4.multiplyMatrices(IN,o.matrixWorld);got.push({g,m:M4.clone(),c:m.color,lit,glow});nv+=g.attributes.position.count;ni+=g.index.count}}
+      if(g){M4.multiplyMatrices(IN,o.matrixWorld);got.push({g,m:M4.clone(),c:m.color,lit,glow,bent:o.isSkinnedMesh?o:null});nv+=g.attributes.position.count;ni+=g.index.count}}
     for(const c of o.children)walk(c)};
   walk(root);
   const P=new Float32Array(nv*3),N=new Int8Array(nv*3),K=new Uint8Array(nv*3),L=new Uint8Array(nv*2),I=nv>65535?new Uint32Array(ni):new Uint16Array(ni);let a=0,q=0;
-  for(const {g,m,c,lit,glow} of got){const at=g.attributes,n=at.position.count,p=at.position.array,r=at.normal.array,w=at.color&&at.color.array,l=at.lit&&at.lit.array,ix=g.index.array,e=m.elements;N3.getNormalMatrix(m);
+  for(const {g,m,c,lit,glow,bent} of got){const at=g.attributes,n=at.position.count,p=bent?new Float32Array(n*3):at.position.array,r=at.normal.array,w=at.color&&at.color.array,l=at.lit&&at.lit.array,ix=g.index.array,e=m.elements;N3.getNormalMatrix(m);
+    // a body on bones (people.js) is taken as its bones hold it now: the corners, and the way each faces from the bone that moves it most
+    let B=null;if(bent){B=bones(bent);for(let i=0;i<n;i++){bent.getVertexPosition(i,V);p[i*3]=V.x;p[i*3+1]=V.y;p[i*3+2]=V.z}}
     // a part that is mirrored in its group would show its inside
     const flip=m.determinant()<0;
     for(let i=0;i<n;i++){const j=i*3,d=(a+i)*3,x=p[j],y=p[j+1],z=p[j+2];P[d]=e[0]*x+e[4]*y+e[8]*z+e[12];P[d+1]=e[1]*x+e[5]*y+e[9]*z+e[13];P[d+2]=e[2]*x+e[6]*y+e[10]*z+e[14];
-      V.set(r[j],r[j+1],r[j+2]).applyMatrix3(N3).normalize();N[d]=V.x*127;N[d+1]=V.y*127;N[d+2]=V.z*127;
+      V.set(r[j],r[j+1],r[j+2]);if(B)V.applyMatrix3(B[at.skinIndex.array[i*4+(at.skinWeight.array[i*4+1]>at.skinWeight.array[i*4]?1:0)]]);V.applyMatrix3(N3).normalize();N[d]=V.x*127;N[d+1]=V.y*127;N[d+2]=V.z*127;
       K[d]=c.r*(w?w[j]:255);K[d+1]=c.g*(w?w[j+1]:255);K[d+2]=c.b*(w?w[j+2]:255);L[(a+i)*2]=l?l[i*2]:lit*255;L[(a+i)*2+1]=l?l[i*2+1]:glow*255}
     for(let i=0;i<ix.length;i+=3){I[q++]=ix[i]+a;I[q++]=ix[i+(flip?2:1)]+a;I[q++]=ix[i+(flip?1:2)]+a}a+=n}
   const g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(P,3));g.setAttribute('normal',new BufferAttribute(N,3,true));g.setAttribute('color',new BufferAttribute(K,3,true));g.setAttribute('lit',new BufferAttribute(L,2,true));g.setIndex(new BufferAttribute(I,1));return g}

@@ -21,6 +21,9 @@ const CARD_IMG={};if(typeof Image==='function'&&typeof CARD_ART==='object')for(c
 const ATLAS=new Image();
 {let tries=0;const set=u=>{ATLAS.src=u;document.documentElement.style.setProperty('--atlas','url("'+u+'")')};
  ATLAS.onerror=()=>{tries++;if(tries===1)setTimeout(()=>set(ATLAS_URL+'?retry=1'),800);else if(tries===2&&typeof ATLAS_PNG_URL==='string'&&ATLAS_PNG_URL)set(ATLAS_PNG_URL)};set(ATLAS_URL)}
+/* bosses modelled anew have a picture of that body (BOSS_PICS, from build.py) for Classic 2D and Pixel 3D, instead of their place in the atlas */
+const BOSS_IMG={};if(typeof Image==='function'&&typeof BOSS_PICS==='object')for(const n in BOSS_PICS){const i=new Image();i.src=BOSS_PICS[n];BOSS_IMG[n]=i}
+const bossArt=n=>{const i=BOSS_IMG[n];return i&&i.complete&&i.naturalWidth?{img:i,x:0,y:0,w:i.naturalWidth,h:i.naturalHeight}:Object.assign({img:ATLAS},CAST[n])};
 const artStyle=(n,bw,bh)=>{if(CARD_ART[n]){const w=Math.min(bw,bh*.75);return 'width:'+Math.round(w)+'px;height:'+Math.round(w/.75)+'px;background:url('+CARD_ART[n]+') center/100% 100% no-repeat'}const a=CAST[n],k=Math.min(bw/a.w,bh/a.h);return 'width:'+Math.round(a.w*k)+'px;height:'+Math.round(a.h*k)+'px;background-size:'+AW*k+'px '+AH*k+'px;background-position:'+(-a.x*k)+'px '+(-a.y*k)+'px'};
 
 /* ---------- Data ---------- */
@@ -193,7 +196,7 @@ function achievementUnlock(p,id,notify=true){if(p.ai||G.demo||G.pvp||!ACHIEVEMEN
 function achievementCheck(p,notify=true){for(const a of ACHIEVEMENTS)if((!notify||!G.swarm||a.key==='swarmBest')&&achievementValue(p,a)>=a.goal)achievementUnlock(p,a.id,notify)}
 function achievementInit(p,solo=false){const saved=p.achievements&&typeof p.achievements==='object'&&!Array.isArray(p.achievements)?p.achievements:{};let local={};if(solo)try{local=JSON.parse(localStorage.getItem('dayrim-achievements')||'{}')[p.char]||{};p.swarmBest=Math.max(p.swarmBest||0,JSON.parse(localStorage.getItem('dayrim-swarm-best')||'{}')[p.char]||0)}catch(e){}if(!local||typeof local!=='object'||Array.isArray(local))local={};p.achievements={};for(const a of ACHIEVEMENTS)if(saved[a.id]===true||local[a.id]===true)p.achievements[a.id]=true;achievementCheck(p,false);if(solo)achievementStore(p)}
 const STAGES=[
- {n:'Sunrise Hollow',h:6,boss:'Crystal Scurrier',ah:96,r:30,biome:0},
+ {n:'Sunrise Hollow',h:6,boss:'Crystal Scurrier',ah:288,r:90,wr:30,big:3,biome:0},
  {n:'Noonshade Thicket',h:11,boss:'Gloom Eye',ah:100,r:30,biome:1,thicket:9},
  {islands:8,n:'Duskwater Fen',h:17,boss:'Banshee Phantasm',ah:124,r:30,biome:2},
  {n:'Webbed Barrow',h:21,boss:'Chitin Horror',ah:112,r:38,biome:3},
@@ -289,7 +292,7 @@ function clearSave(){try{localStorage.removeItem('dayrim-save')}catch(e){}}
 
 /* ---------- Audio ---------- */
 let ac=null,muted=false;
-const SFX={slash:[240,90,.07,'sawtooth'],hit:[150,70,.06,'square'],bolt:[540,170,.18,'sine'],loot:[660,1020,.16,'triangle'],hurt:[120,55,.16,'sawtooth'],level:[440,920,.35,'triangle'],dash:[280,720,.1,'sine'],pull:[90,300,.3,'sine'],boom:[110,40,.3,'square'],shot:[900,300,.06,'square'],lock:[1200,1800,.12,'sine'],charge:[300,900,.5,'triangle'],jump:[240,520,.13,'sine'],land:[130,58,.09,'triangle'],splash:[620,140,.24,'triangle'],snipe:[1400,320,.16,'sawtooth'],door_open:[95,190,.2,'triangle'],door_shut:[150,55,.13,'triangle']};
+const SFX={slash:[240,90,.07,'sawtooth'],hit:[150,70,.06,'square'],bolt:[540,170,.18,'sine'],loot:[660,1020,.16,'triangle'],hurt:[120,55,.16,'sawtooth'],level:[440,920,.35,'triangle'],dash:[280,720,.1,'sine'],pull:[90,300,.3,'sine'],boom:[110,40,.3,'square'],shot:[900,300,.06,'square'],lock:[1200,1800,.12,'sine'],charge:[300,900,.5,'triangle'],jump:[240,520,.13,'sine'],land:[130,58,.09,'triangle'],splash:[620,140,.24,'triangle'],snipe:[1400,320,.16,'sawtooth'],door_open:[95,190,.2,'triangle'],door_shut:[150,55,.13,'triangle'],draw:[1100,2600,.16,'triangle'],stow:[900,260,.15,'triangle']};
 /* A bell: a struck tone, its overtones and a long fall. No recorded file */
 const BELL_TONES=[[1,.07,2.4],[2.01,.045,1.7],[2.4,.035,1.3],[3.02,.025,.9],[4.1,.018,.5]];
 function bellSound(base,k){for(const [m,v,d] of BELL_TONES)tone(base*m,base*m*.995,d*k,'sine',v*k)}
@@ -341,8 +344,8 @@ const LOOT_SND={
 const LOOT_GAP={hgfire:45,hghit:40,hgboss:50,hgburn:140};
 function lootSnd(n){const g=LOOT_GAP[n];if(g){const t0=performance.now();if(t0-(sndAt[n]||0)<g)return;sndAt[n]=t0}LOOT_SND[n]()}
 /* Everything you hear goes through this one gain (owner request 2026-12-22: "turn all current music, sound and ambience down to 70%") */
-const MASTER_VOL=.7;let mainBus=null;
-function mainOut(){if(!mainBus||mainBus.context!==ac){mainBus=ac.createGain();mainBus.gain.value=MASTER_VOL;mainBus.connect(ac.destination)}return mainBus}
+const MASTER_VOL=.7,/* the player's own volumes on top (settings.js) */SND={all:1,mus:1};let mainBus=null;
+function mainOut(){if(!mainBus||mainBus.context!==ac){mainBus=ac.createGain();mainBus.gain.value=MASTER_VOL*SND.all;mainBus.connect(ac.destination)}return mainBus}
 function sfx(n){if(muted||!ac)return;if(typeof playAsset==='function'&&playAsset(n))return;if(LOOT_SND[n]){try{lootSnd(n)}catch(e){}return}if(n==='bell'||n==='bell_strike'){bellSound(n==='bell'?196:262,n==='bell'?1:.55);return}if(n==='wolf_howl'||n==='wolf_bite'){try{(n==='wolf_howl'?wolfHowl:wolfBark)()}catch(e){}return}try{const [a,b,d,t]=SFX[n],o=ac.createOscillator(),g=ac.createGain(),now=ac.currentTime;o.type=t;o.frequency.setValueAtTime(a,now);o.frequency.exponentialRampToValueAtTime(b,now+d);g.gain.setValueAtTime(.04,now);g.gain.exponentialRampToValueAtTime(.001,now+d);o.connect(g).connect(mainOut());o.start(now);o.stop(now+d)}catch(e){}}
 function audioOn(){if(ac){if(ac.state!=='running'&&ac.state!=='closed')ac.resume().catch(()=>{});return}try{ac=new (window.AudioContext||window.webkitAudioContext)();loadVoices();if(typeof loadSounds==='function')loadSounds()}catch(e){}}
 
@@ -454,7 +457,7 @@ function fenceFall(f,dx,dy){if(f.dn)return;f.dn=(f.v?dx:dy)<0?-1:1;f.dt=G.t;G.fd
 /* what a browser hears about the fallen ones */
 function fenceRead(s){for(const q of String(s||'').split(',')){if(!q)continue;const n=parseInt(q,10),f=G.w&&G.w.fences&&G.w.fences[Math.abs(n)];if(f&&!f.dn){f.dn=n<0||/m$/.test(q)?-1:1;f.dt=G.t}}}
 /* does a fence stop this body's step to (x,y)? */
-function fenceStop(e,x,y,dx,dy){if(!fencesOn()||e.lz>FENCE.clear||e.jumpT>0||e.az>0||e.z>30||e.buried||e.k==='butterfly')return false;const r=(e.r||12)*.7,f=fenceAt(x,y,r);if(!f||fenceAt(e.x,e.y,r))return false;
+function fenceStop(e,x,y,dx,dy){if(!fencesOn()||e.lz>FENCE.clear||e.jumpT>0||e.az>0||e.z>30||e.buried||e.k==='butterfly')return false;const r=(e.wr||e.r||12)*.7,f=fenceAt(x,y,r);if(!f||fenceAt(e.x,e.y,r))return false;
   if(e.stats){if(batForm(e))return false;if(riding(e)||e.lungeT>0||e.goldDash>0){fenceFall(f,dx,dy);return false}if(e.dashT>0&&!e.pov)return false;
     if(e.ai||e.pet){const l=Math.hypot(dx,dy)||1;e.jumpT=RIM.t;e.jumpX=dx/l*RIM.v;e.jumpY=dy/l*RIM.v;return false}
     if(!(G.t-(f.bt||-9)<.6)){f.bt=G.t;if(!G.mp&&!(G.t-(e.fenceT===undefined?-99:e.fenceT)<8)){e.fenceT=G.t;text(e.x,e.y-60,e.pov?'Jump over it or knock it down':'Dodge over it or knock it down','#f0e2c4')}}return true}
@@ -726,7 +729,7 @@ function doUnstuck(){const p=G.p;if(!p||p.deadT>0||p.respawnT>0||G.mode!=='play'
 /* Fast movers (a sprinting wolf covers 80 units in one slow frame) go in short steps, so nobody jumps over a wall */
 const MOVE_STEP=12;
 function move(e,dx,dy){const n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/MOVE_STEP);if(!(n>1))return moveStep(e,dx,dy);let hit=false;for(let i=0;i<n&&i<60;i++)hit=moveStep(e,dx/n,dy/n)||hit;return hit}
-function moveStep(e,dx,dy){if(e.fz>0)return watchMove(e,dx,dy);let hit=false;const ox=e.x,oy=e.y;if(!blocked(e.x+dx,e.y,e.r)&&!(dx&&fenceStop(e,e.x+dx,e.y,dx,dy)))e.x+=dx;else hit=true;if(!blocked(e.x,e.y+dy,e.r)&&!(dy&&fenceStop(e,e.x,e.y+dy,dx,dy)))e.y+=dy;else hit=true;if(e.x!==ox||e.y!==oy)hardStop(e,ox,oy);/* trunks, rocks, lamp posts (pieces.js) */return hit}
+function moveStep(e,dx,dy){if(e.fz>0)return watchMove(e,dx,dy);let hit=false;const ox=e.x,oy=e.y,r=e.wr||e.r;if(!blocked(e.x+dx,e.y,r)&&!(dx&&fenceStop(e,e.x+dx,e.y,dx,dy)))e.x+=dx;else hit=true;if(!blocked(e.x,e.y+dy,r)&&!(dy&&fenceStop(e,e.x,e.y+dy,dx,dy)))e.y+=dy;else hit=true;if(e.x!==ox||e.y!==oy)hardStop(e,ox,oy);/* trunks, rocks, lamp posts (pieces.js) */return hit}
 /* on the platform you walk inside its parapet; on the ladder only the climb moves you */
 function watchMove(p,dx,dy){const w=twAt(p);if(p.cl||p.fz<WATCH.h||!w)return true;const cx=w.x,cy=w.y,x=p.x+dx-cx,y=p.y+dy-cy,d=Math.hypot(x,y);if(p.lz>DROP.rail&&d>WATCH.walk&&!(w.k==='castle'&&x<-12/* the hall's roof is on that side */)){/* a jump goes over the parapet */p.x=cx+x;p.y=cy+y;if(d>WATCH.r)leaveTop(p);return false}const k=d>WATCH.walk?WATCH.walk/d:1;p.x=cx+x*k;p.y=cy+y*k;return k<1}
 /* Water borders (owner request 2026-12-02): wherever open ground or a bridge meets water there is a low border (rails on
@@ -841,7 +844,7 @@ function recalc(){
   if(G.pvp)pvpStats(p,s);
   p.s=s;p.hp=Math.min(p.hp,s.maxHp);p.mana=Math.min(p.mana,s.maxMana);if(p.stam!==undefined)p.stam=Math.min(p.stam,s.maxStam);dirty();
 }
-function baseState(demo){return{mode:'title',demo,mp:false,players:[],t:0,hour:6,p:null,enemies:[],npcs:[],shots:[],loot:[],fx:[],texts:[],log:[],shake:0,flowT:0,banner:null,boss:null,spawnT:0,killsStage:0,stage:1,w:null,quipT:3,props:[],chain:{n:0,t:0,tier:null},link:null}}
+function baseState(demo){return{mode:'title',demo,mp:false,players:[],t:0,hour:6,p:null,enemies:[],npcs:[],shots:[],loot:[],fx:[],texts:[],log:[],shake:0,flowT:0,banner:null,count:0,boss:null,spawnT:0,killsStage:0,stage:1,w:null,quipT:3,props:[],chain:{n:0,t:0,tier:null},link:null}}
 /* Same seed gives the same map, so the server only has to send a number to draw the whole stage */
 const seededRun=(seed,fn)=>{const real=Math.random;let a=seed|0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return fn()}finally{Math.random=real}};
 const genCitySeeded=(seed,n=G&&G.stage)=>seededRun(seed,()=>genCity(n));/* n: the stage whose plan it follows, else the one being played */
@@ -1094,7 +1097,7 @@ function nearestPlayer(o,human,low,need){let b=null,bd=Infinity;for(const q of a
 const ownerOf=s=>G.players.find(q=>q.id===s.pid)||G.players[0];
 function shareXp(x){const me=G.p;for(const q of G.players){if(q.ai)continue;G.p=q;gainXp(x)}G.p=me}
 /* whatever p was in the middle of ends: when they go down, and in versus.js when they are knocked out */
-function downClear(p){p.bzk=0;if(p.cop){p.cop=null;p.abil=null;p.abilCast=null;abilFoe.delete(p);shotHits.delete(p)}/* a copied ability still in her hand or in the air goes with the copy */p.arrow=null;if(hellOn(p))gunDrop(p,true);if(bowOn(p))bowDrop(p,true);p.beam=null;p.burst=null;p.flurry=null;p.lungeT=0;p.chg=0;p.holdT=0;if(p.carry&&(p.carry.kind==='canister'||p.carry.kind==='lantern')){p.carry.by=0;p.carry=null}p.ult=null;p.mv=null;p.guard=false;p.combo=0;p.comboT=0;p.comboTier=null;p.dashT=0;p.reviveHold=0;p.reviveTarget=0;p.reviveProgress=0;p.breakReady=0;p.tauntGuard=0;p.mendT=0;p.moving=false}
+function downClear(p){p.bzk=0;p.hol=p.holT=p.holQ=0;if(p.cop){p.cop=null;p.abil=null;p.abilCast=null;abilFoe.delete(p);shotHits.delete(p)}/* a copied ability still in her hand or in the air goes with the copy */p.arrow=null;if(hellOn(p))gunDrop(p,true);if(bowOn(p))bowDrop(p,true);p.beam=null;p.burst=null;p.flurry=null;p.lungeT=0;p.chg=0;p.holdT=0;if(p.carry&&(p.carry.kind==='canister'||p.carry.kind==='lantern')){p.carry.by=0;p.carry=null}p.ult=null;p.mv=null;p.guard=false;p.combo=0;p.comboT=0;p.comboTier=null;p.dashT=0;p.reviveHold=0;p.reviveTarget=0;p.reviveProgress=0;p.breakReady=0;p.tauntGuard=0;p.mendT=0;p.moving=false}
 function playerDown(p,wind=false){downClear(p);sfx('downed');p.windDown=wind;p.downCount=G.t-p.lastDown<=60?p.downCount+1:0;p.lastDown=G.t;p.deadT=wind?3:p.ai?AI_MATE.up:Math.max(8,20-p.downCount*5);p.respawnT=0;bleed(p.x,p.y-20,rnd(-1,1),rnd(-1,1),wind?8:16);burst(p.x,p.y-20,'#f0805c',wind?10:24,200);addLog(wind?'Second Wind: getting up in 3 seconds.':'You are down. An ally can revive you.')}
 function revive(p){sfx('revive_done');p.deadT=0;p.respawnT=0;p.hp=p.s.maxHp*.35;p.inv=1.5;p.moving=false;burst(p.x,p.y-20,'#6fdca0',18,120)}
 function respawn(p){p.deadT=0;p.respawnT=0;{const to=homeSpot(p);p.x=to.x;p.y=to.y;p.fz=p.cl=p.lz=p.lv=p.pk=p.slp=p.sit=0}fillUp(p);p.inv=2;p.fastT=p.magicT=0;if(G.pvp)pvpStock(p)}
@@ -1207,7 +1210,7 @@ function pillarHit(c,p,charged){if(!c||c.done)return false;
   text(c.x,c.y-44,'Now together','#8fd6ff',true);return false}
 function bossPillarRegen(e,dt){const up=pillarsUp();if(up){e.hp=Math.min(e.maxHp,e.hp+e.maxHp*PILLAR_REGEN*up*dt);if(Math.random()<dt*2)G.fx.push({k:'ring',x:e.x,y:e.y-20,r:6,to:30,t:.3,m:.3,c:'#8fd6ff'})}}
 function startBurrow(e){e.act='burrow';e.actT=1.1;e.buried=true;e.tel=null;e.moving=false;sfx('dash');burst(e.x,e.y,'#8a8478',20,150)}
-function startSpray(e){e.act='spray';bossTelegraph(e,'cone',200,.65);e.ang=Math.atan2((G.p.y-e.y),(G.p.x-e.x))}
+function startSpray(e){e.act='spray';bossTelegraph(e,'cone',e.r+170,.65);e.ang=Math.atan2((G.p.y-e.y),(G.p.x-e.x))}
 /* Shared helpers for boss attacks that hit several players. */
 function bossHurtWhere(test,dmg){const me=G.p;for(const q of G.players){if(q.deadT>0||q.respawnT>0||!test(q))continue;G.p=q;hurtPlayer(dmg)}G.p=me}
 const angGap=(a,b)=>Math.abs(((a-b+Math.PI)%TAU+TAU)%TAU-Math.PI);
@@ -1506,9 +1509,11 @@ function shadeRise(e){e.lives--;e.hp=e.maxHp;e.dodgeUntil=G.t+1.2;e.flash=.4;e.e
   G.fx.push({k:'ring',x:e.x,y:e.y-20,r:10,to:120,t:.5,m:.5,c:'rgba(150,80,230,.9)'});text(e.x,e.y-90,e.lives===1?'Last life':'It rises again','#c8a8ff',true)}
 function summonShades(){const ps=alivePlayers().filter(q=>!q.ai);ps.forEach((q,i)=>{const a=i/Math.max(1,ps.length)*TAU,at={x:G.gate.x+Math.cos(a)*70,y:G.gate.y-60+Math.sin(a)*40};spawnShade(q,blocked(at.x,at.y,16)?{x:G.gate.x,y:G.gate.y-40}:at)});
   G.shadeUp=true;quake(8);sfx('boss_roar');G.banner={t:3.2,a:ps.length>1?'Your shades bar the way':'Your shade bars the way',b:'Defeat it to face the boss'}}
+/* big: how many times larger than its first size a boss is drawn (Z-285, docs/VILLAGERS_MINIONS_BOSSES_PLAN.md); ah and r grow with it. wr: how wide it is where it walks,
+   which stays small, so it still gets between the trees */
 function summonBoss(kit,at){
   const n=G.stage,k=kit||n,st=STAGES[k-1],g=G.gate,o=at||{x:g.x,y:g.y-40};
-  const e={kind:'boss',kit:k,name:st.label||st.boss,art:st.boss,ah:st.ah,x:o.x,y:o.y,r:st.r,hp:bossHp(n),maxHp:bossHp(n),dmg:bossDmg(n),sp:58+n*3,xp:xpNeed(recLevel(n)),gold:40*Math.pow(1.25,n-1),cd:1,ang:0,aware:true,flash:0,kx:0,ky:0,ph:rnd(TAU),act:'rise',actT:.95,hitCd:0,atkShow:0,wind:0,walk:0,fs:1,recover:0,recoil:0,release:0,trail:[],guard:0,guardMax:BOSS_GUARD_MAX,staggerT:0,phase:0,breatherT:0,enrageT:BOSS_ENRAGE_BASE+BOSS_ENRAGE_STEP*n,tel:null};
+  const e={kind:'boss',kit:k,name:st.label||st.boss,art:st.boss,ah:st.ah,x:o.x,y:o.y,r:st.r,...(st.wr?{wr:st.wr}:{}),hp:bossHp(n),maxHp:bossHp(n),dmg:bossDmg(n),sp:58+n*3,xp:xpNeed(recLevel(n)),gold:40*Math.pow(1.25,n-1),cd:1,ang:0,aware:true,flash:0,kx:0,ky:0,ph:rnd(TAU),act:'rise',actT:.95,hitCd:0,atkShow:0,wind:0,walk:0,fs:1,recover:0,recoil:0,release:0,trail:[],guard:0,guardMax:BOSS_GUARD_MAX,staggerT:0,phase:0,breatherT:0,enrageT:BOSS_ENRAGE_BASE+BOSS_ENRAGE_STEP*n,tel:null};
   {const m=bossMult(n);if(m>1){e.hp=e.maxHp=e.maxHp*m;e.dmg*=1+(m-1)*.35;e.sp*=Math.min(1.6,1+.06*(m-1));e.enrageT=Math.max(60,e.enrageT/(1+.1*(m-1)));e.mult=m}}
   partyToughen(e);G.enemies.push(e);G.boss=e;G.arena=at?null:{x:G.gate.x,y:G.gate.y-40,r:430};quake(10);sfx('boom');
   if(k===3)spawnArenaBells();if(k===5)spawnSporeArena();if(k===7)spawnGhoulArena();
@@ -1521,7 +1526,21 @@ const dmgMul=()=>(isJester(G.p)?plus(JESTER.hit):1)*wolfK(G.p,'dmg')*batK(G.p,'d
 const statMul=(p,st)=>STAT_MUL[(p.stats[st]||3)-1];
 /* Damage of one attack with a weapon: level and gym base, weapon power, the character's stat, trained skill */
 function weaponDamage(id){const p=G.p,W=WEAPONS[id],M=METHODS[W.m],sk=W.m==='shoot'?1+(p.skills.aim||0)*.08:W.m==='spell'?1+(p.skills.spell||0)*.1:1+(p.skills.power||0)*.08;return p.s.dmg*(1+W.p/25)*statMul(p,M.st)*sk*(W.m==='shoot'?.72:1)}
-function equipWeapon(id){const p=G.p;if(bowOn(p)){text(p.x,p.y-72,'Put the bow down first (E)','#ffe9a0');return}if(hellOn(p)){text(p.x,p.y-72,'Drop the gun first (E)','#ffb080');return}if(!p.weapons.includes(id)||p.weapon===id)return;p.weapon=id;text(p.x,p.y-72,WEAPONS[id].n,'#f0c23c');dirty();writeSave()}
+function equipWeapon(id){const p=G.p;if(bowOn(p)){text(p.x,p.y-72,'Put the bow down first (E)','#ffe9a0');return}if(hellOn(p)){text(p.x,p.y-72,'Drop the gun first (E)','#ffb080');return}if(!p.weapons.includes(id)||p.weapon===id)return;p.weapon=id;drawNow(p);text(p.x,p.y-72,WEAPONS[id].n,'#f0c23c');dirty();writeSave()}
+/* Putting the weapon away and drawing it again (R, owner 2026-12-24: "make draw and holster weapon animations, button r"). p.hol 1: it is on the back or at the hip;
+   p.holT: what is left of the motion, p.holD: how long the whole motion is. The attack button, the shield, an ability, the team ability and another weapon draw it by
+   themselves, faster; a click waits for it (p.holQ), so none is lost. An ultimate has it in hand at once. Nothing else changes while it is away. */
+const HOLSTER={t:.62,quick:.26};
+const holBusy=p=>p.carry||p.stunT>0||p.grabT>0||p.webT>0||p.atkT>0||p.castT>0||p.chg>0||p.holdT>0||p.guard||p.mv||p.ult||p.beam||p.burst||p.flurry||p.lungeT>0||p.dashT>0||p.abil||p.abilCast||p.slp>0||p.rideWith||p.bike;
+function holTurn(p,away,t){p.hol=away?1:0;p.holD=p.holT=t;sfx(away?'stow':'draw')}
+function drawNow(p){if(p.hol)holTurn(p,false,HOLSTER.quick)}
+function doHolster(){const p=G.p;if(!p||p.deadT>0||p.respawnT>0||p.cl||p.ai||p.summon||p.holT>0||holBusy(p))return false;
+  if(p.weapon==='fists'){p.hol=0;text(p.x,p.y-72,'You fight with your bare hands','#ffe9a0');return false}holTurn(p,!p.hol,HOLSTER.t);return true}
+/* before the attack button is looked at: true while the weapon is still on its way to the hand */
+function holStep(p,held){if(!p.hol&&!(p.holT>0)&&!p.holQ)return false;if(p.weapon==='fists'){p.hol=p.holT=p.holQ=0;return false}
+  const free=!(p.carry||p.stunT>0||p.ult||p.webT>0||p.dashT>0);if(held&&free){p.holQ=1;if(p.hol)drawNow(p);else p.holT=Math.min(p.holT,HOLSTER.quick)}
+  if(p.hol||p.holT>0){p.holdT=0;p.chg=0;p.chgTier=0;return true}
+  if(p.holQ){p.holQ=0;if(!held&&free&&!p.guard)doAttack()}return false}
 function cycleWeapon(d){const p=G.p,i=p.weapons.indexOf(p.weapon);equipWeapon(p.weapons[(i+d+p.weapons.length)%p.weapons.length])}
 function wearBest(){const p=G.p;let n=0;SLOTS.forEach(sl=>{p.bag.filter(i=>i.slot===sl).forEach(it=>{const cur=p.gear[sl];if(!cur||it.score>cur.score){p.gear[sl]=it;p.bag.splice(p.bag.indexOf(it),1);if(cur)p.bag.push(cur);n++}})});if(n){recalc();addLog('Wore '+n+' better item'+(n>1?'s':'')+'.');writeSave()}}
 /* what stands over a player on the watchtower is up there with them */
@@ -1811,6 +1830,7 @@ function keptClicks(p,dt){if(!(p.atkBuf>0)){p.atkQ=0;return}p.atkBuf-=dt;if(p.cd
 function chargeStep(p,held,dt){if(!held&&!p.chg)p.gAura=0;
   if(riding(p)){p.boost=held?1:0;p.holdT=0;p.chg=0;p.chgTier=0;return}p.boost=0;
   if(wolfForm(p)||shadeForm(p)||lassoOn(p)){if(held){if(!p.holdT)doAttack();p.holdT=(p.holdT||0)+dt;if(p.holdT>=.3){if(wolfForm(p))wolfPounce(p);else if(shadeForm(p))arrowShower(p);else ropeSnare(p)}}else p.holdT=0;p.chg=0;p.chgTier=0;return}
+  if(holStep(p,held))return;
   if(bowOn(p)){if(p.carry||p.stunT>0||p.guard||p.dashT>0||p.ult||p.webT>0)p.holdT=p.chg=0;else bowHold(p,held,dt);return}
   if(hellOn(p)){hellHold(p,held&&!(p.carry||p.stunT>0||p.guard||p.dashT>0||p.ult||p.webT>0),dt);return}
   if(slinger(p)&&!(p.carry||p.stunT>0||p.guard||p.dashT>0||p.ult)){if(p.pov)keptClicks(p,dt);if(held){if(!(p.cd.slash>0))doAttack();else if(p.pov&&!p.holdT)keepClick(p);p.holdT=(p.holdT||0)+dt;p.gAura=p.holdT>=GOLD.shoot?1:0}else{p.holdT=0;p.gAura=0}p.chg=0;p.chgTier=0;return}
@@ -2305,7 +2325,7 @@ function chooseBoon(id){const p=G.p;if(!p.boonPending||(id!=='wide'&&id!=='openi
 function teamTarget(p,k,aim=mouse){if(k==='shooter')return G.enemies.filter(e=>!e.dead&&!e.fleshDown&&!e.scrapDown&&dist(e,p)<450&&inSight(p,e)&&!concealed(e,p)).sort((a,b)=>Math.hypot(a.x-aim.x,a.y-aim.y)-Math.hypot(b.x-aim.x,b.y-aim.y))[0]||null;
   if(k==='medic')return G.players.filter(q=>!q.deadT&&!q.respawnT&&dist(q,p)<400).sort((a,b)=>a.hp/a.s.maxHp-b.hp/b.s.maxHp)[0]||null;
   if(k==='scout')return G.players.filter(q=>q!==p&&!q.respawnT&&dist(q,p)<350).sort((a,b)=>a.hp/a.s.maxHp-b.hp/b.s.maxHp)[0]||null;return null}
-function doTeam(){const p=G.p;if(p.carry)return false;const k=archKey(p.char),ability=TEAM_ABILITY[k];if(!ability||p.teamCd>0||p.deadT>0||p.respawnT>0||G.mode!=='play')return false;
+function doTeam(){const p=G.p;if(p.carry)return false;const k=archKey(p.char),ability=TEAM_ABILITY[k];if(!ability||p.teamCd>0||p.deadT>0||p.respawnT>0||G.mode!=='play')return false;drawNow(p);
   if(k==='bruiser'){for(const e of G.enemies)if(!e.dead&&dist(e,p)<220){e.tauntId=p.id||0;e.tauntT=4;e.aware=true}p.tauntGuard=4;G.fx.push({k:'ring',x:p.x,y:p.y,r:20,to:220,t:.5,m:.5,c:'#80caff'})}
   else if(k==='striker'){p.breakReady=6;text(p.x,p.y-80,'BREAK READY','#ffe27a',true)}
   else if(k==='shooter'){const target=teamTarget(p,k);if(!target){addLog('No enemy in range or sight to mark.');return false}target.markT=6;target.aware=true;text(target.x,target.y-100,'MARKED','#ffd860',true)}
@@ -2568,7 +2588,7 @@ const abilityBlocked=p=>p.carry||p.stunT>0||p.hushT>0||p.guard||p.mv||p.ult||G.m
 function abilityEnd(p){const e=abilFoe.get(p);if(e&&p.abil&&p.abil.aim==='grab')e.stunT=Math.max(e.stunT||0,.4);p.abil=null;abilFoe.delete(p)}
 /* what can't be done on top of the watchtower: driving, grabbing, and leaping off */
 const upNo=(p,ab)=>!(p.fz>0)?'':ab.fx==='truck'?'No room up here':ab.aim==='grab'?'Nobody to grab up here':ab.fx==='leap'||ab.fx==='dive'?'Not from up here':'';
-function doAbility(v){const p=G.p,ab=abilityOf(p);if(!ab||abilityBlocked(p)||p.abilCast)return;if(isJester(p)&&!p.cop&&!p.abil&&!((p.abilT||0)>0)&&takeCopy(p))return;if(ab.fx==='quiver'){quiverAbility(p,v);return}
+function doAbility(v){const p=G.p,ab=abilityOf(p);if(!ab||abilityBlocked(p)||p.abilCast)return;drawNow(p);if(isJester(p)&&!p.cop&&!p.abil&&!((p.abilT||0)>0)&&takeCopy(p))return;if(ab.fx==='quiver'){quiverAbility(p,v);return}
   if(upNo(p,ab)){if(p.abil&&ab.aim!=='self')abilityEnd(p);text(p.x,p.y-70,upNo(p,ab),'#ffb080');return}
   if(ab.fx==='spiritwolf'){if(petOf(p)){text(p.x,p.y-70,'Your wolf is already out','#9fd8ff');return}if((p.abilT||0)>0){addLog(ab.n+' ready in '+Math.ceil(p.abilT)+' seconds.');return}callWolf(p);if(p.cop){const w=petOf(p);if(w)w.summonT=JESTER.wolf;p.abilT=SPECIAL_CD*cdMulOf(p)}return}
   if(p.abil){if(hasFinisher(ab))doUse();else abilityEnd(p);return}
@@ -2765,7 +2785,7 @@ function ultOf(p){const u=ULT_STYLE[p.char];if(u)return u;const k=kitOf(p);if(k)
 function doUlt(){
   const p=G.p;if(p.carry||G.p.ult||p.hushT>0||p.rage<100||G.mode!=='play'||G.clearPending)return false;
   if(partySize()>1)openLink(p);// summons (the Cyborg ally, the spirit wolf) are not a party
-  const [name,col]=ultOf(p);achievementUnlock(p,'ultimate');p.rage=0;p.guard=false;p.mv=null;G.p.ult={t:0,hit:0,name,col,seed:Math.random()*99};p.inv=ULT_LEN;
+  const [name,col]=ultOf(p);achievementUnlock(p,'ultimate');p.rage=0;p.guard=false;p.mv=null;p.hol=p.holT=p.holQ=0;G.p.ult={t:0,hit:0,name,col,seed:Math.random()*99};p.inv=ULT_LEN;
   G.fx.push({k:'ultStyle',x:p.x,y:p.y-28,t:.7,m:.7,char:p.char,phase:'charge',c:col});
   const k=kitOf(p);if(k)p.mv={id:'special',key:k,t:0,dur:KIT[k].special.dur,hit:99,side:Math.cos(p.face)>=0?1:-1,mirror:KIT[k].special.face!==0&&(Math.cos(p.face)>=0?1:-1)!==KIT[k].special.face};
   audioOn();tone(60,420,.68,'sawtooth',.06);tone(90,630,.68,'square',.025);voice(name+'!');return true;
@@ -2905,7 +2925,7 @@ const bowOn=p=>!!p&&!!p.wb&&p.weapon==='bow',bowNear=p=>!p||p.cl||airborne(p)?un
 /* the two things on the ground that E takes, and the two it puts down */
 const armOn=p=>hellOn(p)||bowOn(p),armNear=p=>gunNear(p)||bowNear(p);
 function bowPlace(){const L=towers();if(!L.length||G.relax||G.story||G.players.some(q=>q.wb)||!(Math.random()<WBOW.chance))return;/* on top of either tower */const w=L[Math.random()*L.length|0];G.loot.push({kind:'tbow',x:w.x,y:w.y-16,fz:WATCH.h,t:0})}
-function bowTake(p,l){G.loot.splice(G.loot.indexOf(l),1);p.wb=1;p.wbPrev=p.weapon;p.weapon='bow';p.chg=p.chgTier=p.holdT=p.atkBuf=0;text(p.x,p.y-80,WBOW.n,'#ffe9a0');sfx('loot');dirty()}
+function bowTake(p,l){G.loot.splice(G.loot.indexOf(l),1);p.wb=1;p.hol=p.holT=p.holQ=0;p.wbPrev=p.weapon;p.weapon='bow';p.chg=p.chgTier=p.holdT=p.atkBuf=0;text(p.x,p.y-80,WBOW.n,'#ffe9a0');sfx('loot');dirty()}
 function bowDrop(p,quiet){p.wb=0;p.chg=p.chgTier=p.holdT=0;p.weapon=p.weapons.includes(p.wbPrev)?p.wbPrev:'fists';p.wbPrev=undefined;const up=p.fz>=WATCH.h,s=up?{x:p.x,y:p.y}:freeSpot(p.x,p.y+6,10);
   G.loot.push(Object.assign({kind:'tbow',x:+s.x.toFixed(1),y:+s.y.toFixed(1),t:0},up?{fz:WATCH.h}:{}));if(!quiet)sfx('hover');dirty()}
 const bowDmg=(p,t)=>basicHit(p)+WBOW.plus+WBOW.per*Math.floor(t);
@@ -3061,7 +3081,7 @@ function updatePlayer(p,dt){
   const sat=sitStep(p,dt);
   p.weaponHealCd=Math.max(0,(p.weaponHealCd||0)-dt);p.teamCd=Math.max(0,(p.teamCd||0)-dt);p.breakReady=Math.max(0,(p.breakReady||0)-dt);p.tauntGuard=Math.max(0,(p.tauntGuard||0)-dt);if(p.mendT>0){const t=Math.min(dt,p.mendT);p.mendT-=t;const h=Math.min(p.s.maxHp-p.hp,p.mendRate*t),healer=G.players.find(q=>q.id===p.mendBy);p.hp+=h;if(healer)threatHeal(healer,h)}
   for(const k in p.cd)p.cd[k]=Math.max(0,p.cd[k]-dt);
-  p.inv=Math.max(0,p.inv-dt);p.swing=Math.max(0,p.swing-dt);p.atkT=Math.max(0,p.atkT-dt);p.pickT=Math.max(0,p.pickT-dt);p.hitT=Math.max(0,p.hitT-dt);p.castT=Math.max(0,p.castT-dt);p.guard=(mouse.right||touchHold.guard)&&p.dashT<=0&&!p.cl;
+  p.inv=Math.max(0,p.inv-dt);p.swing=Math.max(0,p.swing-dt);p.atkT=Math.max(0,p.atkT-dt);p.pickT=Math.max(0,p.pickT-dt);p.hitT=Math.max(0,p.hitT-dt);p.castT=Math.max(0,p.castT-dt);if(p.holT>0)p.holT=Math.max(0,p.holT-dt);p.guard=(mouse.right||touchHold.guard)&&p.dashT<=0&&!p.cl;if(p.guard)drawNow(p);
   if(p.fastT>0)p.fastT-=dt;if(p.magicT>0)p.magicT-=dt;lootTick(p,dt);
   p.mana=Math.min(p.s.maxMana,p.mana+p.s.regen*dt*chainBonus().mana);if(p.s.lifeRegen>0&&p.hp>0)p.hp=Math.min(p.s.maxHp,p.hp+p.s.lifeRegen*dt);if(auraHas(p,'medic'))p.hp=Math.min(p.s.maxHp,p.hp+p.s.maxHp*.006*dt);
   p.unstuckT=Math.max(0,(p.unstuckT||0)-dt);p.empT=Math.max(0,(p.empT||0)-dt);p.pounceCd=Math.max(0,(p.pounceCd||0)-dt);p.showerCd=Math.max(0,(p.showerCd||0)-dt);p.tpT=Math.max(0,(p.tpT||0)-dt);p.specT=Math.max(0,(p.specT||0)-dt);tickAbility(p,dt);p.healFx=Math.max(0,(p.healFx||0)-dt);p.pillT=Math.max(0,(p.pillT||0)-dt);updateMove(p,dt);const v=sat?{x:0,y:0}:moveVec();p.sprint=!p.cl&&canSprint(p,v);staminaStep(p,dt);const drag=archKey(p.char)==='scout'&&p.reviveTarget?G.players.find(q=>q.id===p.reviveTarget&&q.deadT>0):null,ox=p.x,oy=p.y,sp=paceOf(p,p.guard,drag);p.timeBuffT=Math.max(0,(p.timeBuffT||0)-dt);p.moving=!!(v.x||v.y)&&!p.beam;
@@ -3115,7 +3135,18 @@ function shotStep0(s,dt){s.life-=dt;if(s.mir===1&&s.life<=0){mirrorBack(s);retur
     if(s.from==='p')for(const a of G.fauna||[])if(beastShot(a,s)){s.life=0;if(s.small){impact(s);beastHit(a,G.p)}else explode(s);return}
     if(s.from==='p'){let propHit=false;const low=h=>!(s.zd&&s.z>h*(s.tl||1)+s.r);/* what it flies high over, it does not hit */for(const c of G.props||[])if((c.kind==='egg'||c.kind==='scrapPart'||c.kind==='bell')&&!c.done&&low(c.kind==='bell'?80:POVK.body)&&Math.hypot(c.x-s.x,c.y-22-s.y)<c.r+s.r+4){if(c.kind==='egg')eggHit(c);else if(c.kind==='bell'){bellStrike(c,G.p);if(!s.small)explode(s);else impact(s)}else scrapPartHit(c,G.p);s.life=0;propHit=true;break}if(propHit)return;for(const q of G.players)if(q!==G.p&&q.webT>0&&low(POVK.body)&&Math.hypot(q.x-s.x,q.y-22-s.y)<q.r+s.r+4){clearWeb(q,G.p);s.life=0;propHit=true;break}if(propHit)return;for(const e of G.enemies){if(!e.dead&&!e.fleshDown&&!e.scrapDown&&!(s.hitTargets&&s.hitTargets.includes(e))&&Math.hypot(e.x-s.x,e.y-22-s.y)<e.r+s.r+4&&!(s.zd&&s.z>foeTall(e)*(s.tl||1)+s.r)){if(s.small){impact(s);if(s.stag)stagger(e,Math.atan2(s.vy,s.vx),s.kb||90,false);if(s.hell){HELL_HIT='hit';try{hitEnemy(e,s.dmg,Math.atan2(s.vy,s.vx),s.kb||90)}finally{HELL_HIT=''}hellIgnite(e,s,G.p)}else{const h0=e.hp;hitEnemy(e,s.dmg*far,Math.atan2(s.vy,s.vx),s.kb||90);if(far>1&&(e.dead||e.hp<h0))farHit(s,e)}if(s.slowS&&!e.dead)e.slowT=Math.max(e.slowT||0,s.slowS);if(s.pierce>0){G.fx.push({k:'pierceFx',x:s.x,y:s.y,a:Math.atan2(s.vy,s.vx),t:.22,m:.22});(s.hitTargets||(s.hitTargets=[])).push(e);s.pierce--}else s.life=0}else{s.life=0;s.dmg*=far;explode(s);if(far>1)farHit(s,e)}break}}}
     else for(const q of G.players){if(!(q.respawnT>0)&&!(q.fz>0)&&!homeTowerSafe(q)&&!(q.lz>JUMP.clear&&!s.missile&&!s.voidOrb)&&Math.hypot(q.x-s.x,q.y-22-s.y)<q.r+s.r+2){s.life=0;G.p=q;if(s.web&&!(q.inv>0||q.deadT>0)){q.webT=WEBBED.webTime;q.dashT=0;G.banner={t:2.5,a:'Webbed',b:partySize()>1?'An ally can attack the web to free you':'The web breaks after 5 seconds'};text(q.x,q.y-70,'WEBBED','#e6e6c8',true)}hurtPlayer(s.dmg);impact(s);break}}}
-function update(dt){if(G.relax){relaxUpdate(dt);return}if(G.pvp){pvpUpdate(dt);return}
+/* ---------- Five seconds before you start (Z-294, owner 2026-12-24: "create a buffer, 5,4,3,2,1 game on!") ----------
+   A new game, a saved one, the Swarm, a story chapter and an online room open with a count (startCount); Warzone counts by itself (VERSUS.count) and Relax
+   mode has none. While it runs the whole world stands still and nobody acts: what a player asked for in a menu waits on the server until it ends.
+   The browser shows the numbers (countDraw in ui.js) */
+const START={n:5,go:1.3,wait:8};
+function startCount(){G.count=START.n}
+/* Online the count waits until everybody's own picture is up (their second word to the server), for wait seconds at most, or the first numbers would be gone
+   before anybody saw them. G.hold is only set by a real server */
+const startWait=dt=>{if(!(G.hold>0))return false;G.hold-=dt;if(G.players.some(p=>p.input&&!p.ai&&!(p.input.s>1)))return true;G.hold=0;return false};
+const counting=()=>!!G&&(G.count>0||!!G.pvp&&G.pvp.st==='count');
+function countStep(dt){if(!(G.count>0))return false;if(!startWait(dt))G.count=Math.max(0,G.count-dt);G.t+=dt;for(const p of G.players){p.moving=false;if(p.input)p.input.l=p.input.r=false}tickFx(dt);if(G.banner&&(G.banner.t-=dt)<=0)G.banner=null;return true}
+function update(dt){if(G.relax){relaxUpdate(dt);return}if(G.pvp){pvpUpdate(dt);return}if(countStep(dt))return;
   const real=dt;let slow=1;
   chainTick(real);tickLink(real);
   for(const p of G.players){G.p=p;if(p.ult){tickUlt(real);tagOwned(p);if(!G.mp&&p.ult)slow=p.ult.t<ULT_HITS[0]?.06:.45}else if(p.combo){p.comboT-=real;if(p.comboT<=0){p.combo=0;p.comboTier=null}}p.comboPop=Math.max(0,p.comboPop-real*4)}
@@ -3309,7 +3340,7 @@ function endSwarm(){const S=G.swarm;if(!S||S.over)return;S.over=true;S.overT=SWA
   const best=Math.max(0,...G.players.map(q=>q.swarmBest||0));G.banner={t:SWARM.overT,a:'The swarm wins',b:'You held out to wave '+S.wave+(best?'. Best: wave '+best:'')+'. A new run starts soon'};addLog('The swarm reached wave '+S.wave+'.')}
 function restartSwarm(){for(const q of G.players){if(q.swarmSave)Object.assign(q,JSON.parse(JSON.stringify(q.swarmSave)));q.carry=null;q.secondWind=false;q.windDown=false;clearEncounterStatus(q);for(const k of ['deadT','respawnT','downCount','fastT','magicT','dashT','combo','comboT','comboPop','weaponHealCd','teamCd','breakReady','tauntGuard','mendT','reviveHold','reviveTarget','reviveProgress','killerT','specT','healFx','pillT','swing','atkT','pickT','hitT','castT'])q[k]=0;for(const k in q.cd)q.cd[k]=0;q.lastDown=-100;q.ult=q.mv=q.comboTier=null;q.guard=q.moving=false;q.inv=2;q.x=G.safe.x+60-G.players.indexOf(q)*30;q.y=G.safe.y+30;const me=G.p;G.p=q;recalc();fillUp(q);G.p=me}
   if(G.mp){G.hopeSpent=0;G.hope=G.hopeMax}startSwarm()}
-function startSwarmRun(char,stage){const sv=readSave();saveHold=true;try{if(sv&&sv.char===char)loadRun(sv);else newRun(char);enterStage(stage);startSwarm()}finally{saveHold=false}setMode('play')}
+function startSwarmRun(char,stage){const sv=readSave();saveHold=true;try{if(sv&&sv.char===char)loadRun(sv);else newRun(char);enterStage(stage);startSwarm()}finally{saveHold=false}setMode('play');startCount()}
 /* ---------- Relax mode (owner request 2026-12-20) ----------
    Stage 1's land at night, with nobody to fight: no castle, villagers, minions, monsters or boss. C1 (the player) starts somewhere at
    random, walks to C3 (a bicycle) close by, rides it (E) round the map to find C2 (a friend, far away), calls them to follow (Q), and
@@ -3838,8 +3869,8 @@ function updateBoss(e,dt,d,seen){
   }else if(e.act==='aim'){if(e.actT>.2)e.ang=aiLead(e,p,430+n*14);if(e.actT<=0){e.act='charge';e.actT=.85;sfx('dash')}
   }else if(e.act==='charge'){const hit=move(e,Math.cos(e.ang)*(430+n*14)*dt,Math.sin(e.ang)*(430+n*14)*dt);if(dist(e,p)<e.r+p.r+2&&e.hitCd<=0){hurtPlayer(e.dmg*1.15);e.hitCd=.6}if(hit||e.actT<=0){if(hit){quake(6);sfx('boom');e.recover=.3}e.tel=null;e.act='walk';e.actT=rnd(1.4,2.6);if(bossChains(low)&&seen){e.act='aim';bossTelegraph(e,'line',e.r+230,BOSS_TELEGRAPH)}}
   }else if(e.act==='nova'){if(e.actT<=0){e.tel=null;const c=(low?16:10)+n,o=rnd(TAU);for(let i=0;i<c;i++){const a=o+i/c*TAU;G.shots.push({x:e.x,y:e.y-30,vx:Math.cos(a)*(170+n*4),vy:Math.sin(a)*(170+n*4),r:7,from:'e',life:3.2,dmg:e.dmg*.7,fx:'orb',col:'255,110,90',a})}sfx('bolt');e.release=.25;e.act='walk';e.actT=rnd(1.5,2.8)}
-  }else if(e.act==='burrow'){e.moving=false;if(e.actT<=0){const t=topThreatPlayer(e);e.x=t.x;e.y=t.y;e.ang=0;e.act='erupt';bossTelegraph(e,'circle',112,.6)}
-  }else if(e.act==='erupt'){e.moving=false;if(e.actT<=0){e.tel=null;e.buried=false;for(const q of G.players){if(q.deadT>0||q.respawnT>0)continue;if(Math.hypot(q.x-e.x,q.y-e.y)<112+q.r){G.p=q;hurtPlayer(e.dmg*1.6)}}G.fx.push({k:'ring',x:e.x,y:e.y,r:14,to:130,t:.3,m:.3,c:'#f0805c'});burst(e.x,e.y,'#8a8478',26,230);quake(7);sfx('boom');e.recover=.45;e.cd=Math.max(.9,1.8-n*.07)*bossCd(e);e.act='walk';e.actT=rnd(1.2,2.2)}
+  }else if(e.act==='burrow'){e.moving=false;if(e.actT<=0){const t=topThreatPlayer(e);e.x=t.x;e.y=t.y;e.ang=0;e.act='erupt';bossTelegraph(e,'circle',e.r+82,.6)}
+  }else if(e.act==='erupt'){e.moving=false;if(e.actT<=0){e.tel=null;e.buried=false;for(const q of G.players){if(q.deadT>0||q.respawnT>0)continue;if(Math.hypot(q.x-e.x,q.y-e.y)<e.r+82+q.r){G.p=q;hurtPlayer(e.dmg*1.6)}}G.fx.push({k:'ring',x:e.x,y:e.y,r:14,to:e.r+100,t:.3,m:.3,c:'#f0805c'});burst(e.x,e.y,'#8a8478',26,230);quake(7);sfx('boom');e.recover=.45;e.cd=Math.max(.9,1.8-n*.07)*bossCd(e);e.act='walk';e.actT=rnd(1.2,2.2)}
   }else if(e.act==='spray'){e.ang=aiLead(e,p,260+n*6);if(e.actT<=0){e.tel=null;const c=6;for(let i=0;i<c;i++){const a=e.ang+(i-(c-1)/2)*.13;G.shots.push({x:e.x,y:e.y-28,vx:Math.cos(a)*(260+n*6),vy:Math.sin(a)*(260+n*6),r:6,from:'e',life:2.4,dmg:e.dmg*.6,fx:'shard',col:'150,230,255',a})}sfx('bolt');quake(3);e.release=.2;e.act='walk';e.actT=rnd(1.4,2.6)}
   }else if(e.act==='call'){if(e.actT<=0){const minions=G.enemies.filter(o=>o.minion).length;if(minions<2+n)for(let i=0;i<2+(n>>2);i++){const a=rnd(TAU),nx=e.x+Math.cos(a)*(e.r+24),ny=e.y+Math.sin(a)*(e.r+24);if(!blocked(nx,ny,13)){const m=useMobs()?spawnMob(0,{x:nx,y:ny},false):spawnRival(0,false,{x:nx,y:ny});if(m){m.aware=true;m.minion=true;m.xp*=.3}}}e.act='walk';e.actT=rnd(1.8,3)}}
 }

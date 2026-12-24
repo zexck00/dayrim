@@ -147,7 +147,7 @@ function createRoom(c,m){
   if(rooms.size>=MAX_ROOMS)return err(c,'The server is full. Try again soon.');
   const room={code:makeCode(),private:!!m.private,faction:sim.factionOf(m.char),clients:new Map(),tick:0,cleared:false,stageChanged:false,emptyAt:0,hostId:0,hostName:c.name,G:null,ev:null};
   const stage=Number.isInteger(m.stage)&&m.stage>=1&&m.stage<=10?m.stage:1;
-  const p=sim.createRoom(room,m.char,saveOf(c,m.char),c.name,{mode:m.mode==='swarm'?'swarm':'story',stage});
+  const p=sim.createRoom(room,m.char,saveOf(c,m.char),c.name,{mode:m.mode==='swarm'?'swarm':'story',stage,count:process.env.START_COUNT!=='0'});
   rooms.set(room.code,room);enterRoom(c,room,p);
 }
 function joinRoom(c,m){

@@ -42,7 +42,8 @@ Open http://localhost:8080, choose a character and press **Play online**. To try
 | Tab or mouse wheel | Change weapon |
 | 1, 2, 3 | Potion, Fast Pill, Magic Pill |
 | T | Skills and menu. A tap or click on your round picture opens Skills too; in third and first person the mouse is busy looking round, so press T there. |
-| R | Shop, gym and travel, at the safehouse |
+| R | Put your weapon away, or draw it. An attack, the shield or an ability draws it by itself |
+| O | Shop, gym and travel, at the safehouse |
 | J | Follow the next side quest. After the last one it follows the stage goal again. |
 | K | Quests: the stage goal and side quests. Track picks what the HUD line and arrow follow. |
 | F | Talk to a quest giver (marked with !) |

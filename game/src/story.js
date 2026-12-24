@@ -14,7 +14,7 @@ const storySpotAt=(x,y)=>storySpot(x/T-.5,y/T-.5);
 function storyBegin(char,ci,sv,q){
   G=baseState(false);G.p=sv?Object.assign(freshPlayer(char),sv.p):freshPlayer(char);G.players=[G.p];achievementInit(G.p,true);
   G.story={ci,fac:factionOf(char),q:q||0,top:Math.max(ci,(sv&&sv.top)||0),opened:(sv&&sv.ci===ci&&(q||0)===(sv.q||0)&&sv.opened)||[],time:(sv&&sv.time)||0,rt:null,npcs:{},roamT:6,over:false,freed:false};
-  recalc();enterStage(ci+1);G.p.hp=G.p.s.maxHp;G.p.mana=G.p.s.maxMana;hideModes();setMode('play');storyWrite();
+  recalc();enterStage(ci+1);G.p.hp=G.p.s.maxHp;G.p.mana=G.p.s.maxMana;hideModes();setMode('play');startCount();storyWrite();
   const ch=STORY[ci];G.banner={t:4,a:'Chapter '+(ci+1)+' · '+ch.n,b:ch.title[G.story.fac]};
   if(!q)storyTalk(ch.intro[G.story.fac]);
 }
@@ -251,6 +251,7 @@ function initModes(){
   m.querySelector('[data-m=quick]').onclick=()=>{audioOn();hideModes();if(G.mode!=='title')setMode('title')};
   /* Warzone: players against players (vslobby.js) */
   m.querySelector('[data-m=war]').onclick=()=>vsOpen();
+  m.querySelector('[data-m=set]').onclick=()=>{audioOn();renderSettings()};
   initRelax();
   $('mdlog').onclick=renderChangelog;initHomeApp();
   $('dlg').addEventListener('click',()=>dlgNext());$('dlgskip').addEventListener('click',ev=>{ev.stopPropagation();dlgSkip()});
@@ -344,8 +345,8 @@ function lockNearest(){const p=G.p;let best=null,bd=LOCK_RANGE;for(const e of G.
    to the gap only counts as "climb on down" once it has been let go (climbHold) */
 function climbGo(){if(!climbDir(G.p))return false;if(!G.p.cl)climbHold=keys.has('KeyS')||keys.has('ArrowDown');doAct('climb');return true}
 /* the piece E means right now, or 0: only where they are drawn (the 3D views), and not with somebody to talk to, a gun to pick up, a target locked or an enemy about */
-function pieceNow(){const p=G&&G.p;if(!p||!pcUse()||G.mode!=='play'||!vxOn()||aimLock||climbDir(p)||armWord(p)||nearGiver()||nearTalker()||G.enemies.some(e=>!e.dead&&e.aware&&Math.hypot(e.x-p.x,e.y-p.y)<240))return 0;return pieceAt(p)}
-function interact(){if(!G||!G.p||G.mode!=='play'||G.p.deadT>0)return;if(G.relax){if(relaxRide()==='far')relaxCall();return}if(G.p.cl){climbGo();return}if(G.story){const did=typeof storyAct==='function'&&storyAct();if(!did&&!climbGo()&&tpWant())povSlowKey();return}
+function pieceNow(){const p=G&&G.p;if(!p||!pcUse()||G.mode!=='play'||!(vxOn()||HP.room/* the barracks in the flat pictures */)||aimLock||climbDir(p)||armWord(p)||nearGiver()||nearTalker()||G.enemies.some(e=>!e.dead&&e.aware&&Math.hypot(e.x-p.x,e.y-p.y)<240))return 0;return pieceAt(p)}
+function interact(){if(!G||!G.p||G.mode!=='play'||G.p.deadT>0||counting())return;if(G.relax){if(relaxRide()==='far')relaxCall();return}if(G.p.cl){climbGo();return}if(G.story){const did=typeof storyAct==='function'&&storyAct();if(!did&&!climbGo()&&tpWant())povSlowKey();return}
   /* third person: while you hold an attack (through the sights), or while time is slow, E is always slow motion */
   if(tpWant()&&!G.p.sit&&(mouse.left||POV_SLOW.on)){povSlowKey();return}
   if(!armOn(G.p)&&bowNear(G.p)){doAct('gun');return}
@@ -366,4 +367,4 @@ function interact(){if(!G||!G.p||G.mode!=='play'||G.p.deadT>0)return;if(G.relax)
   const e=lockNearest();if(e){aimLock=e;text(G.p.x,G.p.y-80,'Target locked','#ffb070');sfx('ping');return}
   thinkAloud()}
 /* each frame: while locked, the aim point follows the target's chest, so melee, shots, spells and abilities go to it */
-function lockStep(){if(!aimLock)return;if(tpWant()){aimLock=null;return}if(!lockValid(aimLock)){aimLock=null;return}const tx=aimLock.x,ty=aimLock.y-(G.p&&G.p.pov?0:aimLock.ah?aimLock.ah*.35:20);mouse.x=tx;mouse.y=ty;if(touchMode)touchAim={x:tx,y:ty}}
+function lockStep(){if(!aimLock)return;if(tpWant()){aimLock=null;return}if(!lockValid(aimLock)){aimLock=null;return}const tx=aimLock.x,ty=aimLock.y-(G.p&&G.p.pov?0:aimLock.ah?Math.min(62,aimLock.ah*.35):20);mouse.x=tx;mouse.y=ty;if(touchMode)touchAim={x:tx,y:ty}}

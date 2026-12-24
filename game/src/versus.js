@@ -19,7 +19,7 @@ const VERSUS={lvl:10,
   /* ultR: how far an ultimate reaches (720 against enemies); hidden: harm taken while invisible or a shade, which makes nobody untouchable here */
   ultR:320,hidden:.5,cover:.94,
   /* seconds: back after a fall, safe after it, before the start, the result, extra time when it is even, and until a side left alone wins */
-  back:4,safe:2,count:4,over:12,extra:60,alone:12,
+  back:4,safe:2,count:5,over:12,extra:60,alone:12,
   rage:{deal:70,take:25,ko:15},bag:{potions:2,fast:0,magic:0,stamina:1},
   flag:{reach:34,base:62,lie:12,slow:.88},
   /* near: whoever fights within arm's reach (blades, fists, shields, tools: pvpNear) is faster and lasts longer than marksmen and casters, who strike from afar */
@@ -122,7 +122,7 @@ function pvpEnd(win){const V=G.pvp;if(V.st==='over')return;V.st='over';V.t=VERSU
 /* points a side, or a player, has */
 const pvpTally=()=>{const V=G.pvp;return V.m==='ffa'?G.players.filter(q=>!q.summon).map(q=>[q.tm,q.kos||0]):[[1,V.sc[0]],[2,V.sc[1]]]};
 /* everything that isn't moving or fighting, once a step: the clock, the flags, who has won */
-function pvpJudge(dt){const V=G.pvp;V.t-=dt;if(V.st==='count'){if(V.t<=0){V.st='play';V.t=V.time;G.banner={t:1.4,a:'Fight!',b:pvpAim(V.m,V.goal)}}return}if(V.st!=='play')return;
+function pvpJudge(dt){const V=G.pvp;if(V.st==='count'&&startWait(dt))return;V.t-=dt;if(V.st==='count'){if(V.t<=0){V.st='play';V.t=V.time;G.banner=null/* the browser says "Game on!" */}return}if(V.st!=='play')return;
   if(V.m==='ctf')pvpFlags(dt);const L=pvpTally().sort((a,b)=>b[1]-a[1]),top=L[0]||[0,0],even=L.length>1&&L[1][1]===top[1];
   const sides=new Set(G.players.filter(q=>!q.summon).map(q=>q.tm));if(sides.size<2){V.alone+=dt;if(V.alone>VERSUS.alone){pvpEnd([...sides][0]||0);return}}else V.alone=0;
   if(top[1]>=V.goal&&!even||V.extra&&!even){pvpEnd(top[0]);return}

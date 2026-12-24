@@ -488,7 +488,12 @@ function drawChargeFx(p){
    a smoke puff and a recoil kick · spell: a turning rune circle at the hand, then a flash as it lets go.
    Enemies spark where they are hit. */
 /* the weapon in hand with its level, as frame() reads it; and a level's glow as the 'r,g,b' text the effects use */
-const wpnLv=p=>p.weapon+(p.wl>0?'*'+p.wl:''),LV_RGB=WEAPON_LV.map(l=>l&&lvRgb(l.a).join());
+/* how far a weapon is on its way to the back or the hip, or back to the hand (R, doHolster in game.js): a 1 away, k how much of the motion is done. The clock is this
+   screen's own, so it runs smoothly for everybody online too */
+const HOL=new WeakMap();
+function holOf(p){const a=p.hol&&p.weapon!=='fists'&&!(p.deadT>0||p.respawnT>0)?1:0;let s=HOL.get(p);if(!s){if(!a)return null;s={a,t:-9,d:1};HOL.set(p,s)}if(s.a!==a){s.a=a;s.t=p.deadT>0||p.respawnT>0||p.weapon==='fists'?-9:G.t;s.d=p.holD||.6}s.k=clamp((G.t-s.t)/s.d,0,1);return s}
+const holMark=p=>{const s=holOf(p);if(!s||!s.a&&s.k>=1)return'';const k=s.k;return'~'+(s.a?k<.3?3:k<.65?2:k<1?1:0:k<.3?1:k<.6?2:3)};
+const wpnLv=p=>p.weapon+(p.wl>0?'*'+p.wl:'')+holMark(p),LV_RGB=WEAPON_LV.map(l=>l&&lvRgb(l.a).join());
 const attackKind=p=>{const m=(WEAPONS[p.weapon]||{}).m;return m==='shoot'?'shoot':m==='spell'?'spell':'melee'};
 const ATTACK_FX_T=.12;
 function attackFx(p,face,kind){const m=ANIM.get(p);if(!m||kind===undefined)return;const at=p.atkT||0;if(at>(m.atk||0)+.01)m.fire=G.t;m.atk=at;
@@ -605,7 +610,7 @@ function drawTag(q){const rv=pvpRival(q),y=q.y-70-tagLift(q),n=q.pname||fullName
   bar(q.x-20,y+10,40,4,v,rv?'#ff5a4e':v>.5?'#5fd76a':v>.25?'#ffb85a':'#ff4d42');ctx.restore()}
 function drawDowned(p){const r=G.players.find(q=>q.reviveTarget===p.id&&q.reviveProgress>0);ctx.textAlign='center';ctx.font='700 14px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.lineWidth=4;ctx.strokeStyle='#101019';const t=r?'Reviving '+Math.round(r.reviveProgress*100)+'%':'Down · '+Math.ceil(p.deadT)+'s';ctx.strokeText(t,p.x,p.y-125);ctx.fillStyle='#ffcf65';ctx.fillText(t,p.x,p.y-125)}
 /* asleep in the barracks, seen from above: on the bed with the head on the pillow, the cover over the legs */
-function drawSleeper(p){ctx.save();ctx.translate(p.x,p.y+34);ctx.scale(.72,.72);ctx.translate(-p.x,-p.y);const f=p.face;p.face=Math.PI/2;try{drawPlayer(p,1)}finally{p.face=f}ctx.restore();ctx.fillStyle=havenLook()[5];ctx.fillRect(p.x-19,p.y-6,38,43);ctx.fillStyle='#f0ece0';ctx.fillRect(p.x-19,p.y-9,38,5)}
+function drawSleeper(p){ctx.save();ctx.translate(p.x,p.y+(HP.bed===G.w?15:34)/* the head on the pillow of the bed in the picture */);ctx.scale(.72,.72);ctx.translate(-p.x,-p.y);const f=p.face;p.face=Math.PI/2;try{drawPlayer(p,1)}finally{p.face=f}ctx.restore();ctx.fillStyle=havenLook()[5];ctx.fillRect(p.x-19,p.y-6,38,43);ctx.fillStyle='#f0ece0';ctx.fillRect(p.x-19,p.y-9,38,5)}
 /* on a bench, in the flat pictures: the body cut at the hips, as in the truck, and two feet that swing in turn for a while and then hang still */
 function drawSitter(p,flat){const s=sitAt(p),d=dirOf(s.a),fl=d===2&&Math.cos(s.a)<0,y=p.y-12,w=G.t/13+(p.id||1)*.37,u=w-Math.floor(w),k=reduced||u>.45&&u<.72?0:1,q=G.t*3.1+(p.id||1),foot=(i,v)=>{const sx=d===2?(fl?-1:1)*(7+v*3):i*4.2,z=d===2?0:v*2.2;ctx.fillStyle='#2e2a38';ctx.fillRect(p.x+sx-2.4,y-3,4.8,8-z);ctx.fillStyle='#17131c';ctx.fillRect(p.x+sx-2.8+(d===2?(fl?-1:1):0),y+4-z,5.8,3.4)},A=k*Math.sin(q),B=k*Math.sin(q+2.9);
   if(d!==1){foot(-1,A);foot(1,B)}blitSink=6;try{drawActor(p.char,Object.assign({},p,{y:y+2}),d,'idle',Math.floor(G.t*1.6)%2,fl,0,undefined,wpnLv(p),abilSize(p),motionOf(p,{anim:'idle',walk:0,moveA:s.a,face:s.a,q:0,kind:attackKind(p)}))}finally{blitSink=0}}
@@ -684,7 +689,7 @@ function drawAnnoy(e,size){const s=(1+(reduced?0:Math.max(0,Math.sin(G.t*9))*.35
 /* Minions use the same pixel rig as the cast; strong ones are drawn larger. */
 const MINION_SIZE=1.4;
 function drawMinion(e){const size=e.mob==='strong'?MINION_SIZE:1;
-  let anim='idle',f=Math.floor((G.t+e.ph)*2.4)%2;
+  let anim='idle',f=idleFrame(e.name,G.t+e.ph);
   if(e.stunT>0){anim='hit';f=0}else if(e.wind>0||e.atkShow>0){anim='attack';f=enemyAttackFrame(e)}else if(e.moving){anim='walk';f=walkFrame(e.walk)}
   const dir=dirOf(e.ang),flip=dir===2&&Math.cos(e.ang)<0,mo=motionOf(e,{anim,walk:e.walk,moveA:e.ang,face:e.ang,q:anim==='attack'?f/(ATTACK_N-1):0});
   drawActor(e.name,e,dir,anim,f,flip,0,undefined,undefined,size,mo);hitSpark(e);if(e.annoy&&!(e.stunT>0))drawAnnoy(e,size);
@@ -820,7 +825,7 @@ function bossPose(e){
   return P;
 }
 function paintBossCells(c,art,h,st,tm,P,seed,extra){
-  const a=CAST[art],k=h/a.h,w=a.w*k,cols=12,rows=16,cw=a.w/cols,ch=a.h/rows,dw=w/cols,dh=h/rows,tq=tm,SOFT=.5;
+  const a=bossArt(art),big=Math.max(1,h/150)/* the steps of a tall one are longer */,k=h/a.h,w=a.w*k,cols=12,rows=16,cw=a.w/cols,ch=a.h/rows,dw=w/cols,dh=h/rows,tq=tm,SOFT=.5;
   const walk=P.walk,ph=(seedPhase(seed)+tq*(walk?3.2*st.rate*(walk>1?1.7:1):0));
   for(let r=0;r<rows;r++)for(let q=0;q<cols;q++){
     const u=(q+.5)/cols,v=(r+.5)/rows;let dx=0,dy=0;
@@ -833,8 +838,8 @@ function paintBossCells(c,art,h,st,tm,P,seed,extra){
     if(st.wave){const am=st.wave*SOFT*(v*v+.08)*(1+P.glow*.5);dx+=Math.sin(v*st.waveK-tq*3.2+u*2)*am;dy+=Math.cos(u*6+tq*2.2)*am*.2}
     if(st.radial){const ux=u-.5,uy=v-.5,d=Math.hypot(ux,uy),an=Math.atan2(uy,ux),edge=clamp((d-.26)/.24,0,1);const wr=Math.sin(an*5+tq*3.4)*st.radial*SOFT*edge;dx+=Math.cos(an+1.57)*wr;dy+=Math.sin(an+1.57)*wr}
     if(st.arms&&P.arm){const side=clamp((Math.abs(u-.5)-.16)/.3,0,1),band=clamp(1-Math.abs(v-.4)/.28,0,1);dy-=P.arm*st.arms*side*band;dx+=(u<.5?-1:1)*P.arm*st.arms*.3*side*band}
-    if(extra){const o=extra(u,v,q,r);dx+=o[0];dy+=o[1];if(o[2]!==undefined)c.globalAlpha=o[2]}
-    c.drawImage(ATLAS,a.x+q*cw,a.y+r*ch,cw,ch,-w/2+q*dw+dx-.4,-h+r*dh+dy-.4,dw+.9,dh+.9);
+    dx*=big;dy*=big;if(extra){const o=extra(u,v,q,r);dx+=o[0];dy+=o[1];if(o[2]!==undefined)c.globalAlpha=o[2]}
+    c.drawImage(a.img,a.x+q*cw,a.y+r*ch,cw,ch,-w/2+q*dw+dx-.4,-h+r*dh+dy-.4,dw+.9,dh+.9);
   }
 }
 const seedPhase=s=>s*7.3;
@@ -858,7 +863,7 @@ function drawBossSprite(c,e,t,only){
   const target=(e.act==='charge'?Math.cos(e.ang)<0:G.p&&G.p.x<e.x)?-1:1;e.fs=(e.fs===undefined?target:e.fs+(target-e.fs)*.14);
   const tx=Math.abs(e.fs)<.25?(e.fs<0?-.25:.25):e.fs;
   const sh=P.shake?[rnd(-P.shake,P.shake),rnd(-P.shake,P.shake)]:[0,0];
-  c.save();c.translate(e.x+sh[0],e.y+4+sh[1]);c.imageSmoothingEnabled=true;
+  c.save();c.translate(e.x+sh[0],e.y+4+sh[1]+(BOSS_IMG[e.art]?h*.13:0)/* its front legs stand nearer to you than its middle */);c.imageSmoothingEnabled=true;
   if(P.rise<1){const w=h*2;c.beginPath();c.rect(-w,-h*1.6,w*2,h*1.6+6);c.clip();c.translate(0,h*(1-P.rise)*.95)}
   c.scale(tx,1);c.rotate(P.rot);c.scale(P.sx,P.sy);c.translate(0,P.dy);
   if(!only&&e.kind==='boss'){const b=bossBody(e,P,h,t);c.translate(b.dx,b.dy);c.rotate(b.rot);c.scale(b.sx,b.sy)}
@@ -921,7 +926,7 @@ function drawCamp2D(c){const x=c.campX,y=c.campY,t=reduced?0:G.t,B=(X,Y,w,h,k)=>
   B(-31,-62,3,64,'#6a4a2a');B(-28,-60,20,28,'#1f7a78');B(-28,-34,20,3,'#e0a92e');B(-22,-51,8,8,'#f2c63c');
   B(22,4,14,4,'#4a3524');B(25,-4-Math.abs(Math.sin(t*9))*3,8,8,'#ff8a2a');B(27,-2,4,5,'#ffd05a');for(let i=0;i<5;i++){const u=(t*.35+i/5)%1;ctx.globalAlpha=.5*(1-u);B(26+Math.sin(u*6+i)*5,-8-u*70,6+u*6,6+u*6,'#7ad89a')}ctx.globalAlpha=1;
   const a=t*1.3,fx=c.wounded?Math.cos(a)*42:32,fy=c.wounded?-104+Math.sin(a)*16:-30,w=c.wounded?Math.sin(t*9)*5:0;if(!c.wounded)B(31,-26,3,30,'#6a4a2a');B(fx-5,fy,11,5,'#7a5230');B(fx+5,fy-2,4,4,'#efe2c0');if(c.wounded){B(fx-3,fy-6+w,6,6,'#5a3a20');B(fx-3,fy+4-w,6,6,'#5a3a20')}}
-function drawNpc(c){if(c.campX!==undefined&&!W3.skip)drawCamp2D(c);shadow(c.x,c.y,9);const a=(c.dx||c.dy)?Math.atan2(c.dy,c.dx):Math.PI/2,dir=dirOf(a),walking=c.dx||c.dy,hurt=c.flash>0;blit(ctx,c.art||c.name,c.x,c.y,dir,hurt?'hit':walking?'walk':'idle',hurt?0:walking?walkFrame(c.walk):Math.floor(G.t*2)%2,dir===2&&c.dx<0,0,undefined,undefined,1,motionOf(c,{anim:hurt?'hit':walking?'walk':'idle',walk:c.walk,moveA:a,face:a}));if(!tpWant())npcMarks(c)}
+function drawNpc(c){if(c.campX!==undefined&&!W3.skip)drawCamp2D(c);shadow(c.x,c.y,9);const a=(c.dx||c.dy)?Math.atan2(c.dy,c.dx):Math.PI/2,dir=dirOf(a),walking=c.dx||c.dy,hurt=c.flash>0;blit(ctx,c.art||c.name,c.x,c.y,dir,hurt?'hit':walking?'walk':'idle',hurt?0:walking?walkFrame(c.walk):sheetOf(c.art||c.name)?idleFrame(c.art||c.name,G.t+(c.x%7)):Math.floor(G.t*2)%2,dir===2&&c.dx<0,0,undefined,undefined,1,motionOf(c,{anim:hurt?'hit':walking?'walk':'idle',walk:c.walk,moveA:a,face:a}));if(!tpWant())npcMarks(c)}
 /* what hangs over a villager's head: their life, what they say, their name. Third person draws it as a label (vxNpc): on the card it grew to
    fill the screen when they stood by the camera (Phase 21.4) */
 function npcMarks(c){if(c.hp<c.maxHp){const w=24,y=c.y-74;ctx.fillStyle='rgba(20,13,7,.8)';ctx.fillRect(c.x-w/2,y,w,3);ctx.fillStyle='#6fdca0';ctx.fillRect(c.x-w/2,y,w*Math.max(0,c.hp/c.maxHp),3)}
@@ -933,7 +938,7 @@ function drawFlask(x,y,rot,c,k=1){let v=FLASKS.get(c);if(!v){const n=String(c).s
 /* a potion's drawing, s wide, in the flat views */
 function potPut(v,x,y,s,rot=0){ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';ctx.drawImage(v,-s/2,-s/2,s,s);ctx.restore()}
 function drawShot(s){
-  const c=s.col||'255,200,120',f=s.fx||'bullet',a=Math.atan2(s.vy,s.vx),lift=thrownLift(s),X=s.x,Y=s.y-lift;
+  const c=s.col||'255,200,120',f=s.fx||'bullet',a=Math.atan2(s.vy,s.vx),lift=thrownLift(s)+hpDrop(s),X=s.x,Y=s.y-lift;
   /* Thrown and lobbed shots leave a shadow on their ground track, so the arc reads */
   if(lift>0||s.hopT||s.lob){ctx.fillStyle='rgba(10,14,20,.28)';ctx.beginPath();ctx.ellipse(s.x,s.y+22,7+lift*.04,3,0,0,TAU);ctx.fill()}
   const glow=(R,al,col=c)=>{const g=ctx.createRadialGradient(X,Y,1,X,Y,R);g.addColorStop(0,'rgba('+col+','+al+')');g.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=g;ctx.fillRect(X-R,Y-R,R*2,R*2)};
@@ -1089,7 +1094,22 @@ function stamStrip(p,x,y,w,h){const k=clamp(stamNow(p)/stamMax(p),0,1),t=p.sprin
 const FENCE_2D=['#8a6238','#5e4630','#9a8458','#4c4644','#6a5a62','#7c7a68','#9a5438','#54402e','#3a3440','#8c8a96'];
 function drawFences2D(){if(!fencesOn())return;const c=FENCE_2D[(G.stage-1)%10];for(const f of G.w.fences){if(Math.abs(f.x-G.p.x)>1400||Math.abs(f.y-G.p.y)>1000)continue;const u=f.dn?clamp((G.t-f.dt)/.42,0,1):0,k=u*u,h=22*(1-k),R=(x,y,w,q)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,q)};ctx.save();ctx.translate(f.x,f.y);
   if(f.v){const w=2+k*20*f.dn;R(Math.min(0,w),-20-h*.9,Math.max(3,Math.abs(w)),40);ctx.fillStyle='#2a1e14';ctx.fillRect(-2,-22-h,4,h+4)}else{const o=f.dn*k*16;R(-20,-h*.85+o,40,3);R(-20,-h*.42+o*.6,40,3);ctx.fillStyle='#2a1e14';ctx.fillRect(-21,-h-1,3,h+2);if(f.end)ctx.fillRect(18,-h-1,3,h+2)}ctx.restore()}}
-function drawHills2D(){for(const h of G.w.hills||[]){for(let k=0;k<5;k++){ctx.fillStyle=k%2?'rgba(255,240,190,.07)':'rgba(255,244,200,.09)';ctx.beginPath();ctx.ellipse(h.x-k*4,h.y-k*7,h.a*(.94-k*.16),h.b*(.94-k*.16),0,0,TAU);ctx.fill()}ctx.fillStyle='rgba(20,24,10,.16)';ctx.beginPath();ctx.ellipse(h.dip.x,h.dip.y,h.dip.r*.7,h.dip.r*.6,0,0,TAU);ctx.fill()}}
+/* Hills in the flat pictures (Z-296, owner 2026-12-25: "the hills appear floating, player can go inside it"). They used to be pale plates, each drawn a little higher than the
+   ground it stood for. Now a hill is the shade of its real height (hillZ, the ground the rules and Voxel use), right where you walk: lit from the north-west, dark on the
+   south-east, a ledge at every HILL_2D.step of height and a shadow at its foot. The owner's own hills (HILL_TOPS), which these views left out, are drawn the same way.
+   One small canvas for each hill, made when it first comes into view */
+const HILL_2D={c:4,step:24,pad:44},HILL_PIC=[new WeakMap(),new WeakMap()];
+function hillPic(h,at,a,b){const d3=W3.d3?1:0,had=HILL_PIC[d3].get(h);if(had)return had;/* the light and the dark are the stage's own ground, lighter and darker */const gc=parseInt((G.w.biome.g[0]||'#4a8a3a').slice(1),16),gr=[gc>>16,gc>>8&255,gc&255],hi=gr.map((v,i)=>Math.min(255,Math.round(v*1.25+[86,82,52][i]))),lo=gr.map(v=>Math.round(v*.16+4)),pow=d3?1.35:1.1;const C=HILL_2D.c,P=HILL_2D.pad,x0=Math.floor((h.x-a-P)/C)*C,y0=Math.floor((h.y-b-P)/C)*C,w=Math.ceil((a+P)*2/C)+1,n=Math.ceil((b+P)*2/C)+1,Z=new Float32Array(w*n);
+  for(let j=0;j<n;j++)for(let i=0;i<w;i++)Z[j*w+i]=at(x0+(i+.5)*C,y0+(j+.5)*C);
+  const cv=document.createElement('canvas');cv.width=w;cv.height=n;const g=cv.getContext('2d'),D=g.createImageData(w,n),z=(i,j)=>i<0||j<0||i>=w||j>=n?0:Z[j*w+i],S=HILL_2D.step;
+  for(let j=0;j<n;j++)for(let i=0;i<w;i++){const v=z(i,j);let s=0;if(v>1.5){const gx=(z(i+1,j)-z(i-1,j))/(2*C),gy=(z(i,j+1)-z(i,j-1))/(2*C),k=Math.floor(v/S);
+      s=(gx*.55+gy*.85)/Math.sqrt(1+gx*gx+gy*gy)*.62+Math.min(.13,v/S*.022);s=Math.round(s*18)/18;/* a few plain tones, as in the rest of the picture */
+      if(Math.floor(z(i,j+1)/S)<k||Math.floor(z(i+1,j)/S)<k)s-=.16;else if(Math.floor(z(i,j-1)/S)<k||Math.floor(z(i-1,j)/S)<k)s+=.12;if(z(i,j+1)<=1.5||z(i+1,j)<=1.5)s-=.14}
+    else{let m=0;for(let q=1;q<=9;q++)m=Math.max(m,z(i-Math.round(q*.6),j-q)-q*C*.9);if(m>0)s=-.2}
+    if(!s)continue;const o=(j*w+i)*4,c=s>0?hi:lo;for(let q=0;q<3;q++)D.data[o+q]=c[q];D.data[o+3]=Math.round(Math.min(.62,Math.abs(s)*pow)*255)}
+  g.putImageData(D,0,0);const o={cv,x:x0,y:y0,w:w*C,h:n*C};HILL_PIC[d3].set(h,o);return o}
+function drawHills2D(){const c=G.cam,vw=W/zoom/2+HILL_2D.pad,vh=H/zoom/2+HILL_2D.pad,put=(h,at,a,b)=>{if(Math.abs(h.x-c.x)>a+vw||Math.abs(h.y-c.y)>b+vh)return;const o=hillPic(h,at,a,b);ctx.imageSmoothingEnabled=false;ctx.drawImage(o.cv,o.x,o.y,o.w,o.h)};
+  const L=G.w.hills||[];for(const h of L)put(h,(x,y)=>{const z=hillAt(h,x,y);return z>0&&z>=hillsAt(L,x,y)-1e-6?z:0},h.a,h.b);const n=G.pvp?0:pcMap();if(n)for(const h of pcHills(n))put(h,(x,y)=>pcHillAt(h,x,y),h.r,h.r)}
 function drawTower2D(){const C=havenLook();for(const w of towers()){ctx.save();ctx.translate(w.x,w.y);ctx.rotate(w.a);const disc=(r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill()};disc(WATCH.r+3,C[0]);disc(WATCH.r,C[3]);disc(WATCH.in+2,C[0]);disc(WATCH.in,C[2]);
     for(let i=1;i<16;i++){const a=i*TAU/16;ctx.fillStyle=C[1];ctx.fillRect(Math.cos(a)*58-3,Math.sin(a)*58-3,6,6)}ctx.fillStyle=C[2];ctx.fillRect(WATCH.in-6,-WATCH.door,WATCH.r-WATCH.in+12,WATCH.door*2);
     ctx.fillStyle='#3a2412';ctx.fillRect(-52,-10,8,3);ctx.fillRect(-52,7,8,3);for(let i=0;i<3;i++)ctx.fillRect(-51+i*3,-9,1.6,18);ctx.restore()}}
@@ -1101,7 +1121,7 @@ function drawBunk2D(){const s=bunkHere();if(!s)return;const C=havenLook(),W2=BUN
   const w='#4a2f1a';b(-W2,-D2,W2*2,t,w);b(-W2,-D2,t,D2*2,w);b(W2-t,-D2,t,D2*2,w);for(const q of [-W2,BUNK.door/2])b(q,D2-t,W2-BUNK.door/2,t,w);
   /* the door, across the doorway or standing open outside it */if(s.shut){b(-BUNK.door/2,D2-t+2,BUNK.door,t-3,'#8a6038');b(BUNK.door/2-12,D2-t+3,5,4,'#e0b050')}else b(-BUNK.door/2-5,D2-2,6,BUNK.door*.6,'#8a6038');
   if(bunkDoorAt(G.p)&&!touchMode){ctx.font='600 13px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#07080a';ctx.strokeText(bunkDoorWord(G.p)+' (E)',s.x,s.y+D2+18);ctx.fillStyle='#f3f5f8';ctx.fillText(bunkDoorWord(G.p)+' (E)',s.x,s.y+D2+18)}}
-function drawSafe(){if(!(W3.d3&&W3.f&&W3.f.iso))drawHills2D();if(G.relax){/* no castle, but the watchtower is part of the land */if(W3.d3&&W3.f&&W3.f.iso)vxTower();else drawTower2D();return}if(W3.d3&&W3.f&&W3.f.iso){vxSafe();return}drawTower2D();drawBunk2D();drawBenchHint();const s=G.safe,on=G.p.nearSafe;ctx.fillStyle=on?'rgba(111,220,160,.5)':'rgba(111,220,160,.28)';ctx.beginPath();ctx.ellipse(s.x,s.y,120,76,0,0,TAU);ctx.fill();ctx.strokeStyle='#6fdca0';ctx.lineWidth=3;ctx.stroke();/* the haven castle's walls seen from above (solid in the rules), with towers at the corners and the gate gap in the south
+function drawSafe(){if(!(W3.d3&&W3.f&&W3.f.iso))drawHills2D();if(G.relax){/* no castle, but the watchtower is part of the land */if(W3.d3&&W3.f&&W3.f.iso)vxTower();else{hpBegin();if(!hpTowers())drawTower2D()}return}if(W3.d3&&W3.f&&W3.f.iso){vxSafe();return}hpBegin();{const a=hpTowers(),b=hpBunk(),c=hpCastle();if(!a)drawTower2D();if(!b)drawBunk2D();drawBenchHint();if(c)return}/* the plain drawings, until the pictures of the buildings are here */const s=G.safe,on=G.p.nearSafe;ctx.fillStyle=on?'rgba(111,220,160,.5)':'rgba(111,220,160,.28)';ctx.beginPath();ctx.ellipse(s.x,s.y,120,76,0,0,TAU);ctx.fill();ctx.strokeStyle='#6fdca0';ctx.lineWidth=3;ctx.stroke();/* the haven castle's walls seen from above (solid in the rules), with towers at the corners and the gate gap in the south
      wall: pale stone for heroes, black stone with red for villains (2026-12-10) */{const C=havenLook(),hx=HAVEN.w/2,hy=HAVEN.d/2,t=HAVEN.t,dw=HAVEN.door/2,wl=(x0,y0,x1,y1)=>{ctx.fillStyle=C[0];ctx.fillRect(s.x+x0-1,s.y+y0-1,x1-x0+2,y1-y0+2);ctx.fillStyle=C[1];ctx.fillRect(s.x+x0,s.y+y0,x1-x0,y1-y0);ctx.fillStyle=C[2];ctx.fillRect(s.x+x0,s.y+y0,x1-x0,2);ctx.fillStyle=C[0];for(let x=x0+4;x<x1-4;x+=14)if(y1-y0<x1-x0)ctx.fillRect(s.x+x,s.y+y0+2,5,2);for(let y=y0+4;y<y1-4;y+=14)if(y1-y0>x1-x0)ctx.fillRect(s.x+x0+2,s.y+y,2,5)};wl(-hx,-hy,hx,-hy+t);wl(-hx,-hy,-hx+t,hy);wl(hx-t,-hy,hx,hy);wl(-hx,hy-t,-dw,hy);wl(dw,hy-t,hx,hy);
      for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const x=s.x+a*hx,y=s.y+b*hy,q=HAVEN.cor;for(const [k,c] of [[q+2,C[0]],[q,C[3]],[q*.62,C[4]],[5,C[5]]]){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,k,0,TAU);ctx.fill()}}
      // the windows along the walls
@@ -1117,14 +1137,17 @@ function drawGate(){const g=G.gate;if(G.boss||G.swarm||G.relax||G.pvp)return;con
 /* The Warrens' dark with round holes of light, on its own sheet: rings that cross stay open where they cross */
 let DARK_CV=null;function darkHoles(ls,x,y,w,h,{fill=['rgba(2,4,14,.9)'],beam=.8,iso=false}={}){const m=ctx.getTransform(),q=.5,c=DARK_CV||(DARK_CV=document.createElement('canvas')),cw=Math.max(1,Math.ceil(w*m.a*q)),ch=Math.max(1,Math.ceil(h*m.d*q)),k=m.a*q;if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch}const g=c.getContext('2d');
   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,cw,ch);for(const s of fill){g.fillStyle=s;g.fillRect(0,0,cw,ch)}g.globalCompositeOperation='destination-out';g.fillStyle='#000';for(const [a,b,r] of ls){g.beginPath();g.arc((a-x)*k,(b-y)*k,r*k,0,TAU);g.fill()}
-  /* the flashlight opens it too, as it does in third person (post.js) */const L=torchAt();if(L&&beam>0){g.globalAlpha=beam;torchDraw(g,L,x,y,k,iso)}ctx.drawImage(c,x,y,w,h)}
+  /* the flashlight opens it too, as it does in third person (post.js) */if(beam>0)for(const L of torchAll()){g.globalAlpha=beam;torchDraw(g,L,x,y,k,iso)}ctx.drawImage(c,x,y,w,h)}
 /* ---- The flashlight (F, torchOn in ui.js) in every kind of graphics (Z-272, owner 2026-12-24: "enable flashlight on all graphics, 2d,3d and so on") ----
    Voxel and Pixel 3D work the beam out in the shader (vxLamp and pxLamp in effects3d.js, three/post.js); Classic 2D lays the night over the picture as a sheet with
-   the beam cut out of it. TORCH has the same numbers as the shader: the cone's edge (cosines), where it fades, and the pool of light round one's feet. Only your own
-   screen shows it. */
-const TORCH={cos:[.8,.93],far:[300,560],pool:.6,near:[30,120],up:16,back:124,side:330,col:[255,238,200],glow:.13,dim:.3};let TORCH_CV=null;
+   the beam cut out of it. TORCH has the same numbers as the shader: the cone's edge (cosines), where it fades, and the pool of light round one's feet.
+   Playing together, everybody sees everybody's (Z-292): each player's tor says whether theirs is on, and max of them are drawn, the nearest first. */
+const TORCH={cos:[.8,.93],far:[300,560],pool:.6,near:[30,120],up:16,max:6,back:124,side:330,col:[255,238,200],glow:.13,dim:.3};let TORCH_CV=null;
 /* where it is held and where it points, or null while it is off */
 function torchAt(){const p=G.p;return!torchOn||!p||p.deadT>0||p.respawnT>0?null:G.relax?relaxTorchAt():{x:p.x,y:p.y,z:(p.fz||0)+(p.lz||0),a:p.face||0}}
+/* the others' (Z-292, owner 2026-12-24: "during party play, when one opens flashlight, others can see it too, light sync") */
+function torchOthers(){const p=G.p;if(!p||G.relax||!G.players||G.players.length<2)return[];return G.players.filter(q=>q!==p&&q.tor&&!abilStealth(q)&&!(q.deadT>0)&&!(q.respawnT>0)&&dist(p,q)<1500).sort((a,b)=>dist(a,p)-dist(b,p)).slice(0,TORCH.max).map(q=>({x:q.x,y:q.y,z:(q.fz||0)+(q.lz||0),a:q.face||0}))}
+const torchAll=()=>{const L=torchAt(),o=torchOthers();return L?[L,...o]:o};
 /* how bright it is at x ahead and y to the side: 0 to 1 */
 function torchLit(x,y){const s=([a,b],v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)},L=Math.hypot(x,y);return Math.max(s(TORCH.cos,x/Math.max(L,1))*(1-s(TORCH.far,L)),TORCH.pool*(1-s(TORCH.near,L)))}
 /* the beam as a picture at half size, pointing right, painted once */
@@ -1134,8 +1157,8 @@ function torchBeam(){if(TORCH_CV)return TORCH_CV;const w=(TORCH.far[1]+TORCH.bac
 function torchDraw(g,L,x=0,y=0,k=1,iso=false){let X=L.x,Y=L.y-TORCH.up-(L.z||0),e=[1,0,0,1];if(iso){const f=W3.f,C=f.cam,P=vxScreen(L.x,L.y,18+(L.z||0)),s=P.k||f.s,R=C&&C.R0||FX3.mod.ISO_R,U=C&&C.FU||FX3.mod.ISO_U,q=s*Math.sin(C?C.th:FX3.mod.ISO_ELEV);X=P.x;Y=P.y;e=[R[0]*s,-U[0]*q,R[1]*s,-U[1]*q]}
   g.save();g.transform(e[0]*k,e[1]*k,e[2]*k,e[3]*k,(X-x)*k,(Y-y)*k);g.rotate(L.a);g.drawImage(torchBeam(),-TORCH.back,-TORCH.side,TORCH.far[1]+TORCH.back,TORCH.side*2);g.restore()}
 /* Classic 2D at night with the flashlight on: the night's colour, a little darker, open along the beam, and some warm light in it */
-function torchNight(cam,vw,vh,tint,n){const L=torchAt();if(!L||!(n>.02))return false;darkHoles([],cam.x-vw/2-20,cam.y-vh/2-20,vw+40,vh+40,{fill:['rgba('+tint.c.join(',')+','+tint.a.toFixed(3)+')','rgba(0,0,0,'+(TORCH.dim*n).toFixed(3)+')'],beam:Math.min(1,n*1.2)*.95});
-  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=TORCH.glow*n;torchDraw(ctx,L);ctx.restore();return true}
+function torchNight(cam,vw,vh,tint,n){const L=torchAll();if(!L.length||!(n>.02))return false;/* only your own makes the rest of the night darker */const own=torchAt()?1:0;darkHoles([],cam.x-vw/2-20,cam.y-vh/2-20,vw+40,vh+40,{fill:['rgba('+tint.c.join(',')+','+tint.a.toFixed(3)+')','rgba(0,0,0,'+(TORCH.dim*n*own).toFixed(3)+')'],beam:Math.min(1,n*1.2)*.95});
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=TORCH.glow*n;for(const q of L)torchDraw(ctx,q);ctx.restore();return true}
 /* the open fires and the lamp posts light a smaller ring there. Only the picture: what counts as light in the rules is still the lanterns (lanternLights) */
 const fireGlow=()=>{const near=o=>G.p&&Math.abs(o.x-G.p.x)<1500&&Math.abs(o.y-G.p.y)<1100;return(G.w.lamps||[]).filter(near).map(o=>[o.x,o.y,WARREN.light*.62]).concat((G.w.posts||[]).filter(near).map(o=>[o.x,o.y,WARREN.light*.7]))};
 function drawWarrenDark(cam,vw,vh,D3){if(G.stage!==8||G.story||(G.boss&&G.boss.fin&&G.boss.fin.dark))return;const ls=lanternLights().map(o=>[o.x,o.y,WARREN.light]).concat(fireGlow()),tk=D3&&W3.f&&W3.f.cam&&W3.f.cam.tp||0;if(tk>.99)return;// third person has its own dark (vxMurk)
@@ -1166,23 +1189,24 @@ function render(){
   G.fx.forEach(f=>{if(f.k==='ko'&&!(VX&&vxKo(f)))blit(ctx,f.name,f.x,f.y,2,'ko',0,false,Math.PI/2,clamp(f.t/f.m,0,1))});
   drawGuide(VX);if(VX)vxFences();else drawFences2D();
   if(D3)ctx=W3.octx;
-  const list=[...G.enemies.filter(e=>!e.pl&&!concealed(e,G.p)),...risenViews(),...G.players.filter(q=>!(q.respawnT>0)&&!(q===G.p&&G.relax)&&!pvpHid(q)),...G.loot,...G.npcs,...(G.relax?[]:G.fauna||[]),...(G.relax?relaxViews(VX):[]),...G.w.props.filter(inView),...(G.w.posts||[]).filter(inView),...(VX?[]:benches().filter(inView).map(benchProp).concat(hardViews().filter(inView)))].filter(inView).sort((a,b)=>a.y-b.y);
+  const list=[...G.enemies.filter(e=>!e.pl&&!concealed(e,G.p)),...risenViews(),...G.players.filter(q=>!(q.respawnT>0)&&!(q===G.p&&G.relax)&&!pvpHid(q)),...G.loot,...G.npcs,...(G.relax?[]:G.fauna||[]),...(G.relax?relaxViews(VX):[]),...G.w.props.filter(inView),...(G.w.posts||[]).filter(inView),...(VX?[]:benches().filter(inView).map(benchProp).concat(hardViews().filter(inView)))].filter(inView).concat(VX?[]:HP.L).sort(VX?(a,b)=>a.y-b.y:(a,b)=>hpKey(a)-hpKey(b));
   const lc=ctx,lm=ctx.getTransform();list.forEach(o=>{
     /* thrown up (camera Phase 7): an enemy in the air is drawn az higher in both views; bosses are never thrown */
-    const az=o.az>0&&o.kind!=='boss'?o.az:!VX&&o.stats&&G.relax?relaxLift2D(o):!VX&&o.stats&&o.lz>0?/* a jump or a fall, in the flat pictures */o.lz*.3:!VX&&o.stats&&o.fz>0?/* on the watchtower's ladder, in the flat pictures */o.fz/WATCH.h*24:0,hn=VX?W3.heroes.length:0,bn=VX?W3.blocks.length:0,fn=VX?W3.flames.length:0;if(az){ctx.save();ctx.translate(0,-az)}RICH.on=(o.stats||G.enemies.includes(o))?1:0;try{
+    const az=o.az>0&&o.kind!=='boss'?o.az:!VX&&o.stats&&G.relax?relaxLift2D(o):!VX&&o.stats&&o.lz>0?/* a jump or a fall, in the flat pictures */o.lz*.3:!VX&&o.stats&&o.fz>0?/* on the watchtower's ladder, in the flat pictures */hpUp(o):0,hn=VX?W3.heroes.length:0,bn=VX?W3.blocks.length:0,fn=VX?W3.flames.length:0;if(az){ctx.save();ctx.translate(0,-az)}if(o.t==='hpic'){hpDraw(o);return}/* houses.js; 'house' is a story village's own */if(!VX)W3.lift=o.stats?hpKey(o)-o.y+(o.fz>0?az:0):0;RICH.on=(o.stats||G.enemies.includes(o))?1:0;try{
     /* risen===1 is a raised minion. The Sage keeps the list of them in the same field, and used to be drawn as one, flat on the ground. */
     if(o.beast){if(VX)vxBeast(o);else drawBeast(o);if(az)ctx.restore();RICH.on=0;return}
     if(o.relax){relaxDraw(o,VX);if(az)ctx.restore();RICH.on=0;return}/* relax mode's bike, friend and light (relax.js); voxel lifts them itself, so az is 0 there */if(o.risen===1){drawRisen(o,VX);return}if(o.stats){if(VX&&vxHero(o)){W3.skip=o;try{vxActor(o,drawPlayer,340,320,250)}finally{W3.skip=null}if(!(o.respawnT>0)){vxPushHero(o);if(riding(o))W3.heroes.push(vxTruckOf(o))}}else if(D3&&(riding(o)||batForm(o)||wolfForm(o)||o.pet))w3Boss(o,drawPlayer);else drawPlayer(o);if((G.mp||o.ai)&&o!==G.p){if(VX)W3.tags.push({o,kind:'ally',up:72+tagLift(o),draw:()=>drawTag(o)});else drawTag(o)}if(o.deadT>0){if(VX)vxDowned(o);if(!tpWant())drawDowned(o)/* third person: the name tag and the display say it */}}else if(typeof o.t==='string'){if(D3)w3Prop(o);else drawProp(o)}else if(o.kind==='boss'){if(VX&&vxBoss(o))vxBossDraw(o);else{if(D3)w3Boss(o,drawBoss);else drawBoss(o);drawCombatMarker(o);drawTargetMark(o)}}else if(o.kind==='rival'){if(VX&&!o.mob&&vxFoe(o))vxFoeDraw(o);else if(VX){const mob=vxMinion(o),blk=mob||vxFoe(o);if(blk){W3.heroes.push(mob?vxMinionOf(o):vxFoeOf(o));W3.skip={char:o.name}}const pv=tpWant(),own=mob&&!pv;try{tagsOff=pv||own;vxActor(o,e=>{drawRival(e);drawCombatMarker(e);drawTargetMark(e);if(e.title)drawStoryEliteTag(e)})}finally{tagsOff=false;if(blk)W3.skip=null}if(pv)W3.tags.push({o,up:0,draw(){}});else if(own)vxMobTag(o)}else{drawRival(o);drawCombatMarker(o);drawTargetMark(o);if(o.title)drawStoryEliteTag(o)}}else if(o.name&&o.quip!==undefined){if(VX)vxNpc(o);else drawNpc(o)}else if(VX&&vxLoot(o)){}else drawLoot(o)
     /* one actor that cannot be drawn must not stop the whole picture */
     }catch(err){ctx=lc;ctx.setTransform(lm);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';W3.skip=null;if(!window.__actorErr){window.__actorErr=err.message;console.error(err)}}
     RICH.on=0;if(az){ctx.restore();if(VX){for(let i=hn;i<W3.heroes.length;i++)W3.heroes[i].z=(W3.heroes[i].z||0)+az;for(let i=bn;i<W3.blocks.length;i+=6)W3.blocks[i+2]+=az;for(let i=fn;i<W3.flames.length;i+=7)W3.flames[i+2]+=az}}});
+  W3.lift=0;if(!VX)hpTop();
   if(aimLock&&lockValid(aimLock)){const e=aimLock;if(VX)vxSmall(e,()=>vxLockMark(e));else{const h=e.ah||(e.kind==='boss'?100:60),y=e.y-h-14,sp=reduced?0:G.t*3,R=14+Math.sin(G.t*6)*2;ctx.save();ctx.strokeStyle='#ff9a50';ctx.lineWidth=3;for(let i=0;i<4;i++){const a=sp+i*TAU/4;ctx.beginPath();ctx.arc(e.x,y,R,a,a+.9);ctx.stroke()}ctx.fillStyle='#ffd070';ctx.beginPath();ctx.moveTo(e.x,y+R+10);ctx.lineTo(e.x-6,y+R+2);ctx.lineTo(e.x+6,y+R+2);ctx.closePath();ctx.fill();ctx.restore()}}
   if(W3.opts.lineup==='bosses')lineBosses(D3,VX);else if(VX&&W3.opts.lineup)vxLineup();
   RICH.on=1;drawTimeFx();drawSigFx();
   for(const q of G.players)if((q.abil||q.abilCast||q.cop)&&!(q.deadT>0||q.respawnT>0))drawAbility(q);
   for(const q of G.players)if(q.sing&&inView(q.sing))drawSing(q.sing);
   {const me=G.p;if(me&&me.char==='Toxin Alchemist'&&!(me.deadT>0)&&!(me.fz>0)&&!reduced){ctx.save();ctx.strokeStyle='rgba(140,240,70,'+(.18+.08*Math.sin(G.t*3)).toFixed(3)+')';ctx.lineWidth=2;ctx.setLineDash([4,6]);ctx.beginPath();ctx.ellipse(me.x,me.y,TOXIC_AURA.r,TOXIC_AURA.r*(VX?1:.6),0,0,TAU);ctx.stroke();ctx.restore();if(VX)vxToxicAura(me)}}
-  {const me=G.p;if(me&&me.stats&&!G.relax&&!(me.deadT>0)&&!(me.respawnT>0)&&inView(me)){if(VX)W3.tags.push({o:me,kind:'me',up:74+tagLift(me),draw:()=>drawMyTag(me,2)});else drawMyTag(me)}}
+  {const me=G.p;if(me&&me.stats&&!G.relax&&!(me.deadT>0)&&!(me.respawnT>0)&&inView(me)){if(VX)W3.tags.push({o:me,kind:'me',up:74+tagLift(me),draw:()=>drawMyTag(me,2)});else drawMyTag(me,me.fz>0?hpUp(me):0)}}
   if(VX)G.shots.forEach(s=>{if(inView(s))vxSmall(null,()=>vxShot(s))});else G.shots.forEach(drawShot);
   drawFxTop();
   /* Single-player props carry kind and done; the network shape is k and d. Draw both the same way. */
@@ -1198,8 +1222,9 @@ function render(){
   const n=nightness(G.hour),tint=tintOf(G.hour,n);
   if(D3){w3End(w3Light(n,tint,inView));if(VX)vxTags()}
   else{
-  if(!torchNight(cam,vw,vh,tint,n)&&tint.a>.01){ctx.fillStyle='rgba('+tint.c.join(',')+','+tint.a.toFixed(3)+')';ctx.fillRect(cam.x-vw,cam.y-vh,vw*2,vh*2)}
+  if(!torchNight(cam,vw,vh,hpTint(tint),n)&&tint.a>.01)hpNight(tint,cam.x-vw,cam.y-vh,vw*2,vh*2);
   if(n>.25){ctx.globalCompositeOperation='lighter';(G.shots||[]).forEach(s=>{if(inView(s)){const R=46,g0=ctx.createRadialGradient(s.x,s.y,1,s.x,s.y,R);g0.addColorStop(0,'rgba('+(s.col||'255,200,120')+','+(.35*n).toFixed(2)+')');g0.addColorStop(1,'rgba('+(s.col||'255,200,120')+',0)');ctx.fillStyle=g0;ctx.fillRect(s.x-R,s.y-R,R*2,R*2)}});const glow=(x,y,R,c,a)=>{const g=ctx.createRadialGradient(x,y,2,x,y,R);g.addColorStop(0,'rgba('+c+','+a+')');g.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=g;ctx.fillRect(x-R,y-R,R*2,R*2)};
+    for(const [x,y,R] of HP.glow)glow(x,y,R,'255,190,110',(.24*n).toFixed(2));
     G.w.lamps.forEach(o=>{if(inView(o))glow(o.x,o.y-24,130,hexRgb(FLAME_LIGHT[fireLook().op]),(.28*n).toFixed(2))});
     (G.w.posts||[]).forEach(o=>{if(inView(o))glow(o.x+(Math.cos(o.a)<0?-1:1)*8,o.y-70,150,hexRgb(FLAME_LIGHT[fireLook().fl]),(.26*n).toFixed(2))});
     G.w.cars.forEach(c=>{if(inView(c))glow(c.x+(c.v?0:Math.sign(c.s)*44),c.y+(c.v?Math.sign(c.s)*44:0),60,'255,245,190',(.28*n).toFixed(2))});

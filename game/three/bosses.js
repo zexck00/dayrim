@@ -11,6 +11,7 @@
 import {Group,Mesh,InstancedMesh,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Matrix4,Quaternion,Vector3,Euler} from '../vendor/three.module.js';
 import {flipBox,joinGeo,joinMat,loose,markChar,setFoe,LITE} from './joined.js';
 import {BOSS_FACES} from './boss-faces.js';
+import {scurrier} from './boss-bodies.js';
 
 const UNIT=flipBox(1,1,1),GEO=new Map(),FACE_LIT=.55,TAU=Math.PI*2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k,fr=v=>v-Math.floor(v),rnd=i=>fr(Math.sin(i*127.1+311.7)*43758.5453);
@@ -128,43 +129,7 @@ function cone(p,rings,RD,hg,N,col){const n=rings.length,S=i=>i<n?RD(i):(q=>({d:q
 /* a colour moved toward grey by k */
 const mute=(c,k)=>{const r=c>>16&255,g=c>>8&255,b=c&255,l=r*.3+g*.59+b*.11;return Math.round(lerp(r,l,k))<<16|Math.round(lerp(g,l,k))<<8|Math.round(lerp(b,l,k))};
 
-/* ---------- 1. Crystal Scurrier: a crystal spider. The crystals on its back fly up in Shard Storm and grow back ---------- */
-const SC={dk:0x24123c,body:0x48247a,mid:0x6834ac,light:0x9050dc,pale:0xb882f4,tip:0xdcbcff,pink:0xff5ec0,pink2:0xff9ad8};
-const SC_CRY=[SC.mid,SC.light,SC.pale,SC.tip];
-const SC_BACK=[[-10,0,40,46,10,0,-.1],[-1,6,40,34,7.5,-.38,.16],[-1,-6,40,34,7.5,.38,.16],[-17,8,40,38,8,-.48,-.26],[-17,-8,40,38,8,.48,-.26],[-5,14,36,26,6.5,-.86,.06],[-5,-14,36,26,6.5,.86,.06],[-27,0,38,30,7.5,0,-.66],[-22,15,34,22,6,-.95,-.4],[-22,-15,34,22,6,.95,-.4],[6,0,38,22,6,0,.4]];
-function scurrier(M){const {p,g,blob,prism,leg,motes,glow}=M.J,I=M.inner;M.H=88;M.stride=34;
-  const b=g(I);M.body=b;
-  blob(b,-10,0,34,22,21,14,u=>u>.45?SC.light:u>-.15?SC.mid:SC.body);blob(b,9,0,30,13,15,11,u=>u>.35?SC.mid:SC.body);
-  for(let i=0;i<10;i++){const s=i%2?1:-1,x=-24+(i>>1)*7;prism(b,x,s*19,32,8+rnd(i)*5,3.4,SC_CRY,-s*1.2,-.2)}/* spines along the sides */
-  const head=g(b,21,0,28);M.head=head;blob(head,0,0,0,8,12,9,u=>u>.25?SC.mid:SC.dk);
-  p(head,2.4,17,11,SC.dk,7,0,-.5);
-  for(const s of[1,-1]){p(head,1.6,2.8,2.8,SC.pink,8.6,s*3.3,1.6,1,0,0,0,FACE_LIT);p(head,1.4,1.9,1.9,SC.pink2,8.2,s*7,3.2,1,0,0,0,FACE_LIT);
-    prism(head,7,s*4.5,5,7,2.6,SC_CRY,-s*.5,.5);prism(head,4,s*7.5,7,9,2.8,SC_CRY,-s*.7,-.3);prism(head,-1,s*3,8,11,3.2,SC_CRY,-s*.25,-.55);
-    p(head,1.2,5,1.4,SC.light,8.4,s*5,-2.6)}
-  M.fang=[1,-1].map(s=>{const f=g(head,7,s*3.6,-5.5);p(f,3,2.6,6,SC.mid,1,0,-2);p(f,2.6,2.2,4.5,SC.pale,2,-s*.9,-5.6,0,0,0,s*.35);p(f,2,1.6,2.4,SC.tip,2.6,-s*1.9,-8,1);return f});
-  /* the crystals on its back, each its own part so it can fly */
-  M.cry=SC_BACK.map(([x,y,z,L,W,rx,ry])=>{const c=g(b,x,y,z,rx,ry,0);prism(c,0,0,-4,L+4,W,SC_CRY,0,0,true,5);return c});M.cmat=glow(...M.cry);
-  const legB=(th,kn,o)=>{p(th,o.l1,4.6,4.6,SC.body,o.l1/2,0,0);p(th,o.l1*.55,3.2,1.6,SC.light,o.l1*.5,0,2.6);prism(th,o.l1-2,0,2,10,3.2,SC_CRY,0,-.45,true);
-    p(kn,o.l2,3.6,3.6,SC.body,o.l2/2,0,0);p(kn,o.l2*.6,2.4,1.4,SC.light,o.l2*.42,0,2.2);p(kn,5,2.4,2.4,SC.pale,o.l2-2,0,0,1)};
-  for(const s of[1,-1])for(let j=0;j<4;j++)leg(b,{x:15-j*9.5,y:s*14,z:28,yaw:s*(.62+j*.58),l1:26,l2:34,D:34,ph:((j+(s>0?0:1))%2)*Math.PI+j*.4,lift:7,swing:.22,j,s,build:legB});
-  motes(M.root,14,(i,t,r,h)=>{if(h.still||h.act==='die'||h.buried)return;const k=i>>1,a=t*1.6+k/7*TAU;r.x=Math.cos(a)*46;r.y=Math.sin(a)*46;r.z=36+Math.sin(a*2+k)*4+(i&1?2.6:0);r.s=i&1?1.8:2.8;r.c=k%2?0xc080ff:0xff70a0});
-  M.pose=(h,S)=>{const {t,tel,act,die}=S,ev=M.ev,fw=S.fin===0?S.fq:0,ft=S.fin===1?S.fq:0;
-    const spr=act==='spray'?tel:0,kick=clamp(1-(t-ev.spray)/.3,0,1),sl=act==='slam'?tel:0,crash=clamp(1-(t-ev.slam)/.4,0,1),aim=act==='aim'?tel:0,ch=act==='charge'?1:0;
-    I.position.z+=Math.abs(Math.sin(S.ph*2))*1.1*S.wk-5*aim-4*ch+5*sl-3*crash;
-    I.rotation.y+=-.16*spr+.08*kick-.44*sl+.16*crash+.1*aim+.14*ch-.12*fw;
-    // the fangs open to spray and roar
-    const open=Math.max(spr,kick,sl,fw,ft,S.sg*.5,die>0?.7:0);M.fang.forEach((f,i)=>{f.rotation.z=(i?-1:1)*open*.55;f.rotation.y=-open*.3});
-    // crystals: gather light to spray and before Shard Storm, then fly up in it and grow back after
-    M.cmat.userData.flash.value=Math.max(S.hf,spr*.55,fw>0?fw*.7+Math.sin(t*30)*.15:0,ft*.4);
-    const gone=S.fin===1?t-ev.finTel:-1,back=clamp((t-ev.finEnd)/1.6,0,1);
-    M.cry.forEach((c,i)=>{const [x,y,z,,,rx,ry]=SC_BACK[i];c.position.set(x,y,z);c.rotation.set(rx+(fw>0?Math.sin(t*40+i)*.05*fw:0),ry+kick*.1*Math.sin(i),0);
-      let sc=back<1?1-Math.pow(1-back,3):1;
-      if(gone>=0){const k=Math.max(0,gone-i*.03);c.position.z+=k*k*520;c.position.x+=k*40*Math.cos(i*2.4);c.position.y+=k*40*Math.sin(i*2.4);c.rotation.z=k*9;sc=k>.55?0:1}
-      if(die>0){const k=clamp((die-.25)/.75,0,1);c.position.x+=Math.cos(i*2.4)*k*60;c.position.y+=Math.sin(i*2.4)*k*60;c.position.z+=k*40-k*k*90;c.rotation.x+=k*6*(i%2?1:-1)}
-      c.scale.setScalar(Math.max(1e-3,sc));c.visible=sc>.002});
-    stepLegs(M,S,o=>{const front=o.j<2;if(die>0){const k=clamp(die/.4,0,1);return{out:-o.D*.62*k,up:(o.z+12)*k}}
-      return{up:front?sl*(18+6*o.j)-crash*2:0,out:aim*5+S.sg*7+(front?sl*-6:0),yaw:ch*(o.j<2?-.08:.08)*o.s}})}}
-
+/* ---------- 1. Crystal Scurrier: drawn anew in boss-bodies.js ---------- */
 /* ---------- 2. Gloom Eye: a floating eye with a mouth, little eyes that blink, a back eye that opens and tentacles ---------- */
 const GE={body:0x2a2040,mid:0x3a2c54,top:0x4b3a6a,fleck:0x6a5590,cream:0xf2d0bf,iris:0x7c66cc,iris2:0x56489c,pupil:0x0b0512,red:0xd24e5e,lid:0x3c2e56,tent:0x3a2c52,tent2:0x2e2344,tip:0x5c4a7c};
 const GE_EYES=[[1.25,.62],[1.8,.22],[2.35,.72],[2.75,.12],[-1.3,.5],[-1.95,.18],[-2.45,.66],[3.14,-.3]];
@@ -642,7 +607,7 @@ function king(M){const {p,g,blob,prism,piece,motes,glow}=M.J,I=M.inner;M.H=170;M
 const BUILD={'Crystal Scurrier':scurrier,'Gloom Eye':gloom,'Banshee Phantasm':banshee,'Chitin Horror':chitin,'Spore Brute':brute,'Flesh Amalgam':flesh,'Rusted Ghoul':ghoul,'Cyber Dread':dread,'Void Weaver':weaver,'Nameless King':king};
 /* the bosses with a block body: all ten since VOXEL_VILLAINS_PLAN Phase 8 */
 export const BOSS_BLOCKS=new Set(Object.keys(BUILD));
-export function bossModel(name){const M=kit('boss:'+name);M.name=name;(BUILD[name]||scurrier)(M);M.join();M.top=M.H;M.seed=rnd(name.length)*TAU;return M}
+export function bossModel(name){const M=kit('boss:'+name);M.name=name;(BUILD[name]||scurrier)(M,stepLegs);M.join();M.top=M.H;M.seed=rnd(name.length)*TAU;return M}
 /* acts whose end a pose looks back to (the crash after a slam, the kick after a spray). An act that starts again at once (the
    Ghoul's chained cleaves, a second slam) also counts as ending */
 const ENDS=['spray','slam','sporeSlam','webSpit','slam3','fleshGrasp','fleshBile','ghoulHook','ghoulCleave','missileLock','cyberGrid','threadCut','voidOrb','nova'];

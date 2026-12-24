@@ -1,0 +1,89 @@
+<!doctype html><meta charset="utf-8"><title>The castle, the barracks and the watchtower for the flat views</title>
+<style>body{margin:16px;background:#54705a;color:#eee;font:14px sans-serif}canvas{image-rendering:pixelated;margin:8px;vertical-align:top}</style>
+<!-- Classic 2D and Pixel 3D show pictures of Voxel's own buildings (three/castle.js), so every style has the same castle, barracks and watchtower (Z-295).
+     tools/houses.py opens this page in a hidden Chrome and writes sprites/houses/. The buildings are seen from the south and from above: a place (x,y) on the
+     ground stays where it is in the game, and what is z high stands S*z higher in the picture. Each building is one sheet:
+       in: with the roof and the south wall off, for whoever is inside. Its floor, then rows of BAND units from north to south, so people walk behind and
+           in front of the furniture (every row is drawn when its y comes, like a person)
+       out: closed, with everything that belongs to the building as one row at its south wall
+       doors: only what changes in the picture when a door stands half or wholly open; flames: where the game lights its own -->
+<script type="module">
+import {WebGLRenderer,Scene,Camera,Group,Mesh,MeshLambertMaterial,MeshBasicMaterial,ShaderMaterial,HemisphereLight,DirectionalLight,CylinderGeometry,Box3,Vector3,ColorManagement,LinearSRGBColorSpace,PCFSoftShadowMap} from '../vendor/three.module.js';
+import {houseModel,poseHouse,towerModel,poseTower,barracksModel,poseBarracks,houseAt,TOWER,BARRACKS} from '../three/castle.js';
+import {readPiece,stillGeo,ROOM_GLOW,ROOM_DIM} from '../three/pieces.js';
+ColorManagement.enabled=false;
+const S=.42,SS=4,BAND=16,FLOOR=3.6,OFF=600;
+const R=new WebGLRenderer({antialias:false,alpha:true,preserveDrawingBuffer:true,premultipliedAlpha:false});R.outputColorSpace=LinearSRGBColorSpace;R.setPixelRatio(1);R.setClearColor(0,0);R.shadowMap.enabled=true;R.shadowMap.type=PCFSoftShadowMap;
+const sc=new Scene(),hemi=new HemisphereLight(0xe8eeff,0x5a4c3c,1.2),sun=new DirectionalLight(0xfff0d4,1.55);hemi.position.set(0,0,1);sun.position.set(-420,520,1100);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0012;sun.shadow.normalBias=1.2;Object.assign(sun.shadow.camera,{left:-560,right:560,top:560,bottom:-560,near:1,far:3000});sun.shadow.camera.updateProjectionMatrix();sc.add(hemi,sun);
+const cam=new Camera();cam.matrixAutoUpdate=false;
+/* where each corner of the picture comes from: y in sixteenths (R,G), z in quarters up to 63 (B) */
+const WHERE=new ShaderMaterial({side:2,vertexShader:'varying vec3 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:`varying vec3 vP;void main(){float v=floor((vP.y+${OFF}.)*16.);gl_FragColor=vec4(floor(v/256.)/255.,mod(v,256.)/255.,clamp(floor(vP.z*4.+.5),0.,255.)/255.,1.);}`});
+const grab=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(R.domElement,0,0);return g.getImageData(0,0,w,h).data};
+/* one picture of what is in the scene. box: [left, top, wide, high] in the picture's own units. Returns the colours, and for each point the y and z of what is there */
+function shot(root,[x0,y0,w,h],s=S){R.setSize(w*SS,h*SS);const cx=x0+w/2,cy=y0+h/2;cam.projectionMatrix.set(2/w,0,0,-2*cx/w, 0,-2/h,2*s/h,2*cy/h, 0,0,-1/500,300/500, 0,0,0,1);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+  sc.add(root);root.updateMatrixWorld(true);R.render(sc,cam);const C=grab(w*SS,h*SS);sc.overrideMaterial=WHERE;const sh=R.shadowMap.enabled;R.shadowMap.enabled=false;R.render(sc,cam);R.shadowMap.enabled=sh;sc.overrideMaterial=null;const Q=grab(w*SS,h*SS);sc.remove(root);
+  const rgb=new Uint8ClampedArray(w*h*4),Y=new Float32Array(w*h).fill(-1e9),Z=new Float32Array(w*h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let r=0,g=0,b=0,n=0;const ys=[];for(let j=0;j<SS;j++)for(let i=0;i<SS;i++){const k=((y*SS+j)*w*SS+x*SS+i)*4;if(Q[k+3]<128)continue;n++;r+=C[k];g+=C[k+1];b+=C[k+2];ys.push([(Q[k]*256+Q[k+1])/16-OFF,Q[k+2]/4])}
+    if(n<SS*SS/2)continue;const k=y*w+x,e=k*4;ys.sort((a,b)=>a[0]-b[0]);const m=ys[ys.length>>1];Y[k]=m[0];Z[k]=m[1];
+    // a little more contrast and fewer tones, as the people beside it have (body-pictures.html)
+    [r/n,g/n,b/n].forEach((v,c)=>{rgb[e+c]=Math.round(((v-118)*1.1+116)/4)*4});rgb[e+3]=255}
+  return{w,h,x0,y0,rgb,Y,Z}}
+/* takes the walls on our side away: every triangle that lies wholly in the part test(minY,maxZ,midX) says */
+function cut(root,test){root.updateMatrixWorld(true);const V=new Vector3();root.traverse(m=>{if(!m.isMesh||!m.geometry.index)return;const p=m.geometry.attributes.position,I=m.geometry.index.array,out=[];
+    // whole blocks (joined triangles would leave torn ones): the corners are numbered block by block
+    const n=I.length/3,at=new Int32Array(p.count).map((_,i)=>i),find=i=>{while(at[i]!==i)i=at[i]=at[at[i]];return i};for(let t=0;t<n;t++){const a=find(I[t*3]);at[find(I[t*3+1])]=a;at[find(I[t*3+2])]=a}
+    const box=new Map(),keyAt=new Map(),roots=new Int32Array(p.count);for(let i=0;i<p.count;i++)roots[i]=find(i);
+    // a box has four corners a side that share no index: what touches at the same spot is one block
+    for(let i=0;i<p.count;i++){V.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);const b=Math.floor(i/24);let q=box.get(b);if(!q)box.set(b,q=[1e9,1e9,1e9,-1e9,-1e9,-1e9]);q[0]=Math.min(q[0],V.x);q[1]=Math.min(q[1],V.y);q[2]=Math.min(q[2],V.z);q[3]=Math.max(q[3],V.x);q[4]=Math.max(q[4],V.y);q[5]=Math.max(q[5],V.z)}
+    for(let t=0;t<n;t++){const q=box.get(Math.floor(I[t*3]/24));if(!test(q))out.push(I[t*3],I[t*3+1],I[t*3+2])}m.geometry.setIndex(out)})}
+/* the parts of a sheet, packed in shelves. cells: [ax, ay, w, h, x, y (where its top left stands, from the building's middle), key (the y it is drawn at)] */
+function sheet(){const L=[];return{add(P,pick,key,tag){let a=P.w,b=P.h,c=-1,d=-1;for(let y=0;y<P.h;y++)for(let x=0;x<P.w;x++)if(pick(y*P.w+x)){a=Math.min(a,x);c=Math.max(c,x);b=Math.min(b,y);d=Math.max(d,y)}if(c<0)return;const w=c-a+1,h=d-b+1,I=new ImageData(w,h);
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=(y+b)*P.w+x+a;if(pick(k))I.data.set(P.rgb.subarray(k*4,k*4+4),(y*w+x)*4)}L.push({I,w,h,x:a+P.x0,y:b+P.y0,key,tag})},
+    done(){const W=Math.max(256,...L.map(q=>q.w))+2,o=L.slice().sort((a,b)=>b.h-a.h);let x=0,y=0,row=0;for(const q of o){if(x+q.w+1>W){x=0;y+=row+1;row=0}q.ax=x;q.ay=y;x+=q.w+1;row=Math.max(row,q.h)}const c=document.createElement('canvas');c.width=W;c.height=y+row;const g=c.getContext('2d');for(const q of L)g.putImageData(q.I,q.ax,q.ay);
+      const out={};for(const q of L)(out[q.tag]||(out[q.tag]=[])).push([q.ax,q.ay,q.w,q.h,q.x,q.y,Math.round(q.key)]);return[c,out]}}}
+/* what is closed: one row at its south wall for all that stands between the side walls */
+const rows=(A,P,tag,keyOf,low=()=>FLOOR)=>{const by=new Map();for(let k=0;k<P.Y.length;k++)if(P.Y[k]>-1e8){const x=P.x0+k%P.w,q=P.Z[k]<low(P.Y[k],x)?-1e6:keyOf(P.Y[k],x);(by.get(q)||by.set(q,new Set()).get(q)).add(k)}for(const [q,set] of [...by].sort((a,b)=>a[0]-b[0]))A.add(P,k=>set.has(k),q===-1e6?-9999:q,tag)};
+const band=y=>Math.floor(y/BAND)*BAND;
+const doors=(A,P,Q,tag,key)=>A.add(Q,k=>{const e=k*4;return Q.rgb[e+3]&&(Q.rgb[e]!==P.rgb[e]||Q.rgb[e+1]!==P.rgb[e+1]||Q.rgb[e+2]!==P.rgb[e+2]||!P.rgb[e+3])},key,tag);
+/* the fires: the old blocks tell where, the game draws the owner's flames there. Only those that nothing hides */
+function fires(M,P){const B=new Box3(),V=new Vector3(),out=[];M.root.updateMatrixWorld(true);for(const f of M.flames){f.visible=false;if(f.userData.flame!==undefined||!f.isMesh||f.geometry.isInstancedBufferGeometry)continue;let o=f,on=true;while(o=o.parent)if(!o.visible)on=false;if(!on)continue;B.setFromObject(f);const c=B.getCenter(V.clone()),s=B.max.x-B.min.x,z=B.min.z,Y=c.y-S*z;out.push([c.x,Y,c.y,s,z])}return out}
+const seen=(P,L)=>L.filter(([x,Y,y,s,z])=>{const i=Math.round(x-P.x0),j=Math.round(Y-P.y0-1);if(i<0||j<0||i>=P.w||j>=P.h)return false;const k=j*P.w+i;return P.Y[k]<y+5}).map(([x,Y,y,s])=>[Math.round(x*10)/10,Math.round(Y*10)/10,Math.round(y),Math.round(s*(s>12?2.5:s>4.5?2.9:2.3)*10)/10]).sort((a,b)=>b[3]-a[3]).filter((f,i,L)=>!L.slice(0,i).some(q=>Math.hypot(q[0]-f[0],q[1]-f[1])<5));
+const lid=(root,x,y,z,r,c)=>{const m=new Mesh(new CylinderGeometry(r,r,1,18),new MeshBasicMaterial({color:c,side:2}));m.rotation.x=Math.PI/2;m.position.set(x,y,z);root.add(m)};
+/* window panes are whole here, and the hall's floor is as bright as the land outside */
+const glaze=M=>{Object.assign(M.veil,{transparent:false,depthWrite:true,blending:1});M.veil.color.setScalar(.82);M.tint[0].color.setScalar(M.fac==='hero'?.77:1.25);M.pvT=false};
+const pack=(A,meta)=>{const [c,cells]=A.done();return{canvas:c,meta:Object.assign(meta,cells)}};
+function castle(fac,w){const H=houseAt(w),hx=H.w/2,hy=H.d/2,A=sheet(),box=[-Math.ceil(hx+70),-Math.ceil(hy+190),Math.ceil(hx+70)*2,Math.ceil(hy*2+190+130)],still={x:0,y:0,dark:0},low=(y,x)=>Math.abs(x)>hx+17||y>hy+12?16:FLOOR;/* hedges and flower beds lie with the ground */
+  const mk=(h)=>{const M=houseModel(fac,w);glaze(M);for(let i=0;i<90;i++)poseHouse(M,Object.assign({},still,h),i*.1);return M};
+  // out: closed, and with the gate half and wholly open both ways
+  let M=mk({inside:false}),F=fires(M);for(const g of M.icons)g.g.visible=false;const O=shot(M.root,box),key=(y,x)=>Math.abs(x)<hx+19&&y<hy+3?hy:Math.max(band(y),y>hy-H.cor&&Math.abs(x)>hx-H.cor-9&&y<hy+H.cor+4?hy:-1e5);rows(A,O,'out',key,low);const fo=seen(O,F);
+  for(const [t,a] of [['g1',.5],['g2',1],['g3',-.5],['g4',-1]]){M.doorA=a;M.doors[0].rotation.z=-a*1.6;M.doors[1].rotation.z=a*1.6;doors(A,O,shot(M.root,box),t,hy+1)}M.dispose();
+  // in
+  M=mk({inside:true});M.roof.visible=false;for(const g of M.front)g.visible=true;for(const g of M.icons)g.g.visible=false;M.doors.forEach(g=>g.visible=false);F=fires(M);
+  cut(M.root,([a,b,c,d,e,f])=>b>hy-H.t-9&&f>17||Math.abs((a+d)/2)>hx-H.cor-8&&(b+e)/2>hy-H.cor-10&&f>12.5);
+  for(const s of [-1,1])lid(M.root,s*hx,hy,11.6,H.cor,fac==='villain'?0x33363e:0xb9a680);
+  F=F.filter(f=>f[2]<hy-H.t-4);const I=shot(M.root,box);rows(A,I,'in',y=>band(y),low);for(const [t,a] of [['b1',.5],['b2',1],['b3',-.5],['b4',-1]]){M.back[0].rotation.z=a*1.6;M.back[1].rotation.z=-a*1.6;doors(A,I,shot(M.root,box),t,-hy+2)}const fi=seen(I,F);M.dispose();return pack(A,{fi,fo,top:Math.round(M.top),st:H.stations.map(o=>[o.k,o.x,o.y,o.label,o.col]),ch:[H.chim.x,Math.round(-hy-6-S*(H.chim.z+14))]})}
+function tower(fac,lone){const W=TOWER,A=sheet(),box=[-110,-290,220,400];const mk=h=>{const M=towerModel(fac,lone);for(let i=0;i<30;i++)poseTower(M,Object.assign({x:0,y:0},h),i*.1);M.icon.visible=false;return M};
+  let M=mk({inside:false}),F=fires(M);const O=shot(M.root,box),D=M.lone;rows(A,O,'out',(y,x)=>Math.abs(x)<W.r+12&&y<W.r+14?W.r-4:band(y));const fo=seen(O,F);M.lid.rotation.y=1.75;doors(A,O,shot(M.root,box),'h1',W.r-3);M.dispose();
+  M=mk({inside:true});M.front.visible=true;F=fires(M).filter(f=>f[2]<6);cut(M.root,([a,b,c,d,e,f])=>(b+e)/2>9&&f>14&&Math.hypot((a+d)/2,(b+e)/2)>W.in-9);const I=shot(M.root,box);rows(A,I,'in',y=>band(y));const fi=seen(I,F);M.dispose();return pack(A,{fi,fo})}
+/* the barracks: the house itself, and every stage's own furniture in it (pcRoom in src/pieces.js) */
+let RM=null;async function room(){if(RM)return RM;const src=await (await fetch('../src/pieces.js')).text(),art=JSON.parse(/const PIECE_ART=(\{.*?\});/.exec(await (await fetch('../dayrim.html')).text())[1]),a=src.indexOf('const PC_ROOM=['),b=src.indexOf('/* PC_LAND:');
+  const pcRoom=new Function(src.slice(a,b)+';return pcRoom')(),P=new Map();return RM={pcRoom,PC:new Function(src.slice(src.indexOf('const PC={};'),src.indexOf('const PC_LAMP='))+';return PC')(),async get(id){if(!P.has(id))P.set(id,await readPiece(await (await fetch('../'+art[id])).arrayBuffer()));return P.get(id)}}}
+const bunkBox=[-150,-230,300,370];
+async function bunk(fac,stage){const B=BARRACKS,hx=B.w/2,hy=B.d/2,A=sheet(),M=barracksModel(fac,true),K=await room(),dim=fac==='villain'?ROOM_DIM:1;poseBarracks(M,{x:0,y:0,inside:true,door:1,still:1},1);M.front.visible=true;let F=fires(M).filter(f=>f[2]<hy-14&&f[2]<0);const on=[],lit={};
+  for(const [i,[id,x,y,a,o]] of K.pcRoom(stage).entries()){const pc=K.PC[id]||{},g=stillGeo(await K.get(id));if(!g)continue;const m=new Mesh(g,new MeshLambertMaterial({vertexColors:true,emissive:0xffffff,emissiveIntensity:0}));m.material.color.setScalar(dim);m.material.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*'+ROOM_GLOW.toFixed(2)+';')};
+    m.position.set(x,y,o&&o.z||0);m.rotation.z=a*Math.PI/180;m.scale.setScalar(o&&o.s||1);m.castShadow=m.receiveShadow=true;m.userData.pc=1;M.root.add(m);
+    /* what E has opened or taken looks so; a candle that burns has the game's own flame on it */
+    if(pc.k==='two')on.push([i,y,m,stillGeo(await K.get(id),pc.on)]);if(pc.k==='light'){const b=(await K.get(id)).box;lit[i]=[x,Math.round((y-S*((o&&o.z||0)+b[5]*(o&&o.s||1)))*10)/10+1,Math.round(y+8),9]}}
+  const keep=[];M.root.traverse(m=>{if(m.userData.pc)keep.push(m)});keep.forEach(m=>M.root.remove(m));const leaf=M.leaf,lp=leaf.parent;lp.remove(leaf);cut(M.root,([a,b,c,d,e,f])=>b>hy-B.t-7&&f>15);lp.add(leaf);keep.forEach(m=>M.root.add(m));
+  const I=shot(M.root,bunkBox);rows(A,I,'in',y=>band(y));for(const [t,k] of [['d1',.5],['d2',1]]){leaf.rotation.z=1.92*k;doors(A,I,shot(M.root,bunkBox),t,hy+1)}leaf.rotation.z=0;for(const [i,y,m,g] of on){const g0=m.geometry;m.geometry=g;doors(A,I,shot(M.root,bunkBox),'p'+i,Math.round(y+10));m.geometry=g0}const fi=seen(I,F);M.dispose();return pack(A,{fi,lit})}
+function bunkOut(fac){const B=BARRACKS,hx=B.w/2,hy=B.d/2,A=sheet(),M=barracksModel(fac,true);poseBarracks(M,{x:0,y:0,inside:false,door:1,still:1},1);const F=fires(M),O=shot(M.root,bunkBox);rows(A,O,'out',(y,x)=>Math.abs(x)<hx+14&&y<hy+18?hy:band(y));const fo=seen(O,F);
+  for(const [t,k] of [['d1',.5],['d2',1]]){M.leaf.rotation.z=1.92*k;doors(A,O,shot(M.root,bunkBox),t,hy+1)}M.dispose();return pack(A,{fo,ch:[-40,Math.round(-hy-6-S*(B.h+62))]})}
+/* what floats over the castle's glowing tiles, seen from the front */
+function icons(){const A=sheet(),M=houseModel('hero',620);poseHouse(M,{x:0,y:0,inside:true},0);for(const {g,s} of M.icons){const q=new Group(),c=g.clone();c.position.set(0,0,0);c.rotation.set(0,0,0);c.scale.setScalar(1.5);q.add(c);c.visible=true;const P=shot(q,[-24,-24,48,48],1);A.add(P,k=>P.rgb[k*4+3],0,s.k)}M.dispose();return pack(A,{})}
+const JOBS={icons,'bunk-out-hero':()=>bunkOut('hero'),'bunk-out-villain':()=>bunkOut('villain')};for(const f of ['hero','villain']){JOBS['castle-'+f]=()=>castle(f,620);JOBS['keep-'+f]=()=>castle(f,420);JOBS['tower-'+f]=()=>tower(f,false);JOBS['lone-'+f]=()=>tower(f,true);for(let n=1;n<=10;n++)JOBS['bunk-'+f+'-'+n]=()=>bunk(f,n)}
+window.JOBS=Object.keys(JOBS);window.make=async(n,q=.92)=>{try{const o=await JOBS[n]();return JSON.stringify({url:o.canvas.toDataURL('image/webp',q),meta:o.meta,size:[o.canvas.width,o.canvas.height]})}catch(e){return JSON.stringify({err:String(e&&e.stack||e)})}};
+/* put together again, to look at: a part of the sheet drawn as the game does */
+window.look=async(n,mode,extra)=>{const {canvas,meta}=await JOBS[n](),c=document.createElement('canvas'),L=(meta[mode]||[]).concat(extra&&meta[extra]||[]),x0=Math.min(...L.map(q=>q[4])),y0=Math.min(...L.map(q=>q[5]));c.width=Math.max(...L.map(q=>q[4]+q[2]))-x0;c.height=Math.max(...L.map(q=>q[5]+q[3]))-y0;const g=c.getContext('2d');for(const q of L)g.drawImage(canvas,q[0],q[1],q[2],q[3],q[4]-x0,q[5]-y0,q[2],q[3]);document.body.append(c);return[c.width,c.height,L.length]};
+if(location.hash)for(const n of location.hash.slice(1).split(','))await look(n.split(':')[0],n.split(':')[1]||'in',n.split(':')[2]);window.READY=1;
+</script>

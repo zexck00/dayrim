@@ -11,6 +11,9 @@ import {SphereGeometry,ShaderMaterial,Mesh,DoubleSide,Vector2,Vector3,Vector4,Co
 
 /* the stages whose sky is mysterious: the dark and magic lands (Webbed Barrow, Sporefall Marsh, Midnight Warrens,
    Blightmoor, The Last Night) */
+/* one thing at a time in the eerie sky: the ringed planet of the day is gone before the broken moon of the night comes up (how dark it is: gone at the
+   first number, all there at the second; the planet the same the other way round) */
+export const SKY_ONE=[.52,.74];
 export const SKY_MYST=new Set(['Webbed Barrow','Sporefall Marsh','Midnight Warrens','Blightmoor','The Last Night']);
 /* zenith and horizon through the day: [hour, zenith, horizon]; the colours of the owner's pictures at noon and at night */
 export const SKY_KEYS=[[0,'#03081c','#0c2152'],[4.4,'#050b22','#12285a'],[5.4,'#1c2c62','#d07a74'],[6.2,'#355aa8','#ffb07e'],[7.4,'#2c6cd0','#a8d2f4'],
@@ -183,10 +186,10 @@ void main(){vec3 d=normalize(vDir);float el=d.z,day=1.-uNight;
     if(uMyst<.5){float md=dot(d,uMoon);if(md>.99){vec2 q=loc(d,uMoon);float r=length(q)/.045;if(r<1.)col=mix(col,vec3(.92,.93,.98)*(.75+.25*fbm(q*90.)),uNight*smoothstep(1.,.92,r));}col+=vec3(.5,.6,.85)*pow(max(md,0.),60.)*.25*uNight;}}
   // mysterious night: nebula, aurora, the shattered moon
   if(uMyst>.5&&uNight>.02){float k=uNight*clear;float nb=fbm3(d*2.2+uSeed);vec3 neb=mix(vec3(.55,.12,.6),vec3(.1,.55,.7),fbm3(d*3.1+4.))*smoothstep(.45,.85,nb)*.55;col+=mix(neb,uGlow*.5*smoothstep(.5,.9,nb),.3)*k*smoothstep(0.,.2,el);
-    col+=aurora(d)*k;vec4 m=brokenMoon(d);col=mix(col,m.rgb,m.a*k);}
+    col+=aurora(d)*k;vec4 m=brokenMoon(d);col=mix(col,m.rgb,m.a*clear*smoothstep(${SKY_ONE[0]},${SKY_ONE[1]},uNight));}
   // the day sky: the sun, mysterious sights, then clouds over all of it
   if(day>.02){col+=sunGlow(d)*day;
-    if(uMyst>.5){vec4 p=planet(d);col=mix(col,p.rgb,p.a*day*.95);
+    if(uMyst>.5){vec4 p=planet(d);col=mix(col,p.rgb,p.a*smoothstep(${SKY_ONE[0]},${SKY_ONE[1]},day)*.97);
       for(int k=0;k<3;k++){float fk=float(k);vec4 is=island(d,uSeed*.5+1.9+fk*2.1,.11+.09*fk,.07+.03*h21(vec2(fk,9.)),fk*3.7);col=mix(col,is.rgb,is.a*day);}
       vec3 mq=d*70.+vec3(0.,0.,-uT*.6);vec3 mi=floor(mq);float mh=h31(mi);if(mh>.985){vec3 mc=h33(mi)*.6+.2;col+=uGlow*1.3*smoothstep(.22,0.,length(fract(mq)-mc))*day*(.5+.5*sin(uT*3.+mh*40.));}}}
   vec4 cl=clouds(d);if(uNight>.5)cl.a*=mix(.85,1.,uOver);col=mix(col,cl.rgb,cl.a);

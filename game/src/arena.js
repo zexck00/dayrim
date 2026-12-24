@@ -36,7 +36,7 @@ function pvScoreTouch(x,y,w,q){const V=G.pvp,p=G.p,ck=V.st==='play'?pvpClock(V.t
   else{const L=pvpTable();pvT((p.kos||0)+' of '+V.goal,x,y+14*q,32*q,'rgb('+ARENA.mine+')');pvT(ck,x+w,y+14*q,28*q,low?'#ff8f80':'#f3f5f8',{a:'right'});pvT(pvpPlace(L.indexOf(p)+1)+' of '+L.length,x,y+25*q,20*q,'#b9bfca',{w:600});y+=11*q}
   y+=18*q;return V.st==='play'&&V.m==='ctf'?pvWords(pvpLine(),x,y,w,20*q,'#cfd5df')+5*q:y+3*q}
 /* the big words of a match: the count before it, and until you are back */
-function pvpStop(p,say){const V=G.pvp;if(G.mp&&net.down)return false;if(V.st==='count'){say(String(Math.max(1,V.t)),'Get ready','#ffe07a');return true}if(V.st==='play'&&p.respawnT>0){say('Knocked out','Back in '+Math.ceil(p.respawnT),'#ff8f80');return true}return true}
+function pvpStop(p,say){const V=G.pvp;if(G.mp&&net.down)return false;if(V.st==='count')return true;if(V.st==='play'&&p.respawnT>0){say('Knocked out','Back in '+Math.ceil(p.respawnT),'#ff8f80');return true}return true}
 /* the table of a match, for the pause card and the result */
 function pvpTableHtml(){const V=G.pvp,ctf=V.m==='ctf',th=t=>'<th scope="col">'+t+'</th>';return'<table class="vr-t"><thead><tr><th scope="col">Player</th>'+(ctf?th('Flags'):'')+th('Knockouts')+th('Falls')+'</tr></thead><tbody>'+pvpTable().map(q=>'<tr class="'+(q===G.p?'me ':'')+(pvpMine(q.tm)?'a':'b')+'"><th scope="row"><i style="'+vsFace(q.char)+'"></i><b>'+esc(pvpWho(q))+'</b><small>'+esc(label(q.char))+'</small></th>'+(ctf?'<td>'+(q.caps||0)+'</td>':'')+'<td>'+(q.kos||0)+'</td><td>'+(q.falls||0)+'</td></tr>').join('')+'</tbody></table>'}
 /* Warzone starts in third person (owner 2026-12-24), whatever view you play the rest in. V goes through all of them as always, and Warzone remembers its own

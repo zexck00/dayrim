@@ -10,8 +10,10 @@ export {LEVELS,ornament} from './levels.js';
 import {flipBox,markChar,joinRig,joinMat,setFoe,LITE,OWNLIT,PVW,gripOn} from './joined.js';
 import {createFar,farPose} from './far.js';
 import {animalModel,poseAnimal,lookOf,beastKey} from './animals.js';
+import {PEOPLE,personModel} from './people.js';
 import {fpHold,fpBow} from './women.js';
 import {spareBow,holdBow,restArm,bowLoot} from './bow.js';
+import {holster,holAway} from './holster.js';
 import {potGeo,POT_LOOT} from './potions.js';
 export {potGeo,POT_LOOT,POT_KINDS,potTall} from './potions.js';
 import {GROUND} from './weather.js';
@@ -275,7 +277,7 @@ function wolfModel(){return rigModel({w:'claws'},'Wolf Form',{})}
    b legs, f feet, cp cape, w/wc weapon. Each record becomes the same kind of block body, so a new character needs no
    extra work; HERO_EXTRA adds the details a rig record cannot say (wings, metal limbs, quivers). */
 const hx=v=>v?parseInt(String(v).replace('#','').slice(0,6),16):0;
-function rigModel(sp,name,art){
+function rigModel(sp,name,art){if(PEOPLE[name])return personModel(name);/* villagers and minions drawn anew (people.js) */
   const M=rigBase(),look=VILLAINS[name]||HEROES[name]||FORMS[name],J=look&&joinRig(M,name+(art&&art.head?'':'-')),{part,limb,inner}=M,S=hx(sp.s)||0xf0c8a0,Hr=hx(sp.h)||0x3a2a20,T1=hx(sp.t)||0x555566,T2=hx(sp.t2)||0xdddddd,Bl=hx(sp.b)||0x39404e,F=hx(sp.f)||0x20232c,HC=hx(sp.hc)||0x333333,MC=hx(sp.mc),WC=hx(sp.wc);
   const o=sp.o||'shirt',robe=o==='robe'||o==='dress',coat=o==='coat';
   M.legL=limb(0,3.6,13);M.legR=limb(0,-3.6,13);
@@ -575,7 +577,7 @@ function poseAnim(M,h,t){
   // dropping on the free side with that knee loose; the arms hang and swing a little with it
   else if(an==='idle'){const ph0=(M.phase||0)*5,b=Math.sin(t*2.4+ph0),w=Math.sin(t*.42+ph0),ws=w*w*w;z+=b*.5-Math.abs(ws)*.8;aL=b*.04+ws*.05;aR=-b*.04+ws*.05;out=.03+.02*b;
     sway=.035*ws;lL=ws>0?.12*ws:0;lR=ws<0?.12*ws:0;upL=ws>0?ws*.9:0;upR=ws<0?-ws*.9:0;tw=.04*ws}
-  else if(an==='attack'){const K=VX_ATTACK[h.mk]||VX_ATTACK.swing,q=Math.max(0,Math.min(1,h.q||0));aR=AF(keyAt(K.f,q));aL=AF(keyAt(K.b,q));tilt=keyAt(LEAN_K,q)*.035*K.lean;const st=keyAt(STRIDE_K,q)*.05;lL=-st;lR=st;
+  else if(an==='attack'){const K=VX_ATTACK[M.mk||h.mk]||VX_ATTACK.swing,q=Math.max(0,Math.min(1,h.q||0));aR=AF(keyAt(K.f,q));aL=AF(keyAt(K.b,q));tilt=keyAt(LEAN_K,q)*.035*K.lean;const st=keyAt(STRIDE_K,q)*.05;lL=-st;lR=st;
     if(K.reach)reach=K.reach*Math.sin(Math.min(1,q*1.6)*Math.PI)}
   // jumping a water border: push off, knees up and arms out at the top, legs reaching down to land
   else if(an==='jump'){const k=Math.max(0,Math.min(1,h.air>=0?h.air:h.jump||0)),u=Math.sin(k*Math.PI),lead=k<.5?1:1-(k-.5)*1.6;lL=-1.25*u*lead;lR=.55*u-.9*Math.max(0,k-.5);upL=3.4*u;upR=2.2*u;aL=-1.7*u;aR=-1.35*u;out=.55*u;tilt=.22*(1-k*1.5);sq=1-.07*Math.cos(k*Math.PI*2)*-1;headY-=.08*u}
@@ -708,7 +710,7 @@ function poseHero(M,h,t){
   // the keyframed rig poses (poseAnim): stride timed by distance walked, five-key attacks per weapon kind, charge, beam,
   // cast, guard, pickup, getting up. The owner's reference since 2026-11-30 (the dev build). Facing arrives already
   // smoothed per actor from effects3d (vxFacing), so it is used as is here.
-  if(h.anim&&M.armR){restArm(M);fpRest(M,h);poseAnim(M,h,t);poseLife(M,h,t);if(M.tick)M.tick(h,t);if(h.fp)fpArms(M,h);if(M.wpnG&&M.wpnG.userData.spare)holdBow(M,h);poseDomeFlash(M,h,t);return}
+  if(h.anim&&M.armR){restArm(M);fpRest(M,h);poseAnim(M,h,t);poseLife(M,h,t);if(M.tick)M.tick(h,t);if(h.fp)fpArms(M,h);if(M.wpnG&&M.wpnG.userData.spare&&!(M.holS&&!h.fp&&holAway(h)))holdBow(M,h);if(M.holS||h.hol||h.holK<1)holster(M,h);poseDomeFlash(M,h,t);return}
   // fallback for records without an anim: a simple time-based walk and attack
   const ph=t*(h.sprint||M.lean?16:11)+(M.phase||0),sw=h.moving?Math.sin(ph):0;
   M.inner.position.z=-24+(h.moving?Math.abs(Math.sin(ph))*1.6:Math.sin(t*2.4*Math.PI+(M.phase||0))*.5);
@@ -852,7 +854,7 @@ export function createHeroes(root){
     // them where scenery stands in front (the x-ray); only players show it, and only scenery can set it off
     if(h.kind!=='beast'&&h.kind!=='fence'&&h.kind!=='wpn'&&h.kind!=='house'&&h.kind!=='tower'&&h.kind!=='bunk'&&h.kind!=='prop'){M.chr=true;M.xrs=[];const parts=[];M.root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.nomark&&!o.userData.xr)parts.push(o)});
       for(const o of parts){o.renderOrder=10;if(o.userData.flame)continue;const x=new Mesh(o.geometry,XRAY_MAT);x.renderOrder=5;x.userData.xr=1;x.visible=false;x.frustumCulled=o.frustumCulled;o.add(x);M.xrs.push(x)}}return M};
-  const spare=(h,key)=>(pool.get(key)||[]).find(m=>m.used!==fr),make1=(h,key,arr)=>{const M=build(h);M.key=key;arr.push(M);if(M.head&&h.kind==='rig'&&!tops.has(key)){M.root.updateMatrixWorld(true);tops.set(key,new Box3().setFromObject(M.head).max.z)}if(M.boss&&!tops.has(key))tops.set(key,M.top);return M};
+  const spare=(h,key)=>(pool.get(key)||[]).find(m=>m.used!==fr),make1=(h,key,arr)=>{const M=build(h);M.key=key;arr.push(M);if(M.person)tops.set(key,M.top);else if(M.head&&h.kind==='rig'&&!tops.has(key)){M.root.updateMatrixWorld(true);tops.set(key,new Box3().setFromObject(M.head).max.z)}if(M.boss&&!tops.has(key))tops.set(key,M.top);return M};
   /* far bodies (far.js): a near body nobody is using stands in the pose that is wanted, at the origin and on flat dry ground */
   let built=0;const far=createFar(root,(h,key,an,ph)=>{let M=spare(h,key);if(!M){if(built>=3)return null;built++;M=make1(h,key,pool.get(key)||(pool.set(key,[]),pool.get(key)))}
     owner.delete(M.uid);M.uid=undefined;M.lt=undefined;M.fzT=-7;M.fz=0;M.fzE=0;M.wading=false;poseHero(M,Object.assign({},h,{x:0,y:0,z:0,face:0,anim:an,moving:an!=='idle',ph,still:true,hit:0,jump:-1,air:-1,act:undefined,atk:false,blink:false}),-7);M.lt=undefined;return M.root},{body:CHAR_GLOW,head:VOX_GLOW});

@@ -19,15 +19,17 @@ export function skinned(root,geo,bones,r){const mat=joinMat(),m=new SkinnedMesh(
 export const space=(o,to,k=1,r,tilt=0)=>{const s=typeof k==='number'?[k,k,k]:k,c=cos(tilt),n=sin(tilt);return{r:r===undefined?(typeof k==='number'?k:s[1]):r,at:(x,y,z)=>{const X=(x-o[0])*s[0],Y=(y-o[1])*s[1],Z=(z-o[2])*s[2];return[to[0]+X*c+Z*n,to[1]+Y,to[2]-X*n+Z*c]},/* a direction of the drawing on the body, and the other way round */dir:v=>tilt?[v[0]*c+v[2]*n,v[1],v[2]*c-v[0]*n]:v,un:v=>tilt?[v[0]*c-v[2]*n,v[1],v[0]*n+v[2]*c]:v}};
 export const crom=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
 /* fine: 1, or less for phones (fewer corners round and along) */
-export function sculpt(fine=1){const P=[],N=[],K=[],W=[],J=[],I=[],bones=[],rest={},id={};
+export function sculpt(fine=1){const P=[],N=[],K=[],W=[],J=[],I=[],G2=[],lum=[LIT,0],bones=[],rest={},id={};
+  /* how much light of its own what is made from here on has, and whether it glows (g 1); light() is back to an animal's hide */
+  const light=(l=LIT,g=0)=>{lum[0]=l;lum[1]=g};
   const bone=(name,parent,p)=>{const b=new Bone(),q=parent?rest[parent]:[0,0,0];b.name=name;b.position.set(p[0]-q[0],p[1]-q[1],p[2]-q[2]);b.userData.at=[b.position.x,b.position.y,b.position.z];if(parent)bones[id[parent]].add(b);id[name]=bones.length;rest[name]=p;bones.push(b);return b};
-  const vert=(x,y,z,n,c,w)=>{P.push(x,y,z);N.push(n[0]*127,n[1]*127,n[2]*127);C.setHex(c);K.push(C.r*255,C.g*255,C.b*255);const k=cl(w[2]||0),a=Math.round((1-k)*255);J.push(w[0],w[1],0,0);W.push(a,255-a,0,0);return P.length/3-1};
+  const vert=(x,y,z,n,c,w)=>{P.push(x,y,z);N.push(n[0]*127,n[1]*127,n[2]*127);C.setHex(c);K.push(C.r*255,C.g*255,C.b*255);const k=cl(w[2]||0),a=Math.round((1-k)*255);J.push(w[0],w[1],0,0);W.push(a,255-a,0,0);G2.push(lum[0]*255,lum[1]*255);return P.length/3-1};
   /* a tube along rows of [x, y, z, half its width to the left (a), half its height (b), where it is on the chain of bones, how square it is (n)].
      o.chain: the bones it hangs on (row[5] 0 is the first, 1.5 is halfway from the second to the third); o.seg: corners round; o.k: rings along;
      o.ax: the direction its rings face, if they should all face one way; o.side: which way its width goes; o.n: how square, 2 is round and 4 nearly a
      box; o.egg: wider above (+) or below (-); o.col: a colour, or a function of (the point in the drawing, the way it faces there, how far along 0..1).
-     Where two colours meet, the surface is cut along the line between them, so markings have clean edges and not steps */
-  const tube=(sp,rows,o)=>{const S=Math.max(5,Math.round((o.seg||14)*(o.seg>8?fine:1))),R=Math.max(rows.length>2?3:2,Math.round((o.k||rows.length)*(fine<1?.7:1))),D=[],G=[],m=rows.length-1,side=sp.dir(o.side||[0,1,0]),ax=o.ax&&sp.dir(o.ax);
+     o.hot: the colours that glow. Where two colours meet, the surface is cut along the line between them, so markings have clean edges and not steps */
+  const tube=(sp,rows,o)=>{const S=Math.max(5,Math.round((o.seg||14)*(o.seg>8?fine:1))),R=Math.max(rows.length>2?3:2,Math.round((o.k||rows.length)*(fine<.55?.58:fine<.7?.7:fine))),D=[],G=[],m=rows.length-1,side=sp.dir(o.side||[0,1,0]),ax=o.ax&&sp.dir(o.ax);
     for(let i=0;i<R;i++){const u=i/(R-1)*m,j=Math.min(m-1,Math.floor(u)),t=u-j,q=n=>{const v=k=>{const w=rows[cl(k,0,m)];return w[n]===undefined?(n===5?0:n===6?o.n||3:0):w[n]};return n>2&&n<5?Math.max(.02,crom(v(j-1),v(j),v(j+1),v(j+2),t)):n<3?crom(v(j-1),v(j),v(j+1),v(j+2),t):lp(v(j),v(j+1),t)};D.push([q(0),q(1),q(2),q(3),q(4),q(5),q(6),u/m])}
     const at=D.map(d=>sp.at(d[0],d[1],d[2]));
     for(let i=0;i<R;i++){const a=at[Math.max(0,i-1)],b=at[Math.min(R-1,i+1)],d=D[i];let t=ax||[b[0]-a[0],b[1]-a[1],b[2]-a[2]];const l=Math.hypot(...t)||1;t=t.map(v=>v/l);const dt=side[0]*t[0]+side[1]*t[1]+side[2]*t[2];let s=side.map((v,k)=>v-dt*t[k]);const sl=Math.hypot(...s)||1;s=s.map(v=>v/sl);
@@ -40,7 +42,7 @@ export function sculpt(fine=1){const P=[],N=[],K=[],W=[],J=[],I=[],bones=[],rest
       // the ends are rounded off: their rim faces half along the tube
       if(i===0&&!o.open||i===R-1){const s=i?.8:-.8,l=Math.hypot(...n)||1;n=n.map((q,k)=>q/l+G[i].t[k]*s)}const l=Math.hypot(...n)||1;n=n.map(q=>q/l);Q.push({p:G[i].p[j],n,d:G[i].d[j],e:sp.un(n),u:D[i][7],h:D[i][5]})}
     const plain=typeof o.col!=='function',col=plain?()=>o.col:q=>o.col(q.d,q.e,q.u),cs=Q.map(col),seen=new Map(),cuts=new Map(),
-      vx=(k,c)=>{const key=k*16777216+c;let v=seen.get(key);if(v===undefined){const q=Q[k];seen.set(key,v=vert(q.p[0],q.p[1],q.p[2],q.n,c,wOf(q.h)))}return v},
+      vx=(k,c)=>{const key=k*16777216+c;let v=seen.get(key);if(v===undefined){const q=Q[k],hot=o.hot&&o.hot.has(c);if(hot)light(1,1);seen.set(key,v=vert(q.p[0],q.p[1],q.p[2],q.n,c,wOf(q.h)));if(hot)light()}return v},
       l3=(x,y,t)=>[lp(x[0],y[0],t),lp(x[1],y[1],t),lp(x[2],y[2],t)],mix=(a,b,t)=>{const n=l3(a.n,b.n,t),l=Math.hypot(...n)||1;return{p:l3(a.p,b.p,t),n:n.map(v=>v/l),d:l3(a.d,b.d,t),e:l3(a.e,b.e,t),u:lp(a.u,b.u,t),h:lp(a.h,b.h,t)}},
       cut=(a,b)=>{if(a>b)[a,b]=[b,a];const key=a*65536+b;let k=cuts.get(key);if(k===undefined){let lo=0,hi=1;if(cs[a]!==cs[b])for(let i=0;i<5;i++){const t=(lo+hi)/2;if(col(mix(Q[a],Q[b],t))===cs[a])lo=t;else hi=t}Q.push(mix(Q[a],Q[b],cl((lo+hi)/2,.07,.93)));cuts.set(key,k=Q.length-1)}return k},
       poly=(l,c)=>{for(let i=2;i<l.length;i++)I.push(vx(l[0],c),vx(l[i-1],c),vx(l[i],c))};
@@ -63,9 +65,17 @@ export function sculpt(fine=1){const P=[],N=[],K=[],W=[],J=[],I=[],bones=[],rest
     for(let i=0;i<R-1;i++)for(let j=0;j<S-1;j++){const c=o.col(i,j);for(const s of [1,-1]){const a=at(i,j,c,s),b=at(i+1,j,c,s),e=at(i+1,j+1,c,s),f=at(i,j+1,c,s);if(s<0)I.push(a,b,e,a,e,f);else I.push(a,e,b,a,f,e)}}};
   /* a flat round spot on both sides of a sheet, h off it */
   const spot=(sp,b,x,y,z,rx,ry,c,h=.05,seg=7)=>{for(const s of [1,-1]){const v=[];for(let i=0;i<seg;i++){const a=i/seg*TAU;v.push(vert(...sp.at(x+cos(a)*rx,y+sin(a)*ry,z+s*h),sp.dir([0,0,s]),c,[id[b],id[b],0]))}for(let i=2;i<seg;i++)if(s<0)I.push(v[0],v[i-1],v[i]);else I.push(v[0],v[i],v[i-1])}};
-  const geo=()=>{const g=new BufferGeometry(),n=P.length/3,L=new Uint8Array(n*2);for(let i=0;i<n;i++)L[i*2]=LIT*255;g.setAttribute('position',new BufferAttribute(new Float32Array(P),3));g.setAttribute('normal',new BufferAttribute(new Int8Array(N.map(Math.round)),3,true));g.setAttribute('color',new BufferAttribute(new Uint8Array(K.map(Math.round)),3,true));g.setAttribute('lit',new BufferAttribute(L,2,true));
+  /* a crystal with flat sides and sharp edges, from the point p along d (its own directions, not the drawing's): L long, w half its width at the shoulder, where it
+     narrows to its tip. o.n sides, o.tip how much of it is the tip, o.root how wide it starts, o.cut how slanted the shoulder is, o.flat how thin it is one way, o.side which
+     way that is, o.turn, o.off [x, y] where the tip leans; col(i, u): the colour of side i at its foot (0), its shoulder (1) and its tip (2) */
+  const gem=(b,p,d,L,w,col,o={})=>{const n=o.n||6,l=Math.hypot(...d),D=d.map(v=>v/l),h=o.side||(ab(D[1])<.9?[0,1,0]:[1,0,0]),q=h[0]*D[0]+h[1]*D[1]+h[2]*D[2],X0=h.map((v,k)=>v-q*D[k]),xl=Math.hypot(...X0),X=X0.map(v=>v/xl),Y=[D[1]*X[2]-D[2]*X[1],D[2]*X[0]-D[0]*X[2],D[0]*X[1]-D[1]*X[0]],W=[id[b],id[b],0],
+      at=(x,y,z)=>[0,1,2].map(k=>p[k]+X[k]*x+Y[k]*y+D[k]*z),tip=o.tip===undefined?.3:o.tip,ring=(r,z,c)=>Array.from({length:n},(_,i)=>{const a=(i+.5)/n*TAU+(o.turn||0);return at(cos(a)*w*r,sin(a)*w*r*(o.flat||1),z+cos(a*1+1)*w*c)}),A=ring(o.root===undefined?.72:o.root,0,0),B=ring(1,L*(1-tip),o.cut===undefined?.5:o.cut),t=at((o.off?o.off[0]:.18)*w,(o.off?o.off[1]:.12)*w,L);
+    const face=(pts,cs)=>{const u=[0,1,2].map(k=>pts[1][k]-pts[0][k]),v=[0,1,2].map(k=>pts[2][k]-pts[0][k]);let m=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const ml=Math.hypot(...m)||1,mid=[0,1,2].map(k=>pts.reduce((s,e)=>s+e[k],0)/pts.length-p[k]),z=mid[0]*D[0]+mid[1]*D[1]+mid[2]*D[2],out=mid.map((e,k)=>e-z*D[k]),s=m[0]*out[0]+m[1]*out[1]+m[2]*out[2]>0?1:-1;m=m.map(e=>e/ml*s);
+      const vs=pts.map((e,i)=>vert(e[0],e[1],e[2],m,cs[i],W));for(let i=2;i<vs.length;i++)if(s<0)I.push(vs[0],vs[i-1],vs[i]);else I.push(vs[0],vs[i],vs[i-1])};
+    for(let i=0;i<n;i++){const j=(i+1)%n,c0=col(i,0),c1=col(i,1),c2=col(i,2);face([A[i],A[j],B[j],B[i]],[c0,c0,c1,c1]);face([B[i],B[j],t],[c1,c1,c2])}};
+  const geo=()=>{const g=new BufferGeometry(),n=P.length/3,L=new Uint8Array(G2);g.setAttribute('position',new BufferAttribute(new Float32Array(P),3));g.setAttribute('normal',new BufferAttribute(new Int8Array(N.map(Math.round)),3,true));g.setAttribute('color',new BufferAttribute(new Uint8Array(K.map(Math.round)),3,true));g.setAttribute('lit',new BufferAttribute(L,2,true));
     g.setAttribute('skinIndex',new BufferAttribute(new Uint8Array(J),4));g.setAttribute('skinWeight',new BufferAttribute(new Uint8Array(W),4,true));g.setIndex(n>65535?new BufferAttribute(new Uint32Array(I),1):new BufferAttribute(new Uint16Array(I),1));return g};
-  return{bone,tube,ball,block,sheet,spot,geo,bones,rest,id,fine}}
+  return{bone,tube,ball,block,sheet,spot,gem,light,geo,bones,rest,id,fine}}
 
 /* ---- four legs ----
    The spaces of a four-legged animal, with the sizes the editor may change (s: body, legs, neck, head, ears, horns, tail). hip: how high its legs begin

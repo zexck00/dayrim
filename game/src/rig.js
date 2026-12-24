@@ -163,6 +163,24 @@ function bowPose(sd,anim,f,c=0){const P=7;
 /* The weapons, drawn anew (Z-265, owner 2026-12-24: "re-draw all the weapons (except June) based on the updated characters"): round bars and balls with a lit side and a
    shaded one, tapered blades, and the same shapes as the block weapons in three/arms.js. In a weapon d runs along the arm from the hand and i across it (down the page
    when the arm points right). Those that stand or hang in the hand (WEAPON_UP) keep to the page: d is up and i to the right. */
+/* A weapon that is put away (R, game.js HOLSTER), in the flat pictures: a small one hangs at the hip, one of light or wind goes out, every other lies across the back.
+   It is asked for by a mark after the weapon's name ('sword*7~2'): 0 away, 1 the hand on its way, 2 the hand at it, 3 in the hand, on its way (HOL in render.js) */
+const STOW_OUT=new Set(['orb','wind','fire','blackhole','holo','strings','fist']),STOW_HIP=new Set(['pistol','knife','candle','book','flask','camera','money','medkit','censer','herb','cards','gavel','wrench','torch','watch','hourglass','lantern','cleaver','glowsword','hook']);
+const stowOf=id=>!id||STOW_OUT.has(id)?'out':STOW_HIP.has(id)?'hip':'back';
+/* when it is drawn: from the front a book or a bottle at the hip is half behind the body */
+const stowWhen=(id,dir)=>{const s=stowOf(id);return s==='hip'&&dir===0&&WEAPON_UP.has(id)?'back':s};
+/* the arm and its forearm on the way to it: sd from the side, n 1 half way, 2 there */
+const stowArm=(at,sd,n)=>at==='back'?sd?n<2?[-1,-.9]:[-1.9,-1]:n<2?[-.3,-1]:[-.9,-1.5]:sd?n<2?[1.1,-.6]:[1.75,-.1]:n<2?[1.1,.3]:[1.7,.3];
+function stowDraw(g,id,sp,dir,bx,ty,hip,skin,side=1){const at=stowOf(id);if(at==='out')return;const sd=dir===2,put=(x,y,a,up)=>{
+  if(!WEAPON_UP.has(id)){drawWeaponSprite(g,id,x,y,a,sp.wc,skin,id==='bow'?false:true,sp.lv);return}
+  if(!up){drawWeaponSprite(g,id,x,y,a,sp.wc,skin,false,sp.lv);return}
+  const c=document.createElement('canvas');c.width=c.height=112;drawWeaponSprite(c.getContext('2d'),id,56,56,0,sp.wc,skin,false,sp.lv);g.save();g.imageSmoothingEnabled=false;g.translate(Math.round(x),Math.round(y));g.rotate(a+Math.PI/2);g.drawImage(c,-56,-56);g.restore()};
+ if(at==='hip'){put(sd?bx-1:bx+side*9,hip+(WEAPON_UP.has(id)?3:0),sd?1.9:Math.PI/2-side*.12);return}
+ if(id==='shield'){put(sd?bx-9:bx,ty+9,0);return}
+ if(id==='bow'){put(sd?bx-6:bx,ty+9,sd?Math.PI+.25:dir===1?-.55:Math.PI+.55);return}
+ // a pole: its head up over the shoulder; a blade or a club: its grip there
+ if(WEAPON_UP.has(id)||id==='spear'||id==='trident'||id==='scythe'){if(dir===0)put(bx+4,ty+9,-.62,1);else put(sd?bx-7:bx+2,ty+10,sd?-Math.PI/2-.3:-.95,1);return}
+ put(sd?bx-5:bx+side*12,ty-1,sd?Math.PI/2+.3:side>0?2.3:Math.PI-2.3)}
 const WEAPON_UP=new Set(['book','shield','flask','wind','fist','medkit','orb','camera','candle','staff','skullstaff','firestaff','censer','herb','cards','money','watch','hourglass','blackhole','fire','holo','lantern','strings']);
 function drawWeaponSprite(g,id,hx,hy,a,wc,skin,atk,lv){
  if(lv>0&&WEAPON_LV[lv]){const c=levelArt(id,a,wc,skin,atk,lv);g.drawImage(c,Math.round(hx)-c.width/2,Math.round(hy)-c.height/2);return}
@@ -216,7 +234,7 @@ function drawWeaponSprite(g,id,hx,hy,a,wc,skin,atk,lv){
   case'camera':R(-4,3,4,3,13,13,IR);R(-4.6,3,-3.4,3,13,13,['#0e0f15']);R(1.4,-3,1.4,9,.8,.8,['#858da0']);R(4,.4,6,.4,4.4,3.6,IR);R(4,7,7,7,4,4,['#8f9baa','#dfe8f0','#ffffff']);B(-1,3,3.9,['#0e0f15','#2a2e3a','#4e5463']);B(-1,3,2.7,['#1c3a5c','#3a6a9a','#8ac0e8','#ffffff']);X(2.6,-2,'#d8302a');break;
   case'candle':R(-2.4,0,-.8,0,7,8,GD);R(-1,0,8,0,4.2,4,['#c8bc98','#e8dfc0','#fbf6e4','#ffffff']);for(const [d,i,e] of [[8,-1.8,4],[8,1.6,5.4],[8,.2,6.4]])R(d,i,e,i,1.2,1.2,['#ffffff']);R(8,0,9.6,0,.8,.8,['#2a1a12']);B(11,0,2.1,['#ff7a20','#ffb030','#ffd860']);R(12.4,0,14.8,.2,2,.6,['#ffb030','#fff4c0']);X(10.8,0,'#ffffff');break;
   /* a long bent shaft; the blade's inner edge, red with heat, faces the hand */
-  case'scythe':{const W=['#4e3820','#6e5232','#8c6c44','#b08c5e'];R(-7,0,2,.7,2.4,2.2,W);R(2,.7,12,-.6,2.2,2,W);R(12,-.6,24,0,2,2.4,W);R(-1.4,.5,1.4,.5,3,3,LE);R(22,0,26,0,4,3,IR);R(26,0,28,0,2.2,.6,ST);const r=17,d0=9,b=wc||'#c8ccd4';for(let t=-.62;t<=1.42;t+=.022){const e=Math.max(0,1-Math.pow(Math.abs(t-.1)/1.36,1.6)),w=.8+5*e,c=Math.cos(t),s=Math.sin(t);for(let k=0;k<=w;k+=.5)X(d0+c*(r-k),s*(r-k),k<.8?b:k>w-.9?'#ff3a48':k<w*.5?'#474a55':'#2c2e38')}}break;
+  case'scythe':{const W=['#4e3820','#6e5232','#8c6c44','#b08c5e'];R(-7,0,2,.7,2.4,2.2,W);R(2,.7,12,-.6,2.2,2,W);R(12,-.6,24,0,2,2.4,W);R(-1.4,.5,1.4,.5,3,3,LE);R(22,0,26,0,4,3,IR);R(26,0,28,0,2.2,.6,ST);const r=17,d0=9,b=wc||'#c8ccd4';for(let t=-.62;t<=1.42;t+=.022){const e=Math.max(0,1-Math.pow(Math.abs(t-.1)/1.36,1.6)),w=.8+5*e,c=Math.cos(t),s=Math.sin(t);for(let k=0;k<=w;k+=.5)X(d0+c*(r-k),s*(r-k),k>w-.9?'#f4f8fc':k>w-1.8?'#ff3a48':k<.8?'#1c1e26':k<w*.5?'#34363f':b)}}break;
   /* a plain sword of steel; one with a colour of its own is black, its edge like a flame and lit from inside */
   case'sword':if(wc&&wc!=='#d8e0e8'){const m=V(wc),K=['#17121f','#241c32','#352a48'];hilt(['#241c32','#3c3054','#5e4c80',m[3]],['#16121c','#2a2234','#443652'],5,1.8);for(let d=2.6;d<=23;d+=.5){const u=(d-2.6)/20.4,o=Math.sin(u*11)*.7*(1-u*.5),w=(5-1.4*u)*Math.min(1,(1-u)*2.4)+.2;R(d,o-w/2-.4,d,o+w/2+.4,1,1,[m[2]]);if(w>2)R(d,o-w/2+.7,d,o+w/2-.7,1,1,K);if(u<.86)X(d,o,m[3])}X(1.8,0,'#ffffff')}
    else{hilt(GD,LE);R(2.6,0,19,0,4.6,4,ST);R(19,0,23,0,4,.6,ST);R(4,0,17,0,1,1,['#7c8898']);X(1.8,0,'#58a0ff')}break;
@@ -520,12 +538,12 @@ const LADY_W={front:[7,12,13,13,12,12,11,10,9,9,10,11,12,12],side:[6,9,10,11,11,
    colour] (h 0: round, w the radius) · bd a braid [x, y, links, how far out it drifts] · hf the colour of her other half (a jester's suit) · z in k: a pointed hem with bells ·
    tl a fish's tail instead of legs [skin, end, fin] · wg wings, a2 a second pair of arms, ab the striped body behind her · fn fins at her ears and on her head [colour, spines] · l loose locks of hair: F behind and f before her from the front, S and s from the side, b from behind, each [x, y, points, two]
    (see ladyLock; x as on the card) · o, os what lies over the neck, from the front and the side */
-function ladyFrame(g,P,L,E,sp,dir,anim,f){const left=dir===3;if(left)dir=2;const K=sp.lk||0,man=sp.fig===2,BW=man?MAN_W:LADY_W,bg=K.big?2:0,sd=dir===2,bow=sp.w==='bow',Q=Math.PI/2,wv=sp.wv||sp.w,ranged=RANGED_W.has(sp.w);
+function ladyFrame(g,P,L,E,sp,dir,anim,f){const left=dir===3;if(left)dir=2;const K=sp.lk||0,man=sp.fig===2,BW=man?MAN_W:LADY_W,bg=K.big?2:0,sd=dir===2,away=sp.hol===undefined?-1:sp.hol,gone=away>=0&&away<3,bow=sp.w==='bow'&&!gone,Q=Math.PI/2,wv=gone?null:sp.wv||sp.w,ranged=RANGED_W.has(sp.w);
  let by=0,hb=0,lean=0,sway=0,turn=0,lDx=0,rDx=0,lUp=0,rUp=0,aF=sd?Q+.12:Q-.2,aB=sd?Q-.12:Q+.2,eF=sd?-.25:.3,eB=sd?-.25:-.3,tuck=false,atk=false,glint=false,blink=false,touch=false,sw=0,cs=0;
  if(anim==='walk'||anim==='run'){const run=anim==='run',ph=f/WALK_N*TAU,c=Math.cos(ph),u=Math.sin(ph),k=run?.8:.42;by=hb=Math.abs(u)>.5?(run?-2:-1):0;
   if(sd){const st=run?6.4:4.2,up=run?5:2;lean=run?3:0;lDx=st*c;rDx=-st*c;lUp=Math.round(Math.max(0,-u)*up);rUp=Math.round(Math.max(0,u)*up);aF=Q+k*c;aB=Q-k*c;eF=eB=run?-1:-.35;sw=run?-4+(u>0?1:0):-1-Math.round(u);cs=run?-6+(u>0?1:0):-2-Math.round(u)}
   else{const up=run?5:3;sway=man?0:Math.round(u*1.6);turn=man?0:-Math.round(u*.9);lUp=Math.round(Math.max(0,u)*up);rUp=Math.round(Math.max(0,-u)*up);lDx=lUp?1:0;rDx=rUp?-1:0;aF=Q-.16+.16*c;aB=Q+.16+.16*c;sw=-Math.round(u*1.7);cs=-Math.round(u*1.6)}}
- else if(anim==='idle'){by=f%2;touch=!man&&f>1&&dir===0&&(!wv||wv==='bow');if(sd){lDx=1.6;rDx=-1.6}else if(!man){sway=1;lDx=-1}sw=touch?-1:0}
+ else if(anim==='idle'){by=f%2;touch=!man&&f>1&&dir===0&&away<1&&(!wv||wv==='bow');if(sd){lDx=1.6;rDx=-1.6}else if(!man){sway=1;lDx=-1}sw=touch?-1:0}
  else if(anim==='attack'){lean=[-1,0,1,2,0][f];by=hb=[0,-1,-1,0,0][f];lDx=[1,2,4,3,1][f];rDx=-lDx;atk=f>=1&&f<=3;eF=eB=0;sw=[1,1,-2,-2,0][f]*(sd?1:.5);cs=[1,1,-2,-3,-1][f]*(sd?1:.4);
   if(sp.w==='fist')aF=[2.8,2.6,-.05,.25,.9][f];else if(ranged||sp.w==='shield')aF=[.7,.5,-.05,.08,.4][f];else aF=[-2.6,-2.3,-.5,.75,1.1][f];aB=Q+.5;if(sp.w==='shield'&&sp.off){aB=[-2.6,-2.3,-.5,.75,1.1][f];aF=.15}}
  else if(anim==='pickup'){if(f<2){by=hb=8;aF=1.2;aB=1.9;lDx=2;rDx=-2}else{aF=-1.45;aB=Q;glint=true}}
@@ -537,6 +555,7 @@ function ladyFrame(g,P,L,E,sp,dir,anim,f){const left=dir===3;if(left)dir=2;const
  else if(anim==='charge'){by=hb=1;lean=-2;lDx=3;rDx=-3;eF=eB=0;if(sd){aF=2.3;aB=2.45}else if(dir===0){aF=2.25;aB=.9}else{aF=-2.25;aB=-.9}}
  else if(anim==='beam'){lean=2;by=hb=f?0:-1;lDx=3;rDx=-3;eF=eB=0;sw=cs=-2;if(sd){aF=-.05;aB=.08}else if(dir===0){aF=1.85;aB=1.3}else{aF=-1.85;aB=-1.3}}
  if(!sd&&anim!=='walk'&&anim!=='run'&&anim!=='idle'){lDx=-Math.abs(lDx)*.6;rDx=-lDx}
+ if(away>0&&(anim==='idle'||anim==='walk'||anim==='run')){const q=stowArm(stowOf(sp.wv||sp.w),sd,away%2?1:2);aF=q[0];eF=q[1]}
  const bx=32+lean,ty=31+by,hip=44+hb,hy=8+by,sx=bx+turn,px=bx+sway,cp=sp.cp,bt=sp.f,H=hip-ty,mid=y=>sx+(px-sx)*Math.max(0,Math.min(1,(y-ty-3)/(H-3)));
  const W=sd?BW.side:BW.front,row=(y,c,l=0,r=0)=>{const k=Math.max(0,Math.min(13,Math.round((y-ty)/H*13))),w=W[k]+bg,x=Math.round(mid(y)-w/2+(sd?BW.lean[k]:0));P(x+l,y,w-l-r,1,c);return x};
  const bh=hip+(K.bh||4),leg=(x0,dx,up,far,o)=>{const x1=x0+dx,fy=57-up,k=far?.74:1,bt=o&&K.hf?sp.t:K.hf||sp.f,cl=o&&K.hf?K.hf:sp.b||sp.t,b=tint(bt,k);for(let y=hip+1;y<fy;y++){const t=(y-hip)/Math.max(1,fy-hip),x=x0+(x1-x0)*t,w=(y<hip+9?4:3)+(man?1:0)+(bg>>1);if(K.gh){const v=Math.max(1,Math.round(4*(1-t*t*.8)));P(x-v/2,y,v,1,tint(sp.b,(1+.4*t)*k));continue}P(x-w/2,y,w,1,y<bh?tint(cl,k):y===bh?tint(bt,1.3*k):b);if(K.kn&&y>hip+4&&y<hip+8&&dir!==1)P(x-(sd?0:1.5),y,3,1,tint(K.kn,(y===hip+5?1.2:y===hip+7?.75:1)*k))}if(K.gh)return;P(sd?x1-2:x1-2.5,fy,sd?6:5,3,b);P(sd?x1-2:x1-2.5,fy+2,sd?6:5,1,K.sole?tint(K.sole,k):tint(bt,.6*k))};
@@ -569,7 +588,7 @@ function ladyFrame(g,P,L,E,sp,dir,anim,f){const left=dir===3;if(left)dir=2;const
    else if(anim==='attack'||anim==='beam'){const q=anim==='attack'&&f>3;a=sd?q?2:2.5:q?1:.5;e=sd?q?-.5:-.7:q?.2:-1}
    const o=arm(strP,a,e,far);if(glint)shine(o)};
  const shine=e=>{P(e[0]-4,e[1]-9,8,8,'#fff6c0');P(e[0]-1,e[1]-13,2,16,'#ffffff');P(e[0]-7,e[1]-6,14,2,'#ffffff')};
- const armFar=()=>{if(bow){if(left)strArm(1);else bowArm(1);return}const e=arm(sh2,aB,eB,1);if(sp.w==='fist'){if(sp.lv)drawWeaponSprite(g,'fist',e[0],e[1]+1,aB,sp.wc,sp.s,atk,sp.lv);else P(e[0]-3,e[1]-2,6,6,sp.wc||sp.s)}if(sp.off)drawWeaponSprite(g,sp.off,e[0],e[1],aB,sp.wc,sp.s,atk,sp.lv)};
+ const armFar=()=>{if(bow){if(left)strArm(1);else bowArm(1);return}const e=arm(sh2,aB,eB,1);if(sp.w==='fist'){if(sp.lv)drawWeaponSprite(g,'fist',e[0],e[1]+1,aB,sp.wc,sp.s,atk,sp.lv);else P(e[0]-3,e[1]-2,6,6,sp.wc||sp.s)}if(sp.off&&!gone)drawWeaponSprite(g,sp.off,e[0],e[1],aB,sp.wc,sp.s,atk,sp.lv)};
  const armNear=()=>{if(touch){const m=L(sh[0],sh[1],Q-.35,6,3,sp.t),q=L(m[0],m[1],-Q-.5,5,3,br);P(q[0]-2,q[1]-2,3,3,hs);return}if(bow){if(left)bowArm(0);else strArm(0);return}const e=arm(sh,aF,eF);if(wv)drawWeaponSprite(g,wv,e[0],e[1],sd&&!atk?aF:aF+eF*.5,sp.wc,hs,atk,sp.lv);if(glint)shine(e)};
  /* the cloak: its lining behind her from the front, the whole of it from behind, and at her back from the side */
  const cape=()=>{if(!cp||K.mt||tuck&&sd)return;const D=K.cl||tint(cp,.52),l=tint(cp,1.2),k=tint(cp,.76),b=26-by;if(K.cr)for(let i=0;i<6&&!sd;i++)P(sx-12+cs+i*4,ty+b,3,1+(i*5+2)%4,dir===1?cp:D);if(dir===0){const c=[[1,-7,7],[5,-10,10],[14,-11,11],[b,-12+cs,12+cs]];slab(P,sx,ty,c,cp);slab(P,sx,ty,c,D,3,-3);P(sx-12+cs,ty+b,4,2,cp);P(sx+8+cs,ty+b,4,2,cp);P(sx-11,ty+8,1,12,l)}
@@ -588,9 +607,10 @@ function ladyFrame(g,P,L,E,sp,dir,anim,f){const left=dir===3;if(left)dir=2;const
  const sting=()=>{if(!K.ab)return;const d=sd?-1:dir===0?1:-1;for(let i=0;i<13;i++){const u=i/12,w=(sd?10:11)*Math.sin(Math.min(1,.28+u*.86)*Math.PI*.9)+1;P(px+d*(sd?4+u*7:3+u*7)-w/2+cs*.4*u,hip-1+i,w,1,K.ab[(i>>1)%2])}};
  const fins=()=>{if(!K.fn)return;const [c,q]=K.fn,l=tint(c,1.35);for(const s of sd?[-1]:dir===1?[-1,1]:[-1,1])for(let j=-7;j<8;j++){const w=Math.round((11-Math.abs(j+1)*.85)+(j%3===0?2:0)),x=sx+s*(sd?3:11);P(s<0?x-w:x,hy+12+j-(w>>2),w,1,j%3===0?q:c);if(j%3)P(s<0?x-w:x+w-1,hy+12+j-(w>>2),1,1,l)}for(let j=0;j<9;j++){const w=[1,3,6,7,10,11,12,13,13][j];P(sx-(w>>1)-(sd?3:0),hy-8+j,w,1,c)}for(const [x,y] of [[-5,-4],[0,-8],[5,-4]])for(let y1=y;y1<1;y1++)P(sx+Math.round(x*(y1-1)/(y-1))-(sd?3:0),hy+y1,1,1,q)};
  const arms2=()=>{if(!K.a2)return;for(const s of sd?[1]:[-1,1]){const m=L(sx+s*(sd?1:6),ty+6,sd?Q+aF*.2:Q-s*.75,6,2,tint(sp.t,.86)),q=L(m[0],m[1],sd?.7:Q-s*.1,6,2,tint(sp.t,.86));P(q[0]-1,q[1],3,2,hs)}};
- if(dir===1){armNear();armFar();arms2();legs();torso();cape();sting();back(K.ub);wings();fins();head();locks('b');mirror(quiver)}
- else if(sd){quiver();back(K.us);wings();sting();cape();armFar();legs();torso();locks('S');if(K.fn)fins();head();collar();over();locks('s');braid();armNear()}
- else{mirror(quiver);back(K.u);wings();sting();cape();legs();torso();arms2();fins();locks('F');head();collar();over();locks('f');arms(armFar);if(!touch)arms(armNear);if(june)mirror(braid);else braid();if(touch)arms(armNear)}}
+ const stow=at=>{if(!gone)return;const id=sp.wv||sp.w;if(stowWhen(id,dir)===at)stowDraw(g,id,sp,dir,sx,ty,hip,hs);if(sp.off&&stowWhen(sp.off,dir)===at)stowDraw(g,sp.off,sp,dir,sx,ty,hip,hs,-1)};
+ if(dir===1){armNear();armFar();arms2();legs();torso();stow('hip');cape();sting();back(K.ub);wings();fins();head();locks('b');mirror(quiver);stow('back')}
+ else if(sd){quiver();back(K.us);wings();sting();cape();armFar();legs();torso();stow('hip');locks('S');if(K.fn)fins();head();collar();over();locks('s');braid();stow('back');armNear()}
+ else{stow('back');mirror(quiver);back(K.u);wings();sting();cape();legs();torso();stow('hip');arms2();fins();locks('F');head();collar();over();locks('f');arms(armFar);if(!touch)arms(armNear);if(june)mirror(braid);else braid();if(touch)arms(armNear)}}
 /* The head: skin, hair, face, mask, then hat or hood. cx: head centre, hy: top of the head. */
 function drawHead(g,P,E,sp,dir,cx,hy,blink){if(sp.fig){ladyHead(g,P,E,sp,dir,cx,hy,blink);return}
  const F=sp.sx==='f',sd=dir===2,back=dir===1,s=sp.s,hc=sp.h,hw=F?24:26,hx=cx-hw/2+(sd?1:0),hh=23,fc=sd?cx+4:cx,ey=hy+14;
@@ -705,7 +725,7 @@ function buildFrame(sp,dir,anim,f){/* dir 3: from the side, facing left (the pic
  const L=(x,y,a,len,w,c)=>{g.fillStyle=c;for(let i=0;i<=len;i++)g.fillRect(Math.round(x+Math.cos(a)*i-w/2),Math.round(y+Math.sin(a)*i-w/2),w,w);return[x+Math.cos(a)*len,y+Math.sin(a)*len]};
  const E=(cx,cy,rx,ry,c)=>{g.fillStyle=c;for(let y=-ry;y<=ry;y++)for(let x=-rx;x<=rx;x++)if((x*x)/(rx*rx)+(y*y)/(ry*ry)<=1)g.fillRect(Math.round(cx+x),Math.round(cy+y),1,1)};
  if(sp.fig){ladyFrame(g,P,L,E,sp,dir,anim,f);return edgePass(g,cv)}if(left)dir=2;
- const ranged=RANGED_W.has(sp.w),fx=sp.fx||[],F=sp.sx==='f',lw=F?4:6;
+ const ranged=RANGED_W.has(sp.w),fx=sp.fx||[],F=sp.sx==='f',lw=F?4:6,away=sp.hol===undefined?-1:sp.hol,gone=away>=0&&away<3;
  let by=0,lean=0,lDx=0,rDx=0,lUp=0,rUp=0,aF=Math.PI/2+.08,aB=Math.PI/2-.08,tuck=false,glint=false,atk=false,blink=false;
  /* Walk and run are sampled from one smooth stride cycle; run has a longer stride, higher knees, a deeper bounce and a forward lean. */
  if(anim==='walk'||anim==='run'){const run=anim==='run',ph=f/WALK_N*TAU,sw=Math.cos(ph),up=Math.sin(ph),stride=(run?7:5)+(F?-1:1),lift=run?4:2,arm=(run?.95:.55)*(F?.75:1.15);
@@ -727,6 +747,7 @@ function buildFrame(sp,dir,anim,f){/* dir 3: from the side, facing left (the pic
  /* Charge: hands cupped at the hip, leaning back. Beam: both arms thrust toward the target. */
  else if(anim==='charge'){by=1;lean=-2;lDx=3;rDx=-3;if(dir===2){aF=2.3;aB=2.45}else if(dir===0){aF=2.25;aB=.9}else{aF=-2.25;aB=-.9}}
  else if(anim==='beam'){lean=2;by=f?0:-1;lDx=4;rDx=-4;if(dir===2){aF=-.05;aB=.08}else if(dir===0){aF=1.85;aB=1.3}else{aF=-1.85;aB=-1.3}}
+ if(away>0&&(anim==='idle'||anim==='walk'||anim==='run')){const q=stowArm(stowOf(sp.wv||sp.w),dir===2,away%2?1:2);aF=q[0]+q[1]*.55}
  /* Head 8..31, torso 31..44, short legs 44..56, boots 56..60: about 44% head, with room above for hats and horns */
  const bx=32+lean,ty=31+by,hip=44+by,hy=8+by,skin=sp.s;
  const leg=(hx,dx,up,col)=>{const fx2=hx+dx,fy=56-up;for(let y=hip;y<=fy;y++){const k=(y-hip)/Math.max(1,fy-hip);P(hx+(fx2-hx)*k-lw/2,y,lw,1,col)}const bw=(dir===2?8:6)+(F?-1:1);P(dir===2?fx2-2:fx2-bw/2,fy,bw,4,sp.f)};
@@ -766,19 +787,20 @@ function buildFrame(sp,dir,anim,f){/* dir 3: from the side, facing left (the pic
  const sleeve=sp.t,hand=skin==='#15161e'||skin==='#10101c'||skin==='#14142a'||skin==='#10121a'||skin==='#15201c'?'#c8d0c8':skin;
  const shine=e=>{P(e[0]-4,e[1]-9,8,8,'#fff6c0');P(e[0]-1,e[1]-13,2,16,'#ffffff');P(e[0]-7,e[1]-6,14,2,'#ffffff')};
  /* a bow: the left hand on its grip, the right hand on the string, as in ladyFrame */
- const sd=dir===2,bow=sp.w==='bow',BH=bow&&bowPose(sd,anim,f,Math.cos(f/WALK_N*TAU)),bowP=sd?[bx+(BH&&BH.w<.7?5:3),ty+2]:sh2,strP=left?sh2:sh,bw=BH&&BH.w+BH.e*.55,ba=BH&&(sd?BH.t:Math.PI-BH.t),
+ const sd=dir===2,bow=sp.w==='bow'&&!gone,BH=bow&&bowPose(sd,anim,f,Math.cos(f/WALK_N*TAU)),bowP=sd?[bx+(BH&&BH.w<.7?5:3),ty+2]:sh2,strP=left?sh2:sh,bw=BH&&BH.w+BH.e*.55,ba=BH&&(sd?BH.t:Math.PI-BH.t),
   bowArm=far=>{const e=L(bowP[0],bowP[1],sd?bw:Math.PI-bw,11,aw,tint(sleeve,far&&sd?.8:1));drawWeaponSprite(g,'bow',e[0],e[1],ba,sp.wc,hand,BH.p>0?BH.p:false,sp.lv);P(e[0]-2,e[1]-1.5,4,3,hand)},
   strArm=far=>{const c=tint(sleeve,far&&sd?.8:1);let e;if(BH.p>0){const w=sd?bw:Math.PI-bw,n=bowNock(bowP[0]+Math.cos(w)*11,bowP[1]+Math.sin(w)*11,ba,BH.p),k=sd?[strP[0]-8,strP[1]+4]:[(strP[0]+n[0])/2+2,strP[1]+6],go=(u,v)=>L(u[0],u[1],Math.atan2(v[1]-u[1],v[0]-u[0]),Math.hypot(v[0]-u[0],v[1]-u[1]),aw,c);go(strP,k);go(k,n);e=n}
    else e=L(strP[0],strP[1],anim==='attack'||anim==='beam'?(sd?2.5:.35):far?aB:aF,11,aw,c);P(e[0]-2,e[1]-1,4,4,hand);if(glint)shine(e)};
- const armFar=()=>{if(bow){if(left)strArm(1);else bowArm(1);return}const e=L(sh2[0],sh2[1],aB,10,aw,tint(sleeve,dir===2?.8:1));P(e[0]-2,e[1]-1,4,4,hand);if(sp.w==='fist'){if(sp.lv)drawWeaponSprite(g,'fist',e[0],e[1]+1,aB,sp.wc,hand,atk,sp.lv);else P(e[0]-3,e[1]-2,7,7,sp.wc||hand)}if(sp.off)drawWeaponSprite(g,sp.off,e[0],e[1],aB,sp.wc,hand,atk,sp.lv)};
- const armNear=()=>{if(bow){if(left)bowArm(0);else strArm(0);return}const e=L(sh[0],sh[1],aF,11,aw,sleeve);P(e[0]-2,e[1]-1,4,4,hand);const wv=sp.wv||sp.w;if(wv)drawWeaponSprite(g,wv,e[0],e[1],aF,sp.wc,hand,atk,sp.lv);if(glint)shine(e)};
+ const armFar=()=>{if(bow){if(left)strArm(1);else bowArm(1);return}const e=L(sh2[0],sh2[1],aB,10,aw,tint(sleeve,dir===2?.8:1));P(e[0]-2,e[1]-1,4,4,hand);if(sp.w==='fist'){if(sp.lv)drawWeaponSprite(g,'fist',e[0],e[1]+1,aB,sp.wc,hand,atk,sp.lv);else P(e[0]-3,e[1]-2,7,7,sp.wc||hand)}if(sp.off&&!gone)drawWeaponSprite(g,sp.off,e[0],e[1],aB,sp.wc,hand,atk,sp.lv)};
+ const armNear=()=>{if(bow){if(left)bowArm(0);else strArm(0);return}const e=L(sh[0],sh[1],aF,11,aw,sleeve);P(e[0]-2,e[1]-1,4,4,hand);const wv=gone?null:sp.wv||sp.w;if(wv)drawWeaponSprite(g,wv,e[0],e[1],aF,sp.wc,hand,atk,sp.lv);if(glint)shine(e)};
  const cape=()=>{if(!sp.cp)return;if(dir===0){P(bx-11,ty+1,22,24,sp.cp);P(bx-11,ty+23,4,3,sp.cp);P(bx+7,ty+23,4,3,sp.cp)}else if(dir===2)P(bx-11,ty+1,7,25,sp.cp)};
  const wings=()=>{if(!fx.includes('wings'))return;const wc='rgba(220,230,240,.75)';for(const s of dir===2?[-1]:[-1,1]){for(let i=0;i<14;i++){const w=Math.round(9*Math.sin(i/14*Math.PI));P(s<0?bx-8-i:bx+8+i-1,ty-6+i*.4,1,w+4,wc)}}};
  const quiver=()=>{if(sp.w!=='bow')return;if(dir===0||dir===1){P(bx+5,ty-9,6,17,'#6a4a2a');P(bx+5,ty-9,6,2,'#4a3018');[0,2,4].forEach(i=>{P(bx+5+i,ty-13,1,4,'#8a6a40');P(bx+4+i,ty-15,3,3,'#e8e4d8')})}else{P(bx-9,ty-6,5,15,'#6a4a2a');[0,2].forEach(i=>P(bx-9+i,ty-10,3,3,'#e8e4d8'))}};
  const head=()=>drawHead(g,P,E,sp,dir,bx+(dir===2?1:0),hy,blink);
- if(dir===1){quiver();armNear();armFar();legs();torso();if(sp.cp)P(bx-11,ty+1,22,25,sp.cp);head();wings()}
- else if(dir===2){wings();cape();quiver();armFar();legs();torso();head();armNear()}
- else{/* from the front an archer's left hand is on the right of the picture */const arms=q=>{if(!bow)return q();g.save();g.translate(2*bx,0);g.scale(-1,1);q();g.restore()};wings();arms(quiver);cape();legs();torso();head();arms(armFar);arms(armNear)}
+ const stow=at=>{if(!gone)return;const id=sp.wv||sp.w;if(stowWhen(id,dir)===at)stowDraw(g,id,sp,dir,bx,ty,hip,hand);if(sp.off&&stowWhen(sp.off,dir)===at)stowDraw(g,sp.off,sp,dir,bx,ty,hip,hand,-1)};
+ if(dir===1){quiver();armNear();armFar();legs();torso();stow('hip');if(sp.cp)P(bx-11,ty+1,22,25,sp.cp);head();wings();stow('back')}
+ else if(dir===2){wings();cape();quiver();armFar();legs();torso();stow('hip');head();stow('back');armNear()}
+ else{/* from the front an archer's left hand is on the right of the picture */const arms=q=>{if(!bow)return q();g.save();g.translate(2*bx,0);g.scale(-1,1);q();g.restore()};stow('back');wings();arms(quiver);cape();legs();torso();stow('hip');head();arms(armFar);arms(armNear)}
  return edgePass(g,cv)}
 /* outline, then a light top edge and a dark bottom edge on every shape: three tones per colour */
 function edgePass(g,cv){const im=g.getImageData(0,0,FS,FS),d=im.data,o=new Uint8ClampedArray(d),S=FS*4;
@@ -793,7 +815,7 @@ function shade(hex){if(hex.length!==7)return hex;const n=parseInt(hex.slice(1),1
 const WALK_N=8,ATTACK_N=5;
 const walkFrame=w=>((Math.floor((w||0)*WALK_N/4)%WALK_N)+WALK_N)%WALK_N;
 /* standing: breathing, slower for the women drawn anew, who now and then put a hand to their hair */
-const idleFrame=(name,t)=>{const sp=SPECS[name];return sp&&sp.fig?Math.floor(t*1.3)%2+(t%9.4>7.7?2:0):Math.floor(t*2.4)%2};
+const idleFrame=(name,t)=>{const sp=SPECS[name];return sheetOf(name)?Math.floor(t*1.6)%4:sp&&sp.fig?Math.floor(t*1.3)%2+(t%9.4>7.7?2:0):Math.floor(t*2.4)%2};
 const attackFrame=q=>Math.max(0,Math.min(ATTACK_N-1,Math.floor(q*ATTACK_N)));
 /* Enemies keep their own timers: a wind-up shows the first pose, the strike plays the rest. */
 const ENEMY_STRIKE=.2,enemyAttackFrame=e=>e.wind>0?0:Math.min(ATTACK_N-1,1+Math.floor((1-Math.max(0,e.atkShow)/ENEMY_STRIKE)*(ATTACK_N-1)));
@@ -806,7 +828,13 @@ function darkFrame(im){let r=SHADE_FR.get(im);if(!r){r=document.createElement('c
 function redFrame(im){let r=RED.get(im);if(!r){r=document.createElement('canvas');r.width=im.width;r.height=im.height;const g=r.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,46,46,.85)';g.fillRect(0,0,r.width,r.height);RED.set(im,r)}return r}
 /* wpn: the weapon in hand, with its level after a star when it has one ('sword*7', wpnLv). dir: 0 from the front, 1 from behind, 2 from the side, 3 from the side for a
    picture that will be flipped, so the left hand is the left one there too: only an archer has one of those, for all others it is the same picture as 2 */
-function frame(name,dir,anim,f,wpn){const k=name+'|'+dir+'|'+anim+'|'+f+'|'+(wpn||'');let c=FRAMES.get(k);if(!c){let sp=SPECS[name]||SPECS.Tourist;if(wpn){const [w0,l0]=wpn.split('*'),rw=w0==='fists'?'fist':w0;sp=Object.assign({},sp,{w:rw,lv:+l0||0,wc:sp.w===rw?sp.wc:undefined},rw==='hellfire'?{wv:undefined}:{})}c=dir===3&&sp.w!=='bow'?frame(name,2,anim,f,wpn):buildFrame(sp,dir,anim,f);FRAMES.set(k,c)}return c}
+/* villagers and minions drawn anew (three/people.js) have every frame in one picture made from their 3D body (PEOPLE_PICS, from build.py; tools/body-pictures.html):
+   4 standing, 8 walking, 5 striking, 1 hit, in 3 rows: front, back, side. It is fetched when one is first seen; until it is here, and if it never comes, the old
+   frames are drawn. Their cells are larger than a hero's frame, for what they hold: whoever draws one goes by the width and height of the picture, its feet 3 above the bottom */
+const SHEET={w:104,h:88,at:{idle:[0,4],walk:[4,8],run:[4,8],attack:[12,5],hit:[17,1],dead:[17,1]}},SHEETS=new Map(),sheetOf=name=>typeof PEOPLE_PICS==='object'&&PEOPLE_PICS[name];
+function sheetFrame(name,dir,anim,f){let s=SHEETS.get(name);if(!s){s={img:new Image(),cells:new Map()};s.img.src=PEOPLE_PICS[name];SHEETS.set(name,s)}if(!s.img.complete||!s.img.naturalWidth)return null;
+ const [a,n]=SHEET.at[anim]||SHEET.at.idle,i=(dir===3?2:dir)*18+a+((f|0)%n+n)%n;let c=s.cells.get(i);if(!c){c=document.createElement('canvas');c.width=SHEET.w;c.height=SHEET.h;c.getContext('2d').drawImage(s.img,-(i%18)*SHEET.w,-Math.floor(i/18)*SHEET.h);s.cells.set(i,c)}return c}
+function frame(name,dir,anim,f,wpn){if(sheetOf(name)){const c=sheetFrame(name,dir,anim,f);if(c)return c}const k=name+'|'+dir+'|'+anim+'|'+f+'|'+(wpn||'');let c=FRAMES.get(k);if(!c){let sp=SPECS[name]||SPECS.Tourist;if(wpn){const [wn,hol]=wpn.split('~'),[w0,l0]=wn.split('*'),rw=w0==='fists'?'fist':w0;sp=Object.assign({},sp,{w:rw,lv:+l0||0,hol:hol===undefined||rw==='fist'?undefined:+hol,wc:sp.w===rw?sp.wc:undefined},rw==='hellfire'?{wv:undefined}:{})}c=dir===3&&sp.w!=='bow'?frame(name,2,anim,f,wpn):buildFrame(sp,dir,anim,f);FRAMES.set(k,c)}return c}
 const flipDir=(dir,flip)=>dir===2&&flip?3:dir;
 const dirOf=a=>{const c=Math.cos(a),s=Math.sin(a);return Math.abs(c)>=Math.abs(s)*.9?2:(s<0?1:0)};
 /* 64 px frames drawn 1.2x keep the same on-screen size as the old 48 px frames drawn 1.6x */
@@ -826,5 +854,5 @@ function blit0(c2,name,x,y,dir,anim,f,flip,rot,alpha,wpn,size=1,mo){
   if(size!==1)c2.scale(size,size);if(flip)c2.scale(-1,1);
   if(rot){c2.translate(0,-19*PS);c2.rotate(rot);c2.translate(0,19*PS)}
   if(alpha!==undefined)c2.globalAlpha=alpha;
-  c2.drawImage(im,-32*PS,-61*PS,FS*PS,FS*PS);c2.restore();
+  c2.drawImage(im,-im.width/2*PS,(3-im.height)*PS,im.width*PS,im.height*PS);c2.restore();
 }

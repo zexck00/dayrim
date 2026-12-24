@@ -2,7 +2,11 @@
 
 Owner's requests, 2026-12-24: "make a plan to re-draw all the villagers, npc and all minions, add 5 variations of minions and 5 more variations of npc", then "for bosses, make it 3 times larger for all boss except final, make 5 times larger with gruelsome styles, also make re-draw for all the 10 stage bosses".
 
-**Status, 2026-12-24: a plan. Nothing is drawn yet, and no size is changed.** Next: the owner says yes, or changes it. Then step 1 makes three samples to look at before the rest follows.
+**Status, 2026-12-25: steps 1 and 2 are built and wait for the owner's look.** The three samples are the Skeleton, the Clerk and the Crystal Scurrier at 3 times its size, in all three graphics styles. The rest is a plan.
+
+![The three samples beside the cards](redraw-samples.jpg)
+
+![The same in the game: Voxel, third person, Pixel 3D and Classic 2D](redraw-samples-in-game.jpg)
 
 **The pictures to follow are the owner's own:** `ASSETS/NPC.jpeg` and `NPC2.jpeg` (villagers), `minion necromancer.jpeg`, `minion toxic.jpeg` and `minion void.jpeg`, `ASSETS/MONSTERS.jpeg` (bosses), and `ASSETS/GOODHERO.jpeg`, `BADHERO1.jpeg` and `BADHERO2.jpeg` (quest people). They are only read, never changed.
 
@@ -117,8 +121,8 @@ Still on the sheet for another time: Office Walker, Courier, Shopkeeper, Trash C
 
 Each step ends with pictures from the front, the side and behind, beside your card, and with all tests.
 
-1. **Three samples:** the Skeleton, the Clerk, and the Crystal Scurrier at 3 times. You look at them before the rest is drawn.
-2. **The other five minions.**
+1. **Three samples:** the Skeleton, the Clerk, and the Crystal Scurrier at 3 times. You look at them before the rest is drawn. **Built 2026-12-24 (Z-285).** What it showed: the bots win as often as before, and from above in Voxel the large body can hide the hero and the warnings on the ground, so step 4 matters.
+2. **The other five minions.** **Built 2026-12-24 (Z-286):** [beside the cards](redraw-minions.jpg), [in the game](redraw-minions-in-game.jpg). They wait for your look.
 3. **The five new minions** and the marks for the other special enemies. The bot trial (`tools/ai-trial.js`) runs before and after, because of the archer.
 4. **Room for large bosses:** arenas on all ten maps, camera, hit areas and warnings. Checked on 200 maps, then the bot trial.
 5. **Bosses of Stages 2 to 9.**

@@ -88,7 +88,7 @@ function netSnapshot(m){
   if(applyList(m.z,E.z,'z'))G.hazards=[...E.z.values()];
   if(applyList(m.l,E.l,'l'))G.loot=[...E.l.values()];
   if(applyList(m.pr,E.pr,'pr'))G.props=[...E.pr.values()];
-  const g=m.g;if(g){if(g.hour!==undefined)G.hour=g.hour;if(g.fd)fenceRead(g.fd);if(g.pc!==undefined||g.lx!==undefined)pcRead(g.pc,g.lx);if(g.bs!==undefined&&G.bk)G.bk.shut=g.bs?1:0;if(g.wx!==undefined)G.wx=wxRead(g.wx);if(g.kills!==undefined)G.killsStage=g.kills;if(g.hope!==undefined)G.hope=g.hope;if(g.hopeSpent!==undefined)G.hopeSpent=g.hopeSpent;if(g.ar!==undefined){try{G.arena=g.ar?JSON.parse(g.ar):null}catch(e){}}if(g.obj!==undefined){try{const o=JSON.parse(g.obj);G.obj={i:o.i,done:!!o.d,steps:[],cur:{have:o.h,need:o.n,label:o.l},tg:o.tg||[],holdNeed:o.hn||0}}catch(e){}}if(g.sd!==undefined){try{G.side=JSON.parse(g.sd).map(a=>({id:a[0],st:a[1],have:a[2],need:a[3],tg:a[4],kind:(sideDef(a[0])||{}).kind}))}catch(e){}}if(g.maxHope!==undefined)G.hopeMax=g.maxHope;if(g.gate!==undefined)G.gate.open=!!g.gate;if(g.td!==undefined)G.tide=g.td;if(g.sw!==undefined){try{const o=g.sw?JSON.parse(g.sw):null;G.swarm=o?{wave:o.w,left:o.l,breakT:o.b,over:!!o.o}:null}catch(e){}}if(g.time!==undefined&&Math.abs(G.t-g.time)>4)G.t=g.time;if(g.ch!==undefined){if(!G.chain)G.chain={n:0,t:0,tier:null};G.chain.n=g.ch}if(g.ct!==undefined){if(!G.chain)G.chain={n:0,t:0,tier:null};G.chain.t=g.ct}if(g.lk!==undefined){try{const L=g.lk?JSON.parse(g.lk):null;G.link=L?{n:L.n,t:L.t,dmg:(linkTier(L.n)||[0,0])[1],name:'',ids:L.in?[G.p.id]:[]}:null}catch(e){}}
+  const g=m.g;if(g){if(g.cn!==undefined)G.count=g.cn;if(g.hour!==undefined)G.hour=g.hour;if(g.fd)fenceRead(g.fd);if(g.pc!==undefined||g.lx!==undefined)pcRead(g.pc,g.lx);if(g.bs!==undefined&&G.bk)G.bk.shut=g.bs?1:0;if(g.wx!==undefined)G.wx=wxRead(g.wx);if(g.kills!==undefined)G.killsStage=g.kills;if(g.hope!==undefined)G.hope=g.hope;if(g.hopeSpent!==undefined)G.hopeSpent=g.hopeSpent;if(g.ar!==undefined){try{G.arena=g.ar?JSON.parse(g.ar):null}catch(e){}}if(g.obj!==undefined){try{const o=JSON.parse(g.obj);G.obj={i:o.i,done:!!o.d,steps:[],cur:{have:o.h,need:o.n,label:o.l},tg:o.tg||[],holdNeed:o.hn||0}}catch(e){}}if(g.sd!==undefined){try{G.side=JSON.parse(g.sd).map(a=>({id:a[0],st:a[1],have:a[2],need:a[3],tg:a[4],kind:(sideDef(a[0])||{}).kind}))}catch(e){}}if(g.maxHope!==undefined)G.hopeMax=g.maxHope;if(g.gate!==undefined)G.gate.open=!!g.gate;if(g.td!==undefined)G.tide=g.td;if(g.sw!==undefined){try{const o=g.sw?JSON.parse(g.sw):null;G.swarm=o?{wave:o.w,left:o.l,breakT:o.b,over:!!o.o}:null}catch(e){}}if(g.time!==undefined&&Math.abs(G.t-g.time)>4)G.t=g.time;if(g.ch!==undefined){if(!G.chain)G.chain={n:0,t:0,tier:null};G.chain.n=g.ch}if(g.ct!==undefined){if(!G.chain)G.chain={n:0,t:0,tier:null};G.chain.t=g.ct}if(g.lk!==undefined){try{const L=g.lk?JSON.parse(g.lk):null;G.link=L?{n:L.n,t:L.t,dmg:(linkTier(L.n)||[0,0])[1],name:'',ids:L.in?[G.p.id]:[]}:null}catch(e){}}
     if(g.ban!==undefined){if(g.ban){const b=JSON.parse(g.ban);G.banner={a:b.a,b:b.b,t:b.t}}else G.banner=null}
     if(g.boss!==undefined)net.bossId=g.boss;if(g.bd!==undefined)G.bossDown=g.bd}
   G.boss=net.bossId?E.e.get(net.bossId)||null:null;
@@ -116,7 +116,7 @@ function netUpdate(dt){
   if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null}
   if(me.ult)me.ult.t+=dt;
   // Your character answers at once. The server corrects it if it disagrees.
-  const playing=G.mode==='play'&&!(me.deadT>0||me.respawnT>0),v=G.mode==='play'&&!(me.respawnT>0)?moveVec():{x:0,y:0},guard=playing&&!me.cl&&(mouse.right||touchHold.guard);
+  const hold=counting(),playing=G.mode==='play'&&!hold&&!(me.deadT>0||me.respawnT>0),v=G.mode==='play'&&!hold&&!(me.respawnT>0)?moveVec():{x:0,y:0},guard=playing&&!me.cl&&(mouse.right||touchHold.guard);
   if(touchAuto()){const n=nearestEnemy();if(n)me.face=Math.atan2(n.y-me.y,n.x-me.x);else if(v.x||v.y)me.face=Math.atan2(v.y,v.x)}else if(playing)me.face=Math.atan2(mouse.y-(me.y-aimLift(me)),mouse.x-me.x);
   const bx=me.x,by=me.y;if(me.deadT>0||me.respawnT>0)net.dash=0;watchFix(me,true);if(G.mode==='play')jumpStep(me,dt,false);
   {const off=Math.abs((net.fz||0)-(me.fz||0)),un=off>90||!me.cl!==!net.cl||!me.cl&&off>1;net.climbT=un?(net.climbT||0)+dt:0;if(net.climbT>.8){me.fz=net.fz||0;me.cl=net.cl||0;me.clT=1;me.lz=me.lv=me.pk=0;net.climbT=0}}
@@ -129,11 +129,12 @@ function netUpdate(dt){
   // solid bodies: part your own player from what this screen shows, as the server does (bodyStep in game.js)
   if(playing&&bodyFree(me)){for(const e of G.enemies)if(bodySolid(e))bodyPart(me,e,0);for(const c of G.npcs)if(!c.dead)bodyPart(me,c,0);for(const o of G.props||[])if(o.kind==='sq_giver'&&!o.done)bodyPart(me,o,0);for(const q of G.players)if(q!==me&&bodyFree(q))bodyPart(me,q,0)}
   if(me.x!==bx||me.y!==by)net.pending.push({s:net.seq+1,dx:me.x-bx,dy:me.y-by});if(net.pending.length>240)net.pending.shift();
+  /* your flashlight, for the others to see: told again until the server has it, so it is right after joining, too */net.torT=(net.torT||0)-dt;if(net.torT<=0&&!!me.tor!==torchOn){net.torT=.5;netSend({t:'a',n:'light',v:torchOn})}
   net.reviveT-=dt;if(net.reviveT<=0&&G.mode==='play'&&(keys.has('KeyF')||touchHold.revive)){net.reviveT=.2;netSend({t:'a',n:'revive',v:true})}net.sendT+=dt;net.idleT+=dt;if(net.sendT>=1/30){net.sendT=0;netSendInput(false,v,playing)}
   tickFx(dt);
 }
 function netSendInput(force,v,playing){
-  const me=G.p;if(playing===undefined)playing=G.mode==='play'&&!(me.deadT>0||me.respawnT>0);v=v||(G.mode==='play'&&!(me.respawnT>0)?moveVec():{x:0,y:0});const aim=touchAuto()?(me.abil?abilAim(me):{x:me.x+Math.cos(me.face)*120,y:me.y-22+Math.sin(me.face)*120}):mouse;
+  const me=G.p;if(playing===undefined)playing=G.mode==='play'&&!counting()&&!(me.deadT>0||me.respawnT>0);v=v||(G.mode==='play'&&!counting()&&!(me.respawnT>0)?moveVec():{x:0,y:0});const aim=touchAuto()?(me.abil?abilAim(me):{x:me.x+Math.cos(me.face)*120,y:me.y-22+Math.sin(me.face)*120}):mouse;
   const l=playing&&!!(mouse.left||mouse.tap||touchHold.slash),r=playing&&!!(mouse.right||touchHold.guard);
   const body={x:+v.x.toFixed(3),y:+v.y.toFixed(3),ax:Math.round(aim.x||0),ay:Math.round(aim.y||0),l,r,sp:playing&&sprintKey,pv:!!me.pov,la:me.pov&&me.la>0?me.la:0},str=JSON.stringify(body),same=str===net.last;
   if(same&&!force&&!(v.x||v.y)&&net.dash<=0&&net.idleT<.25)return;

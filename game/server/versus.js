@@ -7,7 +7,7 @@ const {snapshot,newClient}=require('./sync');
 /* seconds a seat is kept for somebody whose connection dropped */
 const HOLD=25;
 /* what a fighter may do; travelling, shops, quests and the rest belong to the story */
-const ACTS=new Set(['dash','ult','special','ability','use','heal','potion','fast','magic','tonic','cycle','weapon','jump','team','unstuck','sit','ride']);
+const ACTS=new Set(['dash','ult','special','ability','use','heal','potion','fast','magic','tonic','cycle','weapon','jump','team','unstuck','sit','ride','holster','light']);
 const BOTS=['Ash','Bram','Cora','Dune','Ember','Flint','Gale','Hazel','Iris','Jett'];
 module.exports=({rooms,sim,send,err,makeCode,stageInfo,maxRooms,TICK,SNAP_EVERY})=>{
   const L=sim.versusLimits,chars=sim.versusChars,pick=a=>a[Math.random()*a.length|0],own=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
@@ -39,7 +39,7 @@ module.exports=({rooms,sim,send,err,makeCode,stageInfo,maxRooms,TICK,SNAP_EVERY}
   function into(r,m){const c=m.c,p=m.p;c.player=p;c.known=newClient();send(c.ws,Object.assign({t:'joined',vs:1,code:r.code,you:p.id,host:0,char:p.char,x:p.x,y:p.y,cleared:false},sim.versusInfo(r),stageInfo(r)))}
   function start(r){r.members=r.members.filter(m=>m.c||m.ai);if(why(r))return tell(r);
     const n=r.stage||1+(Math.random()*L.stages|0),fac=teams(r)?[1,2].map(s=>facOf(r,s)==='hero'?'Heroes':'Villains'):null;r.members.forEach((m,i)=>{m.tm=teams(r)?m.side:i+1});
-    sim.versusRoom(r,{mode:r.mode,size:r.size,stage:n,players:r.members,fac});r.stageChanged=false;r.tick=0;r.st='play';r.last=null;for(const m of r.members)if(m.c)into(r,m);tell(r);console.log('versus',r.code,'starts',r.mode,'on stage',n)}
+    sim.versusRoom(r,{mode:r.mode,size:r.size,stage:n,players:r.members,fac,wait:process.env.START_COUNT!=='0'});r.stageChanged=false;r.tick=0;r.st='play';r.last=null;for(const m of r.members)if(m.c)into(r,m);tell(r);console.log('versus',r.code,'starts',r.mode,'on stage',n)}
   function finish(r){const V=r.G.pvp;r.last={w:V.win,mode:r.mode,sc:V.sc};r.st='lobby';r.G=null;r.ev=null;r.members=r.members.filter(m=>m.c||m.ai);for(const m of r.members){m.p=null;m.ready=!!m.ai;if(m.c){m.c.player=null;m.c.known=null}}host(r);tell(r)}
   /* an AI player's character: the side's faction, somebody nobody has yet if possible */
   function botChar(r,m){const f=facOf(r,m.side,m),all=teams(r)?chars[f||pick(['hero','villain'])]:chars.hero.concat(chars.villain),left=all.filter(n=>!r.members.some(q=>q.char===n));return pick(left.length?left:all)}

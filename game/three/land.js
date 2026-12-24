@@ -351,6 +351,9 @@ export function declutter(items,th){const CELL=48,grid=new Map(),out=[],rad=p=>p
 export function buildLand(st,th,light=false,pixel=false){
   // story houses block like walls but stand on flat ground: their tiles are no hill (the house itself is a picture)
   if(st.bld&&st.bld.some(v=>v))st=Object.assign({},st,{map:st.map.map((v,i)=>v&&!st.bld[i]?1:0)});
+  // Z-296: the hills people walk up lie flat in the Pixel 3D view. Its camera moves what is z high z up the picture, so a hill stood off its own place and hid whoever was on it;
+  // src/render.js drawHills2D shades them there instead, right where the rules have them
+  if(pixel&&st.hills)st=Object.assign({},st,{hills:null});
   const {MW,MH,T}=st,root=new Group(),shape=landShape(st,th,pixel?.66:1);setKitDetail(light);shape.field=groundField(st,th,shape,light);
   /* st.tops: the ground of the owner's hills (src/pieces.js), models that stand on the land; feet, rain and pieces go by whichever is higher. Not in the Pixel 3D view, which does not draw them */
   const tops=!pixel&&st.tops,over=f=>tops?(x,y)=>{const t=tops(x,y),v=f(x,y);return t>0&&t>v?t:v}:f,mine={z:over(shape.field.z),stand:over(shape.field.stand),water:shape.field.water,wet:shape.field.wet};Object.assign(GROUND,mine);

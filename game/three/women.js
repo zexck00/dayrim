@@ -130,7 +130,7 @@ export const leaves=(J,pa,list)=>{for(const [x,y,z,a,k,c] of list)J.A(pa,[[.8*k,
 /* ---- the way she moves, over the shared poses (poseAnim in voxel.js) and her own walk (GAITS) ---- */
 const X=new Vector3(),Y=new Vector3(),Z=new Vector3(),U=new Vector3(),T=new Vector3(),D=new Vector3(),TO=new Vector3(),MX=new Matrix4(),Q=new Quaternion();
 /* the hand to a point (in the upper body's frame) with the elbow towards the pole (px, py, pz): turns the arm by k, returns how far the elbow bends */
-function reachTo(a,to,px,py,pz,k){const u=FIG.elbow,v=FIG.hand;D.copy(to).sub(a.position);const L=clamp(D.length(),Math.abs(u-v)+.6,u+v-.05);D.normalize();
+export function reachTo(a,to,px,py,pz,k){const u=FIG.elbow,v=FIG.hand;D.copy(to).sub(a.position);const L=clamp(D.length(),Math.abs(u-v)+.6,u+v-.05);D.normalize();
   const A=Math.acos(clamp((u*u+L*L-v*v)/(2*u*L),-1,1)),B=Math.PI-Math.acos(clamp((u*u+v*v-L*L)/(2*u*v),-1,1));
   // the upper arm: from the straight line to the hand, turned by A towards the pole
   T.set(px,py,pz);T.addScaledVector(D,-T.dot(D)).normalize();U.copy(D).multiplyScalar(Math.cos(A)).addScaledVector(T,Math.sin(A));

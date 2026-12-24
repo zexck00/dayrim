@@ -4,8 +4,26 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ## [Unreleased]
 
+### 25 December 2026
+
+- Classic 2D and Pixel 3D have the same castle, barracks and watchtowers as Voxel: the hall with its furniture and fires, the roof that opens when you go in, doors that swing, the hatch on the tower, the glowing spots for the shop, weapons, gym and saving, and the barracks' beds, chests and seats to use with E.
+- Hills in Classic 2D and Pixel 3D look like solid ground. They used to look like plates in the air, and in Pixel 3D they hid whoever stood on them.
+- Settings on the first menu, below Warzone: graphics style, quality (automatic, or pick a level yourself), sound and controls, before you start a game.
+- A countdown, 5, 4, 3, 2, 1, "Game on!", before every game except Relax mode. Nobody can move or be hurt until it ends.
+- R puts your weapon away and draws it again. An attack, the shield or an ability draws it by itself. The shop, gym and travel key at the safehouse is now O.
+- In a party, everybody sees the light of everybody's flashlight.
+- When you pick a character for Warzone, a short line says what their attack and their ability do.
+- All six minions are drawn anew after their cards in every graphics style.
+- Curved blades cut with the inside of the curve, as a real scythe does.
+- There is only one planet or moon in the sky at a time, in the menu pictures too.
+- The bicycle bell in Relax mode rings loud and clear.
+- Buying a skill, a gym upgrade or anything else in the menu keeps the page where you scrolled to.
+
 ### 24 December 2026
 
+- The Crystal Scurrier, the boss of Stage 1, is drawn anew and three times as large, in every graphics style: violet crystals on a cracked, raw shell, sharp crystal legs, dripping fangs and the bones of its victims. You can hit it anywhere on its large body, and its slam and shard spray reach farther with it.
+- Skeletons are drawn anew after their card in every graphics style: bare ribs, a rusty blade and a green light in the eyes. Their jaws drop when they strike.
+- The Clerk is drawn anew after the card: glasses, tie and briefcase, and now and then a look at the watch.
 - Auras no longer hide your character or your aim. Charging, Berserk and the ultimate show a small ring of flames on the ground at your feet, in the same colours as before.
 - Rings, shadows and warnings on the ground follow the land. They used to vanish where the ground rises.
 - The ultimate (B) only strikes villains, minions and bosses. People, animals and friends beside you are not hurt by it any more.

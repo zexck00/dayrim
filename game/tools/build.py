@@ -49,6 +49,13 @@ data+='const TITLE_URLS='+J({k:asset(ti/f,'title-'+k) for k,f in [('words','word
 data+='const LAND_PICS='+J([asset(root/'sprites'/'landscapes'/('land-%d-%s.webp'%(n,v)),'land-%d-%s'%(n,v)) for n in range(1,11) for v in 'ab'])+';\n'
 # the women's cards are repainted by tools/lady-cards.html
 data+='const CARD_ART='+J({**{n:asset(root/'sprites'/'cards-f'/(n.lower().replace(' ','-')+'.webp'),'card-'+n.lower().replace(' ','-')) for n in ('Ranger','Druid','Exorcist','Sage','Prodigy','Gravity Mage','Illusionist','Pyromancer','Phantom','Necromancer','Soul Stealer','Gravity Weaver','Mirror Jester','Toxin Alchemist','Chrono Thief','Void Empress','Swarm Queen','Deep Siren')},**{n:asset(root/'sprites'/'cards-m'/(n.lower().replace(' ','-')+'.webp'),'card-'+n.lower().replace(' ','-')) for n in ('Detective','Vigilante','Guardian','Inventor','Firefighter','Gunslinger','Patriot','Chronomancer','Beastmaster','Voidwalker','Cyborg','Blood Reaper','Shadow Monarch','Puppeteer','Plague Doctor','Mad Scientist','Demon Knight','Mecha Tyrant','Ice Archmage','Ash Shaman','Soul Forger','Cyber Priest')}})+';\n'
+# the bosses modelled anew, pictured from their 3D bodies for the flat views by tools/boss-stills.html (the others are still in the atlas)
+data+='const BOSS_PICS='+J({n:asset(root/'sprites'/'bosses'/(n.lower().replace(' ','-')+'.webp'),'boss-'+n.lower().replace(' ','-')) for n in ('Crystal Scurrier',)})+';\n'
+# villagers and minions drawn anew: all frames of each for the flat views, made from its 3D body by tools/body-pictures.html
+data+='const PEOPLE_PICS='+J({n:asset(root/'sprites'/'people'/(n.lower().replace(' ','-')+'.webp'),'people-'+n.lower().replace(' ','-')) for n in ('Skeleton','Clerk','Bone Goliath','Toxin Grunt','Toxin Enforcer','Voidling','Void Goliath')})+';\n'
+# the castle, the barracks and the watchtowers for the flat views, made from Voxel's own buildings by tools/houses.py
+hs=root/'sprites'/'houses'
+data+='const HOUSE_PICS='+J({k:dict(u=asset(hs/(k+'.webp'),'house-'+k),**v) for k,v in json.loads((hs/'houses.json').read_text()).items()})+';\n'
 # Pictures of the ten stages for the stage select, taken from the game itself in third person
 data+='const STAGE_PICS='+J([asset(root/'sprites'/'stages'/('stage-%d.webp'%i),'stage-%d'%i) for i in range(1,11)])+';\n'
 # crosshairs: the owner's art packed by tools/crosshairs.py (mask, solid and translucent rows)
@@ -115,7 +122,7 @@ data+='const THREE_WORLD_URL='+J(asset(root/'vendor'/'three-world.js','three-wor
 repo=root.parent
 data+='const GAME_VERSION='+J((repo/'VERSION').read_text().strip())+';\n'
 data+='const CHANGELOG_MD='+J((repo/'CHANGELOG.md').read_text())+';\n'
-js=data+''.join((root/'src'/f).read_text()+'\n' for f in ['rig.js','game.js','versus.js','pieces.js','render.js','weather.js','guide.js','bigmap.js','monsters.js','story-map.js','story-data.js','story.js','net.js','effects3d.js','pov.js','povhud.js','select.js','relax.js','views.js','arena.js','vslobby.js','homeapp.js','ui.js'])
+js=data+''.join((root/'src'/f).read_text()+'\n' for f in ['rig.js','game.js','versus.js','pieces.js','render.js','weather.js','guide.js','bigmap.js','monsters.js','story-map.js','story-data.js','story.js','net.js','effects3d.js','houses.js','pov.js','povhud.js','select.js','relax.js','settings.js','views.js','arena.js','vslobby.js','homeapp.js','ui.js'])
 page=(root/'src/page.html').read_text()
 assert '/*GAME*/' in page
 out=page.replace('/*GAME*/','(()=>{\n"use strict";\n'+js+'})();')

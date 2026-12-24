@@ -1956,6 +1956,7 @@ T.FAUNA.kinds={};
  ok(!g.w.lamps.length&&!g.w.props.some(o=>o.t==='lamp')&&g.w.posts.length>2&&T.fireLook().lamp==='OldTown'&&T.fireLook().fl==='inferno','relax mode: every open fire is an Old Town lamp post with the inferno flame ('+g.w.posts.length+')');
  go(5);ok(g.hour===RX.hour&&Math.abs(T.nightness(g.hour)-RX.night)<1e-9,'relax mode: it stays night ('+g.hour+':00), drawn at '+RX.night+' of full dark');
  // walking, and the bike out of reach
+ /* a line east without a tree or a lamp post on it (Z-271): the start is somewhere else every time */for(let k=0;k<24;k++){const q=p.y+(k%2?-1:1)*Math.ceil(k/2)*14;let c=true;for(let d=-20;d<=360&&c;d+=8)c=!T.hardIn(p.x+d,q,p.r+6);if(c){p.y=q;break}}
  flat(p.x,p.y,10,6);const leg=()=>{const x=p.x;go(.3,{x:1});return(p.x-x)/.3},h1=leg();go(1.2,{x:1});const h2=leg();go(.5);const h0=Math.hypot(p.rvx,p.rvy),h3=leg();
  ok(h2>RX.walk*.95&&h2<RX.walk*1.05&&h1<h2*.45,'relax mode: a walk starts heavy and gets easy ('+Math.round(h1)+' then '+Math.round(h2)+' units a second)');
  ok(h0===0&&h3<h2*.45,'relax mode: after a stop the next walk starts heavy again ('+Math.round(h3)+')');go(.6);
@@ -2205,5 +2206,62 @@ T.FAUNA.kinds={};
  use(p,tree);use(p,tree);ok(!eat().length,'pieces: apples that grow back are only for show');
  const bad=[];for(let n=1;n<=10;n++){T.playStage(R,n);let gold=0,fruit=0;for(const o of T.pieces()){const m=T.PC_GIVE[o.id];if(!m)continue;if(!T.PC[o.id]||T.PC[o.id].k!=='two')bad.push(o.id);gold+=m.gold?m.gold+n:0;fruit+=m.n||0}if(gold<20||gold>80||!fruit||fruit>8)bad.push(n+': '+gold+' gold, '+fruit+' fruit')}ok(!bad.length,'pieces: every stage has a little gold and fruit, never much'+bad.join(', '));
  T.playStage(R,1);{const g=G(),a=T.pieces().find(o=>o.id==='AppleTree'),gold=p.gold,give=()=>{g.loot=[];T.pcGift(p,a);T.pcGift(p,{id:'IronBoundChest'});return g.loot.length+(p.gold-gold)};g.relax={};const calm=give();g.relax=null;const sw=g.swarm;g.swarm={};const swarm=give();g.swarm=sw;ok(calm===0&&swarm===0&&give()===22,'pieces: relax mode and the Swarm have no such gifts')}}
+
+/* Z-285: the Crystal Scurrier is three times its size. Its body takes hits as large as it looks, but it still walks where it did */
+{const R=mk(),p=s.createRoom(R,'Vigilante',null,'Big');T.enter(R);const g=G();g.enemies=[];g.gate.open=true;g.killsStage=15;T.summonBoss();const b=g.boss;p.s.maxHp=p.hp=99999;
+ ok(b.r===90&&b.wr===30&&b.ah===288,'big boss: the Scurrier is 288 high and 90 round, and walks as if it were 30 round');
+ {const st=T.STAGES;ok(st.filter(q=>q.big).every(q=>q.wr&&q.wr<q.r&&q.ah>=250),'big boss: every boss made larger keeps a smaller size for walking')}
+ flat(b.x,b.y,16,10);const W=g.w,cy=b.y/40|0,cx=(b.x/40|0)+4;for(let j=cy-6;j<=cy+6;j++)if(Math.abs(j-cy)>1)W.map[j*MW_+cx]=1;b.y=(cy+.5)*40;const x0=b.x;for(let i=0;i<120;i++)T.moveStep(b,3,0);
+ ok(b.x-x0>300,'big boss: it goes through a gap three tiles wide ('+Math.round(b.x-x0)+' units)');
+ for(let j=cy-6;j<=cy+6;j++)W.map[j*MW_+cx]=0;const h=b.hp;p.x=b.x-120;p.y=b.y;p.face=0;const near=T.dist?T.dist(p,b):Math.hypot(p.x-b.x,p.y-b.y);ok(near>100&&near-b.r<40,'big boss: beside its legs you are '+Math.round(near)+' from its middle but '+Math.round(near-b.r)+' from its body');
+ /* a real blow with the fists, whose reach alone ends far from its middle */p.weapon='fists';T.recalc(p);for(let i=0;i<40&&b.hp>=h;i++){b.x=p.x+120;b.y=p.y;b.act='walk';b.actT=9;b.tel=null;p.hp=99999;p.input.x=p.input.y=0;p.input.ax=b.x;p.input.ay=b.y-20;p.input.l=i%12<8;p.input.s=i;s.step(R,1/30);R.ev.length=0}ok(b.hp<h,'big boss: and a blow with the fists reaches it there')}
+
+/* Z-289: the weapon away and in hand (R, owner 2026-12-24) */
+{const sync=require('./sync'),R=mk(),p=s.createRoom(R,'Shadow Monarch',null,'Hol'),q=s.addPlayer(R,'Cyborg',null,'Two');T.enter(R);const g=G();g.enemies=[];g.npcs=[];g.spawnT=g.villT=1e9;p.x=g.safe.x;p.y=g.safe.y+400;flat(p.x,p.y,12,8);p.inv=q.inv=1e9;q.x=p.x+20;q.y=p.y+60;
+ const run=k=>{for(let i=0;i<k;i++){s.step(R,1/30);R.ev.length=0}},foe=()=>{const e=T.spawnMob(0,{x:p.x+50,y:p.y},false);Object.assign(e,{sp:0,cd:99,hp:1e7,maxHp:1e7,stunT:99});g.enemies=[e];p.input.ax=e.x;p.input.ay=e.y-22;return e},press=()=>{p.actions.push({n:'holster'});run(1)};
+ run(2);press();ok(p.hol===1&&p.holT>.5,'holster: R puts the weapon away');const c=sync.newClient();sync.snapshot(R,q,c,1);press();ok(p.hol===1,'holster: a second press while the hand is on its way changes nothing');run(30);ok(p.hol===1&&p.holT===0,'holster: and there it stays');
+ press();ok(p.hol===0&&/"hol":0/.test(JSON.stringify(sync.snapshot(R,q,c,2))),'holster: R draws it again, and the others see it');run(30);
+ press();run(30);let e=foe(),h=e.hp;p.input.l=true;run(1);p.input.l=false;ok(p.hol===0&&e.hp===h,'holster: a click draws it first');run(12);const one=h-e.hp;run(20);ok(one>0&&h-e.hp===one,'holster: and strikes once when it is in the hand ('+Math.round(one)+' damage)');
+ press();run(30);e=foe();h=e.hp;p.input.l=true;run(40);p.input.l=false;ok(p.hol===0&&e.hp<h,'holster: holding the button does the same, and goes on to charge');run(40);
+ press();run(30);p.input.r=true;run(1);ok(p.guard&&p.hol===0,'holster: the shield draws it');p.input.r=false;run(20);
+ p.weapons.push('knife');press();run(30);p.actions.push({n:'cycle',v:1});run(1);ok(p.hol===0,'holster: and so does another weapon');run(30);p.weapon='sword';
+ p.atkT=.2;press();ok(!p.hol,'holster: not in the middle of a blow');p.atkT=0;run(20);press();run(5);T.enter(R);T.playerDown(p);ok(!p.hol&&!p.holT,'holster: who goes down has it in hand again');
+ q.weapon='fists';q.actions.push({n:'holster',v:{a:1}});run(1);ok(!q.hol,'holster: bare hands have nothing to put away')}
+
+/* Z-292: a flashlight is seen by everybody in the room (owner 2026-12-24) */
+{const sync=require('./sync'),R=mk(),p=s.createRoom(R,'Detective',null,'Light'),q=s.addPlayer(R,'Ranger',null,'Two');T.enter(R);G().enemies=[];const run=k=>{for(let i=0;i<k;i++){s.step(R,1/30);R.ev.length=0}},c=sync.newClient(),of=()=>{const m=sync.snapshot(R,q,c,1).p,d=m&&m[0].find(o=>o.id===p.id);return d&&d.tor};
+ of();p.actions.push({n:'light',v:true});run(1);ok(p.tor===1&&of()===1,'flashlight: the others are told that it is on');p.actions.push({n:'light',v:false});run(1);ok(of()===0,'flashlight: and that it is off again');
+ for(const v of [1,'on',null,{},[true]])p.actions.push({n:'light',v});run(1);ok(p.tor===0,'flashlight: nonsense changes nothing');ok(!('tor' in s.saveOf(p)),'flashlight: it is not part of a save')
+ ;ok(['holster','light'].every(a=>new RegExp("ACTS=new Set\\([^)]*'"+a+"'").test(require('fs').readFileSync(require('path').join(__dirname,'versus.js'),'utf8'))),'flashlight, holster: both work in Warzone too')}
+
+/* Z-294: 5, 4, 3, 2, 1, Game on! before every game but Relax (owner 2026-12-24) */
+{const sync=require('./sync'),R={},p=s.createRoom(R,'Detective',null,'Count',{count:true}),run=t=>{for(let i=0;i<Math.round(t*30);i++){s.step(R,1/30);R.ev.length=0}},c=sync.newClient(),cn=()=>{const g=sync.snapshot(R,p,c,1).g;if(g&&g.cn!==undefined)seen=g.cn;return seen};let seen;T.enter(R);const g=G(),x=p.x,y=p.y;
+ ok(g.count===5&&cn()===5,'count: an online room starts at 5');Object.assign(p.input,{x:1,y:0});run(1);ok(cn()===5,'count: it waits until the picture is up');p.input.s=2;
+ g.enemies=[];const e=T.spawnEnemy?T.spawnEnemy(p.x+60,p.y):null,hp=p.hp;const said=[];for(let i=0;i<4;i++){run(i?1:1.1);said.push(cn())}ok(said.join()==='4,3,2,1','count: then 4, 3, 2, 1, a second each');ok(p.x===x&&p.y===y&&p.hp===hp&&g.count>0,'count: nobody walks or is hurt meanwhile');
+ p.actions.push({n:'dash'});run(.5);ok(p.actions.length===1,'count: what was asked for waits');run(.7);ok(cn()===0&&!(g.count>0)&&p.actions.length===0,'count: then the game is on');run(.5);ok(p.x>x+20,'count: and everybody can walk');
+ const R2={};s.createRoom(R2,'Detective',null,'None');T.enter(R2);ok(!(G().count>0),'count: only a real server and the menus start it');
+ const R3={},q=s.createRoom(R3,'Detective',null,'Slow',{count:true});T.enter(R3);for(let i=0;i<30*14;i++){s.step(R3,1/30);R3.ev.length=0}ok(!(G().count>0)&&q.input.s===0,'count: somebody who never answers does not hold it for good');
+ const src=f=>require('fs').readFileSync(require('path').join(__dirname,'..','src',f),'utf8');ok((src('select.js').match(/setMode\('play'\);startCount\(\)/g)||[]).length===2&&/setMode\('play'\);startCount\(\)/.test(src('game.js'))&&/setMode\('play'\);startCount\(\)/.test(src('story.js'))&&!/startCount/.test(src('relax.js'))&&T.VERSUS.count===5,'count: a new game, a saved one, the Swarm, a story and Warzone have it, Relax has not')}
+
+/* Z-293: Warzone says in a few words what everybody's attack and ability do (owner 2026-12-24) */
+{const src=require('fs').readFileSync(require('path').join(__dirname,'..','src','vslobby.js'),'utf8'),A=new Function('return'+src.match(/const VS_ATK=(\{[^]*?\});/)[1])(),B=new Function('return'+src.match(/const VS_ABL=(\{[^]*?\});/)[1])(),all=s.versusChars.hero.concat(s.versusChars.villain),no=all.filter(c=>{const a=A[T.weaponOf(c)],b=B[c]||B[T.ABILITIES[c].fx];return!a||!b||a.length>60||b.length>72});ok(all.length===40&&!no.length,'warzone hints: all 40 characters have one for the attack and one for the ability, each short'+(no.length?': '+no:''))}
+
+/* Z-295: the castle, the barracks and the watchtowers in Classic 2D and Pixel 3D are pictures of Voxel's own (owner 2026-12-25) */
+{const fs=require('fs'),path=require('path'),dir=path.join(__dirname,'..','sprites','houses'),P=JSON.parse(fs.readFileSync(path.join(dir,'houses.json'),'utf8')),want=['icons'];for(const f of ['hero','villain']){want.push('castle-'+f,'keep-'+f,'tower-'+f,'lone-'+f,'bunk-out-'+f);for(let i=1;i<=10;i++)want.push('bunk-'+f+'-'+i)}
+ ok(want.every(k=>P[k]&&fs.existsSync(path.join(dir,k+'.webp')))&&Object.keys(P).length===want.length,'houses: a sheet for every building, side and stage');
+ /* the size of a webp, from its header */const size=k=>{const b=fs.readFileSync(path.join(dir,k+'.webp')),t=b.toString('latin1',12,16);return t==='VP8X'?[1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)]:t==='VP8L'?(v=>[1+(v&16383),1+(v>>>14&16383)])(b.readUInt32LE(21)):[b.readUInt16LE(26)&16383,b.readUInt16LE(28)&16383]};
+ const bad=want.filter(k=>{const [w,h]=size(k);return Object.values(P[k]).some(L=>Array.isArray(L)&&L.some(c=>Array.isArray(c)&&c.length===7&&(c[0]<0||c[1]<0||c[0]+c[2]>w||c[1]+c[3]>h)))});ok(!bad.length,'houses: every piece lies on its sheet '+bad.join());
+ ok(want.filter(k=>k!=='icons'&&!k.startsWith('bunk-')).every(k=>P[k].in.length&&P[k].out.length)&&want.filter(k=>/^bunk-\w+-\d/.test(k)).every(k=>P[k].in.length&&!P[k].out),'houses: an open and a closed view of each');
+ const H=T.HAVEN;ok(['castle-hero','castle-villain','keep-hero','keep-villain'].every(k=>{const hx=k[0]==='c'?H.w/2:210,L=P[k].st;return L.map(q=>q[0]).sort().join()==='gym,save,shop,weapons'&&L.every(q=>Math.abs(q[1])<hx-10&&Math.abs(q[2])<hx-10&&P.icons[q[0]])}),'houses: the four glowing spots are inside the hall, each with its icon');
+ ok(['castle-hero','castle-villain'].every(k=>'g1,g2,g3,g4,b1,b2,b3,b4'.split(',').every(q=>P[k][q].length))&&['bunk-out-hero','bunk-hero-1','bunk-villain-10'].every(k=>P[k].d1.length&&P[k].d2.length)&&['tower-hero','lone-villain'].every(k=>P[k].h1.length),'houses: the doors and the hatch have their open pictures');
+ const src=f=>fs.readFileSync(path.join(__dirname,'..','src',f),'utf8'),e=src('effects3d.js');ok((e.match(/=houseDoors\(/g)||[]).length+(src('houses.js').match(/=houseDoors\(/g)||[]).length===2&&(e+src('houses.js')).match(/=houseStep\(/g).length===2,'houses: doors and spots work by the same code in every style');ok(/!\(vxOn\(\)\|\|HP\.room/.test(src('story.js')),'houses: E works on the furniture of the barracks in every style');ok(!/t:'house'/.test(src('houses.js'))&&/o\.t==='hpic'\)\{hpDraw/.test(src('render.js')),'houses: the houses of a story village keep their own drawing')}
+/* Z-296: a hill in the flat pictures is the shade of its real height, right where the rules have it (owner 2026-12-25) */
+{const src=require('fs').readFileSync(require('path').join(__dirname,'..','src','render.js'),'utf8'),a=src.indexOf('const HILL_2D='),b=src.indexOf('function drawHills2D()');ok(a>0&&b>a,'hills: found in render.js');
+ const make=new Function('document','W3','G',src.slice(a,b)+';return{hillPic,HILL_2D}'),doc={createElement:()=>{const c={getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:d=>{c.d=d.data}})};return c}},R={};s.createRoom(R,'Detective',null,'Hill');T.enter(R);let n0=0,off=0,lit=0,dark=0,far=0;
+ for(let st=1;st<=10;st++){if(G().stage!==st)T.enterStage(st);const g=G(),{hillPic,HILL_2D:K}=make(doc,{d3:0},g),bg=g.w.biome;if(!bg)continue;for(const h of g.w.hills){const at=(x,y)=>Math.abs(x-h.x)<h.a&&Math.abs(y-h.y)<h.b&&!T.pcTop(x,y)?T.hillZ(x,y):0/* without the owner's own near it */,o=hillPic(h,at,h.a,h.b),W=o.cv.width,px=(x,y)=>{const i=(Math.floor((y-o.y)/K.c)*W+Math.floor((x-o.x)/K.c))*4;return[o.cv.d[i],o.cv.d[i+3]]};n0++;
+   for(let k=0;k<72;k++){const an=k/72*Math.PI*2,rim=1.02,x=h.x+Math.cos(an)*h.a*rim,y=h.y+Math.sin(an)*h.b*rim;if(T.hillZ(x,y)<=0&&Math.sin(an)<-.2&&px(x,y)[1]>0)off++}
+   let nw=0,se=0;for(let j=0;j<o.cv.height;j++)for(let i=0;i<W;i++){const x=o.x+(i+.5)*K.c,y=o.y+(j+.5)*K.c,al=o.cv.d[(j*W+i)*4+3],dx=(x-h.x)/h.a,dy=(y-h.y)/h.b,r=Math.hypot(dx,dy);if(!al)continue;if(r>1&&(r-1)*Math.min(h.a,h.b)>70&&!g.w.hills.some(q=>q!==h&&Math.hypot((x-q.x)/q.a,(y-q.y)/q.b)<1.3))far++;const v=o.cv.d[(j*W+i)*4]>parseInt(bg.g[0].slice(1,3),16)?al:-al;if(r<1&&dx+dy<-.5)nw+=v;if(r<1&&dx+dy>.5)se+=v}
+   if(nw>0)lit++;if(se<0)dark++}}
+ ok(n0>=20,'hills: all ten stages have theirs ('+n0+')');ok(off===0&&far===0,'hills: nothing is drawn north of a hill or far off it ('+off+', '+far+')');ok(lit===n0&&dark===n0,'hills: lit from the north-west, dark in the south-east ('+lit+', '+dark+' of '+n0+')');ok(/pcHills\(n\)\)put\(/.test(src),"hills: the owner's own hills are drawn too")}
 
 console.log('\n'+n+' checks passed');

@@ -41,7 +41,7 @@ function tpEdge(dt){if(cineAny()||TP.cx===null||tpLocked()||!tpWant()||G.mode!==
 /* Who the crosshair is on: the nearest living enemy whose body, as drawn, is under it (with a little help for small, far ones),
    within reach and not behind a wall. Its size on screen comes from its feet and the top of its head. */
 const povVox=k=>FX3.layer&&FX3.layer.voxTop&&FX3.layer.voxTop(k);
-const povTop=e=>(e.kind==='boss'||e.art?TP_BIG.boss*(povVox('boss:'+e.art)||e.ah||100):(povVox(e.mob?'rig:'+e.name:vxFoeKey(e))||52)*1.55*(e.mob==='strong'?MINION_SIZE:1))*vxBodyK();
+const povTop=e=>(e.kind==='boss'||e.art?TP_BIG.boss*(povVox('boss:'+e.art)*vxBig(e)||e.ah||100):(povVox(e.mob?'rig:'+e.name:vxFoeKey(e))||52)*1.55*(e.mob==='strong'?MINION_SIZE:1))*vxBodyK();
 /* can a shot of this player get there? From the watchtower it goes down over the walls and hills */
 const povSees=(p,e)=>p.fz>0?!losHigh(p,e,p.fz+POVK.hand,foeTall(e)*.55):losWalls(p,e);
 function povPick(sx,sy,reach,more=0){const p=G.p,C=W3.f.cam;let best=null,bd=1e9;for(const e of G.enemies){if(e.dead||e.buried||!foeAlive(e))continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d>reach+(e.r||14))continue;

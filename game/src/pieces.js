@@ -251,9 +251,9 @@ function hardGap(s,x,y){const dx=x-s.x,dy=y-s.y;if(Math.abs(dx)>s.R+HARD.margin|
 const hardIn=(x,y,a)=>{const L=hardNear(x,y);return!!L&&L.some(s=>{if(hardGone(s))return false;const g=hardGap(s,x,y);return!!g&&g[0]<a})};
 const hardFree=e=>e.fz>0||e.cl>0||e.buried||e.az>0||e.z>30||e.k==='butterfly'||e.kind==='boss'||(e.r||12)>=HARD.big||e.grab>0||!!e.stats&&(batForm(e)||riding(e));
 /* somebody has gone from (ox,oy) to where they are: back out of whatever is there (moveStep in game.js) */
-function hardStop(e,ox,oy){const L=hardNear(e.x,e.y);if(!L||hardFree(e))return;const b=Math.min(HARD.top,(e.r||12)*HARD.body),B=G.relax&&e===G.p&&G.relax.bike,bike=!!B&&!!B.rider,z=(e.lz||0)+(bike?B.z||0:0),led=!e.stats||!!e.ai||!!e.pet||!!e.summon||bike;
+function hardStop(e,ox,oy){const L=hardNear(e.x,e.y);if(!L||hardFree(e))return;const b=Math.min(HARD.top,(e.wr||e.r||12)*HARD.body),B=G.relax&&e===G.p&&G.relax.bike,bike=!!B&&!!B.rider,z=(e.lz||0)+(bike?B.z||0:0),led=!e.stats||!!e.ai||!!e.pet||!!e.summon||bike;
   for(const s of L){if(z>s.h-4||hardGone(s))continue;const g=hardGap(s,e.x,e.y);if(!g||g[0]>=b)continue;const w=hardGap(s,ox,oy),was=w?w[0]:99,out=was>b-1,k=out?b-g[0]:Math.min(HARD.out,b-g[0]),nx=g[1],ny=g[2];let X=e.x+nx*k,Y=e.y+ny*k;
-    const ok=(x,y)=>!blocked(x,y,e.r||12)&&wetAt(x,y)===wetAt(ox,oy);
+    const ok=(x,y)=>!blocked(x,y,e.wr||e.r||12)&&wetAt(x,y)===wetAt(ox,oy);
     if(led&&out){/* round it, always the same way while it lasts: the way one was going, or to its nearer end */const mx=e.x-ox,my=e.y-oy,l=Math.hypot(mx,my),t=my*nx-mx*ny,at=(e.y-s.y)*nx-(e.x-s.x)*ny;
       if(mx*nx+my*ny<0&&l>.01){if(!(G.t-e.hdT<.7))e.hd=Math.abs(t)>l*.3?Math.sign(t):Math.abs(at)>2?Math.sign(at):Math.round(ox+oy)&1?1:-1;else if(Math.abs(t)>l*.8)e.hd=Math.sign(t);e.hdT=G.t;const q=e.hd*l*HARD.round-t,x=X-ny*q,y=Y+nx*q;if(ok(x,y)){X=x;Y=y}else e.hd=-e.hd}}
     if(ok(X,Y)){e.x=X;e.y=Y}else if(out){e.x=ox;e.y=oy;return}}

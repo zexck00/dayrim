@@ -232,6 +232,8 @@ Life thresholds below are the percent of life left when the phase begins. "Team 
 
 ### Stage 1: Crystal Scurrier (fast insect)
 
+Since 2026-12-24 it is three times its first size (owner's request, Z-285). Its attacks start at the edge of the larger body; life, damage and timing are the same.
+
 | Phase | Attacks |
 |---|---|
 | 100% | **Skitter Rush:** charge along a marked line. **Shard Spray:** cone of crystals. |
@@ -695,6 +697,10 @@ The owner asked for these during playtesting on dev. They change the design abov
 - **First person and the bicycle (2026-12-24, owner requests):** the keys move you and the cursor only looks, and forward is where you look, in Relax mode too. On the bicycle the view returns to the front softly after a moment. From above and in the cinematic view the cursor steers nothing: only the keys or the stick do.
 - **The flashlight (2026-12-24, owner request)** works in Classic 2D, Pixel 3D and Voxel, in every view, and in Relax mode. It is light only: enemies don't notice it. It does not open the dark of a last boss's "lights out" in the flat views, because finding the light is that attack's point.
 - **Pixel 3D's light (2026-12-24, owner request):** brighter and clearer than Voxel on purpose. Its small set of colours turned dim greens into purple and brown. The Midnight Warrens stay darker than other stages, but you can make out the ground.
+- **Buildings and hills in the flat styles (2026-12-25, owner requests):** Classic 2D and Pixel 3D show the same castle, barracks and watchtowers as Voxel, and they work the same way. Hills are shaded ground there; heroes on them are not drawn higher, so that aiming stays exact.
+- **The start of a game (2026-12-24, owner request):** 5, 4, 3, 2, 1, "Game on!" before every game but Relax mode. Nobody moves or is hurt until it ends.
+- **The weapon (2026-12-24, owner request):** R puts it away and draws it. It is a look only: an attack, the shield or an ability draws it without delay. The shop key moved to O for it.
+- **Flashlights (2026-12-24, owner request):** everybody in a party sees everybody's light.
 - **The round picture (2026-12-24, owner request)** opens Skills. Not in a Warzone match, where nobody trains, and not in Relax mode.
 - **Heavy things block the way (2026-12-24, owner request):** on the ten stage maps nobody walks through tree trunks, big rocks, logs, lamp posts, open fires, ruins or heavy furniture. Enemies and AI teammates walk round them, a high jump goes over low ones, and bosses and very big enemies are not stopped. Shots still pass, so nobody can hide behind a tree from marksmen. Bushes, grass, seats and beds let everybody through.
 - **The ultimate (2026-12-24, owner request)** strikes villains, minions and bosses only. People, animals and friends are spared.

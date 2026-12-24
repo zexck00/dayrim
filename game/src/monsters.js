@@ -28,7 +28,7 @@ function drawBossUlt(f){const a=AURA[f.art],col=a?a.c:'255,90,80',q=1-f.t/f.m,in
   ctx.translate(sl,0);ctx.beginPath();ctx.moveTo(-40,by+36);ctx.lineTo(W+40,by-36);ctx.lineTo(W+40,by+bh-36);ctx.lineTo(-40,by+bh+36);ctx.closePath();
   const g=ctx.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba('+col+',.95)');g.addColorStop(.5,'rgba(24,8,12,.97)');g.addColorStop(1,'rgba(8,2,6,.97)');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#cfd4dc';ctx.lineWidth=3;ctx.stroke();
   // the boss's own picture breaks out of the banner, head and all
-  const art=CAST[f.art],ph=Math.min(bh*1.45,H*.62),pw=art?art.w/art.h*ph:ph,shake=reduced?0:Math.sin(q*90)*3;if(art&&ATLAS.complete){ctx.imageSmoothingEnabled=true;ctx.drawImage(ATLAS,art.x,art.y,art.w,art.h,W*.03+shake,cy-ph*.6,pw,ph)}
+  const art=CAST[f.art]&&bossArt(f.art),ph=Math.min(bh*1.45,H*.62),pw=art?art.w/art.h*ph:ph,shake=reduced?0:Math.sin(q*90)*3;if(art&&ATLAS.complete){ctx.imageSmoothingEnabled=true;ctx.drawImage(art.img,art.x,art.y,art.w,art.h,W*.03+shake,cy-ph*.6,pw,ph)}
   const tx=W*.04+pw*.9,maxW=W-tx-24,sz=Math.min(58,Math.max(22,maxW/Math.max(8,f.move.length)*1.5));ctx.textAlign='left';
   ctx.font='900 '+Math.round(sz*.38)+'px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.fillStyle='#ff8f80';ctx.fillText('FINAL ATTACK',tx,cy-sz*.75,maxW);
   ctx.font='900 '+Math.round(sz)+'px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.lineWidth=6;ctx.strokeStyle='rgba(12,4,4,.9)';ctx.strokeText(f.move,tx,cy+sz*.2,maxW);const tg=ctx.createLinearGradient(0,cy-sz*.6,0,cy+sz*.3);tg.addColorStop(0,'#ffffff');tg.addColorStop(1,'#b9c0cb');ctx.fillStyle=tg;ctx.fillText(f.move,tx,cy+sz*.2,maxW);
