@@ -17,6 +17,7 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 - Curved blades cut with the inside of the curve, as a real scythe does.
 - There is only one planet or moon in the sky at a time, in the menu pictures too.
 - The bicycle bell in Relax mode rings loud and clear.
+- The flying bicycle always comes down when you press E beside the watchtower. Now and then it hung in the air there.
 - Buying a skill, a gym upgrade or anything else in the menu keeps the page where you scrolled to.
 
 ### 24 December 2026

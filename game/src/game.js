@@ -3437,8 +3437,10 @@ const wrapTo=a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI;
 /* something solid on the way within t seconds; and close to the edge of the map, heading out */
 function relaxAhead(b,t){const c=Math.cos(b.a),s=Math.sin(b.a),l=b.v*t;for(let d=20;d<=l;d+=20)if(blocked(b.x+c*d,b.y+s*d,16))return true;return false}
 function relaxEdge(b){const m=(RELAX.fly.edge+3)*T,x=b.x+Math.cos(b.a)*b.v,y=b.y+Math.sin(b.a)*b.v;return x<m||y<m||x>MW*T-m||y>MH*T-m}
-/* the nearest open ground to come down on, inside the edge it may not fly past */
-function relaxLandSpot(b){const m=RELAX.fly.edge*T,cx=MW*T/2-b.x,cy=MH*T/2-b.y,d=Math.hypot(cx,cy)||1;let q=null;for(let k=0;k<30;k++){q=freeSpot(b.x+cx/d*k*T,b.y+cy/d*k*T,16);if(q.x>=m&&q.y>=m&&q.x<=MW*T-m&&q.y<=MH*T-m)break}return q}
+/* the nearest open ground to come down on, inside the edge it may not fly past and outside the ring the watchtower pushes it out of
+   (a place inside that ring held it in the air for ever, Z-298). Beside the tower it looks away from it first */
+function relaxLandSpot(b){const m=RELAX.fly.edge*T,cx=MW*T/2-b.x,cy=MH*T/2-b.y,d=Math.hypot(cx,cy)||1,w=G.tw,R=WATCH.r+24,ex=w?b.x-w.x:0,ey=w?b.y-w.y:0,e=Math.hypot(ex,ey)||1,ways=w&&e<R?[[ex/e,ey/e],[cx/d,cy/d]]:[[cx/d,cy/d]];let q=null;
+  for(const [ux,uy] of ways)for(let k=0;k<30;k++){q=freeSpot(b.x+ux*k*T,b.y+uy*k*T,16);if(q.x>=m&&q.y>=m&&q.x<=MW*T-m&&q.y<=MH*T-m&&!(w&&Math.hypot(q.x-w.x,q.y-w.y)<R))return q}return q}
 function bikeStep(p,b,dt,inp){const F=RELAX.bike,L=RELAX.fly,Q=RELAX.water,air=b.z>0,wet=!air&&!(b.hop>0)&&wetAt(b.x,b.y),held=b.mount>0||b.off||b.mateT>0;b.mateT=Math.max(0,(b.mateT||0)-dt);let push=!held&&Math.hypot(inp.x,inp.y)>.1,da=0;
   const tap=!!inp.up&&!b.upWas;b.upWas=!!inp.up;b.tapT=Math.max(0,(b.tapT||0)-dt);
   if((tap||inp.fly)&&!held){b.taps=inp.fly?L.taps:(b.tapT>0?b.taps||0:0)+1;b.tapT=L.tapGap;if(b.taps>=L.taps){b.taps=0;if(b.mate&&!b.fly&&!b.landing){b.fly=true;b.up=false;b.flyT=b.upT=b.glT=0;b.vz=b.cv=0}}}
