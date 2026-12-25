@@ -3447,6 +3447,10 @@ const RELAX={hour:22,night:.62,walk:120,run:1.5,/* the speeds are the owner's (2
      rolling forward this fast without a push; flare: near the ground it falls no faster than this times its height, plus touch; look: seconds it
      looks ahead for trees; roll: seconds until its brakes bite after touching down; low: from here up it is clear of the shores and their borders */
   fly:{top:240,climb:85,sink:66,level:3,glide:34,float:2.5,fade:8,cruise:110,rise:42,riseT:1.9,open:1,taps:3,tapGap:.45,ceil:460,clear:70,look:1.3,edge:8,ease:1.3,turn:1.3,drift:70,flare:.7,touch:5,roll:1.6,low:12},
+  /* how the bike tilts in the air, in radians (owner 2026-12-26: never straight as on a road, but up or down a bit). It climbs with its front up, at least up, at most most; let go of
+     Space and it comes level, stays so until level seconds have gone by, then tips down over tip seconds, to down. dive: with Shift; hold: this much of it while trees below keep it from
+     sinking; soft: how gently it follows; near the ground (under near) it levels out and lifts its front to land */
+  tilt:{up:.12,most:.26,down:.18,dive:.24,level:3.5,tip:6,hold:.5,soft:2.2,near:80},
   /* water (owner 2026-12-22): the bike hops over the shore by itself, in and out, and is slower in the water; off it, C1 and C2 swim and can climb
      on again. bike, foot: their share of the speed on land; drag: how fast the water takes the rest off; hop: seconds in the air, hopV: at least
      this fast over the shore, gap: seconds before the next hop; on: seconds to get round to the saddle in the water */
@@ -3576,7 +3580,9 @@ function bikeStep(p,b,dt,inp){const F=RELAX.bike,L=RELAX.fly,Q=RELAX.water,air=b
   b.x=p.x;b.y=p.y;p.fz=b.z;p.bike=true;p.moving=false;p.sprint=false;p.moveA=p.face=b.a;
   // for drawing: pedals turn while pushing on the ground (or climbing), wheels with the speed; it leans into turns and tips up as it climbs
   if(push&&!b.back&&(!air||b.vz>10))b.ped+=dt*(2+b.v/60);b.spin+=b.v*dt/9;
-  b.bank+=(clamp(-b.turnV*b.v/1100,-.45,.45)-b.bank)*Math.min(1,dt*5);b.pitch+=(clamp(b.vz/300,-.22,.26)+(b.fly&&b.vz<-2?.13*(1-relaxSoft(b.z/55)):0)-b.pitch)*Math.min(1,dt*2)}
+  b.bank+=(clamp(-b.turnV*b.v/1100,-.45,.45)-b.bank)*Math.min(1,dt*5);{const w=RELAX.tilt.soft;b.pitchV=(b.pitchV||0)+((bikeTilt(b,inp)-b.pitch)*w*w-2*w*(b.pitchV||0))*Math.min(dt,.05);b.pitch+=b.pitchV*Math.min(dt,.05)}}
+function bikeTilt(b,inp){const K=RELAX.tilt;if(!b.fly||!b.up)return 0;const up=clamp(b.vz/300,0,K.most);if(!(b.glT>0))return Math.max(up,K.up*relaxSoft(b.upT/1.4));
+  const dn=inp.down||b.landing?K.dive:K.down*relaxSoft((b.glT-K.level)/K.tip);return up-(up>.02?0:dn*(K.hold+(1-K.hold)*clamp(-b.vz/15,0,1))*relaxSoft(b.z/K.near))+(b.vz<-2?.13*(1-relaxSoft(b.z/55)):0)}
 /* C2 gets on: she counts as on the bike at once, and it stands still while she climbs (b.mateT), from the side she stands on (m.side: 1 its left) */
 function relaxSeat(){const R=G.relax,m=R.mate,b=R.bike;b.mateOff=false;b.mateT=b.z>0?0:RELAX.mate.on;m.side=(m.x-b.x)*Math.sin(b.a)-(m.y-b.y)*Math.cos(b.a)>0?1:-1;m.boardT=0;m.seat=true;m.follow=true;b.mate=true;m.moving=false;if(!R.together){R.together=true;R.cue=R.cue||'together'}}
 function relaxDropMate(){const R=G.relax,b=R.bike,m=R.mate,k=relaxBodyK(),o=bikeSpot(b,-RELAX.mate.behind*k,-RELAX.mate.side*k),q=freeSpot(o.x,o.y,9);b.mate=b.mateOff=false;b.mateT=0;m.dx=Math.cos(b.a);m.dy=Math.sin(b.a);m.seat=false;m.z=0;m.v=0;m.x=q.x;m.y=q.y}

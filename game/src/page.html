@@ -982,6 +982,11 @@ body{background:#000;color:var(--bone)}
 .screen:has(>#land:not([hidden]))>.sound{display:none!important}
 .md-nav b{background:none;color:#fff;-webkit-text-fill-color:#fff;filter:none!important;text-shadow:0 1px 2px #000,0 0 10px rgba(0,0,0,.55)}.splash .pg-t{background:linear-gradient(#fff,#dfe3ea)!important;-webkit-background-clip:text!important;background-clip:text!important;filter:drop-shadow(0 1px 1px #000) drop-shadow(0 2px 7px rgba(0,0,0,.85))}.splash .pg-l{background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.85))}.splash .pg-l::after{background:#fff;box-shadow:0 0 5px #000}
 .md-nav button{background:rgba(11,13,17,.5)!important}.md-nav button:hover,.md-nav button:focus-visible{background:rgba(26,30,37,.68)!important}.md-ver{background:rgba(11,13,17,.42)!important}
+/* Changelog and, below it, Credits: small buttons and small print (owner request 2026-12-26) */
+.md-foot{align-items:center}.md-small{display:flex;flex-direction:column;align-items:center;gap:4px}.md-small .md-ver{padding:4px 11px;gap:6px}.md-small .md-ver span{font-size:11px}.md-small .md-ver small{font-size:9px}
+.fingers .md-small{gap:10px}.fingers .md-small .md-ver::after{inset:-5px -14px}
+.mp-log h3{font-size:16px;margin:12px 0 4px}.mp-log h4{font-size:13px;margin:9px 0 3px}.mp-log h5{font-size:11px}.mp-log li,.mp-log p{font-size:12px;line-height:1.45;margin-bottom:4px}.mp-log code{font-size:11px}
+.mp-log ol{margin:0 0 8px;padding-left:20px}.mp-log a{color:#dfe6f2;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 .vl.vl-menu{background:linear-gradient(180deg,rgba(5,6,8,.52),rgba(5,6,8,.2) 26%,rgba(5,6,8,.2) 62%,rgba(5,6,8,.62))}.vl-menu .vl-card{background:linear-gradient(180deg,rgba(14,16,21,.52),rgba(6,7,9,.64))}.vl-menu .vl-card p,.vl-menu .vl-rooms p,.vl-menu .vl-code,.vl-menu .vl-nm{color:#e8ebf1;text-shadow:0 1px 4px #000}
 .ov.pick{background:rgba(4,5,7,.34)}.ov.pick .card.cs{background:linear-gradient(180deg,rgba(6,8,12,.62),rgba(6,8,12,.48) 50%,rgba(6,8,12,.7))!important}
 /* only the front one of these screens is drawn: they no longer hide each other */
@@ -1045,7 +1050,7 @@ body{background:#000;color:var(--bone)}
             <button type="button" data-m="war"><b>Warzone</b></button>
             <button type="button" data-m="set" class="md-set"><b>Settings</b></button>
           </nav>
-          <footer class="md-foot"><button type="button" id="mdapp" class="md-ver md-app" hidden>Add to home screen</button><button type="button" id="mdlog" class="md-ver" aria-label="Version and changelog"><span id="mdver"></span><small>Changelog</small></button></footer>
+          <footer class="md-foot"><button type="button" id="mdapp" class="md-ver md-app" hidden>Add to home screen</button><div class="md-small"><button type="button" id="mdlog" class="md-ver" aria-label="Version and changelog"><span id="mdver"></span><small>Changelog</small></button><button type="button" id="mdcred" class="md-ver"><small>Credits</small></button></div></footer>
         </aside>
         <section class="md-panel" id="mdpanel" hidden></section>
       </div>

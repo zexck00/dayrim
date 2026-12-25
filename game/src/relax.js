@@ -6,9 +6,9 @@
    sound (RXS). Sound levels are RELAX_SND; ui.js and weather.js read them for the night song, the finding song and the ambience. */
 const RELAX_TXT={parts:['When things get too tough,',' it\'s best to chill out,',' relax,',' and think about how far you\'ve come so far.'],at:[300,2300,3900,4800],go:'Continue',back:'Go back',buttons:7000};
 /* how loud, as a share of full: the night song sits well over the ambience, weather and waterfall (owner: "the song is more louder") */
-const RELAX_SND={night:.5,found:.45,amb:.4,voice:1.1,foley:.6,/* the bike riding and flying, over the rest (owner 2026-12-22: "volume up the bike sound") */ride:4.2,fly:2.2,/* the bell, over everything (rxRing) */bell:1};
+const RELAX_SND={night:.5,found:.45,/* the first flight's song, recorded 9 dB softer than the other two */first:1.35,amb:.4,voice:1.1,foley:.6,/* the bike riding and flying, over the rest (owner 2026-12-22: "volume up the bike sound") */ride:4.2,fly:2.2,/* the bell, over everything (rxRing) */bell:1};
 /* the page's own relax state: the intro's timers, the hint on screen and a message after a cue */
-const RXU={timers:[],src:null,hint:'',ha:0,say:null,msg:null,song:false,rideAt:-99,farOn:false,far:0,mapSeen:false};
+const RXU={timers:[],src:null,hint:'',ha:0,say:null,msg:null,song:false,flown:false,rideAt:-99,farOn:false,far:0,mapSeen:false};
 /* the far view (V, owner 2026-12-20): the camera pulls back to zoom of its usual closeness; in third person it stands tp times further
    back and tpUp higher. It eases in and out at ease a second */
 const RX_FAR={zoom:.45,tp:1.3,tpPitch:.1,ease:3};
@@ -28,7 +28,7 @@ function relaxVoice(tries=0){if(!relaxIntroOn()||muted||!ac)return;const b=SOUND
   try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=RELAX_SND.voice;s.connect(g).connect(mainOut());s.start();RXU.src={s,g};(window.__soundLog=window.__soundLog||[]).push('relax_voice')}catch(e){}}
 function relaxIntroClose(){relaxIntroStop();const el=$('relaxin');if(el){el.hidden=true;el.classList.remove('on')}}
 function relaxBack(){relaxIntroClose();frontMusic();try{$('modes').querySelector('[data-m=relax]').focus({preventScroll:true})}catch(e){}}
-function relaxBegin(){relaxIntroClose();hideModes();relaxRun(chosen);RXU.hint='';RXU.ha=0;RXU.say=RXU.msg=null;RXU.song=false;RXU.rideAt=-99;RXU.farOn=false;RXU.far=0;RXC.k='normal';RXC.up=0;RXU.mapSeen=false;torchOn=false;RXA.run=null;relaxModels();setMode('play')}
+function relaxBegin(){relaxIntroClose();hideModes();relaxRun(chosen);RXU.hint='';RXU.ha=0;RXU.say=RXU.msg=null;RXU.song=RXU.flown=false;RXU.rideAt=-99;RXU.farOn=false;RXU.far=0;RXC.k='normal';RXC.up=0;RXU.mapSeen=false;torchOn=false;RXA.run=null;relaxModels();setMode('play')}
 function relaxIntroKey(ev){if(ev.code==='Escape'){relaxBack();return}if((ev.code==='Enter'||ev.code==='Space')&&$('rxnav').classList.contains('on')&&!ev.repeat){ev.preventDefault();const f=document.activeElement;if(f&&f.id==='rxback')relaxBack();else relaxBegin()}}
 function initRelax(){const b=$('modes')&&$('modes').querySelector('[data-m=relax]');if(b)b.onclick=relaxIntro;const go=$('rxgo'),bk=$('rxback');if(go)go.onclick=relaxBegin;if(bk)bk.onclick=relaxBack;
   const pad=$('rxpad');if(pad){pad.addEventListener('pointerdown',rxPadDown);['pointerup','pointercancel','lostpointercapture'].forEach(n=>pad.addEventListener(n,rxPadUp));pad.addEventListener('contextmenu',ev=>ev.preventDefault())}}
@@ -262,6 +262,8 @@ function relaxMapMarks(at,rim,disc,q,ink,pu){const R=G.relax,b=R.bike,m=R.mate;
 function rxBikeIcon(s){ctx.beginPath();ctx.arc(-5*s,2*s,3.4*s,0,TAU);ctx.moveTo(8.4*s,2*s);ctx.arc(5*s,2*s,3.4*s,0,TAU);ctx.moveTo(-5*s,2*s);ctx.lineTo(-1*s,-3*s);ctx.lineTo(4*s,-3*s);ctx.lineTo(5*s,2*s);ctx.moveTo(-1*s,-3*s);ctx.lineTo(0,2*s);ctx.lineTo(4*s,-3*s)}
 /* the finding song is asked for once, when the friend is found (caveSong in ui.js plays it) */
 function relaxSongDue(){const d=RXU.song;RXU.song=false;return d}
+/* the flying song: once a game, at the first moment both are off the ground. It is fetched as soon as the friend is found; not there yet, it starts later in the same flight */
+function relaxFlyDue(k){const R=G.relax,b=R.bike;if(RXU.flown||!R.found&&!b.mate||!longBuf(k)||!b.up||!b.rider||!b.mate||b.landing)return false;return RXU.flown=true}
 /* ---- C1, C2 and C3: the owner's models (game/models/relax, three/riders.js) ----
    s: world units a metre (third person scales it down with the other bodies, vxBodyK). walkL, mateL: how far the boy and the girl go
    for one loop of Walk (two steps; hers for WalkSlow, Walk and WalkFast, each with the speed it is made for), cap: loops a second at

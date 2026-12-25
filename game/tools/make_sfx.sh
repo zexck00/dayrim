@@ -41,6 +41,8 @@ front "$A/boss victory loop.wav" "$O/mus-victory.m4a" 15 96000
 afconvert -f m4af -d aac -b 128000 "$A/background music/night-1-AJ1 Reaching Mid-dream 3m37s.mp3" "$O/mus-night.m4a"
 # "Waterfall" (owner 2026-12-17): played once, in full, when you walk into the cave behind the waterfall (GRAPHIC_UP_PLAN Phase 8)
 afconvert -f m4af -d aac -b 128000 "$A/background music/waterfall-1-AJ4 Bucket of Stardust 0m18s.mp3" "$O/mus-cave.m4a"
+# Relax mode's first flight together (owner 2026-12-26, "Space and time" by xkeril, 33 s): played twice (FLYSONG in src/ui.js)
+afconvert -f m4af -d aac -b 128000 "$A/background music/flybike-1-Space and Time.wav" "$O/mus-flybike.m4a"
 front "$A/when boss not defeatede yet 1 minute.flac" "$O/mus-boss-late.m4a" 14 72000; rm -r "$T"
 du -ch "$O"/an-* "$O"/sfx-* "$O"/mus-* | tail -1
 # Weather: wind, night, three strengths of rain, snow and thunder, cut into seamless loops at one loudness

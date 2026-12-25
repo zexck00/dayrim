@@ -20,6 +20,9 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
   - Turtle Guard: halves what hurts you for 5 seconds.
   - Frost Globe: ice that stops everything for 3 seconds, but you can't move in it.
 - Your party can't take the same one, and in Warzone your rivals only learn what you have when you use it.
+- Credits: a small button below the changelog on the first menu. The changelog is smaller too.
+- Relax mode: a new song plays when you and your friend fly for the first time.
+- Relax mode: the flying bicycle lifts its front while it climbs. Let go of Space and it glides level for a while, then slowly tips down.
 - P no longer pauses the game, because it uses your perk. Escape and the menu button pause.
 - The view from above in Voxel keeps up with you at top speed.
 - The Void Empress' basic attack does damage again.

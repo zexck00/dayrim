@@ -2031,6 +2031,12 @@ T.FAUNA.kinds={};
  go(30,{up:true,x:1});ok(Math.abs(b.z-RX.fly.ceil)<1e-6,'relax mode: it climbs no higher than '+RX.fly.ceil);
  const z3=b.z;go(2);const f1=z3-b.z,z4=b.z;go(2);const f2=z4-b.z;go(4);const z5=b.z;go(2);const f3=z5-b.z;
  ok(f1>=0&&f1<12&&f2>f1&&f3>f2&&f3<=RX.fly.glide*2+1&&b.v>RX.fly.cruise*.9,'relax mode: let go of Space and it glides forward, nearly level, then sinks faster little by little ('+[f1,f2,f3].map(Math.round).join(', ')+' units in 2 s, after 0, 2 and 8 s)');go(3,{up:true});
+ // how it tilts (owner 2026-12-26): front up while it climbs and at the top, level for a while after Space, then slowly down; never a jerk
+ {go(12,{up:true,x:1});const deg=q=>q*180/Math.PI,top=deg(b.pitch),P=[];let lp=b.pitch,rate=0;for(let i=0;i<30*13;i++){go(1/30);P.push(deg(b.pitch));rate=Math.max(rate,Math.abs(b.pitch-lp)*30);lp=b.pitch}
+  const flatT=P.filter(q=>Math.abs(q)<1.5).length/30,at=t=>P[Math.round(t*30)-1];if(process.env.TILT)console.log('tilt each second after letting go:',[1,2,3,4,5,6,7,8,9,10,11,12,13].map(t=>at(t).toFixed(1)).join(' '),'| height',Math.round(b.z));
+  ok(b.z>=RX.fly.ceil*.4&&top>5&&top<9,'relax mode: at the top, still climbing, its front stays up ('+top.toFixed(1)+' degrees)');
+  ok(flatT>=2&&flatT<5&&at(12)<-8&&at(12)>-13&&P.every((q,i)=>i<150||q<=P[i-1]+.01),'relax mode: let go of Space, it stays level for '+flatT.toFixed(1)+' s, then tips down little by little (to '+(-at(12)).toFixed(1)+' degrees)');
+  const r0=deg(rate);lp=b.pitch;rate=0;let up=0;for(let i=0;i<90;i++){go(1/30,{up:true,x:1});rate=Math.max(rate,Math.abs(b.pitch-lp)*30);lp=b.pitch;up=Math.max(up,deg(lp))}ok(r0<8&&deg(rate)<22&&up>8,'relax mode: it never tilts with a jerk ('+r0.toFixed(1)+' degrees a second at most by itself, '+deg(rate).toFixed(1)+' when Space lifts it again)')}
  // over a wall it flies on, and it never comes down onto one
  b.x=40*20.5;b.y=40*20.5;b.a=0;b.v=0;const W=g.w,row=20,MW_=T.MW;for(let i=22;i<60;i++)for(let j=17;j<24;j++)W.map[j*MW_+i]=1;
  go(2.4,{x:1});ok(b.x>40*22.5&&T.blocked(b.x,b.y,16),'relax mode: high up it flies over walls');b.v=0;go(9,{down:true});ok(b.z>=RX.fly.clear-1e-6,'relax mode: it will not come down onto a wall (it hovers at '+Math.round(b.z)+')');

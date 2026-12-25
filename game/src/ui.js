@@ -393,8 +393,8 @@ const SOUND_FIRST=['heroBrowse','villainBrowse','an_start','an_relax'];
 /* The long songs and loops (phones, 2026-12-24). Everything unpacked at once took 570 MB, enough for a phone's browser to throw the page out, and 19 MB
    of download before the title. Each of these now loads when it is first wanted (longBuf), and when more than LONG_MAX of them is held the ones
    wanted longest ago are let go; what is playing stays. Phones unpack them at 32 kHz, two thirds of the size. */
-const SND_BIG=new Set(['titleSong','menu','tm1','tm2','tm3','mus_night','mus_boss','ambA','ambB','wx_wind','wx_snow','wx_rain_low','wx_rain_medium','wx_rain_high']),LONG_AT={},LONG_NO={},LONG_MAX={phone:90e6,pc:320e6};
-const longPlaying=k=>!!ambGains[k]||frontKey===k||k===NIGHT.k&&!!nightSrc||!!bossMus&&bossMus.k===k,longSize=b=>b.length*b.numberOfChannels*4;
+const SND_BIG=new Set(['titleSong','menu','tm1','tm2','tm3','mus_night','mus_boss','mus_flybike','ambA','ambB','wx_wind','wx_snow','wx_rain_low','wx_rain_medium','wx_rain_high']),LONG_AT={},LONG_NO={},LONG_MAX={phone:90e6,pc:320e6};
+const longPlaying=k=>!!ambGains[k]||frontKey===k||k===NIGHT.k&&!!nightSrc||!!caveSrc&&caveSrc.k===k||!!bossMus&&bossMus.k===k,longSize=b=>b.length*b.numberOfChannels*4;
 function longBuf(k){const now=performance.now(),b=SOUND_BUF[k];LONG_AT[k]=now;if(!b&&ac&&SOUND_WAIT[k]!==-1&&!(now-LONG_NO[k]<15000)){SOUND_WAIT[k]=-1;queueAudio(SOUND_CLIPS[k],b=>{soundLoaded(k,b);longTidy()},()=>{SOUND_WAIT[k]=0;LONG_NO[k]=performance.now()},touchMode?32000:0)}return b}
 function longTidy(){let n=0;const at=k=>longPlaying(k)?Infinity:LONG_AT[k]||0;[...SND_BIG].filter(k=>SOUND_BUF[k]).sort((a,b)=>at(b)-at(a)).forEach(k=>{n+=longSize(SOUND_BUF[k]);if(n>LONG_MAX[touchMode?'phone':'pc']&&!longPlaying(k)&&performance.now()-LONG_AT[k]>3000)delete SOUND_BUF[k]})}
 function soundLoaded(k,b){SOUND_BUF[k]=b;if(k.startsWith('an_')&&SOUND_WAIT[k]>0&&performance.now()-SOUND_WAIT[k]<900){SOUND_WAIT[k]=0;announce(k.slice(3))}if(FRONT_KEYS.includes(k))frontMusic();else if(k==='ambA'||k==='ambB')gameAmbience();else if(SOUND_WAIT[k]>0&&performance.now()-SOUND_WAIT[k]<900)playSound(k);SOUND_WAIT[k]=0}
@@ -460,14 +460,19 @@ function nightSong(){if(!ac)return;const now=ac.currentTime,ok=!muted&&!!G&&G.mo
    it; walking in again after it has ended plays it again. Boss music and the victory music take over (it fades out for them, and they wait
    for that fade, musQuiet). Only this screen's player counts, so online only whoever walks in hears it. */
 const CAVE={k:'mus_cave',vol:.3,fade:1.2,under:.35};let caveSrc=null,caveIn=false;
-function caveSong(){if(!ac)return;const now=ac.currentTime,play=!!G&&G.mode!=='title'&&!!G.w,ok=!muted&&play&&!!SOUND_BUF[CAVE.k]&&!G.boss&&!victoryOn();
-  const inside=play&&G.mode==='play'&&!!G.p&&!(G.p.deadT>0)&&inCave(G.p),enter=G&&G.relax?relaxSongDue():inside&&!caveIn;caveIn=inside;
-  if(caveSrc){if(ok)return;const o=caveSrc,f=G&&G.boss?MUS_CUT.boss:CAVE.fade;caveSrc=null;musQuiet=Math.max(musQuiet,now+f);
-    try{o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.linearRampToValueAtTime(0,now+f);o.s.stop(now+f+.05)}catch(e){}return}
-  if(!enter||!ok)return;
-  try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF[CAVE.k];g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(G.relax?RELAX_SND.found:CAVE.vol,now+.8);s.connect(g).connect(musOut());
-    s.onended=()=>{if(caveSrc&&caveSrc.s===s)caveSrc=null};s.start(now);caveSrc={s,g};(window.__soundLog=window.__soundLog||[]).push('song:cave')}catch(e){caveSrc=null}
+/* The flying song (owner 2026-12-26: "flybike-1-Space and Time", "when C1 and C2 starts to fly, for the first time in that session, loop 2 times only"): the first
+   time the two leave the ground in a Relax game (relaxFlyDue) it plays twice, also when they land before its end. Same place as the cave song, so all else steps aside for it */
+const FLYSONG={k:'mus_flybike',times:2};
+function caveStart(k,vol,rise,times=1){const now=ac.currentTime;
+  try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SOUND_BUF[k];g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(vol,now+rise);s.connect(g).connect(musOut());
+    s.onended=()=>{if(caveSrc&&caveSrc.s===s)caveSrc=null};if(times>1){const t0=loopTrim(s,s.buffer);s.start(now,t0);s.stop(now+(s.loopEnd-s.loopStart)*times)}else s.start(now);caveSrc={s,g,k};(window.__soundLog=window.__soundLog||[]).push('song:'+k.slice(4))}catch(e){caveSrc=null}
   stageSong();nightSong()}
+function caveStop(f){const now=ac.currentTime,o=caveSrc;caveSrc=null;try{o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.linearRampToValueAtTime(0,now+f);o.s.stop(now+f+.05)}catch(e){}}
+function caveSong(){if(!ac)return;const now=ac.currentTime,play=!!G&&G.mode!=='title'&&!!G.w,ok=!muted&&play&&!G.boss&&!victoryOn();
+  const inside=play&&G.mode==='play'&&!!G.p&&!(G.p.deadT>0)&&inCave(G.p),enter=G&&G.relax?relaxSongDue():inside&&!caveIn;caveIn=inside;
+  if(ok&&G.relax&&G.mode==='play'&&relaxFlyDue(FLYSONG.k)){if(caveSrc)caveStop(CAVE.fade);caveStart(FLYSONG.k,RELAX_SND.first,.3,FLYSONG.times);return}
+  if(caveSrc){if(ok)return;const f=G&&G.boss?MUS_CUT.boss:CAVE.fade;musQuiet=Math.max(musQuiet,now+f);caveStop(f);return}
+  if(enter&&ok&&SOUND_BUF[CAVE.k])caveStart(CAVE.k,G.relax?RELAX_SND.found:CAVE.vol,.8)}
 abilShake=store.get('dayrim-shake')==='1';
 /* A jump over a water border: a short rush of air as someone takes off, then a splash or a step where they land */
 function jumpSound(a,on,wet){if(muted||!ac)return;const p=G.p,d=a===p?0:Math.hypot(a.x-p.x,a.y-p.y),v=(a===p?1:.5)*clamp(1-d/620,0,1);if(v<.05)return;
