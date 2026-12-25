@@ -7,6 +7,7 @@
 !src/game.js
 !src/versus.js
 !src/pieces.js
+!src/perks.js
 !server/package.json
 !server/package-lock.json
 !server/index.js
