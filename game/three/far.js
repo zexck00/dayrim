@@ -5,6 +5,7 @@
    the near body itself (poseHero in voxel.js), so a far body is the near one, frozen between steps. Drawing only. */
 import {Mesh,BufferGeometry,BufferAttribute,Matrix4,Matrix3,Vector3} from '../vendor/three.module.js';
 import {joinGeo,joinMat,CHAR,FOE} from './joined.js';
+import {armedAs} from './weapons.js';
 export const FAR_STEPS=6,FAR_KEEP=1.5e6;// poses in a stride; how many corners (20 bytes each) are kept in all before the kinds not seen lately go
 const M4=new Matrix4(),IN=new Matrix4(),N3=new Matrix3(),V=new Vector3(),SIX=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 /* a drawn head or weapon in blocks twice the size, their colours mixed, with only the sides that show: v from hullVoxels or extrudeVoxels */
@@ -48,11 +49,11 @@ export function createFar(root,pose,own){const kinds=new Map(),slots=[];let n=0,
   return{
     begin(){fr++;n=0;made=0},
     /* draws h in one piece, its feet at z; false when it has to be drawn in full. may: whether a new pose may be made now */
-    draw(h,key,an,z,size,may=true){const k=key+'|'+(h.weapon||'')+'|'+(h.wc||'')+'|'+(h.offArt?1:0);let e=kinds.get(k);if(!e)kinds.set(k,e={g:[],t:0});e.t=fr;
+    draw(h,key,an,z,size,may=true){const k=key+'|'+(h.weapon||'')+'|'+(h.wc||'')+'|'+(h.offArt?1:0)+'|'+armedAs(h.name,h.weapon);let e=kinds.get(k);if(!e)kinds.set(k,e={g:[],t:0});e.t=fr;
       const st=an==='idle'?0:Math.floor((((h.ph!==undefined?h.ph/Math.PI/2:(h.walk||0)/4)%1)+1)%1*FAR_STEPS)%FAR_STEPS,i=an==='idle'?0:(an==='walk'?1:1+FAR_STEPS)+st;
       let g=e.g[i];if(!g){if(may&&made<6){const b=pose(h,key,an,(st+.5)/FAR_STEPS*Math.PI*2);if(b){g=e.g[i]=oneBody(b,own);made++;kept+=g.attributes.position.count}}if(!g)g=e.g.find(Boolean);if(!g)return false}
       const m=slot(),u=m.material.userData;m.geometry=g;m.position.set(h.x,h.y,z);m.rotation.z=h.face||0;m.scale.setScalar(size);m.visible=true;u.mark.value=h.foe?FOE:CHAR;u.flash.value=h.hit>0?Math.min(.9,h.hit*4):0;return true},
-    has:(h,key)=>{const e=kinds.get(key+'|'+(h.weapon||'')+'|'+(h.wc||'')+'|'+(h.offArt?1:0));return !!(e&&e.g.some(Boolean))},
+    has:(h,key)=>{const e=kinds.get(key+'|'+(h.weapon||'')+'|'+(h.wc||'')+'|'+(h.offArt?1:0)+'|'+armedAs(h.name,h.weapon));return !!(e&&e.g.some(Boolean))},
     end(){for(let i=n;i<slots.length;i++)slots[i].visible=false;if(kept>FAR_KEEP&&fr%60===0)for(const [k,e] of [...kinds].sort((a,b)=>a[1].t-b[1].t)){if(kept<=FAR_KEEP*.8||fr-e.t<300)break;drop(k)}},
     stats:()=>({drawn:n,kinds:kinds.size,kept}),
     dispose(){for(const k of [...kinds.keys()])drop(k);for(const m of slots){root.remove(m);m.material.dispose()}slots.length=0}}}

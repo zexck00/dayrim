@@ -1,0 +1,215 @@
+{
+ "note": "Who speaks with which voice. The files are named by role, so a new name or a new character only changes this list. Give a villager any of the townsfolk voices.",
+ "heroes": {
+  "Detective": {
+   "name": "Joe",
+   "voice": "detective"
+  },
+  "Vigilante": {
+   "name": "Cole",
+   "voice": "vigilante"
+  },
+  "Guardian": {
+   "name": "Garrick",
+   "voice": "guardian"
+  },
+  "Ranger": {
+   "name": "June",
+   "voice": "ranger"
+  },
+  "Inventor": {
+   "name": "Felix",
+   "voice": "inventor"
+  },
+  "Firefighter": {
+   "name": "Hank",
+   "voice": "firefighter"
+  },
+  "Gunslinger": {
+   "name": "Wyatt",
+   "voice": "gunslinger"
+  },
+  "Prodigy": {
+   "name": "Riley",
+   "voice": "prodigy"
+  },
+  "Sage": {
+   "name": "Agatha",
+   "voice": "sage"
+  },
+  "Falcon EX": {
+   "name": "Max",
+   "voice": "falcon_ex"
+  },
+  "Phantom": {
+   "name": "Wren",
+   "voice": "phantom"
+  },
+  "Pyromancer": {
+   "name": "Ember",
+   "voice": "pyromancer"
+  },
+  "Chronomancer": {
+   "name": "Theo",
+   "voice": "chronomancer"
+  },
+  "Beastmaster": {
+   "name": "Bjorn",
+   "voice": "beastmaster"
+  },
+  "Voidwalker": {
+   "name": "Orion",
+   "voice": "voidwalker"
+  },
+  "Exorcist": {
+   "name": "Miriam",
+   "voice": "exorcist"
+  },
+  "Gravity Mage": {
+   "name": "Nova",
+   "voice": "gravity_mage"
+  },
+  "Druid": {
+   "name": "Willow",
+   "voice": "druid"
+  },
+  "Cyborg": {
+   "name": "Dax",
+   "voice": "cyborg"
+  },
+  "Illusionist": {
+   "name": "Vivian",
+   "voice": "illusionist"
+  }
+ },
+ "villains": {
+  "Necromancer": {
+   "name": "Morgana",
+   "voice": "necromancer"
+  },
+  "Blood Reaper": {
+   "name": "Vlad",
+   "voice": "blood_reaper"
+  },
+  "Toxin Alchemist": {
+   "name": "Ivy",
+   "voice": "toxin_alchemist"
+  },
+  "Soul Stealer": {
+   "name": "Lilith",
+   "voice": "soul_stealer"
+  },
+  "Shadow Monarch": {
+   "name": "Damien",
+   "voice": "shadow_monarch"
+  },
+  "Puppeteer": {
+   "name": "Silas",
+   "voice": "puppeteer"
+  },
+  "Void Empress": {
+   "name": "Selene",
+   "voice": "void_empress"
+  },
+  "Plague Doctor": {
+   "name": "Mortimer",
+   "voice": "plague_doctor"
+  },
+  "Mad Scientist": {
+   "name": "Otto",
+   "voice": "mad_scientist"
+  },
+  "Demon Knight": {
+   "name": "Azrael",
+   "voice": "demon_knight"
+  },
+  "Gravity Weaver": {
+   "name": "Celeste",
+   "voice": "gravity_weaver"
+  },
+  "Mecha Tyrant": {
+   "name": "Titus",
+   "voice": "mecha_tyrant"
+  },
+  "Chrono Thief": {
+   "name": "Quinn",
+   "voice": "chrono_thief"
+  },
+  "Swarm Queen": {
+   "name": "Beatrix",
+   "voice": "swarm_queen"
+  },
+  "Ice Archmage": {
+   "name": "Boris",
+   "voice": "ice_archmage"
+  },
+  "Deep Siren": {
+   "name": "Marina",
+   "voice": "deep_siren"
+  },
+  "Ash Shaman": {
+   "name": "Kane",
+   "voice": "ash_shaman"
+  },
+  "Soul Forger": {
+   "name": "Ulric",
+   "voice": "soul_forger"
+  },
+  "Mirror Jester": {
+   "name": "Pixie",
+   "voice": "mirror_jester"
+  },
+  "Cyber Priest": {
+   "name": "Enoch",
+   "voice": "cyber_priest"
+  }
+ },
+ "relax_mode": {
+  "The boy": "boy",
+  "The girl": "girl"
+ },
+ "townsfolk": {
+  "Old man": "old_man",
+  "Old woman": "old_woman",
+  "deep": "man_deep",
+  "light": "man_light",
+  "warm": "woman_warm",
+  "bright": "woman_bright",
+  "Village boy": "village_boy",
+  "Village girl": "village_girl",
+  "Shopkeeper": "shopkeeper",
+  "Royal falconer": "royal_falconer"
+ },
+ "minions": {
+  "Skeleton": "skeleton",
+  "Bone Goliath": "bone_goliath",
+  "Voidling": "voidling",
+  "Void Goliath": "void_goliath",
+  "Toxin Grunt": "toxin_grunt",
+  "Toxin Enforcer": "toxin_enforcer",
+  "Recruit": "recruit",
+  "Veteran": "veteran"
+ },
+ "stage_enemies": {
+  "Stalker": "stalker",
+  "Lurker": "lurker",
+  "Webber": "webber",
+  "Bloater": "bloater",
+  "Shieldbearer": "shieldbearer",
+  "Scrap Golem": "scrap_golem",
+  "Lightbreaker": "lightbreaker",
+  "Corruptor": "corruptor"
+ },
+ "bosses": {
+  "Crystal Scurrier": "crystal_scurrier",
+  "Gloom Eye": "gloom_eye",
+  "Banshee Phantasm": "banshee_phantasm",
+  "Chitin Horror": "chitin_horror",
+  "Spore Brute": "spore_brute",
+  "Flesh Amalgam": "flesh_amalgam",
+  "Rusted Ghoul": "rusted_ghoul",
+  "Cyber Dread": "cyber_dread",
+  "Void Weaver": "void_weaver",
+  "Nameless King": "nameless_king"
+ }
+}

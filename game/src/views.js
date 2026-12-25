@@ -12,7 +12,7 @@ function fpStep(dt){const w=fpWant()?1:0,u=TP.fpu=reduced||camCalm()?w:clamp((TP
    for quiet moments: it ends the moment you attack, are hit or something has seen you, and does not start in a fight. */
 const CINE={on:false,i:0,t:0,h:0,off:0,lift:0,x:0,y:0,z:0,near:460};
 const cineOn=()=>CINE.on&&!!G&&!G.relax&&!!G.p&&vxOn();
-function cineBusy(){const p=G.p;return !p||p.deadT>0||p.respawnT>0||p.atkT>0||p.chg>0||p.guard||p.hitT>0||p.slp>0||!!p.beam||!!p.abilCast||!!G.boss||!!tpRoom()||G.enemies.some(e=>!e.dead&&e.aware&&dist(e,p)<CINE.near)}
+function cineBusy(){const p=G.p;return !p||p.deadT>0||p.respawnT>0||p.atkT>0||p.chg>0||p.guard||p.hitT>0||p.slp>0||!!p.beam||!!p.px||!!p.abilCast||!!G.boss||!!tpRoom()||G.enemies.some(e=>!e.dead&&e.aware&&dist(e,p)<CINE.near)}
 function cineStart(){if(G.relax||!vxOn()||G.mode!=='play'||cineBusy())return false;const p=G.p;Object.assign(CINE,{on:true,i:0,h:p.moveA===undefined?p.face||0:p.moveA,x:p.x,y:p.y,z:cineZ()});cineCut();return true}
 /* leaving it, the ordinary camera comes back behind the hero, looking the way they go */
 function cineStop(){if(CINE.on&&CINK.p===G.p&&tpWant())TP.yaw=wrapA(CINK.a);CINE.on=false}

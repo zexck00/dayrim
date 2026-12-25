@@ -225,6 +225,8 @@ in waves and reach the ground, and tentacles, hair, rags and eyelids are chains 
 mesh per boss. Arms reach with a two-bone pole (`reach`). Anything that glows or must move alone (crystals, plates, mushrooms,
 eyes) is its own part. Blocks are hero-sized: the faces use 0.95 to 1.29 world units a block, against 1.16 on a hero's head.
 
+(Replaced on 2026-12-26: the ten bosses are modelled anew, face and all, in Z-313. What follows is how the block faces were made.)
+
 **Faces** come from the repaired pictures. `game/tools/boss_faces.py` reads `game/sprites/monster/` and writes
 `three/boss-faces.js`: the face cells, a short palette, how big a block is, and the row where the jaw starts. The face is
 shaped onto the head, and the jaw rows hang from a hinge so the mouth opens on a dark inside. The Crystal Scurrier's face is

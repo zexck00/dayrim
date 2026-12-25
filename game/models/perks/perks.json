@@ -1,0 +1,1397 @@
+{
+ "about": "Ten perks for Dayrim. 'fromYourList' is taqi's list, word for word, and 'seconds' and the numbers under 'yours' come from it, or from a later choice of taqi's. Everything under 'suggested' was picked while making the set and is free to change.",
+ "units": "Models are in metres, for a body 1.8 m tall. The game's bodies are about 104 units tall, so one metre is about 57.8 game units.",
+ "gameUnitsPerMetre": 57.8,
+ "itemFrame": "origin = the item's middle, front along +z, about 45 cm at its longest",
+ "effectFrame": "origin = on the ground between the feet, the body looks along +z; at rest an effect shows nothing",
+ "effectClips": "Start once, then Active on repeat until 'seconds' have passed since the start, then End once. Changing 'seconds' is enough to make a perk longer or shorter.",
+ "stacking": "a perk never stacks with itself; taking it again starts its time over (the game's own rule for power-ups)",
+ "perks": [
+  {
+   "id": "CloverWell",
+   "number": 1,
+   "fromYourList": "ground area of restore health for 5s (slowly restore)",
+   "does": "Lays a patch of clover on the ground that slowly gives health back to whoever stands on it.",
+   "seconds": 5,
+   "goesOn": "the ground, where it stays",
+   "soundFolder": "clover_well",
+   "yours": {
+    "restore": "slowly"
+   },
+   "suggested": {
+    "radiusMetres": 1.7,
+    "radiusUnits": 98,
+    "healthPerSecondPercent": 6
+   },
+   "name": "Clover Well",
+   "looks": "A green glazed well with a lucky four-leaf clover standing in its water",
+   "colour": "#22c55e",
+   "item": {
+    "file": "items/CloverWell.glb",
+    "node": "CloverWell",
+    "size": {
+     "width": 0.42,
+     "height": 0.49,
+     "length": 0.42
+    },
+    "bboxMin": [
+     -0.211,
+     -0.215,
+     -0.211
+    ],
+    "bboxMax": [
+     0.211,
+     0.279,
+     0.211
+    ],
+    "triangles": 15522,
+    "meshes": 13,
+    "nodes": [
+     "CloverWell_move",
+     "CloverWell_ripple",
+     "CloverWell_jets",
+     "CloverWell_clover",
+     "effect_point"
+    ],
+    "clips": [
+     {
+      "name": "Idle",
+      "seconds": 3,
+      "loop": true
+     },
+     {
+      "name": "Turn",
+      "seconds": 6,
+      "loop": true
+     },
+     {
+      "name": "Appear",
+      "seconds": 0.5
+     },
+     {
+      "name": "Pickup",
+      "seconds": 0.45,
+      "holdsLastPose": true,
+      "sounds": [
+       "pickup"
+      ]
+     },
+     {
+      "name": "Use",
+      "seconds": 0.6,
+      "sounds": [
+       "start"
+      ]
+     }
+    ]
+   },
+   "effect": {
+    "file": "effects/CloverWell.glb",
+    "node": "CloverWellEffect",
+    "size": {
+     "width": 3.79,
+     "height": 1.83,
+     "length": 3.79
+    },
+    "bboxMin": [
+     -1.895,
+     -0.004,
+     -1.895
+    ],
+    "bboxMax": [
+     1.895,
+     1.831,
+     1.895
+    ],
+    "triangles": 21168,
+    "meshes": 23,
+    "nodes": [
+     "CloverWellEffect_all",
+     "CloverWellEffect_floor",
+     "CloverWellEffect_leaves",
+     "CloverWellEffect_clover",
+     "CloverWellEffect_wall",
+     "CloverWellEffect_sprouts0",
+     "CloverWellEffect_sprouts1",
+     "CloverWellEffect_pulse",
+     "CloverWellEffect_rise0",
+     "CloverWellEffect_rise1",
+     "CloverWellEffect_rise2",
+     "CloverWellEffect_rise3",
+     "CloverWellEffect_rise4",
+     "CloverWellEffect_rise5",
+     "CloverWellEffect_rise6",
+     "CloverWellEffect_rise7",
+     "CloverWellEffect_rise8",
+     "CloverWellEffect_rise9"
+    ],
+    "clips": [
+     {
+      "name": "Start",
+      "seconds": 0.6,
+      "sounds": [
+       "start"
+      ]
+     },
+     {
+      "name": "Active",
+      "seconds": 2.5,
+      "loop": true,
+      "sounds": [
+       "active"
+      ]
+     },
+     {
+      "name": "End",
+      "seconds": 0.6,
+      "holdsLastPose": true,
+      "sounds": [
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "LaneSpring",
+   "number": 2,
+   "fromYourList": "jumping or switching lane in 10 units in 1s",
+   "does": "Springs the player sideways into the next lane.",
+   "seconds": 1,
+   "goesOn": "Start stays on the ground at take-off, Active goes with the body, End plays on the ground where it lands",
+   "soundFolder": "lane_spring",
+   "yours": {
+    "distanceUnits": 170,
+    "note": "The list said 10. taqi chose 170 on 2026-12-25: it is about what a body walks in one second."
+   },
+   "suggested": {},
+   "name": "Lane Spring",
+   "looks": "A fat orange spring between two pads, with an arrow to each side",
+   "colour": "#ff8a1f",
+   "item": {
+    "file": "items/LaneSpring.glb",
+    "node": "LaneSpring",
+    "size": {
+     "width": 0.51,
+     "height": 0.39,
+     "length": 0.3
+    },
+    "bboxMin": [
+     -0.256,
+     -0.215,
+     -0.15
+    ],
+    "bboxMax": [
+     0.256,
+     0.179,
+     0.15
+    ],
+    "triangles": 9328,
+    "meshes": 11,
+    "nodes": [
+     "LaneSpring_move",
+     "LaneSpring_coil",
+     "LaneSpring_pad",
+     "LaneSpring_arrowR",
+     "LaneSpring_arrowL",
+     "effect_point"
+    ],
+    "clips": [
+     {
+      "name": "Idle",
+      "seconds": 3,
+      "loop": true
+     },
+     {
+      "name": "Turn",
+      "seconds": 6,
+      "loop": true
+     },
+     {
+      "name": "Appear",
+      "seconds": 0.5
+     },
+     {
+      "name": "Pickup",
+      "seconds": 0.45,
+      "holdsLastPose": true,
+      "sounds": [
+       "pickup"
+      ]
+     },
+     {
+      "name": "Use",
+      "seconds": 0.6,
+      "sounds": [
+       "start"
+      ]
+     }
+    ]
+   },
+   "effect": {
+    "file": "effects/LaneSpring.glb",
+    "node": "LaneSpringEffect",
+    "size": {
+     "width": 2.42,
+     "height": 1.63,
+     "length": 1.57
+    },
+    "bboxMin": [
+     -1.537,
+     0,
+     -0.784
+    ],
+    "bboxMax": [
+     0.886,
+     1.625,
+     0.784
+    ],
+    "triangles": 10286,
+    "meshes": 21,
+    "nodes": [
+     "LaneSpringEffect_all",
+     "LaneSpringEffect_pad",
+     "LaneSpringEffect_coil",
+     "LaneSpringEffect_kick",
+     "LaneSpringEffect_spurt",
+     "LaneSpringEffect_arrow0",
+     "LaneSpringEffect_arrow1",
+     "LaneSpringEffect_arrow2",
+     "LaneSpringEffect_lines0",
+     "LaneSpringEffect_lines1",
+     "LaneSpringEffect_land",
+     "LaneSpringEffect_dust0",
+     "LaneSpringEffect_dust1",
+     "LaneSpringEffect_dust2",
+     "LaneSpringEffect_dust3",
+     "LaneSpringEffect_dust4",
+     "LaneSpringEffect_dust5"
+    ],
+    "clips": [
+     {
+      "name": "Start",
+      "seconds": 0.5,
+      "holdsLastPose": true,
+      "sounds": [
+       "start"
+      ]
+     },
+     {
+      "name": "Active",
+      "seconds": 0.3,
+      "loop": true,
+      "sounds": [
+       "active"
+      ]
+     },
+     {
+      "name": "End",
+      "seconds": 0.55,
+      "holdsLastPose": true,
+      "sounds": [
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "SlipKey",
+   "number": 3,
+   "fromYourList": "unstuck (ability to escape any stunt attack) in 1s",
+   "does": "Breaks any stun on the player: the key turns, and the chains burst after one second.",
+   "seconds": 1,
+   "goesOn": "the player",
+   "soundFolder": "slip_key",
+   "yours": {},
+   "suggested": {
+    "canBeUsedWhileStunned": true,
+    "freeAfterSeconds": 1
+   },
+   "name": "Slip Key",
+   "looks": "A hot pink heart key with two snapped chains still hanging from it",
+   "colour": "#ff3f9b",
+   "item": {
+    "file": "items/SlipKey.glb",
+    "node": "SlipKey",
+    "size": {
+     "width": 0.33,
+     "height": 0.49,
+     "length": 0.07
+    },
+    "bboxMin": [
+     -0.166,
+     -0.255,
+     -0.034
+    ],
+    "bboxMax": [
+     0.166,
+     0.237,
+     0.034
+    ],
+    "triangles": 9004,
+    "meshes": 8,
+    "nodes": [
+     "SlipKey_move",
+     "SlipKey_heart",
+     "SlipKey_chainL",
+     "SlipKey_chainR",
+     "effect_point"
+    ],
+    "clips": [
+     {
+      "name": "Idle",
+      "seconds": 3,
+      "loop": true
+     },
+     {
+      "name": "Turn",
+      "seconds": 6,
+      "loop": true
+     },
+     {
+      "name": "Appear",
+      "seconds": 0.5
+     },
+     {
+      "name": "Pickup",
+      "seconds": 0.45,
+      "holdsLastPose": true,
+      "sounds": [
+       "pickup"
+      ]
+     },
+     {
+      "name": "Use",
+      "seconds": 0.6,
+      "sounds": [
+       "start"
+      ]
+     }
+    ]
+   },
+   "effect": {
+    "file": "effects/SlipKey.glb",
+    "node": "SlipKeyEffect",
+    "size": {
+     "width": 3.54,
+     "height": 1.45,
+     "length": 2.83
+    },
+    "bboxMin": [
+     -1.811,
+     0.228,
+     -1.406
+    ],
+    "bboxMax": [
+     1.731,
+     1.676,
+     1.422
+    ],
+    "triangles": 19868,
+    "meshes": 16,
+    "nodes": [
+     "SlipKeyEffect_all",
+     "SlipKeyEffect_chain0a",
+     "SlipKeyEffect_chain0b",
+     "SlipKeyEffect_chain1a",
+     "SlipKeyEffect_chain1b",
+     "SlipKeyEffect_chain2a",
+     "SlipKeyEffect_chain2b",
+     "SlipKeyEffect_lock",
+     "SlipKeyEffect_key",
+     "SlipKeyEffect_ring",
+     "SlipKeyEffect_sparks"
+    ],
+    "clips": [
+     {
+      "name": "Start",
+      "seconds": 0.7,
+      "sounds": [
+       "start"
+      ]
+     },
+     {
+      "name": "Active",
+      "seconds": 0.24,
+      "loop": true,
+      "sounds": [
+       "active"
+      ]
+     },
+     {
+      "name": "End",
+      "seconds": 0.65,
+      "holdsLastPose": true,
+      "sounds": [
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "DizzyStar",
+   "number": 4,
+   "fromYourList": "stunned enemy for 3s",
+   "does": "A star the player throws. The enemy it hits is dizzy and can do nothing.",
+   "seconds": 3,
+   "goesOn": "the enemy",
+   "soundFolder": "dizzy_star",
+   "yours": {},
+   "suggested": {
+    "bosses": "follow the game's own rule for control on bosses"
+   },
+   "name": "Dizzy Star",
+   "looks": "A plump yellow star with a spiral on its face and little stars whirling round it",
+   "colour": "#ffd21f",
+   "item": {
+    "file": "items/DizzyStar.glb",
+    "node": "DizzyStar",
+    "size": {
+     "width": 0.47,
+     "height": 0.37,
+     "length": 0.46
+    },
+    "bboxMin": [
+     -0.237,
+     -0.167,
+     -0.23
+    ],
+    "bboxMax": [
+     0.236,
+     0.2,
+     0.23
+    ],
+    "triangles": 17792,
+    "meshes": 6,
+    "nodes": [
+     "DizzyStar_move",
+     "DizzyStar_star",
+     "DizzyStar_orbit",
+     "effect_point"
+    ],
+    "clips": [
+     {
+      "name": "Idle",
+      "seconds": 3,
+      "loop": true
+     },
+     {
+      "name": "Turn",
+      "seconds": 6,
+      "loop": true
+     },
+     {
+      "name": "Appear",
+      "seconds": 0.5
+     },
+     {
+      "name": "Pickup",
+      "seconds": 0.45,
+      "holdsLastPose": true,
+      "sounds": [
+       "pickup"
+      ]
+     },
+     {
+      "name": "Use",
+      "seconds": 0.6,
+      "sounds": [
+       "start"
+      ]
+     },
+     {
+      "name": "Fly",
+      "seconds": 0.4,
+      "loop": true,
+      "sounds": [
+       "throw"
+      ]
+     }
+    ]
+   },
+   "effect": {
+    "file": "effects/DizzyStar.glb",
+    "node": "DizzyStarEffect",
+    "size": {
+     "width": 1.68,
+     "height": 2.38,
+     "length": 1.67
+    },
+    "bboxMin": [
+     -0.835,
+     0.003,
+     -0.797
+    ],
+    "bboxMax": [
+     0.844,
+     2.386,
+     0.872
+    ],
+    "triangles": 12200,
+    "meshes": 9,
+    "nodes": [
+     "DizzyStarEffect_all",
+     "DizzyStarEffect_burst",
+     "DizzyStarEffect_halo",
+     "DizzyStarEffect_stars",
+     "DizzyStarEffect_swirl",
+     "DizzyStarEffect_floor"
+    ],
+    "clips": [
+     {
+      "name": "Start",
+      "seconds": 0.45,
+      "sounds": [
+       "start"
+      ]
+     },
+     {
+      "name": "Active",
+      "seconds": 1.5,
+      "loop": true,
+      "sounds": [
+       "active"
+      ]
+     },
+     {
+      "name": "End",
+      "seconds": 0.45,
+      "holdsLastPose": true,
+      "sounds": [
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "HexShield",
+   "number": 5,
+   "fromYourList": "shield for self for 3s",
+   "does": "Closes a shell of blue cells round the player. Nothing gets through.",
+   "seconds": 3,
+   "goesOn": "the player",
+   "soundFolder": "hex_shield",
+   "yours": {},
+   "suggested": {
+    "damageStoppedPercent": 100
+   },
+   "name": "Hex Shield",
+   "looks": "A bright blue shield filled with glowing six-sided cells",
+   "colour": "#2f6bff",
+   "item": {
+    "file": "items/HexShield.glb",
+    "node": "HexShield",
+    "size": {
+     "width": 0.43,
+     "height": 0.46,
+     "length": 0.37
+    },
+    "bboxMin": [
+     -0.215,
+     -0.235,
+     -0.231
+    ],
+    "bboxMax": [
+     0.215,
+     0.223,
+     0.144
+    ],
+    "triangles": 5342,
+    "meshes": 7,
+    "nodes": [
+     "HexShield_move",
+     "HexShield_cells",
+     "HexShield_heart",
+     "HexShield_chips",
+     "effect_point"
+    ],
+    "clips": [
+     {
+      "name": "Idle",
+      "seconds": 3,
+      "loop": true
+     },
+     {
+      "name": "Turn",
+      "seconds": 6,
+      "loop": true
+     },
+     {
+      "name": "Appear",
+      "seconds": 0.5
+     },
+     {
+      "name": "Pickup",
+      "seconds": 0.45,
+      "holdsLastPose": true,
+      "sounds": [
+       "pickup"
+      ]
+     },
+     {
+      "name": "Use",
+      "seconds": 0.6,
+      "sounds": [
+       "start"
+      ]
+     }
+    ]
+   },
+   "effect": {
+    "file": "effects/HexShield.glb",
+    "node": "HexShieldEffect",
+    "size": {
+     "width": 2.21,
+     "height": 2.28,
+     "length": 2.21
+    },
+    "bboxMin": [
+     -1.105,
+     -0.148,
+     -1.105
+    ],
+    "bboxMax": [
+     1.105,
+     2.128,
+     1.105
+    ],
+    "triangles": 7076,
+    "meshes": 22,
+    "nodes": [
+     "HexShieldEffect_all",
+     "HexShieldEffect_cell0",
+     "HexShieldEffect_cell1",
+     "HexShieldEffect_cell2",
+     "HexShieldEffect_cell3",
+     "HexShieldEffect_cell4",
+     "HexShieldEffect_cell5",
+     "HexShieldEffect_cell6",
+     "HexShieldEffect_cell7",
+     "HexShieldEffect_base",
+     "HexShieldEffect_glint",
+     "HexShieldEffect_hitA",
+     "HexShieldEffect_hitB"
+    ],
+    "clips": [
+     {
+      "name": "Start",
+      "seconds": 0.6,
+      "sounds": [
+       "start"
+      ]
+     },
+     {
+      "name": "Active",
+      "seconds": 2,
+      "loop": true,
+      "sounds": [
+       "active"
+      ]
+     },
+     {
+      "name": "End",
+      "seconds": 0.5,
+      "holdsLastPose": true,
+      "sounds": [
+       "end"
+      ]
+     },
+     {
+      "name": "Hit",
+      "seconds": 0.36,
+      "sounds": [
+       "hit"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "ZoomWheel",
+   "number": 6,
+   "fromYourList": "moves fast +5 (movement speed) for 3s",
+   "does": "Wings on the back and fire at the heels: the player runs much faster.",
+   "seconds": 3,
+   "goesOn": "the player",
+   "soundFolder": "zoom_wheel",
+   "yours": {
+    "movementSpeed": 5
+   },
+   "suggested": {},
+   "name": "Zoom Wheel",
+   "looks": "A shiny red wheel with white wings and a little fire at its back",
+   "colour": "#f2323c",
+   "item": {
+    "file": "items/ZoomWheel.glb",
+    "node": "ZoomWheel",
+    "size": {
+     "width": 0.3,
+     "height": 0.43,
+     "length": 0.52
+    },
+    "bboxMin": [
+     -0.151,
+     -0.198,
+     -0.326
+    ],
+    "bboxMax": [
+     0.151,
+     0.235,
+     0.198
+    ],
+    "triangles": 26940,
+    "meshes": 11,
+    "nodes": [
+     "ZoomWheel_move",
+     "ZoomWheel_wheel",
+     "ZoomWheel_wingL",
+     "ZoomWheel_wingR",
+     "effect_point"
+    ],
+    "clips": [
+     {
+      "name": "Idle",
+      "seconds": 3,
+      "loop": true
+     },
+     {
+      "name": "Turn",
+      "seconds": 6,
+      "loop": true
+     },
+     {
+      "name": "Appear",
+      "seconds": 0.5
+     },
+     {
+      "name": "Pickup",
+      "seconds": 0.45,
+      "holdsLastPose": true,
+      "sounds": [
+       "pickup"
+      ]
+     },
+     {
+      "name": "Use",
+      "seconds": 0.6,
+      "sounds": [
+       "start"
+      ]
+     }
+    ]
+   },
+   "effect": {
+    "file": "effects/ZoomWheel.glb",
+    "node": "ZoomWheelEffect",
+    "size": {
+     "width": 1.6,
+     "height": 1.82,
+     "length": 2.92
+    },
+    "bboxMin": [
+     -0.8,
+     -0.022,
+     -1.313
+    ],
+    "bboxMax": [
+     0.8,
+     1.802,
+     1.611
+    ],
+    "triangles": 12484,
+    "meshes": 18,
+    "nodes": [
+     "ZoomWheelEffect_all",
+     "ZoomWheelEffect_wingL",
+     "ZoomWheelEffect_wingR",
+     "ZoomWheelEffect_fire",
+     "ZoomWheelEffect_lines0",
+     "ZoomWheelEffect_lines1",
+     "ZoomWheelEffect_lines2",
+     "ZoomWheelEffect_kick",
+     "ZoomWheelEffect_floor"
+    ],
+    "clips": [
+     {
+      "name": "Start",
+      "seconds": 0.4,
+      "sounds": [
+       "start"
+      ]
+     },
+     {
+      "name": "Active",
+      "seconds": 0.5,
+      "loop": true,
+      "sounds": [
+       "active"
+      ]
+     },
+     {
+      "name": "End",
+      "seconds": 0.4,
+      "holdsLastPose": true,
+      "sounds": [
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "BlitzMetronome",
+   "number": 7,
+   "fromYourList": "attack speed +5 for 2s",
+   "does": "The player strikes much faster while the metronome races.",
+   "seconds": 2,
+   "goesOn": "the player",
+   "soundFolder": "blitz_metronome",
+   "yours": {
+    "attackSpeed": 5
+   },
+   "suggested": {},
+   "name": "Blitz Metronome",
+   "looks": "A purple clockwork metronome with a lightning bolt for its needle",
+   "colour": "#8b3dff",
+   "item": {
+    "file": "items/BlitzMetronome.glb",
+    "node": "BlitzMetronome",
+    "size": {
+     "width": 0.34,
+     "height": 0.47,
+     "length": 0.27
+    },
+    "bboxMin": [
+     -0.155,
+     -0.225,
+     -0.13
+    ],
+    "bboxMax": [
+     0.184,
+     0.246,
+     0.142
+    ],
+    "triangles": 13048,
+    "meshes": 9,
+    "nodes": [
+     "BlitzMetronome_move",
+     "BlitzMetronome_needle",
+     "BlitzMetronome_crank",
+     "effect_point"
+    ],
+    "clips": [
+     {
+      "name": "Idle",
+      "seconds": 3,
+      "loop": true
+     },
+     {
+      "name": "Turn",
+      "seconds": 6,
+      "loop": true
+     },
+     {
+      "name": "Appear",
+      "seconds": 0.5
+     },
+     {
+      "name": "Pickup",
+      "seconds": 0.45,
+      "holdsLastPose": true,
+      "sounds": [
+       "pickup"
+      ]
+     },
+     {
+      "name": "Use",
+      "seconds": 0.6,
+      "sounds": [
+       "start"
+      ]
+     }
+    ]
+   },
+   "effect": {
+    "file": "effects/BlitzMetronome.glb",
+    "node": "BlitzMetronomeEffect",
+    "size": {
+     "width": 2.2,
+     "height": 1.58,
+     "length": 2.2
+    },
+    "bboxMin": [
+     -1.1,
+     0.004,
+     -1.1
+    ],
+    "bboxMax": [
+     1.1,
+     1.586,
+     1.1
+    ],
+    "triangles": 12012,
+    "meshes": 15,
+    "nodes": [
+     "BlitzMetronomeEffect_all",
+     "BlitzMetronomeEffect_slash0",
+     "BlitzMetronomeEffect_slash1",
+     "BlitzMetronomeEffect_slash2",
+     "BlitzMetronomeEffect_slash3",
+     "BlitzMetronomeEffect_bolts",
+     "BlitzMetronomeEffect_dial",
+     "BlitzMetronomeEffect_needle"
+    ],
+    "clips": [
+     {
+      "name": "Start",
+      "seconds": 0.35,
+      "sounds": [
+       "start"
+      ]
+     },
+     {
+      "name": "Active",
+      "seconds": 0.4,
+      "loop": true,
+      "sounds": [
+       "active"
+      ]
+     },
+     {
+      "name": "End",
+      "seconds": 0.35,
+      "holdsLastPose": true,
+      "sounds": [
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "PrismLens",
+   "number": 8,
+   "fromYourList": "magic beam for 2s",
+   "does": "Shoots a rainbow beam straight ahead for as long as it lasts.",
+   "seconds": 2,
+   "goesOn": "the player",
+   "soundFolder": "prism_lens",
+   "yours": {},
+   "suggested": {
+    "lengthMetres": 6,
+    "lengthUnits": 347
+   },
+   "name": "Prism Lens",
+   "looks": "A hand lens crowned with crystals in every colour of the rainbow",
+   "colour": "#ff5fd2",
+   "rainbow": true,
+   "item": {
+    "file": "items/PrismLens.glb",
+    "node": "PrismLens",
+    "size": {
+     "width": 0.34,
+     "height": 0.54,
+     "length": 0.07
+    },
+    "bboxMin": [
+     -0.168,
+     -0.272,
+     -0.034
+    ],
+    "bboxMax": [
+     0.168,
+     0.265,
+     0.034
+    ],
+    "triangles": 12808,
+    "meshes": 18,
+    "nodes": [
+     "PrismLens_move",
+     "PrismLens_crown",
+     "PrismLens_core",
+     "effect_point"
+    ],
+    "clips": [
+     {
+      "name": "Idle",
+      "seconds": 3,
+      "loop": true
+     },
+     {
+      "name": "Turn",
+      "seconds": 6,
+      "loop": true
+     },
+     {
+      "name": "Appear",
+      "seconds": 0.5
+     },
+     {
+      "name": "Pickup",
+      "seconds": 0.45,
+      "holdsLastPose": true,
+      "sounds": [
+       "pickup"
+      ]
+     },
+     {
+      "name": "Use",
+      "seconds": 0.6,
+      "sounds": [
+       "start"
+      ]
+     }
+    ]
+   },
+   "effect": {
+    "file": "effects/PrismLens.glb",
+    "node": "PrismLensEffect",
+    "size": {
+     "width": 1.56,
+     "height": 1.6,
+     "length": 6.15
+    },
+    "bboxMin": [
+     -0.78,
+     0.248,
+     0.574
+    ],
+    "bboxMax": [
+     0.78,
+     1.852,
+     6.722
+    ],
+    "triangles": 15680,
+    "meshes": 27,
+    "nodes": [
+     "PrismLensEffect_all",
+     "PrismLensEffect_crown",
+     "PrismLensEffect_length",
+     "PrismLensEffect_beam",
+     "PrismLensEffect_twist",
+     "PrismLensEffect_ring0",
+     "PrismLensEffect_ring1",
+     "PrismLensEffect_ring2",
+     "PrismLensEffect_impact_at",
+     "PrismLensEffect_impact",
+     "PrismLensEffect_shock"
+    ],
+    "clips": [
+     {
+      "name": "Start",
+      "seconds": 0.35,
+      "sounds": [
+       "start"
+      ]
+     },
+     {
+      "name": "Active",
+      "seconds": 0.6,
+      "loop": true,
+      "sounds": [
+       "active"
+      ]
+     },
+     {
+      "name": "End",
+      "seconds": 0.35,
+      "holdsLastPose": true,
+      "sounds": [
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "TurtleGuard",
+   "number": 9,
+   "fromYourList": "increase durability (lesser effect than shield) for 5s",
+   "does": "Four shell plates drift round the player. Hits still land, but they hurt less.",
+   "seconds": 5,
+   "goesOn": "the player",
+   "soundFolder": "turtle_guard",
+   "yours": {
+    "weakerThan": "HexShield"
+   },
+   "suggested": {
+    "damageStoppedPercent": 30
+   },
+   "name": "Turtle Guard",
+   "looks": "A small teal turtle with a thick shell and a sleepy smile",
+   "colour": "#12b5ae",
+   "item": {
+    "file": "items/TurtleGuard.glb",
+    "node": "TurtleGuard",
+    "size": {
+     "width": 0.42,
+     "height": 0.2,
+     "length": 0.56
+    },
+    "bboxMin": [
+     -0.209,
+     -0.094,
+     -0.242
+    ],
+    "bboxMax": [
+     0.209,
+     0.109,
+     0.315
+    ],
+    "triangles": 11674,
+    "meshes": 14,
+    "nodes": [
+     "TurtleGuard_move",
+     "TurtleGuard_body",
+     "TurtleGuard_head",
+     "TurtleGuard_flipFL",
+     "TurtleGuard_flipFR",
+     "TurtleGuard_flipBL",
+     "TurtleGuard_flipBR",
+     "effect_point"
+    ],
+    "clips": [
+     {
+      "name": "Idle",
+      "seconds": 3,
+      "loop": true
+     },
+     {
+      "name": "Turn",
+      "seconds": 6,
+      "loop": true
+     },
+     {
+      "name": "Appear",
+      "seconds": 0.5
+     },
+     {
+      "name": "Pickup",
+      "seconds": 0.45,
+      "holdsLastPose": true,
+      "sounds": [
+       "pickup"
+      ]
+     },
+     {
+      "name": "Use",
+      "seconds": 0.6,
+      "sounds": [
+       "start"
+      ]
+     }
+    ]
+   },
+   "effect": {
+    "file": "effects/TurtleGuard.glb",
+    "node": "TurtleGuardEffect",
+    "size": {
+     "width": 1.44,
+     "height": 1.28,
+     "length": 1.57
+    },
+    "bboxMin": [
+     -0.72,
+     0.005,
+     -0.72
+    ],
+    "bboxMax": [
+     0.72,
+     1.284,
+     0.848
+    ],
+    "triangles": 13448,
+    "meshes": 19,
+    "nodes": [
+     "TurtleGuardEffect_all",
+     "TurtleGuardEffect_plates",
+     "TurtleGuardEffect_plate0",
+     "TurtleGuardEffect_plate1",
+     "TurtleGuardEffect_plate2",
+     "TurtleGuardEffect_plate3",
+     "TurtleGuardEffect_floor",
+     "TurtleGuardEffect_hitA"
+    ],
+    "clips": [
+     {
+      "name": "Start",
+      "seconds": 0.55,
+      "sounds": [
+       "start"
+      ]
+     },
+     {
+      "name": "Active",
+      "seconds": 3,
+      "loop": true,
+      "sounds": [
+       "active"
+      ]
+     },
+     {
+      "name": "End",
+      "seconds": 0.5,
+      "holdsLastPose": true,
+      "sounds": [
+       "end"
+      ]
+     },
+     {
+      "name": "Hit",
+      "seconds": 0.3,
+      "sounds": [
+       "hit"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "FrostGlobe",
+   "number": 10,
+   "fromYourList": "freeze self body",
+   "does": "Freezes the player solid. Frozen, they can't move or attack, and nothing can hurt them.",
+   "seconds": 3,
+   "secondsPickedForYou": true,
+   "goesOn": "the player",
+   "soundFolder": "frost_globe",
+   "yours": {},
+   "suggested": {
+    "seconds": 3,
+    "canMoveOrAttack": false,
+    "damageStoppedPercent": 100
+   },
+   "name": "Frost Globe",
+   "looks": "A snow globe with a cluster of ice crystals growing inside",
+   "colour": "#8fe3ff",
+   "item": {
+    "file": "items/FrostGlobe.glb",
+    "node": "FrostGlobe",
+    "size": {
+     "width": 0.32,
+     "height": 0.44,
+     "length": 0.32
+    },
+    "bboxMin": [
+     -0.162,
+     -0.225,
+     -0.162
+    ],
+    "bboxMax": [
+     0.162,
+     0.216,
+     0.162
+    ],
+    "triangles": 39904,
+    "meshes": 7,
+    "nodes": [
+     "FrostGlobe_move",
+     "FrostGlobe_crystals",
+     "FrostGlobe_snow",
+     "effect_point"
+    ],
+    "clips": [
+     {
+      "name": "Idle",
+      "seconds": 4,
+      "loop": true
+     },
+     {
+      "name": "Turn",
+      "seconds": 6,
+      "loop": true
+     },
+     {
+      "name": "Appear",
+      "seconds": 0.5
+     },
+     {
+      "name": "Pickup",
+      "seconds": 0.45,
+      "holdsLastPose": true,
+      "sounds": [
+       "pickup"
+      ]
+     },
+     {
+      "name": "Use",
+      "seconds": 0.6,
+      "sounds": [
+       "start"
+      ]
+     }
+    ]
+   },
+   "effect": {
+    "file": "effects/FrostGlobe.glb",
+    "node": "FrostGlobeEffect",
+    "size": {
+     "width": 4.05,
+     "height": 2.7,
+     "length": 4.06
+    },
+    "bboxMin": [
+     -2.037,
+     -0.176,
+     -2.044
+    ],
+    "bboxMax": [
+     2.017,
+     2.523,
+     2.015
+    ],
+    "triangles": 16624,
+    "meshes": 21,
+    "nodes": [
+     "FrostGlobeEffect_all",
+     "FrostGlobeEffect_block",
+     "FrostGlobeEffect_spikes0",
+     "FrostGlobeEffect_spikes1",
+     "FrostGlobeEffect_ground",
+     "FrostGlobeEffect_flakes",
+     "FrostGlobeEffect_puff",
+     "FrostGlobeEffect_shard0",
+     "FrostGlobeEffect_shard1",
+     "FrostGlobeEffect_shard2",
+     "FrostGlobeEffect_shard3",
+     "FrostGlobeEffect_shard4",
+     "FrostGlobeEffect_shard5",
+     "FrostGlobeEffect_shard6",
+     "FrostGlobeEffect_shard7",
+     "FrostGlobeEffect_shard8",
+     "FrostGlobeEffect_shard9",
+     "FrostGlobeEffect_shard10",
+     "FrostGlobeEffect_shard11"
+    ],
+    "clips": [
+     {
+      "name": "Start",
+      "seconds": 0.55,
+      "sounds": [
+       "start"
+      ]
+     },
+     {
+      "name": "Active",
+      "seconds": 4,
+      "loop": true,
+      "sounds": [
+       "active"
+      ]
+     },
+     {
+      "name": "End",
+      "seconds": 0.75,
+      "holdsLastPose": true,
+      "sounds": [
+       "end"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -65,12 +65,14 @@ export function landShape(st,th,k3=1){
   const mass=(x,y)=>{const X=x/T-.5,Y=y/T-.5;return Math.max(maskSmooth(at,X,Y),.85*maskPlain(at,X,Y))};
   // Z-231: inside its rim the solid land takes its stage's own form (shapes.js); ind: how many tiles in from the edge, smoothly
   const LS=landLook(th),IN=shoreDistance(map.map?map.map(v=>v?1:0):map,MW,MH),ia=(x,y)=>IN[(y<0?0:y>=MH?MH-1:y)*MW+(x<0?0:x>=MW?MW-1:x)],HN={noise,lumps},ind=(x,y)=>Math.max(0,maskSmooth(ia,x/T-.5,y/T-.5)-1.15);
+  // a Warzone arena (st.low: its middle and radius, 2026-12-25): what is solid in it stays as tall as its rim, so no ridge stands in the fight
+  const A=st.low,low=A?(x,y)=>smooth(A.r+30,A.r+280,Math.hypot(x-A.x,y-A.y)):()=>1;
   const F=st.fall,cliff=F?(x,y)=>smooth((F.cliff+CLIFF.side[1])*T,(F.cliff+CLIFF.side[0])*T,Math.abs(x-(F.x+.5)*T))*smooth((F.face+CLIFF.foot[1])*T,(F.face+CLIFF.foot[0])*T,y):null;
   // Phase 8: the stream that feeds the waterfall runs to its lip in a channel cut into the cliff's top (waterfall.js channelAt), its bed a
   // little under the water there
   const K=fallLook(th),CH=CLIFF.h*K.tall,bedZ=F?channelBed(k3,L.h,CH,K)-1.5*k3:0;
   const height=(x,y,m=mass(x,y))=>{if(m<.3)return-3;const n=noise(x*.06,y*.06),e=m+(n-.5)*.1,k=smooth(.36,.56,e),top=smooth(.44,.72,e),cf=cliff?cliff(x,y):0;
-    const h=-3+k3*((L.h+3)*k+top*L.up*lumps(x,y,L.lump)+(noise(x*.11+40,y*.11)-.5)*L.rough*k+(m>.9?noise(x*.02,y*.02)*5:0)+(m>.6&&cf<1?LS.rise(x,y,ind(x,y),HN)*smooth(.6,.95,m)*(1-cf):0)+(cf?cf*k*CH*(.88+.24*noise(x*.03+5,y*.03)):0));
+    const h=-3+k3*((L.h+3)*k+top*L.up*lumps(x,y,L.lump)+(noise(x*.11+40,y*.11)-.5)*L.rough*k+(m>.9?noise(x*.02,y*.02)*5:0)+(m>.6&&cf<1?LS.rise(x,y,ind(x,y),HN)*smooth(.6,.95,m)*(1-cf)*low(x,y):0)+(cf?cf*k*CH*(.88+.24*noise(x*.03+5,y*.03)):0));
     if(!cf)return h;const ch=channelAt(st,x,y,K)*cf;return ch>0?Math.min(h,h+(bedZ-h)*ch):h};
   return{mass,height,L,k3,cliff,cliffH:CH,land:LS}}
 

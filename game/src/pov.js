@@ -135,25 +135,31 @@ function povTags(list){povGate();const f=W3.f,ce=Math.cos(f.cam.th),hk=clamp(hud
 const POV_TXT=[],POV_TXO=new WeakMap();
 function povTextAt(x,P,k){const h=(x.big?21:15)*k,w=(x.big?13:8)*k*String(x.s).length;let o=POV_TXO.get(x);if(o===undefined){let y=P.y;for(let i=0;i<8;i++){const b=POV_TXT.find(q=>Math.abs(q.x-P.x)<(q.w+w)/2&&Math.abs(q.y-y)<(q.h+h)/2-1);if(!b)break;y=b.y-(b.h+h)/2}o=y-P.y;POV_TXO.set(x,o)}P.y=Math.max(70,P.y+o);POV_TXT.push({x:P.x,y:P.y,w,h})}
 /* how high a person's head ends in third person, with a ride, wings or a jump */
-const povMeUp=p=>(80*(batForm(p)||wolfForm(p)?1.15:1)+tagLift(p))*vxBodyK()+((p.lz)||0);
-/* ---- Five minutes without a key ----
+const povMeUp=p=>(80*(batForm(p)||wolfForm(p)?1.15:1)+tagLift(p))*vxBodyK()+((p.lz)||0)+pkUp(p);
+/* ---- Two minutes without a key ----
    (owner: "when character idle in 5 mins, make the character moves by itself (free random funny moves and talks himself) all unique by
-   all characters") After wait seconds with no key, click or mouse the camera comes round to your character's face and it plays: an act of
+   all characters", and on 2026-12-25 "make it 2 minutes when not moving") After wait seconds with no key, click or mouse the camera comes round to your character's face and it plays: an act of
    its own first, then its three short bits, a walk-about and the act again in mixed order (three/idle.js has the 40 acts and 160 lines).
    Any key, click or mouse move ends it at once. On your own screen only: the rules and the other players never see it, so where your
-   character stands does not change. It waits while anything hostile is near, and it starts over when you are hurt.
+   character stands does not change. In the views from above the camera stays and your character turns to it; Voxel's bodies play the
+   same acts, and Classic 2D and Pixel 3D play them with their pictures (povFlat). It waits while anything hostile is near, and it starts over when you are hurt.
    of: how far the camera has come round (0 to 1), orb: by how much it turns in all. ox, oy: how far the body has wandered, cx, cy: the
    camera after it. back: after a key the body slides to where it really stands from bx, by, looking bf, in a quarter of a second. */
-const POV_IDLE={t:0,wait:300,on:false,id:null,at:0,gap:0,bag:[],first:true,own:0,bit:0,said:0,m:1,g:1,f:0,x:0,y:0,ox:0,oy:0,cx:0,cy:0,d:0,hp:0,of:0,orb:0,drift:0,back:0,bx:0,by:0,bf:0,way:{x:0,y:0,turn:0,walk:0}};
+const POV_IDLE={t:0,wait:120,mm:0,f0:0,f1:0,mod:null,on:false,id:null,at:0,gap:0,bag:[],first:true,own:0,bit:0,said:0,m:1,g:1,f:0,x:0,y:0,ox:0,oy:0,cx:0,cy:0,d:0,hp:0,of:0,orb:0,drift:0,back:0,bx:0,by:0,bf:0,way:{x:0,y:0,turn:0,walk:0}};
 function povWake(){const I=POV_IDLE;I.t=0;if(!I.on)return;I.back=I.id?1:0;I.bx=I.ox;I.by=I.oy;I.bf=I.f+I.way.turn;I.on=false;I.id=null;I.ox=I.oy=0;I.way.walk=I.way.turn=0;if(selfTalk&&selfTalk.idle)selfTalk.t=Math.min(selfTalk.t,.25)}
 for(const n of ['keydown','pointerdown','wheel'])addEventListener(n,povWake,{capture:true,passive:true});
+// from above the mouse aims: a real move of it ends the act, a nudge of the table does not
+addEventListener('pointermove',ev=>{const I=POV_IDLE;if(I.on&&ev.pointerType==='mouse'&&!tpWant()&&(I.mm+=Math.abs(ev.movementX||0)+Math.abs(ev.movementY||0))>60)povWake()},{passive:true});
+/* the acts and lines (three/idle.js), part of the 3D file. Classic 2D has not loaded it: it is fetched when they are nearly due, drawing nothing */
+function idleMod(){const I=POV_IDLE;if(FX3.mod)return FX3.mod;if(!I.mod&&I.t>I.wait-15&&!I.get){I.get=true;import(new URL(THREE_WORLD_URL,document.baseURI).href).then(m=>{I.mod=m},()=>{})}return I.mod}
+const povToYou=()=>VX.on?wrapA(FX3.mod.ISO_YAW+Math.PI):Math.PI/2;/* towards you, in the views from above */
 /* may it start, or go on? Only standing still on dry land in its own body, with nothing to do and no enemy about */
-function povIdleOk(p){if(G.mode!=='play'||p.bike||p.sit||p.cl||p.deadT>0||p.respawnT>0||p.moving||p.dashT>0||p.lz>0||p.stunT>0||p.hitT>0||p.atkT>0||p.chg>0||p.castT>0||p.beam||p.guard||p.carry||p.abil||p.pet||p.rideWith||p.reviveTarget||wolfForm(p)||batForm(p)||riding(p)||hellOn(p)||inWater(p)||TP.zm>0||TP.k<1)return false;
+function povIdleOk(p){if(G.mode!=='play'||p.bike||p.sit||p.cl||p.deadT>0||p.respawnT>0||p.moving||p.dashT>0||p.lz>0||p.stunT>0||p.hitT>0||p.atkT>0||p.chg>0||p.castT>0||p.beam||p.guard||p.carry||p.abil||p.pet||p.rideWith||p.reviveTarget||wolfForm(p)||batForm(p)||riding(p)||hellOn(p)||inWater(p)||tpWant()&&(TP.zm>0||TP.k<1)||G.relax)return false;
   for(const e of G.enemies){if(e.dead||e.buried||!foeAlive(e))continue;const d=dist(e,p);if(d<150||e.aware&&d<420)return false}return true}
 /* is there room? Every stop of the act and the way between them must be dry, free ground (m: the way round) */
 function povRoom(p,stops,m){const c=Math.cos(POV_IDLE.f),s=Math.sin(POV_IDLE.f);let x0=0,y0=0;for(const [a,b] of [...stops,[0,0]]){const y=b*m,n=Math.max(1,Math.ceil(Math.hypot(a-x0,y-y0)/9));for(let i=1;i<=n;i++){const u=x0+(a-x0)*i/n,v=y0+(y-y0)*i/n,X=p.x+c*u-s*v,Y=p.y+s*u+c*v;if(blocked(X,Y,12)||wetAt(X,Y))return false}x0=a;y0=y}return true}
 /* the next act: its own one first, then everything it knows in mixed order, never the same twice running */
-function povIdleNext(p){const I=POV_IDLE,M=FX3.mod,acts=M.idleActs(p.char);if(!acts){I.gap=9;return}for(let n=0;n<8;n++){
+function povIdleNext(p){const I=POV_IDLE,M=idleMod(),acts=M.idleActs(p.char);if(!acts){I.gap=9;return}for(let n=0;n<8;n++){
     if(!I.bag.length){I.bag=acts.filter(a=>a!==I.last).sort(()=>Math.random()-.5);if(I.first){I.bag=['own',...I.bag.filter(a=>a!=='own')];I.first=false}}
     const id=I.bag.shift(),A=M.idleInfo(p.char,id),m=Math.random()<.5&&id!=='own'?-1:1;I.m=m;I.g=1;
     if(A.far>1&&!povRoom(p,A.stops,I.m)&&!povRoom(p,A.stops,I.m=-m)){if(id!=='own'&&A.far>30)continue;I.m=m;I.g=0}
@@ -161,21 +167,36 @@ function povIdleNext(p){const I=POV_IDLE,M=FX3.mod,acts=M.idleActs(p.char);if(!a
   I.gap=2}
 /* one line: its own act says the first two of the character's four in turn, the rest the other two. Two short rows at most, long enough to
    read, with a few soft notes at a pitch of its own in place of a voice */
-function povIdleSay(p){const I=POV_IDLE,L=(FX3.mod.IDLE_LINES||{})[p.char];if(!L)return;const own=I.id==='own',s=L[own?I.own++%2:2+I.bit++%2],T=1.7+s.length*.055;selfTalk={s,t:T,T,id:p.id||1,idle:true};
+function povIdleSay(p){const I=POV_IDLE,L=(idleMod().IDLE_LINES||{})[p.char];if(!L)return;const own=I.id==='own',s=L[own?I.own++%2:2+I.bit++%2],T=1.7+s.length*.055;selfTalk={s,t:T,T,id:p.id||1,idle:true};
   let h=0;for(const c of p.char)h=(h*31+c.charCodeAt(0))%997;const f=(isHero(p.char)?210:120)*(1+h/997*.7),w=Math.min(9,s.split(' ').length);for(let i=0;i<w;i++){const k=1+(((h+i*7)%5)-2)*.06+(i===w-1&&/\?$/.test(s)?.25:0);tone(f*k,f*k*.86,.07,h%3?'triangle':'sine',.05,i*.13+(i*h%3)*.02)}}
-function povIdle(p,dt){const I=POV_IDLE,hurt=p.hp<I.hp-.01;I.hp=p.hp;if(I.who!==p){povWake();I.who=p;I.back=I.of=0}if(hurt||p.moving||!FX3.mod.idleActs){if(I.on)povWake();I.t=0}
-  const ok=povIdleOk(p);if(!ok){if(I.on)povWake();I.t=Math.min(G.mode==='play'?I.t+dt:I.t,I.wait-6)}else if(!I.on&&(I.t+=dt)>=I.wait){const f=VX_FACE.get(p);Object.assign(I,{on:true,f:f?f.a:p.face||0,gap:1.2,bag:[],first:true,id:null,drift:0});
+function povIdle(p,dt){const I=POV_IDLE,hurt=p.hp<I.hp-.01;I.hp=p.hp;if(I.who!==p){povWake();I.who=p;I.back=I.of=0}const M=idleMod(),tp=tpWant();if(hurt||p.moving){if(I.on)povWake();I.t=0}if(!M||!M.idleActs){I.t=Math.min(I.t+dt,I.wait-1);return}
+  const ok=povIdleOk(p);if(!ok){if(I.on)povWake();I.t=Math.min(G.mode==='play'?I.t+dt:I.t,I.wait-6)}else if(!I.on&&(I.t+=dt)>=I.wait){const f=VX_FACE.get(p);Object.assign(I,{on:true,f:f&&VX.on?f.a:p.face||0,gap:1.2,bag:[],first:true,id:null,drift:0,mm:0});I.f0=I.f;I.f1=tp?I.f:povToYou();
     // the shorter way round to look at the face, a little from one side
     const b=wrapA(I.f+Math.PI-TP.yaw),q=[b+.55,b-.55].map(wrapA);I.orb=Math.abs(q[0])<Math.abs(q[1])?q[0]:q[1]}
   // the camera takes about five seconds to come round, and a third of one to go back. Reduced motion leaves it where it is
-  I.of=clamp(I.of+(I.on&&!reduced&&!camCalm()&&!touchMode/* there only a finger turns the view */?dt/5:-dt/.34),0,1);I.back=Math.max(0,I.back-dt/.26);{const q=Math.min(1,dt*2.4);if(I.on||!I.of){I.cx+=(I.ox-I.cx)*(I.of?q:1);I.cy+=(I.oy-I.cy)*(I.of?q:1)}}if(!I.on)return;I.drift+=dt;
+  I.of=clamp(I.of+(I.on&&tp&&!reduced&&!camCalm()&&!touchMode/* there only a finger turns the view */?dt/5:-dt/.34),0,1);I.back=Math.max(0,I.back-dt/.26);{const q=Math.min(1,dt*2.4);if(I.on||!I.of){I.cx+=(I.ox-I.cx)*(I.of?q:1);I.cy+=(I.oy-I.cy)*(I.of?q:1)}}if(!I.on)return;I.drift+=dt;if(!tp&&I.f!==I.f1){const d=wrapA(I.f1-I.f);I.f=Math.abs(d)<dt*5?I.f1:I.f+Math.sign(d)*dt*5}
   if(!I.id){if((I.gap-=dt)<=0)povIdleNext(p);return}
-  const w=I.way,c=Math.cos(I.f),s=Math.sin(I.f),x0=I.ox,y0=I.oy;I.at+=dt;FX3.mod.idleWay(p.char,I.id,I.at,w,I.m,I.g);I.ox=c*w.x-s*w.y;I.oy=s*w.x+c*w.y;if(w.walk)I.d+=Math.hypot(I.ox-x0,I.oy-y0);
+  const w=I.way,c=Math.cos(I.f),s=Math.sin(I.f),x0=I.ox,y0=I.oy;I.at+=dt;M.idleWay(p.char,I.id,I.at,w,I.m,I.g);I.ox=c*w.x-s*w.y;I.oy=s*w.x+c*w.y;if(w.walk)I.d+=Math.hypot(I.ox-x0,I.oy-y0);
   while(I.said<I.says.length&&I.at>=I.says[I.said]){I.said++;povIdleSay(p)}
   if(I.at>=I.T){I.id=null;I.ox=I.oy=w.walk=w.turn=0;I.gap=1.4+Math.random()*1.8}}
 /* your own body while it plays: the act (idle.js poses it), where it has walked to and which way it looks; the head is its own again */
-function povActor(p,h){const I=POV_IDLE;if(p!==G.p||h.kind==='gwolf')return h;if(!I.on){if(I.back>0){const k=povSoft(I.back);h.x+=I.bx*k;h.y+=I.by*k;h.face+=wrapA(I.bf-h.face)*k}return h}delete h.hy;delete h.hp;if(!I.id)return h;const w=I.way;return Object.assign(h,{x:p.x+I.ox,y:p.y+I.oy,face:I.f+w.turn,act:'idle',cs:0,idle:{id:I.id,t:I.at,m:I.m,g:I.g},moving:!!w.walk,anim:w.walk?'walk':'idle',ph:I.d*.23})}
+function povActor(p,h){const I=POV_IDLE;if(p!==G.p||h.kind==='gwolf')return h;if(!I.on){if(I.back>0){const k=povSoft(I.back);h.x+=I.bx*k;h.y+=I.by*k;h.face+=wrapA(I.bf-h.face)*k}return h}delete h.hy;delete h.hp;if(!I.id){if(!tpWant())h.face=I.f;return h}const w=I.way;return Object.assign(h,{x:p.x+I.ox,y:p.y+I.oy,face:I.f+w.turn,act:'idle',cs:0,idle:{id:I.id,t:I.at,m:I.m,g:I.g},moving:!!w.walk,anim:w.walk?'walk':'idle',ph:I.d*.23})}
 const povSoft=k=>k*k*(3-2*k);
+/* The same acts with the pictures of Classic 2D and Pixel 3D: null, or your hero as it is drawn now (where it has walked to, which way it looks, which picture) and
+   move(o), what is added to the picture's own movement: how high it hops, how far it leans, spins and lies down. Its small things are little squares (povFlatBits) */
+const POV_FLAT={p:null,a:{},t:0};
+function povFlat(p){const I=POV_IDLE,M=FX3.mod||I.mod;if(p!==G.p||VX.on||!I.on||!M||!M.idleFlat)return null;const F=POV_FLAT,w=I.way,q=F.p=Object.assign(F.p||{},p,{x:p.x+I.ox,y:p.y+I.oy,face:I.f+(I.id?w.turn:0),moveA:I.f+w.turn,moving:!!I.id&&!!w.walk,sprint:false,walk:I.d*.055,atkT:0,castT:0,pickT:0});
+  if(!I.id)return{p:q,anim:null,move(){}};const a=M.idleFlat(p.char,I.id,I.at,F.a);q.face+=a.spin*I.m+(Math.abs(a.look)>.45?a.look*1.5*I.m:0);const hi=Math.max(a.r[1],a.l[1])*a.on;
+  const anim=w.walk?null:a.aim?['attack',hi>.6?1:2]:hi>.55?['cast',Math.floor(I.at*3)%2]:hi>-.25&&a.on>.5?['cast',0]:a.lean>.5&&a.lean<1.1?['pickup',1]:null;
+  /* lying down and rolling turn it about its middle (rot), so that nothing of it goes under the ground */const lie=!reduced&&Math.abs(a.lean)>1.1,s=I.m;
+  return{p:q,anim,rot:reduced?0:((lie?Math.sign(a.lean)*1.45:0)+a.roll)*s,move(o){if(reduced)return;if(lie)o.dy+=10;else{o.dy-=Math.max(-7,a.up)*1.15;o.rot+=clamp(a.lean,-.7,.7)*.32*s}if(!lie&&a.up<-1.5){const k=clamp(-a.up/14,0,.22);o.sy*=1-k;o.sx*=1+k*.6}}}}
+/* the name and the speech go along with a hero who wanders about in an act (third person has its own way: povTags) */
+const povTagAt=p=>{const I=POV_IDLE;return p&&I.on&&(I.ox||I.oy)&&!tpWant()?Object.assign(Object.create(p),{x:p.x+I.ox,y:p.y+I.oy}):p};
+/* an act's butterfly, book or marshmallow in small squares: x ahead, y its left and z up of the body, as three/idle.js places them */
+function povFlatBits(p){const I=POV_IDLE,M=FX3.mod||I.mod;if(p!==G.p||VX.on||!I.on||!I.id||!M||!M.idleProps)return;const F=POV_FLAT,a=F.a,K=1.1,f=I.f+I.way.turn+(a.spin||0),c=Math.cos(f),s=Math.sin(f),X=p.x+I.ox,Y=p.y+I.oy-2,L=[],up=Math.max(-7,a.up||0);
+  const arm=(q,sd,l,u=0,lf=0)=>{const e=Math.cos(q[1]);return[e*Math.cos(q[0])*l,sd*8+e*Math.sin(q[0])*l+lf,31+up+Math.sin(q[1])*l+u]};
+  M.idleProps(p.char,I.id,I.at,{put(x,y,z,z0,col){if(L.length<190){const w=z0.length?z0:[z0,z0,z0];L.push([X+(x*c-y*s)*K,Y+(x*s+y*c)*K*.42-z*K*.92,Math.max(w[0],w[1])*K,w[2]*K,col])}},hand:(k,l,u,lf)=>arm(k==='R'?a.r:a.l,k==='R'?-1:1,l||13,u,lf),foot:k=>[4,k==='R'?-5:5,1]},.7,I.m,I.g);
+  ctx.save();for(const [x,y,w,h,col] of L){if(w<.3||h<.3)continue;ctx.fillStyle='#'+(col>>>0).toString(16).padStart(6,'0');ctx.fillRect(x-w/2,y-h/2,Math.max(1,w),Math.max(1,h))}ctx.restore()}
 /* ---- The watchtower's ladder ----
    On the ladder the body looks at the tower, so the view comes round behind it by itself and you can look about 50 degrees to each side. When you reach the top the view looks down a little, over the land, unless the mouse moves. */
 function povLadder(dt){const p=G.p;if(!p||!tpWant()||G.mode!=='play')return;
@@ -205,7 +226,7 @@ function povSlow(dt){const S=POV_SLOW;if(S.on){S.left=Math.max(0,S.left-dt);if(!
    povWatch runs once a frame: your own shot kicks the camera up a little (a held one much more), a long shot going home slows time for a
    moment, and any hit near the crosshair shows a hit mark (gold for a long shot, red for a kill). */
 const POV_SEEN={at:0,chg:0,fx:new WeakSet(),mk:0,col:'#fff',big:0,t:0};
-function povWatch(dt){const p=G.p,S=POV_SEEN;if(!p||!tpWant()){if(POV_IDLE.on)povWake();POV_IDLE.t=POV_IDLE.of=0;return}povIdle(p,dt);const at=p.atkT||0,c=p.chg||0,gun=shotUser(p)&&!wolfForm(p);if(at>S.at+.01&&gun)TP.kick=Math.max(TP.kick,.3);S.at=at;if(S.chg>=CHARGE.min&&c<=0&&gun)TP.kick=1.6;S.chg=c;
+function povWatch(dt){const p=G.p,S=POV_SEEN;if(!p){povWake();return}if(!tpWant()){povIdle(p,dt);return}povIdle(p,dt);const at=p.atkT||0,c=p.chg||0,gun=shotUser(p)&&!wolfForm(p);if(at>S.at+.01&&gun)TP.kick=Math.max(TP.kick,.3);S.at=at;if(S.chg>=CHARGE.min&&c<=0&&gun)TP.kick=1.6;S.chg=c;
   for(const f of G.fx){if(f.k!=='snipe'&&f.k!=='spark'||S.fx.has(f))continue;S.fx.add(f);
     if(f.k==='snipe'){if(f.by!==(p.id||1))continue;S.mk=f.ko?.6:.42;S.col=f.ko?'#ff6a4a':'#ffd870';S.big=1;if(!netOn())POV_SLOW.hit=f.ko?.5:.24;sfx('snipe')}
     else if(W3.f&&W3.f.cam){const P=vxScreen(f.x,f.y+24,20);if(Math.hypot(P.x-W/2-TP.ax,P.y-H/2-TP.ay)<90&&S.mk<.2){S.mk=.2;S.col='#ffffff';S.big=0}}}}

@@ -52,8 +52,30 @@ function vsSlow(){if(camMode<3||VSV.told)return false;VSV.told=true;camMode=0;st
 /* the result, over the last picture of the fight, until the lobby is back */
 let vsResSt='';
 function pvpResult(){const V=G.pvp,el=$('vsres');if(!el)return;const st=V&&V.st==='over'&&net.inRoom?'over':'';if(st!==vsResSt){vsResSt=st;el.hidden=!st;if(st){const win=V.win,mine=win&&pvpMine(win);if(G.mode!=='play')setMode('play');tpUnlock();
-      el.className='vr '+(!win?'even':mine?'won':'lost');el.innerHTML='<div class="vr-c"><p class="vr-k">'+esc(VERSUS.modes[V.m].n)+(V.m==='ffa'?'':' · '+V.sc[(G.p.tm||1)-1]+' to '+V.sc[2-(G.p.tm||1)])+'</p><h2>'+(!win?'It is a draw':V.m==='ffa'?(mine?'You win':esc(pvpName(win))+' wins'):esc(pvpName(win))+' win')+'</h2><p class="vr-s">'+(!win?'Nobody was better today':mine?'Well fought':'Next time')+'</p>'+pvpTableHtml()+'<p class="vr-n" id="vsresn"></p></div>';sfx(mine?'level':'downed')}else el.innerHTML=''}
+      el.className='vr '+(!win?'even':mine?'won':'lost');el.innerHTML='<div class="vr-c"><p class="vr-k">'+esc(VERSUS.modes[V.m].n)+(V.m==='ffa'?'':' · '+V.sc[(G.p.tm||1)-1]+' to '+V.sc[2-(G.p.tm||1)])+'</p><h2>'+(!win?'It is a draw':V.m==='ffa'?(mine?'You win':esc(pvpName(win))+' wins'):esc(pvpName(win))+' win')+'</h2><p class="vr-s">'+(!win?'Nobody was better today':mine?'Well fought':'Next time')+'</p>'+pvpTableHtml()+'<p class="vr-n" id="vsresn"></p></div>';sfx(!win?'bell':mine?'vs_win':'vs_lose')}else el.innerHTML=''}
   if(st){const n=$('vsresn'),t='Back to the lobby in '+Math.max(1,V.t);if(n&&n.textContent!==t)n.textContent=t}}
 /* the arena on the maps: its edge, the bases and the flags */
 function arenaMap(at,rim,q){const V=G.pvp,A=G.arena;if(!A)return;const c=at(A.x,A.y),e=at(A.x+A.r,A.y),R=Math.hypot(e.x-c.x,e.y-c.y);ctx.save();ctx.strokeStyle='rgba('+ARENA.edge+',.9)';ctx.lineWidth=1.6*q;ctx.beginPath();ctx.arc(c.x,c.y,R,0,TAU);ctx.stroke();
   V.f.forEach((f,i)=>{const s='rgb('+pvpRgb(i+1)+')',b=at(V.bases[i].x,V.bases[i].y),o=pvpFlagAt(f),P=rim(at(o.x,o.y));ctx.strokeStyle=s;ctx.lineWidth=1.6*q;ctx.beginPath();ctx.arc(b.x,b.y,6*q,0,TAU);ctx.stroke();ctx.fillStyle='#120b04';ctx.fillRect(P.x-1.6*q,P.y-11*q,3.2*q,13*q);ctx.fillStyle=s;ctx.strokeStyle='#120b04';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(P.x+1*q,P.y-11*q);ctx.lineTo(P.x+10*q,P.y-7.5*q);ctx.lineTo(P.x+1*q,P.y-4*q);ctx.closePath();ctx.fill();ctx.stroke()});ctx.restore()}
+/* ---------- What a match sounds like (owner 2026-12-25: "check again, all situations for the sound", "it should be enemy down", "also add the first kill, double kill sound") ----------
+   It is told from what the server says about the match, so everybody hears it wherever they stand, and each for their own side: a flag taken, dropped, home or scored, the last
+   half minute, extra time, and the announcer. An opponent who falls is "enemy down", a teammate "friend down"; in a Free for All only your own knockouts are told.
+   Your knockouts: the first of a match, two, three and four that follow each other within `quick` seconds, and from five on how many you have made without falling. */
+const VSK={quick:12,multi:{2:0,3:1,4:2},run:{5:3,6:4,7:5,8:6,10:7,12:8},low:30,last:10};let VSH=null;
+const vsWon=()=>!!G.pvp&&G.pvp.st==='over'&&!!G.pvp.win&&pvpMine(G.pvp.win);
+/* the line for your knockout: n of the match, m in a row quickly, run without falling. The number of a combo name (COMBO_TIERS), -1 the first, null just an enemy down */
+const vsTier=(n,m,run)=>n===1?-1:VSK.run[run]!==undefined?VSK.run[run]:VSK.multi[m]!==undefined?VSK.multi[m]:null;
+const vsLook=()=>{const V=G.pvp;return{g:G,id:G.p.id,st:V.st,sc:V.sc.slice(),x:!!V.extra,low:V.st==='play'&&V.t<=VSK.low,t:V.t,f:V.f.map(f=>f.by?'by':f.home?'home':'out'),kos:G.p.kos||0,falls:new Map(G.players.filter(q=>!q.summon).map(q=>[q.id,q.falls||0]))}};
+function vsHear(){const V=G.pvp,me=G.p,now=vsLook(),was=VSH;VSH=now;if(!was||was.g!==G||was.id!==me.id||now.kos<was.kos){now.run=now.multi=0;now.at=-1e9;return}now.run=was.run;now.multi=was.multi;now.at=was.at;
+  if(V.st==='play'&&was.st==='play'){if(now.low&&!was.low)sfx('bell');if(now.x&&!was.x)sfx('boss_warn');if(V.t<=VSK.last&&V.t>0&&V.t!==was.t)tone(560,560,.08,'triangle',.12)}
+  const mine=me.tm,own=i=>i+1===mine;V.f.forEach((f,i)=>{const a=was.f[i],b=now.f[i];if(a===b)return;const sc=V.sc.findIndex((n,k)=>n>was.sc[k]);
+    if(b==='by')sfx(own(i)?'flag_lost':'flag_got');else if(b==='out')sfx('flag_drop');else if(sc>=0&&a==='by')sfx(own(sc)?'flag_score':'flag_against');else if(own(i))sfx('flag_home');else sfx('flag_drop')});
+  // who fell
+  const t=G.t,side=G.players.filter(q=>!q.summon&&q.tm===mine),fell=G.players.filter(q=>!q.summon&&was.falls.has(q.id)&&(q.falls||0)>was.falls.get(q.id)),out=q=>q.respawnT>0||q.hp<=0;
+  if(fell.includes(me)){now.run=now.multi=0;now.at=-1e9;announce(side.length>1&&side.every(q=>q===me||out(q))?'all_down':'you_down',4)}
+  if(now.kos>was.kos){for(let n=was.kos+1;n<=now.kos;n++){now.multi=t-now.at<=VSK.quick?now.multi+1:1;now.run++;now.at=t;const k=vsTier(n,now.multi,now.run);vsSay(k)}}
+  else if(V.m!=='ffa'&&fell.some(q=>q.tm!==mine))playAsset('rivalDown');
+  const pal=fell.filter(q=>q!==me&&q.tm===mine);if(pal.length&&!out(me)&&!fell.includes(me)){const o=side.filter(q=>q!==me);announce(o.length>1&&o.every(out)?'friends_all_down':'friend_down',3)}}
+/* the announcer on your knockout, and its name over your head */
+function vsSay(k){const p=G.p;if(k===null){rivalAnnT=performance.now();announce('rival_down',2);return}
+  if(k<0){announce('kill_1',3);text(p.x,p.y-116,'First blood','#ffffff',true);return}const c=COMBO_TIERS[k];stinger(k);if(!announce('kill_'+(k+2),3))voice(c[1]);text(p.x,p.y-116,c[1],c[2],true)}

@@ -1,0 +1,7674 @@
+{
+ "pistol": {
+  "name": "Pistol",
+  "group": "Guns",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "shot",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "pistol/pistol_draw_1.mp3",
+     "pistol/pistol_draw_2.mp3",
+     "pistol/pistol_draw_3.mp3"
+    ],
+    "seconds": [
+     0.229,
+     0.23,
+     0.231
+    ],
+    "loudestAt": [
+     0.075,
+     0.091,
+     0.115
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "pistol/pistol_holster_1.mp3",
+     "pistol/pistol_holster_2.mp3",
+     "pistol/pistol_holster_3.mp3"
+    ],
+    "seconds": [
+     0.288,
+     0.285,
+     0.299
+    ],
+    "loudestAt": [
+     0.059,
+     0.059,
+     0.086
+    ]
+   },
+   "cock": {
+    "label": "Cock",
+    "files": [
+     "pistol/pistol_cock_1.mp3",
+     "pistol/pistol_cock_2.mp3",
+     "pistol/pistol_cock_3.mp3"
+    ],
+    "seconds": [
+     0.189,
+     0.186,
+     0.189
+    ],
+    "loudestAt": [
+     0.094,
+     0.09,
+     0.094
+    ]
+   },
+   "shot": {
+    "label": "Shot",
+    "files": [
+     "pistol/pistol_shot_1.mp3",
+     "pistol/pistol_shot_2.mp3",
+     "pistol/pistol_shot_3.mp3"
+    ],
+    "seconds": [
+     0.621,
+     0.583,
+     0.593
+    ],
+    "loudestAt": [
+     0.008,
+     0.009,
+     0.006
+    ]
+   },
+   "shell_drop": {
+    "label": "Shell drop",
+    "files": [
+     "pistol/pistol_shell_drop_1.mp3",
+     "pistol/pistol_shell_drop_2.mp3",
+     "pistol/pistol_shell_drop_3.mp3"
+    ],
+    "seconds": [
+     0.664,
+     0.597,
+     0.597
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.006
+    ]
+   },
+   "reload": {
+    "label": "Reload",
+    "files": [
+     "pistol/pistol_reload_1.mp3",
+     "pistol/pistol_reload_2.mp3",
+     "pistol/pistol_reload_3.mp3"
+    ],
+    "seconds": [
+     0.925,
+     0.921,
+     0.93
+    ],
+    "loudestAt": [
+     0.505,
+     0.505,
+     0.505
+    ]
+   },
+   "ricochet": {
+    "label": "Ricochet",
+    "files": [
+     "pistol/pistol_ricochet_1.mp3",
+     "pistol/pistol_ricochet_2.mp3",
+     "pistol/pistol_ricochet_3.mp3"
+    ],
+    "seconds": [
+     0.554,
+     0.554,
+     0.554
+    ],
+    "loudestAt": [
+     0.024,
+     0.018,
+     0.02
+    ]
+   },
+   "empty_click": {
+    "label": "Empty click",
+    "files": [
+     "pistol/pistol_empty_click_1.mp3",
+     "pistol/pistol_empty_click_2.mp3",
+     "pistol/pistol_empty_click_3.mp3"
+    ],
+    "seconds": [
+     0.121,
+     0.12,
+     0.116
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.006
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "pistol/pistol_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     1.382
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "pistol/pistol_charged_release_1.mp3",
+     "pistol/pistol_charged_release_2.mp3",
+     "pistol/pistol_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.293,
+     1.29,
+     1.309
+    ],
+    "loudestAt": [
+     0.031,
+     0.034,
+     0.034
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "pistol/pistol_hit_1.mp3",
+     "pistol/pistol_hit_2.mp3",
+     "pistol/pistol_hit_3.mp3"
+    ],
+    "seconds": [
+     0.227,
+     0.225,
+     0.224
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.008
+    ]
+   }
+  }
+ },
+ "shotgun": {
+  "name": "Sawed-off shotgun",
+  "group": "Guns",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "blast",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "shotgun/shotgun_draw_1.mp3",
+     "shotgun/shotgun_draw_2.mp3",
+     "shotgun/shotgun_draw_3.mp3"
+    ],
+    "seconds": [
+     0.36,
+     0.382,
+     0.389
+    ],
+    "loudestAt": [
+     0.159,
+     0.07,
+     0.192
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "shotgun/shotgun_holster_1.mp3",
+     "shotgun/shotgun_holster_2.mp3",
+     "shotgun/shotgun_holster_3.mp3"
+    ],
+    "seconds": [
+     0.457,
+     0.458,
+     0.425
+    ],
+    "loudestAt": [
+     0.237,
+     0.236,
+     0.081
+    ]
+   },
+   "pump": {
+    "label": "Pump",
+    "files": [
+     "shotgun/shotgun_pump_1.mp3",
+     "shotgun/shotgun_pump_2.mp3",
+     "shotgun/shotgun_pump_3.mp3"
+    ],
+    "seconds": [
+     0.362,
+     0.357,
+     0.36
+    ],
+    "loudestAt": [
+     0.234,
+     0.233,
+     0.233
+    ]
+   },
+   "blast": {
+    "label": "Blast",
+    "files": [
+     "shotgun/shotgun_blast_1.mp3",
+     "shotgun/shotgun_blast_2.mp3",
+     "shotgun/shotgun_blast_3.mp3"
+    ],
+    "seconds": [
+     1.004,
+     1.007,
+     1.037
+    ],
+    "loudestAt": [
+     0.009,
+     0.012,
+     0.009
+    ]
+   },
+   "double_blast": {
+    "label": "Double blast",
+    "files": [
+     "shotgun/shotgun_double_blast_1.mp3",
+     "shotgun/shotgun_double_blast_2.mp3",
+     "shotgun/shotgun_double_blast_3.mp3"
+    ],
+    "seconds": [
+     1.143,
+     1.097,
+     1.163
+    ],
+    "loudestAt": [
+     0.119,
+     0.115,
+     0.109
+    ]
+   },
+   "shell_drop": {
+    "label": "Shell drop",
+    "files": [
+     "shotgun/shotgun_shell_drop_1.mp3",
+     "shotgun/shotgun_shell_drop_2.mp3",
+     "shotgun/shotgun_shell_drop_3.mp3"
+    ],
+    "seconds": [
+     0.642,
+     0.625,
+     0.666
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.006
+    ]
+   },
+   "reload": {
+    "label": "Reload",
+    "files": [
+     "shotgun/shotgun_reload_1.mp3",
+     "shotgun/shotgun_reload_2.mp3",
+     "shotgun/shotgun_reload_3.mp3"
+    ],
+    "seconds": [
+     1.038,
+     1.041,
+     1.042
+    ],
+    "loudestAt": [
+     0.905,
+     0.905,
+     0.905
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "shotgun/shotgun_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     1.319
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "shotgun/shotgun_charged_release_1.mp3",
+     "shotgun/shotgun_charged_release_2.mp3",
+     "shotgun/shotgun_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.775,
+     1.333,
+     1.408
+    ],
+    "loudestAt": [
+     0.073,
+     0.071,
+     0.075
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "shotgun/shotgun_hit_1.mp3",
+     "shotgun/shotgun_hit_2.mp3",
+     "shotgun/shotgun_hit_3.mp3"
+    ],
+    "seconds": [
+     0.267,
+     0.265,
+     0.264
+    ],
+    "loudestAt": [
+     0.008,
+     0.009,
+     0.007
+    ]
+   }
+  }
+ },
+ "blaster": {
+  "name": "Blaster",
+  "group": "Guns",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "zap_shot",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "blaster/blaster_draw_1.mp3",
+     "blaster/blaster_draw_2.mp3",
+     "blaster/blaster_draw_3.mp3"
+    ],
+    "seconds": [
+     0.369,
+     0.37,
+     0.37
+    ],
+    "loudestAt": [
+     0.057,
+     0.072,
+     0.069
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "blaster/blaster_holster_1.mp3",
+     "blaster/blaster_holster_2.mp3",
+     "blaster/blaster_holster_3.mp3"
+    ],
+    "seconds": [
+     0.382,
+     0.383,
+     0.382
+    ],
+    "loudestAt": [
+     0.146,
+     0.226,
+     0.226
+    ]
+   },
+   "power_up": {
+    "label": "Power up",
+    "files": [
+     "blaster/blaster_power_up_1.mp3",
+     "blaster/blaster_power_up_2.mp3",
+     "blaster/blaster_power_up_3.mp3"
+    ],
+    "seconds": [
+     1.291,
+     1.277,
+     1.191
+    ],
+    "loudestAt": [
+     0.631,
+     0.635,
+     0.627
+    ]
+   },
+   "zap_shot": {
+    "label": "Zap shot",
+    "files": [
+     "blaster/blaster_zap_shot_1.mp3",
+     "blaster/blaster_zap_shot_2.mp3",
+     "blaster/blaster_zap_shot_3.mp3"
+    ],
+    "seconds": [
+     0.575,
+     0.549,
+     0.585
+    ],
+    "loudestAt": [
+     0.008,
+     0.006,
+     0.007
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "blaster/blaster_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     1.408
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charge_hum": {
+    "label": "Charge hum",
+    "files": [
+     "blaster/blaster_charge_hum.mp3"
+    ],
+    "seconds": [
+     1.2
+    ],
+    "loudestAt": [
+     0.705
+    ],
+    "loop": [
+     0.1,
+     1.1
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "blaster/blaster_charged_release_1.mp3",
+     "blaster/blaster_charged_release_2.mp3",
+     "blaster/blaster_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.749,
+     1.638,
+     1.658
+    ],
+    "loudestAt": [
+     0.033,
+     0.008,
+     0.007
+    ]
+   },
+   "overheat": {
+    "label": "Overheat",
+    "files": [
+     "blaster/blaster_overheat_1.mp3",
+     "blaster/blaster_overheat_2.mp3",
+     "blaster/blaster_overheat_3.mp3"
+    ],
+    "seconds": [
+     1.02,
+     1.02,
+     1.02
+    ],
+    "loudestAt": [
+     0.55,
+     0.485,
+     0.477
+    ]
+   },
+   "vent": {
+    "label": "Vent",
+    "files": [
+     "blaster/blaster_vent_1.mp3",
+     "blaster/blaster_vent_2.mp3",
+     "blaster/blaster_vent_3.mp3"
+    ],
+    "seconds": [
+     0.977,
+     0.974,
+     0.972
+    ],
+    "loudestAt": [
+     0.085,
+     0.084,
+     0.07
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "blaster/blaster_hit_1.mp3",
+     "blaster/blaster_hit_2.mp3",
+     "blaster/blaster_hit_3.mp3"
+    ],
+    "seconds": [
+     0.26,
+     0.29,
+     0.286
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.006
+    ]
+   }
+  }
+ },
+ "tommy_gun": {
+  "name": "Tommy gun",
+  "group": "Guns",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "shot",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "tommy_gun/tommy_gun_draw_1.mp3",
+     "tommy_gun/tommy_gun_draw_2.mp3",
+     "tommy_gun/tommy_gun_draw_3.mp3"
+    ],
+    "seconds": [
+     0.359,
+     0.373,
+     0.352
+    ],
+    "loudestAt": [
+     0.075,
+     0.037,
+     0.193
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "tommy_gun/tommy_gun_holster_1.mp3",
+     "tommy_gun/tommy_gun_holster_2.mp3",
+     "tommy_gun/tommy_gun_holster_3.mp3"
+    ],
+    "seconds": [
+     0.387,
+     0.389,
+     0.41
+    ],
+    "loudestAt": [
+     0.16,
+     0.231,
+     0.254
+    ]
+   },
+   "cock": {
+    "label": "Cock",
+    "files": [
+     "tommy_gun/tommy_gun_cock_1.mp3",
+     "tommy_gun/tommy_gun_cock_2.mp3",
+     "tommy_gun/tommy_gun_cock_3.mp3"
+    ],
+    "seconds": [
+     0.334,
+     0.341,
+     0.339
+    ],
+    "loudestAt": [
+     0.21,
+     0.21,
+     0.207
+    ]
+   },
+   "shot": {
+    "label": "Single shot",
+    "files": [
+     "tommy_gun/tommy_gun_shot_1.mp3",
+     "tommy_gun/tommy_gun_shot_2.mp3",
+     "tommy_gun/tommy_gun_shot_3.mp3"
+    ],
+    "seconds": [
+     0.585,
+     0.57,
+     0.574
+    ],
+    "loudestAt": [
+     0.006,
+     0.007,
+     0.006
+    ]
+   },
+   "burst_fire": {
+    "label": "Burst fire",
+    "files": [
+     "tommy_gun/tommy_gun_burst_fire_1.mp3",
+     "tommy_gun/tommy_gun_burst_fire_2.mp3",
+     "tommy_gun/tommy_gun_burst_fire_3.mp3"
+    ],
+    "seconds": [
+     1.328,
+     1.306,
+     1.363
+    ],
+    "loudestAt": [
+     0.094,
+     0.008,
+     0.512
+    ]
+   },
+   "shell_rain": {
+    "label": "Shell rain",
+    "files": [
+     "tommy_gun/tommy_gun_shell_rain_1.mp3",
+     "tommy_gun/tommy_gun_shell_rain_2.mp3",
+     "tommy_gun/tommy_gun_shell_rain_3.mp3"
+    ],
+    "seconds": [
+     1.249,
+     1.19,
+     1.116
+    ],
+    "loudestAt": [
+     0.339,
+     0.331,
+     0.563
+    ]
+   },
+   "reload": {
+    "label": "Reload",
+    "files": [
+     "tommy_gun/tommy_gun_reload_1.mp3",
+     "tommy_gun/tommy_gun_reload_2.mp3",
+     "tommy_gun/tommy_gun_reload_3.mp3"
+    ],
+    "seconds": [
+     1.159,
+     1.162,
+     1.157
+    ],
+    "loudestAt": [
+     0.605,
+     0.605,
+     0.605
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "tommy_gun/tommy_gun_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     1.334
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "tommy_gun/tommy_gun_charged_release_1.mp3",
+     "tommy_gun/tommy_gun_charged_release_2.mp3",
+     "tommy_gun/tommy_gun_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.927,
+     1.779,
+     1.838
+    ],
+    "loudestAt": [
+     0.391,
+     0.402,
+     0.398
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "tommy_gun/tommy_gun_hit_1.mp3",
+     "tommy_gun/tommy_gun_hit_2.mp3",
+     "tommy_gun/tommy_gun_hit_3.mp3"
+    ],
+    "seconds": [
+     0.215,
+     0.213,
+     0.216
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.008
+    ]
+   }
+  }
+ },
+ "hellfire": {
+  "name": "Hellfire heavy gun",
+  "group": "Guns",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "shot",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "hellfire/hellfire_draw_1.mp3",
+     "hellfire/hellfire_draw_2.mp3",
+     "hellfire/hellfire_draw_3.mp3"
+    ],
+    "seconds": [
+     0.851,
+     0.725,
+     0.74
+    ],
+    "loudestAt": [
+     0.255,
+     0.234,
+     0.226
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "hellfire/hellfire_holster_1.mp3",
+     "hellfire/hellfire_holster_2.mp3",
+     "hellfire/hellfire_holster_3.mp3"
+    ],
+    "seconds": [
+     0.7,
+     0.714,
+     0.704
+    ],
+    "loudestAt": [
+     0.271,
+     0.282,
+     0.278
+    ]
+   },
+   "spin_up": {
+    "label": "Spin up",
+    "files": [
+     "hellfire/hellfire_spin_up_1.mp3",
+     "hellfire/hellfire_spin_up_2.mp3",
+     "hellfire/hellfire_spin_up_3.mp3"
+    ],
+    "seconds": [
+     1.37,
+     1.37,
+     1.37
+    ],
+    "loudestAt": [
+     0.973,
+     1.001,
+     1.02
+    ]
+   },
+   "shot": {
+    "label": "Single fire round",
+    "files": [
+     "hellfire/hellfire_shot_1.mp3",
+     "hellfire/hellfire_shot_2.mp3",
+     "hellfire/hellfire_shot_3.mp3"
+    ],
+    "seconds": [
+     0.601,
+     0.586,
+     0.598
+    ],
+    "loudestAt": [
+     0.007,
+     0.007,
+     0.009
+    ]
+   },
+   "flame_burst": {
+    "label": "Flame burst",
+    "files": [
+     "hellfire/hellfire_flame_burst_1.mp3",
+     "hellfire/hellfire_flame_burst_2.mp3",
+     "hellfire/hellfire_flame_burst_3.mp3"
+    ],
+    "seconds": [
+     1.052,
+     1.075,
+     1.017
+    ],
+    "loudestAt": [
+     0.114,
+     0.027,
+     0.111
+    ]
+   },
+   "roar_loop": {
+    "label": "Roar loop",
+    "files": [
+     "hellfire/hellfire_roar_loop.mp3"
+    ],
+    "seconds": [
+     2.2
+    ],
+    "loudestAt": [
+     1.546
+    ],
+    "loop": [
+     0.1,
+     2.1
+    ]
+   },
+   "spin_down": {
+    "label": "Spin down",
+    "files": [
+     "hellfire/hellfire_spin_down_1.mp3",
+     "hellfire/hellfire_spin_down_2.mp3",
+     "hellfire/hellfire_spin_down_3.mp3"
+    ],
+    "seconds": [
+     1.725,
+     1.724,
+     1.732
+    ],
+    "loudestAt": [
+     0.184,
+     0.024,
+     0.045
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "hellfire/hellfire_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     1.401
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "hellfire/hellfire_charged_release_1.mp3",
+     "hellfire/hellfire_charged_release_2.mp3",
+     "hellfire/hellfire_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.176,
+     1.18,
+     1.198
+    ],
+    "loudestAt": [
+     0.05,
+     0.052,
+     0.028
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "hellfire/hellfire_hit_1.mp3",
+     "hellfire/hellfire_hit_2.mp3",
+     "hellfire/hellfire_hit_3.mp3"
+    ],
+    "seconds": [
+     0.455,
+     0.455,
+     0.455
+    ],
+    "loudestAt": [
+     0.006,
+     0.016,
+     0.018
+    ]
+   }
+  }
+ },
+ "flash_camera": {
+  "name": "Flash camera",
+  "group": "Guns",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "flash_pop",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "flash_camera/flash_camera_draw_1.mp3",
+     "flash_camera/flash_camera_draw_2.mp3",
+     "flash_camera/flash_camera_draw_3.mp3"
+    ],
+    "seconds": [
+     0.28,
+     0.287,
+     0.291
+    ],
+    "loudestAt": [
+     0.132,
+     0.152,
+     0.032
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "flash_camera/flash_camera_holster_1.mp3",
+     "flash_camera/flash_camera_holster_2.mp3",
+     "flash_camera/flash_camera_holster_3.mp3"
+    ],
+    "seconds": [
+     0.345,
+     0.356,
+     0.341
+    ],
+    "loudestAt": [
+     0.153,
+     0.175,
+     0.118
+    ]
+   },
+   "shutter": {
+    "label": "Shutter",
+    "files": [
+     "flash_camera/flash_camera_shutter_1.mp3",
+     "flash_camera/flash_camera_shutter_2.mp3",
+     "flash_camera/flash_camera_shutter_3.mp3"
+    ],
+    "seconds": [
+     0.162,
+     0.159,
+     0.165
+    ],
+    "loudestAt": [
+     0.066,
+     0.062,
+     0.068
+    ]
+   },
+   "flash_pop": {
+    "label": "Flash pop",
+    "files": [
+     "flash_camera/flash_camera_flash_pop_1.mp3",
+     "flash_camera/flash_camera_flash_pop_2.mp3",
+     "flash_camera/flash_camera_flash_pop_3.mp3"
+    ],
+    "seconds": [
+     0.713,
+     0.684,
+     0.701
+    ],
+    "loudestAt": [
+     0.026,
+     0.025,
+     0.026
+    ]
+   },
+   "film_wind": {
+    "label": "Film wind",
+    "files": [
+     "flash_camera/flash_camera_film_wind_1.mp3",
+     "flash_camera/flash_camera_film_wind_2.mp3",
+     "flash_camera/flash_camera_film_wind_3.mp3"
+    ],
+    "seconds": [
+     0.68,
+     0.679,
+     0.68
+    ],
+    "loudestAt": [
+     0.585,
+     0.352,
+     0.585
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "flash_camera/flash_camera_charge.mp3"
+    ],
+    "seconds": [
+     2.8
+    ],
+    "loudestAt": [
+     2.564
+    ],
+    "loop": [
+     1.5,
+     2.5
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "flash_camera/flash_camera_charged_release_1.mp3",
+     "flash_camera/flash_camera_charged_release_2.mp3",
+     "flash_camera/flash_camera_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.615,
+     1.499,
+     1.64
+    ],
+    "loudestAt": [
+     0.022,
+     0.023,
+     0.024
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "flash_camera/flash_camera_hit_1.mp3",
+     "flash_camera/flash_camera_hit_2.mp3",
+     "flash_camera/flash_camera_hit_3.mp3"
+    ],
+    "seconds": [
+     0.37,
+     0.349,
+     0.351
+    ],
+    "loudestAt": [
+     0.008,
+     0.006,
+     0.007
+    ]
+   }
+  }
+ },
+ "longbow": {
+  "name": "Longbow",
+  "group": "Bow and wind",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "release",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "longbow/longbow_draw_1.mp3",
+     "longbow/longbow_draw_2.mp3",
+     "longbow/longbow_draw_3.mp3"
+    ],
+    "seconds": [
+     0.341,
+     0.356,
+     0.357
+    ],
+    "loudestAt": [
+     0.043,
+     0.148,
+     0.045
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "longbow/longbow_holster_1.mp3",
+     "longbow/longbow_holster_2.mp3",
+     "longbow/longbow_holster_3.mp3"
+    ],
+    "seconds": [
+     0.381,
+     0.351,
+     0.374
+    ],
+    "loudestAt": [
+     0.186,
+     0.054,
+     0.05
+    ]
+   },
+   "quiver_draw": {
+    "label": "Quiver draw",
+    "files": [
+     "longbow/longbow_quiver_draw_1.mp3",
+     "longbow/longbow_quiver_draw_2.mp3",
+     "longbow/longbow_quiver_draw_3.mp3"
+    ],
+    "seconds": [
+     0.285,
+     0.285,
+     0.281
+    ],
+    "loudestAt": [
+     0.132,
+     0.123,
+     0.109
+    ]
+   },
+   "string_pull": {
+    "label": "String pull",
+    "files": [
+     "longbow/longbow_string_pull_1.mp3",
+     "longbow/longbow_string_pull_2.mp3",
+     "longbow/longbow_string_pull_3.mp3"
+    ],
+    "seconds": [
+     0.654,
+     0.664,
+     0.659
+    ],
+    "loudestAt": [
+     0.552,
+     0.121,
+     0.534
+    ]
+   },
+   "string_creak": {
+    "label": "String creak",
+    "files": [
+     "longbow/longbow_string_creak_1.mp3",
+     "longbow/longbow_string_creak_2.mp3",
+     "longbow/longbow_string_creak_3.mp3"
+    ],
+    "seconds": [
+     0.551,
+     0.535,
+     0.552
+    ],
+    "loudestAt": [
+     0.338,
+     0.167,
+     0.347
+    ]
+   },
+   "charge": {
+    "label": "Charge (energy while held)",
+    "files": [
+     "longbow/longbow_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     1.293
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "release": {
+    "label": "Release",
+    "files": [
+     "longbow/longbow_release_1.mp3",
+     "longbow/longbow_release_2.mp3",
+     "longbow/longbow_release_3.mp3"
+    ],
+    "seconds": [
+     0.417,
+     0.411,
+     0.396
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.006
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "longbow/longbow_charged_release_1.mp3",
+     "longbow/longbow_charged_release_2.mp3",
+     "longbow/longbow_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.541,
+     1.634,
+     1.534
+    ],
+    "loudestAt": [
+     0.018,
+     0.018,
+     0.017
+    ]
+   },
+   "arrow_whoosh": {
+    "label": "Arrow whoosh",
+    "files": [
+     "longbow/longbow_arrow_whoosh_1.mp3",
+     "longbow/longbow_arrow_whoosh_2.mp3",
+     "longbow/longbow_arrow_whoosh_3.mp3"
+    ],
+    "seconds": [
+     0.45,
+     0.451,
+     0.45
+    ],
+    "loudestAt": [
+     0.067,
+     0.072,
+     0.064
+    ]
+   },
+   "arrow_impact": {
+    "label": "Arrow impact",
+    "files": [
+     "longbow/longbow_arrow_impact_1.mp3",
+     "longbow/longbow_arrow_impact_2.mp3",
+     "longbow/longbow_arrow_impact_3.mp3"
+    ],
+    "seconds": [
+     0.327,
+     0.316,
+     0.312
+    ],
+    "loudestAt": [
+     0.005,
+     0.008,
+     0.007
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "longbow/longbow_hit_1.mp3",
+     "longbow/longbow_hit_2.mp3",
+     "longbow/longbow_hit_3.mp3"
+    ],
+    "seconds": [
+     0.216,
+     0.212,
+     0.217
+    ],
+    "loudestAt": [
+     0.008,
+     0.006,
+     0.008
+    ]
+   }
+  }
+ },
+ "gale_gauntlets": {
+  "name": "Gale gauntlets",
+  "group": "Bow and wind",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "wind_gust",
+   "charge": "wind_charge",
+   "charged_release": "wind_blast",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "gale_gauntlets/gale_gauntlets_draw_1.mp3",
+     "gale_gauntlets/gale_gauntlets_draw_2.mp3",
+     "gale_gauntlets/gale_gauntlets_draw_3.mp3"
+    ],
+    "seconds": [
+     0.56,
+     0.56,
+     0.56
+    ],
+    "loudestAt": [
+     0.172,
+     0.182,
+     0.186
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "gale_gauntlets/gale_gauntlets_holster_1.mp3",
+     "gale_gauntlets/gale_gauntlets_holster_2.mp3",
+     "gale_gauntlets/gale_gauntlets_holster_3.mp3"
+    ],
+    "seconds": [
+     0.426,
+     0.431,
+     0.428
+    ],
+    "loudestAt": [
+     0.163,
+     0.212,
+     0.252
+    ]
+   },
+   "wind_gust": {
+    "label": "Wind gust",
+    "files": [
+     "gale_gauntlets/gale_gauntlets_wind_gust_1.mp3",
+     "gale_gauntlets/gale_gauntlets_wind_gust_2.mp3",
+     "gale_gauntlets/gale_gauntlets_wind_gust_3.mp3"
+    ],
+    "seconds": [
+     0.56,
+     0.56,
+     0.538
+    ],
+    "loudestAt": [
+     0.122,
+     0.091,
+     0.111
+    ]
+   },
+   "wind_charge": {
+    "label": "Wind charge",
+    "files": [
+     "gale_gauntlets/gale_gauntlets_wind_charge.mp3"
+    ],
+    "seconds": [
+     2.7
+    ],
+    "loudestAt": [
+     1.631
+    ],
+    "loop": [
+     1.4,
+     2.4
+    ]
+   },
+   "wind_blast": {
+    "label": "Wind blast",
+    "files": [
+     "gale_gauntlets/gale_gauntlets_wind_blast_1.mp3",
+     "gale_gauntlets/gale_gauntlets_wind_blast_2.mp3",
+     "gale_gauntlets/gale_gauntlets_wind_blast_3.mp3"
+    ],
+    "seconds": [
+     0.802,
+     0.806,
+     0.816
+    ],
+    "loudestAt": [
+     0.009,
+     0.008,
+     0.02
+    ]
+   },
+   "whoosh_loop": {
+    "label": "Whoosh loop",
+    "files": [
+     "gale_gauntlets/gale_gauntlets_whoosh_loop.mp3"
+    ],
+    "seconds": [
+     2.2
+    ],
+    "loudestAt": [
+     1.587
+    ],
+    "loop": [
+     0.1,
+     2.1
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "gale_gauntlets/gale_gauntlets_hit_1.mp3",
+     "gale_gauntlets/gale_gauntlets_hit_2.mp3",
+     "gale_gauntlets/gale_gauntlets_hit_3.mp3"
+    ],
+    "seconds": [
+     0.301,
+     0.302,
+     0.301
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.006
+    ]
+   }
+  }
+ },
+ "orb": {
+  "name": "Orb",
+  "group": "Magic",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "magic_bolt",
+   "charge": "charge_swell",
+   "charged_release": "burst",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "orb/orb_draw_1.mp3",
+     "orb/orb_draw_2.mp3",
+     "orb/orb_draw_3.mp3"
+    ],
+    "seconds": [
+     0.977,
+     1.018,
+     0.94
+    ],
+    "loudestAt": [
+     0.229,
+     0.36,
+     0.239
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "orb/orb_holster_1.mp3",
+     "orb/orb_holster_2.mp3",
+     "orb/orb_holster_3.mp3"
+    ],
+    "seconds": [
+     0.867,
+     0.855,
+     0.861
+    ],
+    "loudestAt": [
+     0.088,
+     0.092,
+     0.288
+    ]
+   },
+   "hum_loop": {
+    "label": "Hum loop",
+    "files": [
+     "orb/orb_hum_loop.mp3"
+    ],
+    "seconds": [
+     2.2
+    ],
+    "loudestAt": [
+     0.046
+    ],
+    "loop": [
+     0.1,
+     2.1
+    ]
+   },
+   "cast": {
+    "label": "Cast",
+    "files": [
+     "orb/orb_cast_1.mp3",
+     "orb/orb_cast_2.mp3",
+     "orb/orb_cast_3.mp3"
+    ],
+    "seconds": [
+     1.09,
+     1.083,
+     1.062
+    ],
+    "loudestAt": [
+     0.125,
+     0.112,
+     0.134
+    ]
+   },
+   "magic_bolt": {
+    "label": "Magic bolt",
+    "files": [
+     "orb/orb_magic_bolt_1.mp3",
+     "orb/orb_magic_bolt_2.mp3",
+     "orb/orb_magic_bolt_3.mp3"
+    ],
+    "seconds": [
+     0.701,
+     0.737,
+     0.652
+    ],
+    "loudestAt": [
+     0.007,
+     0.007,
+     0.007
+    ]
+   },
+   "charge_swell": {
+    "label": "Charge swell",
+    "files": [
+     "orb/orb_charge_swell.mp3"
+    ],
+    "seconds": [
+     2.7
+    ],
+    "loudestAt": [
+     1.478
+    ],
+    "loop": [
+     1.4,
+     2.4
+    ]
+   },
+   "burst": {
+    "label": "Burst",
+    "files": [
+     "orb/orb_burst_1.mp3",
+     "orb/orb_burst_2.mp3",
+     "orb/orb_burst_3.mp3"
+    ],
+    "seconds": [
+     1.646,
+     1.649,
+     1.773
+    ],
+    "loudestAt": [
+     0.013,
+     0.008,
+     0.009
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "orb/orb_hit_1.mp3",
+     "orb/orb_hit_2.mp3",
+     "orb/orb_hit_3.mp3"
+    ],
+    "seconds": [
+     0.627,
+     0.585,
+     0.591
+    ],
+    "loudestAt": [
+     0.007,
+     0.007,
+     0.007
+    ]
+   },
+   "fizzle": {
+    "label": "Fizzle",
+    "files": [
+     "orb/orb_fizzle_1.mp3",
+     "orb/orb_fizzle_2.mp3",
+     "orb/orb_fizzle_3.mp3"
+    ],
+    "seconds": [
+     0.693,
+     0.688,
+     0.681
+    ],
+    "loudestAt": [
+     0.059,
+     0.013,
+     0.014
+    ]
+   }
+  }
+ },
+ "staff": {
+  "name": "Staff",
+  "group": "Magic",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "cast",
+   "charge": "charge_swell",
+   "charged_release": "burst",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "staff/staff_draw_1.mp3",
+     "staff/staff_draw_2.mp3",
+     "staff/staff_draw_3.mp3"
+    ],
+    "seconds": [
+     0.968,
+     0.849,
+     0.981
+    ],
+    "loudestAt": [
+     0.187,
+     0.037,
+     0.153
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "staff/staff_holster_1.mp3",
+     "staff/staff_holster_2.mp3",
+     "staff/staff_holster_3.mp3"
+    ],
+    "seconds": [
+     0.395,
+     0.41,
+     0.398
+    ],
+    "loudestAt": [
+     0.162,
+     0.049,
+     0.181
+    ]
+   },
+   "tap": {
+    "label": "Tap",
+    "files": [
+     "staff/staff_tap_1.mp3",
+     "staff/staff_tap_2.mp3",
+     "staff/staff_tap_3.mp3"
+    ],
+    "seconds": [
+     0.589,
+     0.595,
+     0.549
+    ],
+    "loudestAt": [
+     0.007,
+     0.008,
+     0.007
+    ]
+   },
+   "cast": {
+    "label": "Cast",
+    "files": [
+     "staff/staff_cast_1.mp3",
+     "staff/staff_cast_2.mp3",
+     "staff/staff_cast_3.mp3"
+    ],
+    "seconds": [
+     0.691,
+     0.671,
+     0.655
+    ],
+    "loudestAt": [
+     0.04,
+     0.031,
+     0.034
+    ]
+   },
+   "charge_swell": {
+    "label": "Charge swell",
+    "files": [
+     "staff/staff_charge_swell.mp3"
+    ],
+    "seconds": [
+     2.7
+    ],
+    "loudestAt": [
+     1.409
+    ],
+    "loop": [
+     1.4,
+     2.4
+    ]
+   },
+   "burst": {
+    "label": "Burst",
+    "files": [
+     "staff/staff_burst_1.mp3",
+     "staff/staff_burst_2.mp3",
+     "staff/staff_burst_3.mp3"
+    ],
+    "seconds": [
+     1.766,
+     1.567,
+     1.784
+    ],
+    "loudestAt": [
+     0.019,
+     0.012,
+     0.018
+    ]
+   },
+   "frost_crack": {
+    "label": "Frost crack",
+    "files": [
+     "staff/staff_frost_crack_1.mp3",
+     "staff/staff_frost_crack_2.mp3",
+     "staff/staff_frost_crack_3.mp3"
+    ],
+    "seconds": [
+     0.687,
+     0.737,
+     0.681
+    ],
+    "loudestAt": [
+     0.05,
+     0.007,
+     0.006
+    ]
+   },
+   "bone_rattle": {
+    "label": "Bone rattle",
+    "files": [
+     "staff/staff_bone_rattle_1.mp3",
+     "staff/staff_bone_rattle_2.mp3",
+     "staff/staff_bone_rattle_3.mp3"
+    ],
+    "seconds": [
+     0.629,
+     0.642,
+     0.646
+    ],
+    "loudestAt": [
+     0.367,
+     0.399,
+     0.341
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "staff/staff_hit_1.mp3",
+     "staff/staff_hit_2.mp3",
+     "staff/staff_hit_3.mp3"
+    ],
+    "seconds": [
+     0.598,
+     0.58,
+     0.503
+    ],
+    "loudestAt": [
+     0.008,
+     0.007,
+     0.008
+    ]
+   }
+  }
+ },
+ "spell_book": {
+  "name": "Spell book",
+  "group": "Magic",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "cast",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "spell_book/spell_book_draw_1.mp3",
+     "spell_book/spell_book_draw_2.mp3",
+     "spell_book/spell_book_draw_3.mp3"
+    ],
+    "seconds": [
+     0.431,
+     0.391,
+     0.395
+    ],
+    "loudestAt": [
+     0.082,
+     0.235,
+     0.115
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "spell_book/spell_book_holster_1.mp3",
+     "spell_book/spell_book_holster_2.mp3",
+     "spell_book/spell_book_holster_3.mp3"
+    ],
+    "seconds": [
+     0.411,
+     0.401,
+     0.416
+    ],
+    "loudestAt": [
+     0.189,
+     0.204,
+     0.21
+    ]
+   },
+   "page_flip": {
+    "label": "Page flip",
+    "files": [
+     "spell_book/spell_book_page_flip_1.mp3",
+     "spell_book/spell_book_page_flip_2.mp3",
+     "spell_book/spell_book_page_flip_3.mp3"
+    ],
+    "seconds": [
+     0.252,
+     0.231,
+     0.252
+    ],
+    "loudestAt": [
+     0.067,
+     0.059,
+     0.087
+    ]
+   },
+   "book_open": {
+    "label": "Book open",
+    "files": [
+     "spell_book/spell_book_book_open_1.mp3",
+     "spell_book/spell_book_book_open_2.mp3",
+     "spell_book/spell_book_book_open_3.mp3"
+    ],
+    "seconds": [
+     0.534,
+     0.563,
+     0.558
+    ],
+    "loudestAt": [
+     0.235,
+     0.258,
+     0.222
+    ]
+   },
+   "book_slam": {
+    "label": "Book slam",
+    "files": [
+     "spell_book/spell_book_book_slam_1.mp3",
+     "spell_book/spell_book_book_slam_2.mp3",
+     "spell_book/spell_book_book_slam_3.mp3"
+    ],
+    "seconds": [
+     0.641,
+     0.657,
+     0.646
+    ],
+    "loudestAt": [
+     0.028,
+     0.023,
+     0.028
+    ]
+   },
+   "cast": {
+    "label": "Cast",
+    "files": [
+     "spell_book/spell_book_cast_1.mp3",
+     "spell_book/spell_book_cast_2.mp3",
+     "spell_book/spell_book_cast_3.mp3"
+    ],
+    "seconds": [
+     1.101,
+     1.06,
+     1.126
+    ],
+    "loudestAt": [
+     0.075,
+     0.056,
+     0.049
+    ]
+   },
+   "rune_glow": {
+    "label": "Rune glow",
+    "files": [
+     "spell_book/spell_book_rune_glow.mp3"
+    ],
+    "seconds": [
+     2.2
+    ],
+    "loudestAt": [
+     0.599
+    ],
+    "loop": [
+     0.1,
+     2.1
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "spell_book/spell_book_charge.mp3"
+    ],
+    "seconds": [
+     2.7
+    ],
+    "loudestAt": [
+     1.775
+    ],
+    "loop": [
+     1.4,
+     2.4
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "spell_book/spell_book_charged_release_1.mp3",
+     "spell_book/spell_book_charged_release_2.mp3",
+     "spell_book/spell_book_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.83,
+     1.865,
+     1.877
+    ],
+    "loudestAt": [
+     0.015,
+     0.017,
+     0.017
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "spell_book/spell_book_hit_1.mp3",
+     "spell_book/spell_book_hit_2.mp3",
+     "spell_book/spell_book_hit_3.mp3"
+    ],
+    "seconds": [
+     0.46,
+     0.551,
+     0.528
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.006
+    ]
+   }
+  }
+ },
+ "potion_flask": {
+  "name": "Potion flask",
+  "group": "Magic",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "throw",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "potion_flask/potion_flask_draw_1.mp3",
+     "potion_flask/potion_flask_draw_2.mp3",
+     "potion_flask/potion_flask_draw_3.mp3"
+    ],
+    "seconds": [
+     0.485,
+     0.598,
+     0.591
+    ],
+    "loudestAt": [
+     0.046,
+     0.074,
+     0.1
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "potion_flask/potion_flask_holster_1.mp3",
+     "potion_flask/potion_flask_holster_2.mp3",
+     "potion_flask/potion_flask_holster_3.mp3"
+    ],
+    "seconds": [
+     0.421,
+     0.414,
+     0.41
+    ],
+    "loudestAt": [
+     0.182,
+     0.134,
+     0.144
+    ]
+   },
+   "cork_pop": {
+    "label": "Cork pop",
+    "files": [
+     "potion_flask/potion_flask_cork_pop_1.mp3",
+     "potion_flask/potion_flask_cork_pop_2.mp3",
+     "potion_flask/potion_flask_cork_pop_3.mp3"
+    ],
+    "seconds": [
+     0.289,
+     0.305,
+     0.288
+    ],
+    "loudestAt": [
+     0.09,
+     0.106,
+     0.089
+    ]
+   },
+   "slosh": {
+    "label": "Slosh",
+    "files": [
+     "potion_flask/potion_flask_slosh_1.mp3",
+     "potion_flask/potion_flask_slosh_2.mp3",
+     "potion_flask/potion_flask_slosh_3.mp3"
+    ],
+    "seconds": [
+     0.56,
+     0.562,
+     0.591
+    ],
+    "loudestAt": [
+     0.213,
+     0.283,
+     0.213
+    ]
+   },
+   "throw": {
+    "label": "Throw",
+    "files": [
+     "potion_flask/potion_flask_throw_1.mp3",
+     "potion_flask/potion_flask_throw_2.mp3",
+     "potion_flask/potion_flask_throw_3.mp3"
+    ],
+    "seconds": [
+     0.447,
+     0.399,
+     0.538
+    ],
+    "loudestAt": [
+     0.102,
+     0.076,
+     0.052
+    ]
+   },
+   "glass_shatter": {
+    "label": "Glass shatter",
+    "files": [
+     "potion_flask/potion_flask_glass_shatter_1.mp3",
+     "potion_flask/potion_flask_glass_shatter_2.mp3",
+     "potion_flask/potion_flask_glass_shatter_3.mp3"
+    ],
+    "seconds": [
+     0.669,
+     0.754,
+     0.756
+    ],
+    "loudestAt": [
+     0.167,
+     0.036,
+     0.007
+    ]
+   },
+   "acid_sizzle": {
+    "label": "Acid sizzle",
+    "files": [
+     "potion_flask/potion_flask_acid_sizzle_1.mp3",
+     "potion_flask/potion_flask_acid_sizzle_2.mp3",
+     "potion_flask/potion_flask_acid_sizzle_3.mp3"
+    ],
+    "seconds": [
+     1.522,
+     1.512,
+     1.523
+    ],
+    "loudestAt": [
+     0.08,
+     0.071,
+     0.065
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "potion_flask/potion_flask_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     1.106
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "potion_flask/potion_flask_charged_release_1.mp3",
+     "potion_flask/potion_flask_charged_release_2.mp3",
+     "potion_flask/potion_flask_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.245,
+     1.238,
+     1.254
+    ],
+    "loudestAt": [
+     0.018,
+     0.016,
+     0.015
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "potion_flask/potion_flask_hit_1.mp3",
+     "potion_flask/potion_flask_hit_2.mp3",
+     "potion_flask/potion_flask_hit_3.mp3"
+    ],
+    "seconds": [
+     0.518,
+     0.508,
+     0.502
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.007
+    ]
+   }
+  }
+ },
+ "cursed_candle": {
+  "name": "Cursed candle",
+  "group": "Magic",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "flame_whoosh",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "cursed_candle/cursed_candle_draw_1.mp3",
+     "cursed_candle/cursed_candle_draw_2.mp3",
+     "cursed_candle/cursed_candle_draw_3.mp3"
+    ],
+    "seconds": [
+     0.594,
+     0.6,
+     0.596
+    ],
+    "loudestAt": [
+     0.102,
+     0.07,
+     0.085
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "cursed_candle/cursed_candle_holster_1.mp3",
+     "cursed_candle/cursed_candle_holster_2.mp3",
+     "cursed_candle/cursed_candle_holster_3.mp3"
+    ],
+    "seconds": [
+     0.372,
+     0.385,
+     0.379
+    ],
+    "loudestAt": [
+     0.124,
+     0.126,
+     0.15
+    ]
+   },
+   "flame_flicker": {
+    "label": "Flame flicker",
+    "files": [
+     "cursed_candle/cursed_candle_flame_flicker.mp3"
+    ],
+    "seconds": [
+     3.2
+    ],
+    "loudestAt": [
+     0.771
+    ],
+    "loop": [
+     0.1,
+     3.1
+    ]
+   },
+   "flame_whoosh": {
+    "label": "Flame whoosh",
+    "files": [
+     "cursed_candle/cursed_candle_flame_whoosh_1.mp3",
+     "cursed_candle/cursed_candle_flame_whoosh_2.mp3",
+     "cursed_candle/cursed_candle_flame_whoosh_3.mp3"
+    ],
+    "seconds": [
+     0.693,
+     0.69,
+     0.696
+    ],
+    "loudestAt": [
+     0.12,
+     0.071,
+     0.144
+    ]
+   },
+   "curse_whisper": {
+    "label": "Curse whisper",
+    "files": [
+     "cursed_candle/cursed_candle_curse_whisper_1.mp3",
+     "cursed_candle/cursed_candle_curse_whisper_2.mp3",
+     "cursed_candle/cursed_candle_curse_whisper_3.mp3"
+    ],
+    "seconds": [
+     2.174,
+     2.151,
+     2.192
+    ],
+    "loudestAt": [
+     0.697,
+     0.684,
+     0.917
+    ]
+   },
+   "snuff": {
+    "label": "Snuff",
+    "files": [
+     "cursed_candle/cursed_candle_snuff_1.mp3",
+     "cursed_candle/cursed_candle_snuff_2.mp3",
+     "cursed_candle/cursed_candle_snuff_3.mp3"
+    ],
+    "seconds": [
+     0.752,
+     0.747,
+     0.747
+    ],
+    "loudestAt": [
+     0.049,
+     0.051,
+     0.049
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "cursed_candle/cursed_candle_charge.mp3"
+    ],
+    "seconds": [
+     2.7
+    ],
+    "loudestAt": [
+     2.348
+    ],
+    "loop": [
+     1.4,
+     2.4
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "cursed_candle/cursed_candle_charged_release_1.mp3",
+     "cursed_candle/cursed_candle_charged_release_2.mp3",
+     "cursed_candle/cursed_candle_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.108,
+     1.118,
+     1.043
+    ],
+    "loudestAt": [
+     0.039,
+     0.041,
+     0.015
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "cursed_candle/cursed_candle_hit_1.mp3",
+     "cursed_candle/cursed_candle_hit_2.mp3",
+     "cursed_candle/cursed_candle_hit_3.mp3"
+    ],
+    "seconds": [
+     0.37,
+     0.37,
+     0.37
+    ],
+    "loudestAt": [
+     0.006,
+     0.017,
+     0.006
+    ]
+   }
+  }
+ },
+ "trick_cards": {
+  "name": "Trick cards",
+  "group": "Magic",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "card_throw",
+   "charge": "charge",
+   "charged_release": "card_burst",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "trick_cards/trick_cards_draw_1.mp3",
+     "trick_cards/trick_cards_draw_2.mp3",
+     "trick_cards/trick_cards_draw_3.mp3"
+    ],
+    "seconds": [
+     0.249,
+     0.227,
+     0.228
+    ],
+    "loudestAt": [
+     0.172,
+     0.16,
+     0.072
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "trick_cards/trick_cards_holster_1.mp3",
+     "trick_cards/trick_cards_holster_2.mp3",
+     "trick_cards/trick_cards_holster_3.mp3"
+    ],
+    "seconds": [
+     0.394,
+     0.394,
+     0.395
+    ],
+    "loudestAt": [
+     0.2,
+     0.212,
+     0.216
+    ]
+   },
+   "shuffle": {
+    "label": "Shuffle",
+    "files": [
+     "trick_cards/trick_cards_shuffle_1.mp3",
+     "trick_cards/trick_cards_shuffle_2.mp3",
+     "trick_cards/trick_cards_shuffle_3.mp3"
+    ],
+    "seconds": [
+     1.021,
+     1.026,
+     1.024
+    ],
+    "loudestAt": [
+     0.789,
+     0.796,
+     0.795
+    ]
+   },
+   "flick": {
+    "label": "Flick",
+    "files": [
+     "trick_cards/trick_cards_flick_1.mp3",
+     "trick_cards/trick_cards_flick_2.mp3",
+     "trick_cards/trick_cards_flick_3.mp3"
+    ],
+    "seconds": [
+     0.164,
+     0.164,
+     0.164
+    ],
+    "loudestAt": [
+     0.005,
+     0.005,
+     0.005
+    ]
+   },
+   "card_throw": {
+    "label": "Card throw",
+    "files": [
+     "trick_cards/trick_cards_card_throw_1.mp3",
+     "trick_cards/trick_cards_card_throw_2.mp3",
+     "trick_cards/trick_cards_card_throw_3.mp3"
+    ],
+    "seconds": [
+     0.352,
+     0.352,
+     0.352
+    ],
+    "loudestAt": [
+     0.095,
+     0.099,
+     0.108
+    ]
+   },
+   "card_fan": {
+    "label": "Card fan",
+    "files": [
+     "trick_cards/trick_cards_card_fan_1.mp3",
+     "trick_cards/trick_cards_card_fan_2.mp3",
+     "trick_cards/trick_cards_card_fan_3.mp3"
+    ],
+    "seconds": [
+     0.279,
+     0.278,
+     0.28
+    ],
+    "loudestAt": [
+     0.175,
+     0.172,
+     0.172
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "trick_cards/trick_cards_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     2.331
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "card_burst": {
+    "label": "Card burst",
+    "files": [
+     "trick_cards/trick_cards_card_burst_1.mp3",
+     "trick_cards/trick_cards_card_burst_2.mp3",
+     "trick_cards/trick_cards_card_burst_3.mp3"
+    ],
+    "seconds": [
+     1.648,
+     1.733,
+     1.666
+    ],
+    "loudestAt": [
+     0.007,
+     0.008,
+     0.006
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "trick_cards/trick_cards_hit_1.mp3",
+     "trick_cards/trick_cards_hit_2.mp3",
+     "trick_cards/trick_cards_hit_3.mp3"
+    ],
+    "seconds": [
+     0.194,
+     0.192,
+     0.192
+    ],
+    "loudestAt": [
+     0.007,
+     0.006,
+     0.006
+    ]
+   }
+  }
+ },
+ "knife": {
+  "name": "Knife",
+  "group": "Blades",
+  "base": {
+   "draw": "unsheathe",
+   "holster": "sheathe",
+   "attack": "slash",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "unsheathe": {
+    "label": "Unsheathe",
+    "files": [
+     "knife/knife_unsheathe_1.mp3",
+     "knife/knife_unsheathe_2.mp3",
+     "knife/knife_unsheathe_3.mp3"
+    ],
+    "seconds": [
+     0.664,
+     0.655,
+     0.667
+    ],
+    "loudestAt": [
+     0.123,
+     0.134,
+     0.139
+    ]
+   },
+   "sheathe": {
+    "label": "Sheathe",
+    "files": [
+     "knife/knife_sheathe_1.mp3",
+     "knife/knife_sheathe_2.mp3",
+     "knife/knife_sheathe_3.mp3"
+    ],
+    "seconds": [
+     0.304,
+     0.305,
+     0.302
+    ],
+    "loudestAt": [
+     0.135,
+     0.135,
+     0.134
+    ]
+   },
+   "slash": {
+    "label": "Slash",
+    "files": [
+     "knife/knife_slash_1.mp3",
+     "knife/knife_slash_2.mp3",
+     "knife/knife_slash_3.mp3"
+    ],
+    "seconds": [
+     0.147,
+     0.156,
+     0.154
+    ],
+    "loudestAt": [
+     0.041,
+     0.04,
+     0.033
+    ]
+   },
+   "stab": {
+    "label": "Stab",
+    "files": [
+     "knife/knife_stab_1.mp3",
+     "knife/knife_stab_2.mp3",
+     "knife/knife_stab_3.mp3"
+    ],
+    "seconds": [
+     0.18,
+     0.18,
+     0.18
+    ],
+    "loudestAt": [
+     0.041,
+     0.047,
+     0.05
+    ]
+   },
+   "flick": {
+    "label": "Flick",
+    "files": [
+     "knife/knife_flick_1.mp3",
+     "knife/knife_flick_2.mp3",
+     "knife/knife_flick_3.mp3"
+    ],
+    "seconds": [
+     0.291,
+     0.304,
+     0.276
+    ],
+    "loudestAt": [
+     0.028,
+     0.023,
+     0.027
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "knife/knife_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     2.328
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "knife/knife_charged_release_1.mp3",
+     "knife/knife_charged_release_2.mp3",
+     "knife/knife_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.405,
+     1.348,
+     1.529
+    ],
+    "loudestAt": [
+     0.011,
+     0.012,
+     0.033
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "knife/knife_hit_1.mp3",
+     "knife/knife_hit_2.mp3",
+     "knife/knife_hit_3.mp3"
+    ],
+    "seconds": [
+     0.204,
+     0.206,
+     0.206
+    ],
+    "loudestAt": [
+     0.008,
+     0.006,
+     0.006
+    ]
+   }
+  }
+ },
+ "dark_blade": {
+  "name": "Dark blade",
+  "group": "Blades",
+  "base": {
+   "draw": "unsheathe",
+   "holster": "sheathe",
+   "attack": "swing",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "unsheathe": {
+    "label": "Unsheathe",
+    "files": [
+     "dark_blade/dark_blade_unsheathe_1.mp3",
+     "dark_blade/dark_blade_unsheathe_2.mp3",
+     "dark_blade/dark_blade_unsheathe_3.mp3"
+    ],
+    "seconds": [
+     1.766,
+     1.801,
+     1.779
+    ],
+    "loudestAt": [
+     0.284,
+     0.279,
+     0.297
+    ]
+   },
+   "sheathe": {
+    "label": "Sheathe",
+    "files": [
+     "dark_blade/dark_blade_sheathe_1.mp3",
+     "dark_blade/dark_blade_sheathe_2.mp3",
+     "dark_blade/dark_blade_sheathe_3.mp3"
+    ],
+    "seconds": [
+     0.543,
+     0.53,
+     0.551
+    ],
+    "loudestAt": [
+     0.322,
+     0.323,
+     0.325
+    ]
+   },
+   "swing": {
+    "label": "Swing",
+    "files": [
+     "dark_blade/dark_blade_swing_1.mp3",
+     "dark_blade/dark_blade_swing_2.mp3",
+     "dark_blade/dark_blade_swing_3.mp3"
+    ],
+    "seconds": [
+     0.399,
+     0.382,
+     0.415
+    ],
+    "loudestAt": [
+     0.114,
+     0.142,
+     0.12
+    ]
+   },
+   "slash": {
+    "label": "Slash",
+    "files": [
+     "dark_blade/dark_blade_slash_1.mp3",
+     "dark_blade/dark_blade_slash_2.mp3",
+     "dark_blade/dark_blade_slash_3.mp3"
+    ],
+    "seconds": [
+     0.347,
+     0.348,
+     0.341
+    ],
+    "loudestAt": [
+     0.063,
+     0.066,
+     0.059
+    ]
+   },
+   "dark_ring": {
+    "label": "Dark ring",
+    "files": [
+     "dark_blade/dark_blade_dark_ring_1.mp3",
+     "dark_blade/dark_blade_dark_ring_2.mp3",
+     "dark_blade/dark_blade_dark_ring_3.mp3"
+    ],
+    "seconds": [
+     2.838,
+     2.644,
+     2.676
+    ],
+    "loudestAt": [
+     0.052,
+     0.055,
+     0.045
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "dark_blade/dark_blade_charge.mp3"
+    ],
+    "seconds": [
+     2.7
+    ],
+    "loudestAt": [
+     1.312
+    ],
+    "loop": [
+     1.4,
+     2.4
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "dark_blade/dark_blade_charged_release_1.mp3",
+     "dark_blade/dark_blade_charged_release_2.mp3",
+     "dark_blade/dark_blade_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.141,
+     1.166,
+     1.202
+    ],
+    "loudestAt": [
+     0.053,
+     0.035,
+     0.031
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "dark_blade/dark_blade_hit_1.mp3",
+     "dark_blade/dark_blade_hit_2.mp3",
+     "dark_blade/dark_blade_hit_3.mp3"
+    ],
+    "seconds": [
+     0.268,
+     0.266,
+     0.27
+    ],
+    "loudestAt": [
+     0.006,
+     0.007,
+     0.006
+    ]
+   }
+  }
+ },
+ "sword_shield": {
+  "name": "Sword and shield",
+  "group": "Blades",
+  "base": {
+   "draw": "unsheathe",
+   "holster": "holster",
+   "attack": "swing",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "unsheathe": {
+    "label": "Unsheathe",
+    "files": [
+     "sword_shield/sword_shield_unsheathe_1.mp3",
+     "sword_shield/sword_shield_unsheathe_2.mp3",
+     "sword_shield/sword_shield_unsheathe_3.mp3"
+    ],
+    "seconds": [
+     1.691,
+     1.747,
+     1.732
+    ],
+    "loudestAt": [
+     0.241,
+     0.201,
+     0.253
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "sword_shield/sword_shield_holster_1.mp3",
+     "sword_shield/sword_shield_holster_2.mp3",
+     "sword_shield/sword_shield_holster_3.mp3"
+    ],
+    "seconds": [
+     0.871,
+     0.848,
+     0.926
+    ],
+    "loudestAt": [
+     0.266,
+     0.264,
+     0.264
+    ]
+   },
+   "swing": {
+    "label": "Swing",
+    "files": [
+     "sword_shield/sword_shield_swing_1.mp3",
+     "sword_shield/sword_shield_swing_2.mp3",
+     "sword_shield/sword_shield_swing_3.mp3"
+    ],
+    "seconds": [
+     0.255,
+     0.238,
+     0.251
+    ],
+    "loudestAt": [
+     0.088,
+     0.059,
+     0.079
+    ]
+   },
+   "shield_raise": {
+    "label": "Shield raise",
+    "files": [
+     "sword_shield/sword_shield_shield_raise_1.mp3",
+     "sword_shield/sword_shield_shield_raise_2.mp3",
+     "sword_shield/sword_shield_shield_raise_3.mp3"
+    ],
+    "seconds": [
+     0.638,
+     0.73,
+     0.66
+    ],
+    "loudestAt": [
+     0.172,
+     0.168,
+     0.172
+    ]
+   },
+   "shield_block": {
+    "label": "Shield block",
+    "files": [
+     "sword_shield/sword_shield_shield_block_1.mp3",
+     "sword_shield/sword_shield_shield_block_2.mp3",
+     "sword_shield/sword_shield_shield_block_3.mp3"
+    ],
+    "seconds": [
+     0.63,
+     0.704,
+     0.668
+    ],
+    "loudestAt": [
+     0.006,
+     0.007,
+     0.006
+    ]
+   },
+   "shield_bash": {
+    "label": "Shield bash",
+    "files": [
+     "sword_shield/sword_shield_shield_bash_1.mp3",
+     "sword_shield/sword_shield_shield_bash_2.mp3",
+     "sword_shield/sword_shield_shield_bash_3.mp3"
+    ],
+    "seconds": [
+     0.468,
+     0.479,
+     0.539
+    ],
+    "loudestAt": [
+     0.04,
+     0.036,
+     0.049
+    ]
+   },
+   "glow_hum": {
+    "label": "Glow hum",
+    "files": [
+     "sword_shield/sword_shield_glow_hum.mp3"
+    ],
+    "seconds": [
+     2.2
+    ],
+    "loudestAt": [
+     0.104
+    ],
+    "loop": [
+     0.1,
+     2.1
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "sword_shield/sword_shield_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     1.33
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "sword_shield/sword_shield_charged_release_1.mp3",
+     "sword_shield/sword_shield_charged_release_2.mp3",
+     "sword_shield/sword_shield_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.636,
+     1.706,
+     1.686
+    ],
+    "loudestAt": [
+     0.017,
+     0.025,
+     0.019
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "sword_shield/sword_shield_hit_1.mp3",
+     "sword_shield/sword_shield_hit_2.mp3",
+     "sword_shield/sword_shield_hit_3.mp3"
+    ],
+    "seconds": [
+     0.309,
+     0.281,
+     0.236
+    ],
+    "loudestAt": [
+     0.006,
+     0.007,
+     0.006
+    ]
+   }
+  }
+ },
+ "fire_axe": {
+  "name": "Fire axe",
+  "group": "Blades",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "heavy_swing",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "fire_axe/fire_axe_draw_1.mp3",
+     "fire_axe/fire_axe_draw_2.mp3",
+     "fire_axe/fire_axe_draw_3.mp3"
+    ],
+    "seconds": [
+     0.555,
+     0.577,
+     0.585
+    ],
+    "loudestAt": [
+     0.16,
+     0.162,
+     0.141
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "fire_axe/fire_axe_holster_1.mp3",
+     "fire_axe/fire_axe_holster_2.mp3",
+     "fire_axe/fire_axe_holster_3.mp3"
+    ],
+    "seconds": [
+     0.514,
+     0.453,
+     0.474
+    ],
+    "loudestAt": [
+     0.226,
+     0.225,
+     0.213
+    ]
+   },
+   "heavy_swing": {
+    "label": "Heavy swing",
+    "files": [
+     "fire_axe/fire_axe_heavy_swing_1.mp3",
+     "fire_axe/fire_axe_heavy_swing_2.mp3",
+     "fire_axe/fire_axe_heavy_swing_3.mp3"
+    ],
+    "seconds": [
+     0.339,
+     0.328,
+     0.351
+    ],
+    "loudestAt": [
+     0.106,
+     0.091,
+     0.154
+    ]
+   },
+   "chop": {
+    "label": "Chop",
+    "files": [
+     "fire_axe/fire_axe_chop_1.mp3",
+     "fire_axe/fire_axe_chop_2.mp3",
+     "fire_axe/fire_axe_chop_3.mp3"
+    ],
+    "seconds": [
+     0.267,
+     0.264,
+     0.314
+    ],
+    "loudestAt": [
+     0.006,
+     0.007,
+     0.006
+    ]
+   },
+   "wood_split": {
+    "label": "Wood split",
+    "files": [
+     "fire_axe/fire_axe_wood_split_1.mp3",
+     "fire_axe/fire_axe_wood_split_2.mp3",
+     "fire_axe/fire_axe_wood_split_3.mp3"
+    ],
+    "seconds": [
+     0.636,
+     0.624,
+     0.606
+    ],
+    "loudestAt": [
+     0.006,
+     0.007,
+     0.006
+    ]
+   },
+   "metal_clang": {
+    "label": "Metal clang",
+    "files": [
+     "fire_axe/fire_axe_metal_clang_1.mp3",
+     "fire_axe/fire_axe_metal_clang_2.mp3",
+     "fire_axe/fire_axe_metal_clang_3.mp3"
+    ],
+    "seconds": [
+     1.812,
+     1.512,
+     1.596
+    ],
+    "loudestAt": [
+     0.009,
+     0.007,
+     0.01
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "fire_axe/fire_axe_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     1.332
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "fire_axe/fire_axe_charged_release_1.mp3",
+     "fire_axe/fire_axe_charged_release_2.mp3",
+     "fire_axe/fire_axe_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.178,
+     1.207,
+     1.171
+    ],
+    "loudestAt": [
+     0.033,
+     0.064,
+     0.081
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "fire_axe/fire_axe_hit_1.mp3",
+     "fire_axe/fire_axe_hit_2.mp3",
+     "fire_axe/fire_axe_hit_3.mp3"
+    ],
+    "seconds": [
+     0.293,
+     0.301,
+     0.286
+    ],
+    "loudestAt": [
+     0.007,
+     0.008,
+     0.007
+    ]
+   }
+  }
+ },
+ "reaper_scythe": {
+  "name": "Reaper scythe",
+  "group": "Blades",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "wide_swing",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "reaper_scythe/reaper_scythe_draw_1.mp3",
+     "reaper_scythe/reaper_scythe_draw_2.mp3",
+     "reaper_scythe/reaper_scythe_draw_3.mp3"
+    ],
+    "seconds": [
+     1.818,
+     1.782,
+     1.793
+    ],
+    "loudestAt": [
+     0.195,
+     0.185,
+     0.152
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "reaper_scythe/reaper_scythe_holster_1.mp3",
+     "reaper_scythe/reaper_scythe_holster_2.mp3",
+     "reaper_scythe/reaper_scythe_holster_3.mp3"
+    ],
+    "seconds": [
+     0.425,
+     0.427,
+     0.426
+    ],
+    "loudestAt": [
+     0.246,
+     0.247,
+     0.248
+    ]
+   },
+   "wide_swing": {
+    "label": "Wide swing",
+    "files": [
+     "reaper_scythe/reaper_scythe_wide_swing_1.mp3",
+     "reaper_scythe/reaper_scythe_wide_swing_2.mp3",
+     "reaper_scythe/reaper_scythe_wide_swing_3.mp3"
+    ],
+    "seconds": [
+     1.052,
+     1.019,
+     1.034
+    ],
+    "loudestAt": [
+     0.147,
+     0.16,
+     0.134
+    ]
+   },
+   "blade_ring": {
+    "label": "Blade ring",
+    "files": [
+     "reaper_scythe/reaper_scythe_blade_ring_1.mp3",
+     "reaper_scythe/reaper_scythe_blade_ring_2.mp3",
+     "reaper_scythe/reaper_scythe_blade_ring_3.mp3"
+    ],
+    "seconds": [
+     2.354,
+     2.401,
+     2.374
+    ],
+    "loudestAt": [
+     0.006,
+     0.007,
+     0.006
+    ]
+   },
+   "soul_rip": {
+    "label": "Soul rip",
+    "files": [
+     "reaper_scythe/reaper_scythe_soul_rip_1.mp3",
+     "reaper_scythe/reaper_scythe_soul_rip_2.mp3",
+     "reaper_scythe/reaper_scythe_soul_rip_3.mp3"
+    ],
+    "seconds": [
+     1.708,
+     1.627,
+     1.671
+    ],
+    "loudestAt": [
+     0.22,
+     0.227,
+     0.228
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "reaper_scythe/reaper_scythe_charge.mp3"
+    ],
+    "seconds": [
+     2.7
+    ],
+    "loudestAt": [
+     2.354
+    ],
+    "loop": [
+     1.4,
+     2.4
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "reaper_scythe/reaper_scythe_charged_release_1.mp3",
+     "reaper_scythe/reaper_scythe_charged_release_2.mp3",
+     "reaper_scythe/reaper_scythe_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.787,
+     1.623,
+     1.724
+    ],
+    "loudestAt": [
+     0.039,
+     0.024,
+     0.039
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "reaper_scythe/reaper_scythe_hit_1.mp3",
+     "reaper_scythe/reaper_scythe_hit_2.mp3",
+     "reaper_scythe/reaper_scythe_hit_3.mp3"
+    ],
+    "seconds": [
+     0.338,
+     0.252,
+     0.326
+    ],
+    "loudestAt": [
+     0.007,
+     0.008,
+     0.006
+    ]
+   }
+  }
+ },
+ "cleaver": {
+  "name": "Cleaver",
+  "group": "Blades",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "chop",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "meat_thud"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "cleaver/cleaver_draw_1.mp3",
+     "cleaver/cleaver_draw_2.mp3",
+     "cleaver/cleaver_draw_3.mp3"
+    ],
+    "seconds": [
+     0.813,
+     0.78,
+     0.811
+    ],
+    "loudestAt": [
+     0.152,
+     0.144,
+     0.141
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "cleaver/cleaver_holster_1.mp3",
+     "cleaver/cleaver_holster_2.mp3",
+     "cleaver/cleaver_holster_3.mp3"
+    ],
+    "seconds": [
+     0.332,
+     0.33,
+     0.33
+    ],
+    "loudestAt": [
+     0.164,
+     0.165,
+     0.163
+    ]
+   },
+   "chop": {
+    "label": "Chop",
+    "files": [
+     "cleaver/cleaver_chop_1.mp3",
+     "cleaver/cleaver_chop_2.mp3",
+     "cleaver/cleaver_chop_3.mp3"
+    ],
+    "seconds": [
+     0.322,
+     0.322,
+     0.321
+    ],
+    "loudestAt": [
+     0.07,
+     0.074,
+     0.077
+    ]
+   },
+   "meat_thud": {
+    "label": "Meat thud",
+    "files": [
+     "cleaver/cleaver_meat_thud_1.mp3",
+     "cleaver/cleaver_meat_thud_2.mp3",
+     "cleaver/cleaver_meat_thud_3.mp3"
+    ],
+    "seconds": [
+     0.249,
+     0.252,
+     0.251
+    ],
+    "loudestAt": [
+     0.008,
+     0.008,
+     0.006
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "cleaver/cleaver_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     2.337
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "cleaver/cleaver_charged_release_1.mp3",
+     "cleaver/cleaver_charged_release_2.mp3",
+     "cleaver/cleaver_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.535,
+     1.439,
+     1.424
+    ],
+    "loudestAt": [
+     0.017,
+     0.016,
+     0.022
+    ]
+   }
+  }
+ },
+ "forge_hammer": {
+  "name": "Forge hammer",
+  "group": "Heavy and long",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "heavy_swing",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "forge_hammer/forge_hammer_draw_1.mp3",
+     "forge_hammer/forge_hammer_draw_2.mp3",
+     "forge_hammer/forge_hammer_draw_3.mp3"
+    ],
+    "seconds": [
+     0.494,
+     0.478,
+     0.46
+    ],
+    "loudestAt": [
+     0.073,
+     0.052,
+     0.066
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "forge_hammer/forge_hammer_holster_1.mp3",
+     "forge_hammer/forge_hammer_holster_2.mp3",
+     "forge_hammer/forge_hammer_holster_3.mp3"
+    ],
+    "seconds": [
+     0.614,
+     0.627,
+     0.62
+    ],
+    "loudestAt": [
+     0.238,
+     0.257,
+     0.245
+    ]
+   },
+   "heavy_swing": {
+    "label": "Heavy swing",
+    "files": [
+     "forge_hammer/forge_hammer_heavy_swing_1.mp3",
+     "forge_hammer/forge_hammer_heavy_swing_2.mp3",
+     "forge_hammer/forge_hammer_heavy_swing_3.mp3"
+    ],
+    "seconds": [
+     0.428,
+     0.462,
+     0.451
+    ],
+    "loudestAt": [
+     0.158,
+     0.145,
+     0.187
+    ]
+   },
+   "anvil_clang": {
+    "label": "Anvil clang",
+    "files": [
+     "forge_hammer/forge_hammer_anvil_clang_1.mp3",
+     "forge_hammer/forge_hammer_anvil_clang_2.mp3",
+     "forge_hammer/forge_hammer_anvil_clang_3.mp3"
+    ],
+    "seconds": [
+     2.107,
+     2.176,
+     2.072
+    ],
+    "loudestAt": [
+     0.007,
+     0.009,
+     0.007
+    ]
+   },
+   "ground_slam": {
+    "label": "Ground slam",
+    "files": [
+     "forge_hammer/forge_hammer_ground_slam_1.mp3",
+     "forge_hammer/forge_hammer_ground_slam_2.mp3",
+     "forge_hammer/forge_hammer_ground_slam_3.mp3"
+    ],
+    "seconds": [
+     0.818,
+     0.872,
+     0.856
+    ],
+    "loudestAt": [
+     0.008,
+     0.008,
+     0.008
+    ]
+   },
+   "ember_burst": {
+    "label": "Ember burst",
+    "files": [
+     "forge_hammer/forge_hammer_ember_burst_1.mp3",
+     "forge_hammer/forge_hammer_ember_burst_2.mp3",
+     "forge_hammer/forge_hammer_ember_burst_3.mp3"
+    ],
+    "seconds": [
+     0.781,
+     0.755,
+     0.736
+    ],
+    "loudestAt": [
+     0.015,
+     0.032,
+     0.038
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "forge_hammer/forge_hammer_charge.mp3"
+    ],
+    "seconds": [
+     2.8
+    ],
+    "loudestAt": [
+     2.375
+    ],
+    "loop": [
+     1.5,
+     2.5
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "forge_hammer/forge_hammer_charged_release_1.mp3",
+     "forge_hammer/forge_hammer_charged_release_2.mp3",
+     "forge_hammer/forge_hammer_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.986,
+     2.002,
+     1.935
+    ],
+    "loudestAt": [
+     0.006,
+     0.007,
+     0.013
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "forge_hammer/forge_hammer_hit_1.mp3",
+     "forge_hammer/forge_hammer_hit_2.mp3",
+     "forge_hammer/forge_hammer_hit_3.mp3"
+    ],
+    "seconds": [
+     0.297,
+     0.295,
+     0.297
+    ],
+    "loudestAt": [
+     0.009,
+     0.009,
+     0.008
+    ]
+   }
+  }
+ },
+ "spear": {
+  "name": "Spear",
+  "group": "Heavy and long",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "thrust",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "spear/spear_draw_1.mp3",
+     "spear/spear_draw_2.mp3",
+     "spear/spear_draw_3.mp3"
+    ],
+    "seconds": [
+     0.755,
+     0.696,
+     0.618
+    ],
+    "loudestAt": [
+     0.133,
+     0.151,
+     0.138
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "spear/spear_holster_1.mp3",
+     "spear/spear_holster_2.mp3",
+     "spear/spear_holster_3.mp3"
+    ],
+    "seconds": [
+     0.415,
+     0.409,
+     0.403
+    ],
+    "loudestAt": [
+     0.054,
+     0.058,
+     0.039
+    ]
+   },
+   "thrust": {
+    "label": "Thrust",
+    "files": [
+     "spear/spear_thrust_1.mp3",
+     "spear/spear_thrust_2.mp3",
+     "spear/spear_thrust_3.mp3"
+    ],
+    "seconds": [
+     0.214,
+     0.217,
+     0.215
+    ],
+    "loudestAt": [
+     0.051,
+     0.053,
+     0.056
+    ]
+   },
+   "spin": {
+    "label": "Spin",
+    "files": [
+     "spear/spear_spin_1.mp3",
+     "spear/spear_spin_2.mp3",
+     "spear/spear_spin_3.mp3"
+    ],
+    "seconds": [
+     0.553,
+     0.547,
+     0.564
+    ],
+    "loudestAt": [
+     0.41,
+     0.248,
+     0.414
+    ]
+   },
+   "pierce": {
+    "label": "Pierce",
+    "files": [
+     "spear/spear_pierce_1.mp3",
+     "spear/spear_pierce_2.mp3",
+     "spear/spear_pierce_3.mp3"
+    ],
+    "seconds": [
+     0.256,
+     0.255,
+     0.254
+    ],
+    "loudestAt": [
+     0.035,
+     0.036,
+     0.035
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "spear/spear_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     1.283
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "spear/spear_charged_release_1.mp3",
+     "spear/spear_charged_release_2.mp3",
+     "spear/spear_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.64,
+     1.575,
+     1.703
+    ],
+    "loudestAt": [
+     0.043,
+     0.039,
+     0.04
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "spear/spear_hit_1.mp3",
+     "spear/spear_hit_2.mp3",
+     "spear/spear_hit_3.mp3"
+    ],
+    "seconds": [
+     0.227,
+     0.225,
+     0.228
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.008
+    ]
+   }
+  }
+ },
+ "trident": {
+  "name": "Trident",
+  "group": "Heavy and long",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "thrust",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "trident/trident_draw_1.mp3",
+     "trident/trident_draw_2.mp3",
+     "trident/trident_draw_3.mp3"
+    ],
+    "seconds": [
+     1.409,
+     1.466,
+     1.399
+    ],
+    "loudestAt": [
+     0.137,
+     0.267,
+     0.054
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "trident/trident_holster_1.mp3",
+     "trident/trident_holster_2.mp3",
+     "trident/trident_holster_3.mp3"
+    ],
+    "seconds": [
+     1.239,
+     1.181,
+     1.205
+    ],
+    "loudestAt": [
+     0.178,
+     0.055,
+     0.15
+    ]
+   },
+   "thrust": {
+    "label": "Thrust",
+    "files": [
+     "trident/trident_thrust_1.mp3",
+     "trident/trident_thrust_2.mp3",
+     "trident/trident_thrust_3.mp3"
+    ],
+    "seconds": [
+     0.671,
+     0.678,
+     0.665
+    ],
+    "loudestAt": [
+     0.051,
+     0.057,
+     0.064
+    ]
+   },
+   "spin": {
+    "label": "Spin",
+    "files": [
+     "trident/trident_spin_1.mp3",
+     "trident/trident_spin_2.mp3",
+     "trident/trident_spin_3.mp3"
+    ],
+    "seconds": [
+     0.577,
+     0.588,
+     0.587
+    ],
+    "loudestAt": [
+     0.446,
+     0.434,
+     0.43
+    ]
+   },
+   "water_splash": {
+    "label": "Water splash",
+    "files": [
+     "trident/trident_water_splash_1.mp3",
+     "trident/trident_water_splash_2.mp3",
+     "trident/trident_water_splash_3.mp3"
+    ],
+    "seconds": [
+     0.744,
+     0.805,
+     0.793
+    ],
+    "loudestAt": [
+     0.008,
+     0.008,
+     0.021
+    ]
+   },
+   "pierce": {
+    "label": "Pierce",
+    "files": [
+     "trident/trident_pierce_1.mp3",
+     "trident/trident_pierce_2.mp3",
+     "trident/trident_pierce_3.mp3"
+    ],
+    "seconds": [
+     0.666,
+     0.687,
+     0.656
+    ],
+    "loudestAt": [
+     0.051,
+     0.047,
+     0.051
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "trident/trident_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     2.361
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "trident/trident_charged_release_1.mp3",
+     "trident/trident_charged_release_2.mp3",
+     "trident/trident_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.143,
+     1.157,
+     1.103
+    ],
+    "loudestAt": [
+     0.027,
+     0.024,
+     0.029
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "trident/trident_hit_1.mp3",
+     "trident/trident_hit_2.mp3",
+     "trident/trident_hit_3.mp3"
+    ],
+    "seconds": [
+     0.657,
+     0.691,
+     0.646
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.006
+    ]
+   }
+  }
+ },
+ "baseball_bat": {
+  "name": "Baseball bat",
+  "group": "Heavy and long",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "swing",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "baseball_bat/baseball_bat_draw_1.mp3",
+     "baseball_bat/baseball_bat_draw_2.mp3",
+     "baseball_bat/baseball_bat_draw_3.mp3"
+    ],
+    "seconds": [
+     0.4,
+     0.396,
+     0.416
+    ],
+    "loudestAt": [
+     0.094,
+     0.098,
+     0.09
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "baseball_bat/baseball_bat_holster_1.mp3",
+     "baseball_bat/baseball_bat_holster_2.mp3",
+     "baseball_bat/baseball_bat_holster_3.mp3"
+    ],
+    "seconds": [
+     0.395,
+     0.39,
+     0.4
+    ],
+    "loudestAt": [
+     0.045,
+     0.05,
+     0.047
+    ]
+   },
+   "swing": {
+    "label": "Swing",
+    "files": [
+     "baseball_bat/baseball_bat_swing_1.mp3",
+     "baseball_bat/baseball_bat_swing_2.mp3",
+     "baseball_bat/baseball_bat_swing_3.mp3"
+    ],
+    "seconds": [
+     0.273,
+     0.272,
+     0.251
+    ],
+    "loudestAt": [
+     0.085,
+     0.071,
+     0.072
+    ]
+   },
+   "crack": {
+    "label": "Crack",
+    "files": [
+     "baseball_bat/baseball_bat_crack_1.mp3",
+     "baseball_bat/baseball_bat_crack_2.mp3",
+     "baseball_bat/baseball_bat_crack_3.mp3"
+    ],
+    "seconds": [
+     0.593,
+     0.579,
+     0.603
+    ],
+    "loudestAt": [
+     0.007,
+     0.007,
+     0.006
+    ]
+   },
+   "home_run": {
+    "label": "Home run",
+    "files": [
+     "baseball_bat/baseball_bat_home_run_1.mp3",
+     "baseball_bat/baseball_bat_home_run_2.mp3",
+     "baseball_bat/baseball_bat_home_run_3.mp3"
+    ],
+    "seconds": [
+     1.355,
+     1.343,
+     1.239
+    ],
+    "loudestAt": [
+     0.007,
+     0.008,
+     0.006
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "baseball_bat/baseball_bat_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     2.318
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "baseball_bat/baseball_bat_charged_release_1.mp3",
+     "baseball_bat/baseball_bat_charged_release_2.mp3",
+     "baseball_bat/baseball_bat_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.595,
+     1.667,
+     1.465
+    ],
+    "loudestAt": [
+     0.018,
+     0.025,
+     0.018
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "baseball_bat/baseball_bat_hit_1.mp3",
+     "baseball_bat/baseball_bat_hit_2.mp3",
+     "baseball_bat/baseball_bat_hit_3.mp3"
+    ],
+    "seconds": [
+     0.249,
+     0.252,
+     0.251
+    ],
+    "loudestAt": [
+     0.007,
+     0.007,
+     0.006
+    ]
+   }
+  }
+ },
+ "crowbar": {
+  "name": "Crowbar",
+  "group": "Heavy and long",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "swing",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "crowbar/crowbar_draw_1.mp3",
+     "crowbar/crowbar_draw_2.mp3",
+     "crowbar/crowbar_draw_3.mp3"
+    ],
+    "seconds": [
+     0.617,
+     0.641,
+     0.762
+    ],
+    "loudestAt": [
+     0.061,
+     0.055,
+     0.104
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "crowbar/crowbar_holster_1.mp3",
+     "crowbar/crowbar_holster_2.mp3",
+     "crowbar/crowbar_holster_3.mp3"
+    ],
+    "seconds": [
+     0.495,
+     0.489,
+     0.456
+    ],
+    "loudestAt": [
+     0.042,
+     0.056,
+     0.136
+    ]
+   },
+   "swing": {
+    "label": "Swing",
+    "files": [
+     "crowbar/crowbar_swing_1.mp3",
+     "crowbar/crowbar_swing_2.mp3",
+     "crowbar/crowbar_swing_3.mp3"
+    ],
+    "seconds": [
+     0.225,
+     0.227,
+     0.215
+    ],
+    "loudestAt": [
+     0.072,
+     0.067,
+     0.077
+    ]
+   },
+   "metal_clang": {
+    "label": "Metal clang",
+    "files": [
+     "crowbar/crowbar_metal_clang_1.mp3",
+     "crowbar/crowbar_metal_clang_2.mp3",
+     "crowbar/crowbar_metal_clang_3.mp3"
+    ],
+    "seconds": [
+     1.372,
+     1.378,
+     1.369
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.006
+    ]
+   },
+   "pry": {
+    "label": "Pry",
+    "files": [
+     "crowbar/crowbar_pry_1.mp3",
+     "crowbar/crowbar_pry_2.mp3",
+     "crowbar/crowbar_pry_3.mp3"
+    ],
+    "seconds": [
+     0.725,
+     0.744,
+     0.74
+    ],
+    "loudestAt": [
+     0.505,
+     0.505,
+     0.505
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "crowbar/crowbar_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     1.326
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "crowbar/crowbar_charged_release_1.mp3",
+     "crowbar/crowbar_charged_release_2.mp3",
+     "crowbar/crowbar_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.577,
+     1.454,
+     1.552
+    ],
+    "loudestAt": [
+     0.025,
+     0.03,
+     0.016
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "crowbar/crowbar_hit_1.mp3",
+     "crowbar/crowbar_hit_2.mp3",
+     "crowbar/crowbar_hit_3.mp3"
+    ],
+    "seconds": [
+     0.284,
+     0.284,
+     0.269
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.006
+    ]
+   }
+  }
+ },
+ "holy_censer": {
+  "name": "Holy censer",
+  "group": "Healing",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "chain_swing",
+   "charge": "charge",
+   "charged_release": "holy_pulse",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "holy_censer/holy_censer_draw_1.mp3",
+     "holy_censer/holy_censer_draw_2.mp3",
+     "holy_censer/holy_censer_draw_3.mp3"
+    ],
+    "seconds": [
+     1.117,
+     1.138,
+     1.144
+    ],
+    "loudestAt": [
+     0.061,
+     0.07,
+     0.082
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "holy_censer/holy_censer_holster_1.mp3",
+     "holy_censer/holy_censer_holster_2.mp3",
+     "holy_censer/holy_censer_holster_3.mp3"
+    ],
+    "seconds": [
+     0.664,
+     0.653,
+     0.658
+    ],
+    "loudestAt": [
+     0.161,
+     0.204,
+     0.193
+    ]
+   },
+   "chain_swing": {
+    "label": "Chain swing",
+    "files": [
+     "holy_censer/holy_censer_chain_swing_1.mp3",
+     "holy_censer/holy_censer_chain_swing_2.mp3",
+     "holy_censer/holy_censer_chain_swing_3.mp3"
+    ],
+    "seconds": [
+     0.508,
+     0.509,
+     0.514
+    ],
+    "loudestAt": [
+     0.129,
+     0.162,
+     0.146
+    ]
+   },
+   "chain_rattle": {
+    "label": "Chain rattle",
+    "files": [
+     "holy_censer/holy_censer_chain_rattle_1.mp3",
+     "holy_censer/holy_censer_chain_rattle_2.mp3",
+     "holy_censer/holy_censer_chain_rattle_3.mp3"
+    ],
+    "seconds": [
+     0.713,
+     0.766,
+     0.716
+    ],
+    "loudestAt": [
+     0.261,
+     0.187,
+     0.157
+    ]
+   },
+   "chime": {
+    "label": "Chime",
+    "files": [
+     "holy_censer/holy_censer_chime_1.mp3",
+     "holy_censer/holy_censer_chime_2.mp3",
+     "holy_censer/holy_censer_chime_3.mp3"
+    ],
+    "seconds": [
+     2.503,
+     2.409,
+     2.575
+    ],
+    "loudestAt": [
+     0.008,
+     0.138,
+     0.007
+    ]
+   },
+   "holy_pulse": {
+    "label": "Holy pulse",
+    "files": [
+     "holy_censer/holy_censer_holy_pulse_1.mp3",
+     "holy_censer/holy_censer_holy_pulse_2.mp3",
+     "holy_censer/holy_censer_holy_pulse_3.mp3"
+    ],
+    "seconds": [
+     2.133,
+     2.123,
+     2.373
+    ],
+    "loudestAt": [
+     0.007,
+     0.012,
+     0.012
+    ]
+   },
+   "heal": {
+    "label": "Heal",
+    "files": [
+     "holy_censer/holy_censer_heal_1.mp3",
+     "holy_censer/holy_censer_heal_2.mp3",
+     "holy_censer/holy_censer_heal_3.mp3"
+    ],
+    "seconds": [
+     2.547,
+     2.586,
+     2.404
+    ],
+    "loudestAt": [
+     0.263,
+     0.423,
+     0.177
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "holy_censer/holy_censer_charge.mp3"
+    ],
+    "seconds": [
+     2.8
+    ],
+    "loudestAt": [
+     2.284
+    ],
+    "loop": [
+     1.5,
+     2.5
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "holy_censer/holy_censer_hit_1.mp3",
+     "holy_censer/holy_censer_hit_2.mp3",
+     "holy_censer/holy_censer_hit_3.mp3"
+    ],
+    "seconds": [
+     0.912,
+     0.889,
+     0.897
+    ],
+    "loudestAt": [
+     0.007,
+     0.007,
+     0.006
+    ]
+   }
+  }
+ },
+ "living_herb": {
+  "name": "Living herb",
+  "group": "Healing",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "vine_whip",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "living_herb/living_herb_draw_1.mp3",
+     "living_herb/living_herb_draw_2.mp3",
+     "living_herb/living_herb_draw_3.mp3"
+    ],
+    "seconds": [
+     0.411,
+     0.405,
+     0.385
+    ],
+    "loudestAt": [
+     0.209,
+     0.207,
+     0.215
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "living_herb/living_herb_holster_1.mp3",
+     "living_herb/living_herb_holster_2.mp3",
+     "living_herb/living_herb_holster_3.mp3"
+    ],
+    "seconds": [
+     0.396,
+     0.391,
+     0.374
+    ],
+    "loudestAt": [
+     0.134,
+     0.096,
+     0.136
+    ]
+   },
+   "leaf_rustle": {
+    "label": "Leaf rustle",
+    "files": [
+     "living_herb/living_herb_leaf_rustle_1.mp3",
+     "living_herb/living_herb_leaf_rustle_2.mp3",
+     "living_herb/living_herb_leaf_rustle_3.mp3"
+    ],
+    "seconds": [
+     0.571,
+     0.595,
+     0.592
+    ],
+    "loudestAt": [
+     0.212,
+     0.241,
+     0.234
+    ]
+   },
+   "vine_whip": {
+    "label": "Vine whip",
+    "files": [
+     "living_herb/living_herb_vine_whip_1.mp3",
+     "living_herb/living_herb_vine_whip_2.mp3",
+     "living_herb/living_herb_vine_whip_3.mp3"
+    ],
+    "seconds": [
+     0.286,
+     0.281,
+     0.289
+    ],
+    "loudestAt": [
+     0.073,
+     0.068,
+     0.076
+    ]
+   },
+   "bloom": {
+    "label": "Bloom",
+    "files": [
+     "living_herb/living_herb_bloom_1.mp3",
+     "living_herb/living_herb_bloom_2.mp3",
+     "living_herb/living_herb_bloom_3.mp3"
+    ],
+    "seconds": [
+     1.482,
+     1.454,
+     1.507
+    ],
+    "loudestAt": [
+     0.568,
+     0.627,
+     0.626
+    ]
+   },
+   "heal": {
+    "label": "Heal",
+    "files": [
+     "living_herb/living_herb_heal_1.mp3",
+     "living_herb/living_herb_heal_2.mp3",
+     "living_herb/living_herb_heal_3.mp3"
+    ],
+    "seconds": [
+     1.464,
+     1.392,
+     1.51
+    ],
+    "loudestAt": [
+     0.367,
+     0.353,
+     0.363
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "living_herb/living_herb_charge.mp3"
+    ],
+    "seconds": [
+     2.7
+    ],
+    "loudestAt": [
+     2.395
+    ],
+    "loop": [
+     1.4,
+     2.4
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "living_herb/living_herb_charged_release_1.mp3",
+     "living_herb/living_herb_charged_release_2.mp3",
+     "living_herb/living_herb_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.761,
+     1.624,
+     1.508
+    ],
+    "loudestAt": [
+     0.031,
+     0.019,
+     0.018
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "living_herb/living_herb_hit_1.mp3",
+     "living_herb/living_herb_hit_2.mp3",
+     "living_herb/living_herb_hit_3.mp3"
+    ],
+    "seconds": [
+     0.223,
+     0.223,
+     0.223
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.007
+    ]
+   }
+  }
+ },
+ "medkit": {
+  "name": "Medkit",
+  "group": "Healing",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "spray",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "medkit/medkit_draw_1.mp3",
+     "medkit/medkit_draw_2.mp3",
+     "medkit/medkit_draw_3.mp3"
+    ],
+    "seconds": [
+     0.355,
+     0.343,
+     0.355
+    ],
+    "loudestAt": [
+     0.029,
+     0.054,
+     0.129
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "medkit/medkit_holster_1.mp3",
+     "medkit/medkit_holster_2.mp3",
+     "medkit/medkit_holster_3.mp3"
+    ],
+    "seconds": [
+     0.423,
+     0.417,
+     0.421
+    ],
+    "loudestAt": [
+     0.266,
+     0.163,
+     0.155
+    ]
+   },
+   "latch_open": {
+    "label": "Latch open",
+    "files": [
+     "medkit/medkit_latch_open_1.mp3",
+     "medkit/medkit_latch_open_2.mp3",
+     "medkit/medkit_latch_open_3.mp3"
+    ],
+    "seconds": [
+     0.523,
+     0.498,
+     0.535
+    ],
+    "loudestAt": [
+     0.116,
+     0.107,
+     0.122
+    ]
+   },
+   "bandage": {
+    "label": "Bandage",
+    "files": [
+     "medkit/medkit_bandage_1.mp3",
+     "medkit/medkit_bandage_2.mp3",
+     "medkit/medkit_bandage_3.mp3"
+    ],
+    "seconds": [
+     0.65,
+     0.653,
+     0.652
+    ],
+    "loudestAt": [
+     0.461,
+     0.456,
+     0.459
+    ]
+   },
+   "spray": {
+    "label": "Spray",
+    "files": [
+     "medkit/medkit_spray_1.mp3",
+     "medkit/medkit_spray_2.mp3",
+     "medkit/medkit_spray_3.mp3"
+    ],
+    "seconds": [
+     0.629,
+     0.629,
+     0.629
+    ],
+    "loudestAt": [
+     0.173,
+     0.05,
+     0.059
+    ]
+   },
+   "heal": {
+    "label": "Heal",
+    "files": [
+     "medkit/medkit_heal_1.mp3",
+     "medkit/medkit_heal_2.mp3",
+     "medkit/medkit_heal_3.mp3"
+    ],
+    "seconds": [
+     1.369,
+     1.411,
+     1.202
+    ],
+    "loudestAt": [
+     0.41,
+     0.425,
+     0.416
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "medkit/medkit_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     2.369
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "medkit/medkit_charged_release_1.mp3",
+     "medkit/medkit_charged_release_2.mp3",
+     "medkit/medkit_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.635,
+     1.434,
+     1.448
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.008
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "medkit/medkit_hit_1.mp3",
+     "medkit/medkit_hit_2.mp3",
+     "medkit/medkit_hit_3.mp3"
+    ],
+    "seconds": [
+     0.254,
+     0.253,
+     0.25
+    ],
+    "loudestAt": [
+     0.007,
+     0.008,
+     0.006
+    ]
+   }
+  }
+ },
+ "fists": {
+  "name": "Fists",
+  "group": "Fists",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "jab",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "fists/fists_draw_1.mp3",
+     "fists/fists_draw_2.mp3",
+     "fists/fists_draw_3.mp3"
+    ],
+    "seconds": [
+     0.285,
+     0.283,
+     0.298
+    ],
+    "loudestAt": [
+     0.171,
+     0.17,
+     0.163
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "fists/fists_holster_1.mp3",
+     "fists/fists_holster_2.mp3",
+     "fists/fists_holster_3.mp3"
+    ],
+    "seconds": [
+     0.364,
+     0.372,
+     0.352
+    ],
+    "loudestAt": [
+     0.058,
+     0.064,
+     0.052
+    ]
+   },
+   "cloth_swish": {
+    "label": "Cloth swish",
+    "files": [
+     "fists/fists_cloth_swish_1.mp3",
+     "fists/fists_cloth_swish_2.mp3",
+     "fists/fists_cloth_swish_3.mp3"
+    ],
+    "seconds": [
+     0.213,
+     0.202,
+     0.235
+    ],
+    "loudestAt": [
+     0.103,
+     0.112,
+     0.099
+    ]
+   },
+   "jab": {
+    "label": "Jab",
+    "files": [
+     "fists/fists_jab_1.mp3",
+     "fists/fists_jab_2.mp3",
+     "fists/fists_jab_3.mp3"
+    ],
+    "seconds": [
+     0.15,
+     0.15,
+     0.15
+    ],
+    "loudestAt": [
+     0.051,
+     0.046,
+     0.041
+    ]
+   },
+   "punch": {
+    "label": "Punch",
+    "files": [
+     "fists/fists_punch_1.mp3",
+     "fists/fists_punch_2.mp3",
+     "fists/fists_punch_3.mp3"
+    ],
+    "seconds": [
+     0.273,
+     0.276,
+     0.275
+    ],
+    "loudestAt": [
+     0.04,
+     0.042,
+     0.041
+    ]
+   },
+   "uppercut": {
+    "label": "Uppercut",
+    "files": [
+     "fists/fists_uppercut_1.mp3",
+     "fists/fists_uppercut_2.mp3",
+     "fists/fists_uppercut_3.mp3"
+    ],
+    "seconds": [
+     0.362,
+     0.338,
+     0.357
+    ],
+    "loudestAt": [
+     0.088,
+     0.063,
+     0.086
+    ]
+   },
+   "knuckle_crack": {
+    "label": "Knuckle crack",
+    "files": [
+     "fists/fists_knuckle_crack_1.mp3",
+     "fists/fists_knuckle_crack_2.mp3",
+     "fists/fists_knuckle_crack_3.mp3"
+    ],
+    "seconds": [
+     0.282,
+     0.331,
+     0.272
+    ],
+    "loudestAt": [
+     0.217,
+     0.045,
+     0.047
+    ]
+   },
+   "ground_slam": {
+    "label": "Ground slam",
+    "files": [
+     "fists/fists_ground_slam_1.mp3",
+     "fists/fists_ground_slam_2.mp3",
+     "fists/fists_ground_slam_3.mp3"
+    ],
+    "seconds": [
+     0.861,
+     0.8,
+     0.816
+    ],
+    "loudestAt": [
+     0.008,
+     0.008,
+     0.006
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "fists/fists_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     2.375
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "fists/fists_charged_release_1.mp3",
+     "fists/fists_charged_release_2.mp3",
+     "fists/fists_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.182,
+     1.193,
+     1.21
+    ],
+    "loudestAt": [
+     0.028,
+     0.025,
+     0.019
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "fists/fists_hit_1.mp3",
+     "fists/fists_hit_2.mp3",
+     "fists/fists_hit_3.mp3"
+    ],
+    "seconds": [
+     0.227,
+     0.23,
+     0.233
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.006
+    ]
+   }
+  }
+ },
+ "mecha_fists": {
+  "name": "Mecha fists",
+  "group": "Fists",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "metal_punch",
+   "charge": "charge",
+   "charged_release": "rocket_punch",
+   "hit": "hit"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "mecha_fists/mecha_fists_draw_1.mp3",
+     "mecha_fists/mecha_fists_draw_2.mp3",
+     "mecha_fists/mecha_fists_draw_3.mp3"
+    ],
+    "seconds": [
+     0.497,
+     0.497,
+     0.497
+    ],
+    "loudestAt": [
+     0.282,
+     0.282,
+     0.283
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "mecha_fists/mecha_fists_holster_1.mp3",
+     "mecha_fists/mecha_fists_holster_2.mp3",
+     "mecha_fists/mecha_fists_holster_3.mp3"
+    ],
+    "seconds": [
+     0.427,
+     0.42,
+     0.422
+    ],
+    "loudestAt": [
+     0.305,
+     0.305,
+     0.305
+    ]
+   },
+   "servo_whir": {
+    "label": "Servo whir",
+    "files": [
+     "mecha_fists/mecha_fists_servo_whir_1.mp3",
+     "mecha_fists/mecha_fists_servo_whir_2.mp3",
+     "mecha_fists/mecha_fists_servo_whir_3.mp3"
+    ],
+    "seconds": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "loudestAt": [
+     0.035,
+     0.037,
+     0.034
+    ]
+   },
+   "steam_hiss": {
+    "label": "Steam hiss",
+    "files": [
+     "mecha_fists/mecha_fists_steam_hiss_1.mp3",
+     "mecha_fists/mecha_fists_steam_hiss_2.mp3",
+     "mecha_fists/mecha_fists_steam_hiss_3.mp3"
+    ],
+    "seconds": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "loudestAt": [
+     0.052,
+     0.067,
+     0.109
+    ]
+   },
+   "metal_punch": {
+    "label": "Metal punch",
+    "files": [
+     "mecha_fists/mecha_fists_metal_punch_1.mp3",
+     "mecha_fists/mecha_fists_metal_punch_2.mp3",
+     "mecha_fists/mecha_fists_metal_punch_3.mp3"
+    ],
+    "seconds": [
+     0.458,
+     0.456,
+     0.473
+    ],
+    "loudestAt": [
+     0.067,
+     0.067,
+     0.067
+    ]
+   },
+   "rocket_punch": {
+    "label": "Rocket punch",
+    "files": [
+     "mecha_fists/mecha_fists_rocket_punch_1.mp3",
+     "mecha_fists/mecha_fists_rocket_punch_2.mp3",
+     "mecha_fists/mecha_fists_rocket_punch_3.mp3"
+    ],
+    "seconds": [
+     1.264,
+     1.272,
+     1.247
+    ],
+    "loudestAt": [
+     0.348,
+     0.348,
+     0.348
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "mecha_fists/mecha_fists_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     1.417
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "mecha_fists/mecha_fists_hit_1.mp3",
+     "mecha_fists/mecha_fists_hit_2.mp3",
+     "mecha_fists/mecha_fists_hit_3.mp3"
+    ],
+    "seconds": [
+     0.471,
+     0.441,
+     0.392
+    ],
+    "loudestAt": [
+     0.008,
+     0.008,
+     0.008
+    ]
+   }
+  }
+ },
+ "baton": {
+  "name": "Baton",
+  "group": "Pickups",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "swing",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "thud"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "baton/baton_draw_1.mp3",
+     "baton/baton_draw_2.mp3",
+     "baton/baton_draw_3.mp3"
+    ],
+    "seconds": [
+     0.252,
+     0.248,
+     0.3
+    ],
+    "loudestAt": [
+     0.088,
+     0.081,
+     0.094
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "baton/baton_holster_1.mp3",
+     "baton/baton_holster_2.mp3",
+     "baton/baton_holster_3.mp3"
+    ],
+    "seconds": [
+     0.36,
+     0.378,
+     0.374
+    ],
+    "loudestAt": [
+     0.147,
+     0.055,
+     0.161
+    ]
+   },
+   "swing": {
+    "label": "Swing",
+    "files": [
+     "baton/baton_swing_1.mp3",
+     "baton/baton_swing_2.mp3",
+     "baton/baton_swing_3.mp3"
+    ],
+    "seconds": [
+     0.223,
+     0.221,
+     0.216
+    ],
+    "loudestAt": [
+     0.077,
+     0.078,
+     0.055
+    ]
+   },
+   "thud": {
+    "label": "Thud",
+    "files": [
+     "baton/baton_thud_1.mp3",
+     "baton/baton_thud_2.mp3",
+     "baton/baton_thud_3.mp3"
+    ],
+    "seconds": [
+     0.227,
+     0.228,
+     0.228
+    ],
+    "loudestAt": [
+     0.008,
+     0.007,
+     0.006
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "baton/baton_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     2.335
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "baton/baton_charged_release_1.mp3",
+     "baton/baton_charged_release_2.mp3",
+     "baton/baton_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.354,
+     1.485,
+     1.333
+    ],
+    "loudestAt": [
+     0.015,
+     0.011,
+     0.013
+    ]
+   }
+  }
+ },
+ "cane": {
+  "name": "Cane",
+  "group": "Pickups",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "swing",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "thud"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "cane/cane_draw_1.mp3",
+     "cane/cane_draw_2.mp3",
+     "cane/cane_draw_3.mp3"
+    ],
+    "seconds": [
+     0.304,
+     0.278,
+     0.305
+    ],
+    "loudestAt": [
+     0.06,
+     0.077,
+     0.067
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "cane/cane_holster_1.mp3",
+     "cane/cane_holster_2.mp3",
+     "cane/cane_holster_3.mp3"
+    ],
+    "seconds": [
+     0.356,
+     0.35,
+     0.365
+    ],
+    "loudestAt": [
+     0.044,
+     0.138,
+     0.039
+    ]
+   },
+   "swing": {
+    "label": "Swing",
+    "files": [
+     "cane/cane_swing_1.mp3",
+     "cane/cane_swing_2.mp3",
+     "cane/cane_swing_3.mp3"
+    ],
+    "seconds": [
+     0.188,
+     0.194,
+     0.203
+    ],
+    "loudestAt": [
+     0.055,
+     0.058,
+     0.055
+    ]
+   },
+   "thud": {
+    "label": "Thud",
+    "files": [
+     "cane/cane_thud_1.mp3",
+     "cane/cane_thud_2.mp3",
+     "cane/cane_thud_3.mp3"
+    ],
+    "seconds": [
+     0.216,
+     0.218,
+     0.218
+    ],
+    "loudestAt": [
+     0.008,
+     0.006,
+     0.008
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "cane/cane_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     1.335
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "cane/cane_charged_release_1.mp3",
+     "cane/cane_charged_release_2.mp3",
+     "cane/cane_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.458,
+     1.285,
+     1.347
+    ],
+    "loudestAt": [
+     0.013,
+     0.01,
+     0.018
+    ]
+   }
+  }
+ },
+ "rolling_pin": {
+  "name": "Rolling pin",
+  "group": "Pickups",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "swing",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "thud"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "rolling_pin/rolling_pin_draw_1.mp3",
+     "rolling_pin/rolling_pin_draw_2.mp3",
+     "rolling_pin/rolling_pin_draw_3.mp3"
+    ],
+    "seconds": [
+     0.283,
+     0.358,
+     0.353
+    ],
+    "loudestAt": [
+     0.091,
+     0.084,
+     0.113
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "rolling_pin/rolling_pin_holster_1.mp3",
+     "rolling_pin/rolling_pin_holster_2.mp3",
+     "rolling_pin/rolling_pin_holster_3.mp3"
+    ],
+    "seconds": [
+     0.377,
+     0.376,
+     0.387
+    ],
+    "loudestAt": [
+     0.045,
+     0.213,
+     0.048
+    ]
+   },
+   "swing": {
+    "label": "Swing",
+    "files": [
+     "rolling_pin/rolling_pin_swing_1.mp3",
+     "rolling_pin/rolling_pin_swing_2.mp3",
+     "rolling_pin/rolling_pin_swing_3.mp3"
+    ],
+    "seconds": [
+     0.231,
+     0.238,
+     0.25
+    ],
+    "loudestAt": [
+     0.084,
+     0.079,
+     0.069
+    ]
+   },
+   "thud": {
+    "label": "Thud",
+    "files": [
+     "rolling_pin/rolling_pin_thud_1.mp3",
+     "rolling_pin/rolling_pin_thud_2.mp3",
+     "rolling_pin/rolling_pin_thud_3.mp3"
+    ],
+    "seconds": [
+     0.25,
+     0.252,
+     0.251
+    ],
+    "loudestAt": [
+     0.007,
+     0.007,
+     0.006
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "rolling_pin/rolling_pin_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     2.335
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "rolling_pin/rolling_pin_charged_release_1.mp3",
+     "rolling_pin/rolling_pin_charged_release_2.mp3",
+     "rolling_pin/rolling_pin_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.346,
+     1.613,
+     1.439
+    ],
+    "loudestAt": [
+     0.013,
+     0.011,
+     0.016
+    ]
+   }
+  }
+ },
+ "wrench": {
+  "name": "Wrench",
+  "group": "Pickups",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "swing",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "thud"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "wrench/wrench_draw_1.mp3",
+     "wrench/wrench_draw_2.mp3",
+     "wrench/wrench_draw_3.mp3"
+    ],
+    "seconds": [
+     0.346,
+     0.343,
+     0.385
+    ],
+    "loudestAt": [
+     0.103,
+     0.067,
+     0.091
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "wrench/wrench_holster_1.mp3",
+     "wrench/wrench_holster_2.mp3",
+     "wrench/wrench_holster_3.mp3"
+    ],
+    "seconds": [
+     0.437,
+     0.44,
+     0.423
+    ],
+    "loudestAt": [
+     0.057,
+     0.181,
+     0.183
+    ]
+   },
+   "swing": {
+    "label": "Swing",
+    "files": [
+     "wrench/wrench_swing_1.mp3",
+     "wrench/wrench_swing_2.mp3",
+     "wrench/wrench_swing_3.mp3"
+    ],
+    "seconds": [
+     0.225,
+     0.231,
+     0.218
+    ],
+    "loudestAt": [
+     0.07,
+     0.081,
+     0.064
+    ]
+   },
+   "thud": {
+    "label": "Thud",
+    "files": [
+     "wrench/wrench_thud_1.mp3",
+     "wrench/wrench_thud_2.mp3",
+     "wrench/wrench_thud_3.mp3"
+    ],
+    "seconds": [
+     0.245,
+     0.248,
+     0.246
+    ],
+    "loudestAt": [
+     0.007,
+     0.006,
+     0.006
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "wrench/wrench_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     2.321
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "wrench/wrench_charged_release_1.mp3",
+     "wrench/wrench_charged_release_2.mp3",
+     "wrench/wrench_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.584,
+     1.492,
+     1.393
+    ],
+    "loudestAt": [
+     0.012,
+     0.009,
+     0.017
+    ]
+   },
+   "clang": {
+    "label": "Clang",
+    "files": [
+     "wrench/wrench_clang_1.mp3",
+     "wrench/wrench_clang_2.mp3",
+     "wrench/wrench_clang_3.mp3"
+    ],
+    "seconds": [
+     1.185,
+     1.16,
+     1.176
+    ],
+    "loudestAt": [
+     0.007,
+     0.007,
+     0.011
+    ]
+   }
+  }
+ },
+ "gavel": {
+  "name": "Gavel",
+  "group": "Pickups",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "swing",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "thud"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "gavel/gavel_draw_1.mp3",
+     "gavel/gavel_draw_2.mp3",
+     "gavel/gavel_draw_3.mp3"
+    ],
+    "seconds": [
+     0.322,
+     0.292,
+     0.321
+    ],
+    "loudestAt": [
+     0.103,
+     0.117,
+     0.102
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "gavel/gavel_holster_1.mp3",
+     "gavel/gavel_holster_2.mp3",
+     "gavel/gavel_holster_3.mp3"
+    ],
+    "seconds": [
+     0.367,
+     0.371,
+     0.363
+    ],
+    "loudestAt": [
+     0.054,
+     0.163,
+     0.039
+    ]
+   },
+   "swing": {
+    "label": "Swing",
+    "files": [
+     "gavel/gavel_swing_1.mp3",
+     "gavel/gavel_swing_2.mp3",
+     "gavel/gavel_swing_3.mp3"
+    ],
+    "seconds": [
+     0.225,
+     0.205,
+     0.216
+    ],
+    "loudestAt": [
+     0.081,
+     0.072,
+     0.07
+    ]
+   },
+   "thud": {
+    "label": "Thud",
+    "files": [
+     "gavel/gavel_thud_1.mp3",
+     "gavel/gavel_thud_2.mp3",
+     "gavel/gavel_thud_3.mp3"
+    ],
+    "seconds": [
+     0.228,
+     0.225,
+     0.228
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.008
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "gavel/gavel_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     1.337
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "gavel/gavel_charged_release_1.mp3",
+     "gavel/gavel_charged_release_2.mp3",
+     "gavel/gavel_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.31,
+     1.403,
+     1.261
+    ],
+    "loudestAt": [
+     0.015,
+     0.015,
+     0.014
+    ]
+   },
+   "gavel_knock": {
+    "label": "Gavel knock",
+    "files": [
+     "gavel/gavel_gavel_knock_1.mp3",
+     "gavel/gavel_gavel_knock_2.mp3",
+     "gavel/gavel_gavel_knock_3.mp3"
+    ],
+    "seconds": [
+     1.447,
+     1.373,
+     1.363
+    ],
+    "loudestAt": [
+     0.465,
+     0.235,
+     0.465
+    ]
+   }
+  }
+ },
+ "shovel": {
+  "name": "Shovel",
+  "group": "Pickups",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "swing",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "thud"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "shovel/shovel_draw_1.mp3",
+     "shovel/shovel_draw_2.mp3",
+     "shovel/shovel_draw_3.mp3"
+    ],
+    "seconds": [
+     0.379,
+     0.402,
+     0.463
+    ],
+    "loudestAt": [
+     0.105,
+     0.107,
+     0.091
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "shovel/shovel_holster_1.mp3",
+     "shovel/shovel_holster_2.mp3",
+     "shovel/shovel_holster_3.mp3"
+    ],
+    "seconds": [
+     0.468,
+     0.422,
+     0.465
+    ],
+    "loudestAt": [
+     0.041,
+     0.039,
+     0.196
+    ]
+   },
+   "swing": {
+    "label": "Swing",
+    "files": [
+     "shovel/shovel_swing_1.mp3",
+     "shovel/shovel_swing_2.mp3",
+     "shovel/shovel_swing_3.mp3"
+    ],
+    "seconds": [
+     0.259,
+     0.239,
+     0.242
+    ],
+    "loudestAt": [
+     0.066,
+     0.082,
+     0.079
+    ]
+   },
+   "thud": {
+    "label": "Thud",
+    "files": [
+     "shovel/shovel_thud_1.mp3",
+     "shovel/shovel_thud_2.mp3",
+     "shovel/shovel_thud_3.mp3"
+    ],
+    "seconds": [
+     0.271,
+     0.275,
+     0.267
+    ],
+    "loudestAt": [
+     0.007,
+     0.008,
+     0.007
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "shovel/shovel_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     2.34
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "shovel/shovel_charged_release_1.mp3",
+     "shovel/shovel_charged_release_2.mp3",
+     "shovel/shovel_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.408,
+     1.516,
+     1.528
+    ],
+    "loudestAt": [
+     0.014,
+     0.011,
+     0.018
+    ]
+   },
+   "clang": {
+    "label": "Clang",
+    "files": [
+     "shovel/shovel_clang_1.mp3",
+     "shovel/shovel_clang_2.mp3",
+     "shovel/shovel_clang_3.mp3"
+    ],
+    "seconds": [
+     1.367,
+     1.452,
+     1.341
+    ],
+    "loudestAt": [
+     0.006,
+     0.007,
+     0.008
+    ]
+   }
+  }
+ },
+ "money_bag": {
+  "name": "Money bag",
+  "group": "Pickups",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "swing",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "thud"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "money_bag/money_bag_draw_1.mp3",
+     "money_bag/money_bag_draw_2.mp3",
+     "money_bag/money_bag_draw_3.mp3"
+    ],
+    "seconds": [
+     0.471,
+     0.539,
+     0.495
+    ],
+    "loudestAt": [
+     0.051,
+     0.061,
+     0.053
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "money_bag/money_bag_holster_1.mp3",
+     "money_bag/money_bag_holster_2.mp3",
+     "money_bag/money_bag_holster_3.mp3"
+    ],
+    "seconds": [
+     0.543,
+     0.594,
+     0.559
+    ],
+    "loudestAt": [
+     0.043,
+     0.165,
+     0.223
+    ]
+   },
+   "swing": {
+    "label": "Swing",
+    "files": [
+     "money_bag/money_bag_swing_1.mp3",
+     "money_bag/money_bag_swing_2.mp3",
+     "money_bag/money_bag_swing_3.mp3"
+    ],
+    "seconds": [
+     0.467,
+     0.412,
+     0.418
+    ],
+    "loudestAt": [
+     0.092,
+     0.076,
+     0.078
+    ]
+   },
+   "thud": {
+    "label": "Thud",
+    "files": [
+     "money_bag/money_bag_thud_1.mp3",
+     "money_bag/money_bag_thud_2.mp3",
+     "money_bag/money_bag_thud_3.mp3"
+    ],
+    "seconds": [
+     0.402,
+     0.373,
+     0.354
+    ],
+    "loudestAt": [
+     0.008,
+     0.008,
+     0.006
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "money_bag/money_bag_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     2.337
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "money_bag/money_bag_charged_release_1.mp3",
+     "money_bag/money_bag_charged_release_2.mp3",
+     "money_bag/money_bag_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.405,
+     1.304,
+     1.486
+    ],
+    "loudestAt": [
+     0.015,
+     0.012,
+     0.015
+    ]
+   },
+   "coin_jingle": {
+    "label": "Coin jingle",
+    "files": [
+     "money_bag/money_bag_coin_jingle_1.mp3",
+     "money_bag/money_bag_coin_jingle_2.mp3",
+     "money_bag/money_bag_coin_jingle_3.mp3"
+    ],
+    "seconds": [
+     0.698,
+     0.742,
+     0.571
+    ],
+    "loudestAt": [
+     0.089,
+     0.035,
+     0.011
+    ]
+   }
+  }
+ },
+ "flashlight": {
+  "name": "Flashlight",
+  "group": "Pickups",
+  "base": {
+   "draw": "draw",
+   "holster": "holster",
+   "attack": "swing",
+   "charge": "charge",
+   "charged_release": "charged_release",
+   "hit": "thud"
+  },
+  "sounds": {
+   "draw": {
+    "label": "Draw",
+    "files": [
+     "flashlight/flashlight_draw_1.mp3",
+     "flashlight/flashlight_draw_2.mp3",
+     "flashlight/flashlight_draw_3.mp3"
+    ],
+    "seconds": [
+     0.344,
+     0.352,
+     0.377
+    ],
+    "loudestAt": [
+     0.08,
+     0.058,
+     0.058
+    ]
+   },
+   "holster": {
+    "label": "Holster",
+    "files": [
+     "flashlight/flashlight_holster_1.mp3",
+     "flashlight/flashlight_holster_2.mp3",
+     "flashlight/flashlight_holster_3.mp3"
+    ],
+    "seconds": [
+     0.411,
+     0.402,
+     0.402
+    ],
+    "loudestAt": [
+     0.065,
+     0.058,
+     0.047
+    ]
+   },
+   "swing": {
+    "label": "Swing",
+    "files": [
+     "flashlight/flashlight_swing_1.mp3",
+     "flashlight/flashlight_swing_2.mp3",
+     "flashlight/flashlight_swing_3.mp3"
+    ],
+    "seconds": [
+     0.215,
+     0.212,
+     0.222
+    ],
+    "loudestAt": [
+     0.074,
+     0.073,
+     0.062
+    ]
+   },
+   "thud": {
+    "label": "Thud",
+    "files": [
+     "flashlight/flashlight_thud_1.mp3",
+     "flashlight/flashlight_thud_2.mp3",
+     "flashlight/flashlight_thud_3.mp3"
+    ],
+    "seconds": [
+     0.234,
+     0.236,
+     0.235
+    ],
+    "loudestAt": [
+     0.006,
+     0.007,
+     0.006
+    ]
+   },
+   "charge": {
+    "label": "Charge",
+    "files": [
+     "flashlight/flashlight_charge.mp3"
+    ],
+    "seconds": [
+     2.6
+    ],
+    "loudestAt": [
+     2.338
+    ],
+    "loop": [
+     1.3,
+     2.3
+    ]
+   },
+   "charged_release": {
+    "label": "Charged release",
+    "files": [
+     "flashlight/flashlight_charged_release_1.mp3",
+     "flashlight/flashlight_charged_release_2.mp3",
+     "flashlight/flashlight_charged_release_3.mp3"
+    ],
+    "seconds": [
+     1.364,
+     1.251,
+     1.445
+    ],
+    "loudestAt": [
+     0.015,
+     0.013,
+     0.015
+    ]
+   },
+   "flashlight_click": {
+    "label": "Flashlight click",
+    "files": [
+     "flashlight/flashlight_flashlight_click_1.mp3",
+     "flashlight/flashlight_flashlight_click_2.mp3",
+     "flashlight/flashlight_flashlight_click_3.mp3"
+    ],
+    "seconds": [
+     0.116,
+     0.115,
+     0.115
+    ],
+    "loudestAt": [
+     0.005,
+     0.005,
+     0.005
+    ]
+   }
+  }
+ },
+ "surfaces": {
+  "name": "Hits on surfaces",
+  "group": "Surfaces",
+  "sounds": {
+   "flesh": {
+    "label": "Flesh",
+    "files": [
+     "surfaces/surfaces_flesh_1.mp3",
+     "surfaces/surfaces_flesh_2.mp3",
+     "surfaces/surfaces_flesh_3.mp3"
+    ],
+    "seconds": [
+     0.233,
+     0.23,
+     0.234
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.006
+    ]
+   },
+   "metal": {
+    "label": "Metal",
+    "files": [
+     "surfaces/surfaces_metal_1.mp3",
+     "surfaces/surfaces_metal_2.mp3",
+     "surfaces/surfaces_metal_3.mp3"
+    ],
+    "seconds": [
+     1.025,
+     0.982,
+     1.033
+    ],
+    "loudestAt": [
+     0.008,
+     0.007,
+     0.008
+    ]
+   },
+   "wood": {
+    "label": "Wood",
+    "files": [
+     "surfaces/surfaces_wood_1.mp3",
+     "surfaces/surfaces_wood_2.mp3",
+     "surfaces/surfaces_wood_3.mp3"
+    ],
+    "seconds": [
+     0.231,
+     0.228,
+     0.227
+    ],
+    "loudestAt": [
+     0.006,
+     0.007,
+     0.006
+    ]
+   },
+   "stone": {
+    "label": "Stone",
+    "files": [
+     "surfaces/surfaces_stone_1.mp3",
+     "surfaces/surfaces_stone_2.mp3",
+     "surfaces/surfaces_stone_3.mp3"
+    ],
+    "seconds": [
+     0.35,
+     0.316,
+     0.345
+    ],
+    "loudestAt": [
+     0.007,
+     0.007,
+     0.006
+    ]
+   },
+   "bone": {
+    "label": "Bone",
+    "files": [
+     "surfaces/surfaces_bone_1.mp3",
+     "surfaces/surfaces_bone_2.mp3",
+     "surfaces/surfaces_bone_3.mp3"
+    ],
+    "seconds": [
+     0.202,
+     0.2,
+     0.2
+    ],
+    "loudestAt": [
+     0.006,
+     0.008,
+     0.007
+    ]
+   },
+   "shield": {
+    "label": "Shield",
+    "files": [
+     "surfaces/surfaces_shield_1.mp3",
+     "surfaces/surfaces_shield_2.mp3",
+     "surfaces/surfaces_shield_3.mp3"
+    ],
+    "seconds": [
+     0.872,
+     0.875,
+     0.898
+    ],
+    "loudestAt": [
+     0.006,
+     0.008,
+     0.008
+    ]
+   }
+  }
+ },
+ "skeleton": {
+  "name": "Skeleton",
+  "group": "Minions",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "skeleton/skeleton_hit_1.mp3",
+     "skeleton/skeleton_hit_2.mp3",
+     "skeleton/skeleton_hit_3.mp3"
+    ],
+    "seconds": [
+     0.262,
+     0.217,
+     0.229
+    ],
+    "loudestAt": [
+     0.006,
+     0.007,
+     0.006
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "skeleton/skeleton_down_1.mp3",
+     "skeleton/skeleton_down_2.mp3",
+     "skeleton/skeleton_down_3.mp3"
+    ],
+    "seconds": [
+     0.987,
+     0.985,
+     0.988
+    ],
+    "loudestAt": [
+     0.625,
+     0.317,
+     0.216
+    ]
+   }
+  }
+ },
+ "bone_goliath": {
+  "name": "Bone Goliath",
+  "group": "Minions",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "bone_goliath/bone_goliath_hit_1.mp3",
+     "bone_goliath/bone_goliath_hit_2.mp3",
+     "bone_goliath/bone_goliath_hit_3.mp3"
+    ],
+    "seconds": [
+     0.41,
+     0.41,
+     0.41
+    ],
+    "loudestAt": [
+     0.008,
+     0.009,
+     0.008
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "bone_goliath/bone_goliath_down_1.mp3",
+     "bone_goliath/bone_goliath_down_2.mp3",
+     "bone_goliath/bone_goliath_down_3.mp3"
+    ],
+    "seconds": [
+     1.457,
+     1.46,
+     1.447
+    ],
+    "loudestAt": [
+     0.619,
+     0.627,
+     0.625
+    ]
+   }
+  }
+ },
+ "voidling": {
+  "name": "Voidling",
+  "group": "Minions",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "voidling/voidling_hit_1.mp3",
+     "voidling/voidling_hit_2.mp3",
+     "voidling/voidling_hit_3.mp3"
+    ],
+    "seconds": [
+     0.248,
+     0.248,
+     0.248
+    ],
+    "loudestAt": [
+     0.054,
+     0.024,
+     0.052
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "voidling/voidling_down_1.mp3",
+     "voidling/voidling_down_2.mp3",
+     "voidling/voidling_down_3.mp3"
+    ],
+    "seconds": [
+     1.369,
+     1.436,
+     1.322
+    ],
+    "loudestAt": [
+     0.085,
+     0.087,
+     0.081
+    ]
+   }
+  }
+ },
+ "void_goliath": {
+  "name": "Void Goliath",
+  "group": "Minions",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "void_goliath/void_goliath_hit_1.mp3",
+     "void_goliath/void_goliath_hit_2.mp3",
+     "void_goliath/void_goliath_hit_3.mp3"
+    ],
+    "seconds": [
+     0.43,
+     0.43,
+     0.43
+    ],
+    "loudestAt": [
+     0.012,
+     0.038,
+     0.015
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "void_goliath/void_goliath_down_1.mp3",
+     "void_goliath/void_goliath_down_2.mp3",
+     "void_goliath/void_goliath_down_3.mp3"
+    ],
+    "seconds": [
+     2.419,
+     2.369,
+     2.364
+    ],
+    "loudestAt": [
+     1.187,
+     1.195,
+     1.186
+    ]
+   }
+  }
+ },
+ "toxin_grunt": {
+  "name": "Toxin Grunt",
+  "group": "Minions",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "toxin_grunt/toxin_grunt_hit_1.mp3",
+     "toxin_grunt/toxin_grunt_hit_2.mp3",
+     "toxin_grunt/toxin_grunt_hit_3.mp3"
+    ],
+    "seconds": [
+     0.335,
+     0.337,
+     0.379
+    ],
+    "loudestAt": [
+     0.008,
+     0.006,
+     0.008
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "toxin_grunt/toxin_grunt_down_1.mp3",
+     "toxin_grunt/toxin_grunt_down_2.mp3",
+     "toxin_grunt/toxin_grunt_down_3.mp3"
+    ],
+    "seconds": [
+     1.42,
+     1.444,
+     1.426
+    ],
+    "loudestAt": [
+     0.541,
+     0.544,
+     0.544
+    ]
+   }
+  }
+ },
+ "toxin_enforcer": {
+  "name": "Toxin Enforcer",
+  "group": "Minions",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "toxin_enforcer/toxin_enforcer_hit_1.mp3",
+     "toxin_enforcer/toxin_enforcer_hit_2.mp3",
+     "toxin_enforcer/toxin_enforcer_hit_3.mp3"
+    ],
+    "seconds": [
+     0.408,
+     0.399,
+     0.423
+    ],
+    "loudestAt": [
+     0.008,
+     0.008,
+     0.007
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "toxin_enforcer/toxin_enforcer_down_1.mp3",
+     "toxin_enforcer/toxin_enforcer_down_2.mp3",
+     "toxin_enforcer/toxin_enforcer_down_3.mp3"
+    ],
+    "seconds": [
+     1.694,
+     1.686,
+     1.717
+    ],
+    "loudestAt": [
+     0.641,
+     0.646,
+     0.648
+    ]
+   }
+  }
+ },
+ "recruit": {
+  "name": "Recruit",
+  "group": "Minions",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "recruit/recruit_hit_1.mp3",
+     "recruit/recruit_hit_2.mp3",
+     "recruit/recruit_hit_3.mp3"
+    ],
+    "seconds": [
+     0.245,
+     0.243,
+     0.244
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.006
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "recruit/recruit_down_1.mp3",
+     "recruit/recruit_down_2.mp3",
+     "recruit/recruit_down_3.mp3"
+    ],
+    "seconds": [
+     0.863,
+     0.799,
+     0.832
+    ],
+    "loudestAt": [
+     0.446,
+     0.446,
+     0.446
+    ]
+   }
+  }
+ },
+ "veteran": {
+  "name": "Veteran",
+  "group": "Minions",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "veteran/veteran_hit_1.mp3",
+     "veteran/veteran_hit_2.mp3",
+     "veteran/veteran_hit_3.mp3"
+    ],
+    "seconds": [
+     0.262,
+     0.259,
+     0.259
+    ],
+    "loudestAt": [
+     0.006,
+     0.007,
+     0.006
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "veteran/veteran_down_1.mp3",
+     "veteran/veteran_down_2.mp3",
+     "veteran/veteran_down_3.mp3"
+    ],
+    "seconds": [
+     0.868,
+     0.878,
+     0.911
+    ],
+    "loudestAt": [
+     0.468,
+     0.468,
+     0.467
+    ]
+   }
+  }
+ },
+ "stalker": {
+  "name": "Stalker",
+  "group": "Stage enemies",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "stalker/stalker_hit_1.mp3",
+     "stalker/stalker_hit_2.mp3",
+     "stalker/stalker_hit_3.mp3"
+    ],
+    "seconds": [
+     0.31,
+     0.31,
+     0.31
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.006
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "stalker/stalker_down_1.mp3",
+     "stalker/stalker_down_2.mp3",
+     "stalker/stalker_down_3.mp3"
+    ],
+    "seconds": [
+     1.07,
+     1.059,
+     1.072
+    ],
+    "loudestAt": [
+     0.704,
+     0.703,
+     0.704
+    ]
+   }
+  }
+ },
+ "lurker": {
+  "name": "Lurker",
+  "group": "Stage enemies",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "lurker/lurker_hit_1.mp3",
+     "lurker/lurker_hit_2.mp3",
+     "lurker/lurker_hit_3.mp3"
+    ],
+    "seconds": [
+     0.41,
+     0.41,
+     0.41
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.008
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "lurker/lurker_down_1.mp3",
+     "lurker/lurker_down_2.mp3",
+     "lurker/lurker_down_3.mp3"
+    ],
+    "seconds": [
+     1.16,
+     1.16,
+     1.159
+    ],
+    "loudestAt": [
+     0.58,
+     0.581,
+     0.555
+    ]
+   }
+  }
+ },
+ "webber": {
+  "name": "Webber",
+  "group": "Stage enemies",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "webber/webber_hit_1.mp3",
+     "webber/webber_hit_2.mp3",
+     "webber/webber_hit_3.mp3"
+    ],
+    "seconds": [
+     0.26,
+     0.263,
+     0.256
+    ],
+    "loudestAt": [
+     0.007,
+     0.006,
+     0.007
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "webber/webber_down_1.mp3",
+     "webber/webber_down_2.mp3",
+     "webber/webber_down_3.mp3"
+    ],
+    "seconds": [
+     1.051,
+     1.065,
+     1.033
+    ],
+    "loudestAt": [
+     0.506,
+     0.506,
+     0.506
+    ]
+   }
+  }
+ },
+ "bloater": {
+  "name": "Bloater",
+  "group": "Stage enemies",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "bloater/bloater_hit_1.mp3",
+     "bloater/bloater_hit_2.mp3",
+     "bloater/bloater_hit_3.mp3"
+    ],
+    "seconds": [
+     0.314,
+     0.316,
+     0.318
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.006
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "bloater/bloater_down_1.mp3",
+     "bloater/bloater_down_2.mp3",
+     "bloater/bloater_down_3.mp3"
+    ],
+    "seconds": [
+     1.736,
+     1.66,
+     1.724
+    ],
+    "loudestAt": [
+     0.521,
+     0.435,
+     0.524
+    ]
+   }
+  }
+ },
+ "shieldbearer": {
+  "name": "Shieldbearer",
+  "group": "Stage enemies",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "shieldbearer/shieldbearer_hit_1.mp3",
+     "shieldbearer/shieldbearer_hit_2.mp3",
+     "shieldbearer/shieldbearer_hit_3.mp3"
+    ],
+    "seconds": [
+     0.59,
+     0.549,
+     0.591
+    ],
+    "loudestAt": [
+     0.017,
+     0.02,
+     0.013
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "shieldbearer/shieldbearer_down_1.mp3",
+     "shieldbearer/shieldbearer_down_2.mp3",
+     "shieldbearer/shieldbearer_down_3.mp3"
+    ],
+    "seconds": [
+     1.753,
+     1.727,
+     1.748
+    ],
+    "loudestAt": [
+     0.388,
+     0.388,
+     0.391
+    ]
+   }
+  }
+ },
+ "scrap_golem": {
+  "name": "Scrap Golem",
+  "group": "Stage enemies",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "scrap_golem/scrap_golem_hit_1.mp3",
+     "scrap_golem/scrap_golem_hit_2.mp3",
+     "scrap_golem/scrap_golem_hit_3.mp3"
+    ],
+    "seconds": [
+     0.525,
+     0.486,
+     0.556
+    ],
+    "loudestAt": [
+     0.018,
+     0.018,
+     0.016
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "scrap_golem/scrap_golem_down_1.mp3",
+     "scrap_golem/scrap_golem_down_2.mp3",
+     "scrap_golem/scrap_golem_down_3.mp3"
+    ],
+    "seconds": [
+     1.696,
+     1.752,
+     1.747
+    ],
+    "loudestAt": [
+     0.677,
+     0.725,
+     0.726
+    ]
+   }
+  }
+ },
+ "lightbreaker": {
+  "name": "Lightbreaker",
+  "group": "Stage enemies",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "lightbreaker/lightbreaker_hit_1.mp3",
+     "lightbreaker/lightbreaker_hit_2.mp3",
+     "lightbreaker/lightbreaker_hit_3.mp3"
+    ],
+    "seconds": [
+     0.321,
+     0.321,
+     0.321
+    ],
+    "loudestAt": [
+     0.006,
+     0.007,
+     0.008
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "lightbreaker/lightbreaker_down_1.mp3",
+     "lightbreaker/lightbreaker_down_2.mp3",
+     "lightbreaker/lightbreaker_down_3.mp3"
+    ],
+    "seconds": [
+     1.454,
+     1.433,
+     1.448
+    ],
+    "loudestAt": [
+     0.645,
+     0.646,
+     0.646
+    ]
+   }
+  }
+ },
+ "corruptor": {
+  "name": "Corruptor",
+  "group": "Stage enemies",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "corruptor/corruptor_hit_1.mp3",
+     "corruptor/corruptor_hit_2.mp3",
+     "corruptor/corruptor_hit_3.mp3"
+    ],
+    "seconds": [
+     0.407,
+     0.417,
+     0.403
+    ],
+    "loudestAt": [
+     0.007,
+     0.006,
+     0.006
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "corruptor/corruptor_down_1.mp3",
+     "corruptor/corruptor_down_2.mp3",
+     "corruptor/corruptor_down_3.mp3"
+    ],
+    "seconds": [
+     1.64,
+     1.636,
+     1.636
+    ],
+    "loudestAt": [
+     0.513,
+     0.504,
+     0.504
+    ]
+   }
+  }
+ },
+ "crystal_scurrier": {
+  "name": "Crystal Scurrier",
+  "group": "Bosses",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "crystal_scurrier/crystal_scurrier_hit_1.mp3",
+     "crystal_scurrier/crystal_scurrier_hit_2.mp3",
+     "crystal_scurrier/crystal_scurrier_hit_3.mp3"
+    ],
+    "seconds": [
+     0.71,
+     0.764,
+     0.744
+    ],
+    "loudestAt": [
+     0.007,
+     0.006,
+     0.007
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "crystal_scurrier/crystal_scurrier_down_1.mp3",
+     "crystal_scurrier/crystal_scurrier_down_2.mp3",
+     "crystal_scurrier/crystal_scurrier_down_3.mp3"
+    ],
+    "seconds": [
+     2.285,
+     2.665,
+     2.568
+    ],
+    "loudestAt": [
+     0.757,
+     0.758,
+     0.768
+    ]
+   }
+  }
+ },
+ "gloom_eye": {
+  "name": "Gloom Eye",
+  "group": "Bosses",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "gloom_eye/gloom_eye_hit_1.mp3",
+     "gloom_eye/gloom_eye_hit_2.mp3",
+     "gloom_eye/gloom_eye_hit_3.mp3"
+    ],
+    "seconds": [
+     0.52,
+     0.52,
+     0.52
+    ],
+    "loudestAt": [
+     0.008,
+     0.008,
+     0.007
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "gloom_eye/gloom_eye_down_1.mp3",
+     "gloom_eye/gloom_eye_down_2.mp3",
+     "gloom_eye/gloom_eye_down_3.mp3"
+    ],
+    "seconds": [
+     2.727,
+     2.666,
+     2.732
+    ],
+    "loudestAt": [
+     1.256,
+     1.254,
+     1.255
+    ]
+   }
+  }
+ },
+ "banshee_phantasm": {
+  "name": "Banshee Phantasm",
+  "group": "Bosses",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "banshee_phantasm/banshee_phantasm_hit_1.mp3",
+     "banshee_phantasm/banshee_phantasm_hit_2.mp3",
+     "banshee_phantasm/banshee_phantasm_hit_3.mp3"
+    ],
+    "seconds": [
+     1.406,
+     1.352,
+     1.418
+    ],
+    "loudestAt": [
+     0.011,
+     0.084,
+     0.051
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "banshee_phantasm/banshee_phantasm_down_1.mp3",
+     "banshee_phantasm/banshee_phantasm_down_2.mp3",
+     "banshee_phantasm/banshee_phantasm_down_3.mp3"
+    ],
+    "seconds": [
+     3.592,
+     3.607,
+     3.769
+    ],
+    "loudestAt": [
+     0.437,
+     1.044,
+     1.016
+    ]
+   }
+  }
+ },
+ "chitin_horror": {
+  "name": "Chitin Horror",
+  "group": "Bosses",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "chitin_horror/chitin_horror_hit_1.mp3",
+     "chitin_horror/chitin_horror_hit_2.mp3",
+     "chitin_horror/chitin_horror_hit_3.mp3"
+    ],
+    "seconds": [
+     0.47,
+     0.47,
+     0.47
+    ],
+    "loudestAt": [
+     0.008,
+     0.009,
+     0.008
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "chitin_horror/chitin_horror_down_1.mp3",
+     "chitin_horror/chitin_horror_down_2.mp3",
+     "chitin_horror/chitin_horror_down_3.mp3"
+    ],
+    "seconds": [
+     2.358,
+     2.404,
+     2.451
+    ],
+    "loudestAt": [
+     1.149,
+     1.148,
+     1.149
+    ]
+   }
+  }
+ },
+ "spore_brute": {
+  "name": "Spore Brute",
+  "group": "Bosses",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "spore_brute/spore_brute_hit_1.mp3",
+     "spore_brute/spore_brute_hit_2.mp3",
+     "spore_brute/spore_brute_hit_3.mp3"
+    ],
+    "seconds": [
+     0.554,
+     0.553,
+     0.548
+    ],
+    "loudestAt": [
+     0.009,
+     0.009,
+     0.008
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "spore_brute/spore_brute_down_1.mp3",
+     "spore_brute/spore_brute_down_2.mp3",
+     "spore_brute/spore_brute_down_3.mp3"
+    ],
+    "seconds": [
+     2.453,
+     2.407,
+     2.429
+    ],
+    "loudestAt": [
+     1.201,
+     1.199,
+     1.195
+    ]
+   }
+  }
+ },
+ "flesh_amalgam": {
+  "name": "Flesh Amalgam",
+  "group": "Bosses",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "flesh_amalgam/flesh_amalgam_hit_1.mp3",
+     "flesh_amalgam/flesh_amalgam_hit_2.mp3",
+     "flesh_amalgam/flesh_amalgam_hit_3.mp3"
+    ],
+    "seconds": [
+     0.47,
+     0.47,
+     0.47
+    ],
+    "loudestAt": [
+     0.008,
+     0.008,
+     0.008
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "flesh_amalgam/flesh_amalgam_down_1.mp3",
+     "flesh_amalgam/flesh_amalgam_down_2.mp3",
+     "flesh_amalgam/flesh_amalgam_down_3.mp3"
+    ],
+    "seconds": [
+     2.939,
+     2.824,
+     2.709
+    ],
+    "loudestAt": [
+     1.298,
+     1.296,
+     1.298
+    ]
+   }
+  }
+ },
+ "rusted_ghoul": {
+  "name": "Rusted Ghoul",
+  "group": "Bosses",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "rusted_ghoul/rusted_ghoul_hit_1.mp3",
+     "rusted_ghoul/rusted_ghoul_hit_2.mp3",
+     "rusted_ghoul/rusted_ghoul_hit_3.mp3"
+    ],
+    "seconds": [
+     0.484,
+     0.513,
+     0.521
+    ],
+    "loudestAt": [
+     0.006,
+     0.008,
+     0.007
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "rusted_ghoul/rusted_ghoul_down_1.mp3",
+     "rusted_ghoul/rusted_ghoul_down_2.mp3",
+     "rusted_ghoul/rusted_ghoul_down_3.mp3"
+    ],
+    "seconds": [
+     3.315,
+     3.23,
+     3.279
+    ],
+    "loudestAt": [
+     1.007,
+     1.008,
+     1.004
+    ]
+   }
+  }
+ },
+ "cyber_dread": {
+  "name": "Cyber Dread",
+  "group": "Bosses",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "cyber_dread/cyber_dread_hit_1.mp3",
+     "cyber_dread/cyber_dread_hit_2.mp3",
+     "cyber_dread/cyber_dread_hit_3.mp3"
+    ],
+    "seconds": [
+     0.471,
+     0.46,
+     0.493
+    ],
+    "loudestAt": [
+     0.018,
+     0.018,
+     0.015
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "cyber_dread/cyber_dread_down_1.mp3",
+     "cyber_dread/cyber_dread_down_2.mp3",
+     "cyber_dread/cyber_dread_down_3.mp3"
+    ],
+    "seconds": [
+     3.003,
+     2.945,
+     2.942
+    ],
+    "loudestAt": [
+     1.553,
+     1.509,
+     1.508
+    ]
+   }
+  }
+ },
+ "void_weaver": {
+  "name": "Void Weaver",
+  "group": "Bosses",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "void_weaver/void_weaver_hit_1.mp3",
+     "void_weaver/void_weaver_hit_2.mp3",
+     "void_weaver/void_weaver_hit_3.mp3"
+    ],
+    "seconds": [
+     1.67,
+     1.654,
+     1.49
+    ],
+    "loudestAt": [
+     0.044,
+     0.187,
+     0.008
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "void_weaver/void_weaver_down_1.mp3",
+     "void_weaver/void_weaver_down_2.mp3",
+     "void_weaver/void_weaver_down_3.mp3"
+    ],
+    "seconds": [
+     3.661,
+     3.776,
+     3.481
+    ],
+    "loudestAt": [
+     1.352,
+     1.396,
+     1.355
+    ]
+   }
+  }
+ },
+ "nameless_king": {
+  "name": "Nameless King",
+  "group": "Bosses",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "nameless_king/nameless_king_hit_1.mp3",
+     "nameless_king/nameless_king_hit_2.mp3",
+     "nameless_king/nameless_king_hit_3.mp3"
+    ],
+    "seconds": [
+     1.355,
+     1.459,
+     1.351
+    ],
+    "loudestAt": [
+     0.017,
+     0.015,
+     0.017
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "nameless_king/nameless_king_down_1.mp3",
+     "nameless_king/nameless_king_down_2.mp3",
+     "nameless_king/nameless_king_down_3.mp3"
+    ],
+    "seconds": [
+     4.674,
+     4.817,
+     4.674
+    ],
+    "loudestAt": [
+     1.496,
+     1.518,
+     1.495
+    ]
+   }
+  }
+ },
+ "rival_light": {
+  "name": "Light body",
+  "group": "Heroes and villains",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "rival_light/rival_light_hit_1.mp3",
+     "rival_light/rival_light_hit_2.mp3",
+     "rival_light/rival_light_hit_3.mp3"
+    ],
+    "seconds": [
+     0.21,
+     0.21,
+     0.21
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.006
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "rival_light/rival_light_down_1.mp3",
+     "rival_light/rival_light_down_2.mp3",
+     "rival_light/rival_light_down_3.mp3"
+    ],
+    "seconds": [
+     0.76,
+     0.754,
+     0.772
+    ],
+    "loudestAt": [
+     0.41,
+     0.404,
+     0.41
+    ]
+   }
+  }
+ },
+ "rival_normal": {
+  "name": "Normal body",
+  "group": "Heroes and villains",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "rival_normal/rival_normal_hit_1.mp3",
+     "rival_normal/rival_normal_hit_2.mp3",
+     "rival_normal/rival_normal_hit_3.mp3"
+    ],
+    "seconds": [
+     0.246,
+     0.247,
+     0.244
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.006
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "rival_normal/rival_normal_down_1.mp3",
+     "rival_normal/rival_normal_down_2.mp3",
+     "rival_normal/rival_normal_down_3.mp3"
+    ],
+    "seconds": [
+     0.783,
+     0.795,
+     0.786
+    ],
+    "loudestAt": [
+     0.439,
+     0.439,
+     0.441
+    ]
+   }
+  }
+ },
+ "rival_heavy": {
+  "name": "Heavy body",
+  "group": "Heroes and villains",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "rival_heavy/rival_heavy_hit_1.mp3",
+     "rival_heavy/rival_heavy_hit_2.mp3",
+     "rival_heavy/rival_heavy_hit_3.mp3"
+    ],
+    "seconds": [
+     0.294,
+     0.293,
+     0.292
+    ],
+    "loudestAt": [
+     0.009,
+     0.008,
+     0.007
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "rival_heavy/rival_heavy_down_1.mp3",
+     "rival_heavy/rival_heavy_down_2.mp3",
+     "rival_heavy/rival_heavy_down_3.mp3"
+    ],
+    "seconds": [
+     1.125,
+     1.107,
+     1.14
+    ],
+    "loudestAt": [
+     0.476,
+     0.472,
+     0.475
+    ]
+   }
+  }
+ },
+ "rival_mechanical": {
+  "name": "Mechanical body",
+  "group": "Heroes and villains",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "rival_mechanical/rival_mechanical_hit_1.mp3",
+     "rival_mechanical/rival_mechanical_hit_2.mp3",
+     "rival_mechanical/rival_mechanical_hit_3.mp3"
+    ],
+    "seconds": [
+     0.34,
+     0.393,
+     0.34
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.007
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "rival_mechanical/rival_mechanical_down_1.mp3",
+     "rival_mechanical/rival_mechanical_down_2.mp3",
+     "rival_mechanical/rival_mechanical_down_3.mp3"
+    ],
+    "seconds": [
+     1.276,
+     1.278,
+     1.281
+    ],
+    "loudestAt": [
+     0.716,
+     0.719,
+     0.717
+    ]
+   }
+  }
+ },
+ "rival_ghost": {
+  "name": "Ghost-like body",
+  "group": "Heroes and villains",
+  "sounds": {
+   "hit": {
+    "label": "Hit",
+    "files": [
+     "rival_ghost/rival_ghost_hit_1.mp3",
+     "rival_ghost/rival_ghost_hit_2.mp3",
+     "rival_ghost/rival_ghost_hit_3.mp3"
+    ],
+    "seconds": [
+     1.001,
+     1.074,
+     1.033
+    ],
+    "loudestAt": [
+     0.049,
+     0.051,
+     0.045
+    ]
+   },
+   "down": {
+    "label": "Downed",
+    "files": [
+     "rival_ghost/rival_ghost_down_1.mp3",
+     "rival_ghost/rival_ghost_down_2.mp3",
+     "rival_ghost/rival_ghost_down_3.mp3"
+    ],
+    "seconds": [
+     2.136,
+     2.132,
+     2.076
+    ],
+    "loudestAt": [
+     0.248,
+     0.306,
+     0.259
+    ]
+   }
+  }
+ }
+}

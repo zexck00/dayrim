@@ -2,10 +2,11 @@
    block trees and a block-built Detective. Drawing only: the map, collisions and rules are the game's own.
    World axes as everywhere: x east, y south, z up, one unit = one 2D pixel. */
 import {FLU,flameMesh} from './fires.js';
-import {Euler,Quaternion,BoxGeometry,Group,Box3,InstancedMesh,BufferGeometry,BufferAttribute,IcosahedronGeometry,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Mesh,PlaneGeometry,CanvasTexture,NearestFilter,NoColorSpace,Vector2,
+import {Euler,Quaternion,BoxGeometry,Group,Box3,InstancedMesh,BufferGeometry,BufferAttribute,IcosahedronGeometry,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Mesh,PlaneGeometry,CanvasTexture,NearestFilter,NoColorSpace,Vector2,Vector3,Matrix4,
   WebGLRenderer,Scene,Camera,DirectionalLight,HemisphereLight,PointLight,ColorManagement,LinearSRGBColorSpace,BasicShadowMap,
   GreaterDepth,CustomBlending,AddEquation,SrcAlphaFactor,OneMinusSrcAlphaFactor,ZeroFactor,OneFactor} from '../vendor/three.module.js';
-import {dress,undress} from './levels.js';
+import {dress,undress,inHand,frameOf,SHOP} from './levels.js';
+import {arm,onGround,readNext,armedAs,armedNow,tipOf,FAR_AT} from './weapons.js';
 export {LEVELS,ornament} from './levels.js';
 import {flipBox,markChar,joinRig,joinMat,setFoe,LITE,OWNLIT,PVW,gripOn} from './joined.js';
 import {createFar,farPose} from './far.js';
@@ -278,7 +279,7 @@ function wolfModel(){return rigModel({w:'claws'},'Wolf Form',{})}
    extra work; HERO_EXTRA adds the details a rig record cannot say (wings, metal limbs, quivers). */
 const hx=v=>v?parseInt(String(v).replace('#','').slice(0,6),16):0;
 function rigModel(sp,name,art){if(PEOPLE[name])return personModel(name);/* villagers and minions drawn anew (people.js) */
-  const M=rigBase(),look=VILLAINS[name]||HEROES[name]||FORMS[name],J=look&&joinRig(M,name+(art&&art.head?'':'-')),{part,limb,inner}=M,S=hx(sp.s)||0xf0c8a0,Hr=hx(sp.h)||0x3a2a20,T1=hx(sp.t)||0x555566,T2=hx(sp.t2)||0xdddddd,Bl=hx(sp.b)||0x39404e,F=hx(sp.f)||0x20232c,HC=hx(sp.hc)||0x333333,MC=hx(sp.mc),WC=hx(sp.wc);
+  const M=rigBase(),look=VILLAINS[name]||HEROES[name]||FORMS[name],J=look&&joinRig(M,name+(art&&art.head?art.head.mood||'':'-')),{part,limb,inner}=M,S=hx(sp.s)||0xf0c8a0,Hr=hx(sp.h)||0x3a2a20,T1=hx(sp.t)||0x555566,T2=hx(sp.t2)||0xdddddd,Bl=hx(sp.b)||0x39404e,F=hx(sp.f)||0x20232c,HC=hx(sp.hc)||0x333333,MC=hx(sp.mc),WC=hx(sp.wc);
   const o=sp.o||'shirt',robe=o==='robe'||o==='dress',coat=o==='coat';
   M.legL=limb(0,3.6,13);M.legR=limb(0,-3.6,13);
   for(const l of [M.legL,M.legR]){part(l,5.5,5,11,robe?T1:Bl,0,0,-5.5);part(l,7.5,6,2.6,F,1,0,-11.7)}
@@ -693,13 +694,13 @@ function poseHero(M,h,t){
   // bosses 1 to 5 in blocks (bosses.js): their own skeleton and poses, see-through while a Banshee drifts
   if(M.boss){setAlpha(M,poseBoss(M,h,t,footZ(h,M,t)));return}
   // weapon loot only (M.lootWpn); M.wpn is the held weapon's name set by setWeapon, never test it here
-  if(M.lootWpn){M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+Math.sin(t*3+h.x)*2);M.root.rotation.z=t*1.6;M.root.scale.setScalar(h.size||1.6);return}
+  if(M.lootWpn){onGround(M,h);M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+Math.sin(t*3+h.x)*2);M.root.rotation.z=t*1.6;M.root.scale.setScalar(h.size||1.6);return}
   if(M.prop){poseProp(M,h,t);return}
   if(M.form){M.root.visible=!h.blink;M.root.position.set(h.x,h.y,(h.z||0)+footZ(h,M,t)+jumpZ(h));M.root.rotation.z=h.face;M.root.scale.setScalar(h.size||1);
     const show=h.art&&formFrame(M,h.art);M.frames.forEach(m=>{m.visible=m===show});
     const f=h.hit>0?Math.min(.9,h.hit*4):0;M.vmats.forEach(m=>{m.userData.flash.value=f});return}
   M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+footZ(h,M,t,h.anim&&M.armR?12:6)+jumpZ(h)-(h.rise!==undefined&&h.rise<1?(1-h.rise)*60:0));if(h.weapon!==undefined&&M.armR){// a villain's own weapon is built into its look; any other weapon is the chibi one, as for heroes
-    const mine=M.own&&h.anim!=='climb'&&(!h.weapon||M.own.includes(h.weapon));M.mine=mine;if(M.own)M.grips.forEach(q=>{q.G.visible=mine&&gripOn(q)&&!(q.G===M.offOwn&&!h.offArt)});const glove=!mine&&h.weapon==='fists'&&h.wl>0;setWeapon(M,mine||glove?null:h.weapon,mine||glove?undefined:h.wc,mine||glove?undefined:h.wart);if(h.wl>0||M.lvK)dress(M,h,t)}
+    const mine=M.own&&h.anim!=='climb'&&(!h.weapon||M.own.includes(h.weapon));M.mine=mine;if(M.own)M.grips.forEach(q=>{q.G.visible=mine&&gripOn(q)&&!(q.G===M.offOwn&&!h.offArt)});const glove=!mine&&h.weapon==='fists'&&h.wl>0;setWeapon(M,mine||glove?null:h.weapon,mine||glove?undefined:h.wc,mine||glove?undefined:h.wart);arm(M,h,t,XRAY_MAT);if(h.wl>0||M.lvK)dress(M,h,t)}
   // a look that carries its own second weapon (the Guardian's sword, the Gunslinger's second gun) shows it instead of the chibi one
   if(M.armL)setOff(M,M.mine&&M.ownOff?null:h.offArt||null);if(h.shade)darken(M);
   // heroes as enemies get the crimson enemy outline too (the villains' own is set in joined.js)
@@ -710,6 +711,7 @@ function poseHero(M,h,t){
   // the keyframed rig poses (poseAnim): stride timed by distance walked, five-key attacks per weapon kind, charge, beam,
   // cast, guard, pickup, getting up. The owner's reference since 2026-11-30 (the dev build). Facing arrives already
   // smoothed per actor from effects3d (vxFacing), so it is used as is here.
+  /* in the ice (the owner's Frost Globe): the pose stays as it was when it closed */if(h.ice&&M.iced)return;M.iced=!!h.ice;
   if(h.anim&&M.armR){restArm(M);fpRest(M,h);poseAnim(M,h,t);poseLife(M,h,t);if(M.tick)M.tick(h,t);if(h.fp)fpArms(M,h);if(M.wpnG&&M.wpnG.userData.spare&&!(M.holS&&!h.fp&&holAway(h)))holdBow(M,h);if(M.holS||h.hol||h.holK<1)holster(M,h);poseDomeFlash(M,h,t);return}
   // fallback for records without an anim: a simple time-based walk and attack
   const ph=t*(h.sprint||M.lean?16:11)+(M.phase||0),sw=h.moving?Math.sin(ph):0;
@@ -815,13 +817,38 @@ export function createPreview(){
     box(32,2,76,edge,bx,BY-1,BZ+8);box(27,2.4,70,cloth,bx,BY-1.4,BZ+10);box(11,2.4,10,cloth,bx-8,BY-1.4,BZ-30);box(11,2.4,10,cloth,bx+8,BY-1.4,BZ-30);
     box(9,2,9,gold,bx,BY-3,BZ+20);box(3.6,2,18,gold,bx,BY-3.2,BZ+20);box(18,2,3.6,gold,bx,BY-3.2,BZ+20)}
   const heroRoot=new Group();scene.add(heroRoot);const heroes=createHeroes(heroRoot),dyn=createDynBlocks(scene),tc=new Color();let banner=-1;
+  /* one weapon by itself (weapon below): it is taken out of the hand for the picture and put back. Across the picture x, up z, y towards you */
+  const stand=new Group(),SV=new Vector3(),SM=new Matrix4(),TILT=new Matrix4();stand.matrixAutoUpdate=false;scene.add(stand);
+  const bare=pl=>{if(hall.lit.visible===pl){hall.lit.visible=!pl;if(hall.glow)hall.glow.visible=!pl;deco.forEach(q=>{q.visible=!pl})}},solid=()=>{const gl=renderer.getContext(),cc=gl.getParameter(gl.COLOR_CLEAR_VALUE);gl.colorMask(false,false,false,true);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.colorMask(true,true,true,true);gl.clearColor(cc[0],cc[1],cc[2],cc[3])};
   return{canvas,
+    /* what h holds, alone and as large as fits, on the colour back, S pixels square (the Weapons tab, ui.js). h.wl: its level; h.own false: not their own weapon.
+       undefined: its file is on the way, ask again; null: there is nothing to draw */
+    weapon(h,S,back){readNext();if(!armedNow(h))return undefined;if(canvas.width!==S||canvas.height!==S)renderer.setSize(S,S,false);bare(true);torches.forEach((p,i)=>{p.intensity=0;fires[i].visible=false});dyn.update([]);
+      let M,L;OWNLIT.now=.2;SHOP.on=true;try{heroes.update([{...h,x:0,y:0,z:PV_DAIS,face:0,still:true}],1,null,true);M=heroes.shown()[0];L=M?inHand(M):[]}finally{OWNLIT.now=1;SHOP.on=false}
+      const seen=new Set(),of=G=>M.arms&&(M.arms.pk&&M.arms.pk.G===G?M.arms.pk.u[0]:M.arms.u.find(u=>u.G===G)),sh=L.filter(q=>{let n=0;q.G.traverseVisible(o=>{if(o.isMesh)n++});q.u=of(q.G);if(!n||q.u&&seen.has(q.u.id))return false;if(q.u)seen.add(q.u.id);return true});
+      // bare fists have only the glove of their level (GLOVE in levels.js), which is drawn along the hand already
+      if(!sh.length&&M&&h.weapon==='fists'&&M.lvG&&M.lvG.length)sh.push({G:M.lvG[0],F:{inv:new Matrix4(),long:false}});if(!sh.length)return null;
+      renderer.setRenderTarget(null);renderer.setClearColor(back,1);renderer.clear();heroRoot.visible=false;let drawn=0;const up=q=>q.u&&q.u.F.arm==='L'?1:0;
+      for(const q of sh.sort((a,b)=>up(b)-up(a))){const G=q.G,F=q.F||frameOf(q),pa=G.parent,at=pa.children.indexOf(G),as=q.u?q.u.W.F.as:'';
+        // a long one slants from below left to above right, a gun points to the right, the rest stands. al: which way its head points; the other two follow, y (its wider side) at a right angle to it
+        const a=as==='gun'?.3:F.long||F.bow?Math.PI/4:Math.PI/2,c=Math.cos(a),n=Math.sin(a);let y=F.bow?F.bow:1,x0,x1,z0,z1;const gun=as==='gun'&&F.long!==undefined;if(gun)y=SV.set(0,0,1).applyQuaternion(q.u.turn).transformDirection(F.inv).y<0?-1:1;
+        let flat=0,tall=1;const put=()=>{stand.matrix.makeBasis(new Vector3(0,y,0),new Vector3(-n*y,0,c*y),new Vector3(c,0,n)).multiply(F.inv).multiply(SM);if(flat)stand.matrix.premultiply(TILT.makeRotationX(-flat));stand.updateMatrixWorld(true);x0=z0=9e9;x1=z1=-9e9;let bx0=9e9,bx1=-9e9,bz0=9e9,bz1=-9e9,lo=0,hi=0,nl=0,nh=0;const mid=F.u0===undefined?0:(F.u0+F.u1)/2;
+          G.traverseVisible(o=>{if(!o.isMesh||o.isInstancedMesh||o.userData.flame)return;const P=o.geometry.attributes.position;for(let i=0;i<P.count;i++){o.getVertexPosition(i,SV).applyMatrix4(o.matrixWorld);if(SV.x<x0)x0=SV.x;if(SV.x>x1)x1=SV.x;if(SV.z<z0)z0=SV.z;if(SV.z>z1)z1=SV.z;
+            if(!o.userData.lv){bx0=Math.min(bx0,SV.x);bx1=Math.max(bx1,SV.x);bz0=Math.min(bz0,SV.z);bz1=Math.max(bz1,SV.z);const w=(c*SV.z-n*SV.x);if(c*SV.x+n*SV.z<mid){lo+=w;nl++}else{hi+=w;nh++}}}});tall=bx1>bx0?(bz1-bz0)/(bx1-bx0):1;return nl&&nh?lo/nl-hi/nh:0};
+        G.updateMatrix();SM.copy(G.matrix).invert();stand.add(G);
+        // what hangs at the near end (a grip, a trigger guard) hangs down
+        if(put()>.05&&!F.bow&&!gun&&a<1.5){y=-y;put()}
+        // what lies flat on the hand is seen from above: the open book, and the puppet cross while it has no level (a level's rims would cover it)
+        if(a>1.5&&(as==='over'&&M.mine||tall<.45&&!h.wl)){flat=.95;put()}
+        if(x1>x0){const k=1.84/Math.max(x1-x0,z1-z0,1),R=2000;cam.projectionMatrix.fromArray([k,0,0,-k*(x0+x1)/2, 0,0,k,-k*(z0+z1)/2, 0,-1/R,0,0, 0,0,0,1]).transpose();cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();renderer.autoClear=false;renderer.clearDepth();renderer.render(scene,cam);renderer.autoClear=true;drawn++}
+        pa.add(G);if(at>=0){pa.children.pop();pa.children.splice(at,0,G)}}
+      heroRoot.visible=true;solid();return drawn?canvas:null},
     /* h: a hero record as in the game, or a list of them (x,y from the dais centre; z is lifted onto the dais);
        o: {W,H,t,banner:hex,fx:{col,k,burst,core:{col,k}},plain} (core: a charge glowing at the hand; s, cz: pixels a unit and the height in the middle, for a row of people; clear: nothing behind them; plain: no hall, a pale backdrop or the colour back, for checking poses and for the face in the third-person display; face: that face, so no fire in the hands, which would burn in front of it) */
     render(h,o){const W=Math.max(16,o.W|0),H=Math.max(16,o.H|0),t=o.t||0;if(canvas.width!==W||canvas.height!==H)renderer.setSize(W,H,false);
       const s=o.s||Math.min(H/(W>H*1.1?150:132),W/(W>420?170:150));cam.projectionMatrix.fromArray(pvMatrix(o.cz===undefined?62:o.cz,W,H,s)).transpose();cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
       if(o.banner!==undefined&&o.banner!==banner){banner=o.banner;cloth.color.setHex(banner);edge.color.copy(tc.setHex(banner).multiplyScalar(.45))}
-      const pl=!!o.plain;if(hall.lit.visible===pl){hall.lit.visible=!pl;if(hall.glow)hall.glow.visible=!pl;deco.forEach(q=>{q.visible=!pl})}
+      const pl=!!o.plain;bare(pl);
       const list=Array.isArray(h)?h:h?[h]:[];
       // here the sun is in front of the face, not behind it as in the game: with all of its own light (HEAD_LIT, VOX_GLOW) skin came out white, not as on the cards
       OWNLIT.now=.2;try{heroes.update(list.map(r=>Object.assign({},r,{x:r.x||0,y:r.y||0,z:PV_DAIS+(r.z||0)})),t,null,list.some(r=>r.pv3))}finally{OWNLIT.now=1}
@@ -838,7 +865,11 @@ export function createPreview(){
       dyn.update(L);
       renderer.setRenderTarget(null);renderer.setClearColor(pl?o.back===undefined?0xb8c4d0:o.back:0x120c08,o.clear?0:1);renderer.clear();
       const off=[];if(o.face)for(const M of heroes.shown())for(const a of [M.armL,M.armR])if(a)a.traverse(q=>{if(q.userData.flame&&q.visible){q.visible=false;off.push(q)}});
-      renderer.render(scene,cam);for(const q of off)q.visible=true;return canvas},
+      renderer.render(scene,cam);for(const q of off)q.visible=true;
+      // a face is copied into other pictures: fully solid, or the outline's mark in the alpha (CHAR, .75) cuts off the reds of its skin
+      if(o.face){solid();
+        const M=heroes.shown()[0],e=M&&M.head&&M.head.matrixWorld.elements;canvas.head=e?[W/2+s*e[12],H/2+s*(PV_SE*e[13]-PV_CE*(e[14]-(o.cz===undefined?62:o.cz)))]:null}/* where its neck is in the picture, for cutting out the face */
+      return canvas},
     dispose(){fires.forEach(f=>f.dispose());heroes.dispose();dyn.dispose();hall.lit.userData.dispose();if(hall.glow)hall.glow.userData.dispose();geos.forEach(g=>g.dispose());[cloth,edge,gold,rod].forEach(m=>m.dispose());renderer.dispose()}};
 }
 /* for test-three.mjs: build a model and pose it without a scene */
@@ -857,12 +888,13 @@ export function createHeroes(root){
   const spare=(h,key)=>(pool.get(key)||[]).find(m=>m.used!==fr),make1=(h,key,arr)=>{const M=build(h);M.key=key;arr.push(M);if(M.person)tops.set(key,M.top);else if(M.head&&h.kind==='rig'&&!tops.has(key)){M.root.updateMatrixWorld(true);tops.set(key,new Box3().setFromObject(M.head).max.z)}if(M.boss&&!tops.has(key))tops.set(key,M.top);return M};
   /* far bodies (far.js): a near body nobody is using stands in the pose that is wanted, at the origin and on flat dry ground */
   let built=0;const far=createFar(root,(h,key,an,ph)=>{let M=spare(h,key);if(!M){if(built>=3)return null;built++;M=make1(h,key,pool.get(key)||(pool.set(key,[]),pool.get(key)))}
-    owner.delete(M.uid);M.uid=undefined;M.lt=undefined;M.fzT=-7;M.fz=0;M.fzE=0;M.wading=false;poseHero(M,Object.assign({},h,{x:0,y:0,z:0,face:0,anim:an,moving:an!=='idle',ph,still:true,hit:0,jump:-1,air:-1,act:undefined,atk:false,blink:false}),-7);M.lt=undefined;return M.root},{body:CHAR_GLOW,head:VOX_GLOW});
+    owner.delete(M.uid);M.uid=undefined;M.lt=undefined;M.fzT=-7;M.fz=0;M.fzE=0;M.wading=false;poseHero(M,Object.assign({},h,{x:0,y:0,z:0,face:0,anim:an,moving:an!=='idle',ph,still:true,wq:2,hit:0,jump:-1,air:-1,act:undefined,atk:false,blink:false}),-7);M.lt=undefined;return M.root},{body:CHAR_GLOW,head:VOX_GLOW});
   const feet=h=>(h.z||0)+(GROUND.wet(h.x,h.y)?GROUND.water-(h.sink?12:0):GROUND.stand(h.x,h.y))+jumpZ(h);
   return{
     /* A record with an id keeps its own body from frame to frame (two of one villain would swap bodies, and the pose each is in the middle of).
        lod (third person only): {x,y: the camera's spot; r: heads farther than this have half the blocks; far: bodies farther than this are one piece} */
-    update(list,t,lod,pv){fr++;PVW.on=!!(lod||pv);let made=0;const keep=new Map();built=0;far.begin();
+    update(list,t,lod,pv){fr++;PVW.on=!!(lod||pv);let made=0;const keep=new Map();built=0;far.begin();readNext();
+      for(const h of list){/* how fine its weapon is (GRID in weapons.js) */const d=lod?Math.hypot(h.x-lod.x,h.y-lod.y):0;h.wq=pv||h.fp?0:LITE.on?2:!lod?1:d<FAR_AT[0]?0:d<FAR_AT[1]?1:2}
       if(lod&&lod.far){const rest=[];for(const h of list){const an=farPose(h);if(!an||Math.hypot(h.x-lod.x,h.y-lod.y)<lod.far||!(far.draw(h,keyOf(h),an,feet(h),h.size||HERO_SIZE)||built>=3&&!owner.has(h.uid)))rest.push(h)}list=rest}
       for(const h of list)if(h.uid){const M=owner.get(h.uid);if(M&&M.key===keyOf(h)&&M.used!==fr){M.used=fr;keep.set(h,M)}}
       for(const h of list){const key=keyOf(h),arr=pool.get(key)||(pool.set(key,[]),pool.get(key));let M=keep.get(h);
@@ -873,6 +905,9 @@ export function createHeroes(root){
         M.root.visible=true;poseHero(M,h,t);if(M.vox&&(lod||M.lo)){const far=!!lod&&Math.hypot(h.x-lod.x,h.y-lod.y)>lod.r;M.lo=far;made+=lodHead(M,far,made<2)}}
       far.end();pool.forEach(arr=>{for(const M of arr)if(M.used!==fr)M.root.visible=false})},
     farInfo:()=>far.stats(),
+    /* where a point of somebody's weapon was in the last picture (weapons.js) */
+    tip:(uid,name)=>{const M=owner.get(uid);return M&&M.used>=fr-1&&M.root.visible?tipOf(M,name):null},
+    body:uid=>owner.get(uid),
     /* the near bodies drawn in the last picture */
     shown(){const l=[];pool.forEach(arr=>{for(const M of arr)if(M.used===fr)l.push(M)});return l},
     /* the x-ray (gold through scenery) for players' bodies; on: false turns it off everywhere */

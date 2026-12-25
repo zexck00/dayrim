@@ -4,8 +4,54 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ## [Unreleased]
 
+### 26 December 2026
+
+- All ten stage bosses are drawn anew in every graphics style and are far larger: three times their old size, the Spore Brute three and a half times, and the last boss five times. Each moves in its own way for every attack and its final attack, and has more open ground to fight on. The view steps back so you can see them.
+- Every hero and villain calls out the name of their ultimate in their own voice, and everybody in the party hears it. The strikes are softer while a name is spoken.
+- Perks: choose one for the whole game on the champion screen, or in Warzone's lobby, and use it with P or its button on a phone. There are ten:
+  - Clover Well: healing ground for you and your team, for 5 seconds.
+  - Lane Spring: jumps to the side.
+  - Slip Key: frees you from any stun after 1 second.
+  - Dizzy Star: stuns an enemy for 3 seconds.
+  - Hex Shield: stops everything for 3 seconds, except the Prism Lens.
+  - Zoom Wheel: +5 speed for 3 seconds.
+  - Blitz Metronome: +5 attack speed for 2 seconds. Hold to keep striking.
+  - Prism Lens: a rainbow beam that goes through shields.
+  - Turtle Guard: halves what hurts you for 5 seconds.
+  - Frost Globe: ice that stops everything for 3 seconds, but you can't move in it.
+- Your party can't take the same one, and in Warzone your rivals only learn what you have when you use it.
+- P no longer pauses the game, because it uses your perk. Escape and the menu button pause.
+- The view from above in Voxel keeps up with you at top speed.
+- The Void Empress' basic attack does damage again.
+- The bow on the watchtower can be seen and picked up in Pixel 3D and Classic 2D.
+- The barracks door can be shut from inside.
+- "Back to the game" in the castle works in Pixel 3D.
+- The fires in the castles, the barracks and the towers are real 3D flames.
+- Leave your character alone for two minutes, instead of five, and they start doing things of their own and talking to themselves, in every view and graphics style.
+- Relax mode in Voxel: sit on a bench for two quiet minutes and the camera drifts up to the sky. Any key ends it.
+
 ### 25 December 2026
 
+- New weapons in Voxel for nearly every hero and villain, all minions, the villagers, and whatever you pick up. They cock, glow while you charge, kick when they hit and reload in a quiet moment. The ten upgrade levels show on them as before.
+- In Voxel the Weapons tab shows the new weapons themselves, at each of the ten levels.
+- Weapon upgrades cost more, and more with every level: 160 gold for level 1 up to 29,700 for level 10. What you already bought stays.
+- Abilities that make you faster stop at +5 speed, running included. The vampire, the werewolf and the fire truck went far past that.
+- The Ranger goes Berserk after three trick arrows instead of five.
+- Every character walks at their own speed. Tanks are clearly slower than before and scouts are the fastest, and the character menu shows the number beside life, mana and stamina. In Warzone tanks have more life to make up for it.
+- June has a tall new longbow with vines round its wood and a glowing string, and so does the watchtower.
+- Every weapon has sounds of its own for drawing, striking, charging and hitting, and a wall, wood, stone or a shield each sound different when struck.
+- Everybody speaks in a made-up language: heroes, villains, minions, bosses and the whole village, when they fight, get hurt, spot you or say something. When you talk to somebody, the letters follow the voice, and skipping stops it.
+- In a party everybody hears the same sounds and voices.
+- Warzone: the announcer says enemy down when an opponent falls and friend down only for your own side. He also calls first blood, double, triple and quad kill, killing spree and on to legendary for your knockouts there.
+- Warzone: hits, cries and shields on opponents have their real sounds. A flag taken, dropped, brought home or scored, the last 30 seconds, extra time, winning and losing each have a sound, wherever you stand.
+- Moments that were silent now have a sound: team abilities, a skill, training, buying, a stronger weapon, achievements, changing weapon, the shield, quest steps, a swarm wave, lying down, the ladder, the menu, and getting up again.
+- What other players do is softer the farther away they are, and "Ultimate ready" is told only to the player whose rage is full.
+- Small sounds such as the dodge, the jump, coins and levels are louder, so they are heard beside the new weapons.
+- On phones the sound comes on with the first tap in more cases, and comes back after a call.
+- The faces in the talk box are the character's own, and their mouths move while they speak.
+- Clicking "Back to game" in the shop works again.
+- In third person you jump into and out of the water by yourself, as in the other views. It used to wait for Space.
+- Warzone: nights are light enough to fight in without a flashlight, Midnight Warrens above all. No hills in the arena on any map. All three modes have about 12% wider arenas.
 - Classic 2D and Pixel 3D have the same castle, barracks and watchtowers as Voxel: the hall with its furniture and fires, the roof that opens when you go in, doors that swing, the hatch on the tower, the glowing spots for the shop, weapons, gym and saving, and the barracks' beds, chests and seats to use with E.
 - Hills in Classic 2D and Pixel 3D look like solid ground. They used to look like plates in the air, and in Pixel 3D they hid whoever stood on them.
 - Settings on the first menu, below Warzone: graphics style, quality (automatic, or pick a level yourself), sound and controls, before you start a game.

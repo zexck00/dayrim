@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>The owner's 3D flame for the flat views</title>
+<style>body{margin:16px;background:#54705a}canvas{image-rendering:pixelated;margin:8px}</style>
+<!-- Classic 2D and Pixel 3D show pictures of the sculpted 3D flame that burns in Voxel's castles, towers and barracks (three/flame3d.js), seen from 30 degrees
+     above. tools/flames3d.py opens this page in a hidden Chrome and writes sprites/fires/flame3d.png: the frames of idle, then of dance (12 a second), COLS in a row;
+     64 x 80 each, foot at row 76 and a flame 50 high, like flames.png beside it -->
+<script type="module">
+import {WebGLRenderer,Scene,OrthographicCamera,Group,ColorManagement,LinearSRGBColorSpace} from '../vendor/three.module.js';
+import {FLU} from '../three/fires.js';
+import {F3,readFlame,setFlame,solidBunch} from '../three/flame3d.js';
+ColorManagement.enabled=false;const COLS=16,CW=64,CH=80,SS=4,H=50,TILT=30*Math.PI/180;
+const R=new WebGLRenderer({antialias:false,alpha:true,preserveDrawingBuffer:true,premultipliedAlpha:false});R.outputColorSpace=LinearSRGBColorSpace;R.setPixelRatio(1);R.setClearColor(0,0);R.setSize(CW*SS,CH*SS);
+const sc=new Scene(),g=new Group();sc.add(g);const cam=new OrthographicCamera(-CW/2,CW/2,CH/2,-CH/2,1,2000),c=Math.cos(TILT),s=Math.sin(TILT);
+cam.up.set(0,0,1);cam.position.set(0,600*c,600*s);cam.lookAt(0,0,0);cam.updateMatrixWorld(true);
+setFlame(readFlame(await(await fetch('../models/fires/inferno.f3d')).arrayBuffer()));
+const one=[0,1].map(i=>{const m=solidBunch(g,1);m.userData.add(0,0,0,H/c,'inferno',i?'dance':'idle',0);m.userData.turn();m.visible=false;return m});
+// its foot stands on row 76
+const k=CH/2-76;g.position.set(0,-s*k,c*k);
+window.make=()=>{const {idle,dance}=F3.clips,n=idle[1]+dance[1],o=document.createElement('canvas');o.width=CW*COLS;o.height=CH*Math.ceil(n/COLS);const q=o.getContext('2d',{willReadFrequently:true});q.imageSmoothingQuality='high';
+  for(let i=0;i<n;i++){const d=i>=idle[1];one[0].visible=!d;one[1].visible=d;FLU.time.value=(d?i-idle[1]:i)/F3.fps+.0001;R.render(sc,cam);q.drawImage(R.domElement,i%COLS*CW,(i/COLS|0)*CH,CW,CH)}
+  // whole pixels, as everything beside it has: nothing half see-through, and a little fewer tones
+  const D=q.getImageData(0,0,o.width,o.height),p=D.data;for(let i=0;i<p.length;i+=4){if(p[i+3]<118){p[i]=p[i+1]=p[i+2]=p[i+3]=0;continue}p[i+3]=255;for(let j=0;j<3;j++)p[i+j]=Math.round(p[i+j]/12)*12}q.putImageData(D,0,0);
+  document.body.append(o);return o.toDataURL('image/png')};
+window.READY=1;
+</script>

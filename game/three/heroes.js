@@ -205,7 +205,7 @@ Pyromancer(M,J){const {p,A,I,H,R}=J,C=0x5e493b,D=0x463529,CL=0x7a6250,O=0xdc6c2a
   const U=(rx,ry=-.1,cx=.1)=>({up:1,rx,ry,cx,cy:.12,t:1,m:.9,w:2.2});
   locks(J,[[1.5,0,18.4,[[3.6,4.2,3.4],[2.4,2.6,3.6]],U(.05,0,.2)],[-1,5.6,17,[[3.8,4,3.6],[2.4,2.4,3.8]],U(-.34,-.1,.22)],[-1,-5.6,17,[[3.8,4,3.6],[2.4,2.4,3.8]],U(.34,-.1,-.22)],[-6.6,2.6,16.6,[[4,5,3.8],[2.6,3,4]],U(-.1,-.5,-.2)],
     [-1.4,10.2,8.4,[[2.8,3.4,3.6],[2.2,2.4,3.8]],U(-.7,-.1,.5)],[-1.4,-10.2,8.4,[[2.8,3.4,3.6],[2.2,2.4,3.8]],U(.7,-.1,-.5)],[-9.6,-3,9,[[3.2,4.6,3.6],[2.2,2.8,3.6]],U(.1,-.9,.2)]],{c:HL,d:HR,hi:0xffa032,t:0xffb63c,th:0xffe890,tg:1});
-  const fire={n:22,r:3.4,h:16,s:3.6,cols:[0xfff0a0,0xffc858,0xff8a30,0xff5a1c,0xc02a10]};J.flame(M.hdL,2,0,-15.6,fire);
+  const fire={n:22,r:3.4,h:16,s:3.6,cols:[0xfff0a0,0xffc858,0xff8a30,0xff5a1c,0xc02a10]};J.flame(J.loose(M.hdL),2,0,-15.6,fire);
   J.stance([.44,-.35],[-.44,-.35]);
   const s=J.grip(R,{x:2,z:-15.6,strike:'keep'});J.flame(s,0,0,0,fire);p(s,2.4,2.4,2.4,0xffe080,0,0,.6,1)},
 
@@ -314,7 +314,7 @@ Druid(M,J){const {p,A,I,H,L,R}=J,G=0x4a6726,GD=0x1c282b,GL=0x869f3a,GK=0x35491c,
   for(let k=0;k<9;k++){const a=(k-4)*.36;leaves(J,H,[[Math.cos(a)*9.4-.5,Math.sin(a)*10.8,13+(k%2)*.9,(k%2?.6:-.5),.8,[L2,L1,L3][k%3]]])}
   // the antlers branch out from her temples
   for(const s of [1,-1]){const B=(a,b,w,c)=>beam(J,H,[a[0],a[1]*s,a[2]],[b[0],b[1]*s,b[2]],w,c);B([-.6,7.6,15],[-1.4,11.4,20.4],2.1,AN);B([-1.4,11.4,20.4],[-1.8,14.4,24],1.9,AN);B([-1.8,14.4,24],[-1.4,14.8,29],1.6,AL);B([-1.8,14.4,24],[-2.4,18.4,26.6],1.6,AN);B([-2.4,18.4,26.6],[-2.2,19,29.8],1.3,AL);B([-1.2,10.4,19],[1.4,10,23.6],1.5,AL);B([-1.4,12.4,21.6],[-2,16.4,21.2],1.4,AL)}
-  const fire={n:20,r:3.2,h:15,s:3.4,cols:[0xe8ffd8,0xb8ff9a,GF,0x3ac85a,0x1a7a3a]};J.flame(M.hdL,2,0,-15.6,fire);
+  const fire={n:20,r:3.2,h:15,s:3.4,cols:[0xe8ffd8,0xb8ff9a,GF,0x3ac85a,0x1a7a3a]};J.flame(J.loose(M.hdL),2,0,-15.6,fire);
   J.stance([.42,-.35],[-.42,-.35]);
   const s=J.grip(R,{x:2,z:-15.6,strike:'keep',pv:-1});J.flame(s,0,0,0,fire);p(s,2.2,2.2,2.2,0xd8ffc8,0,0,.6,1);
   // third person: a club grown from one root, thorns all round its head and the same fire caught in it

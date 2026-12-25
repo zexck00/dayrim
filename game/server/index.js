@@ -16,7 +16,7 @@ const TICK=1/30,SNAP_EVERY=2,SAVE_EVERY=20000,ROOM_GRACE=30000;
 const profiles=new Profiles(path.join(DATA,'profiles'));
 /* Pictures and sounds the page links to. Names carry a content hash, so each file can be cached for good. */
 const ASSETS=process.env.ASSETS_DIR||path.join(path.dirname(PAGE),'assets');
-const ASSET_TYPES={'.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.wav':'audio/wav','.js':'text/javascript; charset=utf-8','.glb':'model/gltf-binary','.webmanifest':'application/manifest+json'};
+const ASSET_TYPES={'.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.wav':'audio/wav','.js':'text/javascript; charset=utf-8','.glb':'model/gltf-binary','.webmanifest':'application/manifest+json','.snd':'application/octet-stream','.f3d':'application/octet-stream'};
 let page,pageGz,pageTag,pageAt=0;
 /* The page, read again when the file has changed: a rebuild renames the assets it links to, so an old copy would ask for files that are gone.
    A file caught half-written is left for the next request. The rules this server runs still change only with a restart. */
@@ -147,7 +147,7 @@ function createRoom(c,m){
   if(rooms.size>=MAX_ROOMS)return err(c,'The server is full. Try again soon.');
   const room={code:makeCode(),private:!!m.private,faction:sim.factionOf(m.char),clients:new Map(),tick:0,cleared:false,stageChanged:false,emptyAt:0,hostId:0,hostName:c.name,G:null,ev:null};
   const stage=Number.isInteger(m.stage)&&m.stage>=1&&m.stage<=10?m.stage:1;
-  const p=sim.createRoom(room,m.char,saveOf(c,m.char),c.name,{mode:m.mode==='swarm'?'swarm':'story',stage,count:process.env.START_COUNT!=='0'});
+  const p=sim.createRoom(room,m.char,saveOf(c,m.char),c.name,{mode:m.mode==='swarm'?'swarm':'story',stage,perk:m.perk,count:process.env.START_COUNT!=='0'});
   rooms.set(room.code,room);enterRoom(c,room,p);
 }
 function joinRoom(c,m){
@@ -158,7 +158,9 @@ function joinRoom(c,m){
   if(room.clients.size>=MAX_PLAYERS)return err(c,'That room is full.');
   if(typeof m.char!=='string'||!sim.charExists(m.char))return err(c,'Choose a character first.');
   if(sim.factionOf(m.char)!==room.faction)return err(c,'This room plays as '+(room.faction==='hero'?'heroes':'villains')+'. Choose a '+room.faction+' to join.',{side:room.faction,code:room.code});
-  enterRoom(c,room,sim.addPlayer(room,m.char,saveOf(c,m.char),c.name));
+  /* one of each perk in a party */
+  const has=sim.perksIn(room),perk=sim.perkOk(m.perk);if(perk&&has.includes(perk))return err(c,'Somebody in this party has that perk already. Choose another one.',{perks:has,code:room.code});
+  enterRoom(c,room,sim.addPlayer(room,m.char,saveOf(c,m.char),c.name,perk));
 }
 function stageInfo(room){const G=room.G;return{stage:G.stage,seed:G.seed,map:sim.mapOf(room),kills:G.killsStage}}
 function enterRoom(c,room,p){

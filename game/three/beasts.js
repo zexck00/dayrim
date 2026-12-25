@@ -27,23 +27,23 @@ export function sculpt(fine=1){const P=[],N=[],K=[],W=[],J=[],I=[],G2=[],lum=[LI
   /* a tube along rows of [x, y, z, half its width to the left (a), half its height (b), where it is on the chain of bones, how square it is (n)].
      o.chain: the bones it hangs on (row[5] 0 is the first, 1.5 is halfway from the second to the third); o.seg: corners round; o.k: rings along;
      o.ax: the direction its rings face, if they should all face one way; o.side: which way its width goes; o.n: how square, 2 is round and 4 nearly a
-     box; o.egg: wider above (+) or below (-); o.col: a colour, or a function of (the point in the drawing, the way it faces there, how far along 0..1).
+     box; o.egg: wider above (+) or below (-); o.wav(u, a): folds, how much wider it is at the angle a, u of the way along; o.col: a colour, or a function of (the point in the drawing, the way it faces there, how far along 0..1, the angle round it).
      o.hot: the colours that glow. Where two colours meet, the surface is cut along the line between them, so markings have clean edges and not steps */
   const tube=(sp,rows,o)=>{const S=Math.max(5,Math.round((o.seg||14)*(o.seg>8?fine:1))),R=Math.max(rows.length>2?3:2,Math.round((o.k||rows.length)*(fine<.55?.58:fine<.7?.7:fine))),D=[],G=[],m=rows.length-1,side=sp.dir(o.side||[0,1,0]),ax=o.ax&&sp.dir(o.ax);
     for(let i=0;i<R;i++){const u=i/(R-1)*m,j=Math.min(m-1,Math.floor(u)),t=u-j,q=n=>{const v=k=>{const w=rows[cl(k,0,m)];return w[n]===undefined?(n===5?0:n===6?o.n||3:0):w[n]};return n>2&&n<5?Math.max(.02,crom(v(j-1),v(j),v(j+1),v(j+2),t)):n<3?crom(v(j-1),v(j),v(j+1),v(j+2),t):lp(v(j),v(j+1),t)};D.push([q(0),q(1),q(2),q(3),q(4),q(5),q(6),u/m])}
     const at=D.map(d=>sp.at(d[0],d[1],d[2]));
     for(let i=0;i<R;i++){const a=at[Math.max(0,i-1)],b=at[Math.min(R-1,i+1)],d=D[i];let t=ax||[b[0]-a[0],b[1]-a[1],b[2]-a[2]];const l=Math.hypot(...t)||1;t=t.map(v=>v/l);const dt=side[0]*t[0]+side[1]*t[1]+side[2]*t[2];let s=side.map((v,k)=>v-dt*t[k]);const sl=Math.hypot(...s)||1;s=s.map(v=>v/sl);
-      const u=[t[1]*s[2]-t[2]*s[1],t[2]*s[0]-t[0]*s[2],t[0]*s[1]-t[1]*s[0]],e=2/d[6],row=[],raw=[];
-      for(let j=0;j<S;j++){const A=(j+.5)/S*TAU,ca=cos(A),sa=sin(A),x=Math.sign(ca)*Math.pow(ab(ca),e)*d[3]*(1+(o.egg||0)*sa),y=Math.sign(sa)*Math.pow(ab(sa),e)*d[4],v=[s[0]*x+u[0]*y,s[1]*x+u[1]*y,s[2]*x+u[2]*y],w=sp.un(v);row.push([at[i][0]+v[0]*sp.r,at[i][1]+v[1]*sp.r,at[i][2]+v[2]*sp.r]);raw.push([d[0]+w[0],d[1]+w[1],d[2]+w[2]])}
+      const u=[t[1]*s[2]-t[2]*s[1],t[2]*s[0]-t[0]*s[2],t[0]*s[1]-t[1]*s[0]],e=2/d[6],row=[],raw=[];let wv=1;
+      for(let j=0;j<S;j++){const A=(j+.5)/S*TAU,ca=cos(A),sa=sin(A),x=Math.sign(ca)*Math.pow(ab(ca),e)*d[3]*(1+(o.egg||0)*sa)*(wv=o.wav?o.wav(d[7],A):1),y=Math.sign(sa)*Math.pow(ab(sa),e)*d[4]*wv,v=[s[0]*x+u[0]*y,s[1]*x+u[1]*y,s[2]*x+u[2]*y],w=sp.un(v);row.push([at[i][0]+v[0]*sp.r,at[i][1]+v[1]*sp.r,at[i][2]+v[2]*sp.r]);raw.push([d[0]+w[0],d[1]+w[1],d[2]+w[2]])}
       G.push({p:row,d:raw,t})}
     const chain=o.chain,wOf=w=>{const c=cl(w,0,chain.length-1),k=Math.min(chain.length-1,Math.floor(c));return[id[chain[k]],id[chain[Math.min(chain.length-1,k+1)]],soft(c-k)]};
     // every corner: where it is (p), its normal (n), the same two in the drawing (d, e), how far along (u) and its place on the bones (h)
     const Q=[];for(let i=0;i<R;i++)for(let j=0;j<S;j++){const a=G[Math.max(0,i-1)].p[j],b=G[Math.min(R-1,i+1)].p[j],c=G[i].p[(j+S-1)%S],d=G[i].p[(j+1)%S],x=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],y=[d[0]-c[0],d[1]-c[1],d[2]-c[2]];let n=[y[1]*x[2]-y[2]*x[1],y[2]*x[0]-y[0]*x[2],y[0]*x[1]-y[1]*x[0]];
       // the ends are rounded off: their rim faces half along the tube
-      if(i===0&&!o.open||i===R-1){const s=i?.8:-.8,l=Math.hypot(...n)||1;n=n.map((q,k)=>q/l+G[i].t[k]*s)}const l=Math.hypot(...n)||1;n=n.map(q=>q/l);Q.push({p:G[i].p[j],n,d:G[i].d[j],e:sp.un(n),u:D[i][7],h:D[i][5]})}
-    const plain=typeof o.col!=='function',col=plain?()=>o.col:q=>o.col(q.d,q.e,q.u),cs=Q.map(col),seen=new Map(),cuts=new Map(),
+      if(i===0&&!o.open||i===R-1){const s=i?.8:-.8,l=Math.hypot(...n)||1;n=n.map((q,k)=>q/l+G[i].t[k]*s)}const l=Math.hypot(...n)||1;n=n.map(q=>q/l);Q.push({p:G[i].p[j],n,d:G[i].d[j],e:sp.un(n),u:D[i][7],h:D[i][5],a:(j+.5)/S*TAU})}
+    const plain=typeof o.col!=='function',col=plain?()=>o.col:q=>o.col(q.d,q.e,q.u,q.a),cs=Q.map(col),seen=new Map(),cuts=new Map(),
       vx=(k,c)=>{const key=k*16777216+c;let v=seen.get(key);if(v===undefined){const q=Q[k],hot=o.hot&&o.hot.has(c);if(hot)light(1,1);seen.set(key,v=vert(q.p[0],q.p[1],q.p[2],q.n,c,wOf(q.h)));if(hot)light()}return v},
-      l3=(x,y,t)=>[lp(x[0],y[0],t),lp(x[1],y[1],t),lp(x[2],y[2],t)],mix=(a,b,t)=>{const n=l3(a.n,b.n,t),l=Math.hypot(...n)||1;return{p:l3(a.p,b.p,t),n:n.map(v=>v/l),d:l3(a.d,b.d,t),e:l3(a.e,b.e,t),u:lp(a.u,b.u,t),h:lp(a.h,b.h,t)}},
+      l3=(x,y,t)=>[lp(x[0],y[0],t),lp(x[1],y[1],t),lp(x[2],y[2],t)],mix=(a,b,t)=>{const n=l3(a.n,b.n,t),l=Math.hypot(...n)||1;return{p:l3(a.p,b.p,t),n:n.map(v=>v/l),d:l3(a.d,b.d,t),e:l3(a.e,b.e,t),u:lp(a.u,b.u,t),h:lp(a.h,b.h,t),a:lp(a.a,b.a+(b.a-a.a>PI?-TAU:a.a-b.a>PI?TAU:0),t)}},
       cut=(a,b)=>{if(a>b)[a,b]=[b,a];const key=a*65536+b;let k=cuts.get(key);if(k===undefined){let lo=0,hi=1;if(cs[a]!==cs[b])for(let i=0;i<5;i++){const t=(lo+hi)/2;if(col(mix(Q[a],Q[b],t))===cs[a])lo=t;else hi=t}Q.push(mix(Q[a],Q[b],cl((lo+hi)/2,.07,.93)));cuts.set(key,k=Q.length-1)}return k},
       poly=(l,c)=>{for(let i=2;i<l.length;i++)I.push(vx(l[0],c),vx(l[i-1],c),vx(l[i],c))};
     for(let i=0;i<R-1;i++)for(let j=0;j<S;j++){const j2=(j+1)%S,l=[i*S+j,(i+1)*S+j,(i+1)*S+j2,i*S+j2],c=l.map(k=>cs[k]),X=c.map((v,k)=>v!==c[(k+1)&3]),n=X.filter(Boolean).length;

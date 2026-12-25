@@ -110,6 +110,15 @@ function pvFace(p){const f=partyForm(p),vox=(f==='base'||f==='titan'||f==='bat')
   if(!done){const t=document.createElement('canvas');t.width=t.height=48;partyIcon(t,p,f,false);g.imageSmoothingEnabled=false;g.drawImage(t,0,0,S,S)}
   return c}
 const PV_HEAD=[172,166,158,1.75];// where the head is in that picture (512 by 600): left, top, width; and how much larger it is drawn
+/* the face of whoever speaks in the talk box (owner 2026-12-25: "proper face of talking"): the same block head as in the world, close up, in three moods:
+   '' at rest, 'talk' with the mouth open, 'blink' with the eyes shut. Kept once drawn; null until the 3D bodies have loaded (then the old picture stands in) */
+const TALK_PIC=new Map(),TALK_CUT=[-79,-101,158,1.4];// from the neck in that picture (512 by 600): left, up, and how wide; and how much larger it is drawn
+function talkPic(name,mood=''){const key=name+'|'+mood;let c=TALK_PIC.get(key);if(c)return c;if(!PV3.pv||PV3.failed||!SPECS[name])return null;
+  try{const v=pvRgb((ROSTER.hero[name]||ROSTER.villain[name])&&ROLE_COL[archKey(name)]||'#5a6472'),m=.36,k=TALK_CUT[3],h=pv3State(name,.01).h[0];
+    Object.assign(h,{uid:'talk'+mood,key:'talk:'+name+mood,face:Math.PI/2-.3,still:true,moving:false,talk:mood==='talk'?1:0,art:{head:vxHeadArt(name,mood)}});
+    const src=PV3.pv.render([h],{W:512*k,H:600*k,t:1,plain:true,face:true,back:((v[0]*m+14)<<16)|((v[1]*m+14)<<8)|(v[2]*m+14)}),at=src.head||[251*k,267*k];
+    c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(src,at[0]+TALK_CUT[0]*k,at[1]+TALK_CUT[1]*k,TALK_CUT[2]*k,TALK_CUT[2]*k,0,0,256,256);TALK_PIC.set(key,c);return c}
+  catch(e){console.warn('Talk picture off',e);TALK_PIC.set(key,TALK_PIC.get(name+'|')||null);return null}}
 /* a party member's face, the party panel's picture */
 function pvPic(q){const down=q.deadT>0||q.respawnT>0,f=partyForm(q),key='pic|'+q.char+'|'+f+'|'+down;let c=PV_IC.get(key);if(!c){c=document.createElement('canvas');c.width=c.height=32;partyIcon(c,q,f,down);PV_IC.set(key,c)}return c}
 
@@ -183,7 +192,7 @@ const armWord=p=>armOn(p)?'':gunNear(p)?'Take the big gun':bowNear(p)?'Take the 
    Shield, zoom, slow time and dodge show only while they matter; an item only while you have it */
 function pvSkills(p,right,bottom,q){const WP=WEAPONS[p.weapon],ab=abilityOf(p),at=p.abilT||0,tk=archKey(p.char),tm=TEAM_ABILITY[tk],aimed=tk==='shooter'||tk==='medic'||tk==='scout',[,ucol]=ultOf(p),full=p.rage>=100,r=17*q,gap=9*q,U=21*q,y=bottom-U,gun=hellOn(p),own=spellCol(p.char,'orb'),kind={unarmed:'fist',shield:'shield',heal:'heal',spell:'spell'}[WP.m]||'fist',use=POV_SLOW.on;
   const main=[use&&{k:'E',i:pvIcon('slow'),on:true,v:POV_SLOW.left/POV_SLOW.max,col:'110,170,255'},p.cd.dash>.15&&{k:'Shift',i:pvIcon('dash'),cd:p.cd.dash/p.s.dashCd},POV_Q.on&&{k:'Q',i:pvIcon('rune'),on:true},p.guard&&{k:'RMB',i:pvIcon('shield'),on:true},
-    {k:'LMB',i:pvWeapon(p)||pvIcon(kind,own),cd:p.cd.slash/(WP.cd*p.s.cdMul),off:WP.m==='spell'&&p.mana<WP.cost},ab&&{k:'C',i:pvIcon('rune',ab.col||own),cd:p.abilCast?1-p.abilCast.t/p.abilCast.m:p.abil?0:at/SPECIAL_CD,sec:p.abil||p.abilCast?0:at,on:!!p.abil||!!petOf(p)||!!p.bzk||!!p.arrow},
+    {k:'LMB',i:pvWeapon(p)||pvIcon(kind,own),cd:p.cd.slash/(WP.cd*p.s.cdMul),off:WP.m==='spell'&&p.mana<WP.cost},ab&&{k:'C',i:pvIcon('rune',ab.col||own),cd:p.abilCast?1-p.abilCast.t/p.abilCast.m:p.abil?0:at/SPECIAL_CD,sec:p.abil||p.abilCast?0:at,on:!!p.abil||!!petOf(p)||!!p.bzk||!!p.arrow},pkDot(p),
     kitOf(p)&&{k:'X',i:pvIcon('spell',own),cd:Math.min(1,(p.specT||0)/SPECIAL_CD),sec:p.specT||0},{k:'Z',i:pvIcon('heal'),cd:p.cd.pull/5,sec:p.cd.pull,off:p.mana<22},tm&&{k:'G',i:pvIcon('team'),cd:(p.teamCd||0)/tm.cd,sec:p.teamCd||0,off:aimed&&!(p.teamCd>0)&&!teamTarget(p,tk)}].filter(Boolean);
   let x=right-U;if(full){const pu=reduced?.5:.5+.5*Math.sin(G.t*6),g=ctx.createRadialGradient(x,y,U*.6,x,y,U*(1.7+.3*pu));g.addColorStop(0,'rgba('+ucol+',.6)');g.addColorStop(1,'rgba('+ucol+',0)');ctx.fillStyle=g;ctx.fillRect(x-U*2,y-U*2,U*4,U*4)}
   pvDot(x,y,U,{k:'B',i:pvIcon('ult',full?ucol:'150,156,168'),on:full,v:p.rage/100,col:full?'255,255,255':ucol},q);x-=U+gap+r;let wx=x;

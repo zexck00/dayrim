@@ -1,0 +1,880 @@
+{
+ "clover_well": {
+  "name": "Clover Well",
+  "group": "Perks",
+  "perk": "CloverWell",
+  "sounds": {
+   "pickup": {
+    "label": "Pick up",
+    "files": [
+     "clover_well/clover_well_pickup_1.mp3",
+     "clover_well/clover_well_pickup_2.mp3",
+     "clover_well/clover_well_pickup_3.mp3"
+    ],
+    "seconds": [
+     0.668,
+     0.718,
+     0.741
+    ],
+    "loudestAt": [
+     0.009,
+     0.09,
+     0.035
+    ]
+   },
+   "start": {
+    "label": "Start: the clover ground opens",
+    "files": [
+     "clover_well/clover_well_start_1.mp3",
+     "clover_well/clover_well_start_2.mp3",
+     "clover_well/clover_well_start_3.mp3"
+    ],
+    "seconds": [
+     1.625,
+     1.775,
+     1.7
+    ],
+    "loudestAt": [
+     0.445,
+     0.355,
+     0.45
+    ]
+   },
+   "active": {
+    "label": "While it heals: water and a warm chord",
+    "files": [
+     "clover_well/clover_well_active.mp3"
+    ],
+    "seconds": [
+     4.2
+    ],
+    "loudestAt": [
+     3.997
+    ],
+    "loop": [
+     0.1,
+     4.1
+    ]
+   },
+   "tick": {
+    "label": "Each second of healing",
+    "files": [
+     "clover_well/clover_well_tick_1.mp3",
+     "clover_well/clover_well_tick_2.mp3",
+     "clover_well/clover_well_tick_3.mp3"
+    ],
+    "seconds": [
+     0.583,
+     0.585,
+     0.553
+    ],
+    "loudestAt": [
+     0.055,
+     0.057,
+     0.057
+    ]
+   },
+   "end": {
+    "label": "End",
+    "files": [
+     "clover_well/clover_well_end_1.mp3",
+     "clover_well/clover_well_end_2.mp3",
+     "clover_well/clover_well_end_3.mp3"
+    ],
+    "seconds": [
+     1.183,
+     1.211,
+     1.296
+    ],
+    "loudestAt": [
+     0.105,
+     0.108,
+     0.207
+    ]
+   }
+  }
+ },
+ "lane_spring": {
+  "name": "Lane Spring",
+  "group": "Perks",
+  "perk": "LaneSpring",
+  "sounds": {
+   "pickup": {
+    "label": "Pick up",
+    "files": [
+     "lane_spring/lane_spring_pickup_1.mp3",
+     "lane_spring/lane_spring_pickup_2.mp3",
+     "lane_spring/lane_spring_pickup_3.mp3"
+    ],
+    "seconds": [
+     0.32,
+     0.32,
+     0.32
+    ],
+    "loudestAt": [
+     0.008,
+     0.009,
+     0.008
+    ]
+   },
+   "start": {
+    "label": "Start: the spring lets go",
+    "files": [
+     "lane_spring/lane_spring_start_1.mp3",
+     "lane_spring/lane_spring_start_2.mp3",
+     "lane_spring/lane_spring_start_3.mp3"
+    ],
+    "seconds": [
+     0.685,
+     0.685,
+     0.686
+    ],
+    "loudestAt": [
+     0.007,
+     0.008,
+     0.007
+    ]
+   },
+   "active": {
+    "label": "While in the air",
+    "files": [
+     "lane_spring/lane_spring_active.mp3"
+    ],
+    "seconds": [
+     1.2
+    ],
+    "loudestAt": [
+     0.507
+    ],
+    "loop": [
+     0.1,
+     1.1
+    ]
+   },
+   "end": {
+    "label": "End: landing",
+    "files": [
+     "lane_spring/lane_spring_end_1.mp3",
+     "lane_spring/lane_spring_end_2.mp3",
+     "lane_spring/lane_spring_end_3.mp3"
+    ],
+    "seconds": [
+     0.441,
+     0.438,
+     0.442
+    ],
+    "loudestAt": [
+     0.008,
+     0.008,
+     0.006
+    ]
+   }
+  }
+ },
+ "slip_key": {
+  "name": "Slip Key",
+  "group": "Perks",
+  "perk": "SlipKey",
+  "sounds": {
+   "pickup": {
+    "label": "Pick up",
+    "files": [
+     "slip_key/slip_key_pickup_1.mp3",
+     "slip_key/slip_key_pickup_2.mp3",
+     "slip_key/slip_key_pickup_3.mp3"
+    ],
+    "seconds": [
+     1.057,
+     1.06,
+     1.06
+    ],
+    "loudestAt": [
+     0.108,
+     0.106,
+     0.043
+    ]
+   },
+   "start": {
+    "label": "Start: the chains hold and the key goes in",
+    "files": [
+     "slip_key/slip_key_start_1.mp3",
+     "slip_key/slip_key_start_2.mp3",
+     "slip_key/slip_key_start_3.mp3"
+    ],
+    "seconds": [
+     0.737,
+     0.737,
+     0.736
+    ],
+    "loudestAt": [
+     0.615,
+     0.615,
+     0.615
+    ]
+   },
+   "active": {
+    "label": "While pulling free",
+    "files": [
+     "slip_key/slip_key_active.mp3"
+    ],
+    "seconds": [
+     1.2
+    ],
+    "loudestAt": [
+     0.098
+    ],
+    "loop": [
+     0.1,
+     1.1
+    ]
+   },
+   "end": {
+    "label": "End: the chains burst",
+    "files": [
+     "slip_key/slip_key_end_1.mp3",
+     "slip_key/slip_key_end_2.mp3",
+     "slip_key/slip_key_end_3.mp3"
+    ],
+    "seconds": [
+     1.745,
+     1.767,
+     1.72
+    ],
+    "loudestAt": [
+     0.008,
+     0.006,
+     0.007
+    ]
+   }
+  }
+ },
+ "dizzy_star": {
+  "name": "Dizzy Star",
+  "group": "Perks",
+  "perk": "DizzyStar",
+  "sounds": {
+   "pickup": {
+    "label": "Pick up",
+    "files": [
+     "dizzy_star/dizzy_star_pickup_1.mp3",
+     "dizzy_star/dizzy_star_pickup_2.mp3",
+     "dizzy_star/dizzy_star_pickup_3.mp3"
+    ],
+    "seconds": [
+     0.952,
+     0.951,
+     0.904
+    ],
+    "loudestAt": [
+     0.007,
+     0.007,
+     0.007
+    ]
+   },
+   "throw": {
+    "label": "Throw",
+    "files": [
+     "dizzy_star/dizzy_star_throw_1.mp3",
+     "dizzy_star/dizzy_star_throw_2.mp3",
+     "dizzy_star/dizzy_star_throw_3.mp3"
+    ],
+    "seconds": [
+     0.355,
+     0.354,
+     0.351
+    ],
+    "loudestAt": [
+     0.079,
+     0.08,
+     0.073
+    ]
+   },
+   "start": {
+    "label": "Start: it bonks the enemy",
+    "files": [
+     "dizzy_star/dizzy_star_start_1.mp3",
+     "dizzy_star/dizzy_star_start_2.mp3",
+     "dizzy_star/dizzy_star_start_3.mp3"
+    ],
+    "seconds": [
+     1.568,
+     1.547,
+     1.577
+    ],
+    "loudestAt": [
+     0.006,
+     0.006,
+     0.006
+    ]
+   },
+   "active": {
+    "label": "While the enemy is dizzy",
+    "files": [
+     "dizzy_star/dizzy_star_active.mp3"
+    ],
+    "seconds": [
+     3.2
+    ],
+    "loudestAt": [
+     0.108
+    ],
+    "loop": [
+     0.1,
+     3.1
+    ]
+   },
+   "end": {
+    "label": "End: the enemy comes round",
+    "files": [
+     "dizzy_star/dizzy_star_end_1.mp3",
+     "dizzy_star/dizzy_star_end_2.mp3",
+     "dizzy_star/dizzy_star_end_3.mp3"
+    ],
+    "seconds": [
+     0.755,
+     0.776,
+     0.67
+    ],
+    "loudestAt": [
+     0.007,
+     0.008,
+     0.008
+    ]
+   }
+  }
+ },
+ "hex_shield": {
+  "name": "Hex Shield",
+  "group": "Perks",
+  "perk": "HexShield",
+  "sounds": {
+   "pickup": {
+    "label": "Pick up",
+    "files": [
+     "hex_shield/hex_shield_pickup_1.mp3",
+     "hex_shield/hex_shield_pickup_2.mp3",
+     "hex_shield/hex_shield_pickup_3.mp3"
+    ],
+    "seconds": [
+     1.335,
+     1.245,
+     1.219
+    ],
+    "loudestAt": [
+     0.081,
+     0.106,
+     0.075
+    ]
+   },
+   "start": {
+    "label": "Start: the cells close",
+    "files": [
+     "hex_shield/hex_shield_start_1.mp3",
+     "hex_shield/hex_shield_start_2.mp3",
+     "hex_shield/hex_shield_start_3.mp3"
+    ],
+    "seconds": [
+     1.499,
+     1.358,
+     1.352
+    ],
+    "loudestAt": [
+     0.476,
+     0.49,
+     0.48
+    ]
+   },
+   "active": {
+    "label": "While the shield is up",
+    "files": [
+     "hex_shield/hex_shield_active.mp3"
+    ],
+    "seconds": [
+     2.2
+    ],
+    "loudestAt": [
+     0.086
+    ],
+    "loop": [
+     0.1,
+     2.1
+    ]
+   },
+   "hit": {
+    "label": "The shield stops a hit",
+    "files": [
+     "hex_shield/hex_shield_hit_1.mp3",
+     "hex_shield/hex_shield_hit_2.mp3",
+     "hex_shield/hex_shield_hit_3.mp3"
+    ],
+    "seconds": [
+     1.235,
+     1.443,
+     1.432
+    ],
+    "loudestAt": [
+     0.006,
+     0.008,
+     0.007
+    ]
+   },
+   "end": {
+    "label": "End: the cells fly apart",
+    "files": [
+     "hex_shield/hex_shield_end_1.mp3",
+     "hex_shield/hex_shield_end_2.mp3",
+     "hex_shield/hex_shield_end_3.mp3"
+    ],
+    "seconds": [
+     1.125,
+     1.142,
+     1.124
+    ],
+    "loudestAt": [
+     0.05,
+     0.054,
+     0.049
+    ]
+   }
+  }
+ },
+ "zoom_wheel": {
+  "name": "Zoom Wheel",
+  "group": "Perks",
+  "perk": "ZoomWheel",
+  "sounds": {
+   "pickup": {
+    "label": "Pick up",
+    "files": [
+     "zoom_wheel/zoom_wheel_pickup_1.mp3",
+     "zoom_wheel/zoom_wheel_pickup_2.mp3",
+     "zoom_wheel/zoom_wheel_pickup_3.mp3"
+    ],
+    "seconds": [
+     0.914,
+     0.914,
+     0.914
+    ],
+    "loudestAt": [
+     0.108,
+     0.108,
+     0.108
+    ]
+   },
+   "start": {
+    "label": "Start: off it goes",
+    "files": [
+     "zoom_wheel/zoom_wheel_start_1.mp3",
+     "zoom_wheel/zoom_wheel_start_2.mp3",
+     "zoom_wheel/zoom_wheel_start_3.mp3"
+    ],
+    "seconds": [
+     0.696,
+     0.696,
+     0.691
+    ],
+    "loudestAt": [
+     0.17,
+     0.095,
+     0.12
+    ]
+   },
+   "active": {
+    "label": "While running fast",
+    "files": [
+     "zoom_wheel/zoom_wheel_active.mp3"
+    ],
+    "seconds": [
+     2.2
+    ],
+    "loudestAt": [
+     1.397
+    ],
+    "loop": [
+     0.1,
+     2.1
+    ]
+   },
+   "end": {
+    "label": "End: slowing down",
+    "files": [
+     "zoom_wheel/zoom_wheel_end_1.mp3",
+     "zoom_wheel/zoom_wheel_end_2.mp3",
+     "zoom_wheel/zoom_wheel_end_3.mp3"
+    ],
+    "seconds": [
+     0.682,
+     0.684,
+     0.682
+    ],
+    "loudestAt": [
+     0.067,
+     0.126,
+     0.082
+    ]
+   }
+  }
+ },
+ "blitz_metronome": {
+  "name": "Blitz Metronome",
+  "group": "Perks",
+  "perk": "BlitzMetronome",
+  "sounds": {
+   "pickup": {
+    "label": "Pick up",
+    "files": [
+     "blitz_metronome/blitz_metronome_pickup_1.mp3",
+     "blitz_metronome/blitz_metronome_pickup_2.mp3",
+     "blitz_metronome/blitz_metronome_pickup_3.mp3"
+    ],
+    "seconds": [
+     0.93,
+     0.93,
+     0.93
+    ],
+    "loudestAt": [
+     0.135,
+     0.135,
+     0.135
+    ]
+   },
+   "start": {
+    "label": "Start: wound up and let go",
+    "files": [
+     "blitz_metronome/blitz_metronome_start_1.mp3",
+     "blitz_metronome/blitz_metronome_start_2.mp3",
+     "blitz_metronome/blitz_metronome_start_3.mp3"
+    ],
+    "seconds": [
+     0.608,
+     0.605,
+     0.604
+    ],
+    "loudestAt": [
+     0.226,
+     0.226,
+     0.226
+    ]
+   },
+   "active": {
+    "label": "While striking fast: racing ticks",
+    "files": [
+     "blitz_metronome/blitz_metronome_active.mp3"
+    ],
+    "seconds": [
+     1.2
+    ],
+    "loudestAt": [
+     1.022
+    ],
+    "loop": [
+     0.1,
+     1.1
+    ]
+   },
+   "swing": {
+    "label": "Each fast strike",
+    "files": [
+     "blitz_metronome/blitz_metronome_swing_1.mp3",
+     "blitz_metronome/blitz_metronome_swing_2.mp3",
+     "blitz_metronome/blitz_metronome_swing_3.mp3"
+    ],
+    "seconds": [
+     0.156,
+     0.155,
+     0.154
+    ],
+    "loudestAt": [
+     0.06,
+     0.049,
+     0.053
+    ]
+   },
+   "end": {
+    "label": "End: the clock runs down",
+    "files": [
+     "blitz_metronome/blitz_metronome_end_1.mp3",
+     "blitz_metronome/blitz_metronome_end_2.mp3",
+     "blitz_metronome/blitz_metronome_end_3.mp3"
+    ],
+    "seconds": [
+     0.576,
+     0.579,
+     0.577
+    ],
+    "loudestAt": [
+     0.075,
+     0.074,
+     0.075
+    ]
+   }
+  }
+ },
+ "prism_lens": {
+  "name": "Prism Lens",
+  "group": "Perks",
+  "perk": "PrismLens",
+  "sounds": {
+   "pickup": {
+    "label": "Pick up",
+    "files": [
+     "prism_lens/prism_lens_pickup_1.mp3",
+     "prism_lens/prism_lens_pickup_2.mp3",
+     "prism_lens/prism_lens_pickup_3.mp3"
+    ],
+    "seconds": [
+     1.242,
+     1.238,
+     1.135
+    ],
+    "loudestAt": [
+     0.096,
+     0.142,
+     0.14
+    ]
+   },
+   "start": {
+    "label": "Start: the beam shoots out",
+    "files": [
+     "prism_lens/prism_lens_start_1.mp3",
+     "prism_lens/prism_lens_start_2.mp3",
+     "prism_lens/prism_lens_start_3.mp3"
+    ],
+    "seconds": [
+     1.736,
+     1.816,
+     1.853
+    ],
+    "loudestAt": [
+     0.175,
+     0.181,
+     0.183
+    ]
+   },
+   "active": {
+    "label": "While the beam is on",
+    "files": [
+     "prism_lens/prism_lens_active.mp3"
+    ],
+    "seconds": [
+     2.2
+    ],
+    "loudestAt": [
+     0.104
+    ],
+    "loop": [
+     0.1,
+     2.1
+    ]
+   },
+   "end": {
+    "label": "End: the beam closes",
+    "files": [
+     "prism_lens/prism_lens_end_1.mp3",
+     "prism_lens/prism_lens_end_2.mp3",
+     "prism_lens/prism_lens_end_3.mp3"
+    ],
+    "seconds": [
+     1.206,
+     1.27,
+     1.379
+    ],
+    "loudestAt": [
+     0.326,
+     0.006,
+     0.006
+    ]
+   }
+  }
+ },
+ "turtle_guard": {
+  "name": "Turtle Guard",
+  "group": "Perks",
+  "perk": "TurtleGuard",
+  "sounds": {
+   "pickup": {
+    "label": "Pick up",
+    "files": [
+     "turtle_guard/turtle_guard_pickup_1.mp3",
+     "turtle_guard/turtle_guard_pickup_2.mp3",
+     "turtle_guard/turtle_guard_pickup_3.mp3"
+    ],
+    "seconds": [
+     0.634,
+     0.635,
+     0.635
+    ],
+    "loudestAt": [
+     0.146,
+     0.149,
+     0.151
+    ]
+   },
+   "start": {
+    "label": "Start: four shell plates click into place",
+    "files": [
+     "turtle_guard/turtle_guard_start_1.mp3",
+     "turtle_guard/turtle_guard_start_2.mp3",
+     "turtle_guard/turtle_guard_start_3.mp3"
+    ],
+    "seconds": [
+     0.781,
+     0.786,
+     0.778
+    ],
+    "loudestAt": [
+     0.231,
+     0.227,
+     0.291
+    ]
+   },
+   "active": {
+    "label": "While the plates are out",
+    "files": [
+     "turtle_guard/turtle_guard_active.mp3"
+    ],
+    "seconds": [
+     3.2
+    ],
+    "loudestAt": [
+     0.099
+    ],
+    "loop": [
+     0.1,
+     3.1
+    ]
+   },
+   "hit": {
+    "label": "A plate takes part of a hit",
+    "files": [
+     "turtle_guard/turtle_guard_hit_1.mp3",
+     "turtle_guard/turtle_guard_hit_2.mp3",
+     "turtle_guard/turtle_guard_hit_3.mp3"
+    ],
+    "seconds": [
+     0.238,
+     0.241,
+     0.235
+    ],
+    "loudestAt": [
+     0.013,
+     0.014,
+     0.012
+    ]
+   },
+   "end": {
+    "label": "End: the plates drop",
+    "files": [
+     "turtle_guard/turtle_guard_end_1.mp3",
+     "turtle_guard/turtle_guard_end_2.mp3",
+     "turtle_guard/turtle_guard_end_3.mp3"
+    ],
+    "seconds": [
+     0.435,
+     0.433,
+     0.434
+    ],
+    "loudestAt": [
+     0.107,
+     0.029,
+     0.175
+    ]
+   }
+  }
+ },
+ "frost_globe": {
+  "name": "Frost Globe",
+  "group": "Perks",
+  "perk": "FrostGlobe",
+  "sounds": {
+   "pickup": {
+    "label": "Pick up",
+    "files": [
+     "frost_globe/frost_globe_pickup_1.mp3",
+     "frost_globe/frost_globe_pickup_2.mp3",
+     "frost_globe/frost_globe_pickup_3.mp3"
+    ],
+    "seconds": [
+     1.445,
+     1.251,
+     1.417
+    ],
+    "loudestAt": [
+     0.067,
+     0.089,
+     0.126
+    ]
+   },
+   "start": {
+    "label": "Start: the ice closes",
+    "files": [
+     "frost_globe/frost_globe_start_1.mp3",
+     "frost_globe/frost_globe_start_2.mp3",
+     "frost_globe/frost_globe_start_3.mp3"
+    ],
+    "seconds": [
+     1.589,
+     1.705,
+     1.608
+    ],
+    "loudestAt": [
+     0.416,
+     0.426,
+     0.427
+    ]
+   },
+   "active": {
+    "label": "While frozen: cold wind",
+    "files": [
+     "frost_globe/frost_globe_active.mp3"
+    ],
+    "seconds": [
+     4.2
+    ],
+    "loudestAt": [
+     1.781
+    ],
+    "loop": [
+     0.1,
+     4.1
+    ]
+   },
+   "hit": {
+    "label": "A hit bounces off the ice",
+    "files": [
+     "frost_globe/frost_globe_hit_1.mp3",
+     "frost_globe/frost_globe_hit_2.mp3",
+     "frost_globe/frost_globe_hit_3.mp3"
+    ],
+    "seconds": [
+     0.674,
+     0.67,
+     0.646
+    ],
+    "loudestAt": [
+     0.008,
+     0.008,
+     0.007
+    ]
+   },
+   "end": {
+    "label": "End: the ice bursts",
+    "files": [
+     "frost_globe/frost_globe_end_1.mp3",
+     "frost_globe/frost_globe_end_2.mp3",
+     "frost_globe/frost_globe_end_3.mp3"
+    ],
+    "seconds": [
+     1.232,
+     1.251,
+     1.136
+    ],
+    "loudestAt": [
+     0.007,
+     0.008,
+     0.006
+    ]
+   }
+  }
+ }
+}

@@ -12,6 +12,7 @@ import {Box3,Vector2,LatheGeometry,OneMinusSrcColorFactor,BufferGeometry,Instanc
   CustomBlending,AddEquation,SrcAlphaFactor,OneMinusSrcAlphaFactor,ZeroFactor,OneFactor,Color} from '../vendor/three.module.js';
 import {GROUND} from './weather.js';
 import {benchGeo} from './bench.js';
+import {loadFlame} from './flame3d.js';
 
 export const FLAMES=['inferno','frost','venom','arcane','blossom','spirit','shadow','tide'];
 /* name: first frame, how many, frames a second (the owner's flames.json) */
@@ -199,8 +200,8 @@ export function createFires(scene){
     if(MODELS.has(id)){put(MODELS.get(id));return}if(!urls||!urls.lamps[id])return;
     fetch(urls.lamps[id]).then(r=>{if(!r.ok)throw new Error(id+': '+r.status);return r.arrayBuffer()}).then(b=>{const L=parseLamp(b);MODELS.set(id,L);put(L)}).catch(e=>console.warn('Lamp post unavailable',e))}
   return{
-    /* a: {sheet, lamps:{id:url}} */
-    load(a){urls=a;if(!FLU.map.value){const im=new Image(),tx=new Texture(im);tx.magFilter=tx.minFilter=NearestFilter;tx.generateMipmaps=false;tx.flipY=false;tx.colorSpace=NoColorSpace;FLU.map.value=tx;im.onload=()=>{tx.needsUpdate=true;FLU.ready=true};im.onerror=()=>console.warn('The flames did not load');im.src=a.sheet}if(!lamp)lamps()},
+    /* a: {sheet, lamps:{id:url}, solid: the 3D flame of the buildings} */
+    load(a){urls=a;loadFlame(a.solid);if(!FLU.map.value){const im=new Image(),tx=new Texture(im);tx.magFilter=tx.minFilter=NearestFilter;tx.generateMipmaps=false;tx.flipY=false;tx.colorSpace=NoColorSpace;FLU.map.value=tx;im.onload=()=>{tx.needsUpdate=true;FLU.ready=true};im.onerror=()=>console.warn('The flames did not load');im.src=a.sheet}if(!lamp)lamps()},
     ready:()=>FLU.ready,
     /* a lamp post model already read (the tests) */
     model(id,L){MODELS.set(id,L)},

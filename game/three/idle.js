@@ -1,5 +1,6 @@
-/* What a character does after five minutes without a key, in third person only (owner request 2026-12-12: "when character idle in
-   5 mins, make the character moves by itself (free random funny moves and talks himself) all unique by all characters").
+/* What a character does after two minutes without a key (owner request 2026-12-12: "when character idle in
+   5 mins, make the character moves by itself (free random funny moves and talks himself) all unique by all characters"; since
+   2026-12-25 "make it 2 minutes when not moving", and in every view, not only in third person).
    Each of the 40 has an act of its own (OWN), three of the twenty short bits (BITS, SETS: no two characters have the same three),
    a walk-about, and four lines of its own (LINES: the first two go with its act, the other two with the bits). Drawing only.
    src/pov.js picks what comes next and says the lines; joined.js puts the body in the pose (idlePose) and draws the small
@@ -225,7 +226,7 @@ export const SETS={Detective:['tap','fly','yawn'],Vigilante:['box','stars','bala
   'Gravity Weaver':['balance','pebble','count'],'Mecha Tyrant':['jacks','moonwalk','march'],'Chrono Thief':['tap','pebble','hopscotch'],'Swarm Queen':['fly','groove','stretch'],'Ice Archmage':['sneeze','pirouette','balance'],'Deep Siren':['guitar','stretch','nap'],'Ash Shaman':['groove','itch','hopscotch'],'Soul Forger':['pushups','yawn','pebble'],'Mirror Jester':['hopscotch','pirouette','guitar'],'Cyber Priest':['nap','march','count']};
 /* what each says: the first two go with its own act, the others with the bits and the walks */
 export const LINES={
-  Detective:['These footprints... are mine.','Nobody has moved for five minutes. Suspicious.','The case of the missing player. Day one.','I should have brought a sandwich.'],
+  Detective:['These footprints... are mine.','Nobody has moved for two minutes. Suspicious.','The case of the missing player. Day one.','I should have brought a sandwich.'],
   Vigilante:['I am the night. Also the afternoon.','The wind was meant to catch the cape there.','Justice never sleeps. It does stand about, though.','My hook found a tree. And a hat. And a goose.'],
   Guardian:['I dub thee Sir Mushroom.','Rise, Sir Mushroom. Or stay there. Your choice.','Full armour in the sun was a mistake.','My oath says nothing about waiting. I checked.'],
   Ranger:['Hold still. Not you. The butterfly.','Fine. You may live on my nose.','I can hit a leaf at ninety paces. Ask the leaf.','The deer are laughing at me again.'],
@@ -237,13 +238,13 @@ export const LINES={
   Patriot:['The left one is Liberty. So is the right one.','Did you see that? Again? Gladly.','At ease. That is an order. To me.','I salute this tree. It stands tall.'],
   Phantom:['Boo. ...Booo? No, too needy.','I walked through a wall once. It was a door.','Being see-through is great for hide and seek.','Cold hands, warm heart. Well, cold everything.'],
   Pyromancer:['Golden brown. Golden... black. Ah well.','The secret ingredient is always fire.','I can boil tea by frowning at it.','Nobody touch the grass. Nobody breathe.'],
-  Chronomancer:['I have stood here before. Twice.','Five minutes? It felt like a century. It was.','Tomorrow I will remember to skip today.','Tick. ...Go on. Say it. Tock.'],
+  Chronomancer:['I have stood here before. Twice.','Two minutes? It felt like a century. It was.','Tomorrow I will remember to skip today.','Tick. ...Go on. Say it. Tock.'],
   Beastmaster:['Sit! ...I meant the wolf. Why am I sitting?','Who is a good boy? By the numbers: me.','Something smells of deer. It is the stew.','The wolf chose its own name. It is a growl.'],
   Voidwalker:['It blinked. I saw it blink.','I keep my lunch in here. Kept.','Nothing is out there. I have met Nothing. Good talker.','Infinity is mostly waiting, honestly.'],
   Exorcist:['Begone, hiccup! I command... hic.','Out, foul hiccup! It is gone. It is... hic.','I bless this grass. And that grass. And that.','The demon left a bad review.'],
-  'Gravity Mage':['Gravity, take five minutes. ...Ow.','I dropped something. It has not landed yet.','I am not floating. The ground is avoiding me.','Up is the new down. Tell your friends.'],
+  'Gravity Mage':['Gravity, take two minutes. ...Ow.','I dropped something. It has not landed yet.','I am not floating. The ground is avoiding me.','Up is the new down. Tell your friends.'],
   Druid:['I am an oak. I am an oak. A bird! Do not move.','Living on sunlight is harder than it looks.','The moss says hello. The moss says that a lot.','I hugged a tree today. It did not complain.'],
-  Cyborg:['Idle for 300 seconds. Starting the dance program.','Restart complete. Dignity not found.','Battery at 98%. Patience at 2%.','I dreamt of electric sheep. They were lovely.'],
+  Cyborg:['Idle for 120 seconds. Starting the dance program.','Restart complete. Dignity not found.','Battery at 98%. Patience at 2%.','I dreamt of electric sheep. They were lovely.'],
   Illusionist:['Is this your card? You have no cards? Amazing.','And for my next trick: patience.','The rabbit is on holiday. So is the hat.','Nothing up this sleeve. A sandwich up that one.'],
   Necromancer:['The skull wants a walk. It has no legs.','You are a good listener. No ears, but still.','I raise the dead. Nobody raises my spirits.','My back hurts. Not mine. Somebody\'s.'],
   'Blood Reaper':['Even darkness needs a tidy lawn.','I reap. On weekends I also rake.','Everyone fears the reaper. Nobody ever calls.','Red hides stains. That is the whole reason.'],
@@ -257,7 +258,7 @@ export const LINES={
   'Demon Knight':['Toasty. Do not tell the other demons.','It is warmer at home. Everything is on fire.','The horns are real. The scowl takes work.','I was promised chaos. There are daisies.'],
   'Gravity Weaver':['Three. Four. Five. Four. ...Head.','Up. Good. Now stay up.','Everything is falling. I only choose where.','That rock owes me money.'],
   'Mecha Tyrant':['Squeak found. Source: me.','Tyranny paused for maintenance.','Kneel. ...I cannot either. No knees.','Update ready. Remind me never.'],
-  'Chrono Thief':['Somebody took my purse! Oh. It was me.','I stole five minutes. Nobody noticed.','I will return it yesterday. Promise.','Time flies. I have the receipt.'],
+  'Chrono Thief':['Somebody took my purse! Oh. It was me.','I stole two minutes. Nobody noticed.','I will return it yesterday. Promise.','Time flies. I have the receipt.'],
   'Swarm Queen':['Bees! From the top. With feeling this time.','Who buzzed flat? I have all day.','Ten thousand children. Not one thank-you card.','Four hands, and nothing to do with any of them.'],
   'Ice Archmage':['Triple frost spin. The judges are frozen.','Nine point eight. I froze the last judge.','Chilly. Lovely. Perfect. Do not hug me.','I told an ice joke once. Frosty reception.'],
   'Deep Siren':['La la laaa... that usually sinks something.','Dry land. Terrible echo.','My hair has not been dry since I was nine.','The fish never ask me to be patient.'],
@@ -288,6 +289,10 @@ export function idlePose(name,id,t,o,S){const A=actOf(name,id);S.cm=NONE;S.k=1;S
   const k=K[i],u=cl((t-k.a)/k.s),was=i?K[i-1].on:0;mix(o,k.f,k.p,ease(k.x.e||0,u));
   if(k.x.w){const env=Math.min(1,(t-k.a)/.12,(k.b-t)/.12);for(const [n,a,f] of k.x.w)o[KEY_AT[n]]+=a*Math.sin(TAU*f*(t-k.a))*env}
   S.cm=k.x;S.k=u;S.two=k.two;return was+(k.on-was)*soft(cl((t-k.a)/Math.min(k.s,i?.3:.45)))}
+/* an act for the flat pictures (povFlat in src/pov.js): how high the body is, how it leans and turns, and where its arms point. o: what it fills */
+const FV=new Array(25).fill(0),FS={};
+export function idleFlat(name,id,t,o={}){const w=idlePose(name,id,t,FV,FS),v=k=>FV[KEY_AT[k]]*w,c=FS.cm||NONE,k=cl(FS.k),s=soft(k);o.up=v('up')+v('dz')+(c.hop?Math.sin(k*Math.PI)*c.hop:0);o.lean=v('ln');o.nod=v('hy');o.look=v('hz')+v('tw');o.r=[FV[0],FV[1]];o.l=[FV[3],FV[4]];o.on=w;o.aim=!!FS.aim;
+  o.spin=k<1&&c.spin?s*TAU*c.spin:0;o.roll=k<1&&(c.flip||c.roll)?s*TAU*(c.flip||c.roll):0;return o}
 /* the things that go with an act. D: put, hand and foot (above); k: world units for one of the body's. D.there(x, y): a spot on the
    ground of the act, as the body sees it from where it is now; D.then(s): where it stood s seconds in */
 const now={x:0,y:0,turn:0,walk:0},old={x:0,y:0,turn:0,walk:0};

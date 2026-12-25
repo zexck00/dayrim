@@ -1,19 +1,12 @@
-/* The stage bosses modelled anew (docs/VILLAGERS_MINIONS_BOSSES_PLAN.md, Z-284), one after another; the ones that are not here yet are in bosses.js. The bodies
+/* The first stage boss modelled anew (docs/VILLAGERS_MINIONS_BOSSES_PLAN.md, Z-284); the others are in boss-wild.js and boss-dark.js (Z-313). The bodies
    are made with the animals' tools (sculpt in beasts.js) and hang on joints, so a boss is two or three draws: its body, and the parts that light up by
    themselves. kit() in bosses.js still gives the frame (root, inner, motes) and poseBoss the motion every boss shares; M.pose adds its own.
    Same axes as bosses.js: x forward, y to the picture's left when it faces you, z up, one unit is one world pixel at size 1. */
-import {Bone} from '../vendor/three.module.js';
-import {sculpt,space,skinned,shade,blend} from './beasts.js';
+import {space} from './beasts.js';
 import {LITE} from './joined.js';
+import {TAU,clamp as cl,lerp as lp,fr,rnd,onBones,stepLegs} from './boss-tools.js';
 
-const TAU=Math.PI*2,sin=Math.sin,cos=Math.cos,ab=Math.abs,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lp=(a,b,k)=>a+(b-a)*k,fr=v=>v-Math.floor(v),rnd=i=>fr(sin(i*127.1+311.7)*43758.5453);
-const READY=new Map();
-/* parts: {name: build(B)}, every one a mesh of its own on the same joints (joints(B) makes them). Built once and shared; each body gets its own bones and materials */
-function onBones(M,key,joints,parts,r){const k0=key+(LITE.now?'~lite':'');let T=READY.get(k0);if(!T){T={geo:{}};for(const n in parts){const B=sculpt(LITE.now?.6:1);joints(B);parts[n](B);T.geo[n]=B.geo();T.list=T.list||B.bones.map(b=>({name:b.name,up:b.parent&&b.parent.isBone?B.id[b.parent.name]:-1,at:b.userData.at}))}READY.set(k0,T)}
-  const j={},bones=T.list.map(q=>{const b=new Bone();b.name=q.name;b.position.set(...q.at);j[q.name]=b;return b});T.list.forEach((q,i)=>(q.up<0?M.inner:bones[q.up]).add(bones[i]));
-  M.mat={};M.tris=0;const skin=[];for(const n in parts){const S=skinned(M.root,T.geo[n],bones,r);S.m.frustumCulled=false;S.m.renderOrder=10;M.vmats.push(S.mat);M.mat[n]=S.mat;skin.push(S);M.tris+=T.geo[n].index.count/3}
-  M.skins=skin;return j}
-
+const sin=Math.sin,cos=Math.cos,ab=Math.abs;
 /* ---------- 1. Crystal Scurrier: a spider whose crystals have broken out of its own shell. Raw flesh shows where the shell split, light runs in the cracks, and
    those it caught are still stuck between the crystals. The crystals on its back fly up in Shard Storm and grow back ---------- */
 const SC={ink:0x170a2a,dark:0x2a1450,shell:0x43207c,lit:0x6436ac,flesh:0x7c1846,raw:0xb0305e,wet:0xe0648c,vein:0xff6ad8,hot:0xffc8f4,bone:0xcfc4a4,boneD:0x8e8264,eye:0xff5ec8},
@@ -23,7 +16,7 @@ const SC={ink:0x170a2a,dark:0x2a1450,shell:0x43207c,lit:0x6436ac,flesh:0x7c1846,
 /* its great crystals: where each stands on the back, how long and wide, how far it leans to the side and back */
 const SC_BACK=[[-9,0,41,60,11,0,-.1],[-7,10,40,51,9.4,-.46,-.06],[-7,-10,40,48,9.4,.5,-.04],[-9,16,36,41,7.4,-.95,-.04],[-9,-16,36,42,7.4,.92,-.1],[-21,6,40,45,8.6,-.22,-.5],[-21,-8,39,41,8,.36,-.56],[-25,14,34,30,6.4,-.84,-.62],[-25,-14,34,29,6.4,.86,-.58],[-32,0,34,33,7,0,-1],[2,6,41,30,6,-.36,.2],[2,-7,41,28,5.8,.42,.22],[6,0,41,27,5.4,.02,.3],[2,14,36,24,4.8,-1.08,.24],[2,-14,36,25,4.8,1.12,.22]];
 const SC_LEG={l1:32,l2:50,z:30,D:46};
-export function scurrier(M,stepLegs){const {motes}=M.J,I=M.inner,few=LITE.now;M.H=96;M.stride=40;
+export function scurrier(M){const {motes}=M.J,I=M.inner,few=LITE.now;M.H=96;M.stride=40;
   const LEGS=[];for(const s of [1,-1])for(let j=0;j<4;j++)LEGS.push({x:15-j*9.5,y:s*13,z:SC_LEG.z,yaw:s*(.5+j*.62),l1:SC_LEG.l1+(j===1||j===2?-3:0),l2:SC_LEG.l2+(j===3?4:0),D:SC_LEG.D+(j===0?6:j===3?5:0),ph:((j+(s>0?0:1))%2)*Math.PI+j*.4,lift:9,swing:.22,j,s,n:(s>0?'l':'r')+j});
   const S=space([0,0,0],[0,0,0],1),joints=B=>{const b=B.bone;b('body',null,[0,0,0]);b('head','body',[19,0,29]);b('fangL','head',[33,5.7,22.5]);b('fangR','head',[33,-5.7,22.5]);b('maw','head',[26.2,0,20.5]);
     SC_BACK.forEach((c,i)=>b('cry'+i,'body',[c[0],c[1],c[2]]));for(const o of LEGS){b('hip'+o.n,'body',[o.x,o.y,o.z]);b('th'+o.n,'hip'+o.n,[o.x,o.y,o.z]);b('kn'+o.n,'th'+o.n,[o.x+o.l1,o.y,o.z])}};

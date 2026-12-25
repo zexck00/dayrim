@@ -13,15 +13,16 @@
    boarded ceiling under the slates, a back door in the north wall, and in its north-east corner the way into the tower.
    Drawing only: the stations open the haven's own menus (effects3d.js vxSafe). */
 import {BufferGeometry,BufferAttribute,Group,Mesh,MeshLambertMaterial} from '../vendor/three.module.js';
-import {joinMat,veilMat,PVW} from './joined.js';
+import {joinMat,veilMat,PVW,LITE} from './joined.js';
 import {rigBase,CHAR_GLOW} from './voxel.js';
 import {weld} from './animals.js';
 import {GROUND,thinMaterial} from './weather.js';
-import {FLU,flameBunch} from './fires.js';
+import {FLU} from './fires.js';
+import {F3,solidBunch} from './flame3d.js';
 import {potGeo} from './potions.js';
-/* A fire on something that holds it (a wall iron, a bowl, a candle): the owner's inferno flame in both castles (his request, 2026-12-22), and the old
-   blocks until his picture has loaded. s: the size of the old block, whose foot is where the flame stands. */
-const inferno=(M,g,x,y,z,s)=>{const B=M.bunch||(M.bunch=new Map());let f=B.get(g);if(!f){f=flameBunch(g);B.set(g,f);M.flames.push(f);const d=M.dispose;M.dispose=()=>{d();f.dispose()}}f.userData.add(x,y,z-s*.6,s*(s>12?2.5:s>4.5?2.9:2.3),'inferno',s>12?'dance':'idle',M.flames.length*.37%3)};
+/* A fire on something that holds it (a wall iron, a bowl, a candle): the owner's inferno flame in both castles (his request, 2026-12-22), since
+   2026-12-25 the sculpted 3D one of his package (flame3d.js); the old blocks until his pictures have loaded. A candle and a phone get the thinner one. s: the size of the old block, whose foot is where the flame stands. */
+const inferno=(M,g,x,y,z,s)=>{const B=M.bunch||(M.bunch=new Map());const thin=LITE.now||s<4.5;let q=B.get(g);if(!q)B.set(g,q=[]);let f=q[thin?1:0];if(!f){f=q[thin?1:0]=solidBunch(g,48,thin);M.flames.push(f);const d=M.dispose;M.dispose=()=>{d();f.dispose()}}f.userData.add(x,y,z-s*.6,s*(s>12?2.5:s>4.5?2.9:2.3),'inferno',s>12?'dance':'idle',M.flames.length*.37%3)};
 
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hash=(a,b)=>{const q=Math.sin(a*12.9898+b*78.233)*43758.5453;return q-Math.floor(q)};
@@ -261,7 +262,7 @@ export function poseHouse(M,h,t){M.root.position.set(h.x,h.y,0);M.root.rotation.
   M.veil.opacity+=((h.inside?.1:.34+.4*(h.dark||0))-M.veil.opacity)*ease(4);
   poseFlames(M,t);
   for(const {g,s} of M.icons){const on=h.station===s.k,sc=on?1.9:1.4;g.visible=!!h.inside;g.position.z=(h.shut?62:48)+Math.sin(t*2.2+s.x)*2.5;g.rotation.z=t*(on?2.4:1.1);g.scale.setScalar(g.scale.x+(sc-g.scale.x)*ease(8))}}
-const poseFlames=(M,t)=>{for(let i=0;i<M.flames.length;i++){const f=M.flames[i];f.visible=!!f.userData.flame===FLU.ready;if(!f.userData.flame&&f.visible)f.scale.set(1,1,.75+.4*Math.abs(Math.sin(t*(9+i%3)+i*1.7)))}};
+const poseFlames=(M,t)=>{for(let i=0;i<M.flames.length;i++){const f=M.flames[i];f.visible=!!f.userData.flame===(FLU.ready||F3.ready);if(f.userData.turn)f.userData.turn();if(!f.userData.flame&&f.visible)f.scale.set(1,1,.75+.4*Math.abs(Math.sin(t*(9+i%3)+i*1.7)))}};
 /* ---- The watchtowers (owner requests 2026-12-13 and 2026-12-22): a round, hollow stone shaft with a doorway at its foot. Inside, a ladder on the
    wall across from the door climbs past slit windows and torches, through a hatch, to a platform in the open air with a parapet, fire
    baskets, a flag and a lookout's glass (villains: a raven). There is no ladder outside any more. lone: it stands by itself in a corner of

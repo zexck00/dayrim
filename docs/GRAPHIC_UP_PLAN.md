@@ -527,7 +527,7 @@ These follow my reading of the list. Each one is easy to change.
 - **Holding left click zooms:** a little closer after 0.5 s, through the sights after 1.2 s. Casters and the Gunslinger's two guns get only the first step.
 - **Second and third clicks** are stronger only for melee. Shooters and casters get other moves with the same damage.
 - **10% smaller** means the bodies, and the camera's height and tilt. The camera's distance stays, or the hero would look as big as before.
-- **Idle acts** start after five minutes, only on your own screen. They wait while enemies are near.
+- **Idle acts** start after two minutes (five until 2026-12-25), only on your own screen. They wait while enemies are near.
 - **In POV the castle's walls stop shots.** In the other views shots still pass over them.
 - **On the watchtower nothing can hurt you**, and enemies you hit from there run away for 6 seconds. Close-range powers don't reach the ground. In the Swarm the ladder is shut during a wave.
 

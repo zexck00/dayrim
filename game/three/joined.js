@@ -151,7 +151,7 @@ export function joinRig(M,key){
      swaying on the move; the blocks are what is drawn until his picture has loaded. A small one inside another (n under 10) is only blocks. */
   const flame=(pa,x,y,z,o={})=>{const n=o.n||12,r=o.r||2,H=o.h||9,s=o.s||2.6,cols=o.cols||[0xffc858,0xff9a30,0xff641c,0xc03018],sp=o.sp||1.7;if(n>=10){const f=flameMesh(pa,x,y,z-H*.12,H*1.3,flameOf(cols[cols.length>>1]),'idle',rnd(n+x+z)*3);(M.vmeshes||(M.vmeshes=[])).push({material:{dispose(){}},dispose:f.dispose});
       // the flame in the hand that pulls the string of the watcher's bow (bow.js) dies down while it pulls
-      const pull=pa===M.armL||pa===M.hdL,A=f.geometry.attributes.aA;let k=1;
+      const pull=pa===M.armL||pa===M.hdL||pa.parent===M.hdL,A=f.geometry.attributes.aA;let k=1;
       live.push((h,t)=>{const b=pull&&M.wpnG&&M.wpnG.userData,q=b&&b.spare?1-b.k:1;if(q!==k){k=q;A.setW(0,H*1.3*k);A.needsUpdate=true}f.visible=FLU.ready&&k>.05&&!(h.fp&&(pa===M.armL||pa===M.armR));/* a fire on the shoulder is not in front of its own eyes */if(FLU.ready)f.userData.set(h.still?'idle':h.atk||h.anim==='attack'||h.anim==='cast'||h.anim==='charge'||h.anim==='beam'?'flare':h.moving?'sway':'idle',t)})}
     return motes(pa,n,(i,t,q)=>{const u=fr(t*sp+i/n+rnd(i)*.2),a=i*2.4+t*2,w=r*(1-u)*(.5+rnd(i+9)*.7);q.x=x+Math.cos(a)*w+(o.dx||0)*u*H;q.y=y+Math.sin(a)*w+(o.dy||0)*u*H;q.z=z+u*H;q.s=s*(1-u*.85)*(.6+rnd(i+4)*.6);q.c=cols[Math.min(cols.length-1,Math.floor(u*cols.length))]},{off:1})};
   /* strings, wires and lightning between two points given in the body's own frame: set(i,a,b,width) */
@@ -167,7 +167,7 @@ export function joinRig(M,key){
   /* the arm as the hand has it: with an elbow (women.js) the forearm's turn is in it */
   const held=a=>a===M.armR&&M.hdR||a===M.armL&&M.hdL||a,carried=(a,out)=>{out.copy(a.quaternion);const e=a===M.armR?M.elR:a===M.armL?M.elL:0;return e?out.multiply(e.quaternion):out};
   const grip=(a,o={})=>{const G=g(held(a),o.x===undefined?1:o.x,o.y||0,o.z===undefined?-13.6:o.z),c=new Quaternion().setFromEuler(new Euler(...(o.carry||[0,0,0])));grips.push({G,a,c,o,k:0,s:STRIKE[o.strike||'along']});if(o.pv>0)G.visible=false;return G};
-  const stance=(L,R)=>{M.stance={L,R}};
+  M.grip=grip;const free=pa=>{const o=g(pa,0,0,0);(M.loose||(M.loose=[])).push(o);return o};const stance=(L,R)=>{M.stance={L,R}};
   const QA=new Quaternion(),QB=new Quaternion(),QC=new Quaternion(),QD=new Quaternion(),VA=new Vector3(),VB=new Vector3(),VC=new Vector3();
   const clear=q=>{VA.set(q.o.x===undefined?1:q.o.x,q.o.y||0,q.o.z===undefined?-13.6:q.o.z);at(held(q.a),VA.x,VA.y,VA.z,VB);carried(q.a,QC);for(let o=q.a.parent;o&&o!==M.root;o=o.parent)QC.premultiply(o.quaternion);
     VA.set(0,0,q.o.strike==='blade'?-1:1).applyQuaternion(QA).applyQuaternion(QC);const z=(2.4-VB.z)/q.o.reach;if(VA.z>=z||z>=.98)return;
@@ -186,10 +186,10 @@ export function joinRig(M,key){
     // the character screen has no fight behind it, only the attack's progress
     let act=h.act,u=h.u||0;if(act===undefined){if(h.anim==='attack'){act=(h.q||0)<.2?'wind':'hit';u=act==='wind'?1:((h.q||0)-.2)/.8}else if(h.anim==='cast')act='cast';else if(h.anim==='charge'){act='hold';u=h.chg||0}}
     if(down||!mo)act=null;
-    // five minutes without a key, in third person: an act of its own (idle.js). A key ends it: the pose fades, and a spin or a flip is finished quickly
+    // two minutes without a key: an act of its own (idle.js). A key ends it: the pose fades, and a spin or a flip is finished quickly
     const rest=act==='idle';let show=0;if(rest){show=h.idle?idlePose(who,h.idle.id,h.idle.t,V1,IS):0;M.tum=show&&(IS.cm.hop||IS.cm.spin||IS.cm.flip||IS.cm.roll)?{cm:IS.cm,k:IS.k}:null}else if(M.tum&&(act||(M.tum.k+=M.dt*6)>=1))M.tum=null;if(act){M.aimW=!rest||IS.aim;M.rest=rest}
     // third person: the second and third click have moves of their own, with legs, hops, turns and flips (COMBO_MOVES in moves.js)
-    const go=act==='wind'||act==='hit',cm=h.cs>0&&go&&mo===mo0?comboOf(who,h):null,mv=cm||go&&PVW.on&&!h.act0&&M.mine!==false&&POV_FIRST[who]||mo;if(act&&cm)M.cmLast=cm;
+    const go=act==='wind'||act==='hit',cm=h.cs>0&&go&&mo===mo0?comboOf(who,h):null,mv=cm||go&&PVW.on&&!h.act0&&M.mine!==false&&!M.worn&&POV_FIRST[who]||mo;if(act&&cm)M.cmLast=cm;
     const fast=act==='hit'||!!cm,want=rest?show:act?movePose(mv,act,u,t,V1):0,flip=mv&&mv.swap&&(h.n||0)%2===1&&(act==='wind'||act==='hit');
     if(flip){for(let i=0;i<3;i++){const r=V1[i],l=V1[3+i];V1[i]=i===1?l:-l;V1[3+i]=i===1?r:-r}V1[9]*=-1;const x=V1[13];V1[13]=V1[14];V1[14]=x;V1[16]*=-1}
     if(want){if(first||rest||M.mv<.03)for(let i=0;i<MOVE_ROW;i++)V0[i]=V1[i];else{const k=e(fast?48:15);for(let i=0;i<MOVE_ROW;i++)V0[i]+=(V1[i]-V0[i])*k}}
@@ -233,7 +233,7 @@ export function joinRig(M,key){
       if(q.o.hang){const s=Math.sin(t*2.1)*.1+M.flow*Math.sin(t*9)*.14-M.burst*.5;QA.multiply(QB.setFromEuler(E.set(Math.sin(t*1.6)*.12,s,0)))}
       if(q.o.up||q.o.hang){carried(q.a,QB).invert();QA.premultiply(QB)}if(q.s)QA.slerp(q.s,q.k);
       // a flail (hang and pv) flies out along the swing while the blow lasts, and drops back
-      const sw=q.o.hang?q.o.pv>0?M.mv*Math.min(1,M.burst*1.8):0:M.mv;if(own&&sw&&q.s&&!(h.act==='stun'||h.act==='scared')&&M.aimW!==false){carried(q.a,QB).invert().multiply(q.a===M.armR?QW:QL);QB.multiply(q.s);QA.slerp(QB,sw)}
+      const sw=q.o.hang?q.o.pv>0||q.o.flail?M.mv*Math.min(1,M.burst*1.8):0:M.mv;if(own&&sw&&q.s&&!(h.act==='stun'||h.act==='scared')&&M.aimW!==false){carried(q.a,QB).invert().multiply(q.a===M.armR?QW:QL);QB.multiply(q.s);QA.slerp(QB,sw)}
       if(q.o.reach&&(q.k>.01||M.mv>.01)&&!down)clear(q);q.G.quaternion.copy(QA);
       // fp: how first person holds it: k smaller, x y z moved, rz turned to its holder; halfway back while guarding
       const f1=q.o.fp;if(f1&&(h.fp||q.f1)){q.f1=!!h.fp;const u=h.fp?h.anim==='guard'?.5:1:0;q.G.scale.setScalar(1+((f1.k||1)-1)*u);q.G.position.set((q.o.x===undefined?1:q.o.x)+(f1.x||0)*u,(q.o.y||0)+(f1.y||0)*u,(q.o.z===undefined?-13.6:q.o.z)+(f1.z||0)*u);if(u&&f1.rz)q.G.rotateZ(f1.rz)}
@@ -243,4 +243,4 @@ export function joinRig(M,key){
   M.join=()=>{bake();let i=0;const mesh=(map,kind,mat)=>map.forEach((l,pa)=>{const k=key+(LITE.now?'~lite':'')+'|'+kind+(i++);let geo=GEO.get(k);if(!geo){geo=joinGeo(l,M.tone,SMOOTH.who.has(String(key).replace(/-$/,'')));GEO.set(k,geo)}const m=new Mesh(geo,mat);m.castShadow=kind==='s';pa.add(m)});
     mesh(lists,'s',opaque);if(veils.size){const v=veilMat(M.veilO||.62);mats.push(v);mesh(veils,'v',v)}(M.vmats||(M.vmats=[])).push(opaque);M.boxes=0;lists.forEach(l=>{M.boxes+=l.length});lists.clear();veils.clear();
     const kill=M.dispose;M.dispose=()=>{kill();mats.forEach(m=>m.dispose())}};
-  return{M,p,A,g,I,get H(){return M.head},get L(){return M.armL},get R(){return M.armR},aura,live,veil,pix,hull,cape,robe,sleeve,arm,hood,fix,light:!!LITE.now,skull,motes,flame,ropes,rod,at,grip,stance,own:(...n)=>own.push(...n),eyes:(...c)=>{M.eyeCols=c},lerp,fr,rnd,v3:(x,y,z)=>new Vector3(x,y,z)}}
+  return{M,p,A,g,I,get H(){return M.head},get L(){return M.armL},get R(){return M.armR},aura,live,veil,pix,hull,cape,robe,sleeve,arm,hood,fix,light:!!LITE.now,skull,motes,flame,ropes,rod,at,grip,loose:free,stance,own:(...n)=>own.push(...n),eyes:(...c)=>{M.eyeCols=c},lerp,fr,rnd,v3:(x,y,z)=>new Vector3(x,y,z)}}

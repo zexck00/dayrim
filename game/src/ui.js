@@ -1,6 +1,6 @@
 /* ---------- Sheet, menus, input and main loop ---------- */
 const achievementQueue=[];let achievementTimer=0;
-function showAchievement(id){const a=ACHIEVEMENTS.find(x=>x.id===id);if(!a)return;achievementQueue.push(a);if(achievementTimer)return;const next=()=>{const item=achievementQueue.shift(),box=$('achievement-toast');if(!item){box.hidden=true;achievementTimer=0;return}$('achievement-name').textContent=item.n;box.hidden=false;achievementTimer=setTimeout(next,3500)};next()}
+function showAchievement(id){const a=ACHIEVEMENTS.find(x=>x.id===id);if(!a)return;achievementQueue.push(a);if(achievementTimer)return;const next=()=>{const item=achievementQueue.shift(),box=$('achievement-toast');if(!item){box.hidden=true;achievementTimer=0;return}$('achievement-name').textContent=item.n;box.hidden=false;sfx('award');achievementTimer=setTimeout(next,3500)};next()}
 achievementNotice=(p,id)=>{if(G.p===p)showAchievement(id)};
 
 function renderStats(){const p=G.p,s=p.s;
@@ -46,7 +46,8 @@ function setMode(m){
   if(m==='clear'&&G.story&&!G.story.over){storyOutro();return}
   setTimeout(()=>{menuMusic();gameAmbience()},0);
   /* a lost connection, a new stage or the victory card ends a talk that is still open, or its box would stay and swallow every later talk */
-  if(DLG.on){DLG.on=false;DLG.done=null;$('dlg').hidden=true}
+  if(DLG.on){dlgHush();DLG.on=false;DLG.done=null;$('dlg').hidden=true}
+  if((m==='menu'||m==='pause')&&G.mode==='play'&&!document.hidden)sfx('menu');
   resetTouch();G.mode=m;mouse.left=mouse.right=false;keys.clear();const ov=$('ov'),c=$('card');
   $('touch').hidden=!(touchMode&&m==='play');$('screen').classList.toggle('touch-playing',touchMode&&m==='play');$('screen').classList.toggle('fingers',touchMode);$('screen').classList.toggle('relaxing',!!G.relax);$('screen').classList.toggle('playing',m!=='title');
   if(m==='play'){ov.hidden=true;return}$('story-act').hidden=true;
@@ -56,7 +57,7 @@ function setMode(m){
   else if(netOn()&&netOverlay(m,c))return;
   else if(m==='pause'&&G.relax){gameCard(c,'pause',{kicker:TXT.pauseK,title:TXT.pause,line:'Relax mode. Take your time.',buttons:'<button class="go" id="go" type="button">'+TXT.resume+'</button>'+'<button class="ghost" id="rxset" type="button">Settings and views</button>'+'<button class="ghost" id="tomenu" type="button">'+TXT.toMenu+'</button>'});$('go').onclick=()=>setMode('play');$('rxset').onclick=()=>setMode('menu');$('tomenu').onclick=returnToMenu}
   else if(m==='pause'){gameCard(c,'pause',{kicker:TXT.pauseK,title:TXT.pause,line:(G.story?esc(storyTitle()):'Stage '+G.stage+' · '+esc(STAGES[G.stage-1].n))+'. '+TXT.pauseLine,chips:[['Level',G.p.lvl],['Gold',Math.floor(G.p.gold)],['Foes slain',G.p.kills||0]],buttons:'<button class="go" id="go" type="button">'+TXT.resume+'</button><button class="ghost" id="tomenu" type="button">'+TXT.toMenu+'</button>'});$('go').onclick=()=>setMode('play');$('tomenu').onclick=returnToMenu}
-  else if(m==='dead'){gameCard(c,'dead',{kicker:TXT.deadK,title:TXT.dead,line:esc(fullName(G.p.char))+' '+TXT.deadLine(G.story),chips:[['Gold lost','20%'],['Stage',G.stage],['Level',G.p.lvl]],buttons:'<button class="go" id="go" type="button">'+TXT.wake+'</button><button class="ghost" id="tomenu" type="button">'+TXT.toMenu+'</button>'});$('tomenu').onclick=returnToMenu;$('go').onclick=()=>{const p=G.p;enterStage(G.stage,true);p.hp=p.s.maxHp;p.mana=p.s.maxMana;p.fastT=p.magicT=0;setMode('play')}}
+  else if(m==='dead'){gameCard(c,'dead',{kicker:TXT.deadK,title:TXT.dead,line:esc(fullName(G.p.char))+' '+TXT.deadLine(G.story),chips:[['Gold lost','20%'],['Stage',G.stage],['Level',G.p.lvl]],buttons:'<button class="go" id="go" type="button">'+TXT.wake+'</button><button class="ghost" id="tomenu" type="button">'+TXT.toMenu+'</button>'});$('tomenu').onclick=returnToMenu;$('go').onclick=()=>{const p=G.p;enterStage(G.stage,true);p.hp=p.s.maxHp;p.mana=p.s.maxMana;p.fastT=p.magicT=0;setMode('play');sfx('revive_done')}}
   else if(m==='clear'&&G.story)storyCard(c);
   else if(m==='clear'){const n=G.stage,last=n>=10,hero=factionOf(G.p.char)==='hero';
     if(last)gameCard(c,'win',{kicker:TXT.legendK,title:hero?TXT.legendHero:TXT.legendVillain,line:TXT.legendLine,chips:[['Level',G.p.lvl],['Defeated',G.p.kills],['Hero',esc(fullName(G.p.char))]],buttons:'<button class="go" id="go" type="button">'+TXT.keepPlaying+'</button>'});
@@ -76,6 +77,21 @@ function upgradeSummary(w,n){if(w.m==='shoot'){const u=GUN_UP[n];return u.angles
 function lvIcon(el,id,lv){const N=112,sp=SPECS[G.p.char]||{},t=document.createElement('canvas');t.width=t.height=N;const q=t.getContext('2d',{willReadFrequently:true}),w=id==='fists'?'fist':id;drawWeaponSprite(q,w,56,56,UPRIGHT_W.has(w)?1.95:-.8,id===sp.w?sp.wc:undefined,sp.s||'#d9ac83',false,lv);
   const d=q.getImageData(0,0,N,N).data;let x0=N,y0=N,x1=-1,y1=-1;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(d[(y*N+x)*4+3]>60){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}if(x1<x0)return;
   const g=el.getContext('2d'),S=el.width,n=Math.max(x1-x0,y1-y0)+3,k=Math.min(4,S/n>=2?Math.floor(S/n):S/n);g.imageSmoothingEnabled=false;g.clearRect(0,0,S,S);g.drawImage(t,x0,y0,x1-x0+1,y1-y0+1,(S-(x1-x0+1)*k)/2,(S-(y1-y0+1)*k)/2,(x1-x0+1)*k,(y1-y0+1)*k)}
+/* In Voxel the Weapons tab shows the weapon as it is in the hand (owner 2026-12-25: "yes show new weapon"): its 3D model at that level, drawn by the character preview. Drawn once each,
+   a few at a time, and only what is on the screen, so a weapon's file is fetched when its card is looked at. The flat picture stands in where there is no model or its file takes long */
+const LVP3={pic:new Map(),jobs:[],t:0,S:192,keep:160,back:0x15171a};
+function lvShow(el,id,lv){if(!VX.on||!FX3.mod||PV3.failed||!SPECS[G.p.char]){lvIcon(el,id,lv);return}const key=G.p.char+'|'+id+'|'+lv,c=LVP3.pic.get(key);el.classList.add('v3');
+  if(c)lvPaint(el,c);else{LVP3.jobs.push({el,id,lv,key,char:G.p.char,at:performance.now()});if(!LVP3.t)LVP3.t=setTimeout(lvDraw,0)}}
+function lvPaint(el,c){const n=Math.min(LVP3.S,Math.round((el.clientWidth||64)*Math.min(2,window.devicePixelRatio||1)));el.width=el.height=n;const g=el.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(c,0,0,n,n)}
+function lvModel(j){const sp=SPECS[j.char],own=j.id===weaponOf(j.char),wc=j.id===sp.w?sp.wc:undefined,h=pv3State(j.char,.01).h[0];
+  return PV3.pv.weapon(Object.assign(h,{uid:'shop',weapon:j.id,own,wc,wart:vxWeaponArt(j.id,wc,sp.s,j.lv),wl:j.lv,offArt:j.id==='shield'?vxWeaponArt('glowsword','#d9a22a',sp.s,j.lv):null,moving:false,atk:false}),LVP3.S,LVP3.back)}
+function lvDraw(){LVP3.t=0;const t0=performance.now(),flat=j=>{j.el.classList.remove('v3');lvIcon(j.el,j.id,j.lv)};let idle=true;pv3Load();
+  LVP3.jobs=LVP3.jobs.filter(j=>{if(!j.el.isConnected)return false;const r=j.el.getBoundingClientRect();if(!r.width||r.bottom<-150||r.top>innerHeight+150||performance.now()-t0>10)return true;if(PV3.failed){flat(j);return false}
+    let c;if(PV3.pv)try{c=lvModel(j)}catch(e){console.warn('Weapon picture off',e);c=null}
+    if(c===undefined){if(!j.flat&&performance.now()-j.at>1500){j.flat=1;flat(j)}return true}
+    if(!c){flat(j);return false}
+    idle=false;const k=document.createElement('canvas');k.width=k.height=LVP3.S;k.getContext('2d').drawImage(c,0,0);LVP3.pic.set(j.key,k);if(LVP3.pic.size>LVP3.keep)LVP3.pic.delete(LVP3.pic.keys().next().value);j.el.classList.add('v3');lvPaint(j.el,k);return false});
+  if(LVP3.jobs.length)LVP3.t=setTimeout(lvDraw,idle?120:16)}
 function weaponEffect(id,w){if(PIERCING_WEAPONS.has(id))return 'Shots pierce one additional enemy.';if(w.m==='shield')return 'Bash interrupts ordinary enemy wind-ups.';if(w.m==='heal')return 'A hit restores 2% life to one nearby ally, once per second.';return ''}
 function weaponTier(n){return '<span class="weapon-tier"><span class="weapon-pips" aria-hidden="true">'+Array.from({length:MAX_WEAPON_TIER},(_,i)=>'<i class="'+(n>i?'on':'')+(n===i+1?' now':'')+'" style="--lv:'+LV_INK(i+1)+'"></i>').join('')+'</span><b>Level '+n+' of '+MAX_WEAPON_TIER+'</b></span>'}
 /* a level's colour, light enough to read on the dark menu */
@@ -83,10 +99,10 @@ const LV_INK=n=>n===9?'#c98aff':n===8?'#ff6a7a':WEAPON_LV[n]?WEAPON_LV[n].a:'#c8
 /* One weapon in the Weapons tab: it now and at its next level, the ten looks to come, what it does, and the button (Z-222) */
 function weaponCard(id,name,line,lv,gains,cost,gold,safe,o={}){const L=WEAPON_LV[lv],X=WEAPON_LV[lv+1],reason=upgradeReason(lv,safe,cost,gold),pic=(n,c,s)=>'<canvas class="'+c+'" width="'+s+'" height="'+s+'" data-icon="'+id+'" data-lv="'+n+'" aria-hidden="true"></canvas>';
   return '<div class="lv-card'+(o.on?' in-hand':'')+'" style="--lv:'+LV_INK(lv)+';--nx:'+LV_INK(Math.min(lv+1,MAX_WEAPON_TIER))+'"><div class="lv-head"><div class="lv-now">'+pic(lv,'lv-pic',96)+'</div><div class="lv-text"><strong>'+esc(name)+'</strong><b class="lv-name">'+(L?L.n:'Plain')+'</b><span>'+line+'</span>'+weaponTier(lv)+'<span>Now: '+gains(lv)+'</span>'+(o.effect?'<span class="weapon-effect">'+(lv>=2?'Effect: ':'From level 2: ')+o.effect+'</span>':'')+'</div>'+
-    '<div class="lv-btns">'+(o.equip?'<button type="button" class="buy" data-weapon="'+id+'"'+(o.on?' disabled':'')+'>'+(o.on?'In hand':'Equip')+'</button>':'')+'<button type="button" class="buy" data-upgrade="'+(o.up||id)+'"'+(!safe||!cost||gold<cost?' disabled':'')+'>'+(cost?'Upgrade '+cost+' gold':'Highest level')+'</button></div></div>'+
+    '<div class="lv-btns">'+(o.equip?'<button type="button" class="buy" data-weapon="'+id+'"'+(o.on?' disabled':'')+'>'+(o.on?'In hand':'Equip')+'</button>':'')+'<button type="button" class="buy" data-upgrade="'+(o.up||id)+'"'+(!safe||!cost||gold<cost?' disabled':'')+'>'+(cost?'Upgrade '+commas(cost)+' gold':'Highest level')+'</button></div></div>'+
     (X?'<div class="lv-next">'+pic(lv+1,'lv-pic small',64)+'<div><b>Next: level '+(lv+1)+', '+X.n+'</b><span>'+X.d+'</span><span>'+gains(lv+1)+'</span></div></div>':'')+
     '<div class="lv-row" role="list" aria-label="The ten levels">'+Array.from({length:MAX_WEAPON_TIER},(_,i)=>'<span role="listitem" class="lv-step'+(lv>i?' got':'')+(lv===i+1?' now':'')+'" style="--lv:'+LV_INK(i+1)+'" title="Level '+(i+1)+', '+WEAPON_LV[i+1].n+': '+esc(WEAPON_LV[i+1].d)+'">'+pic(i+1,'lv-pic tiny',48)+'<i>'+WEAPON_LV[i+1].n+'</i></span>').join('')+'</div>'+(reason?'<span class="weapon-reason">'+reason+'</span>':'')+'</div>'}
-function upgradeReason(n,safe,cost,gold){if(!cost)return 'This is the highest level.';if(!safe)return 'Go to the safehouse or the barracks to upgrade.';if(gold<cost)return 'Need '+Math.ceil(cost-gold)+' more gold.';return ''}
+function upgradeReason(n,safe,cost,gold){if(!cost)return 'This is the highest level.';if(!safe)return 'Go to the safehouse or the barracks to upgrade.';if(gold<cost)return 'Need '+commas(Math.ceil(cost-gold))+' more gold.';return ''}
 /* Keep the open progress menu in sync with authoritative online updates. */
 let GM_TAB=null;/* the tab the menu was last drawn with */
 function refreshProgressMenu(){const ov=$('ov'),scroll=ov.scrollTop,active=document.activeElement,key=active&&active.dataset&&(active.dataset.upgrade!==undefined?['upgrade',active.dataset.upgrade]:active.dataset.weapon!==undefined?['weapon',active.dataset.weapon]:active.dataset.skill!==undefined?['skill',active.dataset.skill]:active.dataset.boon!==undefined?['boon',active.dataset.boon]:null);renderMenu();ov.scrollTop=scroll;if(key){const b=[...$('card').querySelectorAll('[data-'+key[0]+']')].find(x=>x.dataset[key[0]]===key[1]);if(b&&!b.disabled)b.focus({preventScroll:true})}}
@@ -98,7 +114,7 @@ function renderMenu(){if(G.relax){relaxMenu();return}
   if(G.pvp&&menuTab!=='controls')menuTab='settings';
   let body='';
   if(menuTab==='skills'){const aura=auraOf(p),team=TEAM_ABILITY[archKey(p.char)],boon=p.boonPending?'<div class="boons"><p class="mhead">Checkpoint boon: choose one for this run.</p><button class="boon" type="button" data-boon="wide"'+((p.runBoons.wide||0)>=3?' disabled':'')+'><strong>Safer dodge</strong><span>Longer dodge protection.</span></button><button class="boon" type="button" data-boon="opening"'+((p.runBoons.opening||0)>=3?' disabled':'')+'><strong>Longer opening</strong><span>Dodged brute attacks stay open longer.</span></button></div>':'';const ab=abilityOf(p);body=boon+(ab?'<p class="mhead">Ability (C): <b>'+abilityTitle(ab)+'</b> · '+ab.d+' '+ABILITY_HOW+'</p>':'')+'<p class="mhead">Team ability (G): <b>'+team.n+'</b> · '+team.d+'</p><p class="mhead">Aura: <b>'+aura.n+'</b> · '+aura.d+' for you and nearby allies.</p><p class="mhead">Element: <b>'+ELEMENT[p.char]+'</b>. Different players combine statuses for reactions; other pairs resonate. Alone, a second hit triggers weaker resonance.</p><p class="mhead">Skill points: <b>'+p.sp+'</b>. You earn 1 per level and 2 per boss.</p>'+SKILL_GROUPS.map(([name,ids])=>'<h3 class="skill-group">'+name+'</h3>'+ids.map(id=>{const s=SKILLS.find(x=>x.id===id),r=p.skills[id]||0,full=r>=s.max;return'<div class="mrow skill-row"><div><strong>'+s.n+'</strong><span>'+s.d+'</span><span>Now: '+skillValue(s,r)+(full?'':' · Next: '+skillValue(s,r+1))+'</span><span class="skill-progress" role="progressbar" aria-label="'+s.n+' rank" aria-valuemin="0" aria-valuemax="'+s.max+'" aria-valuenow="'+r+'"><i style="width:'+(100*r/s.max)+'%"></i></span></div><em>'+r+'/'+s.max+'</em><button type="button" class="buy" data-skill="'+s.id+'"'+(p.sp<=0||full?' disabled':'')+'>'+(full?'Max':p.sp<=0?'No points':'Train')+'</button></div>'}).join('')).join('')}
-  else if(menuTab==='weapons'){const gold=Math.floor(p.gold),intro='<p class="mhead">Gold: <b>'+gold+'</b>. Every weapon has ten levels, each with its own look. Upgrade at the safehouse or the barracks.</p>';
+  else if(menuTab==='weapons'){const gold=Math.floor(p.gold),intro='<p class="mhead">Gold: <b>'+commas(gold)+'</b>. Every weapon has ten levels, each with its own look, and each costs more than the last. Upgrade at the safehouse or the barracks.</p>';
     if(kitOf(p)){const lv=upgradeLevel(p,'signature'),cost=upgradeCost(lv);body=intro+weaponCard('fists','Signature moves','Small, moderate and special moves',lv,n=>'Damage +'+Math.round((MELEE_UP[n]-1)*100)+'%',cost,p.gold,safe,{up:'signature'})}
     else body=intro+[p.weapon,...p.weapons.filter(id=>id!==p.weapon)].filter(id=>p.weapons.includes(id)).map(id=>{const w=WEAPONS[id],lv=upgradeLevel(p,id);return weaponCard(id,w.n,METHODS[w.m].n+' · power '+w.p,lv,n=>upgradeSummary(w,n),upgradeCost(lv),p.gold,safe,{on:id===p.weapon,equip:1,effect:weaponEffect(id,w)})}).join('')}
   else if(menuTab==='achievements'){const earned=ACHIEVEMENTS.filter(a=>(p.achievements||{})[a.id]).length,view=G.swarm&&p.swarmSave?Object.assign({},p.swarmSave,{achievements:p.achievements,swarmBest:p.swarmBest}):p;body='<p class="mhead">'+earned+' / '+ACHIEVEMENTS.length+' unlocked · Story progress is for this run. Some teamwork goals require multiplayer.</p>'+[...new Set(ACHIEVEMENTS.map(a=>a.group))].map(group=>'<h3 class="skill-group">'+group+'</h3>'+ACHIEVEMENTS.filter(a=>a.group===group).map(a=>{const done=!!(p.achievements||{})[a.id],value=Math.min(a.goal,achievementValue(view,a));return '<div class="achievement-card'+(done?' earned':'')+'"><span class="medal" aria-hidden="true">'+(done?'★':'◇')+'</span><div><strong>'+a.n+'</strong><span>'+a.d+'</span></div><em>'+(done?'Unlocked':value+' / '+a.goal)+'</em></div>'}).join('')).join('')}
@@ -120,7 +136,7 @@ function renderMenu(){if(G.relax){relaxMenu();return}
   for(const q of scr)if(q){const e=c.querySelector(q[0]);if(e){e.scrollTop=q[1];e.scrollLeft=q[2]}}$('ov').scrollTop=ovT;c.scrollTop=cT;
   {const q=$('gmq');if(q)q.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;questClick(b);setTimeout(()=>{if(G.mode==='menu'&&menuTab==='quests')renderMenu()},b.dataset.q==='accept'?150:0)}}
   c.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{setMode('play');doAct('tp',+b.dataset.tp)});
-  c.querySelectorAll('[data-icon]').forEach(el=>lvIcon(el,el.dataset.icon,+el.dataset.lv||0));
+  c.querySelectorAll('[data-icon]').forEach(el=>lvShow(el,el.dataset.icon,+el.dataset.lv||0));
   c.querySelectorAll('[data-boon]').forEach(b=>b.onclick=()=>{if(netOn())netAct('boon',b.dataset.boon);else{chooseBoon(b.dataset.boon);renderMenu()}});
   c.querySelectorAll('[data-upgrade]').forEach(b=>b.onclick=()=>{if(netOn())netAct('upgrade',b.dataset.upgrade);else{upgradeWeapon(b.dataset.upgrade);renderMenu()}});
   c.querySelectorAll('[data-weapon]').forEach(b=>b.onclick=()=>{if(netOn())netAct('weapon',b.dataset.weapon);else{equipWeapon(b.dataset.weapon);renderMenu()}});
@@ -129,10 +145,10 @@ function renderMenu(){if(G.relax){relaxMenu();return}
   c.querySelectorAll('[data-vxfeat]').forEach(b=>b.onclick=()=>{toggleVoxFeat(b.dataset.vxfeat);if(G.mode==='menu'&&menuTab==='settings')renderMenu()});
   if(menuTab==='settings')setWire(c,()=>{if(G.mode==='menu'&&menuTab==='settings')renderMenu()});
   $('tomenu').onclick=G.pvp?vsLeave:returnToMenu;
-  c.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{menuTab=b.dataset.m;renderMenu()});c.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{toggleFullscreen();setTimeout(()=>{if(G.mode==='menu')renderMenu()},300)});
-  c.querySelectorAll('[data-skill]').forEach(b=>b.onclick=()=>{if(netOn()){netAct('skill',b.dataset.skill);return}const skill=SKILLS.find(s=>s.id===b.dataset.skill);if(!skill||p.sp<=0||(p.skills[skill.id]||0)>=skill.max)return;p.sp--;p.skills[skill.id]=(p.skills[skill.id]||0)+1;recalc();writeSave();renderMenu()});
-  c.querySelectorAll('[data-gym]').forEach(b=>b.onclick=()=>{if(netOn()){netAct('gym',b.dataset.gym);return}const id=b.dataset.gym,cost=gymCost(p.train[id]||0);if(p.gold<cost)return;p.gold-=cost;p.train[id]=(p.train[id]||0)+1;recalc();writeSave();renderMenu()});
-  c.querySelectorAll('[data-shop]').forEach(b=>b.onclick=()=>{if(netOn()){netAct('shop',b.dataset.shop);return}const s=SHOP.find(x=>x.id===b.dataset.shop),cost=shopCost(s);if(p.gold<cost||p[s.id]>=9)return;p.gold-=cost;p[s.id]++;dirty();writeSave();renderMenu()});
+  c.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{menuTab=b.dataset.m;sfx('menu');renderMenu()});c.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{toggleFullscreen();setTimeout(()=>{if(G.mode==='menu')renderMenu()},300)});
+  c.querySelectorAll('[data-skill]').forEach(b=>b.onclick=()=>{if(netOn()){netAct('skill',b.dataset.skill);return}const skill=SKILLS.find(s=>s.id===b.dataset.skill);if(!skill||p.sp<=0||(p.skills[skill.id]||0)>=skill.max)return;p.sp--;p.skills[skill.id]=(p.skills[skill.id]||0)+1;sfx('learn');recalc();writeSave();renderMenu()});
+  c.querySelectorAll('[data-gym]').forEach(b=>b.onclick=()=>{if(netOn()){netAct('gym',b.dataset.gym);return}const id=b.dataset.gym,cost=gymCost(p.train[id]||0);if(p.gold<cost)return;p.gold-=cost;p.train[id]=(p.train[id]||0)+1;sfx('train');recalc();writeSave();renderMenu()});
+  c.querySelectorAll('[data-shop]').forEach(b=>b.onclick=()=>{if(netOn()){netAct('shop',b.dataset.shop);return}const s=SHOP.find(x=>x.id===b.dataset.shop),cost=shopCost(s);if(p.gold<cost||p[s.id]>=9)return;p.gold-=cost;p[s.id]++;sfx('buy');dirty();writeSave();renderMenu()});
   c.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(G.swarm){addLog('Travel is closed during the Swarm.');return}if(netOn()){netAct('travel',+b.dataset.go);setMode('play');return}enterStage(+b.dataset.go);p.hp=p.s.maxHp;p.mana=p.s.maxMana;setMode('play')});
   $('go').onclick=()=>{writeSave();setMode('play')};
   if(had){const n=c.querySelector('[data-'+hk+'="'+had+'"]');if(n&&!n.disabled)n.focus({preventScroll:true})}
@@ -281,7 +297,7 @@ function pickMove(){PICK.i=(PICK.i+1)%ARROW_KINDS.length;sfx('hover');pickShow()
 function pickChoose(i){if(!PICK.on)return;pickOpen(false);mouse.left=false;doAct('ability',ARROW_KINDS[i])}
 /* C (and the touch button): the choice when it is due, otherwise the ability as usual (Berserk, or a note that it is not ready) */
 function abilityKey(){if(PICK.on){pickOpen(false);return}if(pickWanted()){PICK.i=0;pickOpen(true);return}doAct('ability')}
-const LOCAL_ACT={pin:v=>setPin(G.p,v),jump:()=>doJump(),climb:()=>doClimb(),gun:()=>gunUse(),bunk:()=>doBunk(),sit:()=>doSit(),holster:()=>doHolster(),piece:v=>doPiece(v),quest:v=>sideAccept(v),unstuck:()=>doUnstuck(),ride:()=>doRide(),tp:v=>doTeleport(v),dash:()=>doDash(),ult:()=>doUlt(),team:()=>doTeam(),special:()=>doMove('special'),ability:v=>doAbility(v),use:()=>doUse(),heal:()=>doHeal(),potion:()=>usePotion(),fast:()=>useFast(),magic:()=>useMagic(),tonic:()=>useTonic(),cycle:d=>cycleWeapon(d)};
+const LOCAL_ACT={pin:v=>setPin(G.p,v),jump:()=>doJump(),climb:()=>doClimb(),gun:()=>gunUse(),bunk:()=>doBunk(),sit:()=>doSit(),holster:()=>doHolster(),piece:v=>doPiece(v),quest:v=>sideAccept(v),unstuck:()=>doUnstuck(),ride:()=>doRide(),tp:v=>doTeleport(v),dash:()=>doDash(),ult:()=>doUlt(),team:()=>doTeam(),special:()=>doMove('special'),ability:v=>doAbility(v),perk:()=>doPerk(),use:()=>doUse(),heal:()=>doHeal(),potion:()=>usePotion(),fast:()=>useFast(),magic:()=>useMagic(),tonic:()=>useTonic(),cycle:d=>cycleWeapon(d)};
 /* Name shown in menus: Ability → what using it does. How to use it is the same for everyone. */
 const RIDE_FX=new Set(['truck','bat','aegis','anvil','wolf','shade','lasso','cyborg','raise']),abilityTitle=ab=>ab.use?ab.n+' → '+ab.use:ab.n,ABILITY_HOW='Press C to ready it, then click to use it (on touch, tap Ability again). C again cancels; for buffs and grabs it fires the finisher.';
 function doAct(n,v){if(G.mode==='play'&&counting()&&n!=='light')return;if(G.p&&(G.p.deadT>0||G.p.respawnT>0||G.p.cl&&!CLIMB_OK.has(n)))return;if(n==='ability')touchAim=null;if(netOn())netAct(n,v);else LOCAL_ACT[n](v)}
@@ -337,7 +353,7 @@ addEventListener('keydown',ev=>{if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
   if(PICK.on&&(ev.code==='Escape'||ev.code==='Enter')&&G.mode==='play'){if(ev.code==='Enter')pickChoose(PICK.i);else pickOpen(false);return}
   if(bigMapOn()){if((ev.code==='Escape'||ev.code==='KeyN')&&!ev.repeat){ev.preventDefault();bigMap(false)}return}
   if(ev.code==='Escape'&&!qpanel.hidden){toggleQuests(false);return}
-  if(ev.code==='Escape'||ev.code==='KeyP'){if(G.mode==='play'){setMode('pause');return}if(G.mode==='pause'||G.mode==='menu'){writeSave();setMode('play');return}}
+  /* P uses the perk (owner 2026-12-25); Escape pauses, and P still ends a pause */if(ev.code==='Escape'||ev.code==='KeyP'&&(G.mode!=='play'||G.relax)){if(G.mode==='play'){setMode('pause');return}if(G.mode==='pause'||G.mode==='menu'){writeSave();setMode('play');return}}
   if(G.mode==='menu'&&(ev.code==='KeyT'||ev.code==='KeyO'||ev.code==='KeyK')){writeSave();setMode('play');return}
   if(G.mode==='play'&&(ev.code==='Enter'||ev.code==='NumpadEnter')&&!ev.repeat&&chatEl&&!chatEl.hidden){ev.preventDefault();chatOpen(ev.shiftKey);return}
   if(G.mode!=='play')return;if(GAME_CODES.has(ev.code))ev.preventDefault();if(ev.repeat)return;keys.add(ev.code);
@@ -354,7 +370,7 @@ addEventListener('keydown',ev=>{if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
   // third person: Space jumps and a quick tap of Shift dodges (holding Shift still runs); elsewhere Space dodges as before
   /* Shift and Space together dodge the way you are going (owner request 2026-12-22, b9), in third and first person; Space alone jumps */if(ev.code==='Space'&&!ev.repeat){const combo=tpWant()&&sprintKey&&!G.p.cl;if(combo)shiftAt=-1e9;doAct(!combo&&(tpWant()||onTower())&&!G.p.rideWith?'jump':'dash')}
   if(ev.code==='ShiftLeft'||ev.code==='ShiftRight'){sprintKey=true;if(!ev.repeat)shiftAt=performance.now()}
-  if(ev.code==='KeyG')doAct('team');if(ev.code==='KeyB')doAct('ult');if(ev.code==='KeyV')cycleCam();if(ev.code==='KeyX')doAct('special');if(ev.code==='KeyC')abilityKey();if(ev.code==='KeyQ'&&!ev.repeat)povQ();if(ev.code==='KeyZ')doAct('heal');if(ev.code==='KeyE'&&!ev.repeat){if(PICK.on)pickMove();else interact()}if(ev.code==='Tab'){ev.preventDefault();doAct('cycle',ev.shiftKey?-1:1)}
+  if(ev.code==='KeyG')doAct('team');if(ev.code==='KeyB')doAct('ult');if(ev.code==='KeyV')cycleCam();if(ev.code==='KeyX')doAct('special');if(ev.code==='KeyC')abilityKey();if(ev.code==='KeyP')doAct('perk');if(ev.code==='KeyQ'&&!ev.repeat)povQ();if(ev.code==='KeyZ')doAct('heal');if(ev.code==='KeyE'&&!ev.repeat){if(PICK.on)pickMove();else interact()}if(ev.code==='Tab'){ev.preventDefault();doAct('cycle',ev.shiftKey?-1:1)}
   if(ev.code==='Digit1')doAct('potion');if(ev.code==='KeyF'&&netOn())netAct('revive',true);if(ev.code==='Digit2')doAct('fast');if(ev.code==='Digit3')doAct('magic');if(ev.code==='Digit4')doAct('tonic');
   if(ev.code==='KeyT'){if(G.pvp){setMode('pause');return}menuTab=G.p.sp>0?'skills':'quests';setMode('menu')}
   if(ev.code==='KeyR')doAct('holster');
@@ -408,7 +424,7 @@ const titleMusic=frontMusic,menuMusic=frontMusic;
 /* Music and ambience volume (owner 2026-12-20: "too loud", 70%): every song, the boss and victory music, the ambience, the weather and
    night loops and the waterfall's roar go through this one gain, so they all sit at MUSIC_VOL of what they were. Effects and voices don't. */
 const MUSIC_VOL=.7;let bgBus=null;
-function bgOut(){if(!bgBus){bgBus=ac.createGain();bgBus.gain.value=MUSIC_VOL*SND.mus;bgBus.connect(mainOut())}return bgBus}
+function bgOut(){if(!bgBus){bgBus=ac.createGain();bgBus.gain.value=MUSIC_VOL*SND.mus;bgBus.connect(masterOut())}return bgBus}
 /* Encoders add a sliver of silence at each end, so loops skip it to avoid a gap */
 function loopTrim(s,b){const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<j&&Math.abs(d[i])<1e-4)i++;while(j>i&&Math.abs(d[j])<1e-4)j--;s.loop=true;s.loopStart=i/b.sampleRate;s.loopEnd=(j+1)/b.sampleRate;return i/b.sampleRate}
 /* The in-game background (both ambience tracks, and the weather and night loops) is mixed in weather.js */
@@ -484,7 +500,7 @@ function footsteps(){if(muted||!ac||!G||!G.w||G.mode!=='play')return;const me=G.
 let annPrio=0,annUntil=0;
 function announce(k,prio=2,vol=.8){if(muted||!ac)return false;const b=SOUND_BUF['an_'+k];if(!b){if(SOUND_WAIT['an_'+k]===-1)SOUND_WAIT['an_'+k]=performance.now();return false}
   const now=performance.now();if(now<annUntil&&prio<annPrio)return true;try{if(voiceSrc)voiceSrc.stop()}catch(e){}
-  try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=vol;s.connect(g).connect(mainOut());s.start();voiceSrc=s;annPrio=prio;annUntil=now+b.duration*1000;(window.__annLog=window.__annLog||[]).push(k)}catch(e){}return true}
+  try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=vol;s.connect(g).connect(masterOut());s.start();voiceSrc=s;annPrio=prio;annUntil=now+b.duration*1000;(window.__annLog=window.__annLog||[]).push(k)}catch(e){}return true}
 /* kill 1 is the owner's "First blood" line. Combo tiers follow it: Double Kill is kill 2, up to Godlike as kill 9.
    Legendary has no recording yet, so it falls back to the computer voice. */
 function announceTier(text){const i=COMBO_TIERS.findIndex(c=>c[1]===text);return i>=0&&announce('kill_'+(i+2),2)}
@@ -541,18 +557,21 @@ function soundWatch(){if(!ac||!G||!G.p||G.mode==='title'){if(bossMus&&ac)setBoss
   const b=G.boss;if(b&&b!==bossSeen){bossSeen=b;bossT0=G.t;bossGone=0;announce('boss_fight',3)}
   if(b){bossLastHp=b.hp/(b.maxHp||1);setBossMusic(muted?null:'mus_boss');lateBurst(!muted&&lateDue(G.t-bossT0))}
   else{lateBurst(false);if(bossSeen){if(!bossGone)bossGone=performance.now();if(bd>bossDownSeen){announce('boss_defeated',4);annUntil=Math.max(annUntil,performance.now()+BOSS_QUIET);victoryAt=performance.now();victoryStage=G.stage;bossSeen=null}else if(performance.now()-bossGone>2000)bossSeen=null}
-    setBossMusic(!muted&&victoryOn()?'mus_victory':null)}
+    setBossMusic(!muted&&(victoryOn()||vsWon())?'mus_victory':null)}
   bossDownSeen=bd;
   if(musDuck)try{const d=G.mode==='dead'?.3:1;if(Math.abs(musDuck.gain.value-d)>.01&&musDuck.want!==d){musDuck.want=d;musDuck.gain.setTargetAtTime(d,ac.currentTime,.25)}}catch(e){}
-  caveSong();gameAmbience();stageSong();nightSong();fallRoar();watchFirstBlood();
-  const me=G.p,ps=G.players||[me];for(const q of ps){const d=isDown(q),was=!!downSeen[q.id||0];downSeen[q.id||0]=d;if(!d||was)continue;
+  caveSong();gameAmbience();stageSong();nightSong();fallRoar();
+  {const p=G.p,out=p.respawnT>0;if(p._out&&!out&&!(p.deadT>0))sfx('revive_done');p._out=out}/* back on your feet, in the haven or at your base */
+  if(G.pvp){vsHear();downSeen={};return}watchFirstBlood();
+  const me=G.p,ps=(G.players||[me]).filter(q=>!q.summon);for(const q of ps){const d=isDown(q),was=!!downSeen[q.id||0];downSeen[q.id||0]=d;if(!d||was)continue;
     const all=ps.every(isDown),others=ps.filter(o=>o!==q);
     if(q===me)announce(all&&others.length?'all_down':'you_down',4);
     else if(!isDown(me)&&others.filter(o=>o!==me).every(isDown))announce(others.length>1?'friends_all_down':'friend_down',4);
     else if(all)announce('all_down',5);else announce('friend_down',3)}}
 /* Browsers only allow sound after the player interacts, so the first click or key turns it on */
 /* Sound starts on its own where the browser allows it. Browsers that wait for the player let any first touch, click or key start it (they never allow it on a mouse move alone). */
-['pointerdown','keydown','touchstart','mousedown','click'].forEach(n=>addEventListener(n,()=>{audioOn();titleMusic();menuMusic();gameAmbience()},{capture:true,passive:true}));
+/* on a touch screen a browser counts the finger's letting go, not its coming down, so both ends are listened to (phones, 2026-12-25) */
+['pointerdown','keydown','touchstart','mousedown','click','pointerup','touchend'].forEach(n=>addEventListener(n,()=>{audioOn();titleMusic();menuMusic();gameAmbience()},{capture:true,passive:true}));
 $('sound').onclick=ev=>{audioOn();toggleSound();ev.currentTarget.blur()};
 /* Fullscreen. Browsers keep Esc for themselves, so the game reacts to the change, not the key. */
 const SCREEN=$('screen'),canFullscreen=!!(SCREEN.requestFullscreen||SCREEN.webkitRequestFullscreen);
@@ -574,21 +593,21 @@ $('menubtn').onclick=ev=>{ev.currentTarget.blur();if(G.mode==='play'){if(G.pvp){
 let touchAbilFor=null;
 /* the pictures on the finger buttons are the small HUD's own; what each does stands in the menu, under Controls */
 let safeL=0,safeR=0;/* the notch: page.html --sl, --sr */
-function touchIcons(p,ab){const own=spellCol(p.char,'orb'),L={slash:pvWeapon(p)||pvIcon('fist'),guard:pvIcon('shield'),dash:pvIcon('dash'),heal:pvIcon('heal'),revive:pvIcon('heal'),team:pvIcon('team'),ult:pvIcon('ult',p.rage>=100?ultOf(p)[1]:'150,156,168'),ability:pvIcon('rune',ab&&ab.col||own),potion:pvIcon('potion'),fast:pvIcon('fast'),magic:pvIcon('pill'),tonic:pvIcon('tonic')},N={potion:p.potions,fast:p.fast,magic:p.magic,tonic:p.stamina};
+function touchIcons(p,ab){const own=spellCol(p.char,'orb'),L={slash:pvWeapon(p)||pvIcon('fist'),guard:pvIcon('shield'),dash:pvIcon('dash'),heal:pvIcon('heal'),revive:pvIcon('heal'),team:pvIcon('team'),ult:pvIcon('ult',p.rage>=100?ultOf(p)[1]:'150,156,168'),ability:pvIcon('rune',ab&&ab.col||own),perk:pkCv(p.perk),potion:pvIcon('potion'),fast:pvIcon('fast'),magic:pvIcon('pill'),tonic:pvIcon('tonic')},N={potion:p.potions,fast:p.fast,magic:p.magic,tonic:p.stamina};
   for(const id in L){const b=$('touch').querySelector('[data-a="'+id+'"]');if(!b)continue;if(L[id]&&b._ic!==L[id]){b._ic=L[id];b.classList.add('ic');const e=b.querySelector('.touch-icon');e.textContent='';e.style.backgroundImage='url('+L[id].toDataURL()+')';e.classList.toggle('art',!!L[id].fit)}if(id in N){const n=String(N[id]||0);if(b.dataset.n!==n){b.dataset.n=n;b.classList.toggle('none',n==='0')}}}}
 function touchAbilityLabels(ab){const box=$('touch-ability');box.hidden=!ab;if(!ab)return;const p=G.p,name=p.abil?ab.use:ab.n,b=box.querySelector('[data-a="ability"]');b.classList.toggle('armed',!!p.abil);if(touchAbilFor===name)return;touchAbilFor=name;
   const l=b.querySelector('.touch-label');l.textContent=name;l.classList.toggle('long',name.length>8)}
 function updateTouchStatus(){if(!touchMode||G.mode!=='play'||!G.p)return;touchAbilityLabels(abilityOf(G.p));touchIcons(G.p,abilityOf(G.p));const p=G.p,cd=p.cd||{},kit=!!kitOf(p),wait=t=>t>0?Math.ceil(t)+'s':'',low=p.hp>=p.s.maxHp,states={
-  dash:wait(cd.dash),team:wait(p.teamCd),ability:p.abilCast?'Casting':p.abil?'Tap again':petOf(p)?'Wolf out':wait(p.abilT),ult:p.rage<100?Math.floor(p.rage)+'%':'',special:kit?wait(p.specT):'—',
+  dash:wait(cd.dash),team:wait(p.teamCd),ability:p.abilCast?'Casting':p.abil?'Tap again':petOf(p)?'Wolf out':wait(p.abilT),perk:p.px?'':wait(p.perkT),ult:p.rage<100?Math.floor(p.rage)+'%':'',special:kit?wait(p.specT):'—',
   spell:kit&&p.mv?'Busy':'',heal:wait(cd.pull)||(p.mana<22?'Mana':low?'Full':''),
   potion:wait(cd.potion)||(!p.potions?'Empty':low?'Full':''),fast:wait(p.fastT)||(!p.fast?'Empty':''),magic:wait(p.magicT)||(!p.magic?'Empty':''),tonic:!p.stamina?'Empty':(p.stam>=stamMax(p)?'Full':'')};
   const near=!(p.deadT>0||p.respawnT>0)&&((G.players||[]).some(q=>q!==p&&q.deadT>0&&dist(p,q)<=(archKey(p.char)==='medic'?120:60))||(G.npcs||[]).some(q=>q.wounded&&!q.dead&&dist(p,q)<=Math.max(archKey(p.char)==='medic'?120:60,80)));{const rv=$('touch').querySelector('[data-a=revive]');if(rv)rv.classList.toggle('nearby',near)}
-  {const T=$('touch'),pv=tpWant(),b=k=>T.querySelector('[data-a='+k+']'),on=(e,v)=>{if(e.hidden===v)e.hidden=!v},w=G.story&&storyNear()?null:climbDir(p)||p.cl?null/* climbing has its own button */:pvHere(p,true).find(r=>r[0]==='E'),a=b('act'),l=a.querySelector('.touch-label');on(b('jump'),pv||onTower()||!!p.cl);on(b('zoom'),pv&&povZoomer(p));b('zoom').classList.toggle('armed',POV_Q.on);on(a,!!w);if(w&&l.textContent!==w[1])l.textContent=w[1];
+  {const T=$('touch'),pv=tpWant(),b=k=>T.querySelector('[data-a='+k+']'),on=(e,v)=>{if(e.hidden===v)e.hidden=!v},w=G.story&&storyNear()?null:climbDir(p)||p.cl?null/* climbing has its own button */:pvHere(p,true).find(r=>r[0]==='E'),a=b('act'),l=a.querySelector('.touch-label');on(b('jump'),pv||onTower()||!!p.cl);on(b('zoom'),pv&&povZoomer(p));{const k=perkOf(p),e=b('perk');on(e,!!k);e.classList.toggle('armed',!!p.px);T.classList.toggle('haspk',!!k);if(k&&e._n!==k.n){e._n=k.n;e.querySelector('.touch-label').textContent=k.n}}b('zoom').classList.toggle('armed',POV_Q.on);on(a,!!w);if(w&&l.textContent!==w[1])l.textContent=w[1];
     {const h=b('holster'),t=p.hol?'Draw':'Put away',hl=h.querySelector('.touch-label');on(h,p.weapon!=='fists');if(hl.textContent!==t)hl.textContent=t}}
   for(const [id,status] of Object.entries(states)){const b=$('touch').querySelector('[data-a="'+id+'"]'),value=status||'';/* a button this hero doesn't have (spell, 2026-12-20: its absence threw here every frame and stopped the whole game on phones) */if(!b||b.dataset.status===value)continue;b.dataset.status=value;b.dataset.short=/^\d/.test(value)?value:'';b.dataset.state=value?'waiting':id==='ult'?'ready':'';b.setAttribute('aria-label',b.querySelector('.touch-label').textContent+(value?', '+value:''))}}
 $('touch').addEventListener('pointerdown',ev=>{const b=ev.target.closest('button');if(!b)return;ev.preventDefault();const a=b.dataset.a;
   if(a==='more'){const panel=$('touch-extra');panel.hidden=!panel.hidden;b.setAttribute('aria-expanded',String(!panel.hidden));return}if(b.closest('#touch-extra'))closeTouchExtra();
-  if(['slash','guard','revive'].includes(a)){touchPointers.set(ev.pointerId,a);if(a!=='revive')lookAt.set(ev.pointerId,[ev.clientX,ev.clientY,a]);touchHold[a]=true;b.classList.add('held');b.setPointerCapture(ev.pointerId);if(a==='revive'&&netOn())netAct('revive',true)}if(a==='swap')doAct('cycle',1);if(a==='holster')doAct('holster');if(a==='quests')toggleQuests();if(a==='track')trackNext();if(a==='unstuck')doAct('unstuck');if(a==='view')cycleCam();if(a==='torch')toggleTorch();if(a==='ride')doAct('ride');if(a==='ability'){if(G.p&&G.p.abil)doAct('use');else abilityKey()}if(['ult','team','special','heal','dash','potion','fast','magic','tonic'].includes(a))doAct(a);if(a==='interact'||a==='act')interact();if(a==='jump')doAct('jump');if(a==='zoom')povQ();if(a==='menu'){menuTab=G.p.nearSafe?'shop':'skills';setMode('menu')}});
+  if(['slash','guard','revive'].includes(a)){touchPointers.set(ev.pointerId,a);if(a!=='revive')lookAt.set(ev.pointerId,[ev.clientX,ev.clientY,a]);touchHold[a]=true;b.classList.add('held');b.setPointerCapture(ev.pointerId);if(a==='revive'&&netOn())netAct('revive',true)}if(a==='swap')doAct('cycle',1);if(a==='holster')doAct('holster');if(a==='quests')toggleQuests();if(a==='track')trackNext();if(a==='unstuck')doAct('unstuck');if(a==='view')cycleCam();if(a==='torch')toggleTorch();if(a==='ride')doAct('ride');if(a==='ability'){if(G.p&&G.p.abil)doAct('use');else abilityKey()}if(['perk','ult','team','special','heal','dash','potion','fast','magic','tonic'].includes(a))doAct(a);if(a==='interact'||a==='act')interact();if(a==='jump')doAct('jump');if(a==='zoom')povQ();if(a==='menu'){menuTab=G.p.nearSafe?'shop':'skills';setMode('menu')}});
 $('touch').addEventListener('pointermove',lookDrag);
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>$('touch').addEventListener(n,ev=>{lookEnd(ev.pointerId);const a=touchPointers.get(ev.pointerId);if(!a)return;touchPointers.delete(ev.pointerId);if(![...touchPointers.values()].includes(a)){touchHold[a]=false;const b=$('touch').querySelector('[data-a="'+a+'"]');if(b)b.classList.remove('held');if(a==='revive'&&netOn())netAct('revive',false)}}));
 document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{const pre=b.previousElementSibling,done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1400)},sel=()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected';setTimeout(()=>b.textContent='Copy',1400)};try{navigator.clipboard.writeText(pre.textContent).then(done,sel)}catch(e){sel()}}));
@@ -660,11 +679,20 @@ function joyHome(){if(!mobileLand()||joy.on)return;const el=$('joystick'),x=Math
 const CAM=[{n:'Normal view',k:.64,touch:.78},{n:'Close up',k:.82,touch:.9},{n:'Closest view',k:1,touch:1},{n:'Third person',k:1,touch:1},{n:'First person',k:1,touch:1}];
 let camMode=clamp(parseInt(store.get('dayrim-cam')||'0',10)||0,0,4),zoomBase=1,camK=1,camV=0;
 /* up on the watchtower the pictures without a tilting camera show more (the others rise with the hero: vxCamStep, tpCam) */
-const camGoal=()=>CAM[Math.min(camMode,2)][touchMode?'touch':'k']*(G&&G.p&&G.p.fz>200&&!(vxOn()&&(vxFollow()||tpWant()))?.72:1)*(1-RX_FAR.zoom*relaxFarK())/* relax mode's far view (V) */,camViews=()=>vxOn()||(touchMode||VSV.on)&&!FX3.failed&&vxAllowed()?5:3;camK=camGoal();
+/* near a large boss the view steps back a little (Z-313), so its head and the warnings round it are in sight: by zoom from above, by distance in third person.
+   far is where it is now (0 to 1), eased over about a second so a fight never starts with a jolt */
+const BOSS_FAR={zoom:big=>big>=5?.4:big>3?.2:.15,tp:big=>big>=5?1.1:big>3?.45:.35,far:0,big:3,near:260,ease:1.6};
+function bossFarStep(dt){const b=G&&G.mode==='play'&&G.boss,p=G&&G.p,s=b&&!b.dead&&!b.line&&p&&STAGES[(b.kit||G.stage||1)-1],on=s&&(s.big||1)>1&&Math.hypot(b.x-p.x,b.y-p.y)<bossRoom(b)+BOSS_FAR.near;if(on)BOSS_FAR.big=s.big;
+  const g=on?1:0;BOSS_FAR.far=reduced||camCalm()?g:Math.abs(g-BOSS_FAR.far)<.003?g:BOSS_FAR.far+(g-BOSS_FAR.far)*(1-Math.exp(-dt*BOSS_FAR.ease));
+  /* px: how many pixels the picture moves down, so that the boss's head comes under the upper edge; x, y: the same on the ground */
+  const vx=vxOn(),U=BOSS_UP;let go=0;if(on&&!(vx&&tpWant())){const T=vx&&FX3.layer&&FX3.layer.voxTop&&FX3.layer.voxTop('boss:'+b.art)*vxBig(b),y=vx?vxScreen(b.x,b.y,T||b.ah).y:(b.y-b.ah*.96-G.cam.y)*zoom+H/2,me=vx?vxScreen(p.x,p.y,0).y:(p.y-G.cam.y)*zoom+H/2;/* never so far that the player comes near the lower edge */go=clamp(Math.min(U.px+H*.15-y,U.px+H*(touchMode?.64:.76)-me),0,H*(touchMode?.14:.24))}
+  U.px+=(go-U.px)*(reduced||camCalm()?1:1-Math.exp(-dt*(go<U.px?4:BOSS_FAR.ease)));if(U.px<.5&&!go){U.px=U.x=U.y=0;return}
+  if(vx){const a=vxUnproject(W/2,H/2),c=vxUnproject(W/2,H/2-60);U.x=(c.x-a.x)*U.px/60;U.y=(c.y-a.y)*U.px/60}else{U.x=0;U.y=-U.px/zoom}}
+const camGoal=()=>(1-BOSS_FAR.zoom(BOSS_FAR.big)*BOSS_FAR.far)*CAM[Math.min(camMode,2)][touchMode?'touch':'k']*(G&&G.p&&G.p.fz>200&&!(vxOn()&&(vxFollow()||tpWant()))?.72:1)*(1-RX_FAR.zoom*relaxFarK())/* relax mode's far view (V) */,camViews=()=>vxOn()||(touchMode||VSV.on)&&!FX3.failed&&vxAllowed()?5:3;camK=camGoal();
 /* after the last view comes the cinematic one (views.js), which is never remembered */
 function cycleCam(){const m=camViews(),c=vxOn()?1:0,n=m+c,g0=camGoal();if(c&&!cineOn()&&camMode>=m-1&&cineStart()){G.camNote={t:1.6,s:'Cinematic view',i:m,n};return}cineStop();viewHome();camMode=camMode>=m-1?0:camMode+1;if(VSV.on)vsCam();else{if(touchMode&&camMode===3&&!vxOn())setGfx('voxel');/* only the voxel world has these views */store.set('dayrim-cam',String(camMode))}G.camNote={t:1.6,s:CAM[camMode].n,i:camMode,n};
   if(reduced||camCalm()){camK=camGoal();camV=0}else camV-=(camGoal()-g0)*2.5;if(tpWant())tpLock();else tpUnlock();if(touchMode&&camMode>2&&vxOn())povFirst()}
-function camStep(dt){const g=camGoal();if(camK!==g||camV){const w=10;camV+=((g-camK)*w*w-1.2*w*camV)*dt;camK+=camV*dt;if(Math.abs(camK-g)<.002&&Math.abs(camV)<.01){camK=g;camV=0}}CAMFX.zoomV=camV;cineStep(dt);
+function camStep(dt){bossFarStep(dt);const g=camGoal();if(camK!==g||camV){const w=10;camV+=((g-camK)*w*w-1.2*w*camV)*dt;camK+=camV*dt;if(Math.abs(camK-g)<.002&&Math.abs(camV)<.01){camK=g;camV=0}}CAMFX.zoomV=camV;cineStep(dt);
   const z=zoomBase*camK;if(zoom!==z)zoom=z;if(G.camNote&&(G.camNote.t-=dt)<=0)G.camNote=null;if(tpLocked()&&(G.mode!=='play'||!tpWant()))tpUnlock()}
 /* Third person turns the camera with the mouse: the pointer is locked to the game while it plays (Esc or a menu frees it, and
    the next click on the game takes it again without attacking) */
@@ -698,6 +726,7 @@ if('ResizeObserver'in window)new ResizeObserver(resize).observe($('screen'));els
 let last=performance.now(),statT=0,touchStatusT=0;
 function tickPlay(now,dt){
   if(selfTalk&&G.mode==='play'&&(selfTalk.t-=dt)<=0)selfTalk=null;// before the branches: online it used to stay for good
+  if(G.mode==='play'&&!tpWant()&&!G.relax)povWatch(dt);// third person: its camera calls it (tpCam)
   if(netOn()){if(G.mode==='play')aimStep(dt);if(G.mode==='play')lockStep();netUpdate(dt);if(G.mode==='talk'){if(G.p.deadT>0||G.p.hp<giverHp-1)dlgAbort();else{giverHp=G.p.hp;dlgTick(dt,now)}}}
   else if(G.mode==='play'&&bigMapOn()){/* playing alone, the game waits while you read the map */}
   else if(G.mode==='play'&&!rotateWait()){aimStep(dt);lockStep();const sd=povSlow(dt);stepTaps(()=>update(G.hitStop>0?(G.hitStop-=dt,dt*.08):bossSlow(sd)))}
@@ -710,7 +739,7 @@ function countDraw(now){const el=$('cnt'),n=counting()?Math.max(1,Math.ceil(G.pv
   const say=!G||G.mode!=='play'||CNT.g!==G?'':n?String(n):now<CNT.go?'Game on!':'';if(say===CNT.say)return;CNT.say=say;el.hidden=!say;el.innerHTML=say?'<b class="'+(n?'':'cnt-on')+'">'+say+'</b>':''}
 /* one error in a frame must never stop the game (Phase 21.20): each part is guarded, reported once, and the next frame carries on */
 const TICK_ERR={};function guard(k,f){try{f()}catch(err){if(!TICK_ERR[k]){TICK_ERR[k]=err.message;console.error('In '+k+':',err)}}}
-function tick(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;TP.ft=dt;requestAnimationFrame(tick);guard('the camera',()=>camStep(dt));guard('the map',()=>bigMapStep(now));guard('the count',()=>countDraw(now));
+function tick(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;TP.ft=dt;requestAnimationFrame(tick);guard('the camera',()=>camStep(dt));guard('the map',()=>bigMapStep(now));guard('the count',()=>countDraw(now));guard('the weapon sounds',armStep);
   /* a mistake in one frame of the rules must never stop the game: it is reported once and the next frame carries on */
   try{tickPlay(now,dt)}catch(err){if(!window.__updErr){window.__updErr=err.message;console.error(err)}}
   guard('the cursor',()=>{const hide=aimHidden()?'none':'';if(canvas.style.cursor!==hide)canvas.style.cursor=hide});

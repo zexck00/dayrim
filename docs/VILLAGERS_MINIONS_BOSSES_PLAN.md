@@ -2,7 +2,7 @@
 
 Owner's requests, 2026-12-24: "make a plan to re-draw all the villagers, npc and all minions, add 5 variations of minions and 5 more variations of npc", then "for bosses, make it 3 times larger for all boss except final, make 5 times larger with gruelsome styles, also make re-draw for all the 10 stage bosses".
 
-**Status, 2026-12-25: steps 1 and 2 are built and wait for the owner's look.** The three samples are the Skeleton, the Clerk and the Crystal Scurrier at 3 times its size, in all three graphics styles. The rest is a plan.
+**Status, 2026-12-26: steps 1, 2, 4, 5 and 6 are built and wait for the owner's look.** All ten bosses are done ([beside the card](redraw-bosses.jpg), [in the game](redraw-bosses-in-game.jpg)), and the six minions. Still a plan: the new minions (step 3), the other villagers (step 7), the quest people (step 8) and the last checks.
 
 ![The three samples beside the cards](redraw-samples.jpg)
 
@@ -124,9 +124,9 @@ Each step ends with pictures from the front, the side and behind, beside your ca
 1. **Three samples:** the Skeleton, the Clerk, and the Crystal Scurrier at 3 times. You look at them before the rest is drawn. **Built 2026-12-24 (Z-285).** What it showed: the bots win as often as before, and from above in Voxel the large body can hide the hero and the warnings on the ground, so step 4 matters.
 2. **The other five minions.** **Built 2026-12-24 (Z-286):** [beside the cards](redraw-minions.jpg), [in the game](redraw-minions-in-game.jpg). They wait for your look.
 3. **The five new minions** and the marks for the other special enemies. The bot trial (`tools/ai-trial.js`) runs before and after, because of the archer.
-4. **Room for large bosses:** arenas on all ten maps, camera, hit areas and warnings. Checked on 200 maps, then the bot trial.
-5. **Bosses of Stages 2 to 9.**
-6. **The Nameless King** at 5 times, with his phases and his final attack.
+4. **Room for large bosses:** arenas on all ten maps, camera, hit areas and warnings. **Built 2026-12-25 (Z-313).** Checked on one map of each stage in every test run, not on 200; the bot trial shows no clear change.
+5. **Bosses of Stages 2 to 9.** **Built 2026-12-26 (Z-313).** The Spore Brute is 3.5 times as large, on the owner's word.
+6. **The Nameless King** at 5 times, with his phases and his final attack. **Built 2026-12-26 (Z-313).**
 7. **The other villagers,** their three versions, and the five new ones.
 8. **The 20 quest people,** and the story people who borrow these bodies.
 9. **Last checks:** a full stage by day and by night, each boss once, co-op with two browsers, drawing calls and speed at phone size, and a sheet of everybody for you.
@@ -134,4 +134,4 @@ Each step ends with pictures from the front, the side and behind, beside your ca
 ## To decide
 
 1. **The new ones:** are these five minions and five villagers the ones you want? Any of them can be swapped before step 3 or step 7.
-2. **After the bot trial in step 4:** if larger bosses turn out much easier or harder, should life and damage follow?
+2. **After the bot trial in step 4:** if larger bosses turn out much easier or harder, should life and damage follow? The trial of 2026-12-26 shows no clear difference, so they stay.

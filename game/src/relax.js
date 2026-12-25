@@ -97,27 +97,41 @@ const RX_VIEWS=['normal','far','pov','cine'],RX_VIEW_N={normal:'Normal view',far
 const RX_CAM={mid:[36,42],room:1.35,eye:{u:[3.4,5.2],back:[2.6,4.6],near:1.2,ease:10,sky:.75},fov:74,/* across at most, however wide the window */wide:98,el:[.14,.42],/* how far down he can look, on foot and riding (owner 2026-12-22) */down:[.5,.6],sec:5.5,drift:.3,dip:.35,shots:[
   {n:'front',a:Math.PI-.35,l:[74,74],el:.1,fov:46},{n:'side',a:Math.PI/2,l:[82,82],el:.07,fov:46},{n:'back',a:.3,l:[90,90],el:.2,fov:50},
   {n:'far',a:-.8,l:[250,250],el:.3,fov:46},{n:'very far',a:2.3,l:[520,520],el:.45,fov:42},{n:'zoom in',a:Math.PI+.7,l:[340,60],el:.16,fov:44},{n:'zoom out',a:-.5,l:[60,380],el:.24,fov:46}]};
-const RXC={k:'normal',yaw:0,fv:0,fk:0,i:0,t:0,h:0,off:0,lift:0,up:0};
+const RXC={k:'normal',yaw:0,fv:0,fk:0,i:0,t:0,h:0,off:0,lift:0,up:0,auto:0};
+/* ---- Two minutes on a bench (owner 2026-12-25: "when C1 sits at the bench, auto enter cinematic view or camera panning at the skies, after 2 minutes, if its disrupted,
+   dont repeat the auto cinematic, start again when player re-seat at the bench") ----
+   wait seconds on a seat without a key, a click, a touch or a real move of the mouse: the view lifts from behind him into the sky, drifts along it, comes down to his face
+   and looks from far, round and round (shots: as in RX_CAM, with sec seconds each; look: how far the camera is tilted, under 0 up; pan: how far it turns). Anything you
+   do ends it and gives the view back that was there; it comes again only after he has got up and sat down again. It needs the 3D world, as the cinematic view does */
+const RX_REST={wait:120,t:0,mm:0,on:false,done:false,from:'normal',shots:[
+  {n:'up',a:.16,l:[96,128],el:.16,fov:50,sec:17,look:[.02,-.6],pan:.16},{n:'sky',a:-.5,l:[128,128],el:.12,fov:56,sec:24,look:[-.56,-.42],pan:1.05},{n:'down',a:Math.PI-.3,l:[120,70],el:.08,fov:46,sec:13,look:[-.5,.02],pan:.2},{n:'far',a:-.8,l:[230,330],el:.26,fov:46,sec:12,pan:.35}]};
+const rxShots=()=>RXC.auto?RX_REST.shots:RX_CAM.shots,rxSec=()=>rxShots()[RXC.i].sec||RX_CAM.sec;
+function rxRest(dt){const Q=RX_REST,p=G.p;Q.mm=Math.max(0,Q.mm-dt*20);if(!(p.sit>0)||G.relax.bike.rider){if(Q.on)rxRestEnd();Q.t=0;Q.done=false;return}
+  if(Q.on||Q.done||RXC.k==='cine'||!rxCan3())return;if((Q.t+=dt)>=Q.wait){Q.on=Q.done=true;Q.from=RXC.k;RXC.auto=1;relaxSetView('cine',true)}}
+function rxRestEnd(){const Q=RX_REST;Q.on=false;if(RXC.auto){RXC.auto=0;RXC.i=0;if(RXC.k==='cine')relaxSetView(Q.from,true)}}
+function rxRestTouch(){const Q=RX_REST;Q.t=Q.mm=0;if(Q.on&&G&&G.relax)rxRestEnd()}
+for(const n of ['keydown','pointerdown','wheel'])addEventListener(n,rxRestTouch,{capture:true,passive:true});
+addEventListener('pointermove',ev=>{if(ev.pointerType==='mouse'&&G&&G.relax&&(RX_REST.mm+=Math.abs(ev.movementX||0)+Math.abs(ev.movementY||0))>60)rxRestTouch()},{passive:true});
 const relaxShot=()=>!!(G&&G.relax&&(RXC.k==='pov'||RXC.k==='cine')&&vxOn()&&RXA.run===G.relax&&RXA.boy.init),relaxPov=()=>relaxShot()&&RXC.k==='pov',relaxCine=()=>relaxShot()&&RXC.k==='cine';
 /* the two views that need the 3D world can be chosen: it is on, or starts by itself as soon as play goes on (it is never on behind a menu) */
 const rxCan3=()=>vxOn()||VX.want&&FX3.enabled&&!FX3.failed;
 function relaxView(){const L=rxCan3()?RX_VIEWS:RX_VIEWS.slice(0,2);relaxSetView(L[(L.indexOf(RXC.k)+1)%L.length])}
-function relaxSetView(k){if(RXC.k==='cine'&&k!=='cine'&&CINK.p===G.p&&tpWant())TP.yaw=wrapA(CINK.a);RXC.k=k;RXU.farOn=k==='far';RXC.eye=null;RXC.yaw=G.relax.bike.rider?G.relax.bike.a:G.p.face||0;RXC.h=RXC.yaw;if(k==='cine'){RXC.i=0;rxCut()}if(!touchMode){if(tpWant())tpLock();else tpUnlock()}relaxSay(RX_VIEW_N[k]+(k!=='pov'?'':touchMode?'. Drag on the picture to look round':'. The mouse looks round'))}
+function relaxSetView(k,quiet){if(RXC.k==='cine'&&k!=='cine'&&CINK.p===G.p&&tpWant())TP.yaw=wrapA(CINK.a);RXC.k=k;RXU.farOn=k==='far';RXC.eye=null;RXC.yaw=G.relax.bike.rider?G.relax.bike.a:G.p.face||0;RXC.h=RXC.yaw;if(k==='cine'){RXC.i=0;rxCut()}if(!touchMode){if(tpWant())tpLock();else if(!quiet)tpUnlock()}if(!quiet)relaxSay(RX_VIEW_N[k]+(k!=='pov'?'':touchMode?'. Drag on the picture to look round':'. The mouse looks round'))}
 /* how high the ground is under C1 (over hills in flight, the eased height the bike keeps over them), and the middle of the riders over the
    game's own height (p.fz); own: only the riders' own part, for third person, which knows the ground */
 const rxLand=()=>{const g=relaxGround();if(g!==null)return g;const M=FX3.mod&&FX3.mod.GROUND;return M?M.stand(G.p.x,G.p.y):0};
 const relaxMid=(k=1,own=false)=>RX_CAM.mid[G.p.bike?1:0]*k+(own?0:rxLand());
 const relaxRoom=()=>1+(RX_CAM.room-1)*RXC.up;
 /* a new shot: of a few ways round, the one with the least hill and forest between it and him */
-function rxCut(){if(!relaxShot())return;const S=RX_CAM.shots[RXC.i],B=rxStar(),GR=FX3.mod&&FX3.mod.GROUND;RXC.t=0;RXC.lift=0;let best=0,bc=1e9;
+function rxCut(){if(!relaxShot())return;const S=rxShots()[RXC.i],B=rxStar(),GR=FX3.mod&&FX3.mod.GROUND;RXC.t=0;RXC.lift=0;let best=0,bc=1e9;
   if(GR)for(const o of [0,.4,-.4,.8,-.8,1.3,-1.3]){const a=RXC.h+S.a+o,L=Math.max(...S.l)*relaxRoom();let c=Math.abs(o)*1.5;for(let q=.15;q<=1.001;q+=.085){const x=B.x-Math.cos(a)*L*q,y=B.y-Math.sin(a)*L*q,z=B.z+Math.sin(S.el)*L*q;if(GR.stand(x,y)+10>z)c+=2;if(wall(x/T|0,y/T|0)&&z<rxLand()+90)c+=.6}if(c<bc){bc=c;best=o}}
   RXC.off=best}
 /* who the picture is of: C1, or the bike with everyone on it, at the size third person draws them */
 function rxStar(){const p=G.p,B=p.bike?RXA.bike:RXA.boy;return{x:B.x,y:B.y,z:rxLand()+(B.z||0)+relaxMid(TP_BODY,true)}}
 /* time passes: the head turns, the shots follow one another; after the last one it is the normal view again */
-function rxViewStep(dt){const b=G.relax.bike,e=r=>1-Math.exp(-dt*r);RXC.up+=((b.fly?1:0)-RXC.up)*e(1.5);if(RXC.k!=='normal'&&RXC.k!=='far'&&!rxCan3()){relaxSetView('normal');return}rxFront(dt);if(!relaxShot())return;
+function rxViewStep(dt){rxRest(dt);const b=G.relax.bike,e=r=>1-Math.exp(-dt*r);RXC.up+=((b.fly?1:0)-RXC.up)*e(1.5);if(RXC.k!=='normal'&&RXC.k!=='far'&&!rxCan3()){relaxSetView('normal');return}rxFront(dt);if(!relaxShot())return;
   if(RXC.k==='pov'){/* climbing on, he turns to look over the handlebar */{const q=b.mount>0?b.a:G.p.sit>0&&RXA.boy.sk<.93?G.p.face:null;if(q!==null&&TP.yaw!==null)TP.yaw=wrapA(TP.yaw+wrapA(q-TP.yaw)*e(4))}RXC.yaw=TP.yaw===null?RXC.yaw:TP.yaw;/* the mouse stops where the view does */const m=RX_CAM.down[b.rider?1:0]-(RXC.el||0)+TP_K.pitch;if(TP.el>m){TP.el=m;TP.my=TP.ny=0}return}
-  RXC.h+=wrapA((b.rider?RXA.bike.yaw:RXA.boy.yaw)-RXC.h)*e(1.6);RXC.t+=dt;if(RXC.t>=RX_CAM.sec){if(++RXC.i>=RX_CAM.shots.length){RXC.i=0;relaxSetView('normal')}else rxCut()}}
+  RXC.h+=wrapA((b.rider?RXA.bike.yaw:RXA.boy.yaw)-RXC.h)*e(1.6);RXC.t+=dt;if(RXC.t>=rxSec()){if(++RXC.i>=rxShots().length){RXC.i=0;if(RXC.auto)rxCut();else relaxSetView('normal')}else rxCut()}}
 /* The view on the bike, third and first person (owner 2026-12-24: "auto front view, softened its movement, so when bike rides straight, camera also go straight, but
    still can control"). W goes where you look, on the bike as on foot, so the bike comes round to the view while you turn it. When the mouse or the finger has
    rested for hold seconds and the bike rolls, the view goes to the bike's front: a critically damped spring (w: third person, first person; turn: the same
@@ -138,10 +152,10 @@ function relaxCam(){const K=RX_CAM,GR=FX3.mod.GROUND,p=G.p;
     const C=rxEye(Y.x+c*f-s*q.r,Y.y+s*f+c*q.r,rxLand()+(Y.z||0)+q.u+E.u[0]+(E.u[1]-E.u[0])*r,a,Math.tan(.3),Math.min(K.fov*Math.PI/180,2*Math.atan(Math.tan(K.wide*Math.PI/360)*H/W)),160);
     // the whole camera turns down or up, like a head: a level lens stretched the ground and flattened his body
     FX3.mod.camTilt(C,clamp(look,-.9,K.down[0]+(K.down[1]-K.down[0])*r),1);C.near=E.near;return C}
-  const S=K.shots[RXC.i],B=rxStar(),u=clamp(RXC.t/K.sec,0,1),q=reduced?1:u*u*(3-2*u),a=RXC.h+S.a+RXC.off+(reduced?0:(u-.5)*K.drift),L=Math.exp(Math.log(S.l[0])+(Math.log(S.l[1])-Math.log(S.l[0]))*q)*relaxRoom(),l=L*Math.cos(S.el),x=B.x-Math.cos(a)*l,y=B.y-Math.sin(a)*l;
+  const S=rxShots()[RXC.i],B=rxStar(),u=clamp(RXC.t/rxSec(),0,1),q=reduced?1:u*u*(3-2*u),a=RXC.h+S.a+RXC.off+(reduced?0:(u-.5)*(S.pan||K.drift)),L=Math.exp(Math.log(S.l[0])+(Math.log(S.l[1])-Math.log(S.l[0]))*q)*relaxRoom(),l=L*Math.cos(S.el),x=B.x-Math.cos(a)*l,y=B.y-Math.sin(a)*l;
   // never in the ground: it rises over a hill softly, and still looks at him
   const z0=B.z+L*Math.sin(S.el),need=Math.max(0,Math.max(GR.stand(x,y),GR.stand(x+Math.cos(a)*30,y+Math.sin(a)*30))+14-z0);RXC.lift=RXC.t<=.05?need:RXC.lift+(need-RXC.lift)*Math.min(1,TP.ft*4);const z=z0+RXC.lift;
-  return rxEye(x,y,z,a,(z-B.z)/l,S.fov*Math.PI/180,l)}
+  const C=rxEye(x,y,z,a,(z-B.z)/l,S.fov*Math.PI/180,l);if(S.look)FX3.mod.camTilt(C,S.look[0]+(S.look[1]-S.look[0])*q,1);return C}
 /* how far out the camera is now, 0 to 1, eased (ui.js camGoal, effects3d.js tpCam) */
 const relaxFarK=()=>{if(!G||!G.relax)return 0;const u=clamp(RXU.far,0,1);return u*u*(3-2*u)};
 /* ---- what the bike and the friend look like: one set of lines in the bike's own frame (f forward, s right, z up), stroked in the
@@ -229,7 +243,7 @@ function relaxCues(){const R=G.relax;if(!R||!R.cue)return;const c=R.cue;R.cue=nu
 let relaxHudT=0;
 function relaxHud(){const now=performance.now(),dt=Math.min(.1,(now-(relaxHudT||now))/1000);relaxHudT=now;relaxCues();
   const cine=relaxCine(),want=G.mode==='play'&&!cine?relaxHint():'';if(want!==RXU.hint){RXU.ha=Math.max(0,RXU.ha-dt*3);if(RXU.ha<=0)RXU.hint=want}else RXU.ha=Math.min(1,RXU.ha+dt*1.6);
-  ctx.setTransform(dpr,0,0,dpr,0,0);if(cine){const d=RX_CAM.dip,a=clamp(1-Math.min(RXC.t,RX_CAM.sec-RXC.t)/d,0,1);if(a>.01){ctx.globalAlpha=a;ctx.fillStyle='#04060a';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}}ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=6;
+  ctx.setTransform(dpr,0,0,dpr,0,0);if(cine){const d=RX_CAM.dip,a=clamp(1-Math.min(RXC.t,rxSec()-RXC.t)/d,0,1);if(a>.01){ctx.globalAlpha=a;ctx.fillStyle='#04060a';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}}ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=6;
   const small=W<640||touchMode&&H<=600,line=(s,y,px,a,wt=500)=>{if(!s||a<=.01)return;ctx.globalAlpha=a;ctx.font=wt+' '+px+'px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.fillStyle='#ffffff';ctx.fillText(s,W/2,y)};
   line(RXU.hint,H-(small?36:52),small?15:19,RXU.ha*.92);
   if(RXU.say){RXU.say.t-=dt;line(RXU.say.s,H-(small?62:86),small?14:16,clamp(RXU.say.t/.4,0,1)*.85);if(RXU.say.t<=0)RXU.say=null}
@@ -285,7 +299,7 @@ const RXA={run:null,items:[],bike:null,boy:null,girl:null,g:{boy:null,girl:null}
 const RX_PARK={lean:.21,lift:.12,fold:.5,kick:.45,tip:.74,down:.32,up:.3,k:46,damp:2.2,bounce:.38,brush:15,shrug:1.1};
 const RX_CLIP={bell:2,wave:3,look:3,land:.38,/* seconds of one turn of the sitting clip */sit:12},RX_WING={close:1.3,land:120,slow:.85,fast:2.1};
 /* start a gesture of 'boy' or 'girl' after a moment (at): k is bell, wave or look */
-function rxGest(who,k,at=0){RXA.g[who]={k,t:-at,d:who==='girl'?{wave:2.5,look:2.67}[k]:RX_CLIP[k]}}
+function rxGest(who,k,at=0){RXA.g[who]={k,t:-at,d:who==='girl'?{wave:2.5,look:2.67}[k]:RX_CLIP[k]};armRelax(who,k,at)}
 const rxNear=r=>{const R=G.relax,m=R.mate,p=G.p;return m.seat||Math.hypot(p.x-m.x,p.y-m.y)<r};
 /* C2 waves back: standing still for it when she is on foot */
 function rxAnswer(k,at){if(!rxNear(320)||RXA.g.girl)return;rxGest('girl',k,at);const m=G.relax.mate;if(k==='wave'&&!m.seat&&!m.sit&&!m.toSit)m.hold=at+RX_CLIP.wave*.8}

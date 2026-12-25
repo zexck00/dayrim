@@ -193,7 +193,7 @@ const VB=0x33284e,VD=0x1f1833,VL=0x584684,VV=0x8a5cff,VP=0xf4b8ff,VM=0xc77bff,VK
 /* a black hole in a space of its own that looks along x: a dark ball with a bright edge, and arms of light that turn round it on the bone `spin` */
 const hole=(B,b,spin,at,R,ft)=>{const sp=turned(at,1);B.light(1,1);B.ball(sp,b,-.02*R,0,0,R*.1,R*.97,R*.97,VK,ft?18:12);ring(B,sp,b,[0,0,0],R,R*.11,(p,n)=>n[0]>.2?0xffd0ff:VM,{seg:7,k:ft?29:19});ring(B,sp,b,[-.1*R,0,0],R*1.17,R*.08,VV,{seg:5,k:ft?25:17});
   for(let a=0;a<3;a++)B.tube(sp,Array.from({length:7},(_,i)=>{const u=i/6,w=a*TAU/3+u*1.9,r=R*(1.2+u*.55);return[-.12*R,cos(w)*r,sin(w)*r,R*.09*(1-u)+.02,R*.13*(1-u)+.02]}),{...one(spin),seg:5,k:ft?12:7,n:2,side:[1,0,0],col:(p,n,u)=>u<.35?VM:u<.7?VV:0x5a34b0});B.light()};
-function voidling(B){const b=B.bone,LX=2.6,AY=6.6,ft=!LITE.now;joints(B,LX,AY,8);b('wisp','head',[-3.4,1.4,43]);b('wisp2','wisp',[-7,2,48]);b('wisp3','wisp2',[-7.4,1.4,53]);b('hole','inner',[7,11.6,27]);b('spin','hole',[7,11.6,27]);
+function voidling(B){const b=B.bone,LX=2.6,AY=6.6,ft=!LITE.now;joints(B,LX,AY,8);b('claw','hdR',[.4,-AY,14.2]);b('wisp','head',[-3.4,1.4,43]);b('wisp2','wisp',[-7,2,48]);b('wisp3','wisp2',[-7.4,1.4,53]);b('hole','inner',[7,11.6,27]);b('spin','hole',[7,11.6,27]);
   const body=(p,n)=>n[2]>.55||n[0]>.35&&fr(p[2]*.13+p[1]*.21)<.2?VL:n[2]<-.4||n[0]<-.6||fr(p[2]*.09-p[1]*.17+.3)<.16?VD:VB,rod=(b2,P,o={})=>B.tube(S,P,{chain:b2,seg:o.seg||9,k:o.k||P.length*2,n:2.3,side:o.side,col:o.col||body});B.light(.34);
   // legs like a creeping thing's: thin, with big knees and long bare feet
   for(const [q,s] of [['L',1],['R',-1]]){const y=s*LX,F='an'+q;
@@ -262,16 +262,19 @@ function voidGoliath(B){const b=B.bone,LX=4.2,AY=9.9,ft=!LITE.now;joints(B,LX,AY
   B.tube(S,[[X0-6.8,Y0,-6,.08,.1],[X0-3.4,Y0,-6,.6,1.8],[X0+1.4,Y0,-6,1.3,3.2]],{...one('axe'),seg:9,k:7,n:2,side:[0,1,0],col:(p,n,u)=>u<.4?KL:KB});B.light()}
 const AXE=[[6.6,-6.6,18.6],[.34,-.86,-.26],[.22,.3,-.9]];
 
+/* it holds the owner's weapon (weapons.js) in place of the one modelled with it */
+const armed=M=>!!(M.arms&&M.arms.u.length),CLV=[[7.6,-8.4,17.5],[.62,.1,.5],[.5,0,-.86]];
+
 export const MINIONS={
-  'Bone Goliath':{make:boneGoliath,fine:.74,own:['hammer'],mk:'swing',leg:4.4,calm:.5,bend:[-.42,-.3],hunch:.1,low:.2,top:50,
+  'Bone Goliath':{make:boneGoliath,arm:'scythe',cut:['scythe'],fine:.74,own:['hammer'],mk:'swing',leg:4.4,calm:.5,bend:[-.42,-.3],hunch:.1,low:.2,top:50,
     tick(M,h,t,e,down){const j=M.j,p=(M.phase||0)*5,T=h.still?0:t,act=M.aK,f=M.flow,st=sin(M.stepPh||0)*M.wk;
       j.jaw.rotation.y=down?.4:.04+.5*act*(1-cl(((M.qs||0)-.6)*2.5))+.05*(1+sin(T*.9+p));
       for(const [q,s] of [['L',1],['R',-1]])j['pad'+q].rotation.set(s*.05*(1+sin(T*1.45+p))*.5,-.16*act,0);
       j.ragF.rotation.set(st*.05,Math.min(-.02,Math.min(M.legL.rotation.y,M.legR.rotation.y)*.8)+f*.08,0);j.ragB.rotation.set(st*.05,Math.max(.05,Math.max(M.legL.rotation.y,M.legR.rotation.y)*.65)+f*.34+sin(T*1.7+p)*.03,0);j.sideL.rotation.set(.06+.05*sin(T*1.5+p),f*.2,0);j.sideR.rotation.set(-.06-.05*sin(T*1.5+p+1),f*.2,0);
       flicker(j,['fH','fHx','fL','fLx','fR','fRx'],T,p,f*.6,down?.35:1);flicker(j,['fS','fSx'],T,p+2,0,down?.35:1);const g=down?.2:1+.12*sin(T*4.3+p)+.25*act;j.heart.scale.set(g,g,g*(1+.1*sin(T*7.7+p)));
       if(!down&&act>.01){const q=M.qs||0,y=lp(-.5,.62,soft((q-.12)/.55));M.inner.rotation.z+=y*act;M.head.rotation.z-=y*.75*act}},
-    late(M,h,t,e,down){held(M,h,t,e,M.j.scythe,SCY,reap,undefined,-6.5,down)}},
-  'Toxin Grunt':{make:toxinGrunt,own:['flask'],mk:'thrust',leg:2.9,calm:.6,bend:[-.6,-.5],hunch:.2,plant:1.25,low:.5,top:49,
+    late(M,h,t,e,down){if(armed(M))held(M,h,t,e,M.j.scythe,HAM,q=>chop(q,.12),9,6.5,down);else held(M,h,t,e,M.j.scythe,SCY,reap,undefined,-6.5,down)}},
+  'Toxin Grunt':{make:toxinGrunt,arm:'flask',cut:['flask'],own:['flask'],mk:'thrust',leg:2.9,calm:.6,bend:[-.6,-.5],hunch:.2,plant:1.25,low:.5,top:49,
     tick(M,h,t,e,down){const j=M.j,p=(M.phase||0)*5,T=h.still?0:t,w=M.wk,st=sin(M.stepPh||0)*w,i=M.fig.idle*(1-w);
       // it looks round, first over one shoulder and then the other, and shivers
       if(!down){const u=fr(T/6.4+p*.17)*6.4,g=soft((u-1.2)/.22)*(1-soft((u-2.5)/.3))-soft((u-3.5)/.2)*(1-soft((u-5.2)/.35));M.head.rotation.z+=.62*g*(i+.4*w);M.head.rotation.y-=.16-.08*ab(g);M.head.rotation.x+=.05*g;M.inner.rotation.z+=.1*g*i;M.inner.position.y+=sin(T*31)*.07*i}
@@ -279,24 +282,24 @@ export const MINIONS={
     late(M,h,t,e,down){const j=M.j,T=h.still?0:t,p=(M.phase||0)*5;if(down){j.flask.rotation.set(0,0,0);drift(j,'vap',3,T,[8,6,20],1,0,.4,.001);return}
       // the flask is held up, away from its face, and always upright
       const b=sin(T*1.45+p)*.3,H=[8.2-M.aK*2.4,8.8+M.aK*.6,21+b+sin((M.stepPh||0)*2)*.5*M.wk];armTo(M,1,H,1,.7);aim(M,j.flask,[-.12+sin(T*2.2+p)*.05-M.flow*.2,sin(T*1.7+p)*.06,-1],[1,0,0]);drift(j,'vap',3,T+p,[H[0]+.6,H[1],H[2]+2.6],9,1.2,.42)}},
-  'Toxin Enforcer':{make:toxinEnforcer,fine:.84,own:['cleaver'],mk:'heavy',leg:4.7,calm:.45,bend:[-.6,-.6],hunch:.08,low:.2,top:51,
+  'Toxin Enforcer':{make:toxinEnforcer,arm:'hammer',cut:['hammer'],fine:.84,own:['cleaver'],mk:'heavy',leg:4.7,calm:.45,bend:[-.6,-.6],hunch:.08,low:.2,top:51,
     tick(M,h,t,e,down){const j=M.j,p=(M.phase||0)*5,T=h.still?0:t,st=sin(M.stepPh||0)*M.wk,act=M.aK;for(const [q,s] of [['L',1],['R',-1]])j['pad'+q].rotation.set(s*.03*(1+sin(T*1.45+p)),-.2*act,0);
       j.tank.rotation.set(st*.03,.012*sin(T*9+p)*(1-M.wk*.4),0);j.ragF.rotation.set(st*.05,Math.min(-.02,Math.min(M.legL.rotation.y,M.legR.rotation.y)*.8)+M.flow*.06,0);j.ragB.rotation.set(st*.05,Math.max(.05,Math.max(M.legL.rotation.y,M.legR.rotation.y)*.65)+M.flow*.26,0);
       const g=down?.001:1;drift(j,'puff',4,T+p,[-9.2,5,43],15,-3.4-M.flow*3,.36,g);drift(j,'fume',2,T+p,[-6.8,-1.7,46],8,1.6,.5,g);for(let i=0;i<3;i++){const u=fr(T*.55+i/3+p*.1);j['bub'+i].position.set(-.84+.4*u,-7.24-2.1*u+sin(i*2.4)*1.1,4.2+8*u);j['bub'+i].scale.setScalar(Math.max(.001,sin(u*PI)*(.6+.3*i)))}
       if(!down){M.head.rotation.z+=sin(T*.5+p)*.12*(1-act);if(act>.01){const y=lp(-.22,.16,soft(((M.qs||0)-.12)/.5));M.inner.rotation.z+=y*act}}},
-    late(M,h,t,e,down){held(M,h,t,e,M.j.hammer,HAM,q=>chop(q,.12),13,6.5,down)}},
-  Voidling:{make:voidling,own:['knife'],mk:'swing',leg:2.6,calm:.7,bend:[-.5,-.62],hunch:.36,plant:1.4,low:1.4,top:52,
+    late(M,h,t,e,down){if(armed(M))held(M,h,t,e,M.j.hammer,CLV,q=>chop(q,.12),undefined,undefined,down);else held(M,h,t,e,M.j.hammer,HAM,q=>chop(q,.12),13,6.5,down)}},
+  Voidling:{make:voidling,arm:'claw',own:['knife'],mk:'swing',leg:2.6,calm:.7,bend:[-.5,-.62],hunch:.36,plant:1.4,low:1.4,top:52,
     tick(M,h,t,e,down){const j=M.j,p=(M.phase||0)*5,T=h.still?0:t,w=M.wk,act=M.aK,rest=down?0:1-act,f=M.flow;
       // it creeps: the head low and forward, the arms trailing behind as it runs, a swipe with both claws
       if(!down){M.head.rotation.y-=.3;M.head.rotation.x+=sin(T*.8+p)*.1*(1-w);M.armL.rotation.x+=.24*rest;M.armR.rotation.x-=.24*rest;M.armL.rotation.y+=lp(-.12,.5,w)*rest;M.armR.rotation.y+=lp(-.12,.5,w)*rest;if(act>.01){const [k,q]=strike(M,h,e),u=soft((q-.1)/.5);M.armL.rotation.y=lp(M.armL.rotation.y,lp(-2.2,-.5,soft((q-.28)/.45)),k);M.armL.rotation.x=lp(M.armL.rotation.x,lp(.7,-.35,u),k);M.armR.rotation.x=lp(M.armR.rotation.x,lp(-.7,.35,u),k)}}
       for(const [n,k,a] of [['wisp',0,.1],['wisp2',.9,.18],['wisp3',1.8,.3]])j[n].rotation.set(sin(T*2.1+p-k)*a,f*.3+sin(T*1.6+p-k)*a*.7,0);
       const c=[7+sin(T*.9+p)*1.2-f*5,11.6+cos(T*.7+p),27+sin(T*1.3+p)*1.3];j.hole.position.set(...c);j.spin.rotation.x=-T*2.2;j.hole.rotation.y=-M.body.rotation.y;j.hole.scale.setScalar(down?.001:1+.05*sin(T*5+p)+.25*act);
       for(let i=0;i<4;i++){const u=fr(T*.22+i/4+p*.13),a=i*1.7+T*.4+p,s=j['mote'+i];s.position.set(cos(a)*(8+i*1.6),sin(a)*(9+i*1.6),2+u*30);s.rotation.set(0,0,-a*.2);s.scale.setScalar(Math.max(.001,down?.001:sin(u*PI)))}}},
-  'Void Goliath':{make:voidGoliath,fine:.82,own:['fist'],mk:'heavy',leg:4.2,calm:.4,bend:[-.5,-.5],hunch:.03,low:.1,top:56,
+  'Void Goliath':{make:voidGoliath,cut:['axe'],fine:.82,own:['fist'],mk:'heavy',leg:4.2,calm:.4,bend:[-.5,-.5],hunch:.03,low:.1,top:56,
     tick(M,h,t,e,down){const j=M.j,p=(M.phase||0)*5,T=h.still?0:t,st=sin(M.stepPh||0)*M.wk,act=M.aK;for(const [q,s] of [['L',1],['R',-1]])j['pad'+q].rotation.set(s*.03*(1+sin(T*1.45+p)),-.2*act,0);
       j.ragF.rotation.set(st*.05,Math.min(-.02,Math.min(M.legL.rotation.y,M.legR.rotation.y)*.8)+M.flow*.08,0);j.ragB.rotation.set(st*.05,Math.max(.05,Math.max(M.legL.rotation.y,M.legR.rotation.y)*.65)+M.flow*.34+sin(T*1.7+p)*.03,0);
       j.hole.position.set(-10.5-M.flow*2,11.5+sin(T*.6+p)*.8,42+sin(T*.9+p)*1.1);j.hole.scale.setScalar(down?.001:1+.03*sin(T*4+p)+.16*act);j.spin.rotation.x=-T*(1.1+2*act);
       for(let i=0;i<3;i++){const u=fr(T*.2+i/3+p*.13),a=i*2.1+T*.35+p,s=j['mote'+i];s.position.set(cos(a)*15,sin(a)*16,3+u*36);s.scale.setScalar(Math.max(.001,down?.001:sin(u*PI)))}
       if(!down&&act>.01){const y=lp(-.34,.24,soft(((M.qs||0)-.12)/.5));M.inner.rotation.z+=y*act;M.head.rotation.z-=y*.7*act}},
-    late(M,h,t,e,down){/* at rest its right hand is close to the blade; it slides down the shaft for the blow */M.j.axe.position.z=-14+(down?0:5*(1-M.aK));held(M,h,t,e,M.j.axe,AXE,q=>chop(q,.5,102),-7.5,-6.5,down)}}
+    late(M,h,t,e,down){if(armed(M)){/* fists: its arms are free, without the turns the axe left in them */if(!M.freed){M.freed=1;for(const q of [M.elL,M.elR])q.rotation.set(0,q.rotation.y,0)}return}/* at rest its right hand is close to the blade; it slides down the shaft for the blow */M.j.axe.position.z=-14+(down?0:5*(1-M.aK));held(M,h,t,e,M.j.axe,AXE,q=>chop(q,.5,102),-7.5,-6.5,down)}}
 };

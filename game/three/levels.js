@@ -1,7 +1,8 @@
 /* The ten weapon levels on the block weapons (Z-222, 2026-12-22). The colours are WEAPON_LV's in src/rig.js (test-three.mjs compares them). A
    hero's own weapon is part of its look, so here the level recolours that weapon's blocks and builds its ornament round it, measured from the
    weapon itself: an edge, runes, embers, jade spurs, gold rails and a crown, ice, lightning, thorns, void shards, and wings with a halo.
-   Fists get gauntlets. Any other weapon in hand is the chibi drawing given thickness, which already has the level painted on (levelArt). */
+   Fists get gauntlets. What is picked up is the owner's model (weapons.js, M.arms.pk) and gets its level the same way; until its file is read it is the
+   chibi drawing given thickness, which already has the level painted on (levelArt). */
 import {Group,Mesh,Matrix4,Quaternion,Vector3,BufferGeometry,BufferAttribute} from '../vendor/three.module.js';
 import {joinGeo,joinMat,PVW} from './joined.js';
 export const LEVELS=[null,
@@ -10,15 +11,17 @@ export const LEVELS=[null,
  {r:[0x0c0616,0x34184e,0x8a58c0],a:0xc060ff},{r:[0xc08a34,0xfff0c0,0xffffff],a:0xfff4a8}];
 const SL=16,OVER=new Quaternion(1,0,0,0)/* half a turn round the way a bow points */,V=new Vector3(),A=new Vector3(),B=new Vector3(),C=new Vector3(),CACHE=new Map(),rgb=c=>[c>>16&255,c>>8&255,c&255].map(v=>Math.pow(v/255,2.2)),mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
 /* the string of a bow is no part of its wood: it keeps its colour and nothing is built round it */
+const corded=(g,i)=>!!g.userData.cord&&g.userData.cord.has(g.attributes.skinIndex.getX(i));
 const blocks=G=>{const out=[];G.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.lv&&!(o.parent&&o.parent.userData.string)&&(o.userData.g0||o.geometry).attributes.color)out.push(o)});return out};
 /* from a part to the weapon's own frame, however the part is nested */
 const inG=(o,G)=>{const m=new Matrix4();for(let q=o;q&&q!==G;q=q.parent){q.updateMatrix();m.premultiply(q.matrix)}return m};
 /* the weapon's length, the way it points and how wide it is along the way. z runs from the hand to its head. A bow (bow: where its wood leaves the grip) is measured from
-   the grip to its upper end: its ornament is built along that half, bent with the wood, and turned over for the other half. dn: a short gun, whose muzzle is its head */
-function measure(G,list,bow,dn){const tri=[];let lo=new Vector3(1e9,1e9,1e9),hi=new Vector3(-1e9,-1e9,-1e9);
-  for(const o of list){const g=o.userData.g0||o.geometry,P=g.attributes.position,I=g.index,M=inG(o,G);for(let i=0;i<I.count;i+=3){const T=[A,B,C].map((v,k)=>v.fromBufferAttribute(P,I.getX(i+k)).applyMatrix4(M));if(bow&&T.some(v=>v.z<bow))continue;for(const v of T){tri.push(v.x,v.y,v.z);lo.min(v);hi.max(v)}}}
+   the grip to its upper end: its ornament is built along that half, bent with the wood, and turned over for the other half. dn: a short gun, whose muzzle is its head.
+   fist: worn on the arm (weapons.js): only what is round the hand counts, and its knuckles are its head */
+function measure(G,list,bow,dn,fist){const tri=[];let lo=new Vector3(1e9,1e9,1e9),hi=new Vector3(-1e9,-1e9,-1e9);
+  for(const o of list){const g=o.userData.g0||o.geometry,P=g.attributes.position,I=g.index,M=inG(o,G);for(let i=0;i<I.count;i+=3){if(corded(g,I.getX(i)))continue;const T=[A,B,C].map((v,k)=>v.fromBufferAttribute(P,I.getX(i+k)).applyMatrix4(M));if(bow&&T.some(v=>v.z<bow)||fist&&T.some(v=>v.z>8))continue;for(const v of T){tri.push(v.x,v.y,v.z);lo.min(v);hi.max(v)}}}
   if(!tri.length){lo.set(-3,-3,-3);hi.set(3,3,3)}
-  const S=[hi.x-lo.x,hi.y-lo.y,hi.z-lo.z],ax=S.indexOf(Math.max(...S)),rest=[0,1,2].filter(i=>i!==ax),long=S[ax]>1.7*Math.max(S[rest[0]],S[rest[1]]),L=lo.toArray(),H=hi.toArray(),zi=long?ax:2,sg=(long||dn)&&Math.abs(L[zi])>Math.abs(H[zi])?-1:1;
+  const S=[hi.x-lo.x,hi.y-lo.y,hi.z-lo.z],ax=S.indexOf(Math.max(...S)),rest=[0,1,2].filter(i=>i!==ax),long=S[ax]>1.7*Math.max(S[rest[0]],S[rest[1]]),L=lo.toArray(),H=hi.toArray(),zi=long&&!fist?ax:2,sg=fist||(long||dn)&&Math.abs(L[zi])>Math.abs(H[zi])?-1:1;
   const [p,q]=[0,1,2].filter(i=>i!==zi),yi=S[p]>S[q]?p:q,z=new Vector3().setComponent(zi,sg),y=new Vector3().setComponent(yi,1),x=new Vector3().crossVectors(y,z),basis=new Matrix4().makeBasis(x,y,z),inv=basis.clone().invert();
   const u0=sg>0?L[zi]:-H[zi],u1=sg>0?H[zi]:-L[zi],st=Math.max(1e-3,(u1-u0)/SL),W=Array.from({length:SL},()=>[9e9,-9e9,9e9,-9e9]);
   for(let i=0;i<tri.length;i+=9){const T=[A,B,C].map((v,k)=>v.set(tri[i+k*3],tri[i+k*3+1],tri[i+k*3+2]).applyMatrix4(inv)),a=Math.min(...T.map(v=>v.z)),b=Math.max(...T.map(v=>v.z));
@@ -28,8 +31,8 @@ function measure(G,list,bow,dn){const tri=[];let lo=new Vector3(1e9,1e9,1e9),hi=
   const at=u=>W[Math.max(0,Math.min(SL-1,Math.floor((u-u0)/st)))],my=u=>{const w=at(u);return(w[0]+w[1])/2};return{u0,u1,W,long,basis,inv,head:long&&!bow?u0+(u1-u0)*.4:u0,at,bow:bow?Math.sign(y.x)||1:0,lean:u=>-Math.atan2(my(Math.min(u1-.1,u+st*1.5))-my(Math.max(u0+.1,u-st*1.5)),Math.min(u1-.1,u+st*1.5)-Math.max(u0+.1,u-st*1.5))}}
 /* the weapon's own blocks in the level's colours: its head nearly all, its handle a little */
 function tinted(o,G,F,lv,k0){const g=o.userData.g0,key=g.uuid+'|'+lv;let t=CACHE.get(key);if(t)return t;const L=LEVELS[lv],R=L.r.map(rgb),P=g.attributes.position,K=g.attributes.color,N=new Uint8Array(K.count*3),M=inG(o,G).premultiply(F.inv);
-  for(let i=0;i<K.count;i++){V.fromBufferAttribute(P,i).applyMatrix4(M);const c=[K.getX(i),K.getY(i),K.getZ(i)],l=Math.pow(c[0]*.3+c[1]*.59+c[2]*.11,.45),q=l<.4?mix(R[0],R[1],l/.4):mix(R[1],R[2],(l-.4)/.6),e=mix(c,q,(F.bow?Math.abs(V.z):V.z)>=F.head-.01?k0:.3);for(let j=0;j<3;j++)N[i*3+j]=Math.round(Math.min(1,e[j])*255)}
-  t=new BufferGeometry();for(const n in g.attributes)if(n!=='color')t.setAttribute(n,g.attributes[n]);t.setAttribute('color',new BufferAttribute(N,3,true));t.setIndex(g.index);CACHE.set(key,t);return t}
+  for(let i=0;i<K.count;i++){V.fromBufferAttribute(P,i).applyMatrix4(M);const c=[K.getX(i),K.getY(i),K.getZ(i)];if(corded(g,i)){for(let j=0;j<3;j++)N[i*3+j]=Math.round(c[j]*255);continue}const l=Math.pow(c[0]*.3+c[1]*.59+c[2]*.11,.45),q=l<.4?mix(R[0],R[1],l/.4):mix(R[1],R[2],(l-.4)/.6),e=mix(c,q,(F.bow?Math.abs(V.z):V.z)>=F.head-.01?k0:.3);for(let j=0;j<3;j++)N[i*3+j]=Math.round(Math.min(1,e[j])*255)}
+  t=new BufferGeometry();for(const n in g.attributes)if(n!=='color')t.setAttribute(n,g.attributes[n]);t.setAttribute('color',new BufferAttribute(N,3,true));t.setIndex(g.index);t.userData.keep=1;CACHE.set(key,t);return t}
 /* the ornament, in the frame measure() gives: z along the weapon, y its wider side, x its thinner one. still: fixed to it; turn: circles it.
    low: the lower half of a bow, which has no crown, halo or wings of its own */
 export function ornament(F,lv,low){const L=LEVELS[lv],[D,M,H]=L.r,G=L.a,W=0xffffff,still=[],turn=[],{u0,u1,head}=F,len=u1-u0,q=Math.max(.7,Math.min(1.35,len/22)),n=Math.max(3,Math.round((u1-head)/(3.2*q))),stp=(u1-head)/n;
@@ -52,12 +55,18 @@ export function ornament(F,lv,low){const L=LEVELS[lv],[D,M,H]=L.r,G=L.a,W=0xffff
 /* a glove of plates for a hand that fights bare */
 const GLOVE={u0:9.6,u1:16.4,head:9.6,long:false,at:u=>u<12?[-2.9,2.9,-2.9,2.9]:[-3.1,3.1,-3.1,3.1]};
 const glove=lv=>{const [D,M,H]=LEVELS[lv].r;return[{w:5.6,d:5.6,h:2.6,c:M,x:0,y:0,z:10.8},{w:6,d:6,h:.8,c:H,x:0,y:0,z:9.6},{w:5.2,d:5.2,h:3.6,c:D,x:0,y:0,z:13.8},...[-1.8,0,1.8].map(y=>({w:1.4,d:1.4,h:1.6,c:H,x:2.2,y,z:15.4}))].map(r=>({g:0,rx:0,ry:0,rz:0,...r}))};
-function wear(M,G,F,lv,key,extra,low){const mat=M.lvMat||(M.lvMat=joinMat());if(low)key+='|low';let g=CACHE.get(key);if(!g){const o=ornament(F,lv,low);g={still:joinGeo((extra||[]).concat(o.still)),turn:o.turn.length?joinGeo(o.turn):null};CACHE.set(key,g)}
+function wear(M,G,F,lv,key,extra,low){const mat=M.lvMat||(M.lvMat=joinMat());if(low)key+='|low';let g=CACHE.get(key);if(!g){const o=ornament(F,lv,low);g={still:joinGeo((extra||[]).concat(o.still)),turn:o.turn.length?joinGeo(o.turn):null};for(const k in g)if(g[k])g[k].userData.keep=1;CACHE.set(key,g)}
   const box=new Group();box.matrixAutoUpdate=true;box.quaternion.setFromRotationMatrix(F.basis);if(low)box.quaternion.premultiply(OVER);G.add(box);const a=new Mesh(g.still,mat);a.userData.lv=1;a.castShadow=true;box.add(a);let t=null;if(g.turn){t=new Mesh(g.turn,mat);t.userData.lv=1;box.add(t)}M.lvG.push(box);if(t)M.lvT.push(t)}
 /* h.wl: the level of the weapon in hand. Called after every setWeapon; does nothing until the weapon, its level or the view changes */
-export function dress(M,h,t){const lv=LEVELS[h.wl]?h.wl:0,key=lv?lv+'|'+(M.mine?1:0)+'|'+h.weapon+'|'+PVW.on+'|'+!!h.offArt:'';
+/* what is in the hands now, each with how it is measured: the grips of their own weapon, or what was picked up (pk: the owner's model; else the drawing, whose level is painted on) */
+/* on: for the pictures in the Weapons tab, where a bag or a flask that hangs from the fist stands up, and wears its crown on top */
+export const SHOP={on:false};const PU=new Vector3(),hangs=u=>PU.set(0,0,1).applyQuaternion(u.turn).z>.5;
+export function inHand(M){if(M.mine&&M.grips)return M.grips.map((q,i)=>({G:q.G,i,dn:q.o.strike==='blade'&&!q.o.up,fist:M.worn})).filter(q=>q.G.visible);
+  const pk=!M.mine&&M.arms&&M.arms.pk;return pk?[{G:pk.G,i:'p',dn:SHOP.on&&hangs(pk.u[0])?0:1}]/* it lies along the arm: away from the hand is its head */:M.wpnG?[{G:M.wpnG,i:'w',dn:1,art:1}]:[]}
+export const frameOf=q=>measure(q.G,blocks(q.G),q.G.userData.bow,q.dn,q.fist);
+export function dress(M,h,t){const lv=LEVELS[h.wl]?h.wl:0,pk=!M.mine&&M.arms&&M.arms.pk,key=lv?lv+'|'+(M.mine?1:0)+(pk?'p':'')+(SHOP.on?'s':'')+'|'+h.weapon+'|'+PVW.on+'|'+!!h.offArt:'';
   if(M.lvK!==key&&(M.lvK||key)){M.lvK=key;M.alpha=undefined;(M.lvG||[]).forEach(g=>g.parent&&g.parent.remove(g));M.lvG=[];M.lvT=[];(M.lvO||[]).forEach(o=>{o.geometry=o.userData.g0});M.lvO=[];M.foe=undefined;
-    if(lv){let n=0;if(M.mine&&M.grips)M.grips.forEach((q,i)=>{if(!q.G.visible)return;const list=blocks(q.G);list.forEach(o=>{if(!o.userData.g0)o.userData.g0=o.geometry});const F=measure(q.G,list,q.G.userData.bow,q.o.strike==='blade'&&!q.o.up),key=(list[0]?list.map(o=>o.userData.g0.uuid).join():'air')+'|'+i+'|'+lv;n++;list.forEach(o=>{o.geometry=tinted(o,q.G,F,lv,F.long?.82:.62);M.lvO.push(o)});wear(M,q.G,F,lv,key);if(F.bow)wear(M,q.G,F,lv,key,null,1)});
+    if(lv){let n=0;for(const q of inHand(M)){if(q.art)continue;const {G,i}=q,list=blocks(G);list.forEach(o=>{if(!o.userData.g0)o.userData.g0=o.geometry});const F=measure(G,list,G.userData.bow,q.dn,q.fist),key=(list[0]?list.map(o=>o.userData.g0.uuid).join():'air')+'|'+i+(q.dn?'d':'')+'|'+lv;n++;list.forEach(o=>{o.geometry=tinted(o,G,F,lv,F.long?.82:.62);M.lvO.push(o)});wear(M,G,F,lv,key);if(F.bow)wear(M,G,F,lv,key,null,1)}
       if(!n&&h.weapon==='fists'&&M.armL)for(const a of [M.hdR||M.armR,M.hdL||M.armL])wear(M,a,{...GLOVE,basis:new Matrix4().makeBasis(new Vector3(1,0,0),new Vector3(0,-1,0),new Vector3(0,0,-1))},lv,'glove|'+lv,glove(lv))}}
   if(lv&&M.lvT.length){M.lvT.forEach((o,i)=>{o.rotation.z=h.still?0:t*(lv===10?1.4:lv===7?5:lv===3?2.4:1.1)*(i%2?-1:1);o.position.z=h.still?0:Math.sin(t*2.2+i)*.5})}
   if(M.lvMat)M.lvMat.userData.flash.value=h.hit>0?Math.min(.9,h.hit*4):0}

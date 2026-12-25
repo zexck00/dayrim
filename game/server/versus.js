@@ -7,7 +7,7 @@ const {snapshot,newClient}=require('./sync');
 /* seconds a seat is kept for somebody whose connection dropped */
 const HOLD=25;
 /* what a fighter may do; travelling, shops, quests and the rest belong to the story */
-const ACTS=new Set(['dash','ult','special','ability','use','heal','potion','fast','magic','tonic','cycle','weapon','jump','team','unstuck','sit','ride','holster','light']);
+const ACTS=new Set(['dash','ult','special','ability','use','heal','potion','fast','magic','tonic','cycle','weapon','jump','team','unstuck','sit','ride','holster','light','perk']);
 const BOTS=['Ash','Bram','Cora','Dune','Ember','Flint','Gale','Hazel','Iris','Jett'];
 module.exports=({rooms,sim,send,err,makeCode,stageInfo,maxRooms,TICK,SNAP_EVERY})=>{
   const L=sim.versusLimits,chars=sim.versusChars,pick=a=>a[Math.random()*a.length|0],own=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
@@ -19,8 +19,10 @@ module.exports=({rooms,sim,send,err,makeCode,stageInfo,maxRooms,TICK,SNAP_EVERY}
   function why(r){if(r.st!=='lobby')return'A match is on';const M=r.members;if(teams(r)){if(on(r,1).length<r.size||on(r,2).length<r.size)return'Waiting for players: '+M.length+' of '+seats(r)}else if(M.length<2)return'Waiting for one more player';
     if(M.some(m=>!m.char))return'Everybody chooses a character first';const n=M.filter(m=>!m.ready).length;return n?'Waiting for '+n+' to be ready':''}
   function tell(r){const w=why(r),o={t:'lobby',code:r.code,priv:r.private?1:0,mode:r.mode,size:r.size,max:seats(r),stage:r.stage,st:r.st,host:r.hostId,fac:teams(r)?[facOf(r,1),facOf(r,2)]:['',''],why:w,last:r.last||null,m:r.members.map(m=>[m.id,m.name,m.char||'',m.side,m.ready?1:0,m.ai?1:0,m.c||m.ai?0:1])};
-    for(const m of r.members)if(m.c)send(m.c.ws,Object.assign({you:m.id},o))}
-  function seat(r,c){const m={id:r.nextMember++,c,token:c.token,name:c.name,char:'',side:freeSide(r),ready:false,ai:false,p:null,goneAt:0};r.members.push(m);r.clients.set(m.id,c);c.room=r;c.member=m;r.emptyAt=0;if(!r.hostId){r.hostId=m.id;r.hostName=m.name}return m}
+    /* the perks of your own side, and nobody else's: [who, which] */for(const m of r.members)if(m.c)send(m.c.ws,Object.assign({you:m.id,pk:r.members.filter(q=>q.perk&&(q===m||teams(r)&&q.side===m.side)).map(q=>[q.id,q.perk])},o))}
+  /* does somebody on that side have it already? In a Free for All everybody is a side of their own */
+  const perkGone=(r,m,id)=>teams(r)&&r.members.some(q=>q!==m&&q.side===m.side&&q.perk===id);
+  function seat(r,c){const m={id:r.nextMember++,c,token:c.token,name:c.name,char:'',perk:'',side:freeSide(r),ready:false,ai:false,p:null,goneAt:0};r.members.push(m);r.clients.set(m.id,c);c.room=r;c.member=m;r.emptyAt=0;if(!r.hostId){r.hostId=m.id;r.hostName=m.name}return m}
   function create(c,m){
     if(c.room)return err(c,'You are already in a room.');
     if(!own(L.modes,m.mode))return err(c,'Choose a mode first.');if(rooms.size>=maxRooms)return err(c,'The server is full. Try again soon.');
@@ -38,15 +40,17 @@ module.exports=({rooms,sim,send,err,makeCode,stageInfo,maxRooms,TICK,SNAP_EVERY}
   /* put a member into the running match */
   function into(r,m){const c=m.c,p=m.p;c.player=p;c.known=newClient();send(c.ws,Object.assign({t:'joined',vs:1,code:r.code,you:p.id,host:0,char:p.char,x:p.x,y:p.y,cleared:false},sim.versusInfo(r),stageInfo(r)))}
   function start(r){r.members=r.members.filter(m=>m.c||m.ai);if(why(r))return tell(r);
-    const n=r.stage||1+(Math.random()*L.stages|0),fac=teams(r)?[1,2].map(s=>facOf(r,s)==='hero'?'Heroes':'Villains'):null;r.members.forEach((m,i)=>{m.tm=teams(r)?m.side:i+1});
+    const n=r.stage||1+(Math.random()*L.stages|0),fac=teams(r)?[1,2].map(s=>facOf(r,s)==='hero'?'Heroes':'Villains'):null;r.members.forEach((m,i)=>{m.tm=teams(r)?m.side:i+1});for(const m of r.members)if(m.ai){m.perk='';const left=sim.perkReady().filter(id=>!perkGone(r,m,id));m.perk=left.length?pick(left):''}
     sim.versusRoom(r,{mode:r.mode,size:r.size,stage:n,players:r.members,fac,wait:process.env.START_COUNT!=='0'});r.stageChanged=false;r.tick=0;r.st='play';r.last=null;for(const m of r.members)if(m.c)into(r,m);tell(r);console.log('versus',r.code,'starts',r.mode,'on stage',n)}
   function finish(r){const V=r.G.pvp;r.last={w:V.win,mode:r.mode,sc:V.sc};r.st='lobby';r.G=null;r.ev=null;r.members=r.members.filter(m=>m.c||m.ai);for(const m of r.members){m.p=null;m.ready=!!m.ai;if(m.c){m.c.player=null;m.c.known=null}}host(r);tell(r)}
   /* an AI player's character: the side's faction, somebody nobody has yet if possible */
   function botChar(r,m){const f=facOf(r,m.side,m),all=teams(r)?chars[f||pick(['hero','villain'])]:chars.hero.concat(chars.villain),left=all.filter(n=>!r.members.some(q=>q.char===n));return pick(left.length?left:all)}
   function act(c,m){const r=c.room,me=c.member,k=m.k,v=m.v;if(!r||!me||r.st==='play'&&me.p)return;const boss=r.hostId===me.id;
     if(k==='pick'){if(v===''){me.char='';me.ready=false}else{if(!sim.charExists(v))return;const f=facOf(r,me.side,me);if(f&&sim.factionOf(v)!==f)return err(c,'Your side plays '+(f==='hero'?'heroes':'villains')+'.');if(me.char!==v){me.char=v;me.ready=false}}}
+    /* a perk, or '' for none: one of each on a side. Changing it does not undo Ready */
+    else if(k==='perk'){if(v==='')me.perk='';else{const id=sim.perkOk(v);if(!id)return;if(perkGone(r,me,id))return err(c,'Somebody on your side has that perk already.');me.perk=id}}
     else if(k==='ready'){if(!me.char)return err(c,'Choose a character first.');me.ready=!!v}
-    else if(k==='side'){if(!teams(r)||v!==1&&v!==2||v===me.side)return;if(on(r,v).length>=r.size)return err(c,'That side is full.');me.side=v;me.ready=false;const f=facOf(r,v,me);if(me.char&&f&&sim.factionOf(me.char)!==f)me.char=''}
+    else if(k==='side'){if(!teams(r)||v!==1&&v!==2||v===me.side)return;if(on(r,v).length>=r.size)return err(c,'That side is full.');me.side=v;me.ready=false;if(me.perk&&perkGone(r,me,me.perk))me.perk='';const f=facOf(r,v,me);if(me.char&&f&&sim.factionOf(me.char)!==f)me.char=''}
     else if(k==='go'){if(why(r))return err(c,why(r)+'.');start(r);return}
     else if(!boss)return err(c,'Only the host can change that.');
     else if(k==='stage'){if(!Number.isInteger(v)||v<0||v>L.stages)return;r.stage=v}
@@ -54,8 +58,8 @@ module.exports=({rooms,sim,send,err,makeCode,stageInfo,maxRooms,TICK,SNAP_EVERY}
     else if(k==='mode'||k==='size'){const mode=k==='mode'?v:r.mode;if(!own(L.modes,mode))return;const S=L.modes[mode].sizes,size=k==='size'?v:S.includes(r.size)?r.size:S[S.length-1];if(!S.includes(size))return;
       const room=mode==='ffa'?L.max:size*2;if(r.members.length>room)return err(c,'There are too many players here for that.');const was=r.mode;r.mode=mode;r.size=size;
       if(mode==='ffa')for(const q of r.members)q.side=0;else{const M=r.members,old=was==='ffa';for(const q of M)if(old)q.side=0;for(const s of [1,2])while(on(r,s).length>size)on(r,s).pop().side=0;for(const q of M)if(!q.side){q.side=freeSide(r);const f=facOf(r,q.side,q);if(q.char&&f&&sim.factionOf(q.char)!==f)q.char=q.ai?botChar(r,q):''}}
-      for(const q of r.members)if(!q.ai)q.ready=false}
-    else if(k==='bot'){if(r.members.length>=seats(r))return err(c,'The lobby is full.');const side=teams(r)?(v===1||v===2)&&on(r,v).length<r.size?v:freeSide(r):0,names=BOTS.filter(n=>!r.members.some(q=>q.name===n+' (AI)')),b={id:r.nextMember++,c:null,token:null,name:pick(names)+' (AI)',char:'',side,ready:true,ai:true,p:null,goneAt:0};r.members.push(b);b.char=botChar(r,b)}
+      for(const q of r.members){if(!q.ai)q.ready=false;if(q.perk&&perkGone(r,q,q.perk))q.perk=''}}
+    else if(k==='bot'){if(r.members.length>=seats(r))return err(c,'The lobby is full.');const side=teams(r)?(v===1||v===2)&&on(r,v).length<r.size?v:freeSide(r):0,names=BOTS.filter(n=>!r.members.some(q=>q.name===n+' (AI)')),b={id:r.nextMember++,c:null,token:null,name:pick(names)+' (AI)',char:'',perk:'',side,ready:true,ai:true,p:null,goneAt:0};r.members.push(b);b.char=botChar(r,b)}
     else if(k==='drop'){const q=r.members.find(o=>o.id===v&&o.ai);if(!q)return;r.members=r.members.filter(o=>o!==q)}
     else return;
     fixBots(r);tell(r)}

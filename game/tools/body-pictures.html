@@ -1,7 +1,8 @@
 <!doctype html><meta charset="utf-8"><title>Pictures of the 3D bodies for the flat views</title>
 <style>body{margin:16px;background:#3a4450;color:#eee;font:14px sans-serif}canvas{image-rendering:pixelated;background:#54705a;margin:8px}</style>
 <!-- Classic 2D and Pixel 3D show pictures of the 3D bodies, so every style has the same villagers, minions and bosses (Z-285). Serve game/ and open
-     tools/body-pictures.html. still(name, high): a boss (three/boss-bodies.js); save it as sprites/bosses/<name>.webp. sheet(name): every frame of a villager or a
+     tools/body-pictures.html. still(name, high): a boss (three/bosses.js); save it as sprites/bosses/<name>.webp and put its c.foot (how far its middle on
+     the ground is above the picture's lower edge and beside its middle, in parts of its height) in BOSS_STAND in src/render.js. sheet(name): every frame of a villager or a
      minion (three/people.js), 18 wide (4 standing, 8 walking, 5 striking, 1 hit) and 3 high (front, back, side), in cells of 104 by 88 with the feet at
      (52, 85); save it as sprites/people/<name>.webp. Then run build.py, which finds them by itself. -->
 <script type="module">
@@ -9,15 +10,16 @@ import {WebGLRenderer,Scene,PerspectiveCamera,OrthographicCamera,HemisphereLight
 import {bossModel,poseBoss} from '../three/bosses.js';
 import {VX_POSE_TEST as P} from '../three/voxel.js';
 import {PEOPLE} from '../three/people.js';
-/* how each is seen: turn (0 faces left to right), el how far from above, at the height looked at */
-const VIEW={'Crystal Scurrier':{turn:Math.PI/2-.2,el:.3,at:44}},EDGE=[22,8,38];
+/* how each is seen: turn (0 faces left to right), el how far from above, at the height looked at, d how far away, t the moment of its slow movement */
+const QT=Math.PI/2,VIEW={'Crystal Scurrier':{turn:QT-.2,el:.3,at:44},'Gloom Eye':{turn:QT-.42,el:.1,at:62,d:900},'Banshee Phantasm':{turn:QT-.36,el:.12,at:66,d:800},'Chitin Horror':{turn:QT-.4,el:.34,at:44,d:900},
+  'Spore Brute':{turn:QT-.4,el:.2,at:66,d:900},'Flesh Amalgam':{turn:QT-.34,el:.18,at:64,d:900},'Rusted Ghoul':{turn:QT-.36,el:.16,at:70,d:900},'Cyber Dread':{turn:QT-.4,el:.16,at:62,d:900},'Void Weaver':{turn:QT-.34,el:.12,at:82,d:950},'Nameless King':{turn:QT-.24,el:.12,at:112,d:1350}},EDGE=[22,8,38];
 window.still=(name,high=288,h={})=>{const v=VIEW[name],S=1200,r=new WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(S,S);r.setClearColor(0,0);
   const sc=new Scene();sc.add(new HemisphereLight(0xe8e0ff,0x3a3050,1.25));const sun=new DirectionalLight(0xfff2ee,2);sun.position.set(-260,420,520);sc.add(sun);
   const M=bossModel(name);for(let i=0;i<60;i++)poseBoss(M,{kind:'boss',x:0,y:0,face:v.turn,size:1,act:'walk',actT:1,moving:false,flash:0,phase:0,...h},3+i/60);sc.add(M.root);
   M.root.traverse(o=>{if(o.isInstancedMesh)o.visible=false});// the motes are drawn by the game
-  const cam=new PerspectiveCamera(20,1,10,5000),D=620,at=new Vector3(0,0,v.at);cam.up.set(0,0,1);cam.position.set(0,D*Math.cos(v.el),v.at+D*Math.sin(v.el));cam.lookAt(at);cam.updateProjectionMatrix();cam.projectionMatrix.elements[0]*=-1;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();r.render(sc,cam);
+  const cam=new PerspectiveCamera(20,1,10,5000),D=v.d||620,at=new Vector3(0,0,v.at);cam.up.set(0,0,1);cam.position.set(0,D*Math.cos(v.el),v.at+D*Math.sin(v.el));cam.lookAt(at);cam.updateProjectionMatrix();cam.projectionMatrix.elements[0]*=-1;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();r.render(sc,cam);
   const big=document.createElement('canvas');big.width=big.height=S;const g=big.getContext('2d',{willReadFrequently:true});g.drawImage(r.domElement,0,0);const d=g.getImageData(0,0,S,S).data;let x0=S,x1=0,y0=S,y1=0;for(let y=0;y<S;y++)for(let x=0;x<S;x++)if(d[(y*S+x)*4+3]>40){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
-  const k=(high-4)/(y1-y0+1),w=Math.ceil((x1-x0+1)*k)+4,c=document.createElement('canvas');c.width=w;c.height=high;const q=c.getContext('2d',{willReadFrequently:true});q.imageSmoothingQuality='high';q.drawImage(big,x0,y0,x1-x0+1,y1-y0+1,2,2,w-4,high-4);
+  const k=(high-4)/(y1-y0+1),w=Math.ceil((x1-x0+1)*k)+4,c=document.createElement('canvas');c.width=w;c.height=high;const o=new Vector3(0,0,0).project(cam),ox=(o.x+1)/2*S,oy=(1-o.y)/2*S;c.foot=[(y1-oy)/(y1-y0+1),((x0+x1)/2-ox)/(y1-y0+1)].map(q=>+q.toFixed(3));const q=c.getContext('2d',{willReadFrequently:true});q.imageSmoothingQuality='high';q.drawImage(big,x0,y0,x1-x0+1,y1-y0+1,2,2,w-4,high-4);
   const I=q.getImageData(0,0,w,high),p=I.data,A=new Uint8Array(w*high);for(let i=0;i<A.length;i++)A[i]=p[i*4+3]>110?1:0;
   for(let y=0;y<high;y++)for(let x=0;x<w;x++){const i=y*w+x,j=i*4;if(A[i]){p[j+3]=255;for(let e=0;e<3;e++)p[j+e]=Math.round(p[j+e]/9)*9;continue}
     const n=x&&A[i-1]||x<w-1&&A[i+1]||y&&A[i-w]||y<high-1&&A[i+w];p[j+3]=n?255:0;if(n){p[j]=EDGE[0];p[j+1]=EDGE[1];p[j+2]=EDGE[2]}}

@@ -61,7 +61,7 @@ function vxFx(){if(!hybridRays())return null;const o=W3.opts.fx,key=voxQSaved+(o
 async function setFx3(on){
   FX3.enabled=on;fx3Button.textContent=gfxLabel();fx3Button.setAttribute('aria-pressed',String(on));
   if(!on){fx3Canvas.hidden=true;return}if(FX3.layer||FX3.loading)return;FX3.loading=true;
-  try{const mod=await import(new URL(THREE_WORLD_URL,document.baseURI).href);FX3.mod=mod;/* the owner's animal looks (tools/animal-editor.html) */mod.setBeastLooks(BEAST_LOOKS);FX3.layer=mod.createWorld(fx3Canvas);FX3.layer.setHD(tpHd());FX3.layer.setVoxel(false,vxLight());if(FX3.layer.fires){const u=f=>new URL(f,document.baseURI).href,q={};for(const k in FIRE_ART.posts)q[k]=u(FIRE_ART.posts[k]);FX3.layer.fires({sheet:u(FIRE_ART.flames),lamps:q});if(FX3.layer.pieces){const p={};for(const k in PIECE_ART)p[k]=u(PIECE_ART[k]);FX3.layer.pieces(p)}}FX3.failed=false;W3.w=null;W3.mk=0;/* a new layer has no scenery yet */W3.slow=W3.slowT=0}
+  try{const mod=await import(new URL(THREE_WORLD_URL,document.baseURI).href);FX3.mod=mod;/* the owner's animal looks (tools/animal-editor.html) */mod.setBeastLooks(BEAST_LOOKS);FX3.layer=mod.createWorld(fx3Canvas);FX3.layer.setHD(tpHd());FX3.layer.setVoxel(false,vxLight());if(FX3.layer.fires){const u=f=>new URL(f,document.baseURI).href,q={};for(const k in FIRE_ART.posts)q[k]=u(FIRE_ART.posts[k]);FX3.layer.fires({sheet:u(FIRE_ART.flames),solid:u(FIRE_ART.solid),lamps:q});if(FX3.layer.pieces){const p={};for(const k in PIECE_ART)p[k]=u(PIECE_ART[k]);FX3.layer.pieces(p)}if(FX3.layer.arsenal){const w={};for(const k in ARMORY.weapons||{})w[k]=u(ARMORY.weapons[k]);FX3.layer.arsenal({files:w,hold:ARMORY.hold||{},pick:ARMORY.pick||{}})}if(FX3.layer.perks){const k={};for(const id in PERK_ART){const a=PERK_ART[id];if(a.fx)k[id]={item:u(a.item),fx:u(a.fx),sec:PERKS.list[id].t}}FX3.layer.perks(k)}}FX3.failed=false;W3.w=null;W3.mk=0;/* a new layer has no scenery yet */W3.slow=W3.slowT=0}
   catch(e){console.warn('Pixel 3D unavailable',e);FX3.failed=true;FX3.enabled=false;fx3Button.textContent=gfxLabel();fx3Button.setAttribute('aria-pressed','false');fx3Canvas.hidden=true}
   finally{FX3.loading=false}
 }
@@ -87,14 +87,14 @@ function w3Bake(){
 }
 function w3Stage(){
   // DAYRIM_GFX.look=1..10 previews another stage's look on the current map (visual only)
-  const look=W3.opts.look|0;const pk=pcKey();if(W3.w===G.w&&W3.look===look&&W3.pk===pk)return;W3.pk=pk;/* the same fixed map again (a retry, coming back, a new run): the scenery already built stands (2026-12-22) */const mk=G.w.key&&!look?G.w.key+(pk||(G.relax?'r':'')):0;if(mk&&mk===W3.mk&&W3.theme){W3.w=G.w;W3.look=look;return}W3.mk=mk;
+  const look=W3.opts.look|0;const low=G.pvp&&G.arena?{x:G.arena.x,y:G.arena.y,r:G.arena.r}:null,pk=pcKey()+(low&&!pcOn()?'w'+low.x+','+low.y+','+low.r:'');if(W3.w===G.w&&W3.look===look&&W3.pk===pk)return;W3.pk=pk;/* the same fixed map again (a retry, coming back, a new run): the scenery already built stands (2026-12-22) */const mk=G.w.key&&!look?G.w.key+(pk||(G.relax?'r':'')):0;if(mk&&mk===W3.mk&&W3.theme){W3.w=G.w;W3.look=look;return}W3.mk=mk;
   // a look preview also paints the ground in that stage's colours (restored straight after)
   const realBiome=G.w.biome;if(look)G.w.biome=BIOMES[STAGES[look-1].biome];
   let chunks;try{chunks=w3Bake()}finally{G.w.biome=realBiome}
   W3.props.clear();W3.veg=new Set(FX3.layer.vegKinds);
   // the stage picks its theme, plants, scattered extras and water; the safehouse and gate stay clear
   const pcs=look>1?null:pcScene(),avoid=[!G.relax&&G.safe&&{x:G.safe.x,y:G.safe.y,r:HAVEN.w/2+100,w:HAVEN.w/2+HAVEN.cor+6,h:HAVEN.d/2+HAVEN.cor+6},...towers().map(w=>({x:w.x,y:w.y,r:w.k==='castle'?WATCH.r+8:130})),bunkHere()&&{x:G.bk.x,y:G.bk.y,r:170,w:BUNK.w/2+12,h:BUNK.d/2+12},!G.relax&&G.gate&&{x:G.gate.x,y:G.gate.y,r:120},...benches().map(o=>({x:o.x,y:o.y,r:54})),...(pcs?pcs.avoid:[])].filter(Boolean),fire=look===1?OLD_FIRE:look?FIRE_LOOK[look-1]:fireLook();
-  W3.theme=FX3.layer.setStage({hills:G.w.hills&&G.w.hills.length?((H)=>(x,y)=>hillsAt(H,x,y))(G.w.hills):null,...(pcs?{tops:pcs.tops,pieces:pcs.pieces,bugs:W3.opts.noBugs?[]:pcs.bugs}:null),empty:!!W3.opts.noBugs/* no fish either: tools/landscapes.py */,isle:G.w.isle,bld:G.w.bld,deckEW:deckWays(),map:viewMap(),ground:G.w.ground,fall:G.w.fall||null,bridges:G.w.bridges||null,river:G.w.river||null,MW,MH,T,chunks,edge:(look?BIOMES[STAGES[look-1].biome]:G.w.biome).w[2],stage:look||G.stage,story:!look&&!!G.story,ci:G.story?G.story.ci:0,own:!look&&pcOn(),props:look>1?G.w.props.concat((G.w.fires||[]).map(o=>({t:'lamp',x:o.x,y:o.y}))):pcs?G.w.props.filter(o=>o.t!=='shrub'||pcs.free(o.x,o.y)):G.w.props,posts:look>1?(G.w.posts||[]).filter(o=>!o.was):G.w.posts||[],benches:look>1?[]:benches(),fire:pcs?Object.assign({},fire,{lit:pcs.lit}):fire,avoid,biome:G.w.biome});
+  W3.theme=FX3.layer.setStage({low/* a Warzone arena: solid land in it stays as low as its rim (land.js) */,hills:G.w.hills&&G.w.hills.length?((H)=>(x,y)=>hillsAt(H,x,y))(G.w.hills):null,...(pcs?{tops:pcs.tops,pieces:pcs.pieces,bugs:W3.opts.noBugs?[]:pcs.bugs}:null),empty:!!W3.opts.noBugs/* no fish either: tools/landscapes.py */,isle:G.w.isle,bld:G.w.bld,deckEW:deckWays(),map:viewMap(),ground:G.w.ground,fall:G.w.fall||null,bridges:G.w.bridges||null,river:G.w.river||null,MW,MH,T,chunks,edge:(look?BIOMES[STAGES[look-1].biome]:G.w.biome).w[2],stage:look||G.stage,story:!look&&!!G.story,ci:G.story?G.story.ci:0,own:!look&&pcOn(),props:look>1?G.w.props.concat((G.w.fires||[]).map(o=>({t:'lamp',x:o.x,y:o.y}))):pcs?G.w.props.filter(o=>o.t!=='shrub'||pcs.free(o.x,o.y)):G.w.props,posts:look>1?(G.w.posts||[]).filter(o=>!o.was):G.w.posts||[],benches:look>1?[]:benches(),fire:pcs?Object.assign({},fire,{lit:pcs.lit}):fire,avoid,biome:G.w.biome});
   W3.w=G.w;W3.look=look;
 }
 
@@ -152,7 +152,7 @@ function w3Boss(e,draw){
   if(!cv||cv.width!==pw){cv=document.createElement('canvas');cv.width=pw;cv.height=ph;W3.bossCv.set(e,cv)}
   const g=cv.getContext('2d'),keep=ctx,b=W3.baking;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,pw,ph);g.setTransform(k,0,0,k,(cw/2-e.x)*k,(fy-e.y)*k);const sh=shadowTo;ctx=g;W3.baking=true;shadowTo=null;
   try{draw(e)}finally{ctx=keep;W3.baking=b;shadowTo=sh}
-  const l=e.x-cw/2,t=e.y-fy;W3.cards.push({canvas:cv,q:[l,t,l+cw,t,l+cw,t+ch,l,t+ch],footY:e.y+(BOSS_IMG[e.art]?h*.13:0),dynamic:true,body:true});
+  const l=e.x-cw/2,t=e.y-fy;W3.cards.push({canvas:cv,q:[l,t,l+cw,t,l+cw,t+ch,l,t+ch],footY:e.y+Math.max(0,h*bossStand(e.art)[0]),dynamic:true,body:true});
 }
 /* Day and night: sun, ambient, point lights and the screen tint, from the game clock */
 function w3Light(n,tint,inView){
@@ -185,13 +185,14 @@ function w3Light(n,tint,inView){
     else if(f.k==='muz')hits.push({k:'muz',x:f.x,y:f.y+22,z:22+up,col:'255,230,170',power:.4})}
   // Three.js divides diffuse light by pi; these keep a lit face at about its 2D brightness at noon
   const px=!iso;/* Pixel 3D has a brighter moon */
-  return{sun:{dir:[-.45,.55,1],col:warm?'#ffd8a8':n>.6?rf>.5?hallEvil?'#ff9a80':'#ffc890':px?'#b8c4f4':'#8090d0':'#fff6e4',i:Math.PI*(.35+.15*day)},
-    amb:{sky:n>.6?rf>.5?hallEvil?'#b08488':'#d8b894':px?'#a8b6e2':'#7080b0':'#f0f4ff',ground:'#b0a080',i:Math.PI*.55},lights,
+  const fit=G.pvp?1+VERSUS.lift*nightness0(G.hour):1;/* a night match: the dark ground of the Warrens too is light enough to fight on */
+  return{sun:{dir:[-.45,.55,1],col:warm?'#ffd8a8':n>.6?rf>.5?hallEvil?'#ff9a80':'#ffc890':px?'#b8c4f4':'#8090d0':'#fff6e4',i:Math.PI*(.35+.15*day)*fit},
+    amb:{sky:n>.6?rf>.5?hallEvil?'#b08488':'#d8b894':px?'#a8b6e2':'#7080b0':'#f0f4ff',ground:'#b0a080',i:Math.PI*.55*fit},lights,
     tint:ta>.01?[tint.c[0]/255,tint.c[1]/255,tint.c[2]/255,ta*.75]:[0,0,0,0],cardLight:[1,1,1],time:G.t,night:n,dayLight:1-.35*n,shots,beams,hits,reduced};
 }
 /* Third person: the dark of the Midnight Warrens (stage 8) and of a boss's lights out. The other views lay a black sheet with round holes over
    the picture (drawWarrenDark, drawFinalDark); here it is worked out on the land itself (post.js). {k: how far into third person, l: lights} */
-function vxMurk(){const k=W3.f&&W3.f.cam&&W3.f.cam.tp||0,e=G.boss;if(!(k>0)||G.story)return null;
+function vxMurk(){const k=W3.f&&W3.f.cam&&W3.f.cam.tp||0,e=G.boss;if(!(k>0)||G.story||G.pvp)return null;
   if(e&&!e.dead&&e.fin&&e.fin.dark)return{k,l:finFolk().map(q=>[q.x,q.y,120]).slice(0,5).concat([[e.x,e.y,e.r+60]])};
   /* from the watchtower the land below shows dimly, as by moonlight */return G.stage===8?{k:k*(1-.36*clamp((TP.fl-90)/(WATCH.h-90),0,1)),l:lanternLights().map(o=>[o.x,o.y,WARREN.light]).concat(vxFallLight(),vxBridgeLight(),fireGlow()).sort((a,b)=>dist({x:a[0],y:a[1]},G.p)-dist({x:b[0],y:b[1]},G.p)).slice(0,6)}:null}
 /* Phase 20 (2026-12-20): the Warrens' waterfall shimmers with crystal light (the look sheet), so its pool is lit like a lantern's ring. Only
@@ -207,7 +208,7 @@ function pxLamp(){const L=torchAt(),f=W3.f;return L&&{on:1,u:((L.x-f.cx)*zoom+W/
 /* the others' (torchOthers): in the voxel view where they stand on the map, as the shader knows where on the map each dot of the picture lies; in Pixel 3D the picture is the map */
 function lampOthers(){const L=torchOthers(),f=W3.f;return L.length?{l:L.map(o=>f.iso?[o.x,o.y,o.z,o.a]:[o.x,o.y-TORCH.up-o.z,0,o.a]),s:[f.cx,f.cy,W/zoom,-H/zoom]}:null}
 /* Name tags are drawn straight on the screen, at full sharpness and never smaller than is easy to read */
-function vxTags(){const f=W3.f;if(!f){W3.tags=[];return}if(f.cam&&f.cam.tp>.5&&G.p){povTags(W3.tags||[]);W3.tags=[];return}const tp=f.cam&&f.cam.tp||0,bk=vxBodyK(),ce=f.cam?Math.cos(f.cam.th):1;for(const t of W3.tags||[]){const o=t.o,P=vxScreen(o.x,o.y,o.fz||0),k=Math.max((t.min||1.12)*clamp(hudK,1,1.5),f.s*.66),up=t.up*(f.s+((P.k||f.s)*1.3*bk*ce-f.s)*tp);ctx.save();ctx.setTransform(dpr*k,0,0,dpr*k,Math.round(dpr*(P.x-k*o.x)),Math.round(dpr*(P.y-up-k*(o.y-t.up))));try{t.draw()}finally{ctx.restore()}}W3.tags=[]}
+function vxTags(){const f=W3.f;if(!f){W3.tags=[];return}if(f.cam&&f.cam.tp>.5&&G.p){povTags(W3.tags||[]);W3.tags=[];return}const tp=f.cam&&f.cam.tp||0,bk=vxBodyK(),ce=f.cam?Math.cos(f.cam.th):1;for(const t of W3.tags||[]){const o=t.o,P=vxScreen(o.x,o.y,(o.fz||0)+(o.stats?pkUp(o):0)),k=Math.max((t.min||1.12)*clamp(hudK,1,1.5),f.s*.66),up=t.up*(f.s+((P.k||f.s)*1.3*bk*ce-f.s)*tp);ctx.save();ctx.setTransform(dpr*k,0,0,dpr*k,Math.round(dpr*(P.x-k*o.x)),Math.round(dpr*(P.y-up-k*(o.y-t.up))));try{t.draw()}finally{ctx.restore()}}W3.tags=[]}
 function w3End(lt){
   ctx=ctx0;W3.d3=false;shadowTo=null;
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -215,7 +216,7 @@ function w3End(lt){
   ctx.setTransform(zoom*dpr,0,0,zoom*dpr,(W/2-W3.f.cx*zoom)*dpr,(H/2-W3.f.cy*zoom)*dpr);
   if(W3.f.iso){vxShrink();vxDust();vxBlobs()}
   vxHills();const pcs=W3.f.iso&&pcOn()&&!(W3.opts.look>1);
-  W3.frame=Object.assign({W,H,dpr,pc:pcs?pcShown():null,lamps:pcs?pcLamps():null,fac:pcs&&havenEvil()?'villain':'hero',low:picVeg(),cards:W3.cards,opts:W3.f.iso?{pal:false,ink:false,dither:false}:W3.opts,heroes:W3.heroes,blocks:W3.blocks,flames:W3.flames,rings:W3.rings,hero:W3.f.iso&&G.p&&!(G.p.deadT>0)?{x:G.p.x,y:G.p.y,z:G.p.fz||0}:null,fade:W3.opts.wallFade!==false&&!(G.p&&G.p.fz>150)&&!(tpWant()&&(tpRoom()||byFall(G.p)))&&!relaxPov()&&!fpOn(),rfade:tpWant()&&!fpOn()&&(tpRoom()||{}).k==='bunk'/* the barracks' furniture (ROOM_THIN) */,tide:G.tide||0,riders:G.relax&&W3.f.iso?relaxRiders3D():null,bodyK:vxBodyK()*benchK(),benchAt:benchMid,fall:wxAir(),wx:{snow:WV.snow,wet:WV.wet,rain:WV.rain,wind:WV.wind,dir:WV.dir,gloom:Math.min(1,WV.gloom)*(1-(W3.rf||0)),storm:(WV.storm||0)*(1-(W3.rf||0)),flash:WV.flash||0}},W3.f,lt,W3.f.iso?{fx:vxFx(),fxDbg:W3.opts.fxDebug||0,dark:lt.night*(1-.65*(W3.rf||0)),lamp:vxLamp(),oth:lampOthers(),outline:W3.opts.outline!==false,xray:W3.opts.xray!==false&&!fpOn(),fg:vxFgKind(),still:camCalm()||reduced,fgSeed:G.stage||1,hour:G.stage===8&&!G.story&&W3.f.cam&&W3.f.cam.tp>.5?0:G.hour,murk:vxMurk(),stage:G.stage,cut:vxCuts(),push:vxPushers(),tp:W3.f.cam&&W3.f.cam.tp||0,zb:vxBlur(),hd:tpHd()}:{lamp:pxLamp(),oth:lampOthers()});
+  W3.frame=Object.assign({W,H,dpr,pc:pcs?pcShown():null,lamps:pcs?pcLamps():null,fac:pcs&&havenEvil()?'villain':'hero',low:picVeg(),cards:W3.cards,opts:W3.f.iso?{pal:false,ink:false,dither:false}:W3.opts,heroes:W3.heroes,blocks:W3.blocks,flames:W3.flames,rings:W3.rings,hero:W3.f.iso&&G.p&&!(G.p.deadT>0)?{x:G.p.x,y:G.p.y,z:G.p.fz||0}:null,fade:W3.opts.wallFade!==false&&!(G.p&&G.p.fz>150)&&!(tpWant()&&(tpRoom()||byFall(G.p)))&&!relaxPov()&&!fpOn(),rfade:tpWant()&&!fpOn()&&(tpRoom()||{}).k==='bunk'/* the barracks' furniture (ROOM_THIN) */,tide:G.tide||0,riders:G.relax&&W3.f.iso?relaxRiders3D():null,perks:W3.f.iso?pkScene():null,bodyK:vxBodyK()*benchK(),benchAt:benchMid,fall:wxAir(),wx:{snow:WV.snow,wet:WV.wet,rain:WV.rain,wind:WV.wind,dir:WV.dir,gloom:Math.min(1,WV.gloom)*(1-(W3.rf||0)),storm:(WV.storm||0)*(1-(W3.rf||0)),flash:WV.flash||0}},W3.f,lt,W3.f.iso?{fx:vxFx(),fxDbg:W3.opts.fxDebug||0,dark:lt.night*(1-.65*(W3.rf||0)),lamp:vxLamp(),oth:lampOthers(),outline:W3.opts.outline!==false,xray:W3.opts.xray!==false&&!fpOn(),fg:vxFgKind(),still:camCalm()||reduced,fgSeed:G.stage||1,hour:G.stage===8&&!G.story&&W3.f.cam&&W3.f.cam.tp>.5?0:G.hour,murk:vxMurk(),stage:G.stage,cut:vxCuts(),push:vxPushers(),tp:W3.f.cam&&W3.f.cam.tp||0,zb:vxBlur(),hd:tpHd()}:{lamp:pxLamp(),oth:lampOthers()});
   // text held back from the pixel layer is drawn here at full screen resolution
   const o=FX3.layer.overCtx,S=ctx.getTransform(),list=W3.f.iso?(FX3.layer.underCtx.__txt||[]):(o.__txt||[]);ctx.save();
   let far=1;for(const t of list){if(W3.f.iso){const m=W3.baseInv.multiply(t.m),p=m.transformPoint(new DOMPoint(t.x,t.y)),a=vxAnchor(p.x,p.y),P=vxScreen(a.x,a.y,a.z+(a.f||0)),pv=W3.f.cam&&W3.f.cam.tp>.5&&G.p,k=pv?clamp(.4+P.k*.22,.7,1.25):W3.f.s;far=pv?clamp((720-Math.hypot(a.x-G.p.x,a.y-G.p.y))/160,0,1):1;if(far<=0||pv&&P.w<CAM_NEAR_TP)continue;
@@ -492,7 +493,7 @@ function tpSolidBack(x,y,a){const dx=-Math.cos(a),dy=-Math.sin(a);let best=1e9;c
 const JUMP_TOP=48;/* higher than any jump goes: what is above it is a fall, and the camera comes down with that */
 function tpCam(fc,ox,oy){const M=FX3.mod,dt=TP.ft;
   const want=tpWant()?1:0,k0=TP.k,p=G.p;
-  if(want&&k0===0){TP.yaw=p?p.face||0:0;TP.el=TP_K.pitch;TP.px=TP.cx=null;TP.ax=TP.ay=TP.mx=TP.my=TP.nx=TP.ny=TP.zm=TP.ar=0}povZoom(dt);povWatch(dt);povLadder(dt);tpSteer(dt);
+  if(want&&k0===0){TP.yaw=p?p.face||0:0;TP.el=TP_K.pitch;TP.px=TP.cx=null;TP.ax=TP.ay=TP.mx=TP.my=TP.nx=TP.ny=TP.zm=TP.ar=0}povZoom(dt);if(want)povWatch(dt);povLadder(dt);tpSteer(dt);
   TP.k=reduced||camCalm()?want:clamp(k0+(want?1:-1)*dt/TP_K.blend,0,1);TP.v=dt>0?Math.abs(tpEase(TP.k)-tpEase(k0))/dt:0;
   if(TP.k===0){if(k0>0&&vxOn())moveRot=M.ISO_TURN;return M.camFit(fc)}
   const e=tpEase(TP.k),hx=p?p.x:fc.cx,hy=p?p.y:fc.cy,fz=p&&!(p.respawnT>0)?(p.fz||0)+Math.max(0,(p.lz||0)-JUMP_TOP):0;
@@ -501,14 +502,14 @@ function tpCam(fc,ox,oy){const M=FX3.mod,dt=TP.ft;
   let fresh=false;if(TP.px===null||Math.hypot(hx-TP.px,hy-TP.py)>400||Math.abs(fz-TP.fl)>WATCH.h*.6){TP.px=hx;TP.py=hy;TP.fl=fz;TP.wx=TP.wy=0;TP.gz=M.GROUND?M.GROUND.stand(hx,hy):0;fresh=true}
   else if(dt>0){const v=1-Math.exp(-dt*20),q=1-Math.exp(-dt*22),ok=Math.hypot(hx-TP.hx,hy-TP.hy)<1300*dt?1/dt:0;TP.wx+=((hx-TP.hx)*ok-TP.wx)*v;TP.wy+=((hy-TP.hy)*ok-TP.wy)*v;TP.px+=TP.wx*dt;TP.py+=TP.wy*dt;TP.px+=(hx-TP.px)*q;TP.py+=(hy-TP.py)*q;const rg=G.relax?relaxGround():null;TP.gz+=((rg!==null?rg:M.GROUND?M.GROUND.stand(TP.px,TP.py):0)-TP.gz)*Math.min(1,dt*(hillZ(TP.px,TP.py)>1?16:6));TP.fl+=(fz-TP.fl)*Math.min(1,dt*14)}
   TP.hx=hx;TP.hy=hy;
-  // after five minutes without a key it comes round to the hero's face, a little closer (POV_IDLE in pov.js)
+  // after two minutes without a key it comes round to the hero's face, a little closer (POV_IDLE in pov.js)
   const I=POV_IDLE,io=povSoft(I.of),a=TP.yaw+io*(I.orb+Math.sin(I.drift*.13)*.22),look=TP.pitch+(TP_K.idleP-TP.pitch)*io,pit=tpLow(look),up=Math.max(0,Math.tan(pit)-Math.tan(look)),zi=clamp(TP.zm,0,1),fu=[Math.cos(a),Math.sin(a)];
   // a jump lifts the view by half its height, softly, so the hero rises in the picture without the ground swinging
-  TP.jz+=(Math.min(JUMP_TOP,(p&&p.lz)||0)*.5-TP.jz)*Math.min(1,dt*9);
+  TP.jz+=(Math.min(JUMP_TOP,(p&&(p.lz||pkUp(p)))||0)*.5-TP.jz)*Math.min(1,dt*9);
   // on top of the watchtower (hi: 0 to 1 over the last stretch of the climb) it stands a little higher and closer, so the parapet hides less of the land, and it sees farther
   const hi=povSoft(clamp(TP.fl/WATCH.h*3.3-2.3,0,1));
   // something behind the hero: the camera rises a little to look over it and comes in where it is too close for that
-  const rf=relaxFarK(),L0=tpMix(TP_K.zL)*(1-.3*io)*(1-.1*hi*(1-zi))*(1+RX_FAR.tp*rf)*(G.relax?relaxRoom():1),pz0=G.relax?relaxMid(TP_BODY,true)+TP.jz:(tpMix(TP_K.zPz)+tpMix(TP_K.zTop)*hi+TP.jz-TP_K.duck*povSoft(clamp(up/.3,0,1))*(1-zi))*(1-io)+TP_K.idleZ*io,bx=TP.px+I.cx*io,by=TP.py+I.cy*io;let gl=0,gf=0;for(const [o,w] of TP_RAYS){const q=tpWall(a+o,pit,L0);gl+=w*Math.max(0,q[0]-pit);gf+=w*q[1]}
+  const rf=relaxFarK(),L0=tpMix(TP_K.zL)*(1-.3*io)*(1-.1*hi*(1-zi))*(1+RX_FAR.tp*rf)*(1+BOSS_FAR.tp(BOSS_FAR.big)*BOSS_FAR.far*(1-zi))*(G.relax?relaxRoom():1),pz0=G.relax?relaxMid(TP_BODY,true)+TP.jz:(tpMix(TP_K.zPz)+tpMix(TP_K.zTop)*hi+TP.jz-TP_K.duck*povSoft(clamp(up/.3,0,1))*(1-zi))*(1-io)+TP_K.idleZ*io,bx=TP.px+I.cx*io,by=TP.py+I.cy*io;let gl=0,gf=0;for(const [o,w] of TP_RAYS){const q=tpWall(a+o,pit,L0);gl+=w*Math.max(0,q[0]-pit);gf+=w*q[1]}
   /* the camera holds its angle and distance when something stands behind the hero (owner request 2026-12-17: "dont change the camera angle,
      make the obstruction passed by turning it invisible"): whatever is between it and the hero thins out (the see-through cone, FADE in
      three/weather.js), so the view, the crosshair and the walk are never pushed about. TP_K.hold:0 brings back the old lift and pull-in */
@@ -562,6 +563,7 @@ function vxCamStep(rc){const M=FX3.mod,p=G.p,t=G.t,first=VCAM.x===null||VCAM.G!=
   const soft=camSoft(),K=soft?VCAM_SOFT:VCAM_K;
   let tx=hx,ty=hy;if(still){tx=VCAM.tx;ty=VCAM.ty}else if(play&&G.relax){/* relax mode: the riders stay in the middle */}else if(play&&soft){const L=vxCamSoftAim(p,dt);tx+=L.x;ty+=L.y}else if(play&&!camCalm()){let lx=VCAM.hvx*VCAM_K.lead,ly=VCAM.hvy*VCAM_K.lead,l=Math.hypot(lx,ly);if(l>VCAM_K.leadMax){lx*=VCAM_K.leadMax/l;ly*=VCAM_K.leadMax/l}tx+=lx;ty+=ly;
     if(vxLeans()){const L=vxLean(p);let mx=L.x*VCAM_K.lean,my=L.y*VCAM_K.lean,m=Math.hypot(mx,my);if(m>VCAM_K.leanMax){mx*=VCAM_K.leanMax/m;my*=VCAM_K.leanMax/m}tx+=mx;ty+=my}}
+  if(!still&&play){tx+=BOSS_UP.x;ty+=BOSS_UP.y}/* a tall boss's head stays in the picture (bossFarStep) */
   VCAM.tx=tx;VCAM.ty=ty;const want=vxCamWant();
   if(first||jump){Object.assign(VCAM,{x:tx,y:ty,gx:tx,gy:ty,vx:0,vy:0,gvx:0,gvy:0,G,th:want.th,vth:0,dm:want.dm,vdm:0,fov:want.fov,vfov:0,lx:0,ly:0,lvx:0,lvy:0,mx:0,my:0,mvx:0,mvy:0,runT:0});dt=0}
   // the dead zone: small moves of the goal inside it leave the view still. Calm adds a soft edge: past half the zone the
@@ -570,8 +572,8 @@ function vxCamStep(rc){const M=FX3.mod,p=G.p,t=G.t,first=VCAM.x===null||VCAM.G!=
     if(soft&&dt>0&&d>K.dead*.5){const m=(d-K.dead*.5)*(1-Math.exp(-K.drift*dt));VCAM.gx+=dx/d*m;VCAM.gy+=dy/d*m}
     {const ex=tx-VCAM.gx,ey=ty-VCAM.gy,e=Math.hypot(ex,ey);if(e>K.dead){VCAM.gx=tx-ex/e*K.dead;VCAM.gy=ty-ey/e*K.dead}}
     if(dt>0){const k=Math.min(1,dt*(soft?K.gvK:12));VCAM.gvx+=((VCAM.gx-ox)/dt-VCAM.gvx)*k;VCAM.gvy+=((VCAM.gy-oy)/dt-VCAM.gvy)*k}}
-  if(dt>0){const sp=M.camSpring,x0=VCAM.x,y0=VCAM.y;sp(VCAM,'x','vx',VCAM.gx,K.wPos,dt,VCAM.gvx);sp(VCAM,'y','vy',VCAM.gy,K.wPos,dt,VCAM.gvy);
-    if(soft&&play)M.camCap(VCAM,x0,y0,K.cap*K.sprint*((p.s&&p.s.speed)||165),dt);
+  if(dt>0){const sp=M.camSpring,x0=VCAM.x,y0=VCAM.y,run=VCAM_SOFT.sprint*((p&&p.s&&p.s.speed)||165),/* faster than anybody's sprint (the Zoom Wheel, a +5 ability): the view hurries as much, or they would run out of the picture (seen 2026-12-26) */fast=play&&p.s?Math.max(1,paceOf(p,false,false)/run):1,w=K.wPos*(soft?fast:1);sp(VCAM,'x','vx',VCAM.gx,w,dt,VCAM.gvx);sp(VCAM,'y','vy',VCAM.gy,w,dt,VCAM.gvy);
+    if(soft&&play)M.camCap(VCAM,x0,y0,K.cap*run*fast,dt);
     const wd=want.w||VCAM_K.wDist;sp(VCAM,'th','vth',want.th,wd,dt);sp(VCAM,'dm','vdm',want.dm,wd,dt);sp(VCAM,'fov','vfov',want.fov,wd,dt)}
   // shake: hits add trauma (G.shake, up to 12, fading fast); the camera moves by trauma² and rolls a little
   const sh=M.camShake(G.shake>.05?G.shake/10:0,performance.now()/1000,camCalm()||reduced,soft),ox=sh.x,oy=sh.y,roll=sh.roll;VCAM.zone=want.zone;
@@ -637,7 +639,7 @@ const VX_MOTION={fists:'punch',fist:'punch',knife:'thrust',spear:'thrust',triden
 const vxMotionKind=w=>VX_MOTION[w]||({shoot:'shoot',spell:'cast',heal:'cast',unarmed:'punch',shield:'bash'})[(WEAPONS[w]||{}).m]||'swing';
 const VX_UP=new WeakMap(),VX_GETUP=.45,VX_RISE=.6,VX_FALL=.55;// VX_FALL (Phase 16): the knees buckle and the body tips over when you go down
 const vxOnLadder=p=>!!p.cl&&p.fz>0&&p.fz<WATCH.h;
-function vxAnimOf(p){if(vxOnLadder(p))return{anim:'climb'};
+function vxAnimOf(p){if(vxOnLadder(p))return{anim:'climb'};if(pkUp(p)>0)return{anim:'jump'};
   if(p.dashT>0)return{anim:'dodge'};if(p.beam)return{anim:'beam'};
   if(p.chg>0)return shotUser(p)?{anim:'attack',q:0}:{anim:'charge'};
   if(p.hitT>0)return{anim:'hit'};if(p.guard)return{anim:'guard'};if(p.castT>0)return{anim:'cast',f:p.castT>.2?0:1};
@@ -677,7 +679,7 @@ if(p.beam)vxSmall(null,()=>vxBeamFx(p));if(!vxOnLadder(p))vxSmall(p,()=>{vxAttac
   if(p.lungeT>0&&!reduced){const a=p.lungeA||0;for(let i=1;i<=3;i++)W3.heroes.push(vxCopy(h,'ghost'+i,{x:p.x-Math.cos(a)*i*14,y:p.y-Math.sin(a)*i*14,anim:'attack',q:.5,act:h.act===null?null:'hit',u:.3,ghost:.3/i}))}}
 /* Block bodies face the way they walk (legs and arms stride that way) and turn to the aim only while they attack, charge,
    cast, guard or fire a beam; in 2D the sprite always faces the aim, which reads as walking backwards in 3D */
-const vxBusy=p=>p.atkT>0||p.chg>0||!!p.beam||p.guard||p.castT>0||p.swing>0||p.lungeT>0;
+const vxBusy=p=>perkOn(p,'PrismLens')||p.atkT>0||p.chg>0||!!p.beam||p.guard||p.castT>0||p.swing>0||p.lungeT>0;
 /* Facing without spinning: the body follows the aim, but keeps its last facing while the aim point is within VX_DEAD of
    the hero (a cursor next to the feet would otherwise swing it round on every twitch), and turns at most VX_TURN radians
    a second, so it never whips through a full turn */
@@ -696,7 +698,7 @@ const VX_ACT=new WeakMap();
 function vxActOf(p,A){if(!SPECS[p.char])return null;let s=VX_ACT.get(p);if(!s){s={at:0,n:0};VX_ACT.set(p,s)}const at=p.atkT||0;if(at>s.at+.01)s.n++;s.at=at;
   const mine=!p.weapon||p.weapon===weaponOf(p.char)||p.weapon==='bow'/* everybody draws a bow (three/bow.js) */,an=A.anim,pv=!!p.pov&&an==='attack';let act=null,u=0,cs=pv&&!(p.chg>0)?p.cs|0:0,k=1;
   // third person: the second and third click have their own moves, timed so that the limb arrives when the rules land the blow (p.atkL)
-  if((mine||cs)&&!(p.deadT>0)){if(p.stunT>0)act='stun';else if(pv&&p.chg>0){act='hold';u=clamp(p.chg,0,1)}
+  if((mine||cs)&&!(p.deadT>0)){if(p.stunT>0&&!perkOn(p,'FrostGlobe'))act='stun';else if(pv&&p.chg>0){act='hold';u=clamp(p.chg,0,1)}
     else if(pv){const q=A.q||0,L=clamp(p.atkL||.34,.02,.9),a=L*.5;act=q<a?'wind':'hit';u=act==='wind'?.5+q/a*.5:q<L?(q-a)/(L-a)*.14:.14+(q-L)/(1-L)*.48;k=Math.min(1,q/L)}
     else if(an==='attack'){const q=A.q||0;act=q<.2?'wind':'hit';u=act==='wind'?.5+q*2.5:(q-.2)/.8*.62}else if(an==='charge'){act='hold';u=clamp(p.chg||0,0,1)}else if(an==='beam'){act='hit';u=.15}else if(an==='cast')act='cast'}
   return{act,u,n:pv?p.cn||0:s.n,cs:act==='wind'||act==='hit'?cs:0,k,act0:!mine}}
@@ -719,7 +721,9 @@ function vxSitShift(p){if(Math.abs(p.sit)>1000)return{x:0,y:0};const n=Math.abs(
 /* what E does, over the bench you stand by */
 const VX_BENCH={k:{}};
 function vxBenchHint(){const n=benchAt(G.p);if(!n||G.mode!=='play'||pieceNow())return;const m=benchMid(benches()[(n-1)>>1],vxBodyK()*benchK());VX_BENCH.k.x=m.x;VX_BENCH.k.y=m.y;vxGlowName(VX_BENCH.k,'Sit'+(touchMode?'':' (E)'),40,0xffd98a,true)}
-function vxHeroOf(p){if(p.pet==='wolf')return vxWolfOf(p);const lad=vxOnLadder(p),walking=!lad&&p.moving&&p.moveA!==undefined,dodge=p.dashT>0,busy=vxAiming(p),sit=wolfForm(p)?0:vxSitOf(p),seat=!p.sit?null:Math.abs(p.sit)>1000?sitAt(p):benches()[(Math.abs(p.sit)-1)>>1],aim=!lad&&!dodge&&!seat&&(busy||!walking&&!p.pov),raw=seat?seat.a:lad?twAt(p).a+Math.PI:dodge?Math.atan2(p.dashY,p.dashX):aim?p.face:walking?p.moveA:p.face;// on the ladder: to the tower
+/* in the ice of the Frost Globe a body keeps the pose and the way it had (three/voxel.js leaves it as it is) */
+function vxHeroOf(p){const h=vxHeroNow(p);if(p.px&&p.px.FrostGlobe){h.ice=1;const f=pkIced(p);if(f!==undefined&&!h.fp)h.face=f}return h}
+function vxHeroNow(p){if(p.pet==='wolf')return vxWolfOf(p);const lad=vxOnLadder(p),walking=!lad&&p.moving&&p.moveA!==undefined,dodge=p.dashT>0,busy=vxAiming(p),sit=wolfForm(p)?0:vxSitOf(p),seat=!p.sit?null:Math.abs(p.sit)>1000?sitAt(p):benches()[(Math.abs(p.sit)-1)>>1],aim=!lad&&!dodge&&!seat&&(busy||!walking&&!p.pov),raw=seat?seat.a:lad?twAt(p).a+Math.PI:dodge?Math.atan2(p.dashY,p.dashX):aim?p.face:walking?p.moveA:p.face;// on the ladder: to the tower
   // a dodge snaps the body to the dodge direction, so the front flip always rolls the way you dodge
   const near=lad?false:p.pov?!dodge&&!aim&&!walking:aim&&p===G.p&&!touchAuto()&&Math.hypot(mouse.x-p.x,mouse.y-p.y)<VX_DEAD,fp=p===G.p&&fpOn(),face=fp&&!seat?TP.yaw:vxFacing(p,raw,near,dodge),look=p.pov&&!fp&&!dodge&&!(p.deadT>0)?povHead(p,face):null;
   const wolf=wolfForm(p),det=p.char==='Detective',sp=SPECS[p.char]||{},kind=wolf?'wolf':det?'det':'rig',wc=p.weapon===sp.w?sp.wc:undefined,ride=riding(p)||!!p.rideWith||!!p.bike,bat=batForm(p),A=vxAnimOf(p),tank=p.tankPool>0&&p.abil&&(p.abil.fx==='aegis'||p.abil.fx==='anvil');
@@ -729,7 +733,7 @@ function vxHeroOf(p){if(p.pet==='wolf')return vxWolfOf(p);const lad=vxOnLadder(p
   return{kind,fp:fp?1:0,hol:hs?hs.a:0,holK:hs?hs.k:1,key:wolf?'wolf':kind==='rig'?'hero:'+p.char:kind,uid:'p'+(p.id||1),riv:vxRival(p),name:p.char,spec:sp,art:wolf?{}:{head:vxHeadArt(p.char)},weapon:wolf?undefined:lad?'fists':p.weapon,wc,wart:wolf?undefined:lad?null:vxWeaponArt(p.weapon,wc,sp.s,p.wl||0),wl:wolf||lad?0:p.wl||0,offArt:lad?null:!wolf&&p.weapon==='shield'?vxWeaponArt('glowsword','#d9a22a',sp.s,p.wl||0):!wolf&&typeof dualOn==='function'&&dualOn(p)&&p.weapon==='shotgun'?vxWeaponArt('shotgun',wc,sp.s,p.wl||0):null,
     sleep:p.slp>0?1:0,size:wolf?1.75:1.55*(p.slp>0?W3.fur&&pcLie(p)?pcLie(p).k:BUNK_BED.k:1)*(typeof abilSize==='function'?abilSize(p):1)*(bat?1.12:1),bat,air:vxAir(p),up:p.fz||0,clD:p.cl||0,z:(p.lz||0)+(p.fz||0)+(ride?(p.bike?relaxSeatZ()+bikeBob(G.relax.bike):18):bat&&!lad?batLift(p):0)+(p.slp>0?W3.fur&&pcLie(p)?pcLie(p).z:BUNK_BED.z:0)+(sit?vxSitZ(p,sit):0)+(p.dive?Math.sin((1-clamp(p.dive.t/.38,0,1))*Math.PI)*36:0),seated:ride,sit,dome:tank?{r:TANK.r,col:p.abil.fx==='aegis'?0xffe178:0xff963c}:null,x:p.x+(seat&&p!==G.p?vxSitShift(p).x:0),y:p.y+(seat&&p!==G.p?vxSitShift(p).y:0)+(p.slp>0?W3.fur&&pcLie(p)?pcLie(p).y:BUNK_BED.y:0),face:p.slp>0?Math.PI/2:face,moving:!!p.moving,sprint:!!p.sprint,atk:p.atkT>0||p.chg>0||!!p.beam,guard:!!p.guard,hit:p.hitT>0?p.hitT:0,dash:p.dashT>0?1-p.dashT/DASH.t:-1,dead:p.deadT>0||p.slp>0,still:reduced,
     jump:p.lz>0?-1:jumpOf(p),crouch:p.jcT>0?1:p.landT>0?clamp(p.landT/JUMP.land,0,1):0,blink:p.inv>0&&p.dashT<=0&&Math.floor(G.t*22)%2===0,sink:typeof inWater==='function'&&inWater(p),
-    ...(reduced?{}:vxUpOf(p)),...A,...(seat?{act:null}:vxActOf(p,A)),mk:vxMotionKind(p.weapon),walk:p.walk||0,ph:strideOf(p).ph,tier:p.sprint?runTier(p):0,chg:p.chg>0?Math.min(1,p.chg):0,stealth:typeof abilStealth==='function'&&abilStealth(p),...(look||{})}}
+    ...(reduced?{}:vxUpOf(p)),...A,...(seat?{act:null}:vxActOf(p,A)),mk:vxMotionKind(p.weapon),walk:p.walk||0,ph:strideOf(p).ph,tier:p.sprint?runTier(p):0,chg:p.chg>0?Math.min(1,p.chg):0,land:p.atkL||.08,cue:armCueOf('p'+(p.id||1)),stealth:typeof abilStealth==='function'&&abilStealth(p),...(look||{})}}
 /* Minions and rivals are painted with their bars and markers onto a small picture that stands up as one card */
 /* Pixels per world unit for the voxel camera; DAYRIM_GFX.vxZoom changes it for screenshots only (above 1 a close-up, down to
    0.5 a wider view, used for the 20-hero lineup sheets) */
@@ -765,9 +769,9 @@ const VX_HEAD={Ranger:{hat:null},
   Illusionist:{hat:null,low:35},Druid:{hat:null,low:35},Exorcist:{low:35,h:'#9c9ba8',pl:{x:'#83828f',H:'#c4c3ce'}},Sage:{h:'#8d8c97',pl:{x:'#74737e',H:'#b2b1bb'}},Phantom:{hat:null,low:35},
   // and the nine villains: hoods, crowns, horns, fins, goggles and what hangs below the chin are blocks
   Necromancer:{hat:null,low:35},'Soul Stealer':{hat:null,low:35},'Gravity Weaver':{hat:null,low:35},'Chrono Thief':{hair:'bob3'},'Mirror Jester':{hat:null,two:1},'Void Empress':{hat:null},'Swarm Queen':{hat:null},'Deep Siren':{low:35}};
-function vxHeadArt(name){const key='head|'+name;let a=VXART.get(key);if(a)return a;const vh=VX_HEAD[name],sp=Object.assign({},SPECS[name],vh);
-  const view=dir=>vxPixels(64,40,g=>{drawHead(g,vxP(g),vxE(g),sp,dir,32+(dir===2?1:0),8,false);if(vh&&vh.low)g.clearRect(0,vh.low,64,40)},sp.fig?.92:.76);
-  a={w:64,h:40,front:view(0),side:view(2),back:view(1),cx:32,sx:33,top:31,k:.75};if(vh&&vh.two){const h=sp.h;sp.h=sp.h2;a.side2=view(2);sp.h=h}// hair of two colours, one on each side
+function vxHeadArt(name,mood=''){/* mood: '' as always, 'talk' an open mouth, 'blink' eyes shut (the talk box) */const key='head|'+name+mood;let a=VXART.get(key);if(a)return a;const vh=VX_HEAD[name],sp=Object.assign({},SPECS[name],vh);if(mood==='talk')sp.mo='talk';
+  const view=dir=>vxPixels(64,40,g=>{drawHead(g,vxP(g),vxE(g),sp,dir,32+(dir===2?1:0),8,mood==='blink');if(vh&&vh.low)g.clearRect(0,vh.low,64,40)},sp.fig?.92:.76);
+  a={w:64,h:40,front:view(0),side:view(2),back:view(1),cx:32,sx:33,top:31,k:.75,mood};if(vh&&vh.two){const h=sp.h;sp.h=sp.h2;a.side2=view(2);sp.h=h}// hair of two colours, one on each side
   // a woman drawn anew (Z-250): hullVoxels rounds her head and keeps her face in one plane
   if(sp.fig){const q=ladyPal(sp),of=l=>new Set([...l].map(c=>parseInt(q[c].slice(1),16)));a.fig={plane:42,y0:23,y1:29,jaw:[24,32],hair:of('hHxuUyaAoeEGqQ')};
     // a man (Z-264): his brows, beard, goggles and visor stand out, his nose is broader and his chin comes forward; a helmet has no face, but holes (K) and a trim (R T Y)
@@ -868,8 +872,8 @@ function houseDoors(s,hy){const live=q=>q&&!(q.deadT>0)&&!(q.respawnT>0),dx=s.x,
   const bx=s.x+HAVEN.back,by=s.y-hy;let back=0;best=VX_HOUSE.doorR*.8;for(const q of G.players.concat(G.npcs||[])){if(q.dead||q.deadT>0||q.respawnT>0)continue;const d=Math.hypot(q.x-bx,q.y-by);if(d<best){best=d;back=q.y>by+4?-1:1}}return{door,back}}
 /* stations [[name,x,y]]: step on a glowing tile to open that menu of the haven; the diskette asks before saving. Running, dodging or sprinting as a beast
    over a tile does not open it (that used to stop a sprint dead with a menu). Returns the one you stand on */
-function houseStep(L,inside){const me=G.p,s=G.safe,rush=me&&(me.dashT>0||(me.moving&&(me.sprinting||sprintKey||wolfForm(me)||batForm(me)||riding(me))));
-  let st=null;if(inside&&!(me.fz>0||me.cl)&&G.mode==='play'&&!counting()&&(!rush||VX_ST.at))for(const [k,x,y] of L){const d=Math.hypot(me.x-(s.x+x),me.y-(s.y+y));if(d<(VX_ST.at===k?VX_HOUSE.offR:VX_HOUSE.onR)){st=k;break}}
+function houseStep(L,inside){if(G.mode!=='play')return VX_ST.at;/* in the menu it opened: still on the spot, or going back to the game opened it again for ever (owner 2026-12-25) */const me=G.p,s=G.safe,rush=me&&(me.dashT>0||(me.moving&&(me.sprinting||sprintKey||wolfForm(me)||batForm(me)||riding(me))));
+  let st=null;if(inside&&!(me.fz>0||me.cl)&&!counting()&&(!rush||VX_ST.at))for(const [k,x,y] of L){const d=Math.hypot(me.x-(s.x+x),me.y-(s.y+y));if(d<(VX_ST.at===k?VX_HOUSE.offR:VX_HOUSE.onR)){st=k;break}}
   if(st!==VX_ST.at){VX_ST.at=st;if(st)vxStation(st)}return st}
 function vxSafe(){vxBenchHint();const s=G.safe,me=G.p,on=me&&me.nearSafe,Hs=FX3.mod.houseAt(HAVEN.w),hx=Hs.w/2,hy=Hs.d/2;vxTower();vxBunk();
   ctx.fillStyle=on?'rgba(111,220,160,.42)':'rgba(111,220,160,.22)';ctx.beginPath();ctx.ellipse(s.x,s.y+4,40,26,0,0,TAU);ctx.fill();ctx.strokeStyle='#6fdca0';ctx.lineWidth=2;ctx.stroke();
@@ -1004,7 +1008,7 @@ function vxHazard(h){const q=(h.k==='corruption'||h.kind==='corruption')?1:clamp
 /* VX_CHEST: shots start 24 above the feet in the 2D rules, so their ground track is y+VX_CHEST. VX_HAND: the height of
    a voxel hero's hand held out in front (shoulders are at 28×1.55≈43), where shots, muzzle flashes, charges and beams
    start (owner request 2026-12-01: they sat at hip height). */
-const VX_CHEST=23,VX_HAND=38,HEX=c=>rgbHex(c||'255,200,120');
+const VX_CHEST=23,VX_HAND=38,VX_HAND0=VX_HAND,HEX=c=>rgbHex(c||'255,200,120');
 const vxLine=(x,y,z,dx,dy,n,step,s0,s1,col,glow,dz=0)=>{for(let i=0;i<n;i++){const k=n>1?i/(n-1):0;vxB(x-dx*i*step,y-dy*i*step,z-dz*i*step-(s0+(s1-s0)*k)/2,s0+(s1-s0)*k,typeof col==='function'?col(k):col,glow)}};
 /* Every hero's own shot, beam and spell (owner request 2026-12-02): s.hs names who fired. Sage, Falcon EX and the Gunslinger keep the
    look they were designed with, and so do charged shots. Villains who shoot or cast have their own too. o: position, direction (dx,dy), sideways (px,py), colour c,
@@ -1107,8 +1111,18 @@ function vxBeamFx(p){const b=p.beam;if(!b||reduced)return;const ca=Math.cos(b.a)
     else if(m==='zig')for(let i=0;i<6;i++)vxB(x-ca*i*4+px*(i%2?9:-9),y-sa*i*4+py*(i%2?9:-9),z,3.2,c,1)}}
 /* A third-person shot (s.zd, povShot in game.js) on its curve: it leaves the hand at the right of the body, points the way it flies, up
    and then down, and draws its path behind it. It grows a little with the distance, so a far one can still be followed. */
+/* the owner's weapons (three/weapons.js): where the muzzle of the one in somebody's hand is (on a blade its tip, or the middle of an orb), and whether it has a flash of its own */
+const vxTip=(p,n)=>p&&FX3.layer&&FX3.layer.tip&&vxOn()?FX3.layer.tip('p'+(p.id||1),n):null;
+const vxOwnFlash=p=>{const b=p&&FX3.layer&&FX3.layer.body&&FX3.layer.body('p'+(p.id||1));return !!(b&&b.arms&&b.arms.u.some(u=>u.W.flash>0&&u.G.visible))};
+/* the same place in the measures of vxB, which draws a body's effects as large as the body */
+const vxLocal=q=>{if(!q)return null;let{x,y,z}=q;if(VXU)z-=VXU;if(VXS!==1){if(VXO){x=VXO.x+(x-VXO.x)/VXS;y=VXO.y+(y-VXO.y)/VXS;if(VXO.lz>0&&VXO.pov)z-=VXO.lz}z/=VXS}return{x,y,z}};
+/* a shot that has just left starts at that muzzle and is on its own path a seventh of a second later. A bow shot at a click is still on its way up in the first frames, so the start goes up with it. Drawing only: what it hits is as before */
+const VX_LEFT=new WeakMap();
+function vxFrom(s,x,y,z){if(s.from!=='p'||reduced)return null;let m=VX_LEFT.get(s);const o=ownerOf(s);if(!m){const q=(s.trav||0)<130?vxTip(o):null,d=q&&Math.hypot(q.x-x,q.y-y)<70?[q.x-x,q.y-y,q.z-z]:null;m={t:G.t,d,at:d&&[q.x-o.x,q.y-o.y,q.z]};VX_LEFT.set(s,m)}
+  else if(m.d&&G.t-m.t<.05){const q=vxTip(o);if(q){const n=[q.x-o.x,q.y-o.y,q.z];m.d=m.d.map((d,i)=>d+n[i]-m.at[i]);m.at=n}}
+  const u=m.d?(G.t-m.t)/.14:1;if(u>=1)return null;const k=(1-u)*(1-u);return m.d.map(d=>d*k)}
 const VX_GUNHAND=s=>s==='arrow'?3:10;// how far to the right of the middle the weapon is held
-function vxArc(s){const a=Math.atan2(s.vy,s.vx),dx=Math.cos(a),dy=Math.sin(a),tr=s.trav||0,hd=Math.max(0,1-tr/190),off=(s.from==='p'?VX_GUNHAND(s.fx):0)*hd*hd,x=s.x-dy*off,y=s.y+VX_CHEST+dx*off,/* it leaves the weapon in the right hand and comes in to the line of aim */at=d=>povZ({trav:d,zd:s.zd,z0:s.z0,zt:s.zt,arc:s.arc}),z=Math.max(1.2,at(tr)),
+function vxArc(s){const a=Math.atan2(s.vy,s.vx),dx=Math.cos(a),dy=Math.sin(a),tr=s.trav||0,hd=Math.max(0,1-tr/190),off=(s.from==='p'?VX_GUNHAND(s.fx):0)*hd*hd,x0=s.x-dy*off,y0=s.y+VX_CHEST+dx*off,/* it leaves the weapon in the right hand and comes in to the line of aim */at=d=>povZ({trav:d,zd:s.zd,z0:s.z0,zt:s.zt,arc:s.arc}),z0=Math.max(1.2,at(tr)),mz=vxFrom(s,x0,y0,z0)||[0,0,0],x=x0+mz[0],y=y0+mz[1],z=z0+mz[2],
     tan=(at(tr+6)-at(tr-6))/12,far=1+Math.min(1.1,tr/1000),col=HEX(s.col),held=!!s.big||s.tier>2,thin=s.fx==='arrow'||s.fx==='bullet'||s.fx==='tracer'||s.fx==='pellet';
   ctx.fillStyle='rgba(10,14,20,.2)';ctx.beginPath();ctx.ellipse(x,y,3.4*far,1.8*far,0,0,TAU);ctx.fill();
   if(!reduced){const n=Math.round((thin?6:held?20:9)*(VX_SPD.light?.6:1)),st=thin?10:held?13:9,hw=held&&!thin;for(let i=1;i<=n;i++){const d=tr-i*st;if(d<0)break;const u=i/n,w=(thin?(held?1.3:.9):hw?2.6:2)*(1-u)*far+.25,sw=hw?Math.sin(G.t*26+i*.8)*2.2*u*3:0;vxRaw(x-dx*i*st+dy*sw,y-dy*i*st-dx*sw,at(d)+(hw?Math.cos(G.t*26+i*.8)*2.2*u*3:0),w,thin?0xe4e0d4:i%3?col:0xffffff,thin?0:1)}}
@@ -1117,7 +1131,7 @@ function vxArc(s){const a=Math.atan2(s.vy,s.vx),dx=Math.cos(a),dy=Math.sin(a),tr
    with shotgun, arrow, multiple arrows"): they skip the heroes' own glowing looks and are drawn as a slug, shot or arrow with a thin pale
    streak of air behind. A staff's current is its own kind too. */
 const VX_PHYS=new Set(['bullet','tracer','pellet','arrow']);
-function vxShot(s){if(s.zd)return vxArc(s);const up=VXU?0:vxDrop(s);if(up>0)return vxHigh(up,()=>vxShot(s));const own=s.fx!=='hellfire'&&!VX_PHYS.has(s.fx)&&s.fx!=='current'&&s.hs&&VX_SHOT[s.hs];if(own){const a=Math.atan2(s.vy,s.vx),lift=thrownLift(s)||0,tier=Math.max(0,Math.min(5,s.tier||0)),o={x:s.x,y:s.y+VX_CHEST,z:VX_HAND+lift*(s.from==='p'?.4:1),dx:Math.cos(a),dy:Math.sin(a),px:-Math.sin(a),py:Math.cos(a),c:HEX(s.col),k:(s.fx==='comet'?1.45:1)*(1+tier*.07),t:G.t+(s.id||0)*.37};
+function vxShot(s){if(s.zd)return vxArc(s);const up=VXU?0:vxDrop(s);if(up>0)return vxHigh(up,()=>vxShot(s));if(!VXZ&&!VXU){const m=vxFrom(s,s.x,s.y+VX_CHEST,VX_HAND);if(m){const c=Object.assign({},s,{x:s.x+m[0],y:s.y+m[1]});VXU=m[2]||.01;try{vxShot(c)}finally{VXU=0}return}}const own=s.fx!=='hellfire'&&!VX_PHYS.has(s.fx)&&s.fx!=='current'&&s.hs&&VX_SHOT[s.hs];if(own){const a=Math.atan2(s.vy,s.vx),lift=thrownLift(s)||0,tier=Math.max(0,Math.min(5,s.tier||0)),o={x:s.x,y:s.y+VX_CHEST,z:VX_HAND+lift*(s.from==='p'?.4:1),dx:Math.cos(a),dy:Math.sin(a),px:-Math.sin(a),py:Math.cos(a),c:HEX(s.col),k:(s.fx==='comet'?1.45:1)*(1+tier*.07),t:G.t+(s.id||0)*.37};
     if(!VXZ){ctx.fillStyle='rgba(10,14,20,.22)';ctx.beginPath();ctx.ellipse(o.x,o.y,7,3.4,0,0,TAU);ctx.fill()}own(o);
     if(tier){const LV=WEAPON_LV[Math.min(MAX_WEAPON_TIER,s.tier)],ac=vxHex(LV.a),ac2=s.tier>5?vxHex(LV.r[1]):ac,n=2+tier*2,r=13+tier*1.6;for(let i=0;i<n;i++){const q=o.t*(4+tier)+i*TAU/n;vxB(o.x+Math.cos(q)*r,o.y+Math.sin(q)*r,o.z-1,1.8+tier*.2,ac,1)}}return}
   const f=s.fx||'bullet',a=Math.atan2(s.vy,s.vx),dx=Math.cos(a),dy=Math.sin(a),lift=thrownLift(s)||0,x=s.x,y=s.y+VX_CHEST,z=VX_HAND+lift,c=HEX(s.col),big=(s.big?1.6:1)*(s.from==='p'?1.25:1),t=G.t;
@@ -1151,7 +1165,7 @@ const VX_SWING={axe:0xff7832,cleaver:0xf04646,bat:0xffdc82,knife:0xc8f0ff,sword:
 /* third person, a gun going off: a star of flame, smoke that drifts up, and an empty shell that flies out to the side. It starts when the
    shot leaves (p.atkL), which for the second and third shot is part-way through the move. A bow only stirs the air */
 const VX_MUZZLE={bow:0,blaster:0x7affc0,wind:0xc8f0ff,camera:0xffffff,pistol:0xffbe50,shotgun:0xffa030,tommy:0xffc860};
-function vxMuzzle(p,q,c,sn,hx,hy){const L=p.cs?p.atkL||0:0,u=(q-L)/(1-L);if(u<0||u>=1)return;const w=p.weapon,col=VX_MUZZLE[w]??0xffbe50,big=p.cs===2?1.5:1,mx=hx+c*12,my=hy+sn*12,gun=w==='pistol'||w==='shotgun'||w==='tommy',t=u*(1-L)*(p.atkDur||.3);
+function vxMuzzle(p,q,c,sn,hx,hy){const L=p.cs?p.atkL||0:0,u=(q-L)/(1-L);if(u<0||u>=1)return;const tip=vxLocal(vxTip(p)),VX_HAND=tip?tip.z:VX_HAND0,w=p.weapon,col=tip&&vxOwnFlash(p)?0:VX_MUZZLE[w]??0xffbe50,big=p.cs===2?1.5:1,mx=tip?tip.x:hx+c*12,my=tip?tip.y:hy+sn*12,gun=w==='pistol'||w==='shotgun'||w==='tommy',t=u*(1-L)*(p.atkDur||.3);
   if(col&&u<.32){const k=1-u/.32,R=15*k*big;vxB(mx+c*3,my+sn*3,VX_HAND-3*k,7*k*big+1,0xfffad2,1);for(const o of [-.55,0,.55])for(const d of [.6,1])vxB(mx+Math.cos(p.face+o)*R*d*(o?1:1.5),my+Math.sin(p.face+o)*R*d*(o?1:1.5),VX_HAND-1,(3.4-1.4*d)*k*big+.5,col,1);for(const z of [-1,1])vxB(mx+c*2,my+sn*2,VX_HAND+z*R*.6,2.4*k*big+.4,col,1)}
   if(gun)for(let i=0;i<5;i++){const v=u*1.25-i*.07;if(v<=0||v>=1)continue;vxB(mx+c*(6+i*4+v*12)-sn*Math.sin(i*2.1)*v*7,my+sn*(6+i*4+v*12)+c*Math.sin(i*2.1)*v*7,VX_HAND+v*13+i,(2+4.5*v)*(1-v)*big+.3,i%2?0xa8a49c:0xc8c4bc)}
   if(gun&&t<.5){const z=VX_HAND+95*t-420*t*t;if(z>1)vxB(hx-sn*(5+80*t)-c*20*t,hy+c*(5+80*t)-sn*20*t,z,w==='shotgun'?3.4:2.4,w==='shotgun'?0xc04030:0xe0b040,1)}
@@ -1163,7 +1177,7 @@ const VX_BITS=new WeakMap();let vxBitN=0;
 function vxBlaze(f){const u=1-clamp(f.t/f.m,0,1),g=Math.min(1,u*5)*(1-u*u);if(f.k==='flamewave')for(let i=0;i<(reduced?4:9);i++){const a=f.a+((i+.5)/9*2-1)*(f.arc||.6),d=f.r*(.3+.62*Math.min(1,u*2.2))*(i%2?.72:1);vxFlame(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d,0,46*g,'inferno','sway',-i*.2)}
   else vxFlames(f.x,f.y,f.r*.8,reduced?5:11,54*g,'inferno')}
 function vxBit(f){if((f.k==='flamewave'||f.k==='meteorhit')&&f.r&&vxFl())vxBlaze(f);if(f.k==='spark')return;// vxCombat draws those as blocks already
-  const y=f.y+(f.lo?0:VX_CHEST)/* lo: a speck at the feet (feetP) */,q=clamp(f.t/f.m,0,1);if(f.k==='muz'){const X=f.x-Math.cos(f.a)*8-Math.sin(f.a)*VX_GUNHAND(),Y=y-Math.sin(f.a)*8+Math.cos(f.a)*VX_GUNHAND();for(const o of [-.5,0,.5])vxRaw(X+Math.cos(f.a+o)*9*q,Y+Math.sin(f.a+o)*9*q,POVK.hand+vxFloor(f.x,y),(f.big?3.4:2.4)*q+.4,o?0xffbe50:0xfff0c0,1);return}
+  const y=f.y+(f.lo?0:VX_CHEST)/* lo: a speck at the feet (feetP) */,q=clamp(f.t/f.m,0,1);if(f.k==='muz'){/* a weapon with a flash of its own shows that one */if((G.players||[]).some(p=>Math.hypot(p.x+Math.cos(f.a)*30-f.x,p.y-24+Math.sin(f.a)*30-f.y)<16&&vxOwnFlash(p)))return;const X=f.x-Math.cos(f.a)*8-Math.sin(f.a)*VX_GUNHAND(),Y=y-Math.sin(f.a)*8+Math.cos(f.a)*VX_GUNHAND();for(const o of [-.5,0,.5])vxRaw(X+Math.cos(f.a+o)*9*q,Y+Math.sin(f.a+o)*9*q,POVK.hand+vxFloor(f.x,y),(f.big?3.4:2.4)*q+.4,o?0xffbe50:0xfff0c0,1);return}
   let m=VX_BITS.get(f);if(!m){const h=((++vxBitN)*.618)%1;m={t:f.t,v:f.lo?8+h*20:15+h*95,z:f.lo?1:POVK.hand-4+h*9,fl:vxFloor(f.x,y),c:VXC(String(f.c||'').replace(/^rgba?\(|\)$/g,''))};VX_BITS.set(f,m)}if(VX_SPD.light&&m.z>POVK.hand)return;
   const a=m.t-f.t,s=Math.min(3,f.s||2)*.62*(.4+.6*q);vxRaw(f.x,y,m.fl+Math.max(.8,m.z+m.v*a-150*a*a),s,m.c,f.k==='g')}
 /* a small ring that marks a hit on somebody stands up in front of them, facing the camera, at the chest */
@@ -1173,8 +1187,8 @@ function vxRingUp(f){const q=reduced?.5:1-f.t/f.m,R=(f.r+(f.to-f.r)*q)*.8,rx=-Ma
 function vxAttackFx(p){if(reduced||p.deadT>0)return;const face=p.face||0,c=Math.cos(face),sn=Math.sin(face),hx=p.x+c*22,hy=p.y+sn*22,kind=attackKind(p);
   if(p.atkT>0){const q=1-p.atkT/(p.atkDur||.3);
     if(p.pov&&kind==='shoot')vxMuzzle(p,q,c,sn,hx,hy);
-    else if(kind==='shoot'&&q<.4){const k=1-q/.4,mx=hx+c*10,my=hy+sn*10;vxB(mx,my,VX_HAND-3*k,6*k+1,0xfffad2,1);for(const o of [-.5,0,.5])vxB(mx+Math.cos(face+o)*9*k,my+Math.sin(face+o)*9*k,VX_HAND-1,2.6*k+.6,0xffbe50,1)}
-    else if(kind==='spell'){const col=HEX(spellCol(p.char,'orb')),r=7+4*Math.sin(q*Math.PI);for(let i=0;i<6;i++){const a=G.t*6+i*TAU/6;vxB(hx+Math.cos(a)*r,hy+Math.sin(a)*r,VX_HAND+1+Math.sin(a)*r*.4,1.8,col,1)}}}
+    else if(kind==='shoot'){if(q<.4&&!vxOwnFlash(p)){const k=1-q/.4,mx=hx+c*10,my=hy+sn*10;vxB(mx,my,VX_HAND-3*k,6*k+1,0xfffad2,1);for(const o of [-.5,0,.5])vxB(mx+Math.cos(face+o)*9*k,my+Math.sin(face+o)*9*k,VX_HAND-1,2.6*k+.6,0xffbe50,1)}}
+    else if(kind==='spell'){const col=HEX(spellCol(p.char,'orb')),r=7+4*Math.sin(q*Math.PI),tip=vxLocal(vxTip(p)),ox=tip?tip.x:hx,oy=tip?tip.y:hy,oz=tip?tip.z:VX_HAND+1;for(let i=0;i<6;i++){const a=G.t*6+i*TAU/6;vxB(ox+Math.cos(a)*r,oy+Math.sin(a)*r,oz+Math.sin(a)*r*.4,1.8,col,1)}}}
   if(p.swing>0&&!beastSpear(p)){const q=1-p.swing/.17,arc=p.swingArc||1.1,st=(p.swingA||face)-arc,en=st+2*arc*q,a0=st+Math.max(0,q-.45)*2*arc,R=(p.swingR||60)*.9,vb=p.weapon===weaponOf(p.char)&&VX_BLOW[p.char],col=vb?vb[1]:VX_SWING[p.weapon]||0xe6f0ff,c2=p.wl>0?vxHex(WEAPON_LV[p.wl].a):vb?vb[2]:col,n=Math.max(3,Math.round((en-a0)*R/5));
     const fin=p.pov&&p.cs===2;for(let i=0;i<=n;i++){const a=a0+(en-a0)*i/n,tip=i===n;if(fin)vxB(p.x+Math.cos(a)*R*1.12,p.y+Math.sin(a)*R*1.12,VX_HAND+6-12*i/n,4*(.4+.6*i/n),i%2?0xffffff:col,1);for(const rr of [R*.95,R*.72]){vxB(p.x+Math.cos(a)*rr,p.y+Math.sin(a)*rr,VX_HAND-5.5+(tip?-1:0),tip?5:3.2*(.5+.5*i/n),tip?0xffffff:rr>R*.8?col:c2,1)}}}
   // Rapid fire: after two seconds of steady shots, a hot glow circles the gun hand and embers fly off it
@@ -1199,16 +1213,17 @@ function vxChargeFx(p,face,c,sn){let m=VX_CHG.get(p);if(!m){m={chg:0,tier:0,burs
   if(p.bzk)vxBerserk(p);
   vxAuraRing(p,k,t,!m.burst);
   if(k<=0||p.beam)return;
-  const hx=p.x+c*20,hy=p.y+sn*20;
-  if(p.pov){if(p===G.p&&tpWant()&&(shotUser(p)||povArm(p)==='spell'))vxAimArc(p,k>=CHARGE.min);if(shotUser(p)){if(!(p===G.p&&TP.zm>1))vxB(hx,hy,VX_HAND-2-(3+3*k)/2,3+3*k,k>=CHARGE.min?0xffe9a0:0xfffadc,1);return}}
+  /* one of the owner's weapons glows by itself as it charges, so no block of light stands in front of it; the ring and the sparks go round it */
+  const tip=vxLocal(vxTip(p)),VX_HAND=tip?tip.z:VX_HAND0,hx=tip?tip.x:p.x+c*20,hy=tip?tip.y:p.y+sn*20;
+  if(p.pov){if(p===G.p&&tpWant()&&(shotUser(p)||povArm(p)==='spell'))vxAimArc(p,k>=CHARGE.min);if(shotUser(p)){if(!tip&&!(p===G.p&&TP.zm>1))vxB(hx,hy,VX_HAND-2-(3+3*k)/2,3+3*k,k>=CHARGE.min?0xffe9a0:0xfffadc,1);return}}
   if(shotUser(p)){// marksmen: the fan of the coming shot, marching dots, and a ring at the hand once it is ready
     const C=CHARGED_SHOT[p.weapon]||CHARGED_SHOT.pistol,ok=k>=CHARGE.min,L=(C.flash?C.flash.range:Math.min(260,C.sp*(C.life||.5)))*(.35+.65*k),n=C.flash?5:Math.max(1,Math.min(C.n,7)),sp=C.flash?C.flash.arc*2:C.spread,off=reduced?0:(tm*30)%12;
     for(let i=0;i<n;i++){const a=face+(n>1?-sp/2+sp*i/(n-1):0),ca=Math.cos(a),sa=Math.sin(a);for(let d=12+off;d<L;d+=12)vxB(hx+ca*d,hy+sa*d,VX_HAND-2,ok?2:1.4,ok?0xffe9a0:0xb8a878,1)}
     if(ok)for(let i=0;i<8;i++){const a=i*TAU/8+tm*8;vxB(hx+Math.cos(a)*9,hy+Math.sin(a)*9,VX_HAND-2+Math.sin(a)*3,1.8,0xffe9a0,1)}
-    vxB(hx,hy,VX_HAND-2-(3+3*k)/2,3+3*k,0xfffadc,1);return}
+    if(!tip)vxB(hx,hy,VX_HAND-2-(3+3*k)/2,3+3*k,0xfffadc,1);return}
   // everyone else: a glowing core at the hand, a turning ring when ready, sparks drawn in
   const col=rgbHex(spellCol(p.char,'orb')),R=3+10*k+(reduced?0:Math.sin(tm*18)*1.5);
-  vxB(hx,hy,VX_HAND-R*.35,R*.7,0xffffff,1);vxB(hx,hy,VX_HAND-R*.55,R*1.1,col,1);
+  if(!tip){vxB(hx,hy,VX_HAND-R*.35,R*.7,0xffffff,1);vxB(hx,hy,VX_HAND-R*.55,R*1.1,col,1)}
   if(k>=CHARGE.min)for(let i=0;i<10;i++){const a=i*TAU/10+tm*8;vxB(hx+Math.cos(a)*(R+6),hy+Math.sin(a)*(R+6),VX_HAND+Math.sin(a*2)*2,1.8,col,1)}
   if(!reduced)for(let i=0;i<6;i++){const q=vxFr(tm*3+i/6),a=i*2.1+tm,d=40*(1-q)+6;vxB(hx+Math.cos(a)*d,hy+Math.sin(a)*d,VX_HAND+(1-q)*10*Math.sin(i),1.6+q,col,1)}}
 /* The aura (F1). Owner, 2026-12-23: "in the character's colour, only when the player attacks or uses an ability"; 2026-12-24, after a film of the Ranger whose
@@ -1490,7 +1505,7 @@ function vxLoot(l){if(!l||!l.kind)return false;if(l.kind==='chest')return vxChes
   if(l.kind==='item'){const c=parseInt(col.slice(1,7),16);W3.heroes.push(vxPropEntry(l,'lootGem',{key:'prop:gem'+l.item.rar,cols:{gem:c},face:0,size:1.2}));for(let z=0;z<54;z+=6)vxB(l.x,l.y,z,3*(1-z/60)+.6,c,1);vxLabel(l,l.item.name,72,col);return true}
   const shape=LOOT_SHAPE[l.fr]||LOOT_SHAPE[l.kind];if(!shape)return false;W3.heroes.push(vxPropEntry(l,shape,{face:0,size:POT_OF[l.kind]?1.15:1.3}));return true}
 function vxStatus(p){if(p.deadT>0||p.respawnT>0)return;const tm=G.t,sz=(typeof abilSize==="function"?abilSize(p):1),top=80*sz;
-  if(p.stunT>0)for(let i=0;i<5;i++){const a=i*TAU/5+tm*4;vxB(p.x+Math.cos(a)*12,p.y+Math.sin(a)*12,top+Math.sin(a*2+tm*6)*2,2.6,i%2?0xfff080:0xffffff,1)}
+  if(p.stunT>0&&!p.dz&&!perkOn(p,'FrostGlobe'))for(let i=0;i<5;i++){const a=i*TAU/5+tm*4;vxB(p.x+Math.cos(a)*12,p.y+Math.sin(a)*12,top+Math.sin(a*2+tm*6)*2,2.6,i%2?0xfff080:0xffffff,1)}
   if(p.webT>0)for(let j=0;j<2;j++)for(let i=0;i<10;i++){const a=i*TAU/10+j*.3;vxB(p.x+Math.cos(a)*(12-j*2),p.y+Math.sin(a)*(12-j*2),4+j*8+((i+j)%2)*2,1.6,0xe6e6c8,0)}
   if((p.rust||0)+(p.fieldRust||0)>0&&!reduced)for(let i=0;i<5;i++){const u=vxFr(tm*.8+i/5),a=i*2.4;vxB(p.x+Math.cos(a)*10,p.y+Math.sin(a)*10,2+u*10,2*(1-u)+.6,0xd2823c,0)}
   if(p.fastT>0&&!reduced)for(let i=0;i<3;i++){const u=vxFr(tm*2+i/3);vxB(p.x-Math.cos(p.moveA||0)*u*20,p.y-Math.sin(p.moveA||0)*u*20,2+i*4,2*(1-u)+.5,0x6fb4ff,1)}
@@ -1581,8 +1596,8 @@ function vxBossDraw(e){const top=vxBossTop(e),t=G.t;W3.heroes.push(vxBossOf(e));
 const VX_BFX=new Map(),BFX_SLAM=new Set(['slam','sporeSlam','slam3','ghoulCleave']),BFX_NOVA=new Set(['nova','pulse','cyberGrid','toxicStorm']),BFX_RUN=new Set(['charge','chitinCharge']),
   BEAT_FX={drop:'crack',band:'crack',seed:'crack',crack:'crack',impale:'crack',swing:'dust',charge:'dust',bite:'dust',arms:'dust',storm:'shard',burst:'shard',plates:'shard',wave:'shard',overload:'shard',star:'shard',shell:'shard'},
   /* the body's own two colours, for the pieces that come off it */
-  BFX_SHED={'Crystal Scurrier':[0x6834ac,0xb882f4],'Gloom Eye':[0x3a2c54,0x6a5590],'Banshee Phantasm':[0x6c80a0,0x93a7c4],'Chitin Horror':[0x3e4860,0x6c7c98],'Spore Brute':[0x3c3452,0x4cac48],
-    'Flesh Amalgam':[0x60404c,0x8a1c2a],'Rusted Ghoul':[0x5e4a56,0x8a5244],'Cyber Dread':[0x3a3046,0x7a7486],'Void Weaver':[0x40266e,0x8a66c2],'Nameless King':[0x181232,0xbaa2ba]},
+  BFX_SHED={'Crystal Scurrier':[0x6834ac,0xb882f4],'Gloom Eye':[0x3a2c54,0x6a5590],'Banshee Phantasm':[0x6c80a0,0x93a7c4],'Chitin Horror':[0x3e4860,0x6c7c98],'Spore Brute':[0x4c4260,0x46a04c],
+    'Flesh Amalgam':[0xa67e74,0xa42430],'Rusted Ghoul':[0x5c4c52,0x8c4a34],'Cyber Dread':[0x575261,0xb8323a],'Void Weaver':[0x3e2676,0x8a68c6],'Nameless King':[0x1c1a44,0xb8a8c0]},
   /* the aura of each boss (AURA in monsters.js) in blocks: s the style, n how many, two colours, z and r as parts of its height */
   BFX_AURA={'Crystal Scurrier':{s:'orbit',n:7,c:[0xc080ff,0xff70a0],z:.4,r:.55},'Gloom Eye':{s:'eyes',n:4,c:[0xf8f4e4,0xc25a6a],z:.5,r:.6},'Banshee Phantasm':{s:'rise',n:8,c:[0xc8f0ff,0xa8dce4],r:.45},
     'Chitin Horror':{s:'low',n:10,c:[0xe8463f,0x3a1820],r:.5},'Spore Brute':{s:'rise',n:10,c:[0x90e040,0xc8f080],r:.5},'Flesh Amalgam':{s:'ring',n:16,c:[0xa8302a,0xe8463f],z:.4,r:.6},
@@ -1675,7 +1690,7 @@ function vxFoeState(e){const bl=e.kind==='rival'&&!e.mob&&vxFoe(e),top=bl?vxFoeT
   if(e.tiedT>0)vxTied(e);
   if(e.frozenT>0&&e.tsBy)for(let i=0;i<12;i++){const a=i*TAU/12;vxB(e.x+Math.cos(a)*(R+9),e.y+Math.sin(a)*(R+9),top*.45,i%3?2.4:4,i%3?0x70ddff:0xffffff,1)}
   if(e.frozenT>0&&!e.tsBy)for(let i=0;i<9;i++){const a=i*TAU/9+.2,h=top*(.3+i%3*.12);for(let z=0;z<h;z+=6)vxB(e.x+Math.cos(a)*(R+5-z*.12),e.y+Math.sin(a)*(R+5-z*.12),z,7-z/h*4.6,z>h*.6?0xffffff:(i+z)%2?0x8ad8ff:0xc0f0ff,1)}
-  if(e.stunT>0&&!(e.scaredT>0)&&e.kind==='rival')for(let i=0;i<5;i++){const a=i*TAU/5+(reduced?0:t*4.2);vxB(e.x+Math.cos(a)*(R+4),e.y+Math.sin(a)*(R+4),top-4+Math.sin(a*2+t*5)*1.6,i%2?2.6:3.6,i%2?0xffffff:0xffe860,1)}
+  if(e.stunT>0&&!e.dz&&!(e.scaredT>0)&&e.kind==='rival')for(let i=0;i<5;i++){const a=i*TAU/5+(reduced?0:t*4.2);vxB(e.x+Math.cos(a)*(R+4),e.y+Math.sin(a)*(R+4),top-4+Math.sin(a*2+t*5)*1.6,i%2?2.6:3.6,i%2?0xffffff:0xffe860,1)}
   if(e.scaredT>0)for(const s of [-1,1]){const j=reduced?0:Math.sin(t*30+s)*1.2,x=e.x+s*5*Math.SQRT1_2+j,y=e.y-s*5*Math.SQRT1_2;for(let i=0;i<4;i++)vxB(x,y,top+6+i*2.8,3.1,0xd8b8ff,1);vxB(x,y,top+.6,3.1,0xd8b8ff,1)}
   if(e.slowT>0&&!(e.tiedT>0)&&!reduced)for(let i=0;i<10;i++){const a=i*TAU/10-t*.8;vxB(e.x+Math.cos(a)*(R+7),e.y+Math.sin(a)*(R+7),.5,2.4,0x78e6ff,1)}
   if(e.voidT>0){const h=top*.5;for(let j=0;j<5;j++){const la=(j-2)*.6,r=(R+13)*Math.cos(la),n=Math.max(6,Math.round(r*.7));for(let i=0;i<n;i++){const a=i*TAU/n+(reduced?0:t*(j%2?1:-1)*.9);vxB(e.x+Math.cos(a)*r,e.y+Math.sin(a)*r,h+Math.sin(la)*h*1.05,2.4,i%3?0x6a3ad8:0xd0a0ff,1)}}}

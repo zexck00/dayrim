@@ -12,6 +12,8 @@ function corners(o,f,skip,step=1){const go=(q,m)=>{for(const c of q.children){if
     else{const p=c.geometry.attributes.position;for(let i=0;i<p.count;i+=step)f(V.fromBufferAttribute(p,i).applyMatrix4(n))}}go(c,n)}};go(o,new Matrix4())}
 /* how long, wide and thick a weapon is, from the hand (measured once) */
 const SIZE=new WeakMap();
+/* another weapon hangs in that grip now (weapons.js) */
+export const unsize=G=>SIZE.delete(G);
 function sizeOf(G){let s=SIZE.get(G);if(!s){const a=[99,99,99],b=[-99,-99,-99];let n=0;corners(G,v=>{n++;for(let i=0;i<3;i++){const x=v.getComponent(i);if(x<a[i])a[i]=x;if(x>b[i])b[i]=x}},null,2);s={n,a,b,len:b[2]-a[2],sg:b[2]>-a[2]?1:-1};s.far=Math.max(b[2],-a[2]);s.near=s.len-s.far;SIZE.set(G,s)}return s}
 /* where this body's back and hips are: a cloak, a pack or a wide belt pushes the weapon out */
 function fitOf(M,things){if(M.holFit)return M.holFit;const no=new Set([M.armL,M.armR,M.legL,M.legR,M.head,...things.map(q=>q.G)]),X=[],Y=[],at=(l,k,d)=>l.length>12?(l.sort((a,b)=>a-b),l[Math.floor((l.length-1)*k)]):d;

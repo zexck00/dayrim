@@ -113,7 +113,7 @@ function storyAct(){
 function storyGift(kind){if(kind==='talk'||!G.story)return;const p=G.players[0],ci=G.story.ci;if(kind==='sp'){p.sp+=2;addLog('Gift: +2 skill points. Press T to spend them.')}else if(kind==='supplies'){p.potions+=3;p.fast++;p.magic++;addLog('Gift: 3 potions, a fast pill and a magic pill.')}else{const g=150*(ci+1);p.gold+=g;addLog('Gift: '+g+' gold.')}sfx('level');dirty()}
 
 /* ---------- Dialogue ---------- */
-const DLG={q:[],i:0,n:0,text:'',who:'',art:null,ask:null,on:false,done:null};
+const DLG={q:[],i:0,n:0,text:'',who:'',art:null,ask:null,on:false,done:null,/* the voice: its key, the line it is saying, how far the letters may go, until when to wait for it */vk:'',line:null,to:0,wait:0};
 function storyTalk(lines,done){
   if(!lines||!lines.length){if(done)done();return}
   if(DLG.on){DLG.q.push(...lines);const prev=DLG.done;DLG.done=()=>{if(prev)prev();if(done)done()};return}
@@ -125,7 +125,11 @@ function dlgLine(){
   DLG.text=s.slice(k<0?0:k+2).replace('{voice}',(STORY_VOICE[p.char]||[''])[G.story?G.story.ci:0]||'').replace(/\{me\}/g,label(p.char));
   const c=who==='me'?{n:theName(p.char),art:p.char}:STORY_CAST[who]||null;DLG.who=who;DLG.art=c&&c.art&&SPECS[c.art]?c.art:null;DLG.ask=ask;DLG.n=reduced?DLG.text.length:0;
   const d=$('dlg');d.classList.toggle('narr',!c);d.classList.toggle('mine',who==='me');d.classList.toggle('noart',!DLG.art);$('dlgn').textContent=c?c.n:'';$('dlgo').innerHTML='';$('dlgt').textContent=DLG.text.slice(0,DLG.n);dlgOpts();
+  // who has a voice babbles along, and the letters keep to it (armory.js); its file may still be on its way for a moment
+  dlgHush();DLG.to=0;DLG.vk=c?voiceKey(who==='me'?p.char:c.art||c.n,who,who!=='me'&&!(c.art&&(ROSTER.hero[c.art]||ROSTER.villain[c.art]))):'';DLG.wait=performance.now()+450;dlgVoice();
 }
+function dlgVoice(){const L=DLG.line=armTalk(DLG.vk,DLG.text,n=>{if(DLG.line===L)DLG.to=n},()=>{if(DLG.line===L){DLG.line=null;DLG.to=DLG.text.length}});if(L)DLG.wait=0;return !!L}
+function dlgHush(){const L=DLG.line;DLG.line=null;if(L)L.stop()}
 function dlgOpts(){
   const o=$('dlgo'),typing=DLG.n<DLG.text.length;$('dlgh').textContent=typing?'':DLG.ask?'Choose one':touchMode?'Tap to continue':'Space or click to continue';
   if(typing||!DLG.ask||o.childElementCount)return;
@@ -133,21 +137,30 @@ function dlgOpts(){
   const first=o.querySelector('button');if(first&&!touchMode)try{first.focus({preventScroll:true})}catch(e){}
 }
 function dlgNext(force){
-  if(!DLG.on)return;if(DLG.n<DLG.text.length&&!force){DLG.n=DLG.text.length;$('dlgt').textContent=DLG.text;dlgOpts();return}
+  if(!DLG.on)return;dlgHush();DLG.wait=0;if(DLG.n<DLG.text.length&&!force){DLG.n=DLG.text.length;$('dlgt').textContent=DLG.text;dlgOpts();return}
   if(DLG.ask&&!force)return;
   DLG.i++;if(DLG.i<DLG.q.length){dlgLine();return}
   DLG.on=false;$('dlg').hidden=true;const done=DLG.done;DLG.done=null;setMode('play');if(done)done();
 }
 /* Skip runs to the next choice, or to the end */
-function dlgSkip(){if(!DLG.on)return;while(DLG.on&&!(typeof DLG.q[DLG.i]==='object')){if(DLG.i>=DLG.q.length-1){DLG.n=DLG.text.length;dlgNext(true);return}DLG.i++}if(DLG.on){dlgLine();DLG.n=DLG.text.length;$('dlgt').textContent=DLG.text;dlgOpts()}}
+function dlgSkip(){if(!DLG.on)return;dlgHush();while(DLG.on&&!(typeof DLG.q[DLG.i]==='object')){if(DLG.i>=DLG.q.length-1){DLG.n=DLG.text.length;dlgNext(true);return}DLG.i++}if(DLG.on){dlgLine();dlgHush();DLG.wait=0;DLG.n=DLG.text.length;$('dlgt').textContent=DLG.text;dlgOpts()}}
 /* Online, being hit or knocked down ends a talk at once, whatever it was asking */
 function dlgAbort(){if(!DLG.on)return;DLG.i=DLG.q.length;dlgNext(true)}
 let dlgAcc=0;
 function dlgTick(dt,now){
   if(!DLG.on)return;
-  if(DLG.n<DLG.text.length){dlgAcc+=dt*70;const add=dlgAcc|0;if(add){dlgAcc-=add;DLG.n=Math.min(DLG.text.length,DLG.n+add);$('dlgt').textContent=DLG.text.slice(0,DLG.n);if(DLG.n>=DLG.text.length)dlgOpts()}}
-  const cv=$('dlgp'),g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,96,96);if(DLG.art){g.imageSmoothingEnabled=false;g.fillStyle='rgba(10,14,28,.5)';g.beginPath();g.ellipse(48,90,20,5,0,0,TAU);g.fill();blit(g,DLG.art,48,88,2,'idle',Math.floor(now/420)%2,false,0)}
+  if(DLG.wait&&!DLG.line){if(!(armTalkWaits(DLG.vk)&&now<DLG.wait))DLG.wait=0;dlgVoice()}
+  if(DLG.n<DLG.text.length&&!DLG.wait){/* 70 letters a second, or as fast as the voice says them */const top=DLG.line?DLG.to:DLG.text.length;dlgAcc+=dt*(DLG.line?42:70);const add=dlgAcc|0;if(add){dlgAcc-=add;DLG.n=Math.max(DLG.n,Math.min(top,DLG.n+add));$('dlgt').textContent=DLG.text.slice(0,DLG.n);if(DLG.n>=DLG.text.length)dlgOpts()}}
+  dlgFace(now);
 }
+/* the speaker's face, close up: the mouth moves and the head nods while the letters appear, and the eyes blink now and then */
+function dlgFace(now){const cv=$('dlgp'),g=cv.getContext('2d'),S=cv.width;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,S,S);if(!DLG.art)return;pv3Load();
+  const say=DLG.n<DLG.text.length,t=now/1000,open=say&&!reduced&&Math.sin(t*41)+Math.sin(t*26.7)>-.15,rest=talkPic(DLG.art);
+  if(rest){const wide=open&&talkPic(DLG.art,'talk'),shut=!wide&&!reduced&&(now%3700)<130&&talkPic(DLG.art,'blink'),q=S/256;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    if(!reduced){g.translate(S/2,S);g.rotate(say?Math.sin(t*5.3)*.022:Math.sin(t*1.1)*.008);g.translate(-S/2,-S+(say?Math.sin(t*9.1)*3.2:Math.sin(t*1.7)*1.4)*q);g.translate(S/2,S/2);g.scale(1.06,1.06);g.translate(-S/2,-S/2)}
+    g.drawImage(wide||shut||rest,0,0,S,S);return}
+  // until the 3D bodies have loaded: the old drawing, its head close up
+  g.imageSmoothingEnabled=false;blit(g,DLG.art,S/2,S*2.02,S/42,'idle',Math.floor(now/420)%2,false,0)}
 /* The floating Talk / Open button, for mouse and touch alike. Keyboard: F. */
 function storyButton(){const b=$('story-act'),n=storyNear();if(!n){if(!b.hidden)b.hidden=true;return}const t=(touchMode?'':'F · ')+n.label;if(b.textContent!==t)b.textContent=t;b.hidden=false}
 

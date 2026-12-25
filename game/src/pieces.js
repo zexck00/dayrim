@@ -183,7 +183,7 @@ function pcFree(p,o){const S=PC_SEATS[o.id];let b=0,bd=1e9;for(let s=0;s<S.s.len
 /* how far a point is from its edge, and from its middle */
 function pcFar(o,x,y){const c=Math.cos(o.a),s=Math.sin(o.a),dx=x-o.x,dy=y-o.y,u=dx*c+dy*s-o.cx,v=dy*c-dx*s-o.cy;return[Math.hypot(Math.max(0,Math.abs(u)-o.hx),Math.max(0,Math.abs(v)-o.hy)),Math.hypot(u,v)]}
 /* the one that E means here, or 0: the nearest, and of two as near the one the player faces. The barracks' own places, its door and the benches by the posts count too */
-function pieceAt(p){if(!pcUse()||!p||p.fz>0||p.cl||p.sit||p.slp>0||p.deadT>0||p.respawnT>0||riding(p))return 0;const inn=bunkIn(p),B=G.bk;let best=0,bd=1e9;
+function pieceAt(p){if(!pcUse()||!p||p.fz>0||p.cl||p.sit||p.slp>0||p.deadT>0||p.respawnT>0||riding(p)||bunkDoorway(p))return 0;const inn=bunkIn(p),B=G.bk;let best=0,bd=1e9;
   const turn=(x,y)=>{const d=Math.hypot(x-p.x,y-p.y);return d<6?0:4*(1-Math.cos(Math.atan2(y-p.y,x-p.x)-(p.face||0)))},other=(x,y)=>{const d=Math.hypot(x-p.x,y-p.y),m=Math.max(0,d-12)+.15*d+turn(x,y);if(m<bd){bd=m;best=0}};
   if(inn){const s=bunkAt(p);if(s)other(B.x+s.x,B.y+s.y)}if(bunkDoorAt(p))other(B.x,B.y+BUNK.d/2-BUNK.t/2);{const n=benchAt(p);if(n){const q=benchSeat(benches()[(n-1)>>1],(n-1)&1,sitK(p));other(q.x,q.y)}}
   for(const o of pieces()){if(!o.k||o.k==='bed'||!!o.room!==inn||Math.abs(o.x-p.x)>120||Math.abs(o.y-p.y)>120)continue;const [e,m]=pcFar(o,p.x,p.y);if(e>PC_REACH||o.k==='seat'&&!pcFree(p,o))continue;const d=e+.15*m+turn(o.x,o.y);if(d<bd){bd=d;best=o.i+1}}

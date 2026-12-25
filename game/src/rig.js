@@ -425,7 +425,7 @@ function hairPics(o){const U=o.u||2,X=16,W=32,{p=0,b=4,c=9,v=0,g=2,w:wd=13,sm=0,
   return[F,S,B].map(G=>[X,U,G.map(r=>r.join(''))])}
 const ladyHair=sp=>LADY_HAIR[sp.helm||sp.hair]||(LADY_HAIR[sp.helm||sp.hair]=sp.helm?helmPics(sp.helm):hairPics(LADY_CUT[sp.hair]||MAN_CUT[sp.hair]||LADY_CUT.straight));
 /* Her own face on the same skull: mo the mouth, bw the brows, fc what is added (glasses, old, mask, stars, freckles, paint). Each [front, side], in [row, column, letters] */
-const LADY_MO={smile:[[[13,7,'m    m'],[14,8,'MMMM'],[15,8,'llll']],[[13,12,'m'],[14,13,'MM'],[15,13,'lm']]],small:[[[14,9,'MM'],[15,9,'ll']],[[14,13,'MM'],[15,13,'ls']]],smirk:[[[13,12,'m'],[14,7,'mMMMM'],[15,8,'llll']],[[13,12,'m'],[14,13,'MM'],[15,13,'lm']]],
+const LADY_MO={talk:[[[13,8,'mMMm'],[14,7,'MWWWWM'],[15,7,'MKKKKM'],[16,8,'llll']],[[13,13,'MM'],[14,12,'MWW'],[15,12,'MKK'],[16,13,'ll']]],smile:[[[13,7,'m    m'],[14,8,'MMMM'],[15,8,'llll']],[[13,12,'m'],[14,13,'MM'],[15,13,'lm']]],small:[[[14,9,'MM'],[15,9,'ll']],[[14,13,'MM'],[15,13,'ls']]],smirk:[[[13,12,'m'],[14,7,'mMMMM'],[15,8,'llll']],[[13,12,'m'],[14,13,'MM'],[15,13,'lm']]],
   grin:[[[13,6,'M      M'],[14,6,'MWWWWWWM'],[15,7,'MWWWWM'],[16,8,'MMMM']],[[13,11,'M'],[14,11,'MWWM'],[15,12,'MWM'],[16,11,'MM']]],fang:[[[14,7,'mMMMMm'],[15,8,'W  W']],[[14,12,'MMM'],[15,13,'W']]]},
  LADY_BW={kind:[[[3,5,'BBB'],[3,12,'BBB'],[4,2,'BBB'],[4,15,'BBB']],[[3,10,'BBB'],[4,8,'BB']]],sharp:[[[3,2,'BBB'],[3,15,'BBB'],[4,5,'BBBB'],[4,11,'BBBB']],[[3,8,'BBB'],[4,11,'BBB']]],level:[[[4,2,'BBBBBB'],[4,12,'BBBBBB']],[[4,8,'BBBBBB']]]},
  LADY_FC={glasses:[[[12,2,'GGGGGG'],[12,12,'GGGGGG'],[8,9,'GG'],...[7,8,9,10,11].flatMap(y=>[[y,1,'G'],[y,8,'G'],[y,11,'G'],[y,18,'G']])],[[8,1,'GGGGGGG'],[12,8,'GGGGG'],[9,7,'G'],[10,7,'G'],[11,7,'G']]],
@@ -456,7 +456,7 @@ const MAN_FACE=[
  ['ssssssssssssssssssss','ssssssssssssssssssss','ssssssssssssssssssss','ssBBBBssssssssBBBBss','sssBBBBBBssBBBBBBsss','ssSSSSSSssssSSSSSSss','ssKKKKKKssssKKKKKKss','sSKWwpjWSssSWwpjWKSs','ssSviIivSssSviIivSss','sssSkkkSSssSSkkkSsss','ssssssssSLLSssssssss','sssssssnsLLsnsssssss','SssssssSnssnSssssssS','SSsssssssSSsssssssSS','.SSssssmMMMMmssssSS.','.SSsssssllllsssssSS.','..SSssssSSSSssssSS..','...SSSsssLLsssSSS...','.....SSSsSSsSSS.....'],
  ['ssssssssssssss...','ssssssssssssss...','sssssssssssssss..','sssssssssBBBsss..','ssssssssssBBBBs..','sssssssssSSSSS...','sssssssssKKKKK...','ssssssssKWwpjS...','sssssssssvipiSs..','sssssssssSkkkss..','sssssssssssssLss.','ssssssssssssssLs.','sssssssssssSSnn..','sssssssssssssss..','.ssssssssssSmMM..','..Sssssssssssll..','...SSsssssssSS...','.....SSSssssLs...','........SSSSss...']];
 const MAN_BW={level:[[[3,2,'BBBBBB'],[4,2,'BBBBBB'],[3,12,'BBBBBB'],[4,12,'BBBBBB']],[[3,9,'BBBBB'],[4,9,'BBBBB']]],angry:[[[2,1,'BBB'],[3,2,'BBBBB'],[4,5,'BBBB'],[2,16,'BBB'],[3,13,'BBBBB'],[4,11,'BBBB']],[[2,8,'BBB'],[3,9,'BBBB'],[4,11,'BBB']]],raised:[[[2,3,'BBBB'],[3,2,'BBBBBBB'],[2,13,'BBBB'],[3,11,'BBBBBBB']],[[2,9,'BBB'],[3,8,'BBBBBB']]]},
- MAN_MO={smirk:[[[13,12,'m'],[14,7,'mMMMMm'],[15,8,'lll']],[[13,11,'m'],[14,11,'mMM'],[15,13,'l']]],grin:[[[12,5,'S        S'],[13,6,'M      M'],[14,6,'MWWWWWWM'],[15,7,'MMMMMM']],[[13,10,'M'],[14,10,'MWWM'],[15,11,'MMM']]],
+ MAN_MO={talk:[[[13,7,'mMMMMm'],[14,7,'MWWWWM'],[15,7,'MKKKKM'],[16,8,'llll']],[[13,11,'mMM'],[14,11,'MWW'],[15,11,'MKK'],[16,13,'l']]],smirk:[[[13,12,'m'],[14,7,'mMMMMm'],[15,8,'lll']],[[13,11,'m'],[14,11,'mMM'],[15,13,'l']]],grin:[[[12,5,'S        S'],[13,6,'M      M'],[14,6,'MWWWWWWM'],[15,7,'MMMMMM']],[[13,10,'M'],[14,10,'MWWM'],[15,11,'MMM']]],
   evil:[[[11,3,'S            S'],[12,4,'M          M'],[13,4,'MWWWWWWWWWWM'],[14,4,'MWKWWKKWWKWM'],[15,5,'MWWWWWWWWM'],[16,6,'MMMMMMMM']],[[12,8,'M'],[13,8,'MWWWWW'],[14,9,'MWKWWK'],[15,10,'MWWW'],[16,10,'MMM']]],
   fang:[[[14,6,'mMMMMMMm'],[15,7,'W    W']],[[14,10,'mMMM'],[15,12,'W']]],frown:[[[14,7,'MMMMMM'],[15,6,'M      M']],[[14,11,'MMM'],[15,10,'M']]]};
 /* what is laid over a face, or stands in its place: [front, side] as in LADY_FC, or a function that writes the rows G (i 0 front, 1 side) */
@@ -654,6 +654,7 @@ function drawHead(g,P,E,sp,dir,cx,hy,blink){if(sp.fig){ladyHead(g,P,E,sp,dir,cx,
    else if(mo==='grin'){P(mx-4,my-1,8,3,'#3a1a1a');P(mx-3,my-1,6,1,'#ffffff');P(mx-4,my-2,1,1,lip);P(mx+3,my-2,1,1,lip)}
    else if(mo==='grit'){P(mx-3,my-1,6,2,'#ffffff');P(mx-3,my+1,6,1,'#3a1a1a');P(mx-1,my-1,1,2,'#c8c8c8');P(mx+1,my-1,1,2,'#c8c8c8')}
    else if(mo==='fang'){P(mx-3,my,6,1,'#5a2a34');P(mx+1,my+1,1,1,'#ffffff');P(mx-2,my+1,1,1,'#ffffff')}
+   else if(mo==='talk'){/* the talk box's open mouth (talkPic, povhud.js) */P(mx-3,my-2,6,4,'#4a1a20');P(mx-2,my-2,4,1,'#ffffff');P(mx-2,my+1,4,1,'#c05a62');P(mx-3,my+2,6,1,lip)}
    else if(mo==='frown'){P(mx-2,my,4,1,lip);P(mx-3,my+1,1,1,lip);P(mx+2,my+1,1,1,lip)}
    else if(mo!=='none')P(mx-2,my,4,1,lip)}
   if(fx.includes('stubble'))[[-8,18],[-6,20],[-3,21],[3,21],[6,20],[8,18],[-9,16],[9,16],[0,22]].forEach(([a,b])=>{if(!sd||a>-2)P(cx+a+(sd?3:0),hy+b,1,1,tint(s,.74))});

@@ -15,7 +15,7 @@ const SKIN=.4,CLOTH=.3,V=new Vector3(),QA=new Quaternion(),QB=new Quaternion(),E
 
 /* ---- the Skeleton: bare bones, a ragged loincloth, a rusty notched blade and green light in the eyes ---- */
 const BN=0xc2b792,BD=0x978a68,BK=0x6c6148,DK=0x1a1712,EYEG=0x34e060,EYEW=0xd8ffd8,RAG=[0x6b6450,0x565040,0x7d7560];
-function skeleton(B){const S=space([0,0,0],[0,0,0],1),b=B.bone,LX=3.1;joints(B,LX);b('jaw','head',[-.4,0,35.4]);b('blade','hdR',[.5,-FIG.arm,14.3]);b('ragF','hips',[3.2,0,14.4]);b('ragB','hips',[-3,0,14.4]);b('smoke','head',[6.4,5.2,40]);b('smoke2','smoke',[5.6,8.4,43.4]);b('smoke3','smoke2',[5,9.2,48]);for(let i=0;i<3;i++)b('spark'+i,'inner',[0,0,20]);
+function skeleton(B,o={}){const S=space([0,0,0],[0,0,0],1),b=B.bone,LX=3.1;joints(B,LX);b('jaw','head',[-.4,0,35.4]);b('blade','hdR',[.5,-FIG.arm,14.3]);b('ragF','hips',[3.2,0,14.4]);b('ragB','hips',[-3,0,14.4]);b('smoke','head',[6.4,5.2,40]);b('smoke2','smoke',[5.6,8.4,43.4]);b('smoke3','smoke2',[5,9.2,48]);for(let i=0;i<3;i++)b('spark'+i,'inner',[0,0,20]);
   const one=n=>({chain:[n]}),bone=(p,n)=>n[2]<-.5?BK:n[2]<-.05?BD:BN,rod=(c,rows,o={})=>B.tube(S,rows,{chain:c,seg:7,n:2,col:bone,k:rows.length,...o}),knob=(c,x,y,z,r,q=1)=>B.ball(S,c,x,y,z,r,r*q,r,bone,8);
   B.light(.42);
   // the skull: a high round crown, deep sockets, a nose hole, cheekbones and a row of teeth
@@ -51,18 +51,19 @@ function skeleton(B){const S=space([0,0,0],[0,0,0],1),b=B.bone,LX=3.1;joints(B,L
   B.tube(S,[[.1,0,15.6,4.9,3.4],[.1,0,14.6,5.4,3.9],[.1,0,13.3,5.5,4],[.1,0,12.5,5.3,3.8]],{...one('hips'),seg:20,k:5,n:2.6,col:rag});
   const strip=(bn,x,y,w,l,c,dx,dy)=>B.tube(S,[[x,y,14.4,w,.45],[x+dx*.35,y+dy*.4,14.4-l*.4,w*1.02,.42],[x+dx*.75,y+dy*.8,14.4-l*.75,w*.72,.36],[x+dx,y+dy,14.4-l,.12,.14]],{chain:[bn],seg:7,k:7,n:2.6,col:c,side:[ab(y)>5?1:0,ab(y)>5?0:1,0]});
   [[-3.5,1.5,5.4],[-1.7,1.6,7.6],[.2,1.5,9],[1.9,1.6,6.4],[3.6,1.5,7.4]].forEach(([y,w,l],i)=>{strip('ragF',3.7-ab(y)*.12,y,w,l,RAG[i%3],1,y*.12);strip('ragB',-3.5+ab(y)*.12,-y,w,l*.92,RAG[(i+1)%3],-1.1,-y*.12)});for(const s of [1,-1])for(const x of [-1.8,.2,2.1])strip('hips',x,s*5.3,1.2,x>1?5.6:4.2,RAG[x>1?0:1],0,s*.8);
+  if(!o.bare){// (bare: it holds the owner's own blade, weapons.js)
   // the blade: rust with a bright notched edge, along the hand; the edge looks forward when the arm hangs
   const X=.5,Y=-FIG.arm,rust=[0x8a4a22,0x6a3418,0xa86430],B1=(p,n,u)=>p[0]>X+.95+sin(p[2]*1.9)*.3?0xbfc4c0:sin(p[2]*.9+p[0]*1.3)>.62?rust[1]:sin(p[2]*.6-p[0]*.9+2)>.78?0x8e9490:p[0]<X-1?rust[2]:rust[0];
   B.light(.3);B.tube(S,[[X,Y,16.4,.75,.75],[X,Y,15.8,1,1.05],[X,Y,15.2,.72,.75],[X,Y,12.2,.72,.75]],{...one('blade'),seg:8,k:7,n:2.4,col:(p,n,u)=>u<.25?rust[1]:fr(p[2]*.9)<.4?0x3a2618:0x54371f});
   B.tube(S,[[X-2.6,Y,12.5,.5,.45],[X-1.4,Y,12,.75,.6],[X+1.4,Y,12,.75,.6],[X+2.8,Y,11.6,.5,.45]],{...one('blade'),seg:8,k:6,n:3,side:[0,1,0],col:(p,n)=>n[2]>.4?rust[2]:rust[1]});
   const e=[[11.6,1.25,0],[10.2,1.35,.05],[8.8,1.5,.1],[8.1,1.05,-.3],[7.3,1.6,.2],[5.6,1.75,.3],[4.9,1.25,-.15],[4.1,1.85,.4],[2.2,1.95,.5],[1.5,1.5,.15],[.7,2,.62],[-1.2,1.9,.75],[-3,1.45,.95],[-4.6,.85,1.3],[-5.8,.14,1.75]];
-  B.tube(S,e.map(([z,w,x])=>[X+x,Y,z,.42-(11.6-z)*.012,w]),{...one('blade'),seg:10,k:38,n:1.5,ax:[0,0,-1],col:B1});
+  B.tube(S,e.map(([z,w,x])=>[X+x,Y,z,.42-(11.6-z)*.012,w]),{...one('blade'),seg:10,k:38,n:1.5,ax:[0,0,-1],col:B1});}
   // green smoke from one eye, and sparks that float round it
   B.light(1,1);[['smoke',[[6.6,4.6,39.6,.8,.8],[6.4,7,41,1.15,1],[5.6,8.4,43.6,1.3,1.1]]],['smoke2',[[5.6,8.4,43.2,1.3,1.1],[5.2,7.6,45.6,1.1,1],[5,9.2,48.2,.85,.8]]],['smoke3',[[5,9.2,47.8,.85,.8],[5,10.6,50,.65,.6],[4.6,9.4,53,.1,.1]]]].forEach(([n,r],i)=>B.tube(S,r,{chain:[n],seg:6,k:5,n:2,col:i?EYEG:0x86ff9e}));
   for(let i=0;i<3;i++)B.ball(S,'spark'+i,0,0,20,.6,.6,.9,i%2?0x86ff9e:EYEG,6);B.light()}
 
 /* ---- the Clerk: glasses, a light blue shirt with a navy tie, grey trousers, a watch and a brown briefcase ---- */
-function clerk(B,o={}){const S=space([0,0,0],[0,0,0],1),b=B.bone,LX=2.7,sk=o.s||0xf0b48c,sd=shade(sk,.82),hr=o.h||0x5e4028,hd=shade(hr,.68),hl=blend(hr,0xffd8a8,.24),sh=o.t||0xb2cbec,s2=shade(sh,.84),s3=blend(sh,0xffffff,.5),tie=o.t2||0x24386e,tr=o.b||0x565766,t2=shade(tr,.78),one=n=>({chain:[n]});joints(B,LX);b('bag','hdR',[.3,-FIG.arm,13.8]);
+function clerk(B,o={}){const S=space([0,0,0],[0,0,0],1),b=B.bone,LX=2.7,sk=o.s||0xf0b48c,sd=shade(sk,.82),hr=o.h||0x5e4028,hd=shade(hr,.68),hl=blend(hr,0xffd8a8,.24),sh=o.t||0xb2cbec,s2=shade(sh,.84),s3=blend(sh,0xffffff,.5),tie=o.t2||0x24386e,tr=o.b||0x565766,t2=shade(tr,.78),one=n=>({chain:[n]});joints(B,LX);b('bag','hdR',[.3,-FIG.arm,13.8]);b('lip','head',[6.6,0,33]);
   // trousers with a pressed crease, and polished shoes
   B.light(CLOTH);B.tube(S,[[0,0,16.4,5,3.5],[0,0,15,5.5,3.9],[0,0,13,5.5,3.95],[-.1,0,11.6,4.7,3.6]],{...one('hips'),seg:18,k:6,n:3,col:(p,n)=>n[2]<-.4||ab(p[1])<.3&&p[0]>0?t2:tr});
   for(const [q,s] of [['L',1],['R',-1]]){const y=s*LX,ch=['leg'+q,'kn'+q];
@@ -85,6 +86,8 @@ function clerk(B,o={}){const S=space([0,0,0],[0,0,0],1),b=B.bone,LX=2.7,sk=o.s||
   B.light(SKIN);B.tube(S,[[2.3,0,30,2.4,2.6],[1.7,0,30.9,4,4.2],[1,0,32.6,5.5,5.8],[.5,0,35,6.5,6.8],[.2,0,38,7,7.2],[0,0,41,7.1,7.2],[-.2,0,44,6.5,6.7],[-.4,0,46,4.4,4.8],[-.4,0,46.9,1.6,1.8]],{chain:['head'],seg:22,k:20,n:2.8,col:(p,n)=>p[0]>3&&ab(p[1]-.2)<1.75&&ab(p[2]-33.15-ab(p[1])*.06)<.24?shade(sk,.42):p[0]>3&&ab(p[1])<1.1&&ab(p[2]-32.1)<.2||n[2]<-.72?sd:sk});
   for(const s of [1,-1]){B.ball(S,'head',.2,s*7.2,37.4,1.35,.8,1.9,sk,9);B.ball(S,'head',.5,s*7.75,37.3,.7,.35,1,sd,7)}
   B.tube(S,[[6.8,0,38.6,.7,.5],[7.4,0,37,.85,.7],[8.1,0,35.8,1.2,.8],[7.2,0,35.1,1.1,.5]],{...one('head'),seg:8,k:7,n:2.3,col:(p,n)=>n[2]<-.35||n[1]>.72?sd:shade(sk,1.04)});
+  // an open mouth, for the talk box: out of sight inside the head until h.talk
+  B.light(.1);B.block(S,'lip',6.4,0,33,.7,3.1,2.2,0x4a1a20);B.block(S,'lip',6.5,0,33.8,.7,2.5,.6,0xf6f3ee);B.light(SKIN);
   // eyes behind thick black frames
   for(const s of [1,-1]){const y=s*3.05;B.light(.5);B.block(S,'head',7.25,y,37.9,.6,3.9,3,0xe6f2f8);B.block(S,'head',7.62,y-s*.25,37.75,.25,1.55,2.2,0x3a2c24);B.block(S,'head',7.72,y-s*.25+.35,38.35,.2,.6,.7,0xffffff);B.light(.15);
     for(const z of [36.2,39.6])B.tube(S,[[7.75,y-2.25,z,.42,.45],[7.95,y,z,.42,.45],[7.75,y+2.25,z,.42,.45]],{...one('head'),seg:6,k:3,n:3,side:[0,0,1],col:0x17161b});for(const d of [-2.25,2.25])B.block(S,'head',7.75,y+d,37.9,.85,.8,3.9,0x17161b);
@@ -104,7 +107,7 @@ function clerk(B,o={}){const S=space([0,0,0],[0,0,0],1),b=B.bone,LX=2.7,sk=o.s||
 /* how each stands and moves. bend: how far the elbows are bent at rest; hunch: how far it leans, plant: how much of that its legs make up for, low: how far its knees give; fine: fewer corners for a body with a great many parts (1 if it is not given); calm: how much the hips sway */
 export const PEOPLE={
   ...MINIONS,
-  Skeleton:{make:skeleton,own:['sword'],leg:3.1,calm:.5,bend:[-.55,-1.05],hunch:.17,low:.45,top:47.8,
+  Skeleton:{make:skeleton,own:['sword'],arm:'blade',leg:3.1,calm:.5,bend:[-.55,-1.05],hunch:.17,low:.45,top:47.8,
     tick(M,h,t,e,down){const j=M.j,p=(M.phase||0)*5,act=h.anim==='attack'&&!down,q=h.q||0,hit=act&&q>.3,w=M.wk,rest=down?0:1-M.aK;
       // the arms hang away from the ribs, the blade ready; in a blow the blade follows the arm
       M.armL.rotation.x+=.2*rest;M.armR.rotation.x-=.24*rest;M.armL.rotation.y-=.1*rest;M.armR.rotation.y-=.02*rest;j.blade.rotation.set(0,lp(-.62,-.12,M.aK)+sin(t*1.6+p)*.03*rest,0);if(down)j.blade.rotation.set(0,0,0);
@@ -116,7 +119,7 @@ export const PEOPLE={
       const T=h.still?0:t,g=down?0:1;for(const [n,k,a] of [['smoke',0,.18],['smoke2',.9,.3],['smoke3',1.8,.4]]){j[n].rotation.set(sin(T*2.6+p-k)*a,f*.35*(k?.8:1)+sin(T*1.9+p-k)*a*.6,0)}j.smoke.scale.setScalar(Math.max(.001,g*(.92+.12*sin(T*5+p))));
       for(let i=0;i<3;i++){const u=fr(T*.32+i/3+p*.13),a=i*2.1+T*.5+p,s=j['spark'+i];s.position.set(cos(a)*(9+i*2),sin(a)*(9+i*2),8+u*40);s.scale.setScalar(Math.max(.001,g*sin(u*PI)*1.1))}}},
   Clerk:{make:clerk,leg:2.7,calm:.7,bend:[-.32,-.1],top:48.7,
-    tick(M,h,t,e,down){const j=M.j,i=M.fig.idle*(1-M.wk),u=fr((h.still?0:t)/11+(M.phase||0)*.37)*11,on=down||h.still?0:soft((u-5)/.5)*(1-soft((u-8.2)/.5))*i;M.watch=on;
+    tick(M,h,t,e,down){const j=M.j,i=M.fig.idle*(1-M.wk),u=fr((h.still?0:t)/11+(M.phase||0)*.37)*11,on=down||h.still?0:soft((u-5)/.5)*(1-soft((u-8.2)/.5))*i;M.watch=on;if(j.lip)j.lip.scale.setScalar(h.talk?1:.02);
       // now and then the left wrist comes up and the eyes go to the watch
       if(on>.001){M.elT=reachTo(M.armL,V.set(8.6,1.6,25.6),-.2,.95,-.35,on);M.head.rotation.y+=.2*on;M.head.rotation.z-=.1*on}else M.elT=0;
       if(!down)M.armR.rotation.y*=1-.45*M.wk;
@@ -125,12 +128,14 @@ export const PEOPLE={
     late(M,h,t,e,down){if(M.watch>.001)M.elL.rotation.y=lp(M.elL.rotation.y,-M.elT,M.watch);M.j.bag.rotation.y=M.bagY-(down?0:M.elR.rotation.y)}}};
 
 const READY=new Map();
+/* without the bones of a weapon and all that hangs on them: their corners stay, their faces go */
+function cutOff(g,list,cut){const off=[];list.forEach((q,i)=>{off[i]=cut.includes(q.name)||q.up>=0&&off[q.up]});const J=g.attributes.skinIndex,I=g.index,out=[];for(let i=0;i<I.count;i+=3)if(!off[J.getX(I.getX(i))])out.push(I.getX(i),I.getX(i+1),I.getX(i+2));g.setIndex(out);return g}
 /* the body of one person: PEOPLE's name. Its corners and joints are built once and shared; every copy has bones and a material of its own */
 export function personModel(name){const D=PEOPLE[name],key=name+(LITE.now?'~lite':'');let T=READY.get(key);
   if(!T){const B=sculpt((LITE.now?.62:1)*(D.fine||1));D.make(B);T={geo:B.geo(),list:B.bones.map(b=>({name:b.name,up:b.parent&&b.parent.isBone?B.id[b.parent.name]:-1,at:b.userData.at}))};READY.set(key,T)}
   const root=new Group(),j={},bones=T.list.map(q=>{const b=new Bone();b.name=q.name;b.position.set(q.at[0],q.at[1],q.at[2]);j[q.name]=b;return b});T.list.forEach((q,n)=>(q.up<0?root:bones[q.up]).add(bones[n]));
   const S=skinned(root,T.geo,bones,64);S.m.userData.nomark=1;S.m.renderOrder=10;S.m.boundingSphere.radius=64;
-  const M={root,j,person:name,mk:D.mk,body:j.body,inner:j.inner,head:j.head,armL:j.armL,armR:j.armR,legL:j.legL,legR:j.legR,elL:j.elL,elR:j.elR,hdL:j.hdL,hdR:j.hdR,mats:new Map(),vmats:[S.mat],vmeshes:[],lean:0,wpn:null,wpnG:null,grips:[],own:D.own,flow:0,aK:0,wk:0,mv:0,top:D.top,headTilt:0,tris:T.geo.index.count/3,mesh:S.m,
+  const M={root,j,person:name,armAt:D.arm,/* without the weapon that is part of its shape */bare(on){const k=key+(on?'~bare':'');let g=READY.get(k);if(!g){const L=LITE.now;LITE.now=/~lite/.test(key);try{const B=sculpt((LITE.now?.62:1)*(D.fine||1));D.make(B,{bare:on});READY.set(k,g={geo:on&&D.cut?cutOff(B.geo(),T.list,D.cut):B.geo()})}finally{LITE.now=L}}S.m.geometry=g.geo},mk:D.mk,body:j.body,inner:j.inner,head:j.head,armL:j.armL,armR:j.armR,legL:j.legL,legR:j.legR,elL:j.elL,elR:j.elR,hdL:j.hdL,hdR:j.hdR,mats:new Map(),vmats:[S.mat],vmeshes:[],lean:0,wpn:null,wpnG:null,grips:[],own:D.own,flow:0,aK:0,wk:0,mv:0,top:D.top,headTilt:0,tris:T.geo.index.count/3,mesh:S.m,
     dispose(){S.sk.dispose();S.mat.dispose();M.vmeshes.forEach(m=>{m.material.dispose();m.dispose()})}};
   M.fig={hips:j.hips,knL:j.knL,knR:j.knR,anL:j.anL,anR:j.anR,run:0,idle:0,touch:0,wx:0,wy:0,man:1,free:false,leg:D.leg,calm:D.calm,bend:D.bend,ws:0,sh:[j.armR.position.clone(),j.armL.position.clone()]};
   M.tick=(h,t0)=>{const first=M.lt===undefined,dt=first?1:cl(t0-M.lt,0,.1);M.lt=t0;M.dt=dt;const t=h.still?0:t0,down=!!(h.dead||h.dash>=0),posed=first||!!h.still&&!(dt>0),e=k=>posed?1:1-Math.exp(-dt*k);

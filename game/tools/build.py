@@ -13,7 +13,7 @@ from pathlib import Path
 root=Path(__file__).resolve().parent.parent
 INLINE='--inline' in sys.argv
 out_dir=root/'assets'
-MIME={'.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.wav':'audio/wav','.js':'text/javascript','.glb':'model/gltf-binary','.webmanifest':'application/manifest+json'}
+MIME={'.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.wav':'audio/wav','.js':'text/javascript','.glb':'model/gltf-binary','.webmanifest':'application/manifest+json','.snd':'application/octet-stream','.f3d':'application/octet-stream'}
 used=set()
 
 def asset(path,name=None):
@@ -49,8 +49,8 @@ data+='const TITLE_URLS='+J({k:asset(ti/f,'title-'+k) for k,f in [('words','word
 data+='const LAND_PICS='+J([asset(root/'sprites'/'landscapes'/('land-%d-%s.webp'%(n,v)),'land-%d-%s'%(n,v)) for n in range(1,11) for v in 'ab'])+';\n'
 # the women's cards are repainted by tools/lady-cards.html
 data+='const CARD_ART='+J({**{n:asset(root/'sprites'/'cards-f'/(n.lower().replace(' ','-')+'.webp'),'card-'+n.lower().replace(' ','-')) for n in ('Ranger','Druid','Exorcist','Sage','Prodigy','Gravity Mage','Illusionist','Pyromancer','Phantom','Necromancer','Soul Stealer','Gravity Weaver','Mirror Jester','Toxin Alchemist','Chrono Thief','Void Empress','Swarm Queen','Deep Siren')},**{n:asset(root/'sprites'/'cards-m'/(n.lower().replace(' ','-')+'.webp'),'card-'+n.lower().replace(' ','-')) for n in ('Detective','Vigilante','Guardian','Inventor','Firefighter','Gunslinger','Patriot','Chronomancer','Beastmaster','Voidwalker','Cyborg','Blood Reaper','Shadow Monarch','Puppeteer','Plague Doctor','Mad Scientist','Demon Knight','Mecha Tyrant','Ice Archmage','Ash Shaman','Soul Forger','Cyber Priest')}})+';\n'
-# the bosses modelled anew, pictured from their 3D bodies for the flat views by tools/boss-stills.html (the others are still in the atlas)
-data+='const BOSS_PICS='+J({n:asset(root/'sprites'/'bosses'/(n.lower().replace(' ','-')+'.webp'),'boss-'+n.lower().replace(' ','-')) for n in ('Crystal Scurrier',)})+';\n'
+# the bosses, pictured from their 3D bodies for the flat views by tools/body-pictures.html
+data+='const BOSS_PICS='+J({n:asset(root/'sprites'/'bosses'/(n.lower().replace(' ','-')+'.webp'),'boss-'+n.lower().replace(' ','-')) for n in ('Crystal Scurrier','Gloom Eye','Banshee Phantasm','Chitin Horror','Spore Brute','Flesh Amalgam','Rusted Ghoul','Cyber Dread','Void Weaver','Nameless King')})+';\n'
 # villagers and minions drawn anew: all frames of each for the flat views, made from its 3D body by tools/body-pictures.html
 data+='const PEOPLE_PICS='+J({n:asset(root/'sprites'/'people'/(n.lower().replace(' ','-')+'.webp'),'people-'+n.lower().replace(' ','-')) for n in ('Skeleton','Clerk','Bone Goliath','Toxin Grunt','Toxin Enforcer','Voidling','Void Goliath')})+';\n'
 # the castle, the barracks and the watchtowers for the flat views, made from Voxel's own buildings by tools/houses.py
@@ -76,7 +76,7 @@ data+='const RELAX_MODELS='+J({k:asset(root/'models'/'relax'/(k+'.glb'),'relax-'
 fires=root/'sprites'/'fires'
 # the posts he has mended since (2026-12-23) come from models/lamp-posts, on every stage since 2026-12-24
 NEW_POSTS={f.stem:f for f in (root/'models'/'lamp-posts'/'3d').glob('*.glb')}
-data+='const FIRE_ART='+J({'flames':asset(fires/'flames.png','fire-flames'),'lamps':asset(fires/'lamps.png','fire-lamps'),'posts':{f.stem:asset(f,'lamp-'+f.stem) for f in [NEW_POSTS.get(f.stem,f) for f in sorted((root/'models'/'lamps').glob('*.glb'))]}})+';\n'
+data+='const FIRE_ART='+J({'flames':asset(fires/'flames.png','fire-flames'),'flame3d':asset(fires/'flame3d.png','fire-flame3d'),'solid':asset(root/'models'/'fires'/'inferno.f3d','fire-solid'),'lamps':asset(fires/'lamps.png','fire-lamps'),'posts':{f.stem:asset(f,'lamp-'+f.stem) for f in [NEW_POSTS.get(f.stem,f) for f in sorted((root/'models'/'lamps').glob('*.glb'))]}})+';\n'
 # The owner's 3D pieces (2026-12-23): only the ones src/pieces.js places, and the lit copies of its lamps and candles. Each is a file of its own, fetched when
 # the hero comes near (three/pieces.js). The inline page has none of them: there the barracks keeps its own furniture
 def piece_files():
@@ -93,6 +93,55 @@ def piece_files():
     if miss:sys.exit('src/pieces.js places pieces that are not in models/: '+', '.join(miss))
     return {i:asset(where[i],'piece-'+i) for i in sorted(ids)}
 data+='const PIECE_ART='+J(piece_files())+';\n'
+# The owner's weapons and sounds (2026-12-25, models/weapons and sounds): one file for each weapon's model, one for each weapon's or creature's sounds and one for
+# each voice, fetched when somebody who has them is in the picture (three/weapons.js, src/armory.js). A .snd file is its list (JSON, after its length in four bytes)
+# and then the MP3s, one after the other, so one request brings a whole weapon. The single-file page has none of them: there everything looks and sounds as before.
+# Everybody on the lists has theirs. OWN_LOOK: those who keep the thing they are drawn with (the owner's pick, 2026-12-25) and take only the sounds.
+# PICK: what is picked up or in a villager's hand, by its name in game.js (WEAPONS). June and whoever takes the watchtower's bow hold the Longbow (owner 2026-12-25: "Use the Longbow"); the game draws the arrow that flies, so the pack's Arrow stays out
+OWN_LOOK=['Vigilante','Soul Stealer','Puppeteer','Void Empress','Plague Doctor','Ash Shaman','Cyber Priest']
+PICK={'knife':'Knife','cane':'Cane','baton':'Baton','pin':'RollingPin','wrench':'Wrench','torch':'Flashlight','money':'MoneyBag','gavel':'Gavel','shovel':'Shovel','cleaver':'Cleaver','tommy':'TommyGun','camera':'FlashCamera','hellfire':'HellfireGun',
+ 'hook':'Crowbar','bat':'BaseballBat','axe':'FireAxe','pistol':'SnubRevolver','blaster':'CoilBlaster','candle':'CursedCandle','book':'SpellBook','flask':'VenomFlask','orb':'RiftOrb','sword':'ShadowBlade','scythe':'BloodScythe','hammer':'SoulHammer','trident':'TideTrident',
+ 'staff':'BoneStaff','spear':'FangSpear','cards':'TrickCards','medkit':'CyberMedkit','censer':'HolyCenser','herb':'LivingHerb','bow':'Longbow'}
+def armory():
+    if INLINE:return {}
+    wd,sd=root/'models'/'weapons',root/'sounds';load=lambda p:json.loads(p.read_text())
+    info={w['id']:w for w in load(wd/'weapons.json')['weapons']};snd=load(sd/'sounds.json');voi=load(sd/'voices.json');holds=load(wd/'who-holds-what.json');beats=load(sd/'who-holds-what.json');says=load(sd/'who-speaks.json')
+    code=holds['names_on_the_list'];groups=('heroes','villains','minions');flat=lambda d,g:{code.get(n,n):v for k in g for n,v in d.get(k,{}).items()}
+    hold,sound,voice=flat(holds,groups),flat(beats,groups),{n:v['voice'] if isinstance(v,dict) else v for n,v in flat(says,groups+('stage_enemies','bosses')).items()}
+    # both lists of who holds what have to say the same
+    for n,ids in hold.items():
+        got=sorted({info[i]['soundFolder'] for i in ids if i!='Arrow'});want=[sound[n]] if isinstance(sound[n],str) else sorted(sound[n])
+        if got!=want:sys.exit(f'who-holds-what.json: {n} holds {ids} in models/weapons but sounds like {want} in sounds')
+    def pack(name,files,head):
+        out,at,parts={},0,[]
+        for f in files:b=(sd/f).read_bytes();out[f]=[at,len(b)];at+=len(b);parts.append(b)
+        h=J(head(out)).encode();b=len(h).to_bytes(4,'little')+h+b''.join(parts);fn=f'snd-{name}.{hashlib.sha1(b).hexdigest()[:10]}.snd';used.add(fn);t=out_dir/fn
+        if not t.exists():t.write_bytes(b)
+        return 'assets/'+fn
+    def sounds(k):
+        S=snd[k];return pack(k.replace('_','-'),[f for s in S['sounds'].values() for f in s['files']],lambda at:{'base':S.get('base',{}),'s':{n:dict(f=[at[f] for f in s['files']],**({'loop':s['loop']} if s.get('loop') else {})) for n,s in S['sounds'].items()}})
+    def words(k):
+        S=voi[k];q=S['syllables'];return pack('voice-'+k.replace('_','-'),[q['file']]+[f for c in S['clips'].values() for f in c['files']],lambda at:{'range':S['range'],'syllables':dict(f=at[q['file']],**{x:q[x] for x in ('slot','lengths','alone','begins')}),'clips':{n:[at[f] for f in c['files']] for n,c in S['clips'].items()}})
+    pd=sd/'perks';perks=load(pd/'sounds.json');built=[k for k in perks if (pd/k).is_dir()]
+    def perk(k):
+        S=perks[k];return pack('perk-'+k.replace('_','-'),['perks/'+f for s in S['sounds'].values() for f in s['files']],lambda at:{'base':{},'s':{n:dict(f=[at['perks/'+f] for f in s['files']],**({'loop':s['loop']} if s.get('loop') else {})) for n,s in S['sounds'].items()}})
+    relax={k:v['voice'] if isinstance(v,dict) else v for k,v in says['relax_mode'].items()};hold={n:[i for i in v if i!='Arrow'] for n,v in hold.items() if n not in OWN_LOOK}
+    ids={i for v in hold.values() for i in v}|set(PICK.values());creature={n:k for n in voice if (k:=n.lower().replace(' ','_')) in snd}
+    return {'weapons':{i:asset(wd/info[i]['file'],'weapon-'+i) for i in sorted(ids)},'hold':hold,'pick':PICK,'sound':sound,'psound':{w:info[i]['soundFolder'] for w,i in PICK.items()}|{'fists':'fists','shield':'sword_shield','wind':'gale_gauntlets','shotgun':'shotgun'},
+        'snd':{k:sounds(k) for k in sorted(snd)}|{'perk_'+k:perk(k) for k in built},'creature':creature,'voice':voice,'relax':relax,'say':{k:words(k) for k in sorted(set(voice.values())|set(relax.values())|set(says['townsfolk'].values()))},'town':says['townsfolk']}
+data+='const ARMORY='+J(armory())+';\n'
+# The owner's perks (2026-12-26, models/perks, sounds/perks and sprites/perks): the item's picture for all ten, and for those that are built the 3D item and effect, the pictures
+# of the effect for the flat views (tools/perks3d.py) and how long the start takes. Their sounds are packed with the weapons' (armory), as perk_ and their folder's name
+def perk_art():
+    out={}
+    for q in json.loads((root/'models'/'perks'/'perks.json').read_text())['perks']:
+        i=q['id'];a=out[i]={'pic':asset(root/'sprites'/'perks'/(i+'.png'),'perk-'+i)};fx=root/'models'/'perks'/q['effect']['file']
+        if INLINE or not fx.exists():continue
+        a|={'item':asset(root/'models'/'perks'/q['item']['file'],'perk-item-'+i),'fx':asset(fx,'perk-fx-'+i),'snd':q['soundFolder'],'start':min(q['seconds'],next(c['seconds'] for c in q['effect']['clips'] if c['name']=='Start'))}
+        s=root/'sprites'/'perks'/'fx'/(i+'.json')
+        if s.exists():a|={'sheet':asset(s.with_suffix('.png'),'perk-sheet-'+i),'fx2':json.loads(s.read_text())}
+    return out
+data+='const PERK_ART='+J(perk_art())+';\n'
 # The owner's animal looks, saved by tools/animal-editor.html: only what differs from the built-in ones (LOOKS in three/animals.js, which checks it again)
 def animal_looks():
     p=root/'models'/'animals'/'animals.json'
@@ -122,7 +171,7 @@ data+='const THREE_WORLD_URL='+J(asset(root/'vendor'/'three-world.js','three-wor
 repo=root.parent
 data+='const GAME_VERSION='+J((repo/'VERSION').read_text().strip())+';\n'
 data+='const CHANGELOG_MD='+J((repo/'CHANGELOG.md').read_text())+';\n'
-js=data+''.join((root/'src'/f).read_text()+'\n' for f in ['rig.js','game.js','versus.js','pieces.js','render.js','weather.js','guide.js','bigmap.js','monsters.js','story-map.js','story-data.js','story.js','net.js','effects3d.js','houses.js','pov.js','povhud.js','select.js','relax.js','settings.js','views.js','arena.js','vslobby.js','homeapp.js','ui.js'])
+js=data+(root/'sounds'/'dayrim-voices.js').read_text()+'\n'+''.join((root/'src'/f).read_text()+'\n' for f in ['rig.js','game.js','versus.js','pieces.js','perks.js','render.js','weather.js','guide.js','bigmap.js','monsters.js','story-map.js','story-data.js','story.js','net.js','effects3d.js','houses.js','pov.js','povhud.js','select.js','relax.js','settings.js','views.js','arena.js','vslobby.js','homeapp.js','armory.js','perkshow.js','ui.js'])
 page=(root/'src/page.html').read_text()
 assert '/*GAME*/' in page
 out=page.replace('/*GAME*/','(()=>{\n"use strict";\n'+js+'})();')

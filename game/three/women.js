@@ -66,10 +66,15 @@ export function bowRings(o,few){const X=BOW.x,up=[],ring=(z,t,w,c,dx=0)=>up.push
   return[...up.slice(1).reverse().map(([x,y,z,t,w,c])=>[x,y,-z,t,w,c]),...up]}
 /* an arrow, its nock at 0 and its point forward: the shaft and two feathers (boxes w, d, h, colour, x, y, z), then the head in rings */
 export const ARROW=[[[16.6,.6,.6,0xd8c8a0,8.3,0,0],[3,1.7,.24,0xf4eedd,1.9,0,0],[3,.24,1.7,0xe6dcc0,1.9,0,0]],[[16.4,0,0,.8,.8,0x9aa2ac],[17,0,0,.7,1.9,0xcfd6de],[18,0,0,.55,1.5,0xe4e9ee],[20,0,0,.06,.06,0xffffff]]];
+/* v, a point of top, as o has it (o hangs somewhere on top) */
+export const into=(o,v,top)=>{if(!o||o===top)return v;into(o.parent,v,top);return v.sub(o.position).applyQuaternion(BI.copy(o.quaternion).invert()).divide(o.scale)};const BI=new Quaternion();
+/* the owner's Longbow (weapons.js) in its place: G.userData.long. It is taller, so it leans forward as far as it must to keep its lower end off the ground */
+const CLEARS=1.2;
 export function bowOf(J,b,o){const {M,A,g,I,at,live,rod}=J,F=M.fig,cord=g(b,0,0,0),two=J.ropes(2,0xe8e0d0),P=J.v3(0,0,0),K=J.v3(0,0,0),tx=BOW.string,tz=BOW.nock;rod(b,bowRings(o,J.light));
   A(cord,[[.34,.34,tz*2,0xe8e0d0,tx,0,0],[.5,.5,2.6,o.l,tx,0,0]]);cord.userData.string=1;two.m.visible=false;
   F.arrow=g(I,0,0,0);A(F.arrow,ARROW[0]);rod(F.arrow,ARROW[1],{n:6});F.arrow.visible=false;F.pull=F.aim=0;F.bow=b;b.userData.bow=2.6;/* the wood leaves the grip here (levels.js) */F.dir=J.v3(1,0,0);
-  live.push(F.string=()=>{const on=F.arrow.visible&&b.visible;if(F.aim>0){BP.identity();for(let q=b.parent;q&&q!==I;q=q.parent)BP.premultiply(q.quaternion);BQ.copy(BP).multiply(b.quaternion);BV.set(1,0,0).applyQuaternion(BQ);BQ.premultiply(BR.setFromUnitVectors(BV,F.dir)).premultiply(BP.invert());b.quaternion.slerp(BQ,F.aim)}F.arrow.visible=on;cord.visible=!on;two.m.visible=on;b.scale.set(1+.42*F.pull,1,1-.05*F.pull);if(on){const e=F.arrow.position;at(I,e.x,e.y,e.z,K);for(const i of [0,1])two.set(i,at(b,tx,0,i?-tz:tz,P),K,.34)}})}
+  live.push(F.string=h=>{const lb=b.userData.long,on=F.arrow.visible&&b.visible;if(F.aim>0){BP.identity();for(let q=b.parent;q&&q!==I;q=q.parent)BP.premultiply(q.quaternion);BQ.copy(BP).multiply(b.quaternion);BV.set(1,0,0).applyQuaternion(BQ);BQ.premultiply(BR.setFromUnitVectors(BV,F.dir)).premultiply(BP.invert());b.quaternion.slerp(BQ,F.aim)}
+    if(lb&&h&&!h.fp&&F.aim<1&&!h.dead&&!(h.dash>=0)&&!(h.getup<1))b.quaternion.multiply(BQ.setFromAxisAngle(BV.set(0,1,0),(1-F.aim)*Math.acos(clamp((at(b,0,0,0,P).z-CLEARS)/lb.tip,.6,1))));F.arrow.visible=on;cord.visible=!on;two.m.visible=on&&!lb;b.scale.set(1+.42*F.pull,1,1-.05*F.pull);if(lb)lb.pull(on?into(b,P.copy(F.arrow.position),I):null,b.scale.x);else if(on){const e=F.arrow.position;at(I,e.x,e.y,e.z,K);for(const i of [0,1])two.set(i,at(b,tx,0,i?-tz:tz,P),K,.34)}})}
 /* ---- parts the other women share (Z-250, owner 2026-12-23: "their design in voxel"). Colours: c the cloth, d its shade, l its light ---- */
 export const tone=(h,k)=>[16,8,0].reduce((v,b)=>v|Math.max(0,Math.min(255,Math.round(k>1?(h>>b&255)+(255-(h>>b&255))*(k-1):(h>>b&255)*k)))<<b,0);
 /* the upper body with a waist and a bust: o.t the shoulders, o.s skin (o.v: how much shows at the neck, 0 none) */

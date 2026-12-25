@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>The owner's perk effects for the flat views</title>
+<style>body{margin:16px;background:#54705a}canvas{image-rendering:pixelated;margin:8px;display:block}</style>
+<!-- Classic 2D and Pixel 3D show pictures of the 3D effects (three/perks.js), seen from 30 degrees above. tools/perks3d.py opens this page in a hidden Chrome and writes
+     sprites/perks/fx/<perk>.png and .json. Every moment is there twice: the half of the effect that stands behind the body, then the half in front of it, so the body is inside.
+     An effect that points somewhere is taken three times: going down, up and to the right (to the left is the same picture turned over, src/perkshow.js).
+     The Clover Well lies under everybody and the beam of the Prism Lens is turned and stretched by the game, so they are whole pictures, not two halves. The well is seen
+     from higher up and made as deep as it is wide: the flat map shows the ground from straight above, and its ring has to be where it heals -->
+<script type="module">
+import {NormalBlending,BackSide,WebGLRenderer,Scene,OrthographicCamera,Group,ColorManagement,LinearSRGBColorSpace,Plane,Vector3,AmbientLight,DirectionalLight,Box3} from '../vendor/three.module.js';
+import {GLTFLoader} from '../vendor/GLTFLoader.js';
+import {PIECE_M} from '../three/pieces.js';
+import {stillPerk,perkPiece} from '../three/perks.js';
+ColorManagement.enabled=false;
+const M=40/* units a metre: the flat bodies are 72 units tall */,SS=3,POINTS={ZoomWheel:1,LaneSpring:1},WHOLE={CloverWell:1,PrismLens:1},FPSOF={CloverWell:8,FrostGlobe:8},KOF={CloverWell:1}/* pictures a unit, else 1.5 */,TILTOF={CloverWell:62},
+  /* how much of the half behind the body and of the half in front is seen, where a body would disappear in it */SEE={HexShield:[.45,.8],CloverWell:[.8,.8]};
+const R=new WebGLRenderer({antialias:false,alpha:true,preserveDrawingBuffer:true});R.outputColorSpace=LinearSRGBColorSpace;R.setPixelRatio(1);R.setClearColor(0,0);R.localClippingEnabled=true;
+const load=u=>new Promise((ok,no)=>new GLTFLoader().load(u,ok,undefined,no));
+/* cw, ch: the picture in units, ox, oy: where the feet are in it, m: units a metre */
+window.make=async(id,cw,ch,oy,ox=cw/2,m=M)=>{const FPS=FPSOF[id]||12,K=KOF[id]||1.5,TILT=(TILTOF[id]||30)*Math.PI/180,c=Math.cos(TILT),s=Math.sin(TILT),deep=TILTOF[id]?1/s:1,P=perkPiece(id,await load('../models/perks/effects/'+id+'.glb')),E=stillPerk(P),sc=new Scene(),turn=new Group();turn.add(E.o);sc.add(turn,new AmbientLight(0xffffff,2));E.o.scale.setScalar(m/PIECE_M);turn.position.x=ox-cw/2;/* here glass counts in the picture's own see-through *//* and this camera is not mirrored as the game's is, so the outside of everything is its other side */E.o.traverse(o=>{if(!o.material)return;o.material.side=BackSide;if(o.material.transparent)o.material.blending=NormalBlending});
+  /* this world is mirrored: the map's y runs down the picture, so the camera looks from +y and the picture is turned over from left to right */
+  const W=Math.ceil(cw*K),H=Math.ceil(ch*K),cam=new OrthographicCamera(-cw/2,cw/2,ch/2/deep,-ch/2/deep,1,4000);cam.up.set(0,0,1);R.setSize(W*SS,H*SS);
+  const mid=(ch/2-(ch-oy))/deep;cam.position.set(0,1000*c,1000*s);cam.lookAt(0,0,0);cam.updateMatrixWorld(true);const up=new Vector3(0,-s,c);cam.position.addScaledVector(up,mid);cam.updateMatrixWorld(true);
+  const dirs=POINTS[id]?[Math.PI/2,-Math.PI/2,0]:id==='PrismLens'?[0]:[Math.PI/2],anim={},L=[],add=(k,n,at)=>{anim[k]=[L.length,n];for(let i=0;i<n;i++)L.push(at(i))},d=n=>P.clips[n].duration;
+  add('start',Math.max(1,Math.round(d('Start')*FPS)),i=>['Start',i/FPS]);add('active',Math.round(d('Active')*FPS),i=>['Active',i/FPS]);add('end',Math.max(1,Math.round(d('End')*FPS)),i=>['End',i/FPS]);if(P.clips.Hit)add('hit',Math.round(d('Hit')*FPS),i=>['Active',i/FPS,['Hit',i/FPS]]);
+  const n=L.length,cols=16,two=WHOLE[id]?1:2,total=n*dirs.length*two,o=document.createElement('canvas');o.width=W*cols;o.height=H*Math.ceil(total/cols);const q=o.getContext('2d',{willReadFrequently:true});q.imageSmoothingQuality='high';
+  const back=new Plane(new Vector3(0,-1,0),0),front=new Plane(new Vector3(0,1,0),0);let j=0;
+  for(const a of dirs)for(const [k,t,more] of L){turn.rotation.z=id==='LaneSpring'?a/* it moves to its own right */:a-Math.PI/2;/* the arrows of a jump up or down the picture lie flat, or only their edge would be seen */{const h=.95*m,flat=id==='LaneSpring'&&k==='Active'&&a!==0;E.o.rotation.x=flat?Math.PI/2:0;E.o.position.set(0,flat?h:0,flat?h:0)}E.set(k,t,more);sc.updateMatrixWorld(true);for(const pl of two>1?[back,front]:[null]){R.clippingPlanes=pl?[pl]:[];R.render(sc,cam);q.save();q.translate(j%cols*W+W,(j/cols|0)*H);q.scale(-1,1);q.drawImage(R.domElement,0,0,W,H);q.restore();j++}}
+  // a few steps of see-through and fewer tones, like the pictures beside it
+  const D=q.getImageData(0,0,o.width,o.height),p=D.data;let left=1e9,right=0,top=1e9,low=0;for(let i=0;i<p.length;i+=4){const v=p[i+3],h=two>1?((i/4/o.width/H|0)*cols+(i/4%o.width/W|0))&1:1;if(v<14){p[i]=p[i+1]=p[i+2]=p[i+3]=0;continue}const S=(SEE[id]||[1,1])[h];p[i+3]=Math.round((v>170?255:Math.round(v/32)*32)*S);for(let z=0;z<3;z++)p[i+z]=Math.min(255,Math.round(p[i+z]/12)*12);if(p[i+3]){const x=i/4%o.width%W,y=(i/4/o.width|0)%H;left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);low=Math.max(low,y)}}q.putImageData(D,0,0);
+  document.body.append(o);return JSON.stringify({png:o.toDataURL('image/png'),box:[left,right,top,low],info:{fps:FPS,w:W,h:H,ox:Math.round(ox*K),oy:Math.round(oy*K),k:K,cols,n,dirs:dirs.length,halves:two,anim}})};
+window.READY=1;
+</script>

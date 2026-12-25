@@ -1,0 +1,9751 @@
+{
+ "units": "metres",
+ "frame": "origin = middle of the grip; the fist closes round the y axis, thumb towards +y; +z points forward, away from the holder; the outer side of the right hand is -x",
+ "weapons": [
+  {
+   "id": "SnubRevolver",
+   "name": "Snub Revolver",
+   "description": "Short black-chrome revolver with a walnut grip and sparks running through its cylinder",
+   "kind": "pistol",
+   "soundFolder": "pistol",
+   "element": "shock",
+   "hold": "fist",
+   "file": "3d/SnubRevolver.glb",
+   "size": {
+    "width": 0.065,
+    "height": 0.209,
+    "length": 0.234
+   },
+   "bboxMin": [
+    -0.032,
+    -0.073,
+    -0.053
+   ],
+   "bboxMax": [
+    0.032,
+    0.136,
+    0.181
+   ],
+   "triangles": 6430,
+   "meshes": 17,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.098,
+      0.182
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "eject",
+     "position": [
+      0.05,
+      0.06,
+      0.02
+     ],
+     "direction": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "SnubRevolver_trigger",
+    "SnubRevolver_hammer",
+    "SnubRevolver_crane",
+    "SnubRevolver_cylinder",
+    "SnubRevolver_shells",
+    "SnubRevolver_flash",
+    "SnubRevolver_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.36,
+     "sounds": [
+      "shot"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.5,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.26,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "Cock",
+     "seconds": 0.3,
+     "holdsLastPose": true,
+     "sounds": [
+      "cock"
+     ]
+    },
+    {
+     "name": "ShellDrop",
+     "seconds": 1.05,
+     "sounds": [
+      "shell_drop"
+     ]
+    },
+    {
+     "name": "Reload",
+     "seconds": 1.7,
+     "sounds": [
+      "reload",
+      "shell_drop"
+     ]
+    },
+    {
+     "name": "EmptyClick",
+     "seconds": 0.24,
+     "sounds": [
+      "empty_click"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Crowbar",
+   "name": "Crowbar",
+   "description": "Bent steel crowbar in chipped red paint with a taped grip",
+   "kind": "crowbar",
+   "soundFolder": "crowbar",
+   "element": "bleed",
+   "hold": "fist",
+   "file": "3d/Crowbar.glb",
+   "size": {
+    "width": 0.046,
+    "height": 0.778,
+    "length": 0.147
+   },
+   "bboxMin": [
+    -0.023,
+    -0.292,
+    -0.016
+   ],
+   "bboxMax": [
+    0.023,
+    0.486,
+    0.131
+   ],
+   "triangles": 2612,
+   "meshes": 5,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.2,
+      0.04
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      0.47,
+      0.04
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.45,
+      0.13
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip2",
+     "position": [
+      0,
+      -0.16,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "Crowbar_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.56,
+     "sounds": [
+      "swing"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.58,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit",
+      "metal_clang"
+     ]
+    },
+    {
+     "name": "Pry",
+     "seconds": 1.1,
+     "sounds": [
+      "pry"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "HolySword",
+   "name": "Holy Sword",
+   "description": "Broad silver sword with golden wings for a guard and a line of light down the blade",
+   "kind": "sword and shield",
+   "soundFolder": "sword_shield",
+   "element": "holy",
+   "hold": "fist",
+   "file": "3d/HolySword.glb",
+   "size": {
+    "width": 0.064,
+    "height": 1.142,
+    "length": 0.289
+   },
+   "bboxMin": [
+    -0.032,
+    -0.142,
+    -0.145
+   ],
+   "bboxMax": [
+    0.032,
+    1,
+    0.145
+   ],
+   "triangles": 5186,
+   "meshes": 7,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.14,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      1,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      1,
+      0
+     ],
+     "direction": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "HolySword_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "unsheathe"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.56,
+     "sounds": [
+      "swing"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge",
+      "glow_hum"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.58,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "GlowHum",
+     "seconds": 1.6,
+     "loop": true,
+     "idle": true,
+     "sounds": [
+      "glow_hum"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "HolyShield",
+   "name": "Holy Shield",
+   "description": "Blue and white shield with a golden rim and a sun whose rays open when it is raised",
+   "kind": "sword and shield",
+   "soundFolder": "sword_shield",
+   "element": "holy",
+   "hold": "fist",
+   "file": "3d/HolyShield.glb",
+   "size": {
+    "width": 0.646,
+    "height": 0.969,
+    "length": 0.242
+   },
+   "bboxMin": [
+    -0.323,
+    -0.514,
+    -0.057
+   ],
+   "bboxMax": [
+    0.323,
+    0.454,
+    0.185
+   ],
+   "triangles": 8486,
+   "meshes": 10,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.06,
+      0.209
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "HolyShield_rays",
+    "HolyShield_barrier"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "unsheathe"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.6,
+     "sounds": [
+      "swing",
+      "shield_bash"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge",
+      "glow_hum"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.63,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit",
+      "shield_block"
+     ]
+    },
+    {
+     "name": "ShieldRaise",
+     "seconds": 0.35,
+     "holdsLastPose": true,
+     "sounds": [
+      "shield_raise"
+     ]
+    },
+    {
+     "name": "ShieldLower",
+     "seconds": 0.35,
+     "sounds": []
+    },
+    {
+     "name": "ShieldBlock",
+     "seconds": 0.35,
+     "holdsLastPose": true,
+     "sounds": [
+      "shield_block"
+     ]
+    },
+    {
+     "name": "GlowHum",
+     "seconds": 3,
+     "loop": true,
+     "idle": true,
+     "sounds": [
+      "glow_hum"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Longbow",
+   "name": "Longbow",
+   "description": "Tall recurved bow of living wood, with vines round its limbs and a glowing string",
+   "kind": "longbow",
+   "soundFolder": "longbow",
+   "element": "toxin",
+   "hold": "fist",
+   "file": "3d/Longbow.glb",
+   "twoHands": true,
+   "size": {
+    "width": 0.141,
+    "height": 1.612,
+    "length": 0.262
+   },
+   "bboxMin": [
+    -0.061,
+    -0.806,
+    -0.162
+   ],
+   "bboxMax": [
+    0.08,
+    0.806,
+    0.1
+   ],
+   "triangles": 8184,
+   "meshes": 23,
+   "sockets": [
+    {
+     "name": "nock_point",
+     "position": [
+      0,
+      0,
+      -0.15
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      -0.016,
+      0,
+      0.6
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip2",
+     "position": [
+      0,
+      0,
+      -0.15
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      -0.7,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      0.7,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "Longbow_limbU",
+    "Longbow_stringU",
+    "Longbow_limbL",
+    "Longbow_stringL",
+    "Longbow_nock",
+    "Longbow_arrow",
+    "Longbow_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.85,
+     "sounds": [
+      "release",
+      "string_pull",
+      "arrow_whoosh"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge",
+      "string_pull",
+      "string_creak"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.45,
+     "sounds": [
+      "charged_release",
+      "release",
+      "arrow_whoosh"
+     ]
+    },
+    {
+     "name": "QuiverDraw",
+     "seconds": 0.6,
+     "holdsLastPose": true,
+     "sounds": [
+      "quiver_draw"
+     ]
+    },
+    {
+     "name": "PutArrowBack",
+     "seconds": 0.6,
+     "sounds": []
+    },
+    {
+     "name": "StringPluck",
+     "seconds": 0.4,
+     "sounds": [
+      "release"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Arrow",
+   "name": "Arrow",
+   "description": "Feathered arrow with a four-edged head wet with green poison",
+   "kind": "longbow",
+   "soundFolder": "longbow",
+   "element": "toxin",
+   "hold": "fist",
+   "file": "3d/Arrow.glb",
+   "size": {
+    "width": 0.062,
+    "height": 0.063,
+    "length": 0.79
+   },
+   "bboxMin": [
+    -0.036,
+    -0.032,
+    0
+   ],
+   "bboxMax": [
+    0.026,
+    0.032,
+    0.79
+   ],
+   "triangles": 660,
+   "meshes": 9,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0,
+      0.79
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      0,
+      0.79
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "Arrow_shaft",
+    "Arrow_power",
+    "Arrow_drops"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw",
+      "quiver_draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.5,
+     "sounds": [
+      "release",
+      "arrow_whoosh"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.51,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit",
+      "arrow_impact"
+     ]
+    },
+    {
+     "name": "Fly",
+     "seconds": 0.5,
+     "loop": true,
+     "sounds": [
+      "arrow_whoosh"
+     ]
+    },
+    {
+     "name": "Impact",
+     "seconds": 0.62,
+     "sounds": [
+      "arrow_impact"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CoilBlaster",
+   "name": "Coil Blaster",
+   "description": "Brass ray gun with copper coils, a glass tube full of lightning and a round dish at the front",
+   "kind": "blaster",
+   "soundFolder": "blaster",
+   "element": "shock",
+   "hold": "fist",
+   "file": "3d/CoilBlaster.glb",
+   "size": {
+    "width": 0.128,
+    "height": 0.284,
+    "length": 0.516
+   },
+   "bboxMin": [
+    -0.064,
+    -0.08,
+    -0.1
+   ],
+   "bboxMax": [
+    0.064,
+    0.205,
+    0.416
+   ],
+   "triangles": 10440,
+   "meshes": 29,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.105,
+      0.42
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "CoilBlaster_needle",
+    "CoilBlaster_spark",
+    "CoilBlaster_coil0",
+    "CoilBlaster_coil1",
+    "CoilBlaster_coil2",
+    "CoilBlaster_coil3",
+    "CoilBlaster_trigger",
+    "CoilBlaster_ventR",
+    "CoilBlaster_ventL",
+    "CoilBlaster_steam",
+    "CoilBlaster_flash",
+    "CoilBlaster_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.36,
+     "sounds": [
+      "zap_shot"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.5,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.26,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "PowerUp",
+     "seconds": 1,
+     "sounds": [
+      "power_up"
+     ]
+    },
+    {
+     "name": "ChargeHum",
+     "seconds": 0.8,
+     "loop": true,
+     "sounds": [
+      "charge_hum"
+     ]
+    },
+    {
+     "name": "Overheat",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "overheat"
+     ]
+    },
+    {
+     "name": "Vent",
+     "seconds": 1.1,
+     "sounds": [
+      "vent"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "FireAxe",
+   "name": "Fire Axe",
+   "description": "Red fire axe with a bright edge, a spike on the back and a blue water gauge",
+   "kind": "fire axe",
+   "soundFolder": "fire_axe",
+   "element": "soak",
+   "hold": "fist",
+   "file": "3d/FireAxe.glb",
+   "twoHands": true,
+   "size": {
+    "width": 0.06,
+    "height": 1,
+    "length": 0.354
+   },
+   "bboxMin": [
+    -0.03,
+    -0.305,
+    -0.196
+   ],
+   "bboxMax": [
+    0.03,
+    0.695,
+    0.158
+   ],
+   "triangles": 4294,
+   "meshes": 8,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.5,
+      0.15
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      0.7,
+      0.15
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.6,
+      0.158
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip2",
+     "position": [
+      0,
+      -0.2,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "FireAxe_splash",
+    "FireAxe_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 1,
+     "sounds": [
+      "heavy_swing"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 1.2,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit",
+      "chop",
+      "wood_split",
+      "metal_clang"
+     ]
+    },
+    {
+     "name": "WoodSplit",
+     "seconds": 0.95,
+     "sounds": [
+      "chop",
+      "wood_split"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "SawedOffShotgun",
+   "name": "Sawed-Off Shotguns",
+   "description": "Matching pair of short double-barrelled shotguns with a pump and glowing void engravings",
+   "kind": "sawed-off shotgun",
+   "soundFolder": "shotgun",
+   "element": "void",
+   "hold": "fist",
+   "file": "3d/SawedOffShotgun.glb",
+   "pair": true,
+   "size": {
+    "width": 0.399,
+    "height": 0.21,
+    "length": 0.456
+   },
+   "bboxMin": [
+    -0.199,
+    -0.081,
+    -0.079
+   ],
+   "bboxMax": [
+    0.199,
+    0.129,
+    0.377
+   ],
+   "triangles": 12544,
+   "meshes": 40,
+   "sockets": [
+    {
+     "name": "muzzle_R",
+     "position": [
+      -0.16,
+      0.082,
+      0.378
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "eject_R",
+     "position": [
+      -0.19,
+      0.09,
+      0.03
+     ],
+     "direction": [
+      -0.928,
+      0.371,
+      0
+     ]
+    },
+    {
+     "name": "grip2_R",
+     "position": [
+      -0.16,
+      0.055,
+      0.22
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle_L",
+     "position": [
+      0.16,
+      0.082,
+      0.378
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "eject_L",
+     "position": [
+      0.19,
+      0.09,
+      0.03
+     ],
+     "direction": [
+      0.928,
+      0.371,
+      0
+     ]
+    },
+    {
+     "name": "grip2_L",
+     "position": [
+      0.16,
+      0.055,
+      0.22
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip_R",
+     "position": [
+      -0.16,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip_L",
+     "position": [
+      0.16,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "SawedOffShotgun_trigger_R",
+    "SawedOffShotgun_hammerA_R",
+    "SawedOffShotgun_hammerB_R",
+    "SawedOffShotgun_barrels_R",
+    "SawedOffShotgun_pump_R",
+    "SawedOffShotgun_shells_R",
+    "SawedOffShotgun_shell_R",
+    "SawedOffShotgun_flash_R",
+    "SawedOffShotgun_power_R",
+    "SawedOffShotgun_trigger_L",
+    "SawedOffShotgun_hammerA_L",
+    "SawedOffShotgun_hammerB_L",
+    "SawedOffShotgun_barrels_L",
+    "SawedOffShotgun_pump_L",
+    "SawedOffShotgun_shells_L",
+    "SawedOffShotgun_shell_L",
+    "SawedOffShotgun_flash_L",
+    "SawedOffShotgun_power_L"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.36,
+     "sounds": [
+      "blast"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.5,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.26,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "AttackLeft",
+     "seconds": 0.42,
+     "sounds": [
+      "blast"
+     ]
+    },
+    {
+     "name": "DoubleBlast",
+     "seconds": 0.42,
+     "sounds": [
+      "double_blast"
+     ]
+    },
+    {
+     "name": "Pump",
+     "seconds": 0.45,
+     "sounds": [
+      "pump"
+     ]
+    },
+    {
+     "name": "ShellDrop",
+     "seconds": 0.55,
+     "sounds": [
+      "shell_drop"
+     ]
+    },
+    {
+     "name": "Reload",
+     "seconds": 1.4,
+     "sounds": [
+      "reload",
+      "shell_drop"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "BaseballBat",
+   "name": "Baseball Bat",
+   "description": "Ash-wood bat with a taped grip and a lightning bolt that lights up",
+   "kind": "baseball bat",
+   "soundFolder": "baseball_bat",
+   "element": "shock",
+   "hold": "fist",
+   "file": "3d/BaseballBat.glb",
+   "twoHands": true,
+   "size": {
+    "width": 0.071,
+    "height": 0.87,
+    "length": 0.071
+   },
+   "bboxMin": [
+    -0.036,
+    -0.142,
+    -0.036
+   ],
+   "bboxMax": [
+    0.036,
+    0.728,
+    0.036
+   ],
+   "triangles": 5124,
+   "meshes": 4,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.25,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      0.72,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.55,
+      0.035
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip2",
+     "position": [
+      0,
+      -0.07,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "BaseballBat_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.56,
+     "sounds": [
+      "swing"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.58,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit",
+      "crack"
+     ]
+    },
+    {
+     "name": "HomeRun",
+     "seconds": 1.4,
+     "sounds": [
+      "home_run",
+      "crack"
+     ]
+    },
+    {
+     "name": "Tap",
+     "seconds": 0.6,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "SpellBook",
+   "name": "Spell Book",
+   "description": "Black and gold book of magic that lies open on the palm while violet runes rise off the page",
+   "kind": "spell book",
+   "soundFolder": "spell_book",
+   "element": "holy",
+   "hold": "palm",
+   "file": "3d/SpellBook.glb",
+   "size": {
+    "width": 0.358,
+    "height": 0.27,
+    "length": 0.234
+   },
+   "bboxMin": [
+    -0.179,
+    -0.099,
+    -0.104
+   ],
+   "bboxMax": [
+    0.179,
+    0.171,
+    0.13
+   ],
+   "triangles": 4960,
+   "meshes": 19,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.17,
+      0.08
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "view": [
+    200,
+    30
+   ],
+   "parts": [
+    "SpellBook_coverR",
+    "SpellBook_coverL",
+    "SpellBook_leaf",
+    "SpellBook_ribbon",
+    "SpellBook_runes",
+    "SpellBook_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw",
+      "book_open"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster",
+      "book_slam"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.7,
+     "sounds": [
+      "cast",
+      "page_flip"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge",
+      "rune_glow"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.88,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "RuneGlow",
+     "seconds": 5,
+     "loop": true,
+     "idle": true,
+     "sounds": [
+      "rune_glow"
+     ]
+    },
+    {
+     "name": "PageFlip",
+     "seconds": 0.5,
+     "sounds": [
+      "page_flip"
+     ]
+    },
+    {
+     "name": "BookSlam",
+     "seconds": 0.45,
+     "holdsLastPose": true,
+     "sounds": [
+      "book_slam"
+     ]
+    },
+    {
+     "name": "BookOpen",
+     "seconds": 0.55,
+     "sounds": [
+      "book_open"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GaleGauntlets",
+   "name": "Gale Gauntlets",
+   "description": "Red, white and blue gauntlets with spinning turbines that throw gusts of wind",
+   "kind": "gale gauntlets",
+   "soundFolder": "gale_gauntlets",
+   "element": "holy",
+   "hold": "worn",
+   "file": "3d/GaleGauntlets.glb",
+   "pair": true,
+   "size": {
+    "width": 0.54,
+    "height": 0.196,
+    "length": 0.424
+   },
+   "bboxMin": [
+    -0.27,
+    -0.09,
+    -0.36
+   ],
+   "bboxMax": [
+    0.27,
+    0.106,
+    0.064
+   ],
+   "triangles": 26816,
+   "meshes": 34,
+   "sockets": [
+    {
+     "name": "muzzle_R",
+     "position": [
+      -0.18,
+      0,
+      0.08
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_base_R",
+     "position": [
+      -0.18,
+      0.05,
+      0.05
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip_R",
+     "position": [
+      -0.18,
+      -0.05,
+      0.05
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle_L",
+     "position": [
+      0.18,
+      0,
+      0.08
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_base_L",
+     "position": [
+      0.18,
+      0.05,
+      0.05
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip_L",
+     "position": [
+      0.18,
+      -0.05,
+      0.05
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip_R",
+     "position": [
+      -0.18,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip_L",
+     "position": [
+      0.18,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "GaleGauntlets_fingers_R",
+    "GaleGauntlets_tips_R",
+    "GaleGauntlets_fan_R",
+    "GaleGauntlets_wind_R",
+    "GaleGauntlets_gust_R",
+    "GaleGauntlets_power_R",
+    "GaleGauntlets_fingers_L",
+    "GaleGauntlets_tips_L",
+    "GaleGauntlets_fan_L",
+    "GaleGauntlets_wind_L",
+    "GaleGauntlets_gust_L",
+    "GaleGauntlets_power_L"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.5,
+     "sounds": [
+      "wind_gust"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "wind_charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.6,
+     "sounds": [
+      "wind_blast"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "AttackLeft",
+     "seconds": 0.5,
+     "sounds": [
+      "wind_gust"
+     ]
+    },
+    {
+     "name": "WindBlast",
+     "seconds": 0.75,
+     "sounds": [
+      "wind_blast"
+     ]
+    },
+    {
+     "name": "WhooshLoop",
+     "seconds": 1.2,
+     "loop": true,
+     "idle": true,
+     "sounds": [
+      "whoosh_loop"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GhostOrb",
+   "name": "Ghost Orb",
+   "description": "Pale green spirit caught in a bubble, with little ghosts chasing round it",
+   "kind": "orb",
+   "soundFolder": "orb",
+   "element": "void",
+   "hold": "palm",
+   "file": "3d/GhostOrb.glb",
+   "size": {
+    "width": 0.302,
+    "height": 0.2,
+    "length": 0.289
+   },
+   "bboxMin": [
+    -0.143,
+    0.07,
+    -0.14
+   ],
+   "bboxMax": [
+    0.159,
+    0.27,
+    0.149
+   ],
+   "triangles": 8310,
+   "meshes": 9,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.17,
+      0.11
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "orb_centre",
+     "position": [
+      0,
+      0.17,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "GhostOrb_orb",
+    "GhostOrb_spirit",
+    "GhostOrb_chase",
+    "GhostOrb_power",
+    "GhostOrb_bolt"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.7,
+     "sounds": [
+      "magic_bolt",
+      "cast"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge_swell"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.88,
+     "sounds": [
+      "burst"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "Hum",
+     "seconds": 4,
+     "loop": true,
+     "idle": true,
+     "sounds": [
+      "hum_loop"
+     ]
+    },
+    {
+     "name": "Fizzle",
+     "seconds": 0.9,
+     "sounds": [
+      "fizzle"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EmberOrb",
+   "name": "Ember Orb",
+   "description": "Molten ball breaking through a cracked shell of black rock, with flames on top",
+   "kind": "orb",
+   "soundFolder": "orb",
+   "element": "burn",
+   "hold": "palm",
+   "file": "3d/EmberOrb.glb",
+   "size": {
+    "width": 0.196,
+    "height": 0.289,
+    "length": 0.197
+   },
+   "bboxMin": [
+    -0.099,
+    0.071,
+    -0.097
+   ],
+   "bboxMax": [
+    0.097,
+    0.36,
+    0.1
+   ],
+   "triangles": 5440,
+   "meshes": 9,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.17,
+      0.11
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "orb_centre",
+     "position": [
+      0,
+      0.17,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "EmberOrb_orb",
+    "EmberOrb_shellA",
+    "EmberOrb_shellB",
+    "EmberOrb_power",
+    "EmberOrb_bolt"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.7,
+     "sounds": [
+      "magic_bolt",
+      "cast"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge_swell"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.88,
+     "sounds": [
+      "burst"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "Hum",
+     "seconds": 5,
+     "loop": true,
+     "idle": true,
+     "sounds": [
+      "hum_loop"
+     ]
+    },
+    {
+     "name": "Fizzle",
+     "seconds": 0.9,
+     "sounds": [
+      "fizzle"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ClockOrb",
+   "name": "Clock Orb",
+   "description": "Ice-blue glass ball with a turning clock inside and brass gears riding round it",
+   "kind": "orb",
+   "soundFolder": "orb",
+   "element": "chill",
+   "hold": "palm",
+   "file": "3d/ClockOrb.glb",
+   "size": {
+    "width": 0.269,
+    "height": 0.246,
+    "length": 0.289
+   },
+   "bboxMin": [
+    -0.114,
+    0.047,
+    -0.144
+   ],
+   "bboxMax": [
+    0.155,
+    0.293,
+    0.145
+   ],
+   "triangles": 11132,
+   "meshes": 14,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.17,
+      0.116
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "orb_centre",
+     "position": [
+      0,
+      0.17,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "ClockOrb_orb",
+    "ClockOrb_dial",
+    "ClockOrb_minute",
+    "ClockOrb_hour",
+    "ClockOrb_ringA",
+    "ClockOrb_ringB",
+    "ClockOrb_cogs",
+    "ClockOrb_power",
+    "ClockOrb_bolt"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.7,
+     "sounds": [
+      "magic_bolt",
+      "cast"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge_swell"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.88,
+     "sounds": [
+      "burst"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "Hum",
+     "seconds": 6,
+     "loop": true,
+     "idle": true,
+     "sounds": [
+      "hum_loop"
+     ]
+    },
+    {
+     "name": "Fizzle",
+     "seconds": 0.9,
+     "sounds": [
+      "fizzle"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "FangSpear",
+   "name": "Fang Spear",
+   "description": "Hunting spear with a leaf blade, a ring of beast fangs and red feathers",
+   "kind": "spear",
+   "soundFolder": "spear",
+   "element": "bleed",
+   "hold": "fist",
+   "file": "3d/FangSpear.glb",
+   "twoHands": true,
+   "size": {
+    "width": 0.184,
+    "height": 2.19,
+    "length": 0.208
+   },
+   "bboxMin": [
+    -0.092,
+    -0.9,
+    -0.104
+   ],
+   "bboxMax": [
+    0.092,
+    1.29,
+    0.104
+   ],
+   "triangles": 6200,
+   "meshes": 14,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.9,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      1.29,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      1.29,
+      0
+     ],
+     "direction": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "grip2",
+     "position": [
+      0,
+      0.47,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "FangSpear_feathers",
+    "FangSpear_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.75,
+     "sounds": [
+      "thrust"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.76,
+     "sounds": [
+      "charged_release",
+      "pierce"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit",
+      "pierce"
+     ]
+    },
+    {
+     "name": "Spin",
+     "seconds": 0.8,
+     "sounds": [
+      "spin"
+     ]
+    },
+    {
+     "name": "Sway",
+     "seconds": 2.4,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "RiftOrb",
+   "name": "Rift Orb",
+   "description": "Black ball torn in two, with violet light pouring out of the crack and splinters drifting",
+   "kind": "orb",
+   "soundFolder": "orb",
+   "element": "void",
+   "hold": "palm",
+   "file": "3d/RiftOrb.glb",
+   "size": {
+    "width": 0.306,
+    "height": 0.294,
+    "length": 0.305
+   },
+   "bboxMin": [
+    -0.157,
+    0.012,
+    -0.165
+   ],
+   "bboxMax": [
+    0.149,
+    0.306,
+    0.14
+   ],
+   "triangles": 6874,
+   "meshes": 14,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.17,
+      0.127
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "orb_centre",
+     "position": [
+      0,
+      0.17,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "RiftOrb_orb",
+    "RiftOrb_halfA",
+    "RiftOrb_halfB",
+    "RiftOrb_light",
+    "RiftOrb_shards",
+    "RiftOrb_power",
+    "RiftOrb_bolt"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.7,
+     "sounds": [
+      "magic_bolt",
+      "cast"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge_swell"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.88,
+     "sounds": [
+      "burst"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "Hum",
+     "seconds": 4,
+     "loop": true,
+     "idle": true,
+     "sounds": [
+      "hum_loop"
+     ]
+    },
+    {
+     "name": "Fizzle",
+     "seconds": 0.9,
+     "sounds": [
+      "fizzle"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "HolyCenser",
+   "name": "Holy Censer",
+   "description": "Golden incense burner swinging on three chains, with light shining out of its crosses",
+   "kind": "holy censer",
+   "soundFolder": "holy_censer",
+   "element": "holy",
+   "hold": "fist",
+   "file": "3d/HolyCenser.glb",
+   "size": {
+    "width": 0.145,
+    "height": 0.556,
+    "length": 0.151
+   },
+   "bboxMin": [
+    -0.072,
+    -0.52,
+    -0.079
+   ],
+   "bboxMax": [
+    0.073,
+    0.036,
+    0.072
+   ],
+   "triangles": 11962,
+   "meshes": 14,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      -0.37,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      -0.32,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      -0.44,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "HolyCenser_heal",
+    "HolyCenser_swing",
+    "HolyCenser_lid",
+    "HolyCenser_smoke",
+    "HolyCenser_pulse",
+    "HolyCenser_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.7,
+     "sounds": [
+      "chain_swing"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.88,
+     "sounds": [
+      "holy_pulse"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit",
+      "chain_rattle"
+     ]
+    },
+    {
+     "name": "Swing",
+     "seconds": 2,
+     "loop": true,
+     "sounds": [
+      "chain_swing"
+     ]
+    },
+    {
+     "name": "Smoke",
+     "seconds": 2.5,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    },
+    {
+     "name": "ChainRattle",
+     "seconds": 0.7,
+     "sounds": [
+      "chain_rattle"
+     ]
+    },
+    {
+     "name": "Chime",
+     "seconds": 0.8,
+     "sounds": [
+      "chime"
+     ]
+    },
+    {
+     "name": "HolyPulse",
+     "seconds": 0.9,
+     "sounds": [
+      "holy_pulse"
+     ]
+    },
+    {
+     "name": "Heal",
+     "seconds": 1.3,
+     "sounds": [
+      "heal"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GravityOrb",
+   "name": "Gravity Orb",
+   "description": "Tiny black hole with a bright ring of light and little rocks falling round it",
+   "kind": "orb",
+   "soundFolder": "orb",
+   "element": "void",
+   "hold": "palm",
+   "file": "3d/GravityOrb.glb",
+   "size": {
+    "width": 0.3,
+    "height": 0.223,
+    "length": 0.316
+   },
+   "bboxMin": [
+    -0.142,
+    0.057,
+    -0.156
+   ],
+   "bboxMax": [
+    0.158,
+    0.28,
+    0.161
+   ],
+   "triangles": 6644,
+   "meshes": 11,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.17,
+      0.116
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "orb_centre",
+     "position": [
+      0,
+      0.17,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "GravityOrb_orb",
+    "GravityOrb_disc",
+    "GravityOrb_rocksA",
+    "GravityOrb_rocksB",
+    "GravityOrb_power",
+    "GravityOrb_bolt"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.7,
+     "sounds": [
+      "magic_bolt",
+      "cast"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge_swell"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.88,
+     "sounds": [
+      "burst"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "Hum",
+     "seconds": 4,
+     "loop": true,
+     "idle": true,
+     "sounds": [
+      "hum_loop"
+     ]
+    },
+    {
+     "name": "Fizzle",
+     "seconds": 0.9,
+     "sounds": [
+      "fizzle"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "LivingHerb",
+   "name": "Living Herb",
+   "description": "Bundle of living leaves with a bud that opens into a glowing flower and a vine that whips",
+   "kind": "living herb",
+   "soundFolder": "living_herb",
+   "element": "toxin",
+   "hold": "fist",
+   "file": "3d/LivingHerb.glb",
+   "size": {
+    "width": 0.278,
+    "height": 0.511,
+    "length": 0.296
+   },
+   "bboxMin": [
+    -0.14,
+    -0.198,
+    -0.148
+   ],
+   "bboxMax": [
+    0.137,
+    0.313,
+    0.148
+   ],
+   "triangles": 12786,
+   "meshes": 25,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.275,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "LivingHerb_leavesA",
+    "LivingHerb_leavesB",
+    "LivingHerb_flower",
+    "LivingHerb_heart",
+    "LivingHerb_petal0",
+    "LivingHerb_petal1",
+    "LivingHerb_petal2",
+    "LivingHerb_petal3",
+    "LivingHerb_petal4",
+    "LivingHerb_petal5",
+    "LivingHerb_petal6",
+    "LivingHerb_petal7",
+    "LivingHerb_petal8",
+    "LivingHerb_petal9",
+    "LivingHerb_vine",
+    "LivingHerb_heal",
+    "LivingHerb_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.7,
+     "sounds": [
+      "vine_whip"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.88,
+     "sounds": [
+      "charged_release",
+      "bloom"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit",
+      "leaf_rustle"
+     ]
+    },
+    {
+     "name": "LeafRustle",
+     "seconds": 0.8,
+     "sounds": [
+      "leaf_rustle"
+     ]
+    },
+    {
+     "name": "VineWhip",
+     "seconds": 0.6,
+     "sounds": [
+      "vine_whip"
+     ]
+    },
+    {
+     "name": "Bloom",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "bloom"
+     ]
+    },
+    {
+     "name": "FoldUp",
+     "seconds": 0.6,
+     "sounds": []
+    },
+    {
+     "name": "Heal",
+     "seconds": 1.3,
+     "sounds": [
+      "heal"
+     ]
+    },
+    {
+     "name": "Sway",
+     "seconds": 3,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "ServoFists",
+   "name": "Servo Fists",
+   "description": "Grey robot hands and forearms with blue lines of light and moving pistons",
+   "kind": "mecha fists",
+   "soundFolder": "mecha_fists",
+   "element": "shock",
+   "hold": "worn",
+   "file": "3d/ServoFists.glb",
+   "pair": true,
+   "size": {
+    "width": 0.451,
+    "height": 0.136,
+    "length": 0.385
+   },
+   "bboxMin": [
+    -0.226,
+    -0.058,
+    -0.318
+   ],
+   "bboxMax": [
+    0.226,
+    0.077,
+    0.067
+   ],
+   "triangles": 20088,
+   "meshes": 36,
+   "sockets": [
+    {
+     "name": "muzzle_R",
+     "position": [
+      -0.17,
+      0,
+      0.075
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_base_R",
+     "position": [
+      -0.17,
+      0.05,
+      0.05
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip_R",
+     "position": [
+      -0.17,
+      -0.05,
+      0.05
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle_L",
+     "position": [
+      0.17,
+      0,
+      0.075
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_base_L",
+     "position": [
+      0.17,
+      0.05,
+      0.05
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip_L",
+     "position": [
+      0.17,
+      -0.05,
+      0.05
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip_R",
+     "position": [
+      -0.17,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip_L",
+     "position": [
+      0.17,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "ServoFists_fist_R",
+    "ServoFists_fingers_R",
+    "ServoFists_tips_R",
+    "ServoFists_pistonB_R",
+    "ServoFists_pistonA_R",
+    "ServoFists_steam_R",
+    "ServoFists_power_R",
+    "ServoFists_impact_R",
+    "ServoFists_fist_L",
+    "ServoFists_fingers_L",
+    "ServoFists_tips_L",
+    "ServoFists_pistonB_L",
+    "ServoFists_pistonA_L",
+    "ServoFists_steam_L",
+    "ServoFists_power_L",
+    "ServoFists_impact_L"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.46,
+     "sounds": [
+      "metal_punch"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.57,
+     "sounds": [
+      "rocket_punch"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "AttackLeft",
+     "seconds": 0.46,
+     "sounds": [
+      "metal_punch"
+     ]
+    },
+    {
+     "name": "ServoWhir",
+     "seconds": 0.9,
+     "sounds": [
+      "servo_whir"
+     ]
+    },
+    {
+     "name": "SteamHiss",
+     "seconds": 0.9,
+     "sounds": [
+      "steam_hiss"
+     ]
+    },
+    {
+     "name": "RocketPunch",
+     "seconds": 1.15,
+     "sounds": [
+      "rocket_punch"
+     ]
+    },
+    {
+     "name": "Idle",
+     "seconds": 3,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "TrickCards",
+   "name": "Trick Cards",
+   "description": "Fan of five magic cards with red and black backs and a star that glows like ice",
+   "kind": "trick cards",
+   "soundFolder": "trick_cards",
+   "element": "chill",
+   "hold": "fist",
+   "file": "3d/TrickCards.glb",
+   "size": {
+    "width": 0.214,
+    "height": 0.156,
+    "length": 0.023
+   },
+   "bboxMin": [
+    -0.107,
+    -0.057,
+    -0.011
+   ],
+   "bboxMax": [
+    0.107,
+    0.098,
+    0.012
+   ],
+   "triangles": 6962,
+   "meshes": 25,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.05,
+      0.03
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "view": [
+    158,
+    6
+   ],
+   "parts": [
+    "TrickCards_card0",
+    "TrickCards_card1",
+    "TrickCards_card2",
+    "TrickCards_card3",
+    "TrickCards_card4",
+    "TrickCards_thrown",
+    "TrickCards_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw",
+      "card_fan"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.7,
+     "sounds": [
+      "card_throw"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.88,
+     "sounds": [
+      "card_burst"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "Shuffle",
+     "seconds": 1.2,
+     "sounds": [
+      "shuffle"
+     ]
+    },
+    {
+     "name": "CardFan",
+     "seconds": 0.65,
+     "sounds": [
+      "card_fan"
+     ]
+    },
+    {
+     "name": "Flick",
+     "seconds": 0.4,
+     "sounds": [
+      "flick"
+     ]
+    },
+    {
+     "name": "CardThrow",
+     "seconds": 0.6,
+     "sounds": [
+      "card_throw"
+     ]
+    },
+    {
+     "name": "Hover",
+     "seconds": 3,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "BoneStaff",
+   "name": "Bone Staff",
+   "description": "Twisted dead wood with a skull at its neck and a cage of ribs round a green soul fire",
+   "kind": "staff",
+   "soundFolder": "staff",
+   "element": "void",
+   "hold": "fist",
+   "file": "3d/BoneStaff.glb",
+   "twoHands": true,
+   "size": {
+    "width": 0.28,
+    "height": 2.145,
+    "length": 0.284
+   },
+   "bboxMin": [
+    -0.14,
+    -0.94,
+    -0.143
+   ],
+   "bboxMax": [
+    0.14,
+    1.205,
+    0.141
+   ],
+   "triangles": 14318,
+   "meshes": 14,
+   "sockets": [
+    {
+     "name": "grip2",
+     "position": [
+      0,
+      -0.34,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      1.228,
+      0
+     ],
+     "direction": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.754,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      1.202,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "BoneStaff_ribs",
+    "BoneStaff_stone",
+    "BoneStaff_blaze",
+    "BoneStaff_motes",
+    "BoneStaff_charms",
+    "BoneStaff_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.8,
+     "sounds": [
+      "cast"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge_swell"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.99,
+     "sounds": [
+      "burst"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit",
+      "bone_rattle"
+     ]
+    },
+    {
+     "name": "Tap",
+     "seconds": 0.6,
+     "sounds": [
+      "tap"
+     ]
+    },
+    {
+     "name": "BoneRattle",
+     "seconds": 0.75,
+     "sounds": [
+      "bone_rattle"
+     ]
+    },
+    {
+     "name": "Glow",
+     "seconds": 4,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "BloodScythe",
+   "name": "Blood Scythe",
+   "description": "Tall reaping scythe with a spine down its shaft, a skull at the joint and a blood-red edge",
+   "kind": "reaper scythe",
+   "soundFolder": "reaper_scythe",
+   "element": "bleed",
+   "hold": "fist",
+   "file": "3d/BloodScythe.glb",
+   "twoHands": true,
+   "size": {
+    "width": 0.122,
+    "height": 2.11,
+    "length": 1.031
+   },
+   "bboxMin": [
+    -0.061,
+    -1,
+    -0.191
+   ],
+   "bboxMax": [
+    0.061,
+    1.11,
+    0.84
+   ],
+   "triangles": 7890,
+   "meshes": 11,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.9,
+      0.12
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      0.67,
+      0.85
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.95,
+      0.45
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip2",
+     "position": [
+      0,
+      -0.36,
+      0.018
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "BloodScythe_chain",
+    "BloodScythe_soul",
+    "BloodScythe_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.76,
+     "sounds": [
+      "wide_swing"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.79,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit",
+      "soul_rip"
+     ]
+    },
+    {
+     "name": "BladeRing",
+     "seconds": 0.8,
+     "sounds": [
+      "blade_ring"
+     ]
+    },
+    {
+     "name": "SoulRip",
+     "seconds": 1,
+     "sounds": [
+      "soul_rip"
+     ]
+    },
+    {
+     "name": "Sway",
+     "seconds": 2.4,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "VenomFlask",
+   "name": "Venom Flask",
+   "description": "Round alchemist's bottle of bubbling green venom with a brass collar and a cork",
+   "kind": "potion flask",
+   "soundFolder": "potion_flask",
+   "element": "toxin",
+   "hold": "fist",
+   "file": "3d/VenomFlask.glb",
+   "size": {
+    "width": 0.159,
+    "height": 0.266,
+    "length": 0.18
+   },
+   "bboxMin": [
+    -0.079,
+    -0.204,
+    -0.085
+   ],
+   "bboxMax": [
+    0.079,
+    0.062,
+    0.095
+   ],
+   "triangles": 9632,
+   "meshes": 17,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      -0.115,
+      0.08
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "VenomFlask_bottle",
+    "VenomFlask_liquid",
+    "VenomFlask_bubbles",
+    "VenomFlask_cork",
+    "VenomFlask_fumes",
+    "VenomFlask_tag",
+    "VenomFlask_puddle",
+    "VenomFlask_shards",
+    "VenomFlask_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge",
+      "slosh"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit",
+      "slosh"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 1.5,
+     "holdsLastPose": true,
+     "sounds": [
+      "throw",
+      "glass_shatter",
+      "acid_sizzle"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 1.7,
+     "holdsLastPose": true,
+     "sounds": [
+      "charged_release",
+      "throw",
+      "glass_shatter",
+      "acid_sizzle"
+     ]
+    },
+    {
+     "name": "Refill",
+     "seconds": 0.5,
+     "sounds": []
+    },
+    {
+     "name": "CorkPop",
+     "seconds": 0.8,
+     "holdsLastPose": true,
+     "sounds": [
+      "cork_pop"
+     ]
+    },
+    {
+     "name": "CorkIn",
+     "seconds": 0.35,
+     "sounds": []
+    },
+    {
+     "name": "Slosh",
+     "seconds": 0.9,
+     "sounds": [
+      "slosh"
+     ]
+    },
+    {
+     "name": "GlassShatter",
+     "seconds": 1.2,
+     "holdsLastPose": true,
+     "sounds": [
+      "glass_shatter",
+      "acid_sizzle"
+     ]
+    },
+    {
+     "name": "Bubble",
+     "seconds": 4,
+     "loop": true,
+     "idle": true,
+     "sounds": [
+      "acid_sizzle"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CursedCandle",
+   "name": "Cursed Candle",
+   "description": "Black wax candle melting over a skull, with a purple flame and a whispering face in its smoke",
+   "kind": "cursed candle",
+   "soundFolder": "cursed_candle",
+   "element": "void",
+   "hold": "fist",
+   "file": "3d/CursedCandle.glb",
+   "size": {
+    "width": 0.148,
+    "height": 0.471,
+    "length": 0.148
+   },
+   "bboxMin": [
+    -0.074,
+    -0.1,
+    -0.073
+   ],
+   "bboxMax": [
+    0.074,
+    0.371,
+    0.075
+   ],
+   "triangles": 9682,
+   "meshes": 12,
+   "sockets": [
+    {
+     "name": "flame_socket",
+     "position": [
+      0,
+      0.266,
+      -0.006
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.312,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "CursedCandle_flame",
+    "CursedCandle_smoke",
+    "CursedCandle_face",
+    "CursedCandle_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.7,
+     "sounds": [
+      "flame_whoosh"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge",
+      "curse_whisper"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.88,
+     "sounds": [
+      "charged_release",
+      "flame_whoosh"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "FlameFlicker",
+     "seconds": 2,
+     "loop": true,
+     "idle": true,
+     "sounds": [
+      "flame_flicker"
+     ]
+    },
+    {
+     "name": "FlameWhoosh",
+     "seconds": 0.7,
+     "sounds": [
+      "flame_whoosh"
+     ]
+    },
+    {
+     "name": "CurseWhisper",
+     "seconds": 1.6,
+     "sounds": [
+      "curse_whisper"
+     ]
+    },
+    {
+     "name": "Snuff",
+     "seconds": 1.1,
+     "holdsLastPose": true,
+     "sounds": [
+      "snuff"
+     ]
+    },
+    {
+     "name": "Relight",
+     "seconds": 0.6,
+     "sounds": [
+      "flame_whoosh"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ShadowBlade",
+   "name": "Shadow Blade",
+   "description": "Slim curved black blade with a crimson edge and shadows curling off its guard",
+   "kind": "dark blade",
+   "soundFolder": "dark_blade",
+   "element": "bleed",
+   "hold": "fist",
+   "file": "3d/ShadowBlade.glb",
+   "size": {
+    "width": 0.17,
+    "height": 1.305,
+    "length": 0.256
+   },
+   "bboxMin": [
+    -0.083,
+    -0.165,
+    -0.128
+   ],
+   "bboxMax": [
+    0.087,
+    1.14,
+    0.128
+   ],
+   "triangles": 5252,
+   "meshes": 8,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.14,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      1.14,
+      -0.11
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      1.14,
+      -0.11
+     ],
+     "direction": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "ShadowBlade_wisps",
+    "ShadowBlade_ring",
+    "ShadowBlade_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "unsheathe"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "sheathe"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.56,
+     "sounds": [
+      "swing"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.7,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit",
+      "slash"
+     ]
+    },
+    {
+     "name": "DarkRing",
+     "seconds": 1,
+     "sounds": [
+      "dark_ring"
+     ]
+    },
+    {
+     "name": "Shade",
+     "seconds": 4,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "StringOrb",
+   "name": "Puppet String Orb",
+   "description": "Wooden puppet head hung from a control bar by glowing strings, with a jaw that snaps",
+   "kind": "orb",
+   "soundFolder": "orb",
+   "element": "shock",
+   "hold": "palm",
+   "file": "3d/StringOrb.glb",
+   "size": {
+    "width": 0.243,
+    "height": 0.309,
+    "length": 0.243
+   },
+   "bboxMin": [
+    -0.121,
+    0.082,
+    -0.121
+   ],
+   "bboxMax": [
+    0.122,
+    0.391,
+    0.121
+   ],
+   "triangles": 8990,
+   "meshes": 16,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.17,
+      0.11
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "orb_centre",
+     "position": [
+      0,
+      0.17,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "StringOrb_orb",
+    "StringOrb_jaw",
+    "StringOrb_bar",
+    "StringOrb_strings",
+    "StringOrb_zaps",
+    "StringOrb_power",
+    "StringOrb_bolt"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.7,
+     "sounds": [
+      "magic_bolt",
+      "cast"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge_swell"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.88,
+     "sounds": [
+      "burst"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "Hum",
+     "seconds": 4,
+     "loop": true,
+     "idle": true,
+     "sounds": [
+      "hum_loop"
+     ]
+    },
+    {
+     "name": "Fizzle",
+     "seconds": 0.9,
+     "sounds": [
+      "fizzle"
+     ]
+    },
+    {
+     "name": "JawSnap",
+     "seconds": 0.5,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "CrownOrb",
+   "name": "Crown Orb",
+   "description": "Royal ball of night sky full of stars, wearing a golden crown",
+   "kind": "orb",
+   "soundFolder": "orb",
+   "element": "void",
+   "hold": "palm",
+   "file": "3d/CrownOrb.glb",
+   "size": {
+    "width": 0.3,
+    "height": 0.279,
+    "length": 0.3
+   },
+   "bboxMin": [
+    -0.15,
+    0.042,
+    -0.15
+   ],
+   "bboxMax": [
+    0.15,
+    0.321,
+    0.15
+   ],
+   "triangles": 8786,
+   "meshes": 13,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.17,
+      0.116
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "orb_centre",
+     "position": [
+      0,
+      0.17,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "CrownOrb_orb",
+    "CrownOrb_sky",
+    "CrownOrb_crown",
+    "CrownOrb_moons",
+    "CrownOrb_power",
+    "CrownOrb_bolt"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.7,
+     "sounds": [
+      "magic_bolt",
+      "cast"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge_swell"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.88,
+     "sounds": [
+      "burst"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "Hum",
+     "seconds": 6,
+     "loop": true,
+     "idle": true,
+     "sounds": [
+      "hum_loop"
+     ]
+    },
+    {
+     "name": "Fizzle",
+     "seconds": 0.9,
+     "sounds": [
+      "fizzle"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PlagueMedkit",
+   "name": "Plague Medkit",
+   "description": "Dark leather doctor's case with a beaked mask on the front and green vials inside",
+   "kind": "medkit",
+   "soundFolder": "medkit",
+   "element": "toxin",
+   "hold": "handle",
+   "file": "3d/PlagueMedkit.glb",
+   "size": {
+    "width": 0.308,
+    "height": 0.25,
+    "length": 0.208
+   },
+   "bboxMin": [
+    -0.154,
+    -0.238,
+    -0.064
+   ],
+   "bboxMax": [
+    0.154,
+    0.012,
+    0.144
+   ],
+   "triangles": 10520,
+   "meshes": 25,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      -0.13,
+      0.08
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "view": [
+    28,
+    14
+   ],
+   "parts": [
+    "PlagueMedkit_lid",
+    "PlagueMedkit_latch",
+    "PlagueMedkit_roll",
+    "PlagueMedkit_strip",
+    "PlagueMedkit_can",
+    "PlagueMedkit_mist",
+    "PlagueMedkit_heal",
+    "PlagueMedkit_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.7,
+     "sounds": [
+      "spray"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.88,
+     "sounds": [
+      "charged_release",
+      "heal"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "LatchOpen",
+     "seconds": 0.6,
+     "holdsLastPose": true,
+     "sounds": [
+      "latch_open"
+     ]
+    },
+    {
+     "name": "LatchClose",
+     "seconds": 0.6,
+     "sounds": []
+    },
+    {
+     "name": "Bandage",
+     "seconds": 1.6,
+     "holdsLastPose": true,
+     "sounds": [
+      "bandage"
+     ]
+    },
+    {
+     "name": "Spray",
+     "seconds": 1.2,
+     "holdsLastPose": true,
+     "sounds": [
+      "spray"
+     ]
+    },
+    {
+     "name": "Heal",
+     "seconds": 1.3,
+     "sounds": [
+      "heal"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TeslaBlaster",
+   "name": "Tesla Blaster",
+   "description": "Home-made lightning cannon: a boiler tank, glowing radio tubes, hoses and a claw round a sparking ball",
+   "kind": "blaster",
+   "soundFolder": "blaster",
+   "element": "shock",
+   "hold": "fist",
+   "file": "3d/TeslaBlaster.glb",
+   "twoHands": true,
+   "size": {
+    "width": 0.24,
+    "height": 0.33,
+    "length": 0.532
+   },
+   "bboxMin": [
+    -0.12,
+    -0.068,
+    -0.169
+   ],
+   "bboxMax": [
+    0.12,
+    0.262,
+    0.363
+   ],
+   "triangles": 13596,
+   "meshes": 28,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.132,
+      0.37
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip2",
+     "position": [
+      0,
+      0.06,
+      0.1
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "TeslaBlaster_tube0",
+    "TeslaBlaster_tube1",
+    "TeslaBlaster_tube2",
+    "TeslaBlaster_ball",
+    "TeslaBlaster_claw",
+    "TeslaBlaster_lever",
+    "TeslaBlaster_trigger",
+    "TeslaBlaster_lid",
+    "TeslaBlaster_steam",
+    "TeslaBlaster_flash",
+    "TeslaBlaster_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.36,
+     "sounds": [
+      "zap_shot"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.5,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.26,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "PowerUp",
+     "seconds": 1.1,
+     "sounds": [
+      "power_up"
+     ]
+    },
+    {
+     "name": "ChargeHum",
+     "seconds": 0.8,
+     "loop": true,
+     "sounds": [
+      "charge_hum"
+     ]
+    },
+    {
+     "name": "Overheat",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "overheat"
+     ]
+    },
+    {
+     "name": "Vent",
+     "seconds": 1.1,
+     "sounds": [
+      "vent"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "HellBlade",
+   "name": "Hell Blade",
+   "description": "Huge jagged black sword split by lava, with horns, a living eye in its guard and fire on its back",
+   "kind": "dark blade",
+   "soundFolder": "dark_blade",
+   "element": "burn",
+   "hold": "fist",
+   "file": "3d/HellBlade.glb",
+   "twoHands": true,
+   "size": {
+    "width": 0.086,
+    "height": 1.565,
+    "length": 0.411
+   },
+   "bboxMin": [
+    -0.043,
+    -0.265,
+    -0.206
+   ],
+   "bboxMax": [
+    0.043,
+    1.3,
+    0.206
+   ],
+   "triangles": 7092,
+   "meshes": 14,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.2,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      1.3,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      1.3,
+      0
+     ],
+     "direction": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "grip2",
+     "position": [
+      0,
+      -0.13,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "HellBlade_pupilR",
+    "HellBlade_pupilL",
+    "HellBlade_fire",
+    "HellBlade_ring",
+    "HellBlade_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "unsheathe"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "sheathe"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 1,
+     "sounds": [
+      "swing"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 1.2,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit",
+      "slash"
+     ]
+    },
+    {
+     "name": "DarkRing",
+     "seconds": 1,
+     "sounds": [
+      "dark_ring"
+     ]
+    },
+    {
+     "name": "Burn",
+     "seconds": 1.5,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "WeaveOrb",
+   "name": "Weave Orb",
+   "description": "Heavy glowing core inside golden bands that weave over and under each other",
+   "kind": "orb",
+   "soundFolder": "orb",
+   "element": "void",
+   "hold": "palm",
+   "file": "3d/WeaveOrb.glb",
+   "size": {
+    "width": 0.282,
+    "height": 0.218,
+    "length": 0.246
+   },
+   "bboxMin": [
+    -0.141,
+    0.061,
+    -0.123
+   ],
+   "bboxMax": [
+    0.141,
+    0.279,
+    0.123
+   ],
+   "triangles": 6116,
+   "meshes": 13,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.17,
+      0.119
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "orb_centre",
+     "position": [
+      0,
+      0.17,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "WeaveOrb_orb",
+    "WeaveOrb_core",
+    "WeaveOrb_band0",
+    "WeaveOrb_band1",
+    "WeaveOrb_band2",
+    "WeaveOrb_bobs",
+    "WeaveOrb_power",
+    "WeaveOrb_bolt"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.7,
+     "sounds": [
+      "magic_bolt",
+      "cast"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge_swell"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.88,
+     "sounds": [
+      "burst"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "Hum",
+     "seconds": 6,
+     "loop": true,
+     "idle": true,
+     "sounds": [
+      "hum_loop"
+     ]
+    },
+    {
+     "name": "Fizzle",
+     "seconds": 0.9,
+     "sounds": [
+      "fizzle"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "RocketFists",
+   "name": "Rocket Fists",
+   "description": "Enormous rusted iron fists with spiked knuckles and burning rocket engines",
+   "kind": "mecha fists",
+   "soundFolder": "mecha_fists",
+   "element": "shock",
+   "hold": "worn",
+   "file": "3d/RocketFists.glb",
+   "pair": true,
+   "size": {
+    "width": 0.774,
+    "height": 0.282,
+    "length": 0.825
+   },
+   "bboxMin": [
+    -0.387,
+    -0.141,
+    -0.682
+   ],
+   "bboxMax": [
+    0.387,
+    0.141,
+    0.143
+   ],
+   "triangles": 25888,
+   "meshes": 52,
+   "sockets": [
+    {
+     "name": "muzzle_R",
+     "position": [
+      -0.28,
+      0,
+      0.15
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_base_R",
+     "position": [
+      -0.28,
+      0.09,
+      0.09
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip_R",
+     "position": [
+      -0.28,
+      -0.09,
+      0.09
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle_L",
+     "position": [
+      0.28,
+      0,
+      0.15
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_base_L",
+     "position": [
+      0.28,
+      0.09,
+      0.09
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip_L",
+     "position": [
+      0.28,
+      -0.09,
+      0.09
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip_R",
+     "position": [
+      -0.28,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip_L",
+     "position": [
+      0.28,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "RocketFists_fist_R",
+    "RocketFists_fingers_R",
+    "RocketFists_tips_R",
+    "RocketFists_jet_R",
+    "RocketFists_engine_R",
+    "RocketFists_pistonB_R",
+    "RocketFists_pistonA_R",
+    "RocketFists_steam_R",
+    "RocketFists_power_R",
+    "RocketFists_impact_R",
+    "RocketFists_fist_L",
+    "RocketFists_fingers_L",
+    "RocketFists_tips_L",
+    "RocketFists_jet_L",
+    "RocketFists_engine_L",
+    "RocketFists_pistonB_L",
+    "RocketFists_pistonA_L",
+    "RocketFists_steam_L",
+    "RocketFists_power_L",
+    "RocketFists_impact_L"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.62,
+     "sounds": [
+      "metal_punch"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.78,
+     "sounds": [
+      "rocket_punch"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "AttackLeft",
+     "seconds": 0.62,
+     "sounds": [
+      "metal_punch"
+     ]
+    },
+    {
+     "name": "ServoWhir",
+     "seconds": 1.1,
+     "sounds": [
+      "servo_whir"
+     ]
+    },
+    {
+     "name": "SteamHiss",
+     "seconds": 1,
+     "sounds": [
+      "steam_hiss"
+     ]
+    },
+    {
+     "name": "RocketPunch",
+     "seconds": 1.5,
+     "sounds": [
+      "rocket_punch"
+     ]
+    },
+    {
+     "name": "Burn",
+     "seconds": 0.8,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "ClockworkPistol",
+   "name": "Clockwork Pistol",
+   "description": "Silver duelling pistol run by open clockwork, with a clock on its side and an ice crystal in the barrel",
+   "kind": "pistol",
+   "soundFolder": "pistol",
+   "element": "chill",
+   "hold": "fist",
+   "file": "3d/ClockworkPistol.glb",
+   "size": {
+    "width": 0.042,
+    "height": 0.222,
+    "length": 0.412
+   },
+   "bboxMin": [
+    -0.021,
+    -0.079,
+    -0.092
+   ],
+   "bboxMax": [
+    0.021,
+    0.143,
+    0.32
+   ],
+   "triangles": 8104,
+   "meshes": 23,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.095,
+      0.302
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "eject",
+     "position": [
+      -0.02,
+      0.112,
+      0.06
+     ],
+     "direction": [
+      -0.928,
+      0.371,
+      0
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "ClockworkPistol_trigger",
+    "ClockworkPistol_minute",
+    "ClockworkPistol_hour",
+    "ClockworkPistol_gear",
+    "ClockworkPistol_gear2",
+    "ClockworkPistol_key",
+    "ClockworkPistol_hammer",
+    "ClockworkPistol_shell",
+    "ClockworkPistol_flash",
+    "ClockworkPistol_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.36,
+     "sounds": [
+      "shot"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.5,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.26,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "Tick",
+     "seconds": 12,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    },
+    {
+     "name": "Cock",
+     "seconds": 0.3,
+     "holdsLastPose": true,
+     "sounds": [
+      "cock"
+     ]
+    },
+    {
+     "name": "ShellDrop",
+     "seconds": 0.55,
+     "sounds": [
+      "shell_drop"
+     ]
+    },
+    {
+     "name": "Reload",
+     "seconds": 1.5,
+     "sounds": [
+      "reload"
+     ]
+    },
+    {
+     "name": "EmptyClick",
+     "seconds": 0.24,
+     "sounds": [
+      "empty_click"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "HiveOrb",
+   "name": "Hive Orb",
+   "description": "Honeycomb ball dripping with green glow, guarded by wasps that never stop circling",
+   "kind": "orb",
+   "soundFolder": "orb",
+   "element": "toxin",
+   "hold": "palm",
+   "file": "3d/HiveOrb.glb",
+   "size": {
+    "width": 0.328,
+    "height": 0.221,
+    "length": 0.309
+   },
+   "bboxMin": [
+    -0.15,
+    0.051,
+    -0.158
+   ],
+   "bboxMax": [
+    0.178,
+    0.271,
+    0.151
+   ],
+   "triangles": 10560,
+   "meshes": 14,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.17,
+      0.116
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "orb_centre",
+     "position": [
+      0,
+      0.17,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "HiveOrb_orb",
+    "HiveOrb_waspsA",
+    "HiveOrb_waspsB",
+    "HiveOrb_wingsA",
+    "HiveOrb_wingsB",
+    "HiveOrb_power",
+    "HiveOrb_bolt"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.7,
+     "sounds": [
+      "magic_bolt",
+      "cast"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge_swell"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.88,
+     "sounds": [
+      "burst"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "Hum",
+     "seconds": 3,
+     "loop": true,
+     "idle": true,
+     "sounds": [
+      "hum_loop"
+     ]
+    },
+    {
+     "name": "Fizzle",
+     "seconds": 0.9,
+     "sounds": [
+      "fizzle"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "FrostStaff",
+   "name": "Frost Staff",
+   "description": "Silver staff with a crown of ice shards round a spinning snowflake",
+   "kind": "staff",
+   "soundFolder": "staff",
+   "element": "chill",
+   "hold": "fist",
+   "file": "3d/FrostStaff.glb",
+   "twoHands": true,
+   "size": {
+    "width": 0.39,
+    "height": 2.123,
+    "length": 0.429
+   },
+   "bboxMin": [
+    -0.194,
+    -0.94,
+    -0.214
+   ],
+   "bboxMax": [
+    0.195,
+    1.183,
+    0.214
+   ],
+   "triangles": 8832,
+   "meshes": 11,
+   "sockets": [
+    {
+     "name": "grip2",
+     "position": [
+      0,
+      -0.34,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      1.13,
+      0
+     ],
+     "direction": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.78,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      1.15,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "FrostStaff_flake",
+    "FrostStaff_spikes",
+    "FrostStaff_snow",
+    "FrostStaff_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.8,
+     "sounds": [
+      "cast"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge_swell"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.99,
+     "sounds": [
+      "burst",
+      "frost_crack"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit",
+      "frost_crack"
+     ]
+    },
+    {
+     "name": "Tap",
+     "seconds": 0.6,
+     "sounds": [
+      "tap"
+     ]
+    },
+    {
+     "name": "FrostCrack",
+     "seconds": 1,
+     "sounds": [
+      "frost_crack"
+     ]
+    },
+    {
+     "name": "Glow",
+     "seconds": 5,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "TideTrident",
+   "name": "Tide Trident",
+   "description": "Silver trident on a sea-green shaft, with coral, a pearl and a ring of water that follows it",
+   "kind": "trident",
+   "soundFolder": "trident",
+   "element": "soak",
+   "hold": "fist",
+   "file": "3d/TideTrident.glb",
+   "twoHands": true,
+   "size": {
+    "width": 0.493,
+    "height": 2.396,
+    "length": 0.493
+   },
+   "bboxMin": [
+    -0.252,
+    -0.98,
+    -0.254
+   ],
+   "bboxMax": [
+    0.24,
+    1.416,
+    0.238
+   ],
+   "triangles": 10754,
+   "meshes": 11,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.9,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      1.41,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      1.41,
+      0
+     ],
+     "direction": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "grip2",
+     "position": [
+      0,
+      0.46,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "TideTrident_ring",
+    "TideTrident_splash",
+    "TideTrident_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.75,
+     "sounds": [
+      "thrust"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.98,
+     "sounds": [
+      "charged_release",
+      "pierce",
+      "water_splash"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit",
+      "pierce"
+     ]
+    },
+    {
+     "name": "Spin",
+     "seconds": 0.8,
+     "sounds": [
+      "spin"
+     ]
+    },
+    {
+     "name": "WaterSplash",
+     "seconds": 0.8,
+     "sounds": [
+      "water_splash"
+     ]
+    },
+    {
+     "name": "Flow",
+     "seconds": 3,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "AshCenser",
+   "name": "Ash Censer",
+   "description": "Cracked clay fire pot hung on hide straps, with bones, red feathers and glowing coals",
+   "kind": "holy censer",
+   "soundFolder": "holy_censer",
+   "element": "burn",
+   "hold": "fist",
+   "file": "3d/AshCenser.glb",
+   "size": {
+    "width": 0.155,
+    "height": 0.567,
+    "length": 0.155
+   },
+   "bboxMin": [
+    -0.078,
+    -0.531,
+    -0.078
+   ],
+   "bboxMax": [
+    0.077,
+    0.036,
+    0.078
+   ],
+   "triangles": 9860,
+   "meshes": 17,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      -0.36,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      -0.31,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      -0.43,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "AshCenser_heal",
+    "AshCenser_swing",
+    "AshCenser_charms",
+    "AshCenser_smoke",
+    "AshCenser_pulse",
+    "AshCenser_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.7,
+     "sounds": [
+      "chain_swing"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.88,
+     "sounds": [
+      "holy_pulse"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit",
+      "chain_rattle"
+     ]
+    },
+    {
+     "name": "Swing",
+     "seconds": 2,
+     "loop": true,
+     "sounds": [
+      "chain_swing"
+     ]
+    },
+    {
+     "name": "Smoke",
+     "seconds": 2.5,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    },
+    {
+     "name": "ChainRattle",
+     "seconds": 0.7,
+     "sounds": [
+      "chain_rattle"
+     ]
+    },
+    {
+     "name": "Chime",
+     "seconds": 0.8,
+     "sounds": [
+      "chime"
+     ]
+    },
+    {
+     "name": "HolyPulse",
+     "seconds": 0.9,
+     "sounds": [
+      "holy_pulse"
+     ]
+    },
+    {
+     "name": "Heal",
+     "seconds": 1.3,
+     "sounds": [
+      "heal"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "SoulHammer",
+   "name": "Soul Hammer",
+   "description": "Smith's war hammer with a black anvil head, molten runes and a soul burning in its heart",
+   "kind": "forge hammer",
+   "soundFolder": "forge_hammer",
+   "element": "burn",
+   "hold": "fist",
+   "file": "3d/SoulHammer.glb",
+   "twoHands": true,
+   "size": {
+    "width": 0.24,
+    "height": 1.395,
+    "length": 0.428
+   },
+   "bboxMin": [
+    -0.12,
+    -0.5,
+    -0.214
+   ],
+   "bboxMax": [
+    0.12,
+    0.895,
+    0.214
+   ],
+   "triangles": 8080,
+   "meshes": 14,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.6,
+      0.15
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      0.84,
+      0.15
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.72,
+      0.215
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip2",
+     "position": [
+      0,
+      -0.32,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "SoulHammer_soul",
+    "SoulHammer_chain",
+    "SoulHammer_embers",
+    "SoulHammer_wave",
+    "SoulHammer_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 1.05,
+     "sounds": [
+      "heavy_swing"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 1.26,
+     "sounds": [
+      "charged_release",
+      "ground_slam",
+      "ember_burst"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit",
+      "anvil_clang"
+     ]
+    },
+    {
+     "name": "GroundSlam",
+     "seconds": 1.2,
+     "sounds": [
+      "ground_slam",
+      "ember_burst"
+     ]
+    },
+    {
+     "name": "EmberBurst",
+     "seconds": 0.6,
+     "sounds": [
+      "ember_burst"
+     ]
+    },
+    {
+     "name": "Smoulder",
+     "seconds": 1.6,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "MirrorKnife",
+   "name": "Mirror Knife",
+   "description": "Knife with a blade of polished mirror, a harlequin grip and a jester cap that jingles",
+   "kind": "knife",
+   "soundFolder": "knife",
+   "element": "bleed",
+   "hold": "fist",
+   "file": "3d/MirrorKnife.glb",
+   "size": {
+    "width": 0.09,
+    "height": 0.502,
+    "length": 0.105
+   },
+   "bboxMin": [
+    -0.045,
+    -0.132,
+    -0.052
+   ],
+   "bboxMax": [
+    0.046,
+    0.37,
+    0.052
+   ],
+   "triangles": 2898,
+   "meshes": 11,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.09,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      0.37,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.37,
+      0
+     ],
+     "direction": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "MirrorKnife_cap",
+    "MirrorKnife_power",
+    "MirrorKnife_twin"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "unsheathe"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "sheathe"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.4,
+     "sounds": [
+      "slash"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.5,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "Stab",
+     "seconds": 0.42,
+     "sounds": [
+      "stab"
+     ]
+    },
+    {
+     "name": "Flick",
+     "seconds": 0.42,
+     "sounds": [
+      "flick"
+     ]
+    },
+    {
+     "name": "Jingle",
+     "seconds": 0.7,
+     "sounds": []
+    },
+    {
+     "name": "MirrorImage",
+     "seconds": 1,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "CyberMedkit",
+   "name": "Cyber Medkit",
+   "description": "White and gold high-tech medkit with a glowing cross that floats off its front",
+   "kind": "medkit",
+   "soundFolder": "medkit",
+   "element": "holy",
+   "hold": "handle",
+   "file": "3d/CyberMedkit.glb",
+   "size": {
+    "width": 0.308,
+    "height": 0.25,
+    "length": 0.154
+   },
+   "bboxMin": [
+    -0.154,
+    -0.236,
+    -0.067
+   ],
+   "bboxMax": [
+    0.154,
+    0.013,
+    0.087
+   ],
+   "triangles": 9052,
+   "meshes": 23,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      -0.13,
+      0.08
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "view": [
+    28,
+    14
+   ],
+   "parts": [
+    "CyberMedkit_holo",
+    "CyberMedkit_lid",
+    "CyberMedkit_latch",
+    "CyberMedkit_roll",
+    "CyberMedkit_strip",
+    "CyberMedkit_can",
+    "CyberMedkit_mist",
+    "CyberMedkit_heal",
+    "CyberMedkit_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.7,
+     "sounds": [
+      "spray"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.88,
+     "sounds": [
+      "charged_release",
+      "heal"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "LatchOpen",
+     "seconds": 0.6,
+     "holdsLastPose": true,
+     "sounds": [
+      "latch_open"
+     ]
+    },
+    {
+     "name": "LatchClose",
+     "seconds": 0.6,
+     "sounds": []
+    },
+    {
+     "name": "Bandage",
+     "seconds": 1.6,
+     "holdsLastPose": true,
+     "sounds": [
+      "bandage"
+     ]
+    },
+    {
+     "name": "Spray",
+     "seconds": 1.2,
+     "holdsLastPose": true,
+     "sounds": [
+      "spray"
+     ]
+    },
+    {
+     "name": "Heal",
+     "seconds": 1.3,
+     "sounds": [
+      "heal"
+     ]
+    },
+    {
+     "name": "Holo",
+     "seconds": 4,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "RustyBlade",
+   "name": "Rusty Blade",
+   "description": "Notched, rust-eaten sword on a hilt made of old bones",
+   "kind": "dark blade",
+   "soundFolder": "dark_blade",
+   "hold": "fist",
+   "file": "3d/RustyBlade.glb",
+   "size": {
+    "width": 0.08,
+    "height": 1.022,
+    "length": 0.231
+   },
+   "bboxMin": [
+    -0.04,
+    -0.232,
+    -0.115
+   ],
+   "bboxMax": [
+    0.04,
+    0.79,
+    0.115
+   ],
+   "triangles": 8232,
+   "meshes": 10,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.12,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      0.79,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.79,
+      0
+     ],
+     "direction": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "RustyBlade_rag",
+    "RustyBlade_ring",
+    "RustyBlade_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "unsheathe"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "sheathe"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.56,
+     "sounds": [
+      "swing"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.58,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit",
+      "slash"
+     ]
+    },
+    {
+     "name": "DarkRing",
+     "seconds": 1,
+     "sounds": [
+      "dark_ring"
+     ]
+    },
+    {
+     "name": "Sway",
+     "seconds": 2,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "BoneHammer",
+   "name": "Bone Hammer",
+   "description": "Giant thigh bone tied to a boulder that wears a horned skull",
+   "kind": "forge hammer",
+   "soundFolder": "forge_hammer",
+   "hold": "fist",
+   "file": "3d/BoneHammer.glb",
+   "twoHands": true,
+   "size": {
+    "width": 0.496,
+    "height": 1.447,
+    "length": 0.591
+   },
+   "bboxMin": [
+    -0.248,
+    -0.468,
+    -0.284
+   ],
+   "bboxMax": [
+    0.248,
+    0.978,
+    0.307
+   ],
+   "triangles": 9956,
+   "meshes": 13,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.62,
+      0.25
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      0.95,
+      0.25
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.78,
+      0.33
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip2",
+     "position": [
+      0,
+      -0.34,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "BoneHammer_charms",
+    "BoneHammer_dust",
+    "BoneHammer_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 1.2,
+     "sounds": [
+      "heavy_swing"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 1.44,
+     "sounds": [
+      "charged_release",
+      "ground_slam"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit",
+      "ground_slam"
+     ]
+    },
+    {
+     "name": "GroundSlam",
+     "seconds": 1.35,
+     "sounds": [
+      "ground_slam"
+     ]
+    },
+    {
+     "name": "Sway",
+     "seconds": 2.2,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "ShardKnife",
+   "name": "Shard Knife",
+   "description": "Raw void crystal tied to a claw, with loose chips floating round its point",
+   "kind": "knife",
+   "soundFolder": "knife",
+   "element": "void",
+   "hold": "fist",
+   "file": "3d/ShardKnife.glb",
+   "size": {
+    "width": 0.082,
+    "height": 0.411,
+    "length": 0.096
+   },
+   "bboxMin": [
+    -0.041,
+    -0.121,
+    -0.037
+   ],
+   "bboxMax": [
+    0.041,
+    0.29,
+    0.059
+   ],
+   "triangles": 2260,
+   "meshes": 7,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.07,
+      0.01
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      0.29,
+      0.02
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.29,
+      0.02
+     ],
+     "direction": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "ShardKnife_chips",
+    "ShardKnife_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "unsheathe"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "sheathe"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.4,
+     "sounds": [
+      "slash"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.5,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "Stab",
+     "seconds": 0.42,
+     "sounds": [
+      "stab"
+     ]
+    },
+    {
+     "name": "Flick",
+     "seconds": 0.42,
+     "sounds": [
+      "flick"
+     ]
+    },
+    {
+     "name": "Hover",
+     "seconds": 4,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "StoneFists",
+   "name": "Void Stone Fists",
+   "description": "Heavy black boulder fists split by glowing violet cracks",
+   "kind": "fists",
+   "soundFolder": "fists",
+   "element": "void",
+   "hold": "worn",
+   "file": "3d/StoneFists.glb",
+   "pair": true,
+   "size": {
+    "width": 0.859,
+    "height": 0.239,
+    "length": 0.575
+   },
+   "bboxMin": [
+    -0.43,
+    -0.11,
+    -0.469
+   ],
+   "bboxMax": [
+    0.43,
+    0.129,
+    0.106
+   ],
+   "triangles": 18012,
+   "meshes": 28,
+   "sockets": [
+    {
+     "name": "muzzle_R",
+     "position": [
+      -0.26,
+      0,
+      0.12
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_base_R",
+     "position": [
+      -0.26,
+      0.09,
+      0.08
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip_R",
+     "position": [
+      -0.26,
+      -0.09,
+      0.08
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle_L",
+     "position": [
+      0.26,
+      0,
+      0.12
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_base_L",
+     "position": [
+      0.26,
+      0.09,
+      0.08
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip_L",
+     "position": [
+      0.26,
+      -0.09,
+      0.08
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip_R",
+     "position": [
+      -0.26,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip_L",
+     "position": [
+      0.26,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "StoneFists_fingers_R",
+    "StoneFists_tips_R",
+    "StoneFists_rubble_R",
+    "StoneFists_power_R",
+    "StoneFists_impact_R",
+    "StoneFists_fingers_L",
+    "StoneFists_tips_L",
+    "StoneFists_rubble_L",
+    "StoneFists_power_L",
+    "StoneFists_impact_L"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.57,
+     "sounds": [
+      "jab",
+      "cloth_swish"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.72,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "AttackLeft",
+     "seconds": 0.57,
+     "sounds": [
+      "jab",
+      "cloth_swish"
+     ]
+    },
+    {
+     "name": "Punch",
+     "seconds": 0.75,
+     "sounds": [
+      "punch"
+     ]
+    },
+    {
+     "name": "Uppercut",
+     "seconds": 0.8,
+     "sounds": [
+      "uppercut"
+     ]
+    },
+    {
+     "name": "KnuckleCrack",
+     "seconds": 0.7,
+     "sounds": [
+      "knuckle_crack"
+     ]
+    },
+    {
+     "name": "GroundSlam",
+     "seconds": 1.1,
+     "sounds": [
+      "ground_slam"
+     ]
+    },
+    {
+     "name": "Drift",
+     "seconds": 5,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "SludgeFlask",
+   "name": "Sludge Flask",
+   "description": "Crude dirty jar of glowing slime that boils over its rim, stopped with a rag",
+   "kind": "potion flask",
+   "soundFolder": "potion_flask",
+   "element": "toxin",
+   "hold": "fist",
+   "file": "3d/SludgeFlask.glb",
+   "size": {
+    "width": 0.196,
+    "height": 0.289,
+    "length": 0.17
+   },
+   "bboxMin": [
+    -0.098,
+    -0.199,
+    -0.085
+   ],
+   "bboxMax": [
+    0.098,
+    0.09,
+    0.085
+   ],
+   "triangles": 12608,
+   "meshes": 20,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      -0.115,
+      0.08
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "SludgeFlask_bottle",
+    "SludgeFlask_liquid",
+    "SludgeFlask_bubbles",
+    "SludgeFlask_cork",
+    "SludgeFlask_fumes",
+    "SludgeFlask_puddle",
+    "SludgeFlask_shards",
+    "SludgeFlask_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge",
+      "slosh"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit",
+      "slosh"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 1.5,
+     "holdsLastPose": true,
+     "sounds": [
+      "throw",
+      "glass_shatter",
+      "acid_sizzle"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 1.7,
+     "holdsLastPose": true,
+     "sounds": [
+      "charged_release",
+      "throw",
+      "glass_shatter",
+      "acid_sizzle"
+     ]
+    },
+    {
+     "name": "Refill",
+     "seconds": 0.5,
+     "sounds": []
+    },
+    {
+     "name": "CorkPop",
+     "seconds": 0.8,
+     "holdsLastPose": true,
+     "sounds": [
+      "cork_pop"
+     ]
+    },
+    {
+     "name": "CorkIn",
+     "seconds": 0.35,
+     "sounds": []
+    },
+    {
+     "name": "Slosh",
+     "seconds": 0.9,
+     "sounds": [
+      "slosh"
+     ]
+    },
+    {
+     "name": "GlassShatter",
+     "seconds": 1.2,
+     "holdsLastPose": true,
+     "sounds": [
+      "glass_shatter",
+      "acid_sizzle"
+     ]
+    },
+    {
+     "name": "Bubble",
+     "seconds": 4,
+     "loop": true,
+     "idle": true,
+     "sounds": [
+      "acid_sizzle"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ToxicCleaver",
+   "name": "Toxic Cleaver",
+   "description": "Oversized butcher blade with saw teeth, bolts and green slime running off it",
+   "kind": "cleaver",
+   "soundFolder": "cleaver",
+   "element": "toxin",
+   "hold": "fist",
+   "file": "3d/ToxicCleaver.glb",
+   "size": {
+    "width": 0.044,
+    "height": 0.674,
+    "length": 0.2
+   },
+   "bboxMin": [
+    -0.022,
+    -0.222,
+    -0.082
+   ],
+   "bboxMax": [
+    0.022,
+    0.452,
+    0.118
+   ],
+   "triangles": 5248,
+   "meshes": 13,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.12,
+      0.05
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      0.45,
+      0.05
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.3,
+      0.118
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "ToxicCleaver_drip0",
+    "ToxicCleaver_drip1",
+    "ToxicCleaver_drip2",
+    "ToxicCleaver_ring",
+    "ToxicCleaver_power"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.77,
+     "sounds": [
+      "chop"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.8,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "meat_thud"
+     ]
+    },
+    {
+     "name": "Drip",
+     "seconds": 2.4,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "Knife",
+   "name": "Knife",
+   "description": "Plain sharp knife with a black handle and three rivets",
+   "kind": "knife",
+   "soundFolder": "knife",
+   "hold": "fist",
+   "file": "3d/Knife.glb",
+   "size": {
+    "width": 0.021,
+    "height": 0.328,
+    "length": 0.048
+   },
+   "bboxMin": [
+    -0.011,
+    -0.066,
+    -0.019
+   ],
+   "bboxMax": [
+    0.011,
+    0.262,
+    0.029
+   ],
+   "triangles": 1184,
+   "meshes": 4,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.07,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      0.26,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.262,
+      0
+     ],
+     "direction": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "unsheathe"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "sheathe"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.4,
+     "sounds": [
+      "slash"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.42,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "Stab",
+     "seconds": 0.42,
+     "sounds": [
+      "stab"
+     ]
+    },
+    {
+     "name": "Flick",
+     "seconds": 0.42,
+     "sounds": [
+      "flick"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Cane",
+   "name": "Cane",
+   "description": "Polished black walking cane with a silver bird of prey for a handle",
+   "kind": "cane",
+   "soundFolder": "cane",
+   "hold": "fist",
+   "file": "3d/Cane.glb",
+   "size": {
+    "width": 0.046,
+    "height": 0.975,
+    "length": 0.132
+   },
+   "bboxMin": [
+    -0.023,
+    -0.842,
+    -0.043
+   ],
+   "bboxMax": [
+    0.023,
+    0.133,
+    0.09
+   ],
+   "triangles": 3508,
+   "meshes": 5,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      -0.4,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      -0.83,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      -0.84,
+      0
+     ],
+     "direction": [
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.5,
+     "sounds": [
+      "swing"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.52,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "thud"
+     ]
+    },
+    {
+     "name": "Twirl",
+     "seconds": 0.8,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "Baton",
+   "name": "Baton",
+   "description": "Black patrol baton with a side handle and a wrist strap",
+   "kind": "baton",
+   "soundFolder": "baton",
+   "hold": "fist",
+   "file": "3d/Baton.glb",
+   "size": {
+    "width": 0.041,
+    "height": 0.694,
+    "length": 0.142
+   },
+   "bboxMin": [
+    -0.021,
+    -0.236,
+    -0.028
+   ],
+   "bboxMax": [
+    0.021,
+    0.458,
+    0.114
+   ],
+   "triangles": 2228,
+   "meshes": 4,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.15,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      0.455,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.458,
+      0
+     ],
+     "direction": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "Baton_strap"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.5,
+     "sounds": [
+      "swing"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.52,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "thud"
+     ]
+    },
+    {
+     "name": "Spin",
+     "seconds": 0.6,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "RollingPin",
+   "name": "Rolling Pin",
+   "description": "Floury wooden rolling pin whose roller really turns",
+   "kind": "rolling pin",
+   "soundFolder": "rolling_pin",
+   "hold": "fist",
+   "file": "3d/RollingPin.glb",
+   "size": {
+    "width": 0.074,
+    "height": 0.666,
+    "length": 0.074
+   },
+   "bboxMin": [
+    -0.037,
+    -0.066,
+    -0.037
+   ],
+   "bboxMax": [
+    0.037,
+    0.6,
+    0.037
+   ],
+   "triangles": 2898,
+   "meshes": 5,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.1,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      0.46,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.27,
+      0.037
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip2",
+     "position": [
+      0,
+      0.53,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "RollingPin_roller"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.5,
+     "sounds": [
+      "swing"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.52,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "thud"
+     ]
+    },
+    {
+     "name": "Roll",
+     "seconds": 0.8,
+     "loop": true,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "Wrench",
+   "name": "Wrench",
+   "description": "Big adjustable wrench with a jaw that opens and closes",
+   "kind": "wrench",
+   "soundFolder": "wrench",
+   "hold": "fist",
+   "file": "3d/Wrench.glb",
+   "size": {
+    "width": 0.027,
+    "height": 0.375,
+    "length": 0.105
+   },
+   "bboxMin": [
+    -0.013,
+    -0.1,
+    -0.054
+   ],
+   "bboxMax": [
+    0.013,
+    0.275,
+    0.052
+   ],
+   "triangles": 4316,
+   "meshes": 6,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.1,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      0.27,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.23,
+      0.05
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "Wrench_jaw",
+    "Wrench_screw"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.5,
+     "sounds": [
+      "swing"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.52,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "thud",
+      "clang"
+     ]
+    },
+    {
+     "name": "Adjust",
+     "seconds": 0.85,
+     "sounds": []
+    },
+    {
+     "name": "Twist",
+     "seconds": 1.1,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "Flashlight",
+   "name": "Flashlight",
+   "description": "Heavy metal flashlight that switches on, with a beam you can show or hide",
+   "kind": "flashlight",
+   "soundFolder": "flashlight",
+   "hold": "fist",
+   "file": "3d/Flashlight.glb",
+   "size": {
+    "width": 0.068,
+    "height": 0.283,
+    "length": 0.068
+   },
+   "bboxMin": [
+    -0.034,
+    -0.1,
+    -0.034
+   ],
+   "bboxMax": [
+    0.034,
+    0.183,
+    0.034
+   ],
+   "triangles": 2980,
+   "meshes": 8,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.05,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      0.18,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.184,
+      0
+     ],
+     "direction": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "Flashlight_switch",
+    "Flashlight_beam"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.5,
+     "sounds": [
+      "swing"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.52,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "thud"
+     ]
+    },
+    {
+     "name": "SwitchOn",
+     "seconds": 0.25,
+     "holdsLastPose": true,
+     "sounds": [
+      "flashlight_click"
+     ]
+    },
+    {
+     "name": "SwitchOff",
+     "seconds": 0.25,
+     "holdsLastPose": true,
+     "sounds": [
+      "flashlight_click"
+     ]
+    },
+    {
+     "name": "Shine",
+     "seconds": 0.4,
+     "holdsLastPose": true,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "MoneyBag",
+   "name": "Money Bag",
+   "description": "Bulging cloth sack tied with rope, with gold coins spilling out of the top",
+   "kind": "money bag",
+   "soundFolder": "money_bag",
+   "hold": "fist",
+   "file": "3d/MoneyBag.glb",
+   "size": {
+    "width": 0.241,
+    "height": 0.36,
+    "length": 0.22
+   },
+   "bboxMin": [
+    -0.121,
+    -0.275,
+    -0.111
+   ],
+   "bboxMax": [
+    0.12,
+    0.085,
+    0.109
+   ],
+   "triangles": 5232,
+   "meshes": 12,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      -0.05,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      -0.27,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      -0.17,
+      0.11
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "MoneyBag_sack",
+    "MoneyBag_coin0",
+    "MoneyBag_coin1",
+    "MoneyBag_coin2",
+    "MoneyBag_coin3",
+    "MoneyBag_coin4",
+    "MoneyBag_coin5"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.56,
+     "sounds": [
+      "swing"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.76,
+     "sounds": [
+      "charged_release",
+      "coin_jingle"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "thud",
+      "coin_jingle"
+     ]
+    },
+    {
+     "name": "CoinJingle",
+     "seconds": 0.75,
+     "sounds": [
+      "coin_jingle"
+     ]
+    },
+    {
+     "name": "Sway",
+     "seconds": 2,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "Gavel",
+   "name": "Gavel",
+   "description": "Judge's gavel in dark red wood with gold bands, and a block to knock on",
+   "kind": "gavel",
+   "soundFolder": "gavel",
+   "hold": "fist",
+   "file": "3d/Gavel.glb",
+   "size": {
+    "width": 0.084,
+    "height": 0.35,
+    "length": 0.176
+   },
+   "bboxMin": [
+    -0.042,
+    -0.108,
+    -0.088
+   ],
+   "bboxMax": [
+    0.042,
+    0.242,
+    0.088
+   ],
+   "triangles": 2512,
+   "meshes": 5,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.12,
+      0.08
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      0.2,
+      0.08
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.2,
+      0.09
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "Gavel_block",
+    "Gavel_ring"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.56,
+     "sounds": [
+      "swing"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.57,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "thud",
+      "gavel_knock"
+     ]
+    },
+    {
+     "name": "GavelKnock",
+     "seconds": 1.3,
+     "sounds": [
+      "gavel_knock"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Shovel",
+   "name": "Shovel",
+   "description": "Digging shovel with a worn steel blade, an ash shaft and a red D-handle",
+   "kind": "shovel",
+   "soundFolder": "shovel",
+   "hold": "fist",
+   "file": "3d/Shovel.glb",
+   "twoHands": true,
+   "size": {
+    "width": 0.216,
+    "height": 1.276,
+    "length": 0.063
+   },
+   "bboxMin": [
+    -0.108,
+    -0.466,
+    -0.04
+   ],
+   "bboxMax": [
+    0.108,
+    0.81,
+    0.023
+   ],
+   "triangles": 3368,
+   "meshes": 5,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.52,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      0.81,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.81,
+      0.03
+     ],
+     "direction": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "grip2",
+     "position": [
+      0,
+      0.28,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "Shovel_dirt"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.62,
+     "sounds": [
+      "swing"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.64,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "thud",
+      "clang"
+     ]
+    },
+    {
+     "name": "Dig",
+     "seconds": 1.45,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "Cleaver",
+   "name": "Cleaver",
+   "description": "Heavy kitchen cleaver with a square steel blade and an oak handle",
+   "kind": "cleaver",
+   "soundFolder": "cleaver",
+   "hold": "fist",
+   "file": "3d/Cleaver.glb",
+   "size": {
+    "width": 0.026,
+    "height": 0.32,
+    "length": 0.11
+   },
+   "bboxMin": [
+    -0.013,
+    -0.074,
+    -0.032
+   ],
+   "bboxMax": [
+    0.013,
+    0.246,
+    0.078
+   ],
+   "triangles": 1432,
+   "meshes": 6,
+   "sockets": [
+    {
+     "name": "trail_base",
+     "position": [
+      0,
+      0.08,
+      0.03
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "trail_tip",
+     "position": [
+      0,
+      0.245,
+      0.03
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.16,
+      0.078
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.56,
+     "sounds": [
+      "chop"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.57,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.36,
+     "sounds": [
+      "meat_thud"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TommyGun",
+   "name": "Tommy Gun",
+   "description": "Gangster-era machine gun with a round drum, a ribbed barrel and a wooden stock",
+   "kind": "tommy gun",
+   "soundFolder": "tommy_gun",
+   "hold": "fist",
+   "file": "3d/TommyGun.glb",
+   "twoHands": true,
+   "size": {
+    "width": 0.078,
+    "height": 0.234,
+    "length": 0.924
+   },
+   "bboxMin": [
+    -0.039,
+    -0.066,
+    -0.354
+   ],
+   "bboxMax": [
+    0.039,
+    0.169,
+    0.57
+   ],
+   "triangles": 9924,
+   "meshes": 26,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.108,
+      0.572
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "eject",
+     "position": [
+      -0.024,
+      0.118,
+      0.07
+     ],
+     "direction": [
+      -0.894,
+      0.447,
+      0
+     ]
+    },
+    {
+     "name": "grip2",
+     "position": [
+      0,
+      0.02,
+      0.334
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "TommyGun_trigger",
+    "TommyGun_drum",
+    "TommyGun_bolt",
+    "TommyGun_shell0",
+    "TommyGun_shell1",
+    "TommyGun_shell2",
+    "TommyGun_shell3",
+    "TommyGun_shell4",
+    "TommyGun_shell5",
+    "TommyGun_flash"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.36,
+     "sounds": [
+      "shot",
+      "burst_fire"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge",
+      "cock"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.26,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 1,
+     "sounds": [
+      "charged_release",
+      "burst_fire",
+      "shell_rain"
+     ]
+    },
+    {
+     "name": "Cock",
+     "seconds": 0.4,
+     "sounds": [
+      "cock"
+     ]
+    },
+    {
+     "name": "BurstFire",
+     "seconds": 0.54,
+     "loop": true,
+     "sounds": [
+      "burst_fire"
+     ]
+    },
+    {
+     "name": "ShellRain",
+     "seconds": 1,
+     "sounds": [
+      "shell_rain"
+     ]
+    },
+    {
+     "name": "Reload",
+     "seconds": 1.6,
+     "sounds": [
+      "reload",
+      "cock"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "FlashCamera",
+   "name": "Flash Camera",
+   "description": "Old press camera held by its flash tube, with folding bellows and a big silver dish",
+   "kind": "flash camera",
+   "soundFolder": "flash_camera",
+   "hold": "fist",
+   "file": "3d/FlashCamera.glb",
+   "size": {
+    "width": 0.281,
+    "height": 0.343,
+    "length": 0.186
+   },
+   "bboxMin": [
+    -0.08,
+    -0.098,
+    -0.043
+   ],
+   "bboxMax": [
+    0.201,
+    0.245,
+    0.142
+   ],
+   "triangles": 6456,
+   "meshes": 21,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.165,
+      0.06
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip2",
+     "position": [
+      0.2,
+      0.045,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "lens",
+     "position": [
+      0.115,
+      0.045,
+      0.145
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "FlashCamera_bulb",
+    "FlashCamera_front",
+    "FlashCamera_fold0",
+    "FlashCamera_fold1",
+    "FlashCamera_fold2",
+    "FlashCamera_fold3",
+    "FlashCamera_fold4",
+    "FlashCamera_winder",
+    "FlashCamera_button",
+    "FlashCamera_flash"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.36,
+     "sounds": [
+      "flash_pop",
+      "shutter"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.5,
+     "sounds": [
+      "charged_release"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.26,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "Shutter",
+     "seconds": 0.3,
+     "sounds": [
+      "shutter"
+     ]
+    },
+    {
+     "name": "FlashPop",
+     "seconds": 0.4,
+     "sounds": [
+      "flash_pop"
+     ]
+    },
+    {
+     "name": "FilmWind",
+     "seconds": 0.9,
+     "sounds": [
+      "film_wind"
+     ]
+    },
+    {
+     "name": "Focus",
+     "seconds": 1,
+     "sounds": []
+    }
+   ]
+  },
+  {
+   "id": "HellfireGun",
+   "name": "Hellfire Gun",
+   "description": "Hand-cranked volley gun of black iron with a demon mouth, burning in a dark red aura",
+   "kind": "hellfire heavy gun",
+   "soundFolder": "hellfire",
+   "element": "burn",
+   "hold": "fist",
+   "file": "3d/HellfireGun.glb",
+   "twoHands": true,
+   "secret": true,
+   "size": {
+    "width": 0.323,
+    "height": 0.491,
+    "length": 0.835
+   },
+   "bboxMin": [
+    -0.161,
+    -0.073,
+    -0.125
+   ],
+   "bboxMax": [
+    0.162,
+    0.418,
+    0.71
+   ],
+   "triangles": 12778,
+   "meshes": 20,
+   "sockets": [
+    {
+     "name": "muzzle",
+     "position": [
+      0,
+      0.17,
+      0.72
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip2",
+     "position": [
+      0,
+      0.316,
+      0.155
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "crank_hand",
+     "position": [
+      -0.125,
+      0.066,
+      -0.04
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "grip",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "parts": [
+    "HellfireGun_trigger",
+    "HellfireGun_barrels",
+    "HellfireGun_crank",
+    "HellfireGun_aura",
+    "HellfireGun_burst"
+   ],
+   "animations": [
+    {
+     "name": "Draw",
+     "seconds": 0.55,
+     "sounds": [
+      "draw"
+     ]
+    },
+    {
+     "name": "Holster",
+     "seconds": 0.55,
+     "holdsLastPose": true,
+     "sounds": [
+      "holster"
+     ]
+    },
+    {
+     "name": "Attack",
+     "seconds": 0.47,
+     "sounds": [
+      "shot",
+      "flame_burst"
+     ]
+    },
+    {
+     "name": "Charge",
+     "seconds": 1,
+     "holdsLastPose": true,
+     "sounds": [
+      "charge",
+      "spin_up"
+     ]
+    },
+    {
+     "name": "ChargedRelease",
+     "seconds": 0.65,
+     "sounds": [
+      "charged_release",
+      "flame_burst"
+     ]
+    },
+    {
+     "name": "Hit",
+     "seconds": 0.26,
+     "sounds": [
+      "hit"
+     ]
+    },
+    {
+     "name": "Burn",
+     "seconds": 1.6,
+     "loop": true,
+     "idle": true,
+     "sounds": []
+    },
+    {
+     "name": "SpinUp",
+     "seconds": 1.4,
+     "holdsLastPose": true,
+     "sounds": [
+      "spin_up"
+     ]
+    },
+    {
+     "name": "RoarLoop",
+     "seconds": 0.8,
+     "loop": true,
+     "sounds": [
+      "roar_loop"
+     ]
+    },
+    {
+     "name": "FlameBurst",
+     "seconds": 0.6,
+     "sounds": [
+      "flame_burst"
+     ]
+    },
+    {
+     "name": "SpinDown",
+     "seconds": 1.6,
+     "sounds": [
+      "spin_down"
+     ]
+    }
+   ]
+  }
+ ]
+}
