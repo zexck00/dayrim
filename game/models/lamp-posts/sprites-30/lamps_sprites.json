@@ -1,0 +1,231 @@
+{
+ "pixels_per_metre": 80,
+ "note": "Draw back, then the flame (base centre at the socket pixel, clipped to mask), then front.",
+ "lamps": [
+  {
+   "id": "OldTown",
+   "name": "Old Town",
+   "post": "Straight fluted iron post with a ladder rest",
+   "lamp": "Four-pane square lantern with a pyramid roof",
+   "width": 160,
+   "height": 300,
+   "ground_row": 296,
+   "image": "OldTown.png",
+   "back": "OldTown_back.png",
+   "front": "OldTown_front.png",
+   "mask": "OldTown_mask.png",
+   "flame_size": "half",
+   "enclosed": true,
+   "sockets": [
+    {
+     "name": "flame_socket",
+     "x": 80,
+     "y": 73
+    }
+   ]
+  },
+  {
+   "id": "ShepherdsCrook",
+   "name": "Shepherd's Crook",
+   "post": "Post that curls over into a hook",
+   "lamp": "Bell-shaped lantern hanging on a chain",
+   "width": 160,
+   "height": 300,
+   "ground_row": 296,
+   "image": "ShepherdsCrook.png",
+   "back": "ShepherdsCrook_back.png",
+   "front": "ShepherdsCrook_front.png",
+   "mask": "ShepherdsCrook_mask.png",
+   "flame_size": "half",
+   "enclosed": true,
+   "sockets": [
+    {
+     "name": "flame_socket",
+     "x": 107,
+     "y": 136
+    }
+   ]
+  },
+  {
+   "id": "TwistedVine",
+   "name": "Twisted Vine",
+   "post": "Twisted bronze post with a climbing vine",
+   "lamp": "Round glass globe with a crown",
+   "width": 160,
+   "height": 300,
+   "ground_row": 296,
+   "image": "TwistedVine.png",
+   "back": "TwistedVine_back.png",
+   "front": "TwistedVine_front.png",
+   "mask": "TwistedVine_mask.png",
+   "flame_size": "half",
+   "enclosed": true,
+   "sockets": [
+    {
+     "name": "flame_socket",
+     "x": 80,
+     "y": 75
+    }
+   ]
+  },
+  {
+   "id": "GnarledStaff",
+   "name": "Gnarled Staff",
+   "post": "Crooked wooden staff with roots and knots",
+   "lamp": "Four wooden claws cradling an open flame",
+   "width": 160,
+   "height": 300,
+   "ground_row": 296,
+   "image": "GnarledStaff.png",
+   "back": "GnarledStaff_back.png",
+   "front": "GnarledStaff_front.png",
+   "mask": "GnarledStaff_mask.png",
+   "flame_size": "half",
+   "enclosed": false,
+   "sockets": [
+    {
+     "name": "flame_socket",
+     "x": 78,
+     "y": 80
+    }
+   ]
+  },
+  {
+   "id": "GrandBoulevard",
+   "name": "Grand Boulevard",
+   "post": "Tall post with a scrolled double arm",
+   "lamp": "Two small hexagonal lanterns hanging from the arms",
+   "width": 160,
+   "height": 300,
+   "ground_row": 296,
+   "image": "GrandBoulevard.png",
+   "back": "GrandBoulevard_back.png",
+   "front": "GrandBoulevard_front.png",
+   "mask": "GrandBoulevard_mask.png",
+   "flame_size": "half",
+   "enclosed": true,
+   "sockets": [
+    {
+     "name": "flame_socket_L",
+     "x": 37,
+     "y": 106
+    },
+    {
+     "name": "flame_socket_R",
+     "x": 122,
+     "y": 106
+    }
+   ]
+  },
+  {
+   "id": "AncientBrazier",
+   "name": "Ancient Brazier",
+   "post": "Chunky column of stacked stone blocks",
+   "lamp": "Wide iron brazier bowl full of coals",
+   "width": 160,
+   "height": 300,
+   "ground_row": 296,
+   "image": "AncientBrazier.png",
+   "back": "AncientBrazier_back.png",
+   "front": "AncientBrazier_front.png",
+   "mask": "AncientBrazier_mask.png",
+   "flame_size": "full",
+   "enclosed": false,
+   "sockets": [
+    {
+     "name": "flame_socket",
+     "x": 80,
+     "y": 127
+    }
+   ]
+  },
+  {
+   "id": "SwanNeck",
+   "name": "Swan Neck",
+   "post": "S-curved copper post ending in a swan head",
+   "lamp": "Hanging oil lamp with a wide shade and glass chimney",
+   "width": 160,
+   "height": 300,
+   "ground_row": 296,
+   "image": "SwanNeck.png",
+   "back": "SwanNeck_back.png",
+   "front": "SwanNeck_front.png",
+   "mask": "SwanNeck_mask.png",
+   "flame_size": "half",
+   "enclosed": true,
+   "sockets": [
+    {
+     "name": "flame_socket",
+     "x": 104,
+     "y": 108
+    }
+   ]
+  },
+  {
+   "id": "BentKnee",
+   "name": "Bent Knee",
+   "post": "Red iron post bent sideways at a bolted hinge",
+   "lamp": "Cylinder lantern inside an iron cage",
+   "width": 160,
+   "height": 300,
+   "ground_row": 296,
+   "image": "BentKnee.png",
+   "back": "BentKnee_back.png",
+   "front": "BentKnee_front.png",
+   "mask": "BentKnee_mask.png",
+   "flame_size": "half",
+   "enclosed": true,
+   "sockets": [
+    {
+     "name": "flame_socket",
+     "x": 61,
+     "y": 76
+    }
+   ]
+  },
+  {
+   "id": "Bamboo",
+   "name": "Bamboo",
+   "post": "Curved bamboo pole with a side branch",
+   "lamp": "Round red paper lantern with a tassel",
+   "width": 160,
+   "height": 300,
+   "ground_row": 296,
+   "image": "Bamboo.png",
+   "back": "Bamboo_back.png",
+   "front": "Bamboo_front.png",
+   "mask": "Bamboo_mask.png",
+   "flame_size": "half",
+   "enclosed": true,
+   "sockets": [
+    {
+     "name": "flame_socket",
+     "x": 103,
+     "y": 134
+    }
+   ]
+  },
+  {
+   "id": "Tulip",
+   "name": "Tulip",
+   "post": "Curving flower stem with broad leaves",
+   "lamp": "Tulip cup of five open petals",
+   "width": 160,
+   "height": 300,
+   "ground_row": 296,
+   "image": "Tulip.png",
+   "back": "Tulip_back.png",
+   "front": "Tulip_front.png",
+   "mask": "Tulip_mask.png",
+   "flame_size": "half",
+   "enclosed": false,
+   "sockets": [
+    {
+     "name": "flame_socket",
+     "x": 80,
+     "y": 78
+    }
+   ]
+  }
+ ]
+}

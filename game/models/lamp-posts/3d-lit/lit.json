@@ -1,0 +1,454 @@
+{
+ "note": "Lit copies: the same models with the Dayrim 3D flame built into each flame_socket. Clips idle, sway, flare and dance loop; relight and the piece's own TurnOn / TurnOff or Light / Snuff are played once.",
+ "pieces": [
+  {
+   "id": "AncientBrazier",
+   "file": "AncientBrazier_lit.glb",
+   "flames": 1,
+   "flame": "inferno",
+   "triangles": 10752,
+   "animations": [
+    {
+     "name": "TurnOn",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "TurnOff",
+     "seconds": 0.55,
+     "loop": false
+    },
+    {
+     "name": "idle",
+     "seconds": 2,
+     "loop": true
+    },
+    {
+     "name": "sway",
+     "seconds": 2.4,
+     "loop": true
+    },
+    {
+     "name": "flare",
+     "seconds": 0.86,
+     "loop": true
+    },
+    {
+     "name": "dance",
+     "seconds": 3.33,
+     "loop": true
+    },
+    {
+     "name": "relight",
+     "seconds": 1.5,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "Bamboo",
+   "file": "Bamboo_lit.glb",
+   "flames": 1,
+   "flame": "inferno",
+   "triangles": 18484,
+   "animations": [
+    {
+     "name": "TurnOn",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "TurnOff",
+     "seconds": 0.55,
+     "loop": false
+    },
+    {
+     "name": "idle",
+     "seconds": 2,
+     "loop": true
+    },
+    {
+     "name": "sway",
+     "seconds": 2.4,
+     "loop": true
+    },
+    {
+     "name": "flare",
+     "seconds": 0.86,
+     "loop": true
+    },
+    {
+     "name": "dance",
+     "seconds": 3.33,
+     "loop": true
+    },
+    {
+     "name": "relight",
+     "seconds": 1.5,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "BentKnee",
+   "file": "BentKnee_lit.glb",
+   "flames": 1,
+   "flame": "inferno",
+   "triangles": 11480,
+   "animations": [
+    {
+     "name": "TurnOn",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "TurnOff",
+     "seconds": 0.55,
+     "loop": false
+    },
+    {
+     "name": "idle",
+     "seconds": 2,
+     "loop": true
+    },
+    {
+     "name": "sway",
+     "seconds": 2.4,
+     "loop": true
+    },
+    {
+     "name": "flare",
+     "seconds": 0.86,
+     "loop": true
+    },
+    {
+     "name": "dance",
+     "seconds": 3.33,
+     "loop": true
+    },
+    {
+     "name": "relight",
+     "seconds": 1.5,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "GnarledStaff",
+   "file": "GnarledStaff_lit.glb",
+   "flames": 1,
+   "flame": "inferno",
+   "triangles": 16288,
+   "animations": [
+    {
+     "name": "TurnOn",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "TurnOff",
+     "seconds": 0.55,
+     "loop": false
+    },
+    {
+     "name": "idle",
+     "seconds": 2,
+     "loop": true
+    },
+    {
+     "name": "sway",
+     "seconds": 2.4,
+     "loop": true
+    },
+    {
+     "name": "flare",
+     "seconds": 0.86,
+     "loop": true
+    },
+    {
+     "name": "dance",
+     "seconds": 3.33,
+     "loop": true
+    },
+    {
+     "name": "relight",
+     "seconds": 1.5,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "GrandBoulevard",
+   "file": "GrandBoulevard_lit.glb",
+   "flames": 2,
+   "flame": "inferno",
+   "triangles": 21264,
+   "animations": [
+    {
+     "name": "TurnOn",
+     "seconds": 0.8,
+     "loop": false
+    },
+    {
+     "name": "TurnOff",
+     "seconds": 0.55,
+     "loop": false
+    },
+    {
+     "name": "idle",
+     "seconds": 2,
+     "loop": true
+    },
+    {
+     "name": "sway",
+     "seconds": 2.4,
+     "loop": true
+    },
+    {
+     "name": "flare",
+     "seconds": 0.86,
+     "loop": true
+    },
+    {
+     "name": "dance",
+     "seconds": 3.33,
+     "loop": true
+    },
+    {
+     "name": "relight",
+     "seconds": 1.5,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "OldTown",
+   "file": "OldTown_lit.glb",
+   "flames": 1,
+   "flame": "inferno",
+   "triangles": 10360,
+   "animations": [
+    {
+     "name": "TurnOn",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "TurnOff",
+     "seconds": 0.55,
+     "loop": false
+    },
+    {
+     "name": "idle",
+     "seconds": 2,
+     "loop": true
+    },
+    {
+     "name": "sway",
+     "seconds": 2.4,
+     "loop": true
+    },
+    {
+     "name": "flare",
+     "seconds": 0.86,
+     "loop": true
+    },
+    {
+     "name": "dance",
+     "seconds": 3.33,
+     "loop": true
+    },
+    {
+     "name": "relight",
+     "seconds": 1.5,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "ShepherdsCrook",
+   "file": "ShepherdsCrook_lit.glb",
+   "flames": 1,
+   "flame": "inferno",
+   "triangles": 14436,
+   "animations": [
+    {
+     "name": "TurnOn",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "TurnOff",
+     "seconds": 0.55,
+     "loop": false
+    },
+    {
+     "name": "idle",
+     "seconds": 2,
+     "loop": true
+    },
+    {
+     "name": "sway",
+     "seconds": 2.4,
+     "loop": true
+    },
+    {
+     "name": "flare",
+     "seconds": 0.86,
+     "loop": true
+    },
+    {
+     "name": "dance",
+     "seconds": 3.33,
+     "loop": true
+    },
+    {
+     "name": "relight",
+     "seconds": 1.5,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "SwanNeck",
+   "file": "SwanNeck_lit.glb",
+   "flames": 1,
+   "flame": "inferno",
+   "triangles": 14176,
+   "animations": [
+    {
+     "name": "TurnOn",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "TurnOff",
+     "seconds": 0.55,
+     "loop": false
+    },
+    {
+     "name": "idle",
+     "seconds": 2,
+     "loop": true
+    },
+    {
+     "name": "sway",
+     "seconds": 2.4,
+     "loop": true
+    },
+    {
+     "name": "flare",
+     "seconds": 0.86,
+     "loop": true
+    },
+    {
+     "name": "dance",
+     "seconds": 3.33,
+     "loop": true
+    },
+    {
+     "name": "relight",
+     "seconds": 1.5,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "Tulip",
+   "file": "Tulip_lit.glb",
+   "flames": 1,
+   "flame": "inferno",
+   "triangles": 16744,
+   "animations": [
+    {
+     "name": "TurnOn",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "TurnOff",
+     "seconds": 0.55,
+     "loop": false
+    },
+    {
+     "name": "idle",
+     "seconds": 2,
+     "loop": true
+    },
+    {
+     "name": "sway",
+     "seconds": 2.4,
+     "loop": true
+    },
+    {
+     "name": "flare",
+     "seconds": 0.86,
+     "loop": true
+    },
+    {
+     "name": "dance",
+     "seconds": 3.33,
+     "loop": true
+    },
+    {
+     "name": "relight",
+     "seconds": 1.5,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "TwistedVine",
+   "file": "TwistedVine_lit.glb",
+   "flames": 1,
+   "flame": "inferno",
+   "triangles": 28288,
+   "animations": [
+    {
+     "name": "TurnOn",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "TurnOff",
+     "seconds": 0.55,
+     "loop": false
+    },
+    {
+     "name": "idle",
+     "seconds": 2,
+     "loop": true
+    },
+    {
+     "name": "sway",
+     "seconds": 2.4,
+     "loop": true
+    },
+    {
+     "name": "flare",
+     "seconds": 0.86,
+     "loop": true
+    },
+    {
+     "name": "dance",
+     "seconds": 3.33,
+     "loop": true
+    },
+    {
+     "name": "relight",
+     "seconds": 1.5,
+     "loop": false
+    }
+   ]
+  }
+ ],
+ "other_flames": {
+  "frost": "frost/<id>_lit_frost.glb",
+  "venom": "venom/<id>_lit_venom.glb",
+  "arcane": "arcane/<id>_lit_arcane.glb",
+  "blossom": "blossom/<id>_lit_blossom.glb",
+  "spirit": "spirit/<id>_lit_spirit.glb",
+  "shadow": "shadow/<id>_lit_shadow.glb",
+  "tide": "tide/<id>_lit_tide.glb"
+ }
+}

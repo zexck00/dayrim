@@ -1,0 +1,173 @@
+{
+ "set": "suns",
+ "title": "Sun",
+ "units": "metres, y up, front faces +Z",
+ "origin": "centre of the piece",
+ "pieces": [
+  {
+   "id": "GoldenSun",
+   "name": "Golden Sun",
+   "description": "Bright midday sun with two rings of pointed rays",
+   "file": "GoldenSun.glb",
+   "size": {
+    "width": 13.4,
+    "height": 13.4,
+    "depth": 7.98
+   },
+   "bboxMin": [
+    -6.7,
+    -6.7,
+    -3.991
+   ],
+   "bboxMax": [
+    6.7,
+    6.7,
+    3.991
+   ],
+   "triangles": 2774,
+   "meshes": 5,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Shine",
+     "seconds": 12,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "SunsetSun",
+   "name": "Sunset Sun",
+   "description": "Low red-orange sun with long flat bands of light",
+   "file": "SunsetSun.glb",
+   "size": {
+    "width": 12.8,
+    "height": 12.8,
+    "depth": 7.98
+   },
+   "bboxMin": [
+    -6.4,
+    -6.4,
+    -3.991
+   ],
+   "bboxMax": [
+    6.4,
+    6.4,
+    3.991
+   ],
+   "triangles": 2760,
+   "meshes": 5,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Shine",
+     "seconds": 12,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "FlareSun",
+   "name": "Flaming Sun",
+   "description": "Wild sun with the round 3D flames burning all over it",
+   "file": "FlareSun.glb",
+   "size": {
+    "width": 13.29,
+    "height": 13.29,
+    "depth": 8.02
+   },
+   "bboxMin": [
+    -6.644,
+    -6.644,
+    -4.029
+   ],
+   "bboxMax": [
+    6.644,
+    6.644,
+    3.991
+   ],
+   "triangles": 16774,
+   "meshes": 5,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Shine",
+     "seconds": 12,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "WinterSun",
+   "name": "Winter Sun",
+   "description": "Pale white-gold sun inside a thin halo",
+   "file": "WinterSun.glb",
+   "size": {
+    "width": 11.88,
+    "height": 11.88,
+    "depth": 6.78
+   },
+   "bboxMin": [
+    -5.94,
+    -5.94,
+    -3.392
+   ],
+   "bboxMax": [
+    5.94,
+    5.94,
+    3.392
+   ],
+   "triangles": 3670,
+   "meshes": 6,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Shine",
+     "seconds": 12,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "EclipseSun",
+   "name": "Eclipse",
+   "description": "Sun hidden behind a black moon, with a ring of white fire; the moon can slide away",
+   "file": "EclipseSun.glb",
+   "size": {
+    "width": 13.29,
+    "height": 12.97,
+    "depth": 8.3
+   },
+   "bboxMin": [
+    -6.549,
+    -6.549,
+    -3.791
+   ],
+   "bboxMax": [
+    6.738,
+    6.419,
+    4.512
+   ],
+   "triangles": 3966,
+   "meshes": 6,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Shine",
+     "seconds": 12,
+     "loop": true
+    },
+    {
+     "name": "MoonLeaves",
+     "seconds": 3,
+     "loop": false
+    },
+    {
+     "name": "MoonCovers",
+     "seconds": 3,
+     "loop": false
+    }
+   ]
+  }
+ ]
+}

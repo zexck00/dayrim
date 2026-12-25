@@ -1,0 +1,13 @@
+{
+ "flame": "inferno",
+ "flame_name": "Inferno Flame",
+ "movement": "flare",
+ "movement_name": "Flare up",
+ "image": "inferno_flare.png",
+ "frame_width": 64,
+ "frame_height": 80,
+ "frames": 12,
+ "fps": 14,
+ "loop": true,
+ "note": "Horizontal strip, left to right. Use NearestFilter in Three.js to keep the pixels sharp."
+}

@@ -1,0 +1,800 @@
+{
+ "pixels_per_metre": 240,
+ "anchor": "pixel where the middle of the grip lands",
+ "view": "turn and pitch in degrees; 90 and 0 is straight from the side with barrels pointing right",
+ "weapons": [
+  {
+   "id": "SnubRevolver",
+   "name": "Snub Revolver",
+   "image": "SnubRevolver.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 64,
+   "height": 58,
+   "anchor": {
+    "x": 16,
+    "y": 36
+   }
+  },
+  {
+   "id": "Crowbar",
+   "name": "Crowbar",
+   "image": "Crowbar.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 42,
+   "height": 194,
+   "anchor": {
+    "x": 7,
+    "y": 120
+   }
+  },
+  {
+   "id": "HolySword",
+   "name": "Holy Sword",
+   "image": "HolySword.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 76,
+   "height": 282,
+   "anchor": {
+    "x": 38,
+    "y": 243
+   }
+  },
+  {
+   "id": "HolyShield",
+   "name": "Holy Shield",
+   "image": "HolyShield.png",
+   "turn": 0,
+   "pitch": 0,
+   "width": 162,
+   "height": 240,
+   "anchor": {
+    "x": 80,
+    "y": 112
+   }
+  },
+  {
+   "id": "Longbow",
+   "name": "Longbow",
+   "image": "Longbow.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 70,
+   "height": 394,
+   "anchor": {
+    "x": 42,
+    "y": 196
+   }
+  },
+  {
+   "id": "Arrow",
+   "name": "Arrow",
+   "image": "Arrow.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 196,
+   "height": 22,
+   "anchor": {
+    "x": 3,
+    "y": 10
+   }
+  },
+  {
+   "id": "CoilBlaster",
+   "name": "Coil Blaster",
+   "image": "CoilBlaster.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 130,
+   "height": 76,
+   "anchor": {
+    "x": 27,
+    "y": 52
+   }
+  },
+  {
+   "id": "FireAxe",
+   "name": "Fire Axe",
+   "image": "FireAxe.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 92,
+   "height": 246,
+   "anchor": {
+    "x": 50,
+    "y": 169
+   }
+  },
+  {
+   "id": "SawedOffShotgun",
+   "name": "Sawed-Off Shotguns",
+   "image": "SawedOffShotgun.png",
+   "turn": 62,
+   "pitch": 14,
+   "width": 144,
+   "height": 74,
+   "anchor": {
+    "x": 39,
+    "y": 43
+   }
+  },
+  {
+   "id": "BaseballBat",
+   "name": "Baseball Bat",
+   "image": "BaseballBat.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 24,
+   "height": 216,
+   "anchor": {
+    "x": 12,
+    "y": 178
+   }
+  },
+  {
+   "id": "SpellBook",
+   "name": "Spell Book",
+   "image": "SpellBook.png",
+   "turn": 200,
+   "pitch": 30,
+   "width": 104,
+   "height": 86,
+   "anchor": {
+    "x": 53,
+    "y": 53
+   }
+  },
+  {
+   "id": "GaleGauntlets",
+   "name": "Gale Gauntlets",
+   "image": "GaleGauntlets.png",
+   "turn": 62,
+   "pitch": 14,
+   "width": 150,
+   "height": 84,
+   "anchor": {
+    "x": 106,
+    "y": 50
+   }
+  },
+  {
+   "id": "GhostOrb",
+   "name": "Ghost Orb",
+   "image": "GhostOrb.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 76,
+   "height": 56,
+   "anchor": {
+    "x": 36,
+    "y": 68
+   }
+  },
+  {
+   "id": "EmberOrb",
+   "name": "Ember Orb",
+   "image": "EmberOrb.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 54,
+   "height": 76,
+   "anchor": {
+    "x": 26,
+    "y": 89
+   }
+  },
+  {
+   "id": "ClockOrb",
+   "name": "Clock Orb",
+   "image": "ClockOrb.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 76,
+   "height": 66,
+   "anchor": {
+    "x": 37,
+    "y": 73
+   }
+  },
+  {
+   "id": "FangSpear",
+   "name": "Fang Spear",
+   "image": "FangSpear.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 58,
+   "height": 532,
+   "anchor": {
+    "x": 28,
+    "y": 312
+   }
+  },
+  {
+   "id": "RiftOrb",
+   "name": "Rift Orb",
+   "image": "RiftOrb.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 80,
+   "height": 78,
+   "anchor": {
+    "x": 43,
+    "y": 77
+   }
+  },
+  {
+   "id": "HolyCenser",
+   "name": "Holy Censer",
+   "image": "HolyCenser.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 44,
+   "height": 140,
+   "anchor": {
+    "x": 22,
+    "y": 11
+   }
+  },
+  {
+   "id": "GravityOrb",
+   "name": "Gravity Orb",
+   "image": "GravityOrb.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 82,
+   "height": 60,
+   "anchor": {
+    "x": 40,
+    "y": 70
+   }
+  },
+  {
+   "id": "LivingHerb",
+   "name": "Living Herb",
+   "image": "LivingHerb.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 78,
+   "height": 130,
+   "anchor": {
+    "x": 38,
+    "y": 78
+   }
+  },
+  {
+   "id": "ServoFists",
+   "name": "Servo Fists",
+   "image": "ServoFists.png",
+   "turn": 62,
+   "pitch": 14,
+   "width": 134,
+   "height": 62,
+   "anchor": {
+    "x": 94,
+    "y": 33
+   }
+  },
+  {
+   "id": "TrickCards",
+   "name": "Trick Cards",
+   "image": "TrickCards.png",
+   "turn": 158,
+   "pitch": 6,
+   "width": 54,
+   "height": 44,
+   "anchor": {
+    "x": 26,
+    "y": 26
+   }
+  },
+  {
+   "id": "BoneStaff",
+   "name": "Bone Staff",
+   "image": "BoneStaff.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 76,
+   "height": 522,
+   "anchor": {
+    "x": 38,
+    "y": 292
+   }
+  },
+  {
+   "id": "BloodScythe",
+   "name": "Blood Scythe",
+   "image": "BloodScythe.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 254,
+   "height": 514,
+   "anchor": {
+    "x": 49,
+    "y": 270
+   }
+  },
+  {
+   "id": "VenomFlask",
+   "name": "Venom Flask",
+   "image": "VenomFlask.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 50,
+   "height": 70,
+   "anchor": {
+    "x": 23,
+    "y": 17
+   }
+  },
+  {
+   "id": "CursedCandle",
+   "name": "Cursed Candle",
+   "image": "CursedCandle.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 42,
+   "height": 120,
+   "anchor": {
+    "x": 20,
+    "y": 92
+   }
+  },
+  {
+   "id": "ShadowBlade",
+   "name": "Shadow Blade",
+   "image": "ShadowBlade.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 68,
+   "height": 320,
+   "anchor": {
+    "x": 34,
+    "y": 276
+   }
+  },
+  {
+   "id": "StringOrb",
+   "name": "Puppet String Orb",
+   "image": "StringOrb.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 66,
+   "height": 82,
+   "anchor": {
+    "x": 32,
+    "y": 97
+   }
+  },
+  {
+   "id": "CrownOrb",
+   "name": "Crown Orb",
+   "image": "CrownOrb.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 78,
+   "height": 74,
+   "anchor": {
+    "x": 38,
+    "y": 80
+   }
+  },
+  {
+   "id": "PlagueMedkit",
+   "name": "Plague Medkit",
+   "image": "PlagueMedkit.png",
+   "turn": 28,
+   "pitch": 14,
+   "width": 86,
+   "height": 72,
+   "anchor": {
+    "x": 42,
+    "y": 6
+   }
+  },
+  {
+   "id": "TeslaBlaster",
+   "name": "Tesla Blaster",
+   "image": "TeslaBlaster.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 134,
+   "height": 86,
+   "anchor": {
+    "x": 43,
+    "y": 66
+   }
+  },
+  {
+   "id": "HellBlade",
+   "name": "Hell Blade",
+   "image": "HellBlade.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 106,
+   "height": 382,
+   "anchor": {
+    "x": 52,
+    "y": 315
+   }
+  },
+  {
+   "id": "WeaveOrb",
+   "name": "Weave Orb",
+   "image": "WeaveOrb.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 66,
+   "height": 60,
+   "anchor": {
+    "x": 32,
+    "y": 70
+   }
+  },
+  {
+   "id": "RocketFists",
+   "name": "Rocket Fists",
+   "image": "RocketFists.png",
+   "turn": 62,
+   "pitch": 14,
+   "width": 246,
+   "height": 110,
+   "anchor": {
+    "x": 177,
+    "y": 65
+   }
+  },
+  {
+   "id": "ClockworkPistol",
+   "name": "Clockwork Pistol",
+   "image": "ClockworkPistol.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 106,
+   "height": 60,
+   "anchor": {
+    "x": 25,
+    "y": 37
+   }
+  },
+  {
+   "id": "HiveOrb",
+   "name": "Hive Orb",
+   "image": "HiveOrb.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 82,
+   "height": 60,
+   "anchor": {
+    "x": 41,
+    "y": 68
+   }
+  },
+  {
+   "id": "FrostStaff",
+   "name": "Frost Staff",
+   "image": "FrostStaff.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 110,
+   "height": 516,
+   "anchor": {
+    "x": 54,
+    "y": 287
+   }
+  },
+  {
+   "id": "TideTrident",
+   "name": "Tide Trident",
+   "image": "TideTrident.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 126,
+   "height": 582,
+   "anchor": {
+    "x": 64,
+    "y": 343
+   }
+  },
+  {
+   "id": "AshCenser",
+   "name": "Ash Censer",
+   "image": "AshCenser.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 44,
+   "height": 144,
+   "anchor": {
+    "x": 22,
+    "y": 12
+   }
+  },
+  {
+   "id": "SoulHammer",
+   "name": "Soul Hammer",
+   "image": "SoulHammer.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 110,
+   "height": 342,
+   "anchor": {
+    "x": 54,
+    "y": 218
+   }
+  },
+  {
+   "id": "MirrorKnife",
+   "name": "Mirror Knife",
+   "image": "MirrorKnife.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 32,
+   "height": 128,
+   "anchor": {
+    "x": 16,
+    "y": 92
+   }
+  },
+  {
+   "id": "CyberMedkit",
+   "name": "Cyber Medkit",
+   "image": "CyberMedkit.png",
+   "turn": 28,
+   "pitch": 14,
+   "width": 86,
+   "height": 74,
+   "anchor": {
+    "x": 42,
+    "y": 8
+   }
+  },
+  {
+   "id": "RustyBlade",
+   "name": "Rusty Blade",
+   "image": "RustyBlade.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 62,
+   "height": 252,
+   "anchor": {
+    "x": 30,
+    "y": 192
+   }
+  },
+  {
+   "id": "BoneHammer",
+   "name": "Bone Hammer",
+   "image": "BoneHammer.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 148,
+   "height": 354,
+   "anchor": {
+    "x": 71,
+    "y": 238
+   }
+  },
+  {
+   "id": "ShardKnife",
+   "name": "Shard Knife",
+   "image": "ShardKnife.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 30,
+   "height": 106,
+   "anchor": {
+    "x": 12,
+    "y": 73
+   }
+  },
+  {
+   "id": "StoneFists",
+   "name": "Void Stone Fists",
+   "image": "StoneFists.png",
+   "turn": 62,
+   "pitch": 14,
+   "width": 196,
+   "height": 100,
+   "anchor": {
+    "x": 137,
+    "y": 57
+   }
+  },
+  {
+   "id": "SludgeFlask",
+   "name": "Sludge Flask",
+   "image": "SludgeFlask.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 48,
+   "height": 76,
+   "anchor": {
+    "x": 24,
+    "y": 24
+   }
+  },
+  {
+   "id": "ToxicCleaver",
+   "name": "Toxic Cleaver",
+   "image": "ToxicCleaver.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 54,
+   "height": 168,
+   "anchor": {
+    "x": 22,
+    "y": 111
+   }
+  },
+  {
+   "id": "Knife",
+   "name": "Knife",
+   "image": "Knife.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 18,
+   "height": 86,
+   "anchor": {
+    "x": 7,
+    "y": 66
+   }
+  },
+  {
+   "id": "Cane",
+   "name": "Cane",
+   "image": "Cane.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 38,
+   "height": 240,
+   "anchor": {
+    "x": 13,
+    "y": 34
+   }
+  },
+  {
+   "id": "Baton",
+   "name": "Baton",
+   "image": "Baton.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 42,
+   "height": 174,
+   "anchor": {
+    "x": 10,
+    "y": 113
+   }
+  },
+  {
+   "id": "RollingPin",
+   "name": "Rolling Pin",
+   "image": "RollingPin.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 24,
+   "height": 166,
+   "anchor": {
+    "x": 11,
+    "y": 147
+   }
+  },
+  {
+   "id": "Wrench",
+   "name": "Wrench",
+   "image": "Wrench.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 32,
+   "height": 98,
+   "anchor": {
+    "x": 16,
+    "y": 70
+   }
+  },
+  {
+   "id": "Flashlight",
+   "name": "Flashlight",
+   "image": "Flashlight.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 24,
+   "height": 74,
+   "anchor": {
+    "x": 12,
+    "y": 46
+   }
+  },
+  {
+   "id": "MoneyBag",
+   "name": "Money Bag",
+   "image": "MoneyBag.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 60,
+   "height": 94,
+   "anchor": {
+    "x": 30,
+    "y": 24
+   }
+  },
+  {
+   "id": "Gavel",
+   "name": "Gavel",
+   "image": "Gavel.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 50,
+   "height": 92,
+   "anchor": {
+    "x": 24,
+    "y": 62
+   }
+  },
+  {
+   "id": "Shovel",
+   "name": "Shovel",
+   "image": "Shovel.png",
+   "turn": 35,
+   "pitch": 0,
+   "width": 52,
+   "height": 314,
+   "anchor": {
+    "x": 25,
+    "y": 198
+   }
+  },
+  {
+   "id": "Cleaver",
+   "name": "Cleaver",
+   "image": "Cleaver.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 34,
+   "height": 84,
+   "anchor": {
+    "x": 11,
+    "y": 62
+   }
+  },
+  {
+   "id": "TommyGun",
+   "name": "Tommy Gun",
+   "image": "TommyGun.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 228,
+   "height": 64,
+   "anchor": {
+    "x": 88,
+    "y": 44
+   }
+  },
+  {
+   "id": "FlashCamera",
+   "name": "Flash Camera",
+   "image": "FlashCamera.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 52,
+   "height": 90,
+   "anchor": {
+    "x": 14,
+    "y": 62
+   }
+  },
+  {
+   "id": "HellfireGun",
+   "name": "Hellfire Gun",
+   "image": "HellfireGun.png",
+   "turn": 90,
+   "pitch": 0,
+   "width": 208,
+   "height": 124,
+   "anchor": {
+    "x": 33,
+    "y": 103
+   }
+  }
+ ]
+}

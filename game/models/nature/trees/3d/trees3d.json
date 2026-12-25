@@ -1,0 +1,378 @@
+{
+ "set": "trees",
+ "title": "Trees",
+ "units": "metres, y up, front faces +Z",
+ "origin": "centre of the footprint on the ground (y = 0)",
+ "pieces": [
+  {
+   "id": "AppleTree",
+   "name": "Apple Tree",
+   "description": "Low orchard tree with a round crown and red apples you can shake down",
+   "file": "AppleTree.glb",
+   "size": {
+    "width": 2.58,
+    "height": 3.22,
+    "depth": 2.56
+   },
+   "bboxMin": [
+    -1.282,
+    -0.073,
+    -1.302
+   ],
+   "bboxMax": [
+    1.296,
+    3.215,
+    1.253
+   ],
+   "triangles": 3277,
+   "meshes": 12,
+   "sizeClass": "small",
+   "animations": [
+    {
+     "name": "Sway",
+     "seconds": 4,
+     "loop": true
+    },
+    {
+     "name": "Gust",
+     "seconds": 3.2,
+     "loop": false
+    },
+    {
+     "name": "DropApples",
+     "seconds": 2,
+     "loop": false
+    },
+    {
+     "name": "RegrowApples",
+     "seconds": 1.5,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "DwarfPine",
+   "name": "Dwarf Pine",
+   "description": "Old wind-bent pine with a twisted red trunk and flat cushions of needles",
+   "file": "DwarfPine.glb",
+   "size": {
+    "width": 3.32,
+    "height": 2.65,
+    "depth": 1.61
+   },
+   "bboxMin": [
+    -1.574,
+    -0.101,
+    -0.73
+   ],
+   "bboxMax": [
+    1.749,
+    2.655,
+    0.884
+   ],
+   "triangles": 3090,
+   "meshes": 5,
+   "sizeClass": "small",
+   "animations": [
+    {
+     "name": "Sway",
+     "seconds": 4,
+     "loop": true
+    },
+    {
+     "name": "Gust",
+     "seconds": 3.2,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "LittlePalm",
+   "name": "Little Palm",
+   "description": "Short leaning palm with arching leaves and a bunch of coconuts",
+   "file": "LittlePalm.glb",
+   "size": {
+    "width": 2.84,
+    "height": 2.84,
+    "depth": 2.74
+   },
+   "bboxMin": [
+    -1.092,
+    -0.07,
+    -1.399
+   ],
+   "bboxMax": [
+    1.75,
+    2.835,
+    1.343
+   ],
+   "triangles": 2246,
+   "meshes": 5,
+   "sizeClass": "small",
+   "animations": [
+    {
+     "name": "Sway",
+     "seconds": 4,
+     "loop": true
+    },
+    {
+     "name": "Gust",
+     "seconds": 3.2,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "CherryBlossom",
+   "name": "Cherry Blossom",
+   "description": "Spreading cherry tree in full pink bloom, with fallen petals round its foot",
+   "file": "CherryBlossom.glb",
+   "size": {
+    "width": 6.15,
+    "height": 5.71,
+    "depth": 5.35
+   },
+   "bboxMin": [
+    -3.054,
+    -0.132,
+    -2.797
+   ],
+   "bboxMax": [
+    3.1,
+    5.715,
+    2.552
+   ],
+   "triangles": 4144,
+   "meshes": 4,
+   "sizeClass": "medium",
+   "animations": [
+    {
+     "name": "Sway",
+     "seconds": 4,
+     "loop": true
+    },
+    {
+     "name": "Gust",
+     "seconds": 3.2,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "SilverBirch",
+   "name": "Silver Birch",
+   "description": "Tall slim birch with white bark, dark marks and a light, airy crown",
+   "file": "SilverBirch.glb",
+   "size": {
+    "width": 3.63,
+    "height": 8.23,
+    "depth": 3.38
+   },
+   "bboxMin": [
+    -1.811,
+    -0.063,
+    -1.817
+   ],
+   "bboxMax": [
+    1.815,
+    8.23,
+    1.567
+   ],
+   "triangles": 4792,
+   "meshes": 5,
+   "sizeClass": "medium",
+   "animations": [
+    {
+     "name": "Sway",
+     "seconds": 4,
+     "loop": true
+    },
+    {
+     "name": "Gust",
+     "seconds": 3.2,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "MountainSpruce",
+   "name": "Mountain Spruce",
+   "description": "Pointed evergreen with layered, jagged skirts of needles",
+   "file": "MountainSpruce.glb",
+   "size": {
+    "width": 4.18,
+    "height": 9,
+    "depth": 4.08
+   },
+   "bboxMin": [
+    -2.139,
+    -0.064,
+    -2.106
+   ],
+   "bboxMax": [
+    2.037,
+    9,
+    1.971
+   ],
+   "triangles": 2250,
+   "meshes": 4,
+   "sizeClass": "medium",
+   "animations": [
+    {
+     "name": "Sway",
+     "seconds": 4,
+     "loop": true
+    },
+    {
+     "name": "Gust",
+     "seconds": 3.2,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "AutumnMaple",
+   "name": "Autumn Maple",
+   "description": "Broad maple glowing orange, red and gold, with leaves on the ground",
+   "file": "AutumnMaple.glb",
+   "size": {
+    "width": 6.03,
+    "height": 7.06,
+    "depth": 6.1
+   },
+   "bboxMin": [
+    -3.078,
+    -0.083,
+    -3.017
+   ],
+   "bboxMax": [
+    2.951,
+    7.064,
+    3.088
+   ],
+   "triangles": 3949,
+   "meshes": 4,
+   "sizeClass": "medium",
+   "animations": [
+    {
+     "name": "Sway",
+     "seconds": 4,
+     "loop": true
+    },
+    {
+     "name": "Gust",
+     "seconds": 3.2,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "GreatOak",
+   "name": "Great Oak",
+   "description": "Huge old oak with a thick trunk, wide roots and a crown broad enough to shelter a camp",
+   "file": "GreatOak.glb",
+   "size": {
+    "width": 16.43,
+    "height": 13.97,
+    "depth": 15.4
+   },
+   "bboxMin": [
+    -8.242,
+    -0.259,
+    -7.872
+   ],
+   "bboxMax": [
+    8.186,
+    13.971,
+    7.529
+   ],
+   "triangles": 9237,
+   "meshes": 5,
+   "sizeClass": "large",
+   "animations": [
+    {
+     "name": "Sway",
+     "seconds": 4,
+     "loop": true
+    },
+    {
+     "name": "Gust",
+     "seconds": 3.2,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "WeepingWillow",
+   "name": "Weeping Willow",
+   "description": "Wide willow with long curtains of leaves that hang almost to the ground, made to stand by water",
+   "file": "WeepingWillow.glb",
+   "size": {
+    "width": 12.64,
+    "height": 11.81,
+    "depth": 12.18
+   },
+   "bboxMin": [
+    -6.296,
+    -0.308,
+    -6.074
+   ],
+   "bboxMax": [
+    6.345,
+    11.811,
+    6.107
+   ],
+   "triangles": 7782,
+   "meshes": 4,
+   "sizeClass": "large",
+   "animations": [
+    {
+     "name": "Sway",
+     "seconds": 4,
+     "loop": true
+    },
+    {
+     "name": "Gust",
+     "seconds": 3.2,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "GiantRedwood",
+   "name": "Giant Redwood",
+   "description": "Towering redwood with a buttressed trunk; the tallest tree in the set, a landmark you can see from far away",
+   "file": "GiantRedwood.glb",
+   "size": {
+    "width": 9.47,
+    "height": 26.07,
+    "depth": 10.07
+   },
+   "bboxMin": [
+    -4.751,
+    -0.222,
+    -5.036
+   ],
+   "bboxMax": [
+    4.722,
+    26.067,
+    5.03
+   ],
+   "triangles": 11729,
+   "meshes": 6,
+   "sizeClass": "large",
+   "animations": [
+    {
+     "name": "Sway",
+     "seconds": 4,
+     "loop": true
+    },
+    {
+     "name": "Gust",
+     "seconds": 3.2,
+     "loop": false
+    }
+   ]
+  }
+ ]
+}

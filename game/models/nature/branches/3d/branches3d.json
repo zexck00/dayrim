@@ -1,0 +1,288 @@
+{
+ "set": "branches",
+ "title": "Branches",
+ "units": "metres, y up, front faces +Z",
+ "origin": "centre of the footprint on the ground (y = 0)",
+ "pieces": [
+  {
+   "id": "ForkedBranch",
+   "name": "Forked Branch",
+   "description": "Bare branch that splits in two, about as long as an arm",
+   "file": "ForkedBranch.glb",
+   "size": {
+    "width": 1.06,
+    "height": 0.1,
+    "depth": 0.41
+   },
+   "bboxMin": [
+    -0.507,
+    0.001,
+    -0.179
+   ],
+   "bboxMax": [
+    0.553,
+    0.104,
+    0.226
+   ],
+   "triangles": 285,
+   "meshes": 2,
+   "animations": [
+    {
+     "name": "PickUp",
+     "seconds": 0.7,
+     "loop": false
+    },
+    {
+     "name": "PutDown",
+     "seconds": 0.65,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "TwigBundle",
+   "name": "Twig Bundle",
+   "description": "Bundle of sticks tied with rope, ready to carry home",
+   "file": "TwigBundle.glb",
+   "size": {
+    "width": 1.15,
+    "height": 0.25,
+    "depth": 0.28
+   },
+   "bboxMin": [
+    -0.574,
+    -0.005,
+    -0.148
+   ],
+   "bboxMax": [
+    0.576,
+    0.255,
+    0.13
+   ],
+   "triangles": 1590,
+   "meshes": 3,
+   "animations": [
+    {
+     "name": "PickUp",
+     "seconds": 0.7,
+     "loop": false
+    },
+    {
+     "name": "PutDown",
+     "seconds": 0.65,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "StickPile",
+   "name": "Stick Pile",
+   "description": "Loose heap of sticks for a campfire",
+   "file": "StickPile.glb",
+   "size": {
+    "width": 0.91,
+    "height": 0.17,
+    "depth": 1.07
+   },
+   "bboxMin": [
+    -0.451,
+    0.004,
+    -0.531
+   ],
+   "bboxMax": [
+    0.464,
+    0.166,
+    0.539
+   ],
+   "triangles": 810,
+   "meshes": 3,
+   "animations": [
+    {
+     "name": "PickUp",
+     "seconds": 0.7,
+     "loop": false
+    },
+    {
+     "name": "PutDown",
+     "seconds": 0.65,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "LeafyBranch",
+   "name": "Leafy Branch",
+   "description": "Fresh branch with green leaves",
+   "file": "LeafyBranch.glb",
+   "size": {
+    "width": 1.36,
+    "height": 0.23,
+    "depth": 0.79
+   },
+   "bboxMin": [
+    -0.607,
+    0.002,
+    -0.37
+   ],
+   "bboxMax": [
+    0.752,
+    0.226,
+    0.418
+   ],
+   "triangles": 621,
+   "meshes": 4,
+   "animations": [
+    {
+     "name": "PickUp",
+     "seconds": 0.7,
+     "loop": false
+    },
+    {
+     "name": "PutDown",
+     "seconds": 0.65,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "MossyBranch",
+   "name": "Mossy Branch",
+   "description": "Old fallen branch covered in moss, with small mushrooms",
+   "file": "MossyBranch.glb",
+   "size": {
+    "width": 1.86,
+    "height": 0.22,
+    "depth": 0.73
+   },
+   "bboxMin": [
+    -0.91,
+    -0.015,
+    -0.307
+   ],
+   "bboxMax": [
+    0.954,
+    0.222,
+    0.426
+   ],
+   "triangles": 766,
+   "meshes": 4,
+   "animations": [
+    {
+     "name": "PickUp",
+     "seconds": 0.7,
+     "loop": false
+    },
+    {
+     "name": "PutDown",
+     "seconds": 0.65,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "Driftwood",
+   "name": "Driftwood",
+   "description": "Pale, smooth wood washed up by the water, with twisted ends",
+   "file": "Driftwood.glb",
+   "size": {
+    "width": 2.16,
+    "height": 0.46,
+    "depth": 0.66
+   },
+   "bboxMin": [
+    -1.168,
+    -0.013,
+    -0.29
+   ],
+   "bboxMax": [
+    0.993,
+    0.46,
+    0.37
+   ],
+   "triangles": 734,
+   "meshes": 2,
+   "animations": [
+    {
+     "name": "PickUp",
+     "seconds": 0.7,
+     "loop": false
+    },
+    {
+     "name": "PutDown",
+     "seconds": 0.65,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "BrokenBough",
+   "name": "Broken Bough",
+   "description": "Big bough torn from a tree by a storm, long enough to block a path",
+   "file": "BrokenBough.glb",
+   "size": {
+    "width": 3.48,
+    "height": 0.85,
+    "depth": 1.51
+   },
+   "bboxMin": [
+    -1.736,
+    0.004,
+    -0.792
+   ],
+   "bboxMax": [
+    1.746,
+    0.847,
+    0.713
+   ],
+   "triangles": 1188,
+   "meshes": 4,
+   "animations": [
+    {
+     "name": "PickUp",
+     "seconds": 0.7,
+     "loop": false
+    },
+    {
+     "name": "PutDown",
+     "seconds": 0.65,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "PineBranch",
+   "name": "Pine Branch",
+   "description": "Pine branch with soft needles and two cones",
+   "file": "PineBranch.glb",
+   "size": {
+    "width": 1.3,
+    "height": 0.24,
+    "depth": 0.74
+   },
+   "bboxMin": [
+    -0.556,
+    0.003,
+    -0.349
+   ],
+   "bboxMax": [
+    0.742,
+    0.244,
+    0.387
+   ],
+   "triangles": 917,
+   "meshes": 5,
+   "animations": [
+    {
+     "name": "PickUp",
+     "seconds": 0.7,
+     "loop": false
+    },
+    {
+     "name": "PutDown",
+     "seconds": 0.65,
+     "loop": false
+    }
+   ]
+  }
+ ]
+}

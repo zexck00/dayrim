@@ -1,0 +1,13 @@
+{
+ "flame": "inferno",
+ "flame_name": "Inferno Flame",
+ "movement": "idle",
+ "movement_name": "Idle flicker",
+ "image": "inferno_idle.png",
+ "frame_width": 64,
+ "frame_height": 80,
+ "frames": 8,
+ "fps": 8,
+ "loop": true,
+ "note": "Horizontal strip, left to right. Use NearestFilter in Three.js to keep the pixels sharp."
+}

@@ -1,0 +1,493 @@
+{
+ "set": "beds",
+ "title": "Beds",
+ "units": "metres, y up, front faces +Z",
+ "origin": "centre of the footprint on the floor (y = 0)",
+ "pieces": [
+  {
+   "id": "StrawPallet",
+   "name": "Straw Pallet",
+   "description": "Lumpy pile of straw with a sack mattress, a sack pillow and a rough wool blanket",
+   "mount": "floor",
+   "file": "StrawPallet.glb",
+   "size": {
+    "width": 2.08,
+    "height": 0.34,
+    "depth": 1.27
+   },
+   "bboxMin": [
+    -1.106,
+    -0.048,
+    -0.627
+   ],
+   "bboxMax": [
+    0.976,
+    0.293,
+    0.644
+   ],
+   "spriteSpan": [
+    -1.106,
+    0.976
+   ],
+   "triangles": 10802,
+   "sleeps": 1,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "LieDown",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "GetUp",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "Pressed",
+     "seconds": 0.1,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "FarmhouseBed",
+   "name": "Farmhouse Bed",
+   "description": "Single plank bed with square posts, a slatted headboard and a patchwork quilt",
+   "mount": "floor",
+   "file": "FarmhouseBed.glb",
+   "size": {
+    "width": 2.09,
+    "height": 1.07,
+    "depth": 1.08
+   },
+   "bboxMin": [
+    -1.04,
+    0,
+    -0.54
+   ],
+   "bboxMax": [
+    1.05,
+    1.07,
+    0.54
+   ],
+   "spriteSpan": [
+    -1.04,
+    1.05
+   ],
+   "triangles": 23832,
+   "sleeps": 1,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "LieDown",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "GetUp",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "Pressed",
+     "seconds": 0.1,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "FourPosterBed",
+   "name": "Four-Poster Bed",
+   "description": "Double bed with tall turned posts, a cloth canopy with a valance, tied-back curtains and a red quilt",
+   "mount": "floor",
+   "file": "FourPosterBed.glb",
+   "size": {
+    "width": 2.21,
+    "height": 2.2,
+    "depth": 1.82
+   },
+   "bboxMin": [
+    -1.106,
+    0,
+    -0.91
+   ],
+   "bboxMax": [
+    1.106,
+    2.2,
+    0.91
+   ],
+   "spriteSpan": [
+    -1.106,
+    1.106
+   ],
+   "triangles": 30832,
+   "sleeps": 2,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "LieDown",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "GetUp",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "Pressed",
+     "seconds": 0.1,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "BunkBed",
+   "name": "Bunk Bed",
+   "description": "Two-deck bunk bed with a ladder at the foot end, a guard rail on top and two blankets",
+   "mount": "floor",
+   "file": "BunkBed.glb",
+   "size": {
+    "width": 2.12,
+    "height": 1.87,
+    "depth": 1.04
+   },
+   "bboxMin": [
+    -1.045,
+    0,
+    -0.52
+   ],
+   "bboxMax": [
+    1.075,
+    1.865,
+    0.52
+   ],
+   "spriteSpan": [
+    -1.045,
+    1.075
+   ],
+   "triangles": 21432,
+   "sleeps": 2,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "LieDownBottom",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "GetUpBottom",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "PressedBottom",
+     "seconds": 0.1,
+     "loop": false
+    },
+    {
+     "name": "LieDownTop",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "GetUpTop",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "PressedTop",
+     "seconds": 0.1,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "RoyalBed",
+   "name": "Royal Bed",
+   "description": "Wide bed with a tall buttoned velvet headboard under a gold crown, a gold frame, lion feet and a pile of pillows",
+   "mount": "floor",
+   "file": "RoyalBed.glb",
+   "size": {
+    "width": 2.41,
+    "height": 2.01,
+    "depth": 2.02
+   },
+   "bboxMin": [
+    -1.26,
+    -0.01,
+    -1.01
+   ],
+   "bboxMax": [
+    1.15,
+    1.995,
+    1.01
+   ],
+   "spriteSpan": [
+    -1.26,
+    1.15
+   ],
+   "triangles": 29770,
+   "sleeps": 2,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "LieDown",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "GetUp",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "Pressed",
+     "seconds": 0.1,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "RopeHammock",
+   "name": "Rope Hammock",
+   "description": "Striped cloth hammock on fanned ropes, slung from a curved wooden stand, with a small pillow",
+   "mount": "floor",
+   "file": "RopeHammock.glb",
+   "size": {
+    "width": 3.28,
+    "height": 1.22,
+    "depth": 0.9
+   },
+   "bboxMin": [
+    -1.64,
+    0,
+    -0.45
+   ],
+   "bboxMax": [
+    1.64,
+    1.222,
+    0.45
+   ],
+   "spriteSpan": [
+    -1.64,
+    1.64
+   ],
+   "triangles": 11794,
+   "sleeps": 1,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "Swing",
+     "seconds": 2.4,
+     "loop": true
+    },
+    {
+     "name": "LieDown",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "GetUp",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "Pressed",
+     "seconds": 0.1,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "CampCot",
+   "name": "Camp Cot",
+   "description": "Folding camp cot: canvas on two poles over crossed legs, with a rolled bedroll and a folded blanket",
+   "mount": "floor",
+   "file": "CampCot.glb",
+   "size": {
+    "width": 1.95,
+    "height": 0.72,
+    "depth": 0.78
+   },
+   "bboxMin": [
+    -0.975,
+    -0.016,
+    -0.39
+   ],
+   "bboxMax": [
+    0.975,
+    0.707,
+    0.39
+   ],
+   "spriteSpan": [
+    -0.975,
+    0.975
+   ],
+   "triangles": 5072,
+   "sleeps": 1,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "LieDown",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "GetUp",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "Pressed",
+     "seconds": 0.1,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "RockingCradle",
+   "name": "Rocking Cradle",
+   "description": "Small spindled wooden cradle on two rockers, with a cloth hood, a pillow and a soft pink blanket",
+   "mount": "floor",
+   "file": "RockingCradle.glb",
+   "size": {
+    "width": 0.98,
+    "height": 0.82,
+    "depth": 0.76
+   },
+   "bboxMin": [
+    -0.49,
+    0.01,
+    -0.378
+   ],
+   "bboxMax": [
+    0.49,
+    0.832,
+    0.378
+   ],
+   "spriteSpan": [
+    -0.49,
+    0.49
+   ],
+   "triangles": 6484,
+   "sleeps": 1,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "LieDown",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "GetUp",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "Pressed",
+     "seconds": 0.1,
+     "loop": false
+    },
+    {
+     "name": "Rock",
+     "seconds": 2,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "SleighBed",
+   "name": "Sleigh Bed",
+   "description": "Double bed whose head and foot boards roll outward like a sleigh, with a green quilt",
+   "mount": "floor",
+   "file": "SleighBed.glb",
+   "size": {
+    "width": 2.51,
+    "height": 1.12,
+    "depth": 1.57
+   },
+   "bboxMin": [
+    -1.29,
+    0.038,
+    -0.785
+   ],
+   "bboxMax": [
+    1.224,
+    1.16,
+    0.785
+   ],
+   "spriteSpan": [
+    -1.29,
+    1.224
+   ],
+   "triangles": 15510,
+   "sleeps": 2,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "LieDown",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "GetUp",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "Pressed",
+     "seconds": 0.1,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "LowFuton",
+   "name": "Low Futon",
+   "description": "Thick futon on a low slatted wooden platform, with a folded indigo duvet and a roll pillow",
+   "mount": "floor",
+   "file": "LowFuton.glb",
+   "size": {
+    "width": 2.1,
+    "height": 0.47,
+    "depth": 1.6
+   },
+   "bboxMin": [
+    -1.05,
+    0,
+    -0.8
+   ],
+   "bboxMax": [
+    1.05,
+    0.471,
+    0.8
+   ],
+   "spriteSpan": [
+    -1.05,
+    1.05
+   ],
+   "triangles": 18156,
+   "sleeps": 2,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "LieDown",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "GetUp",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "Pressed",
+     "seconds": 0.1,
+     "loop": false
+    }
+   ]
+  }
+ ]
+}

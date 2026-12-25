@@ -1,0 +1,12 @@
+{
+ "flame": "spirit",
+ "movement": "relight",
+ "image": "spirit_relight.png",
+ "frame_width": 16,
+ "frame_height": 20,
+ "frames": 18,
+ "fps": 12,
+ "loop": true,
+ "base_row": 19,
+ "note": "Quarter-size copy of the Dayrim flame for candles. Horizontal strip, left to right."
+}

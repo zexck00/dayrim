@@ -1,0 +1,118 @@
+{
+ "set": "rocks",
+ "pixels_per_metre": 80.0,
+ "view": "turned 30 degrees, level camera",
+ "anchor": "pixel where the piece's origin lands (centre of its footprint on the ground)",
+ "pieces": [
+  {
+   "id": "FieldBoulder",
+   "name": "Field Boulder",
+   "image": "FieldBoulder.png",
+   "width": 150,
+   "height": 92,
+   "anchor": {
+    "x": 79,
+    "y": 87
+   }
+  },
+  {
+   "id": "MossyBoulder",
+   "name": "Mossy Boulder",
+   "image": "MossyBoulder.png",
+   "width": 296,
+   "height": 166,
+   "anchor": {
+    "x": 124,
+    "y": 159
+   }
+  },
+  {
+   "id": "FlatRock",
+   "name": "Flat Rock",
+   "image": "FlatRock.png",
+   "width": 254,
+   "height": 50,
+   "anchor": {
+    "x": 123,
+    "y": 44
+   }
+  },
+  {
+   "id": "RockSpire",
+   "name": "Rock Spire",
+   "image": "RockSpire.png",
+   "width": 232,
+   "height": 322,
+   "anchor": {
+    "x": 82,
+    "y": 315
+   }
+  },
+  {
+   "id": "RockCluster",
+   "name": "Rock Cluster",
+   "image": "RockCluster.png",
+   "width": 286,
+   "height": 108,
+   "anchor": {
+    "x": 122,
+    "y": 101
+   }
+  },
+  {
+   "id": "BalancedRocks",
+   "name": "Balanced Rocks",
+   "image": "BalancedRocks.png",
+   "width": 198,
+   "height": 230,
+   "anchor": {
+    "x": 96,
+    "y": 224
+   }
+  },
+  {
+   "id": "RockArch",
+   "name": "Rock Arch",
+   "image": "RockArch.png",
+   "width": 564,
+   "height": 316,
+   "anchor": {
+    "x": 257,
+    "y": 310
+   }
+  },
+  {
+   "id": "CrackedBoulder",
+   "name": "Cracked Boulder",
+   "image": "CrackedBoulder.png",
+   "width": 182,
+   "height": 128,
+   "anchor": {
+    "x": 91,
+    "y": 122
+   }
+  },
+  {
+   "id": "CrystalRock",
+   "name": "Crystal Rock",
+   "image": "CrystalRock.png",
+   "width": 178,
+   "height": 156,
+   "anchor": {
+    "x": 87,
+    "y": 153
+   }
+  },
+  {
+   "id": "BasaltColumns",
+   "name": "Basalt Columns",
+   "image": "BasaltColumns.png",
+   "width": 276,
+   "height": 160,
+   "anchor": {
+    "x": 138,
+    "y": 187
+   }
+  }
+ ]
+}

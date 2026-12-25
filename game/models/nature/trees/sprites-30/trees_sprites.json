@@ -1,0 +1,118 @@
+{
+ "set": "trees",
+ "pixels_per_metre": 80.0,
+ "view": "turned 30 degrees, level camera",
+ "anchor": "pixel where the piece's origin lands (centre of its footprint on the ground)",
+ "pieces": [
+  {
+   "id": "AppleTree",
+   "name": "Apple Tree",
+   "image": "AppleTree.png",
+   "width": 204,
+   "height": 268,
+   "anchor": {
+    "x": 98,
+    "y": 261
+   }
+  },
+  {
+   "id": "DwarfPine",
+   "name": "Dwarf Pine",
+   "image": "DwarfPine.png",
+   "width": 260,
+   "height": 222,
+   "anchor": {
+    "x": 118,
+    "y": 216
+   }
+  },
+  {
+   "id": "LittlePalm",
+   "name": "Little Palm",
+   "image": "LittlePalm.png",
+   "width": 234,
+   "height": 234,
+   "anchor": {
+    "x": 96,
+    "y": 231
+   }
+  },
+  {
+   "id": "CherryBlossom",
+   "name": "Cherry Blossom",
+   "image": "CherryBlossom.png",
+   "width": 510,
+   "height": 468,
+   "anchor": {
+    "x": 261,
+    "y": 461
+   }
+  },
+  {
+   "id": "SilverBirch",
+   "name": "Silver Birch",
+   "image": "SilverBirch.png",
+   "width": 324,
+   "height": 666,
+   "anchor": {
+    "x": 158,
+    "y": 662
+   }
+  },
+  {
+   "id": "MountainSpruce",
+   "name": "Mountain Spruce",
+   "image": "MountainSpruce.png",
+   "width": 352,
+   "height": 730,
+   "anchor": {
+    "x": 170,
+    "y": 724
+   }
+  },
+  {
+   "id": "AutumnMaple",
+   "name": "Autumn Maple",
+   "image": "AutumnMaple.png",
+   "width": 472,
+   "height": 576,
+   "anchor": {
+    "x": 221,
+    "y": 569
+   }
+  },
+  {
+   "id": "GreatOak",
+   "name": "Great Oak",
+   "image": "GreatOak.png",
+   "width": 1310,
+   "height": 1128,
+   "anchor": {
+    "x": 653,
+    "y": 1122
+   }
+  },
+  {
+   "id": "WeepingWillow",
+   "name": "Weeping Willow",
+   "image": "WeepingWillow.png",
+   "width": 1018,
+   "height": 954,
+   "anchor": {
+    "x": 511,
+    "y": 948
+   }
+  },
+  {
+   "id": "GiantRedwood",
+   "name": "Giant Redwood",
+   "image": "GiantRedwood.png",
+   "width": 786,
+   "height": 2096,
+   "anchor": {
+    "x": 401,
+    "y": 2090
+   }
+  }
+ ]
+}

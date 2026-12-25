@@ -1,0 +1,524 @@
+{
+ "set": "hills",
+ "title": "Hills",
+ "units": "metres, y up, front faces +Z",
+ "origin": "centre of the footprint on the ground (y = 0)",
+ "pieces": [
+  {
+   "id": "MeadowKnoll",
+   "name": "Meadow Knoll",
+   "description": "Soft round mound with a flat top and flowers; walk up it from any side",
+   "file": "MeadowKnoll.glb",
+   "size": {
+    "width": 17.15,
+    "height": 2.95,
+    "depth": 14.97
+   },
+   "bboxMin": [
+    -8.574,
+    -0.75,
+    -7.486
+   ],
+   "bboxMax": [
+    8.574,
+    2.946,
+    7.486
+   ],
+   "triangles": 5874,
+   "meshes": 13,
+   "sizeClass": "small",
+   "flatSpots": [
+    {
+     "name": "top",
+     "centre": [
+      -0.17,
+      2.25,
+      0.14
+     ],
+     "radius": 2.1,
+     "steepestOnTheWayUp": 16
+    }
+   ],
+   "walkable": true,
+   "animations": [
+    {
+     "name": "Breeze",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "RockyKnoll",
+   "name": "Rocky Knoll",
+   "description": "Small hill with a steep rock face at the front and an easy grass slope behind and at the sides",
+   "file": "RockyKnoll.glb",
+   "size": {
+    "width": 18.16,
+    "height": 4.99,
+    "depth": 16.35
+   },
+   "bboxMin": [
+    -9.078,
+    -0.946,
+    -8.176
+   ],
+   "bboxMax": [
+    9.078,
+    4.987,
+    8.176
+   ],
+   "triangles": 7728,
+   "meshes": 13,
+   "sizeClass": "small",
+   "flatSpots": [
+    {
+     "name": "top",
+     "centre": [
+      -0.95,
+      3.35,
+      0.57
+     ],
+     "radius": 2,
+     "steepestOnTheWayUp": 18
+    }
+   ],
+   "walkable": true,
+   "animations": [
+    {
+     "name": "Breeze",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "SunkenDell",
+   "name": "Sunken Dell",
+   "description": "Ring-shaped hill with a hollow in the middle: walk in through the gap, or climb the rim and go down",
+   "file": "SunkenDell.glb",
+   "size": {
+    "width": 20.87,
+    "height": 3.66,
+    "depth": 20.93
+   },
+   "bboxMin": [
+    -10.437,
+    -0.75,
+    -10.463
+   ],
+   "bboxMax": [
+    10.437,
+    3.66,
+    10.463
+   ],
+   "triangles": 9756,
+   "meshes": 13,
+   "sizeClass": "small",
+   "flatSpots": [
+    {
+     "name": "hollow",
+     "centre": [
+      -0.09,
+      0.23,
+      0.22
+     ],
+     "radius": 2.8,
+     "steepestOnTheWayUp": 8
+    },
+    {
+     "name": "rim",
+     "centre": [
+      -5.69,
+      2.5,
+      -3.38
+     ],
+     "radius": 1.2,
+     "steepestOnTheWayUp": 20
+    }
+   ],
+   "walkable": true,
+   "animations": [
+    {
+     "name": "Breeze",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "TerracedHill",
+   "name": "Terraced Hill",
+   "description": "Three wide steps joined by ramps, with room to stand, fight or camp on every level",
+   "file": "TerracedHill.glb",
+   "size": {
+    "width": 39.2,
+    "height": 7.89,
+    "depth": 35.25
+   },
+   "bboxMin": [
+    -19.6,
+    -0.75,
+    -17.626
+   ],
+   "bboxMax": [
+    19.6,
+    7.887,
+    17.626
+   ],
+   "triangles": 18078,
+   "meshes": 14,
+   "sizeClass": "medium",
+   "flatSpots": [
+    {
+     "name": "first step",
+     "centre": [
+      13.6,
+      2.55,
+      -3.31
+     ],
+     "radius": 1.8,
+     "steepestOnTheWayUp": 14
+    },
+    {
+     "name": "second step",
+     "centre": [
+      -7.8,
+      4.5,
+      0.69
+     ],
+     "radius": 1.6,
+     "steepestOnTheWayUp": 14
+    },
+    {
+     "name": "top",
+     "centre": [
+      0.4,
+      6.8,
+      -0.31
+     ],
+     "radius": 4.4,
+     "steepestOnTheWayUp": 14
+    }
+   ],
+   "walkable": true,
+   "animations": [
+    {
+     "name": "Breeze",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "SpiralHill",
+   "name": "Spiral Hill",
+   "description": "Round hill with a path that winds once around it, past a ledge half way, to a flat top",
+   "file": "SpiralHill.glb",
+   "size": {
+    "width": 36.64,
+    "height": 9.06,
+    "depth": 34.4
+   },
+   "bboxMin": [
+    -18.322,
+    -0.75,
+    -17.2
+   ],
+   "bboxMax": [
+    18.322,
+    9.064,
+    17.2
+   ],
+   "triangles": 15828,
+   "meshes": 14,
+   "sizeClass": "medium",
+   "flatSpots": [
+    {
+     "name": "half-way ledge",
+     "centre": [
+      1.35,
+      3.93,
+      -11.62
+     ],
+     "radius": 2.1,
+     "steepestOnTheWayUp": 8
+    },
+    {
+     "name": "top",
+     "centre": [
+      0.15,
+      8.4,
+      0.38
+     ],
+     "radius": 3,
+     "steepestOnTheWayUp": 8
+    }
+   ],
+   "walkable": true,
+   "animations": [
+    {
+     "name": "Breeze",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "SaddleHill",
+   "name": "Saddle Hill",
+   "description": "Two tops, one higher than the other, with a flat saddle to rest on in between",
+   "file": "SaddleHill.glb",
+   "size": {
+    "width": 42.61,
+    "height": 7.76,
+    "depth": 27.17
+   },
+   "bboxMin": [
+    -21.303,
+    -0.75,
+    -13.585
+   ],
+   "bboxMax": [
+    21.303,
+    7.765,
+    13.585
+   ],
+   "triangles": 13816,
+   "meshes": 14,
+   "sizeClass": "medium",
+   "flatSpots": [
+    {
+     "name": "high top",
+     "centre": [
+      -7.95,
+      7.05,
+      -0.24
+     ],
+     "radius": 2.1,
+     "steepestOnTheWayUp": 16
+    },
+    {
+     "name": "saddle",
+     "centre": [
+      1.05,
+      3.55,
+      0.16
+     ],
+     "radius": 2.4,
+     "steepestOnTheWayUp": 10
+    },
+    {
+     "name": "low top",
+     "centre": [
+      9.25,
+      5.17,
+      -0.24
+     ],
+     "radius": 2,
+     "steepestOnTheWayUp": 10
+    }
+   ],
+   "walkable": true,
+   "animations": [
+    {
+     "name": "Breeze",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "LongRidge",
+   "name": "Long Ridge",
+   "description": "Long ridge with a trail along its back and three flat lookouts; good as the edge of a stage",
+   "file": "LongRidge.glb",
+   "size": {
+    "width": 77.31,
+    "height": 12.18,
+    "depth": 26.79
+   },
+   "bboxMin": [
+    -38.653,
+    -1.395,
+    -13.396
+   ],
+   "bboxMax": [
+    38.653,
+    12.179,
+    13.396
+   ],
+   "triangles": 19596,
+   "meshes": 14,
+   "sizeClass": "large",
+   "flatSpots": [
+    {
+     "name": "west lookout",
+     "centre": [
+      -12.49,
+      11.17,
+      -0.84
+     ],
+     "radius": 3,
+     "steepestOnTheWayUp": 18
+    },
+    {
+     "name": "middle rest",
+     "centre": [
+      1.51,
+      6.91,
+      2.56
+     ],
+     "radius": 2.6,
+     "steepestOnTheWayUp": 18
+    },
+    {
+     "name": "east lookout",
+     "centre": [
+      14.01,
+      9,
+      4.36
+     ],
+     "radius": 2.8,
+     "steepestOnTheWayUp": 18
+    }
+   ],
+   "walkable": true,
+   "animations": [
+    {
+     "name": "Breeze",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "BroadPlateau",
+   "name": "Broad Plateau",
+   "description": "Table-top hill with cliffs in front, a ramp road at the side and a top wide enough for a small castle or a boss fight",
+   "file": "BroadPlateau.glb",
+   "size": {
+    "width": 63.12,
+    "height": 10.85,
+    "depth": 51.81
+   },
+   "bboxMin": [
+    -31.562,
+    -1.078,
+    -25.905
+   ],
+   "bboxMax": [
+    31.562,
+    10.848,
+    25.905
+   ],
+   "triangles": 22970,
+   "meshes": 14,
+   "sizeClass": "large",
+   "flatSpots": [
+    {
+     "name": "top",
+     "centre": [
+      0.56,
+      9,
+      -0.43
+     ],
+     "radius": 13.5,
+     "steepestOnTheWayUp": 22
+    },
+    {
+     "name": "ramp landing",
+     "centre": [
+      26.56,
+      4.67,
+      2.47
+     ],
+     "radius": 2.4,
+     "steepestOnTheWayUp": 22
+    }
+   ],
+   "walkable": true,
+   "animations": [
+    {
+     "name": "Breeze",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "LookoutPeak",
+   "name": "Lookout Peak",
+   "description": "The highest hill: a zigzag trail climbs past three rest ledges to a rocky lookout",
+   "file": "LookoutPeak.glb",
+   "size": {
+    "width": 66.98,
+    "height": 20.25,
+    "depth": 67.7
+   },
+   "bboxMin": [
+    -33.488,
+    -0.75,
+    -33.85
+   ],
+   "bboxMax": [
+    33.488,
+    20.253,
+    33.85
+   ],
+   "triangles": 25658,
+   "meshes": 13,
+   "sizeClass": "large",
+   "flatSpots": [
+    {
+     "name": "first ledge",
+     "centre": [
+      15.02,
+      4.8,
+      18.01
+     ],
+     "radius": 2.7,
+     "steepestOnTheWayUp": 12
+    },
+    {
+     "name": "second ledge",
+     "centre": [
+      -14.98,
+      10.2,
+      11.81
+     ],
+     "radius": 2.7,
+     "steepestOnTheWayUp": 12
+    },
+    {
+     "name": "third ledge",
+     "centre": [
+      9.02,
+      14.6,
+      6.81
+     ],
+     "radius": 2.5,
+     "steepestOnTheWayUp": 12
+    },
+    {
+     "name": "lookout",
+     "centre": [
+      -0.58,
+      19,
+      -0.79
+     ],
+     "radius": 3.2,
+     "steepestOnTheWayUp": 14
+    }
+   ],
+   "walkable": true,
+   "animations": [
+    {
+     "name": "Breeze",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  }
+ ]
+}

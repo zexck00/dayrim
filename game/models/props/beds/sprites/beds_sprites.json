@@ -1,0 +1,141 @@
+{
+ "set": "beds",
+ "pixels_per_metre": 80,
+ "width": 276,
+ "height": 188,
+ "view": "straight on from the front, level camera",
+ "anchor": "pixel where the piece's origin lands: floor centre for floor props, bottom centre of the back for wall pieces",
+ "candles": "for pieces with sockets: draw back, then the flame (base centre at the socket pixel, clipped to mask), then front",
+ "pieces": [
+  {
+   "id": "StrawPallet",
+   "name": "Straw Pallet",
+   "description": "Lumpy pile of straw with a sack mattress, a sack pillow and a rough wool blanket",
+   "mount": "floor",
+   "width": 276,
+   "height": 188,
+   "image": "StrawPallet.png",
+   "anchor": {
+    "x": 143,
+    "y": 184
+   }
+  },
+  {
+   "id": "FarmhouseBed",
+   "name": "Farmhouse Bed",
+   "description": "Single plank bed with square posts, a slatted headboard and a patchwork quilt",
+   "mount": "floor",
+   "width": 276,
+   "height": 188,
+   "image": "FarmhouseBed.png",
+   "anchor": {
+    "x": 137,
+    "y": 184
+   }
+  },
+  {
+   "id": "FourPosterBed",
+   "name": "Four-Poster Bed",
+   "description": "Double bed with tall turned posts, a cloth canopy with a valance, tied-back curtains and a red quilt",
+   "mount": "floor",
+   "width": 276,
+   "height": 188,
+   "image": "FourPosterBed.png",
+   "anchor": {
+    "x": 138,
+    "y": 184
+   }
+  },
+  {
+   "id": "BunkBed",
+   "name": "Bunk Bed",
+   "description": "Two-deck bunk bed with a ladder at the foot end, a guard rail on top and two blankets",
+   "mount": "floor",
+   "width": 276,
+   "height": 188,
+   "image": "BunkBed.png",
+   "anchor": {
+    "x": 136,
+    "y": 184
+   }
+  },
+  {
+   "id": "RoyalBed",
+   "name": "Royal Bed",
+   "description": "Wide bed with a tall buttoned velvet headboard under a gold crown, a gold frame, lion feet and a pile of pillows",
+   "mount": "floor",
+   "width": 276,
+   "height": 188,
+   "image": "RoyalBed.png",
+   "anchor": {
+    "x": 142,
+    "y": 184
+   }
+  },
+  {
+   "id": "RopeHammock",
+   "name": "Rope Hammock",
+   "description": "Striped cloth hammock on fanned ropes, slung from a curved wooden stand, with a small pillow",
+   "mount": "floor",
+   "width": 276,
+   "height": 188,
+   "image": "RopeHammock.png",
+   "anchor": {
+    "x": 138,
+    "y": 184
+   }
+  },
+  {
+   "id": "CampCot",
+   "name": "Camp Cot",
+   "description": "Folding camp cot: canvas on two poles over crossed legs, with a rolled bedroll and a folded blanket",
+   "mount": "floor",
+   "width": 276,
+   "height": 188,
+   "image": "CampCot.png",
+   "anchor": {
+    "x": 138,
+    "y": 184
+   }
+  },
+  {
+   "id": "RockingCradle",
+   "name": "Rocking Cradle",
+   "description": "Small spindled wooden cradle on two rockers, with a cloth hood, a pillow and a soft pink blanket",
+   "mount": "floor",
+   "width": 276,
+   "height": 188,
+   "image": "RockingCradle.png",
+   "anchor": {
+    "x": 138,
+    "y": 184
+   }
+  },
+  {
+   "id": "SleighBed",
+   "name": "Sleigh Bed",
+   "description": "Double bed whose head and foot boards roll outward like a sleigh, with a green quilt",
+   "mount": "floor",
+   "width": 276,
+   "height": 188,
+   "image": "SleighBed.png",
+   "anchor": {
+    "x": 140,
+    "y": 184
+   }
+  },
+  {
+   "id": "LowFuton",
+   "name": "Low Futon",
+   "description": "Thick futon on a low slatted wooden platform, with a folded indigo duvet and a roll pillow",
+   "mount": "floor",
+   "width": 276,
+   "height": 188,
+   "image": "LowFuton.png",
+   "anchor": {
+    "x": 138,
+    "y": 184
+   }
+  }
+ ]
+}

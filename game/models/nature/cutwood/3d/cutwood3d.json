@@ -1,0 +1,323 @@
+{
+ "set": "cutwood",
+ "title": "Cut wood",
+ "units": "metres, y up, front faces +Z",
+ "origin": "centre of the footprint on the ground (y = 0)",
+ "pieces": [
+  {
+   "id": "SawnLog",
+   "name": "Sawn Log",
+   "description": "Thick log, sawn at both ends, big enough to sit on; it rolls when pushed",
+   "file": "SawnLog.glb",
+   "size": {
+    "width": 1.72,
+    "height": 0.63,
+    "depth": 0.6
+   },
+   "bboxMin": [
+    -0.862,
+    -0.009,
+    -0.298
+   ],
+   "bboxMax": [
+    0.862,
+    0.634,
+    0.298
+   ],
+   "triangles": 360,
+   "meshes": 3,
+   "animations": [
+    {
+     "name": "Roll",
+     "seconds": 2,
+     "loop": false
+    },
+    {
+     "name": "RollBack",
+     "seconds": 2,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "LogPile",
+   "name": "Log Pile",
+   "description": "Pyramid of six logs; the top one can roll down",
+   "file": "LogPile.glb",
+   "size": {
+    "width": 2.04,
+    "height": 1.09,
+    "depth": 1.2
+   },
+   "bboxMin": [
+    -1.018,
+    -0.035,
+    -0.601
+   ],
+   "bboxMax": [
+    1.019,
+    1.09,
+    0.598
+   ],
+   "triangles": 1440,
+   "meshes": 6,
+   "animations": [
+    {
+     "name": "RollOff",
+     "seconds": 1.6,
+     "loop": false
+    },
+    {
+     "name": "PutBack",
+     "seconds": 1.6,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "SplitFirewood",
+   "name": "Split Firewood",
+   "description": "Log cut into four wedges, ready for the fire",
+   "file": "SplitFirewood.glb",
+   "size": {
+    "width": 0.87,
+    "height": 0.37,
+    "depth": 0.93
+   },
+   "bboxMin": [
+    -0.469,
+    -0.047,
+    -0.504
+   ],
+   "bboxMax": [
+    0.4,
+    0.367,
+    0.426
+   ],
+   "triangles": 96,
+   "meshes": 12,
+   "animations": [
+    {
+     "name": "Collect",
+     "seconds": 0.8,
+     "loop": false
+    },
+    {
+     "name": "Drop",
+     "seconds": 0.9,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "FirewoodRack",
+   "name": "Firewood Rack",
+   "description": "Neat wall of firewood between two posts, for the side of a house or barracks",
+   "file": "FirewoodRack.glb",
+   "size": {
+    "width": 2.05,
+    "height": 1.25,
+    "depth": 0.54
+   },
+   "bboxMin": [
+    -1.025,
+    0,
+    -0.25
+   ],
+   "bboxMax": [
+    1.025,
+    1.25,
+    0.287
+   ],
+   "triangles": 6240,
+   "meshes": 8,
+   "animations": [
+    {
+     "name": "TakeLog",
+     "seconds": 0.75,
+     "loop": false
+    },
+    {
+     "name": "ReturnLog",
+     "seconds": 0.75,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "ChoppingBlock",
+   "name": "Chopping Block",
+   "description": "Tree stump with an axe stuck in it and wood chips around",
+   "file": "ChoppingBlock.glb",
+   "size": {
+    "width": 1.43,
+    "height": 1.01,
+    "depth": 1.31
+   },
+   "bboxMin": [
+    -0.709,
+    -0.05,
+    -0.571
+   ],
+   "bboxMax": [
+    0.719,
+    1.009,
+    0.743
+   ],
+   "triangles": 514,
+   "meshes": 6,
+   "animations": [
+    {
+     "name": "TakeAxe",
+     "seconds": 0.8,
+     "loop": false
+    },
+    {
+     "name": "ReturnAxe",
+     "seconds": 0.8,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "TreeStump",
+   "name": "Tree Stump",
+   "description": "Wide old stump with growth rings, roots and a little moss",
+   "file": "TreeStump.glb",
+   "size": {
+    "width": 2.05,
+    "height": 0.47,
+    "depth": 2.09
+   },
+   "bboxMin": [
+    -0.991,
+    -0.08,
+    -1.05
+   ],
+   "bboxMax": [
+    1.054,
+    0.472,
+    1.042
+   ],
+   "triangles": 1319,
+   "meshes": 7,
+   "animations": [
+    {
+     "name": "PickMushrooms",
+     "seconds": 0.5,
+     "loop": false
+    },
+    {
+     "name": "GrowMushrooms",
+     "seconds": 1.2,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "PlankStack",
+   "name": "Plank Stack",
+   "description": "Sawn boards in a tidy stack, with one you can take",
+   "file": "PlankStack.glb",
+   "size": {
+    "width": 2.22,
+    "height": 0.43,
+    "depth": 0.8
+   },
+   "bboxMin": [
+    -1.107,
+    0,
+    -0.402
+   ],
+   "bboxMax": [
+    1.117,
+    0.427,
+    0.401
+   ],
+   "triangles": 1824,
+   "meshes": 4,
+   "animations": [
+    {
+     "name": "TakePlank",
+     "seconds": 0.75,
+     "loop": false
+    },
+    {
+     "name": "ReturnPlank",
+     "seconds": 0.75,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "WoodSlices",
+   "name": "Wood Slices",
+   "description": "Flat round slices of a log, good as path steps or table tops",
+   "file": "WoodSlices.glb",
+   "size": {
+    "width": 1.2,
+    "height": 0.45,
+    "depth": 0.88
+   },
+   "bboxMin": [
+    -0.6,
+    0,
+    -0.292
+   ],
+   "bboxMax": [
+    0.599,
+    0.447,
+    0.59
+   ],
+   "triangles": 560,
+   "meshes": 6,
+   "animations": [
+    {
+     "name": "TipOver",
+     "seconds": 0.7,
+     "loop": false
+    },
+    {
+     "name": "StandUp",
+     "seconds": 0.7,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "HalfLogBench",
+   "name": "Half-Log Bench",
+   "description": "Bench made from a log split down the middle, on two short stumps",
+   "file": "HalfLogBench.glb",
+   "size": {
+    "width": 1.7,
+    "height": 0.46,
+    "depth": 0.44
+   },
+   "bboxMin": [
+    -0.85,
+    -0.02,
+    -0.22
+   ],
+   "bboxMax": [
+    0.85,
+    0.458,
+    0.22
+   ],
+   "triangles": 204,
+   "meshes": 4,
+   "animations": [
+    {
+     "name": "SitDown",
+     "seconds": 0.3,
+     "loop": false
+    },
+    {
+     "name": "StandUp",
+     "seconds": 0.3,
+     "loop": false
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,293 @@
+{
+ "set": "pebbles",
+ "title": "Pebbles",
+ "units": "metres, y up, front faces +Z",
+ "origin": "centre of the footprint on the ground (y = 0)",
+ "pieces": [
+  {
+   "id": "RiverPebbles",
+   "name": "River Pebbles",
+   "description": "Smooth round pebbles in greys and browns, for shores and river beds",
+   "file": "RiverPebbles.glb",
+   "size": {
+    "width": 1.38,
+    "height": 0.11,
+    "depth": 1.13
+   },
+   "bboxMin": [
+    -0.677,
+    -0.015,
+    -0.48
+   ],
+   "bboxMax": [
+    0.705,
+    0.109,
+    0.648
+   ],
+   "triangles": 2560,
+   "meshes": 7,
+   "animations": [
+    {
+     "name": "Scatter",
+     "seconds": 0.9,
+     "loop": false
+    },
+    {
+     "name": "Gather",
+     "seconds": 0.9,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "PebblePile",
+   "name": "Pebble Pile",
+   "description": "Small heap of mixed pebbles",
+   "file": "PebblePile.glb",
+   "size": {
+    "width": 0.79,
+    "height": 0.41,
+    "depth": 0.84
+   },
+   "bboxMin": [
+    -0.392,
+    -0.016,
+    -0.428
+   ],
+   "bboxMax": [
+    0.397,
+    0.41,
+    0.416
+   ],
+   "triangles": 4980,
+   "meshes": 8,
+   "animations": [
+    {
+     "name": "Scatter",
+     "seconds": 0.9,
+     "loop": false
+    },
+    {
+     "name": "Gather",
+     "seconds": 0.9,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "StoneStack",
+   "name": "Stone Stack",
+   "description": "Flat pebbles balanced on top of each other, a sign left by travellers",
+   "file": "StoneStack.glb",
+   "size": {
+    "width": 0.43,
+    "height": 0.53,
+    "depth": 0.37
+   },
+   "bboxMin": [
+    -0.221,
+    -0.014,
+    -0.175
+   ],
+   "bboxMax": [
+    0.212,
+    0.53,
+    0.195
+   ],
+   "triangles": 980,
+   "meshes": 6,
+   "animations": [
+    {
+     "name": "Wobble",
+     "seconds": 0.95,
+     "loop": false
+    },
+    {
+     "name": "Topple",
+     "seconds": 0.7,
+     "loop": false
+    },
+    {
+     "name": "Rebuild",
+     "seconds": 0.7,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "BeachPebbles",
+   "name": "Beach Pebbles",
+   "description": "Pale pebbles and two sea shells for sandy shores",
+   "file": "BeachPebbles.glb",
+   "size": {
+    "width": 1.31,
+    "height": 0.09,
+    "depth": 1.02
+   },
+   "bboxMin": [
+    -0.646,
+    -0.008,
+    -0.448
+   ],
+   "bboxMax": [
+    0.665,
+    0.087,
+    0.568
+   ],
+   "triangles": 2276,
+   "meshes": 9,
+   "animations": [
+    {
+     "name": "Scatter",
+     "seconds": 0.9,
+     "loop": false
+    },
+    {
+     "name": "Gather",
+     "seconds": 0.9,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "PathGravel",
+   "name": "Path Gravel",
+   "description": "Loose gravel to scatter along paths and road edges",
+   "file": "PathGravel.glb",
+   "size": {
+    "width": 1.83,
+    "height": 0.06,
+    "depth": 0.82
+   },
+   "bboxMin": [
+    -0.916,
+    -0.017,
+    -0.366
+   ],
+   "bboxMax": [
+    0.914,
+    0.059,
+    0.454
+   ],
+   "triangles": 1480,
+   "meshes": 6,
+   "animations": [
+    {
+     "name": "Scatter",
+     "seconds": 0.9,
+     "loop": false
+    },
+    {
+     "name": "Gather",
+     "seconds": 0.9,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "MossyPebbles",
+   "name": "Mossy Pebbles",
+   "description": "Dark pebbles with green moss, for forests and waterfall pools",
+   "file": "MossyPebbles.glb",
+   "size": {
+    "width": 1.28,
+    "height": 0.16,
+    "depth": 1.02
+   },
+   "bboxMin": [
+    -0.632,
+    -0.012,
+    -0.452
+   ],
+   "bboxMax": [
+    0.645,
+    0.157,
+    0.568
+   ],
+   "triangles": 3570,
+   "meshes": 6,
+   "animations": [
+    {
+     "name": "Scatter",
+     "seconds": 0.9,
+     "loop": false
+    },
+    {
+     "name": "Gather",
+     "seconds": 0.9,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "ColourPebbles",
+   "name": "Coloured Pebbles",
+   "description": "Bright polished pebbles, good as something to collect",
+   "file": "ColourPebbles.glb",
+   "size": {
+    "width": 0.94,
+    "height": 0.07,
+    "depth": 0.65
+   },
+   "bboxMin": [
+    -0.472,
+    -0.01,
+    -0.204
+   ],
+   "bboxMax": [
+    0.47,
+    0.07,
+    0.448
+   ],
+   "triangles": 1280,
+   "meshes": 8,
+   "animations": [
+    {
+     "name": "Scatter",
+     "seconds": 0.9,
+     "loop": false
+    },
+    {
+     "name": "Gather",
+     "seconds": 0.9,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "SpeckledStones",
+   "name": "Speckled Stones",
+   "description": "Three big smooth stones with light speckles",
+   "file": "SpeckledStones.glb",
+   "size": {
+    "width": 0.98,
+    "height": 0.28,
+    "depth": 0.83
+   },
+   "bboxMin": [
+    -0.486,
+    -0.023,
+    -0.426
+   ],
+   "bboxMax": [
+    0.499,
+    0.281,
+    0.403
+   ],
+   "triangles": 3528,
+   "meshes": 7,
+   "animations": [
+    {
+     "name": "Scatter",
+     "seconds": 0.9,
+     "loop": false
+    },
+    {
+     "name": "Gather",
+     "seconds": 0.9,
+     "loop": false
+    }
+   ]
+  }
+ ]
+}

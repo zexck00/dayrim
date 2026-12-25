@@ -1,0 +1,96 @@
+{
+ "set": "planets",
+ "pixels_per_metre": 40.0,
+ "view": "straight on, level camera",
+ "anchor": "pixel where the piece's origin lands (its centre)",
+ "pieces": [
+  {
+   "id": "RingedPlanet",
+   "name": "Ringed Planet",
+   "image": "RingedPlanet.png",
+   "width": 534,
+   "height": 302,
+   "anchor": {
+    "x": 266,
+    "y": 150
+   }
+  },
+  {
+   "id": "StripedGiant",
+   "name": "Striped Giant",
+   "image": "StripedGiant.png",
+   "width": 408,
+   "height": 408,
+   "anchor": {
+    "x": 204,
+    "y": 204
+   }
+  },
+  {
+   "id": "GreenWorld",
+   "name": "Green World",
+   "image": "GreenWorld.png",
+   "width": 344,
+   "height": 354,
+   "anchor": {
+    "x": 173,
+    "y": 176
+   }
+  },
+  {
+   "id": "RedDesert",
+   "name": "Red Desert Planet",
+   "image": "RedDesert.png",
+   "width": 280,
+   "height": 278,
+   "anchor": {
+    "x": 140,
+    "y": 139
+   }
+  },
+  {
+   "id": "IceWorld",
+   "name": "Ice World",
+   "image": "IceWorld.png",
+   "width": 296,
+   "height": 296,
+   "anchor": {
+    "x": 148,
+    "y": 148
+   }
+  },
+  {
+   "id": "LavaWorld",
+   "name": "Lava World",
+   "image": "LavaWorld.png",
+   "width": 280,
+   "height": 280,
+   "anchor": {
+    "x": 140,
+    "y": 140
+   }
+  },
+  {
+   "id": "VioletPlanet",
+   "name": "Violet Planet",
+   "image": "VioletPlanet.png",
+   "width": 428,
+   "height": 248,
+   "anchor": {
+    "x": 171,
+    "y": 124
+   }
+  },
+  {
+   "id": "CandyPlanet",
+   "name": "Candy Planet",
+   "image": "CandyPlanet.png",
+   "width": 276,
+   "height": 278,
+   "anchor": {
+    "x": 137,
+    "y": 136
+   }
+  }
+ ]
+}

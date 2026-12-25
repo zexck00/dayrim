@@ -1,0 +1,96 @@
+{
+ "set": "pebbles",
+ "pixels_per_metre": 80.0,
+ "view": "straight on, camera looking down 35 degrees",
+ "anchor": "pixel where the piece's origin lands (centre of its footprint on the ground)",
+ "pieces": [
+  {
+   "id": "RiverPebbles",
+   "name": "River Pebbles",
+   "image": "RiverPebbles.png",
+   "width": 120,
+   "height": 64,
+   "anchor": {
+    "x": 58,
+    "y": 30
+   }
+  },
+  {
+   "id": "PebblePile",
+   "name": "Pebble Pile",
+   "image": "PebblePile.png",
+   "width": 72,
+   "height": 54,
+   "anchor": {
+    "x": 35,
+    "y": 31
+   }
+  },
+  {
+   "id": "StoneStack",
+   "name": "Stone Stack",
+   "image": "StoneStack.png",
+   "width": 44,
+   "height": 50,
+   "anchor": {
+    "x": 22,
+    "y": 39
+   }
+  },
+  {
+   "id": "BeachPebbles",
+   "name": "Beach Pebbles",
+   "image": "BeachPebbles.png",
+   "width": 114,
+   "height": 56,
+   "anchor": {
+    "x": 56,
+    "y": 26
+   }
+  },
+  {
+   "id": "PathGravel",
+   "name": "Path Gravel",
+   "image": "PathGravel.png",
+   "width": 156,
+   "height": 48,
+   "anchor": {
+    "x": 78,
+    "y": 23
+   }
+  },
+  {
+   "id": "MossyPebbles",
+   "name": "Mossy Pebbles",
+   "image": "MossyPebbles.png",
+   "width": 112,
+   "height": 62,
+   "anchor": {
+    "x": 55,
+    "y": 32
+   }
+  },
+  {
+   "id": "ColourPebbles",
+   "name": "Coloured Pebbles",
+   "image": "ColourPebbles.png",
+   "width": 84,
+   "height": 40,
+   "anchor": {
+    "x": 42,
+    "y": 16
+   }
+  },
+  {
+   "id": "SpeckledStones",
+   "name": "Speckled Stones",
+   "image": "SpeckledStones.png",
+   "width": 88,
+   "height": 58,
+   "anchor": {
+    "x": 43,
+    "y": 36
+   }
+  }
+ ]
+}

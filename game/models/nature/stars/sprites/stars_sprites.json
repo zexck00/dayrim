@@ -1,0 +1,96 @@
+{
+ "set": "stars",
+ "pixels_per_metre": 80.0,
+ "view": "straight on, level camera",
+ "anchor": "pixel where the piece's origin lands (its centre)",
+ "pieces": [
+  {
+   "id": "GoldStar",
+   "name": "Gold Star",
+   "image": "GoldStar.png",
+   "width": 162,
+   "height": 154,
+   "anchor": {
+    "x": 80,
+    "y": 84
+   }
+  },
+  {
+   "id": "SparkleStar",
+   "name": "Sparkle Star",
+   "image": "SparkleStar.png",
+   "width": 200,
+   "height": 202,
+   "anchor": {
+    "x": 100,
+    "y": 100
+   }
+  },
+  {
+   "id": "NorthStar",
+   "name": "North Star",
+   "image": "NorthStar.png",
+   "width": 296,
+   "height": 296,
+   "anchor": {
+    "x": 148,
+    "y": 148
+   }
+  },
+  {
+   "id": "ShootingStar",
+   "name": "Shooting Star",
+   "image": "ShootingStar.png",
+   "width": 464,
+   "height": 108,
+   "anchor": {
+    "x": 420,
+    "y": 57
+   }
+  },
+  {
+   "id": "StarCluster",
+   "name": "Star Cluster",
+   "image": "StarCluster.png",
+   "width": 680,
+   "height": 414,
+   "anchor": {
+    "x": 333,
+    "y": 200
+   }
+  },
+  {
+   "id": "Constellation",
+   "name": "Constellation",
+   "image": "Constellation.png",
+   "width": 502,
+   "height": 422,
+   "anchor": {
+    "x": 307,
+    "y": 210
+   }
+  },
+  {
+   "id": "TwinStars",
+   "name": "Twin Stars",
+   "image": "TwinStars.png",
+   "width": 298,
+   "height": 204,
+   "anchor": {
+    "x": 151,
+    "y": 102
+   }
+  },
+  {
+   "id": "StarDust",
+   "name": "Star Dust",
+   "image": "StarDust.png",
+   "width": 302,
+   "height": 222,
+   "anchor": {
+    "x": 205,
+    "y": 133
+   }
+  }
+ ]
+}

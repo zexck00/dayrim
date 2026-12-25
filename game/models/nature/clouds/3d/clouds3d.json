@@ -1,0 +1,261 @@
+{
+ "set": "clouds",
+ "title": "Clouds",
+ "units": "metres, y up, front faces +Z",
+ "origin": "centre of the piece",
+ "pieces": [
+  {
+   "id": "PuffCloud",
+   "name": "Puffy Cloud",
+   "description": "Small round fair-weather cloud",
+   "file": "PuffCloud.glb",
+   "size": {
+    "width": 7.07,
+    "height": 2.67,
+    "depth": 3.87
+   },
+   "bboxMin": [
+    -3.522,
+    -0.526,
+    -1.958
+   ],
+   "bboxMax": [
+    3.553,
+    2.149,
+    1.911
+   ],
+   "triangles": 1494,
+   "meshes": 3,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Drift",
+     "seconds": 8,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "LongCloud",
+   "name": "Long Cloud",
+   "description": "Wide, flat bank of cloud, 18 m across",
+   "file": "LongCloud.glb",
+   "size": {
+    "width": 17.27,
+    "height": 3.5,
+    "depth": 4.52
+   },
+   "bboxMin": [
+    -8.516,
+    -0.647,
+    -2.366
+   ],
+   "bboxMax": [
+    8.758,
+    2.857,
+    2.153
+   ],
+   "triangles": 2312,
+   "meshes": 3,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Drift",
+     "seconds": 8,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "TowerCloud",
+   "name": "Tower Cloud",
+   "description": "Tall heaped summer cloud",
+   "file": "TowerCloud.glb",
+   "size": {
+    "width": 9.92,
+    "height": 9.12,
+    "depth": 4.86
+   },
+   "bboxMin": [
+    -4.896,
+    -3.577,
+    -2.332
+   ],
+   "bboxMax": [
+    5.028,
+    5.542,
+    2.531
+   ],
+   "triangles": 3271,
+   "meshes": 3,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Drift",
+     "seconds": 8,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "WispyCloud",
+   "name": "Wispy Cloud",
+   "description": "Thin high streaks of cloud",
+   "file": "WispyCloud.glb",
+   "size": {
+    "width": 12.94,
+    "height": 2.97,
+    "depth": 2.44
+   },
+   "bboxMin": [
+    -6.633,
+    -1.346,
+    -1.19
+   ],
+   "bboxMax": [
+    6.305,
+    1.623,
+    1.249
+   ],
+   "triangles": 1680,
+   "meshes": 2,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Drift",
+     "seconds": 8,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "RainCloud",
+   "name": "Rain Cloud",
+   "description": "Grey cloud with falling rain",
+   "file": "RainCloud.glb",
+   "size": {
+    "width": 10.85,
+    "height": 5.07,
+    "depth": 3.99
+   },
+   "bboxMin": [
+    -5.358,
+    -1.683,
+    -1.936
+   ],
+   "bboxMax": [
+    5.495,
+    3.388,
+    2.053
+   ],
+   "triangles": 2530,
+   "meshes": 6,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Drift",
+     "seconds": 8,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "StormCloud",
+   "name": "Storm Cloud",
+   "description": "Dark thundercloud with lightning that flashes",
+   "file": "StormCloud.glb",
+   "size": {
+    "width": 13.18,
+    "height": 7.9,
+    "depth": 5.21
+   },
+   "bboxMin": [
+    -6.598,
+    -4,
+    -2.594
+   ],
+   "bboxMax": [
+    6.581,
+    3.903,
+    2.616
+   ],
+   "triangles": 2228,
+   "meshes": 5,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Lightning",
+     "seconds": 4,
+     "loop": true
+    },
+    {
+     "name": "Drift",
+     "seconds": 8,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "SunsetCloud",
+   "name": "Sunset Cloud",
+   "description": "Pink and orange evening cloud",
+   "file": "SunsetCloud.glb",
+   "size": {
+    "width": 11.59,
+    "height": 3.01,
+    "depth": 4.02
+   },
+   "bboxMin": [
+    -5.861,
+    -0.653,
+    -1.922
+   ],
+   "bboxMax": [
+    5.728,
+    2.356,
+    2.097
+   ],
+   "triangles": 1768,
+   "meshes": 3,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Drift",
+     "seconds": 8,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "SnowCloud",
+   "name": "Snow Cloud",
+   "description": "Soft pale cloud with drifting snow",
+   "file": "SnowCloud.glb",
+   "size": {
+    "width": 8.04,
+    "height": 4.66,
+    "depth": 3.9
+   },
+   "bboxMin": [
+    -3.996,
+    -1.463,
+    -1.821
+   ],
+   "bboxMax": [
+    4.04,
+    3.196,
+    2.076
+   ],
+   "triangles": 2281,
+   "meshes": 6,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Drift",
+     "seconds": 8,
+     "loop": true
+    }
+   ]
+  }
+ ]
+}

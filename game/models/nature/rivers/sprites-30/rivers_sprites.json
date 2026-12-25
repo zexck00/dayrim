@@ -1,0 +1,107 @@
+{
+ "set": "rivers",
+ "pixels_per_metre": 40.0,
+ "view": "turned 30 degrees, camera looking down 40 degrees",
+ "anchor": "pixel where the piece's origin lands (centre of its footprint on the ground)",
+ "pieces": [
+  {
+   "id": "LongReach",
+   "name": "Long Reach",
+   "image": "LongReach.png",
+   "width": 1754,
+   "height": 924,
+   "anchor": {
+    "x": 877,
+    "y": 462
+   }
+  },
+  {
+   "id": "ShortReach",
+   "name": "Short Reach",
+   "image": "ShortReach.png",
+   "width": 784,
+   "height": 564,
+   "anchor": {
+    "x": 395,
+    "y": 285
+   }
+  },
+  {
+   "id": "LeftBend",
+   "name": "Left Bend",
+   "image": "LeftBend.png",
+   "width": 1106,
+   "height": 746,
+   "anchor": {
+    "x": 612,
+    "y": 292
+   }
+  },
+  {
+   "id": "RightBend",
+   "name": "Right Bend",
+   "image": "RightBend.png",
+   "width": 1210,
+   "height": 554,
+   "anchor": {
+    "x": 735,
+    "y": 237
+   }
+  },
+  {
+   "id": "Winding",
+   "name": "Winding Reach",
+   "image": "Winding.png",
+   "width": 1846,
+   "height": 964,
+   "anchor": {
+    "x": 833,
+    "y": 385
+   }
+  },
+  {
+   "id": "Rapids",
+   "name": "Rapids",
+   "image": "Rapids.png",
+   "width": 1760,
+   "height": 880,
+   "anchor": {
+    "x": 882,
+    "y": 461
+   }
+  },
+  {
+   "id": "RiverIsland",
+   "name": "River Island",
+   "image": "RiverIsland.png",
+   "width": 2032,
+   "height": 1026,
+   "anchor": {
+    "x": 1015,
+    "y": 512
+   }
+  },
+  {
+   "id": "SteppingStones",
+   "name": "Stepping Stones",
+   "image": "SteppingStones.png",
+   "width": 1200,
+   "height": 718,
+   "anchor": {
+    "x": 601,
+    "y": 360
+   }
+  },
+  {
+   "id": "LakeEnd",
+   "name": "Lake",
+   "image": "LakeEnd.png",
+   "width": 1810,
+   "height": 1080,
+   "anchor": {
+    "x": 944,
+    "y": 546
+   }
+  }
+ ]
+}

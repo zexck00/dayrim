@@ -1,0 +1,123 @@
+{
+ "frame_width": 64,
+ "frame_height": 80,
+ "flames": [
+  {
+   "id": "inferno",
+   "name": "Inferno Flame",
+   "palette": [
+    "#fd0301",
+    "#ff5600",
+    "#ffa800",
+    "#fefc64"
+   ]
+  },
+  {
+   "id": "frost",
+   "name": "Frost Flame",
+   "palette": [
+    "#1234d0",
+    "#0a77fa",
+    "#19c4ff",
+    "#c1f7fe"
+   ]
+  },
+  {
+   "id": "venom",
+   "name": "Venom Flame",
+   "palette": [
+    "#089140",
+    "#40c241",
+    "#9de94c",
+    "#e0fca4"
+   ]
+  },
+  {
+   "id": "arcane",
+   "name": "Arcane Flame",
+   "palette": [
+    "#560fa9",
+    "#882be9",
+    "#b45cfd",
+    "#e2c1ff"
+   ]
+  },
+  {
+   "id": "blossom",
+   "name": "Blossom Flame",
+   "palette": [
+    "#d92d6a",
+    "#fb4f9b",
+    "#ff82c8",
+    "#ffc8ea"
+   ]
+  },
+  {
+   "id": "spirit",
+   "name": "Spirit Flame",
+   "palette": [
+    "#b2b9c3",
+    "#dadde2",
+    "#f0f0f2",
+    "#ffffff"
+   ]
+  },
+  {
+   "id": "shadow",
+   "name": "Shadow Flame",
+   "palette": [
+    "#18171d",
+    "#31303c",
+    "#5b5a67",
+    "#9999a7"
+   ]
+  },
+  {
+   "id": "tide",
+   "name": "Tide Flame",
+   "palette": [
+    "#0997b2",
+    "#16d0db",
+    "#52f3f4",
+    "#c0fbfd"
+   ]
+  }
+ ],
+ "movements": [
+  {
+   "id": "idle",
+   "name": "Idle flicker",
+   "frames": 8,
+   "fps": 8,
+   "loop": true
+  },
+  {
+   "id": "sway",
+   "name": "Wind sway",
+   "frames": 12,
+   "fps": 10,
+   "loop": true
+  },
+  {
+   "id": "flare",
+   "name": "Flare up",
+   "frames": 12,
+   "fps": 14,
+   "loop": true
+  },
+  {
+   "id": "dance",
+   "name": "Dance",
+   "frames": 10,
+   "fps": 12,
+   "loop": true
+  },
+  {
+   "id": "relight",
+   "name": "Die down and relight",
+   "frames": 18,
+   "fps": 12,
+   "loop": true
+  }
+ ]
+}

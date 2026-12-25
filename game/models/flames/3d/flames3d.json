@@ -1,0 +1,150 @@
+{
+ "units": "1.0 = flame height at rest",
+ "origin": "middle of the flame base, +Y up, front faces +Z",
+ "clips": [
+  {
+   "name": "idle",
+   "seconds": 2.0,
+   "sprite_loops": 2,
+   "loop": true
+  },
+  {
+   "name": "sway",
+   "seconds": 2.4,
+   "sprite_loops": 2,
+   "loop": true
+  },
+  {
+   "name": "flare",
+   "seconds": 0.8571,
+   "sprite_loops": 1,
+   "loop": true
+  },
+  {
+   "name": "dance",
+   "seconds": 3.3333,
+   "sprite_loops": 4,
+   "loop": true
+  },
+  {
+   "name": "relight",
+   "seconds": 1.5,
+   "sprite_loops": 1,
+   "loop": true
+  }
+ ],
+ "flames": [
+  {
+   "id": "inferno",
+   "name": "Inferno Flame",
+   "file": "inferno.glb",
+   "triangles": 7480,
+   "points": 3502,
+   "bones": 33,
+   "bytes": 450980,
+   "size_xyz": [
+    0.675,
+    1.0,
+    0.721
+   ]
+  },
+  {
+   "id": "frost",
+   "name": "Frost Flame",
+   "file": "frost.glb",
+   "triangles": 7480,
+   "points": 3502,
+   "bones": 33,
+   "bytes": 450888,
+   "size_xyz": [
+    0.675,
+    1.0,
+    0.721
+   ]
+  },
+  {
+   "id": "venom",
+   "name": "Venom Flame",
+   "file": "venom.glb",
+   "triangles": 7480,
+   "points": 3502,
+   "bones": 33,
+   "bytes": 450888,
+   "size_xyz": [
+    0.675,
+    1.0,
+    0.721
+   ]
+  },
+  {
+   "id": "arcane",
+   "name": "Arcane Flame",
+   "file": "arcane.glb",
+   "triangles": 7480,
+   "points": 3502,
+   "bones": 33,
+   "bytes": 450936,
+   "size_xyz": [
+    0.675,
+    1.0,
+    0.721
+   ]
+  },
+  {
+   "id": "blossom",
+   "name": "Blossom Flame",
+   "file": "blossom.glb",
+   "triangles": 7480,
+   "points": 3502,
+   "bones": 33,
+   "bytes": 450980,
+   "size_xyz": [
+    0.675,
+    1.0,
+    0.721
+   ]
+  },
+  {
+   "id": "spirit",
+   "name": "Spirit Flame",
+   "file": "spirit.glb",
+   "triangles": 7480,
+   "points": 3502,
+   "bones": 33,
+   "bytes": 450936,
+   "size_xyz": [
+    0.675,
+    1.0,
+    0.721
+   ]
+  },
+  {
+   "id": "shadow",
+   "name": "Shadow Flame",
+   "file": "shadow.glb",
+   "triangles": 7480,
+   "points": 3502,
+   "bones": 33,
+   "bytes": 450936,
+   "size_xyz": [
+    0.675,
+    1.0,
+    0.721
+   ]
+  },
+  {
+   "id": "tide",
+   "name": "Tide Flame",
+   "file": "tide.glb",
+   "triangles": 7480,
+   "points": 3502,
+   "bones": 33,
+   "bytes": 450844,
+   "size_xyz": [
+    0.675,
+    1.0,
+    0.721
+   ]
+  }
+ ]
+}

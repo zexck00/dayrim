@@ -1,0 +1,13 @@
+{
+ "flame": "inferno",
+ "flame_name": "Inferno Flame",
+ "movement": "relight",
+ "movement_name": "Die down and relight",
+ "image": "inferno_relight.png",
+ "frame_width": 64,
+ "frame_height": 80,
+ "frames": 18,
+ "fps": 12,
+ "loop": true,
+ "note": "Horizontal strip, left to right. Use NearestFilter in Three.js to keep the pixels sharp."
+}

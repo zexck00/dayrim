@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dayrim flames: pixel sprites</title>
+<meta name="claude:search" content="A preview board for 40 pixel-art flame animations: eight coloured flames, each playing five looping movements side by side. Viewers can change the playback speed, the zoom and the background, pause, and step through frames. It looks like a dark game sprite viewer, similar to an asset browser in a game engine.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14100f;--band:#1f1816;--tile:#2a211e;--ink:#f6ece4;--soft:#b9a79c;--fire:#ff7a1a;--line:#3a2e29}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+header{padding:28px 16px 18px;max-width:1240px;margin:0 auto}
+h1{font:700 44px/1.05 "Pixelify Sans",monospace;margin:0 0 8px}
+h1 span{color:var(--fire)}
+nav{margin:0 0 10px}nav a{color:var(--soft);margin-right:14px}nav a[aria-current]{color:var(--ink);font-weight:500}
+header p{margin:0;color:var(--soft);max-width:62ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--band);border-block:1px solid var(--line)}
+.bar>div{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+label{font-size:14px;color:var(--soft);display:flex;gap:8px;align-items:center}
+input[type=range]{width:130px;accent-color:var(--fire)}
+output{color:var(--ink);font-variant-numeric:tabular-nums;width:3.2em}
+select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--tile);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 12px}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--fire);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:8px 16px 48px}
+.moves{display:grid;grid-template-columns:150px repeat(5,minmax(0,1fr));gap:8px;padding:14px 0 4px;position:sticky;top:66px;background:var(--bg);z-index:4}
+.moves b{font:500 15px/1.2 "Pixelify Sans",monospace;text-align:center}
+.moves small{display:block;font:400 12px Rubik,sans-serif;color:var(--soft)}
+.row{display:grid;grid-template-columns:150px repeat(5,minmax(0,1fr));gap:8px;padding:8px 0;border-top:1px solid var(--line);align-items:center}
+.name{display:flex;flex-direction:column;gap:6px}
+.name h2{font:700 20px/1.1 "Pixelify Sans",monospace;margin:0}
+.name code{font-size:13px;color:var(--soft)}
+.sw{display:flex;gap:3px}.sw i{width:14px;height:14px;border-radius:3px;border:1px solid #0006}
+.cell{background:var(--tile);border-radius:10px;display:grid;place-items:center;padding:6px;aspect-ratio:64/80;position:relative}
+.cell.light{background:#d9d4cf}.cell.check{background:repeating-conic-gradient(#3a3330 0 25%,#2a2421 0 50%) 0 0/16px 16px}
+canvas{image-rendering:pixelated;width:100%;max-width:calc(64px*var(--z));height:auto;display:block}
+.cell .mn{display:none;position:absolute;left:8px;top:6px;font-size:12px;color:var(--soft)}
+footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;color:var(--soft);font-size:14px}
+@media(max-width:760px){
+  h1{font-size:34px}
+  .moves{display:none}
+  .row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .name{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between}
+  .cell .mn{display:block}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dayrim <span>flames</span></h1>
+  <nav><a href="index.html">3D models</a><a href="sprites.html" aria-current="page">Pixel sprites</a></nav>
+  <p>8 flames × 5 looping movements, played from the real sprite sheets at their own frame rates. Every frame is 64 × 80 pixels.</p>
+</header>
+<div class="bar"><div>
+  <label for="spd">Speed <input id="spd" type="range" min="0.25" max="2" step="0.25" value="1"><output id="spdv">1×</output></label>
+  <label for="zm">Zoom <input id="zm" type="range" min="1" max="4" step="1" value="2"><output id="zmv">2×</output></label>
+  <label for="bgs">Background <select id="bgs"><option value="">Dark</option><option value="check">Checker</option><option value="light">Light</option></select></label>
+  <button id="pp" type="button">Pause</button>
+  <button id="st" type="button" disabled>Next frame</button>
+</div></div>
+<main>
+  <div class="moves" id="moves"></div>
+  <div id="grid"></div>
+</main>
+<footer>Sheets, single frames, GIFs and the build scripts are in the dayrim/flames folder of this channel.</footer>
+<script>
+{
+const D={"frame_width":64,"frame_height":80,"flames":[{"id":"inferno","name":"Inferno Flame","palette":["#fd0301","#ff5600","#ffa800","#fefc64"]},{"id":"frost","name":"Frost Flame","palette":["#1234d0","#0a77fa","#19c4ff","#c1f7fe"]},{"id":"venom","name":"Venom Flame","palette":["#089140","#40c241","#9de94c","#e0fca4"]},{"id":"arcane","name":"Arcane Flame","palette":["#560fa9","#882be9","#b45cfd","#e2c1ff"]},{"id":"blossom","name":"Blossom Flame","palette":["#d92d6a","#fb4f9b","#ff82c8","#ffc8ea"]},{"id":"spirit","name":"Spirit Flame","palette":["#b2b9c3","#dadde2","#f0f0f2","#ffffff"]},{"id":"shadow","name":"Shadow Flame","palette":["#18171d","#31303c","#5b5a67","#9999a7"]},{"id":"tide","name":"Tide Flame","palette":["#0997b2","#16d0db","#52f3f4","#c0fbfd"]}],"movements":[{"id":"idle","name":"Idle flicker","frames":8,"fps":8},{"id":"sway","name":"Wind sway","frames":12,"fps":10},{"id":"flare","name":"Flare up","frames":12,"fps":14},{"id":"dance","name":"Dance","frames":10,"fps":12},{"id":"relight","name":"Die down and relight","frames":18,"fps":12}]};
+const W=D.frame_width,H=D.frame_height,$=i=>document.getElementById(i);
+$('moves').innerHTML='<span></span>'+D.movements.map(m=>`<b>${m.name}<small>${m.frames} frames · ${m.fps} fps</small></b>`).join('');
+$('grid').innerHTML=D.flames.map(f=>`<div class="row"><div class="name"><h2>${f.name}</h2><code>${f.id}</code><div class="sw">${f.palette.map(c=>`<i style="background:${c}"></i>`).join('')}</div></div>`+
+  D.movements.map(m=>`<div class="cell"><span class="mn">${m.name}</span><canvas width="${W}" height="${H}" data-f="${f.id}" data-m="${m.id}" aria-label="${f.name}, ${m.name}"></canvas></div>`).join('')+'</div>').join('');
+const anims=[...document.querySelectorAll('canvas')].map(c=>{
+  const m=D.movements.find(x=>x.id===c.dataset.m),img=new Image();
+  img.src=`sheets/${c.dataset.f}_${m.id}.png`;
+  return {c,ctx:c.getContext('2d'),img,m,frame:0,acc:0};
+});
+let speed=1,paused=false,last=performance.now();
+const draw=a=>{if(!a.img.complete)return;a.ctx.clearRect(0,0,W,H);a.ctx.drawImage(a.img,a.frame*W,0,W,H,0,0,W,H)};
+anims.forEach(a=>a.img.onload=()=>draw(a));
+const tick=now=>{
+  const dt=Math.min(0.1,(now-last)/1000);last=now;
+  if(!paused)for(const a of anims){a.acc+=dt*speed*a.m.fps;let ch=false;while(a.acc>=1){a.acc-=1;a.frame=(a.frame+1)%a.m.frames;ch=true}if(ch)draw(a)}
+  requestAnimationFrame(tick)};
+requestAnimationFrame(tick);
+const z=v=>{document.documentElement.style.setProperty('--z',v);$('zmv').textContent=v+'×'};z(2);
+$('spd').addEventListener('input',e=>{speed=+e.target.value;$('spdv').textContent=speed+'×'});
+$('zm').addEventListener('input',e=>z(e.target.value));
+$('bgs').addEventListener('change',e=>document.querySelectorAll('.cell').forEach(c=>{c.classList.remove('light','check');if(e.target.value)c.classList.add(e.target.value)}));
+$('pp').addEventListener('click',()=>{paused=!paused;$('pp').textContent=paused?'Play':'Pause';$('st').disabled=!paused});
+$('st').addEventListener('click',()=>anims.forEach(a=>{a.frame=(a.frame+1)%a.m.frames;draw(a)}));
+}
+</script>
+</body>
+</html>

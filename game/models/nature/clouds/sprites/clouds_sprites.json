@@ -1,0 +1,96 @@
+{
+ "set": "clouds",
+ "pixels_per_metre": 40.0,
+ "view": "straight on, level camera",
+ "anchor": "pixel where the piece's origin lands (its centre)",
+ "pieces": [
+  {
+   "id": "PuffCloud",
+   "name": "Puffy Cloud",
+   "image": "PuffCloud.png",
+   "width": 292,
+   "height": 116,
+   "anchor": {
+    "x": 145,
+    "y": 90
+   }
+  },
+  {
+   "id": "LongCloud",
+   "name": "Long Cloud",
+   "image": "LongCloud.png",
+   "width": 700,
+   "height": 150,
+   "anchor": {
+    "x": 345,
+    "y": 119
+   }
+  },
+  {
+   "id": "TowerCloud",
+   "name": "Tower Cloud",
+   "image": "TowerCloud.png",
+   "width": 406,
+   "height": 374,
+   "anchor": {
+    "x": 200,
+    "y": 226
+   }
+  },
+  {
+   "id": "WispyCloud",
+   "name": "Wispy Cloud",
+   "image": "WispyCloud.png",
+   "width": 526,
+   "height": 128,
+   "anchor": {
+    "x": 269,
+    "y": 69
+   }
+  },
+  {
+   "id": "RainCloud",
+   "name": "Rain Cloud",
+   "image": "RainCloud.png",
+   "width": 444,
+   "height": 212,
+   "anchor": {
+    "x": 219,
+    "y": 140
+   }
+  },
+  {
+   "id": "StormCloud",
+   "name": "Storm Cloud",
+   "image": "StormCloud.png",
+   "width": 536,
+   "height": 326,
+   "anchor": {
+    "x": 268,
+    "y": 161
+   }
+  },
+  {
+   "id": "SunsetCloud",
+   "name": "Sunset Cloud",
+   "image": "SunsetCloud.png",
+   "width": 472,
+   "height": 130,
+   "anchor": {
+    "x": 238,
+    "y": 99
+   }
+  },
+  {
+   "id": "SnowCloud",
+   "name": "Snow Cloud",
+   "image": "SnowCloud.png",
+   "width": 330,
+   "height": 196,
+   "anchor": {
+    "x": 164,
+    "y": 132
+   }
+  }
+ ]
+}

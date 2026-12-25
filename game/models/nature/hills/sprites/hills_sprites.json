@@ -1,0 +1,107 @@
+{
+ "set": "hills",
+ "pixels_per_metre": 40.0,
+ "view": "straight on, camera looking down 25 degrees",
+ "anchor": "pixel where the piece's origin lands (centre of its footprint on the ground)",
+ "pieces": [
+  {
+   "id": "MeadowKnoll",
+   "name": "Meadow Knoll",
+   "image": "MeadowKnoll.png",
+   "width": 608,
+   "height": 264,
+   "anchor": {
+    "x": 298,
+    "y": 151
+   }
+  },
+  {
+   "id": "RockyKnoll",
+   "name": "Rocky Knoll",
+   "image": "RockyKnoll.png",
+   "width": 638,
+   "height": 314,
+   "anchor": {
+    "x": 314,
+    "y": 176
+   }
+  },
+  {
+   "id": "SunkenDell",
+   "name": "Sunken Dell",
+   "image": "SunkenDell.png",
+   "width": 800,
+   "height": 424,
+   "anchor": {
+    "x": 402,
+    "y": 258
+   }
+  },
+  {
+   "id": "TerracedHill",
+   "name": "Terraced Hill",
+   "image": "TerracedHill.png",
+   "width": 1516,
+   "height": 672,
+   "anchor": {
+    "x": 754,
+    "y": 380
+   }
+  },
+  {
+   "id": "SpiralHill",
+   "name": "Spiral Hill",
+   "image": "SpiralHill.png",
+   "width": 1416,
+   "height": 680,
+   "anchor": {
+    "x": 719,
+    "y": 394
+   }
+  },
+  {
+   "id": "SaddleHill",
+   "name": "Saddle Hill",
+   "image": "SaddleHill.png",
+   "width": 1564,
+   "height": 522,
+   "anchor": {
+    "x": 791,
+    "y": 310
+   }
+  },
+  {
+   "id": "LongRidge",
+   "name": "Long Ridge",
+   "image": "LongRidge.png",
+   "width": 2894,
+   "height": 734,
+   "anchor": {
+    "x": 1473,
+    "y": 518
+   }
+  },
+  {
+   "id": "BroadPlateau",
+   "name": "Broad Plateau",
+   "image": "BroadPlateau.png",
+   "width": 2478,
+   "height": 1054,
+   "anchor": {
+    "x": 1228,
+    "y": 613
+   }
+  },
+  {
+   "id": "LookoutPeak",
+   "name": "Lookout Peak",
+   "image": "LookoutPeak.png",
+   "width": 2570,
+   "height": 1352,
+   "anchor": {
+    "x": 1289,
+    "y": 794
+   }
+  }
+ ]
+}

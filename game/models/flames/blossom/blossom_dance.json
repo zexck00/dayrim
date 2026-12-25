@@ -1,0 +1,13 @@
+{
+ "flame": "blossom",
+ "flame_name": "Blossom Flame",
+ "movement": "dance",
+ "movement_name": "Dance",
+ "image": "blossom_dance.png",
+ "frame_width": 64,
+ "frame_height": 80,
+ "frames": 10,
+ "fps": 12,
+ "loop": true,
+ "note": "Horizontal strip, left to right. Use NearestFilter in Three.js to keep the pixels sharp."
+}

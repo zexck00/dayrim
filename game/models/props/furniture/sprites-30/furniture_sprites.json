@@ -1,0 +1,141 @@
+{
+ "set": "furniture",
+ "pixels_per_metre": 80,
+ "width": 158,
+ "height": 178,
+ "view": "turned 30 degrees, level camera",
+ "anchor": "pixel where the piece's origin lands: floor centre for floor props, bottom centre of the back for wall pieces",
+ "candles": "for pieces with sockets: draw back, then the flame (base centre at the socket pixel, clipped to mask), then front",
+ "pieces": [
+  {
+   "id": "OakTable",
+   "name": "Oak Table",
+   "description": "Long dining table with turned legs and a stretcher bar",
+   "mount": "floor",
+   "width": 158,
+   "height": 178,
+   "image": "OakTable.png",
+   "anchor": {
+    "x": 78,
+    "y": 174
+   }
+  },
+  {
+   "id": "SpindleChair",
+   "name": "Spindle Chair",
+   "description": "Wooden chair with a curved top rail, four spindles and a red cushion",
+   "mount": "floor",
+   "width": 158,
+   "height": 178,
+   "image": "SpindleChair.png",
+   "anchor": {
+    "x": 79,
+    "y": 174
+   }
+  },
+  {
+   "id": "MilkingStool",
+   "name": "Milking Stool",
+   "description": "Round wooden seat on three splayed legs",
+   "mount": "floor",
+   "width": 158,
+   "height": 178,
+   "image": "MilkingStool.png",
+   "anchor": {
+    "x": 77,
+    "y": 174
+   }
+  },
+  {
+   "id": "LongBench",
+   "name": "Long Bench",
+   "description": "Thick plank seat on two slab legs, held by a wedged stretcher",
+   "mount": "floor",
+   "width": 158,
+   "height": 178,
+   "image": "LongBench.png",
+   "anchor": {
+    "x": 78,
+    "y": 174
+   }
+  },
+  {
+   "id": "TallBookshelf",
+   "name": "Tall Bookshelf",
+   "description": "Open bookshelf with a cornice, four shelves and rows of books",
+   "mount": "floor",
+   "width": 158,
+   "height": 178,
+   "image": "TallBookshelf.png",
+   "anchor": {
+    "x": 78,
+    "y": 174
+   }
+  },
+  {
+   "id": "Wardrobe",
+   "name": "Wardrobe",
+   "description": "Tall wardrobe with two panelled doors, brass knobs, crown moulding and bun feet",
+   "mount": "floor",
+   "width": 158,
+   "height": 178,
+   "image": "Wardrobe.png",
+   "anchor": {
+    "x": 78,
+    "y": 174
+   }
+  },
+  {
+   "id": "IronBoundChest",
+   "name": "Iron-Bound Chest",
+   "description": "Wooden chest with a rounded lid, iron bands and a gold lock",
+   "mount": "floor",
+   "width": 158,
+   "height": 178,
+   "image": "IronBoundChest.png",
+   "anchor": {
+    "x": 78,
+    "y": 174
+   }
+  },
+  {
+   "id": "ChestOfDrawers",
+   "name": "Chest of Drawers",
+   "description": "Five drawers with brass pulls, a top with an overhang and bracket feet",
+   "mount": "floor",
+   "width": 158,
+   "height": 178,
+   "image": "ChestOfDrawers.png",
+   "anchor": {
+    "x": 78,
+    "y": 174
+   }
+  },
+  {
+   "id": "WritingDesk",
+   "name": "Writing Desk",
+   "description": "Desk with a drawer pedestal, a small back shelf, an inkwell, a quill and papers",
+   "mount": "floor",
+   "width": 158,
+   "height": 178,
+   "image": "WritingDesk.png",
+   "anchor": {
+    "x": 78,
+    "y": 174
+   }
+  },
+  {
+   "id": "VelvetArmchair",
+   "name": "Velvet Armchair",
+   "description": "Padded red velvet armchair with rolled arms, a buttoned back and gold-tipped feet",
+   "mount": "floor",
+   "width": 158,
+   "height": 178,
+   "image": "VelvetArmchair.png",
+   "anchor": {
+    "x": 77,
+    "y": 174
+   }
+  }
+ ]
+}

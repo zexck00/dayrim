@@ -1,0 +1,402 @@
+{
+ "set": "wall",
+ "title": "Wall decorations",
+ "units": "metres, y up, front faces +Z",
+ "origin": "bottom centre of the back, which sits flat on the wall (z = 0)",
+ "pieces": [
+  {
+   "id": "GiltPainting",
+   "name": "Gilt Painting",
+   "description": "Landscape of hills, a river and a sun in a carved gold frame",
+   "mount": "wall",
+   "file": "GiltPainting.glb",
+   "size": {
+    "width": 0.92,
+    "height": 0.72,
+    "depth": 0.08
+   },
+   "bboxMin": [
+    -0.462,
+    0,
+    0
+   ],
+   "bboxMax": [
+    0.462,
+    0.724,
+    0.077
+   ],
+   "spriteSpan": [
+    -0.462,
+    0.462
+   ],
+   "triangles": 1240,
+   "hangHeight": 1.2,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "Knock",
+     "seconds": 1.1,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "RoundMirror",
+   "name": "Round Mirror",
+   "description": "Round mirror in a brass frame ringed with beads and topped by a crest of leaves",
+   "mount": "wall",
+   "file": "RoundMirror.glb",
+   "size": {
+    "width": 0.7,
+    "height": 0.79,
+    "depth": 0.06
+   },
+   "bboxMin": [
+    -0.348,
+    0,
+    0
+   ],
+   "bboxMax": [
+    0.348,
+    0.794,
+    0.059
+   ],
+   "spriteSpan": [
+    -0.348,
+    0.348
+   ],
+   "triangles": 4152,
+   "hangHeight": 1.25,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "Knock",
+     "seconds": 1.1,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "ShieldAndSwords",
+   "name": "Shield and Swords",
+   "description": "Red heater shield with a gold chevron and a boss, over two crossed swords",
+   "mount": "wall",
+   "file": "ShieldAndSwords.glb",
+   "size": {
+    "width": 0.84,
+    "height": 0.81,
+    "depth": 0.14
+   },
+   "bboxMin": [
+    -0.418,
+    0,
+    0
+   ],
+   "bboxMax": [
+    0.418,
+    0.815,
+    0.136
+   ],
+   "spriteSpan": [
+    -0.418,
+    0.418
+   ],
+   "triangles": 2336,
+   "hangHeight": 1.3,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "TakeSword",
+     "seconds": 0.9,
+     "loop": false
+    },
+    {
+     "name": "ReturnSword",
+     "seconds": 0.9,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "MountedAntlers",
+   "name": "Mounted Antlers",
+   "description": "Branching antlers on a small bone skull, mounted on a carved wooden plaque",
+   "mount": "wall",
+   "file": "MountedAntlers.glb",
+   "size": {
+    "width": 0.79,
+    "height": 0.95,
+    "depth": 0.22
+   },
+   "bboxMin": [
+    -0.393,
+    0,
+    0
+   ],
+   "bboxMax": [
+    0.393,
+    0.954,
+    0.223
+   ],
+   "spriteSpan": [
+    -0.393,
+    0.393
+   ],
+   "triangles": 4288,
+   "hangHeight": 1.6,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "Wobble",
+     "seconds": 1.1,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "HangingBanner",
+   "name": "Hanging Banner",
+   "description": "Blue swallow-tailed cloth banner with a gold flame emblem, hanging from a rod on a cord",
+   "mount": "wall",
+   "file": "HangingBanner.glb",
+   "size": {
+    "width": 0.81,
+    "height": 1.44,
+    "depth": 0.07
+   },
+   "bboxMin": [
+    -0.405,
+    0,
+    0
+   ],
+   "bboxMax": [
+    0.405,
+    1.445,
+    0.068
+   ],
+   "spriteSpan": [
+    -0.405,
+    0.405
+   ],
+   "triangles": 1556,
+   "hangHeight": 1,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "Wave",
+     "seconds": 2,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "PendulumClock",
+   "name": "Pendulum Clock",
+   "description": "House-shaped wooden wall clock with a white face, brass ring and a pendulum behind glass",
+   "mount": "wall",
+   "file": "PendulumClock.glb",
+   "size": {
+    "width": 0.4,
+    "height": 1.1,
+    "depth": 0.15
+   },
+   "bboxMin": [
+    -0.2,
+    0,
+    0
+   ],
+   "bboxMax": [
+    0.2,
+    1.1,
+    0.148
+   ],
+   "spriteSpan": [
+    -0.2,
+    0.2
+   ],
+   "triangles": 1372,
+   "hangHeight": 1.1,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "Tick",
+     "seconds": 2,
+     "loop": true
+    },
+    {
+     "name": "SetTime",
+     "seconds": 2,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "CandleSconce",
+   "name": "Candle Sconce",
+   "description": "Iron backplate with two curved arms, brass drip pans and two candles",
+   "mount": "wall",
+   "file": "CandleSconce.glb",
+   "size": {
+    "width": 0.54,
+    "height": 0.51,
+    "depth": 0.19
+   },
+   "bboxMin": [
+    -0.269,
+    0,
+    0
+   ],
+   "bboxMax": [
+    0.269,
+    0.507,
+    0.195
+   ],
+   "spriteSpan": [
+    -0.269,
+    0.269
+   ],
+   "triangles": 3512,
+   "hangHeight": 1.45,
+   "sockets": [
+    {
+     "name": "flame_socket_L",
+     "position": [
+      -0.22,
+      0.451,
+      0.145
+     ],
+     "flameHeight": 0.12
+    },
+    {
+     "name": "flame_socket_R",
+     "position": [
+      0.22,
+      0.411,
+      0.145
+     ],
+     "flameHeight": 0.12
+    }
+   ],
+   "animations": [
+    {
+     "name": "Light",
+     "seconds": 0.85,
+     "loop": false
+    },
+    {
+     "name": "Snuff",
+     "seconds": 0.5,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "PineWreath",
+   "name": "Pine Wreath",
+   "description": "Round wreath of pine sprigs with red berries, pine cones and a red ribbon bow",
+   "mount": "wall",
+   "file": "PineWreath.glb",
+   "size": {
+    "width": 0.61,
+    "height": 0.75,
+    "depth": 0.17
+   },
+   "bboxMin": [
+    -0.305,
+    0,
+    0
+   ],
+   "bboxMax": [
+    0.305,
+    0.755,
+    0.166
+   ],
+   "spriteSpan": [
+    -0.305,
+    0.305
+   ],
+   "triangles": 4180,
+   "hangHeight": 1.4,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "Swing",
+     "seconds": 1.1,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "PlantShelf",
+   "name": "Plant Shelf",
+   "description": "Wooden shelf on two curved brackets with a fern, a round cactus and a trailing ivy in clay pots",
+   "mount": "wall",
+   "file": "PlantShelf.glb",
+   "size": {
+    "width": 0.8,
+    "height": 0.71,
+    "depth": 0.27
+   },
+   "bboxMin": [
+    -0.4,
+    0,
+    0
+   ],
+   "bboxMax": [
+    0.4,
+    0.713,
+    0.272
+   ],
+   "spriteSpan": [
+    -0.4,
+    0.4
+   ],
+   "triangles": 11114,
+   "hangHeight": 1.5,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "Sway",
+     "seconds": 3,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "TreasureMap",
+   "name": "Treasure Map",
+   "description": "Curled parchment map of an island with a dotted path, a red X and a compass, pinned with brass tacks",
+   "mount": "wall",
+   "file": "TreasureMap.glb",
+   "size": {
+    "width": 0.63,
+    "height": 0.48,
+    "depth": 0.04
+   },
+   "bboxMin": [
+    -0.315,
+    0,
+    0
+   ],
+   "bboxMax": [
+    0.315,
+    0.475,
+    0.036
+   ],
+   "spriteSpan": [
+    -0.315,
+    0.315
+   ],
+   "triangles": 1250,
+   "hangHeight": 1.3,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "Flutter",
+     "seconds": 1.1,
+     "loop": false
+    }
+   ]
+  }
+ ]
+}

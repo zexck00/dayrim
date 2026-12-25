@@ -1,0 +1,63 @@
+{
+ "set": "suns",
+ "pixels_per_metre": 40.0,
+ "view": "straight on, level camera",
+ "anchor": "pixel where the piece's origin lands (its centre)",
+ "pieces": [
+  {
+   "id": "GoldenSun",
+   "name": "Golden Sun",
+   "image": "GoldenSun.png",
+   "width": 544,
+   "height": 544,
+   "anchor": {
+    "x": 272,
+    "y": 272
+   }
+  },
+  {
+   "id": "SunsetSun",
+   "name": "Sunset Sun",
+   "image": "SunsetSun.png",
+   "width": 520,
+   "height": 522,
+   "anchor": {
+    "x": 260,
+    "y": 260
+   }
+  },
+  {
+   "id": "FlareSun",
+   "name": "Flaming Sun",
+   "image": "FlareSun.png",
+   "width": 540,
+   "height": 540,
+   "anchor": {
+    "x": 270,
+    "y": 270
+   }
+  },
+  {
+   "id": "WinterSun",
+   "name": "Winter Sun",
+   "image": "WinterSun.png",
+   "width": 484,
+   "height": 484,
+   "anchor": {
+    "x": 242,
+    "y": 242
+   }
+  },
+  {
+   "id": "EclipseSun",
+   "name": "Eclipse",
+   "image": "EclipseSun.png",
+   "width": 540,
+   "height": 528,
+   "anchor": {
+    "x": 266,
+    "y": 261
+   }
+  }
+ ]
+}

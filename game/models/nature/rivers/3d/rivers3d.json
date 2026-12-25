@@ -1,0 +1,515 @@
+{
+ "set": "rivers",
+ "title": "Rivers",
+ "units": "metres, y up, front faces +Z",
+ "origin": "centre of the footprint on the ground (y = 0)",
+ "pieces": [
+  {
+   "id": "LongReach",
+   "name": "Long Reach",
+   "description": "Straight stretch of river, 40 m long",
+   "file": "LongReach.glb",
+   "size": {
+    "width": 40,
+    "height": 1.64,
+    "depth": 19.12
+   },
+   "bboxMin": [
+    -20,
+    -1.9,
+    -9.562
+   ],
+   "bboxMax": [
+    20,
+    1.639,
+    9.562
+   ],
+   "triangles": 10700,
+   "meshes": 23,
+   "length": 40,
+   "connectors": {
+    "in": {
+     "position": [
+      -20,
+      0,
+      -0.0389
+     ],
+     "direction": [
+      1,
+      0,
+      0
+     ]
+    },
+    "out": {
+     "position": [
+      20,
+      0,
+      -0.0389
+     ],
+     "direction": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   "animations": [
+    {
+     "name": "Flow",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "ShortReach",
+   "name": "Short Reach",
+   "description": "Straight stretch, 12 m long, to make a river just the right length",
+   "file": "ShortReach.glb",
+   "size": {
+    "width": 12,
+    "height": 1.48,
+    "depth": 19
+   },
+   "bboxMin": [
+    -6,
+    -1.9,
+    -9.501
+   ],
+   "bboxMax": [
+    6,
+    1.482,
+    9.501
+   ],
+   "triangles": 3010,
+   "meshes": 20,
+   "length": 12,
+   "connectors": {
+    "in": {
+     "position": [
+      -6,
+      0,
+      -0.1624
+     ],
+     "direction": [
+      1,
+      0,
+      0
+     ]
+    },
+    "out": {
+     "position": [
+      6,
+      0,
+      -0.1624
+     ],
+     "direction": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   "animations": [
+    {
+     "name": "Flow",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "LeftBend",
+   "name": "Left Bend",
+   "description": "Turns the river 45 degrees to the left",
+   "file": "LeftBend.glb",
+   "size": {
+    "width": 28.18,
+    "height": 1.63,
+    "depth": 25
+   },
+   "bboxMin": [
+    -14.092,
+    -1.9,
+    -12.5
+   ],
+   "bboxMax": [
+    14.092,
+    1.628,
+    12.5
+   ],
+   "triangles": 6472,
+   "meshes": 23,
+   "length": 24,
+   "connectors": {
+    "in": {
+     "position": [
+      -14.0918,
+      0,
+      3.0264
+     ],
+     "direction": [
+      1,
+      0,
+      0
+     ]
+    },
+    "out": {
+     "position": [
+      7.5157,
+      0,
+      -5.9238
+     ],
+     "direction": [
+      0.7071,
+      0,
+      -0.7071
+     ]
+    }
+   },
+   "animations": [
+    {
+     "name": "Flow",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "RightBend",
+   "name": "Right Bend",
+   "description": "Turns the river 45 degrees to the right",
+   "file": "RightBend.glb",
+   "size": {
+    "width": 28.18,
+    "height": 1.59,
+    "depth": 24.83
+   },
+   "bboxMin": [
+    -14.092,
+    -1.9,
+    -12.413
+   ],
+   "bboxMax": [
+    14.092,
+    1.594,
+    12.413
+   ],
+   "triangles": 6658,
+   "meshes": 22,
+   "length": 24,
+   "connectors": {
+    "in": {
+     "position": [
+      -14.0918,
+      0,
+      -3.1131
+     ],
+     "direction": [
+      1,
+      0,
+      0
+     ]
+    },
+    "out": {
+     "position": [
+      7.5157,
+      0,
+      5.837
+     ],
+     "direction": [
+      0.7071,
+      0,
+      0.7071
+     ]
+    }
+   },
+   "animations": [
+    {
+     "name": "Flow",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "Winding",
+   "name": "Winding Reach",
+   "description": "Lazy S-shaped stretch, 48 m long, that ends flowing the same way it started",
+   "file": "Winding.glb",
+   "size": {
+    "width": 42.62,
+    "height": 1.75,
+    "depth": 27.65
+   },
+   "bboxMin": [
+    -21.312,
+    -1.9,
+    -13.823
+   ],
+   "bboxMax": [
+    21.312,
+    1.748,
+    13.823
+   ],
+   "triangles": 12844,
+   "meshes": 23,
+   "length": 48,
+   "connectors": {
+    "in": {
+     "position": [
+      -21.3121,
+      0,
+      4.4821
+     ],
+     "direction": [
+      1,
+      0,
+      0
+     ]
+    },
+    "out": {
+     "position": [
+      21.3121,
+      0,
+      4.4821
+     ],
+     "direction": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   "animations": [
+    {
+     "name": "Flow",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "Rapids",
+   "name": "Rapids",
+   "description": "Fast, rocky stretch, 40 m long, that drops 2 m over three small steps in white water",
+   "file": "Rapids.glb",
+   "size": {
+    "width": 40,
+    "height": 3.31,
+    "depth": 19.34
+   },
+   "bboxMin": [
+    -20,
+    -1.9,
+    -9.669
+   ],
+   "bboxMax": [
+    20,
+    3.312,
+    9.669
+   ],
+   "triangles": 18132,
+   "meshes": 19,
+   "drop": 2,
+   "length": 40,
+   "connectors": {
+    "in": {
+     "position": [
+      -20,
+      2,
+      0.0076
+     ],
+     "direction": [
+      1,
+      0,
+      0
+     ]
+    },
+    "out": {
+     "position": [
+      20,
+      0,
+      0.0076
+     ],
+     "direction": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   "animations": [
+    {
+     "name": "Flow",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "RiverIsland",
+   "name": "River Island",
+   "description": "The river splits round a grassy island and joins again, 48 m long",
+   "file": "RiverIsland.glb",
+   "size": {
+    "width": 48,
+    "height": 2.46,
+    "depth": 27.9
+   },
+   "bboxMin": [
+    -24,
+    -1.9,
+    -13.951
+   ],
+   "bboxMax": [
+    24,
+    2.463,
+    13.951
+   ],
+   "triangles": 17012,
+   "meshes": 23,
+   "length": 48,
+   "connectors": {
+    "in": {
+     "position": [
+      -24,
+      0,
+      0.0167
+     ],
+     "direction": [
+      1,
+      0,
+      0
+     ]
+    },
+    "out": {
+     "position": [
+      24,
+      0,
+      0.0167
+     ],
+     "direction": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   "animations": [
+    {
+     "name": "Flow",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "SteppingStones",
+   "name": "Stepping Stones",
+   "description": "Shallow crossing, 24 m long, with a row of flat stones to walk or jump across",
+   "file": "SteppingStones.glb",
+   "size": {
+    "width": 24,
+    "height": 1.64,
+    "depth": 19.18
+   },
+   "bboxMin": [
+    -12,
+    -1.9,
+    -9.589
+   ],
+   "bboxMax": [
+    12,
+    1.639,
+    9.589
+   ],
+   "triangles": 6792,
+   "meshes": 24,
+   "length": 24,
+   "connectors": {
+    "in": {
+     "position": [
+      -12,
+      0,
+      -0.0501
+     ],
+     "direction": [
+      1,
+      0,
+      0
+     ]
+    },
+    "out": {
+     "position": [
+      12,
+      0,
+      -0.0501
+     ],
+     "direction": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   "steppingStones": {
+    "topHeight": 0.5,
+    "gap": 0.35
+   },
+   "animations": [
+    {
+     "name": "Flow",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "LakeEnd",
+   "name": "Lake",
+   "description": "Wide lake with lily pads and reeds where the river comes to rest; it closes the river",
+   "file": "LakeEnd.glb",
+   "size": {
+    "width": 43.9,
+    "height": 1.71,
+    "depth": 43.8
+   },
+   "bboxMin": [
+    -21.95,
+    -1.9,
+    -21.9
+   ],
+   "bboxMax": [
+    21.95,
+    1.707,
+    21.9
+   ],
+   "triangles": 12651,
+   "meshes": 22,
+   "closesRiver": true,
+   "length": 43.9,
+   "connectors": {
+    "in": {
+     "position": [
+      -21.95,
+      0,
+      0
+     ],
+     "direction": [
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   "animations": [
+    {
+     "name": "Flow",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  }
+ ]
+}

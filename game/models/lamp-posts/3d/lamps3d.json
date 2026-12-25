@@ -1,0 +1,345 @@
+{
+ "units": "metres, y up, base at y=0",
+ "lamps": [
+  {
+   "id": "OldTown",
+   "name": "Old Town",
+   "post": "Straight fluted iron post with a ladder rest",
+   "lamp": "Four-pane square lantern with a pyramid roof",
+   "file": "OldTown.glb",
+   "height": 3.62,
+   "width": 0.63,
+   "triangles": 2880,
+   "sockets": [
+    {
+     "name": "flame_socket",
+     "position": [
+      0,
+      2.78,
+      0
+     ],
+     "flameHeight": 0.3
+    }
+   ],
+   "animations": [
+    {
+     "name": "TurnOn",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "TurnOff",
+     "seconds": 0.55,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "ShepherdsCrook",
+   "name": "Shepherd's Crook",
+   "post": "Post that curls over into a hook",
+   "lamp": "Bell-shaped lantern hanging on a chain",
+   "file": "ShepherdsCrook.glb",
+   "height": 3.06,
+   "width": 1.12,
+   "triangles": 6956,
+   "sockets": [
+    {
+     "name": "flame_socket",
+     "position": [
+      0.36,
+      1.99,
+      0
+     ],
+     "flameHeight": 0.24
+    }
+   ],
+   "animations": [
+    {
+     "name": "TurnOn",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "TurnOff",
+     "seconds": 0.55,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "TwistedVine",
+   "name": "Twisted Vine",
+   "post": "Twisted bronze post with a climbing vine",
+   "lamp": "Round glass globe with a crown",
+   "file": "TwistedVine.glb",
+   "height": 3.26,
+   "width": 0.52,
+   "triangles": 20808,
+   "sockets": [
+    {
+     "name": "flame_socket",
+     "position": [
+      0,
+      2.76,
+      0
+     ],
+     "flameHeight": 0.3
+    }
+   ],
+   "animations": [
+    {
+     "name": "TurnOn",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "TurnOff",
+     "seconds": 0.55,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "GnarledStaff",
+   "name": "Gnarled Staff",
+   "post": "Crooked wooden staff with roots and knots",
+   "lamp": "Four wooden claws cradling an open flame",
+   "file": "GnarledStaff.glb",
+   "height": 3.15,
+   "width": 0.86,
+   "triangles": 8808,
+   "sockets": [
+    {
+     "name": "flame_socket",
+     "position": [
+      0,
+      2.7,
+      0
+     ],
+     "flameHeight": 0.38
+    }
+   ],
+   "animations": [
+    {
+     "name": "TurnOn",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "TurnOff",
+     "seconds": 0.55,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "GrandBoulevard",
+   "name": "Grand Boulevard",
+   "post": "Tall post with a scrolled double arm",
+   "lamp": "Two small hexagonal lanterns hanging from the arms",
+   "file": "GrandBoulevard.glb",
+   "height": 3.3,
+   "width": 1.47,
+   "triangles": 6304,
+   "sockets": [
+    {
+     "name": "flame_socket_L",
+     "position": [
+      -0.62,
+      2.37,
+      0
+     ],
+     "flameHeight": 0.2
+    },
+    {
+     "name": "flame_socket_R",
+     "position": [
+      0.62,
+      2.37,
+      0
+     ],
+     "flameHeight": 0.2
+    }
+   ],
+   "animations": [
+    {
+     "name": "TurnOn",
+     "seconds": 0.8,
+     "loop": false
+    },
+    {
+     "name": "TurnOff",
+     "seconds": 0.55,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "AncientBrazier",
+   "name": "Ancient Brazier",
+   "post": "Chunky column of stacked stone blocks",
+   "lamp": "Wide iron brazier bowl full of coals",
+   "file": "AncientBrazier.glb",
+   "height": 2.27,
+   "width": 0.93,
+   "triangles": 3272,
+   "sockets": [
+    {
+     "name": "flame_socket",
+     "position": [
+      0,
+      2.112,
+      0
+     ],
+     "flameHeight": 0.55
+    }
+   ],
+   "animations": [
+    {
+     "name": "TurnOn",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "TurnOff",
+     "seconds": 0.55,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "SwanNeck",
+   "name": "Swan Neck",
+   "post": "S-curved copper post ending in a swan head",
+   "lamp": "Hanging oil lamp with a wide shade and glass chimney",
+   "file": "SwanNeck.glb",
+   "height": 3.12,
+   "width": 1.23,
+   "triangles": 6696,
+   "sockets": [
+    {
+     "name": "flame_socket",
+     "position": [
+      0.47,
+      2.34,
+      0
+     ],
+     "flameHeight": 0.2
+    }
+   ],
+   "animations": [
+    {
+     "name": "TurnOn",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "TurnOff",
+     "seconds": 0.55,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "BentKnee",
+   "name": "Bent Knee",
+   "post": "Red iron post bent sideways at a bolted hinge",
+   "lamp": "Cylinder lantern inside an iron cage",
+   "file": "BentKnee.glb",
+   "height": 3.37,
+   "width": 0.88,
+   "triangles": 4000,
+   "sockets": [
+    {
+     "name": "flame_socket",
+     "position": [
+      -0.22,
+      2.74,
+      0
+     ],
+     "flameHeight": 0.27
+    }
+   ],
+   "animations": [
+    {
+     "name": "TurnOn",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "TurnOff",
+     "seconds": 0.55,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "Bamboo",
+   "name": "Bamboo",
+   "post": "Curved bamboo pole with a side branch",
+   "lamp": "Round red paper lantern with a tassel",
+   "file": "Bamboo.glb",
+   "height": 3.02,
+   "width": 1.07,
+   "triangles": 11004,
+   "sockets": [
+    {
+     "name": "flame_socket",
+     "position": [
+      0.6,
+      2.02,
+      0
+     ],
+     "flameHeight": 0.26
+    }
+   ],
+   "animations": [
+    {
+     "name": "TurnOn",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "TurnOff",
+     "seconds": 0.55,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "Tulip",
+   "name": "Tulip",
+   "post": "Curving flower stem with broad leaves",
+   "lamp": "Tulip cup of five open petals",
+   "file": "Tulip.glb",
+   "height": 3.13,
+   "width": 1,
+   "triangles": 9264,
+   "sockets": [
+    {
+     "name": "flame_socket",
+     "position": [
+      0,
+      2.72,
+      0
+     ],
+     "flameHeight": 0.32
+    }
+   ],
+   "animations": [
+    {
+     "name": "TurnOn",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "TurnOff",
+     "seconds": 0.55,
+     "loop": false
+    }
+   ]
+  }
+ ],
+ "animations_note": "TurnOn / TurnOff scale the flame_socket nodes: a flame added as a child of a socket grows in or dies down with it. Rest pose is on (scale 1)."
+}

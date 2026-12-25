@@ -1,0 +1,472 @@
+{
+ "set": "waterfalls",
+ "title": "Waterfalls",
+ "units": "metres, y up, front faces +Z",
+ "origin": "centre of the footprint on the ground (y = 0)",
+ "pieces": [
+  {
+   "id": "ForestFall",
+   "name": "Forest Fall",
+   "description": "Low, mossy fall among bushes, the smallest of the set",
+   "file": "ForestFall.glb",
+   "size": {
+    "width": 22.83,
+    "height": 8.85,
+    "depth": 28.04
+   },
+   "bboxMin": [
+    -11.415,
+    -1.9,
+    -14.019
+   ],
+   "bboxMax": [
+    11.415,
+    8.852,
+    14.019
+   ],
+   "triangles": 23292,
+   "meshes": 37,
+   "fallHeight": 6,
+   "backstop": "ForestFall_backstop",
+   "connectors": {
+    "in": {
+     "position": [
+      -0.0152,
+      6,
+      -12.8815
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    "out": {
+     "position": [
+      -0.0152,
+      0,
+      14.0185
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "animations": [
+    {
+     "name": "Flow",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "RibbonFall",
+   "name": "Ribbon Fall",
+   "description": "Slim ribbon of water dropping down a tall cliff",
+   "file": "RibbonFall.glb",
+   "size": {
+    "width": 27.03,
+    "height": 20.53,
+    "depth": 31.28
+   },
+   "bboxMin": [
+    -13.515,
+    -1.9,
+    -15.639
+   ],
+   "bboxMax": [
+    13.515,
+    20.533,
+    15.639
+   ],
+   "triangles": 24983,
+   "meshes": 37,
+   "fallHeight": 18,
+   "backstop": "RibbonFall_backstop",
+   "connectors": {
+    "in": {
+     "position": [
+      0.0266,
+      18,
+      -14.1606
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    "out": {
+     "position": [
+      0.0266,
+      0,
+      15.6394
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "animations": [
+    {
+     "name": "Flow",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "CurtainFall",
+   "name": "Curtain Fall",
+   "description": "Wide, even curtain of water across a broad cliff",
+   "file": "CurtainFall.glb",
+   "size": {
+    "width": 32.96,
+    "height": 12.88,
+    "depth": 31.59
+   },
+   "bboxMin": [
+    -16.479,
+    -1.9,
+    -15.796
+   ],
+   "bboxMax": [
+    16.479,
+    12.881,
+    15.796
+   ],
+   "triangles": 31103,
+   "meshes": 37,
+   "fallHeight": 10,
+   "backstop": "CurtainFall_backstop",
+   "connectors": {
+    "in": {
+     "position": [
+      0.029,
+      10,
+      -14.6037
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    "out": {
+     "position": [
+      0.029,
+      0,
+      15.7963
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "animations": [
+    {
+     "name": "Flow",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "SteppedCascade",
+   "name": "Stepped Cascade",
+   "description": "Water that drops over three rock steps, resting on a ledge after each",
+   "file": "SteppedCascade.glb",
+   "size": {
+    "width": 27.43,
+    "height": 16.62,
+    "depth": 39.27
+   },
+   "bboxMin": [
+    -13.714,
+    -1.9,
+    -19.636
+   ],
+   "bboxMax": [
+    13.714,
+    16.621,
+    19.636
+   ],
+   "triangles": 35892,
+   "meshes": 35,
+   "fallHeight": 14,
+   "backstop": "SteppedCascade_backstop",
+   "connectors": {
+    "in": {
+     "position": [
+      -0.0026,
+      14,
+      -18.364
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    "out": {
+     "position": [
+      -0.0026,
+      0,
+      19.636
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "animations": [
+    {
+     "name": "Flow",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "TwinFalls",
+   "name": "Twin Falls",
+   "description": "Two streams that fall side by side round a rock in the middle",
+   "file": "TwinFalls.glb",
+   "size": {
+    "width": 30.92,
+    "height": 15.61,
+    "depth": 32.56
+   },
+   "bboxMin": [
+    -15.462,
+    -1.9,
+    -16.28
+   ],
+   "bboxMax": [
+    15.462,
+    15.61,
+    16.28
+   ],
+   "triangles": 30653,
+   "meshes": 40,
+   "fallHeight": 13,
+   "backstop": "TwinFalls_backstop",
+   "connectors": {
+    "in": {
+     "position": [
+      -0.0606,
+      13,
+      -15.1202
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    "out": {
+     "position": [
+      -0.0606,
+      0,
+      16.2798
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "animations": [
+    {
+     "name": "Flow",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "HorseshoeFall",
+   "name": "Horseshoe Fall",
+   "description": "Broad fall that curves inward like a horseshoe",
+   "file": "HorseshoeFall.glb",
+   "size": {
+    "width": 38.01,
+    "height": 14.97,
+    "depth": 35.48
+   },
+   "bboxMin": [
+    -19.006,
+    -1.9,
+    -17.741
+   ],
+   "bboxMax": [
+    19.006,
+    14.974,
+    17.741
+   ],
+   "triangles": 35270,
+   "meshes": 37,
+   "fallHeight": 12,
+   "backstop": "HorseshoeFall_backstop",
+   "connectors": {
+    "in": {
+     "position": [
+      0.0627,
+      12,
+      -16.2591
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    "out": {
+     "position": [
+      0.0627,
+      0,
+      17.7409
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "animations": [
+    {
+     "name": "Flow",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "LeapingFall",
+   "name": "Leaping Fall",
+   "description": "Jet of water that shoots out over the edge and lands far from the cliff, like the one in the game now, with solid rock behind it",
+   "file": "LeapingFall.glb",
+   "size": {
+    "width": 25.49,
+    "height": 17.75,
+    "depth": 34.96
+   },
+   "bboxMin": [
+    -12.747,
+    -1.9,
+    -17.482
+   ],
+   "bboxMax": [
+    12.747,
+    17.747,
+    17.482
+   ],
+   "triangles": 25734,
+   "meshes": 35,
+   "fallHeight": 15,
+   "backstop": "LeapingFall_backstop",
+   "connectors": {
+    "in": {
+     "position": [
+      -0.1157,
+      15,
+      -16.1178
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    "out": {
+     "position": [
+      -0.1157,
+      0,
+      17.4822
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "animations": [
+    {
+     "name": "Flow",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "ThunderFall",
+   "name": "Thunder Fall",
+   "description": "Giant of the set: a huge, heavy fall in clouds of foam",
+   "file": "ThunderFall.glb",
+   "size": {
+    "width": 40.78,
+    "height": 28.72,
+    "depth": 41.52
+   },
+   "bboxMin": [
+    -20.388,
+    -1.9,
+    -20.762
+   ],
+   "bboxMax": [
+    20.388,
+    28.719,
+    20.762
+   ],
+   "triangles": 35579,
+   "meshes": 37,
+   "fallHeight": 26,
+   "backstop": "ThunderFall_backstop",
+   "connectors": {
+    "in": {
+     "position": [
+      0.0581,
+      26,
+      -19.638
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    },
+    "out": {
+     "position": [
+      0.0581,
+      0,
+      20.762
+     ],
+     "direction": [
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "animations": [
+    {
+     "name": "Flow",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dayrim room props</title>
+<meta name="claude:search" content="A 3D viewer for forty room props made for the Dayrim game: furniture, books, wall decorations and beds, shown in a cosy room you can orbit around. Pick a set and a piece to look at it closely, play its animations (doors open, books slide out, beds press down), and switch between day and an evening lit by candles. Below, the same props appear as pixel-art sprites. Like a game asset showcase or model gallery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b130e;--panel:#2a1e16;--ink:#f6ecdc;--soft:#c9b69c;--acc:#ffb547;--line:#4a3726}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{padding:18px clamp(16px,3vw,32px) 10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+h1{font:600 clamp(28px,4.5vw,44px)/1.05 Fredoka,system-ui,sans-serif;margin:0}
+header p{margin:0;color:var(--soft)}
+#stage{position:relative;height:min(66vh,620px);min-height:380px;background:#0d0906}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-weight:600}
+#info{position:absolute;left:12px;bottom:12px;max-width:min(380px,calc(100% - 24px));background:rgba(27,19,14,.84);border:1px solid var(--line);border-radius:14px;padding:10px 14px;backdrop-filter:blur(6px)}
+#info h2{font:600 22px/1.15 Fredoka,system-ui,sans-serif;margin:0 0 4px;color:var(--acc)}
+#info p{margin:0;font-size:14px}
+#info small{display:block;margin-top:4px;color:var(--soft);font-size:13px}
+.bar{padding:12px clamp(16px,3vw,32px);display:flex;flex-direction:column;gap:12px;max-width:1240px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#acthint{color:var(--soft);font-size:14px}
+.row b{width:92px;flex:none;font-size:14px;color:var(--soft);font-weight:700}
+button{font:600 15px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:8px 16px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--acc);color:#1b1306;border-color:var(--acc)}
+#pix{padding:18px clamp(16px,3vw,32px) 8px}
+#pix h2{font:600 clamp(24px,3.5vw,34px)/1.1 Fredoka,system-ui,sans-serif;margin:0 0 4px}
+#pix p{margin:0 0 14px;color:var(--soft);max-width:70ch}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cell,150px),1fr));gap:10px;padding:14px;border-radius:16px;background:#c9b59a}
+#grid[data-night=true]{background:#2c2540}
+#grid figure{margin:0;text-align:center;display:flex;flex-direction:column;justify-content:flex-end}
+#grid canvas{width:100%;height:auto;image-rendering:pixelated;display:block}
+#grid figcaption{font-weight:700;font-size:14px;margin-top:4px;color:#2a1e16}
+#grid[data-night=true] figcaption{color:var(--ink)}
+footer{padding:8px clamp(16px,3vw,32px) 28px;color:var(--soft);font-size:14px;max-width:900px}
+@media(max-width:600px){.row b{width:100%}}
+</style>
+</head>
+<body>
+<header><h1>Dayrim room props</h1><p>Furniture, books, wall decorations and beds: 10 of each, in 3D and pixel art, and each one can be used. Drag to turn, scroll or pinch to zoom.</p></header>
+<div id="stage"><div id="loading">Loading the props…</div>
+  <div id="info"><h2 id="iname">Furniture</h2><p id="idesc">Pick a piece below to look at it closely.</p><small id="imeta"></small></div>
+</div>
+<section class="bar">
+  <div class="row" id="sets"><b>Set</b></div>
+  <div class="row" id="pieces"><b>Piece</b></div>
+  <div class="row" id="acts"><b>Animation</b><span id="acthint">Pick a piece to try its animations.</span></div>
+  <div class="row" id="light"><b>Light</b></div>
+  <div class="row" id="view"><b>Sprites</b><button type="button" data-v="30" aria-pressed="true">Turned 30°</button><button type="button" data-v="0" aria-pressed="false">Straight on</button></div>
+</section>
+<section id="pix">
+  <h2 id="ptitle">Pixel-art sprites</h2>
+  <p id="pnote">Drawn from the 3D models at the lamp posts' scale (80 pixels per metre), straight on, with the same black outline.</p>
+  <div id="grid" data-night="false">Loading the sprites…</div>
+</section>
+<footer>Candles use your Dayrim flames: the 3D voxel flame on the models and a quarter-size pixel flame on the sprites. The books are also shown larger (240 pixels per metre) for item icons, since at game scale a book is only a few pixels tall.</footer>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

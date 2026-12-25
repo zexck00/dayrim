@@ -1,0 +1,327 @@
+{
+ "set": "rocks",
+ "title": "Rocks",
+ "units": "metres, y up, front faces +Z",
+ "origin": "centre of the footprint on the ground (y = 0)",
+ "pieces": [
+  {
+   "id": "FieldBoulder",
+   "name": "Field Boulder",
+   "description": "Plain grey boulder, waist high",
+   "file": "FieldBoulder.glb",
+   "size": {
+    "width": 1.98,
+    "height": 1.05,
+    "depth": 1.98
+   },
+   "bboxMin": [
+    -1.026,
+    -0.412,
+    -1.051
+   ],
+   "bboxMax": [
+    0.956,
+    1.046,
+    0.93
+   ],
+   "triangles": 234,
+   "meshes": 2,
+   "animations": [
+    {
+     "name": "Rumble",
+     "seconds": 0.64,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "MossyBoulder",
+   "name": "Mossy Boulder",
+   "description": "Big boulder with a thick cap of moss, tall enough to hide behind",
+   "file": "MossyBoulder.glb",
+   "size": {
+    "width": 3.65,
+    "height": 1.94,
+    "depth": 3.34
+   },
+   "bboxMin": [
+    -1.694,
+    -0.575,
+    -1.688
+   ],
+   "bboxMax": [
+    1.959,
+    1.937,
+    1.653
+   ],
+   "triangles": 700,
+   "meshes": 4,
+   "animations": [
+    {
+     "name": "Rumble",
+     "seconds": 0.64,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "FlatRock",
+   "name": "Flat Rock",
+   "description": "Low, level slab to stand, sit or rest on",
+   "file": "FlatRock.glb",
+   "size": {
+    "width": 3.23,
+    "height": 0.5,
+    "depth": 2.07
+   },
+   "bboxMin": [
+    -1.591,
+    -0.3,
+    -1.011
+   ],
+   "bboxMax": [
+    1.634,
+    0.5,
+    1.059
+   ],
+   "triangles": 676,
+   "meshes": 3,
+   "animations": [
+    {
+     "name": "Rumble",
+     "seconds": 0.64,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "RockSpire",
+   "name": "Rock Spire",
+   "description": "Tall needle of rock, a landmark about two people high",
+   "file": "RockSpire.glb",
+   "size": {
+    "width": 2.9,
+    "height": 3.89,
+    "depth": 2.16
+   },
+   "bboxMin": [
+    -1.263,
+    -0.3,
+    -1.064
+   ],
+   "bboxMax": [
+    1.632,
+    3.887,
+    1.101
+   ],
+   "triangles": 1338,
+   "meshes": 3,
+   "animations": [
+    {
+     "name": "Rumble",
+     "seconds": 0.64,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "RockCluster",
+   "name": "Rock Cluster",
+   "description": "Group of five rocks of different sizes",
+   "file": "RockCluster.glb",
+   "size": {
+    "width": 3.66,
+    "height": 1.21,
+    "depth": 2.99
+   },
+   "bboxMin": [
+    -1.792,
+    -0.478,
+    -1.51
+   ],
+   "bboxMax": [
+    1.87,
+    1.21,
+    1.481
+   ],
+   "triangles": 928,
+   "meshes": 4,
+   "animations": [
+    {
+     "name": "Rumble",
+     "seconds": 0.64,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "BalancedRocks",
+   "name": "Balanced Rocks",
+   "description": "Heavy rocks stacked by nature or by giants; the top one rocks when pushed",
+   "file": "BalancedRocks.glb",
+   "size": {
+    "width": 2.05,
+    "height": 2.75,
+    "depth": 2.12
+   },
+   "bboxMin": [
+    -1.087,
+    -0.38,
+    -1.065
+   ],
+   "bboxMax": [
+    0.96,
+    2.746,
+    1.059
+   ],
+   "triangles": 802,
+   "meshes": 6,
+   "animations": [
+    {
+     "name": "Teeter",
+     "seconds": 1.8,
+     "loop": false
+    },
+    {
+     "name": "Rumble",
+     "seconds": 0.64,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "RockArch",
+   "name": "Rock Arch",
+   "description": "Natural stone arch you can walk through",
+   "file": "RockArch.glb",
+   "size": {
+    "width": 7.53,
+    "height": 3.82,
+    "depth": 2.41
+   },
+   "bboxMin": [
+    -3.656,
+    -0.299,
+    -0.991
+   ],
+   "bboxMax": [
+    3.873,
+    3.821,
+    1.421
+   ],
+   "triangles": 2080,
+   "meshes": 3,
+   "opening": {
+    "width": 3,
+    "height": 2.4
+   },
+   "animations": [
+    {
+     "name": "Rumble",
+     "seconds": 0.64,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "CrackedBoulder",
+   "name": "Cracked Boulder",
+   "description": "Boulder with deep cracks that breaks into pieces when hit, and can be put back",
+   "file": "CrackedBoulder.glb",
+   "size": {
+    "width": 2.28,
+    "height": 1.48,
+    "depth": 1.83
+   },
+   "bboxMin": [
+    -1.142,
+    -0.46,
+    -1.002
+   ],
+   "bboxMax": [
+    1.142,
+    1.478,
+    0.83
+   ],
+   "triangles": 2242,
+   "meshes": 16,
+   "animations": [
+    {
+     "name": "Break",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "Rebuild",
+     "seconds": 0.6,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "CrystalRock",
+   "name": "Crystal Rock",
+   "description": "Dark rock with glowing blue crystals growing out of it",
+   "file": "CrystalRock.glb",
+   "size": {
+    "width": 1.87,
+    "height": 1.86,
+    "depth": 1.94
+   },
+   "bboxMin": [
+    -0.864,
+    -0.271,
+    -1.099
+   ],
+   "bboxMax": [
+    1.006,
+    1.858,
+    0.842
+   ],
+   "triangles": 458,
+   "meshes": 3,
+   "animations": [
+    {
+     "name": "Pulse",
+     "seconds": 2,
+     "loop": true
+    },
+    {
+     "name": "Rumble",
+     "seconds": 0.64,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "BasaltColumns",
+   "name": "Basalt Columns",
+   "description": "Six-sided stone columns of different heights, like steps you can climb",
+   "file": "BasaltColumns.glb",
+   "size": {
+    "width": 2.9,
+    "height": 2.3,
+    "depth": 2.72
+   },
+   "bboxMin": [
+    -1.449,
+    -0.3,
+    -1.044
+   ],
+   "bboxMax": [
+    1.449,
+    2.3,
+    1.674
+   ],
+   "triangles": 288,
+   "meshes": 3,
+   "animations": [
+    {
+     "name": "Rumble",
+     "seconds": 0.64,
+     "loop": false
+    }
+   ]
+  }
+ ]
+}

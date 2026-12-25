@@ -1,0 +1,194 @@
+{
+ "set": "moons",
+ "title": "Moon",
+ "units": "metres, y up, front faces +Z",
+ "origin": "centre of the piece",
+ "pieces": [
+  {
+   "id": "FullMoon",
+   "name": "Full Moon",
+   "description": "Bright full moon with craters",
+   "file": "FullMoon.glb",
+   "size": {
+    "width": 7.99,
+    "height": 7.98,
+    "depth": 7.87
+   },
+   "bboxMin": [
+    -3.995,
+    -3.983,
+    -3.869
+   ],
+   "bboxMax": [
+    4,
+    4,
+    4
+   ],
+   "triangles": 4164,
+   "meshes": 3,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Turn",
+     "seconds": 24,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "HalfMoon",
+   "name": "Half Moon",
+   "description": "Moon with one half lit and the other in shadow",
+   "file": "HalfMoon.glb",
+   "size": {
+    "width": 8,
+    "height": 7.98,
+    "depth": 7.97
+   },
+   "bboxMin": [
+    -3.999,
+    -3.98,
+    -4
+   ],
+   "bboxMax": [
+    4,
+    4,
+    3.969
+   ],
+   "triangles": 4224,
+   "meshes": 5,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Rock",
+     "seconds": 8,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "CrescentMoon",
+   "name": "Crescent Moon",
+   "description": "Thin storybook crescent with a small star hanging from it",
+   "file": "CrescentMoon.glb",
+   "size": {
+    "width": 6.41,
+    "height": 7.99,
+    "depth": 2
+   },
+   "bboxMin": [
+    -4,
+    -3.994,
+    -0.999
+   ],
+   "bboxMax": [
+    2.413,
+    3.994,
+    0.999
+   ],
+   "triangles": 1174,
+   "meshes": 4,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Swing",
+     "seconds": 3,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "BloodMoon",
+   "name": "Blood Moon",
+   "description": "Deep red moon for boss nights",
+   "file": "BloodMoon.glb",
+   "size": {
+    "width": 8.02,
+    "height": 7.92,
+    "depth": 7.97
+   },
+   "bboxMin": [
+    -4.016,
+    -3.923,
+    -3.96
+   ],
+   "bboxMax": [
+    4,
+    4,
+    4.005
+   ],
+   "triangles": 4236,
+   "meshes": 3,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Turn",
+     "seconds": 24,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "HarvestMoon",
+   "name": "Harvest Moon",
+   "description": "Warm golden moon for autumn evenings",
+   "file": "HarvestMoon.glb",
+   "size": {
+    "width": 8,
+    "height": 8,
+    "depth": 8.04
+   },
+   "bboxMin": [
+    -4,
+    -4,
+    -4.007
+   ],
+   "bboxMax": [
+    4,
+    4.002,
+    4.029
+   ],
+   "triangles": 4070,
+   "meshes": 3,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Turn",
+     "seconds": 24,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "BrokenMoon",
+   "name": "Broken Moon",
+   "description": "Magic moon with a piece blown out of it and stones drifting beside it",
+   "file": "BrokenMoon.glb",
+   "size": {
+    "width": 9.38,
+    "height": 8.33,
+    "depth": 8
+   },
+   "bboxMin": [
+    -4,
+    -4,
+    -4
+   ],
+   "bboxMax": [
+    5.383,
+    4.327,
+    4
+   ],
+   "triangles": 5152,
+   "meshes": 11,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Drift",
+     "seconds": 6,
+     "loop": true
+    }
+   ]
+  }
+ ]
+}

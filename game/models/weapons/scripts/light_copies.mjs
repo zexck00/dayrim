@@ -1,0 +1,5 @@
+// Smaller copies of the weapons for the web page (whole-number coordinates, same shapes and clips). Usage: node light_copies.mjs <weapons folder> <page models folder>
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { quantize, dedup } from '@gltf-transform/functions'; import fs from 'fs';
+const [SRC, OUT] = process.argv.slice(2), io = new NodeIO().registerExtensions(ALL_EXTENSIONS); let a = 0, b = 0; fs.mkdirSync(OUT, { recursive: true });
+for (const f of fs.readdirSync(`${SRC}/3d`).filter(f => f.endsWith('.glb'))) { const doc = await io.read(`${SRC}/3d/${f}`); await doc.transform(dedup(), quantize({ quantizePosition: 16, quantizeNormal: 8, quantizationVolume: 'scene', pattern: /^(POSITION|NORMAL)$/, patternTargets: /^(POSITION|NORMAL)$/ })); let u = 0; for (const n of doc.getRoot().listNodes()) if (!n.getName()) n.setName('shape_' + u++); await io.write(`${OUT}/${f}`, doc); a += fs.statSync(`${SRC}/3d/${f}`).size; b += fs.statSync(`${OUT}/${f}`).size; }
+console.log('all', (a / 1e6).toFixed(1), '->', (b / 1e6).toFixed(1), 'MB');

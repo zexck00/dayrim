@@ -1,0 +1,13 @@
+{
+ "flame": "arcane",
+ "flame_name": "Arcane Flame",
+ "movement": "sway",
+ "movement_name": "Wind sway",
+ "image": "arcane_sway.png",
+ "frame_width": 64,
+ "frame_height": 80,
+ "frames": 12,
+ "fps": 10,
+ "loop": true,
+ "note": "Horizontal strip, left to right. Use NearestFilter in Three.js to keep the pixels sharp."
+}

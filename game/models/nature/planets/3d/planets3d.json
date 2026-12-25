@@ -1,0 +1,256 @@
+{
+ "set": "planets",
+ "title": "Planets",
+ "units": "metres, y up, front faces +Z",
+ "origin": "centre of the piece",
+ "pieces": [
+  {
+   "id": "RingedPlanet",
+   "name": "Ringed Planet",
+   "description": "Sandy planet with wide rings",
+   "file": "RingedPlanet.glb",
+   "size": {
+    "width": 13.13,
+    "height": 7.35,
+    "depth": 12.96
+   },
+   "bboxMin": [
+    -6.567,
+    -3.673,
+    -6.482
+   ],
+   "bboxMax": [
+    6.567,
+    3.673,
+    6.482
+   ],
+   "triangles": 5060,
+   "meshes": 6,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Spin",
+     "seconds": 16,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "StripedGiant",
+   "name": "Striped Giant",
+   "description": "Big striped gas planet with a red storm",
+   "file": "StripedGiant.glb",
+   "size": {
+    "width": 9.98,
+    "height": 10,
+    "depth": 10
+   },
+   "bboxMin": [
+    -4.992,
+    -4.999,
+    -5
+   ],
+   "bboxMax": [
+    4.992,
+    4.999,
+    5
+   ],
+   "triangles": 5260,
+   "meshes": 4,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Spin",
+     "seconds": 14,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "GreenWorld",
+   "name": "Green World",
+   "description": "Living planet with seas, green land, ice caps and clouds",
+   "file": "GreenWorld.glb",
+   "size": {
+    "width": 8.37,
+    "height": 8.64,
+    "depth": 8.58
+   },
+   "bboxMin": [
+    -4.23,
+    -4.32,
+    -4.32
+   ],
+   "bboxMax": [
+    4.143,
+    4.32,
+    4.263
+   ],
+   "triangles": 6612,
+   "meshes": 5,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Spin",
+     "seconds": 16,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "RedDesert",
+   "name": "Red Desert Planet",
+   "description": "Dusty red planet with canyons and craters",
+   "file": "RedDesert.glb",
+   "size": {
+    "width": 6.8,
+    "height": 6.75,
+    "depth": 6.8
+   },
+   "bboxMin": [
+    -3.4,
+    -3.351,
+    -3.4
+   ],
+   "bboxMax": [
+    3.4,
+    3.397,
+    3.4
+   ],
+   "triangles": 4738,
+   "meshes": 5,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Spin",
+     "seconds": 16,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "IceWorld",
+   "name": "Ice World",
+   "description": "Frozen pale blue planet with deep blue cracks",
+   "file": "IceWorld.glb",
+   "size": {
+    "width": 7.19,
+    "height": 7.2,
+    "depth": 7.19
+   },
+   "bboxMin": [
+    -3.596,
+    -3.598,
+    -3.596
+   ],
+   "bboxMax": [
+    3.596,
+    3.598,
+    3.596
+   ],
+   "triangles": 5764,
+   "meshes": 3,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Spin",
+     "seconds": 16,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "LavaWorld",
+   "name": "Lava World",
+   "description": "Black planet with glowing rivers of lava",
+   "file": "LavaWorld.glb",
+   "size": {
+    "width": 6.79,
+    "height": 6.77,
+    "depth": 6.8
+   },
+   "bboxMin": [
+    -3.396,
+    -3.369,
+    -3.4
+   ],
+   "bboxMax": [
+    3.396,
+    3.4,
+    3.4
+   ],
+   "triangles": 9042,
+   "meshes": 4,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Spin",
+     "seconds": 16,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "VioletPlanet",
+   "name": "Violet Planet",
+   "description": "Purple planet with a thin ring and a small moon going round it",
+   "file": "VioletPlanet.glb",
+   "size": {
+    "width": 10.47,
+    "height": 6,
+    "depth": 8.1
+   },
+   "bboxMin": [
+    -4.166,
+    -2.999,
+    -4.049
+   ],
+   "bboxMax": [
+    6.3,
+    2.999,
+    4.049
+   ],
+   "triangles": 5102,
+   "meshes": 6,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Spin",
+     "seconds": 16,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "CandyPlanet",
+   "name": "Candy Planet",
+   "description": "Playful pink and mint planet with swirls, for bonus stages",
+   "file": "CandyPlanet.glb",
+   "size": {
+    "width": 6.68,
+    "height": 6.72,
+    "depth": 6.79
+   },
+   "bboxMin": [
+    -3.319,
+    -3.424,
+    -3.49
+   ],
+   "bboxMax": [
+    3.362,
+    3.296,
+    3.3
+   ],
+   "triangles": 5600,
+   "meshes": 5,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Spin",
+     "seconds": 12,
+     "loop": true
+    }
+   ]
+  }
+ ]
+}

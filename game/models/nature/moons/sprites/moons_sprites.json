@@ -1,0 +1,74 @@
+{
+ "set": "moons",
+ "pixels_per_metre": 40.0,
+ "view": "straight on, level camera",
+ "anchor": "pixel where the piece's origin lands (its centre)",
+ "pieces": [
+  {
+   "id": "FullMoon",
+   "name": "Full Moon",
+   "image": "FullMoon.png",
+   "width": 328,
+   "height": 328,
+   "anchor": {
+    "x": 163,
+    "y": 164
+   }
+  },
+  {
+   "id": "HalfMoon",
+   "name": "Half Moon",
+   "image": "HalfMoon.png",
+   "width": 328,
+   "height": 328,
+   "anchor": {
+    "x": 163,
+    "y": 164
+   }
+  },
+  {
+   "id": "CrescentMoon",
+   "name": "Crescent Moon",
+   "image": "CrescentMoon.png",
+   "width": 266,
+   "height": 328,
+   "anchor": {
+    "x": 164,
+    "y": 164
+   }
+  },
+  {
+   "id": "BloodMoon",
+   "name": "Blood Moon",
+   "image": "BloodMoon.png",
+   "width": 330,
+   "height": 326,
+   "anchor": {
+    "x": 165,
+    "y": 164
+   }
+  },
+  {
+   "id": "HarvestMoon",
+   "name": "Harvest Moon",
+   "image": "HarvestMoon.png",
+   "width": 330,
+   "height": 330,
+   "anchor": {
+    "x": 164,
+    "y": 165
+   }
+  },
+  {
+   "id": "BrokenMoon",
+   "name": "Broken Moon",
+   "image": "BrokenMoon.png",
+   "width": 384,
+   "height": 342,
+   "anchor": {
+    "x": 164,
+    "y": 177
+   }
+  }
+ ]
+}

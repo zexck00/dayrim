@@ -1,0 +1,96 @@
+{
+ "set": "waterfalls",
+ "pixels_per_metre": 40.0,
+ "view": "turned 30 degrees, camera looking down 25 degrees",
+ "anchor": "pixel where the piece's origin lands (centre of its footprint on the ground)",
+ "pieces": [
+  {
+   "id": "ForestFall",
+   "name": "Forest Fall",
+   "image": "ForestFall.png",
+   "width": 1232,
+   "height": 792,
+   "anchor": {
+    "x": 635,
+    "y": 505
+   }
+  },
+  {
+   "id": "RibbonFall",
+   "name": "Ribbon Fall",
+   "image": "RibbonFall.png",
+   "width": 1340,
+   "height": 1268,
+   "anchor": {
+    "x": 709,
+    "y": 958
+   }
+  },
+  {
+   "id": "CurtainFall",
+   "name": "Curtain Fall",
+   "image": "CurtainFall.png",
+   "width": 1476,
+   "height": 990,
+   "anchor": {
+    "x": 842,
+    "y": 678
+   }
+  },
+  {
+   "id": "SteppedCascade",
+   "name": "Stepped Cascade",
+   "image": "SteppedCascade.png",
+   "width": 1530,
+   "height": 1252,
+   "anchor": {
+    "x": 820,
+    "y": 883
+   }
+  },
+  {
+   "id": "TwinFalls",
+   "name": "Twin Falls",
+   "image": "TwinFalls.png",
+   "width": 1454,
+   "height": 1122,
+   "anchor": {
+    "x": 813,
+    "y": 802
+   }
+  },
+  {
+   "id": "HorseshoeFall",
+   "name": "Horseshoe Fall",
+   "image": "HorseshoeFall.png",
+   "width": 1632,
+   "height": 1142,
+   "anchor": {
+    "x": 958,
+    "y": 802
+   }
+  },
+  {
+   "id": "LeapingFall",
+   "name": "Leaping Fall",
+   "image": "LeapingFall.png",
+   "width": 1392,
+   "height": 1228,
+   "anchor": {
+    "x": 730,
+    "y": 890
+   }
+  },
+  {
+   "id": "ThunderFall",
+   "name": "Thunder Fall",
+   "image": "ThunderFall.png",
+   "width": 1776,
+   "height": 1720,
+   "anchor": {
+    "x": 1042,
+    "y": 1336
+   }
+  }
+ ]
+}

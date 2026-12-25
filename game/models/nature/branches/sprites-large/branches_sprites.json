@@ -1,0 +1,96 @@
+{
+ "set": "branches",
+ "pixels_per_metre": 240.0,
+ "view": "straight on, camera looking down 35 degrees",
+ "anchor": "pixel where the piece's origin lands (centre of its footprint on the ground)",
+ "pieces": [
+  {
+   "id": "ForkedBranch",
+   "name": "Forked Branch",
+   "image": "ForkedBranch.png",
+   "width": 264,
+   "height": 58,
+   "anchor": {
+    "x": 126,
+    "y": 36
+   }
+  },
+  {
+   "id": "TwigBundle",
+   "name": "Twig Bundle",
+   "image": "TwigBundle.png",
+   "width": 284,
+   "height": 70,
+   "anchor": {
+    "x": 141,
+    "y": 59
+   }
+  },
+  {
+   "id": "StickPile",
+   "name": "Stick Pile",
+   "image": "StickPile.png",
+   "width": 228,
+   "height": 172,
+   "anchor": {
+    "x": 112,
+    "y": 95
+   }
+  },
+  {
+   "id": "LeafyBranch",
+   "name": "Leafy Branch",
+   "image": "LeafyBranch.png",
+   "width": 336,
+   "height": 126,
+   "anchor": {
+    "x": 150,
+    "y": 93
+   }
+  },
+  {
+   "id": "MossyBranch",
+   "name": "Mossy Branch",
+   "image": "MossyBranch.png",
+   "width": 456,
+   "height": 114,
+   "anchor": {
+    "x": 222,
+    "y": 73
+   }
+  },
+  {
+   "id": "Driftwood",
+   "name": "Driftwood",
+   "image": "Driftwood.png",
+   "width": 528,
+   "height": 170,
+   "anchor": {
+    "x": 285,
+    "y": 132
+   }
+  },
+  {
+   "id": "BrokenBough",
+   "name": "Broken Bough",
+   "image": "BrokenBough.png",
+   "width": 844,
+   "height": 248,
+   "anchor": {
+    "x": 420,
+    "y": 227
+   }
+  },
+  {
+   "id": "PineBranch",
+   "name": "Pine Branch",
+   "image": "PineBranch.png",
+   "width": 320,
+   "height": 130,
+   "anchor": {
+    "x": 137,
+    "y": 90
+   }
+  }
+ ]
+}

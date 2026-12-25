@@ -1,0 +1,118 @@
+{
+ "set": "insects",
+ "pixels_per_metre": 80.0,
+ "view": "straight on, camera looking down 35 degrees",
+ "anchor": "pixel where the piece's origin lands (centre of its footprint on the ground)",
+ "pieces": [
+  {
+   "id": "OrangeButterfly",
+   "name": "Orange Butterfly",
+   "image": "OrangeButterfly.png",
+   "width": 34,
+   "height": 20,
+   "anchor": {
+    "x": 16,
+    "y": 12
+   }
+  },
+  {
+   "id": "BlueButterfly",
+   "name": "Blue Butterfly",
+   "image": "BlueButterfly.png",
+   "width": 32,
+   "height": 20,
+   "anchor": {
+    "x": 16,
+    "y": 13
+   }
+  },
+  {
+   "id": "Ladybird",
+   "name": "Ladybird",
+   "image": "Ladybird.png",
+   "width": 18,
+   "height": 16,
+   "anchor": {
+    "x": 8,
+    "y": 9
+   }
+  },
+  {
+   "id": "Bumblebee",
+   "name": "Bumblebee",
+   "image": "Bumblebee.png",
+   "width": 24,
+   "height": 18,
+   "anchor": {
+    "x": 12,
+    "y": 11
+   }
+  },
+  {
+   "id": "Dragonfly",
+   "name": "Dragonfly",
+   "image": "Dragonfly.png",
+   "width": 32,
+   "height": 22,
+   "anchor": {
+    "x": 16,
+    "y": 15
+   }
+  },
+  {
+   "id": "RedAnt",
+   "name": "Red Ant",
+   "image": "RedAnt.png",
+   "width": 18,
+   "height": 18,
+   "anchor": {
+    "x": 8,
+    "y": 11
+   }
+  },
+  {
+   "id": "StagBeetle",
+   "name": "Stag Beetle",
+   "image": "StagBeetle.png",
+   "width": 22,
+   "height": 20,
+   "anchor": {
+    "x": 10,
+    "y": 11
+   }
+  },
+  {
+   "id": "Firefly",
+   "name": "Firefly",
+   "image": "Firefly.png",
+   "width": 20,
+   "height": 16,
+   "anchor": {
+    "x": 10,
+    "y": 9
+   }
+  },
+  {
+   "id": "Grasshopper",
+   "name": "Grasshopper",
+   "image": "Grasshopper.png",
+   "width": 14,
+   "height": 20,
+   "anchor": {
+    "x": 6,
+    "y": 13
+   }
+  },
+  {
+   "id": "Caterpillar",
+   "name": "Caterpillar",
+   "image": "Caterpillar.png",
+   "width": 12,
+   "height": 20,
+   "anchor": {
+    "x": 6,
+    "y": 11
+   }
+  }
+ ]
+}

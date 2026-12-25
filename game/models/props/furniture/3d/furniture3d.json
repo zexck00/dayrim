@@ -1,0 +1,429 @@
+{
+ "set": "furniture",
+ "title": "Furniture",
+ "units": "metres, y up, front faces +Z",
+ "origin": "centre of the footprint on the floor (y = 0)",
+ "pieces": [
+  {
+   "id": "OakTable",
+   "name": "Oak Table",
+   "description": "Long dining table with turned legs and a stretcher bar",
+   "mount": "floor",
+   "file": "OakTable.glb",
+   "size": {
+    "width": 1.6,
+    "height": 0.78,
+    "depth": 0.86
+   },
+   "bboxMin": [
+    -0.8,
+    0,
+    -0.43
+   ],
+   "bboxMax": [
+    0.8,
+    0.78,
+    0.43
+   ],
+   "spriteSpan": [
+    -0.8,
+    0.8
+   ],
+   "triangles": 1440,
+   "seats": 6,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "Bump",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "Reset",
+     "seconds": 0.4,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "SpindleChair",
+   "name": "Spindle Chair",
+   "description": "Wooden chair with a curved top rail, four spindles and a red cushion",
+   "mount": "floor",
+   "file": "SpindleChair.glb",
+   "size": {
+    "width": 0.46,
+    "height": 1.03,
+    "depth": 0.5
+   },
+   "bboxMin": [
+    -0.23,
+    0,
+    -0.275
+   ],
+   "bboxMax": [
+    0.23,
+    1.03,
+    0.22
+   ],
+   "spriteSpan": [
+    -0.23,
+    0.23
+   ],
+   "triangles": 4492,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "PullOut",
+     "seconds": 0.7,
+     "loop": false
+    },
+    {
+     "name": "PushIn",
+     "seconds": 0.7,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "MilkingStool",
+   "name": "Milking Stool",
+   "description": "Round wooden seat on three splayed legs",
+   "mount": "floor",
+   "file": "MilkingStool.glb",
+   "size": {
+    "width": 0.39,
+    "height": 0.46,
+    "depth": 0.41
+   },
+   "bboxMin": [
+    -0.195,
+    -0.006,
+    -0.185
+   ],
+   "bboxMax": [
+    0.195,
+    0.45,
+    0.221
+   ],
+   "spriteSpan": [
+    -0.195,
+    0.195
+   ],
+   "triangles": 672,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "SitDown",
+     "seconds": 0.5,
+     "loop": false
+    },
+    {
+     "name": "StandUp",
+     "seconds": 0.35,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "LongBench",
+   "name": "Long Bench",
+   "description": "Thick plank seat on two slab legs, held by a wedged stretcher",
+   "mount": "floor",
+   "file": "LongBench.glb",
+   "size": {
+    "width": 1.4,
+    "height": 0.46,
+    "depth": 0.34
+   },
+   "bboxMin": [
+    -0.7,
+    0,
+    -0.17
+   ],
+   "bboxMax": [
+    0.7,
+    0.455,
+    0.17
+   ],
+   "spriteSpan": [
+    -0.7,
+    0.7
+   ],
+   "triangles": 392,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "SitDown",
+     "seconds": 0.4,
+     "loop": false
+    },
+    {
+     "name": "StandUp",
+     "seconds": 0.35,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "TallBookshelf",
+   "name": "Tall Bookshelf",
+   "description": "Open bookshelf with a cornice, four shelves and rows of books",
+   "mount": "floor",
+   "file": "TallBookshelf.glb",
+   "size": {
+    "width": 1.07,
+    "height": 2.01,
+    "depth": 0.45
+   },
+   "bboxMin": [
+    -0.537,
+    0,
+    -0.226
+   ],
+   "bboxMax": [
+    0.537,
+    2.01,
+    0.226
+   ],
+   "spriteSpan": [
+    -0.537,
+    0.537
+   ],
+   "triangles": 18488,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "TakeBook",
+     "seconds": 0.8,
+     "loop": false
+    },
+    {
+     "name": "ReturnBook",
+     "seconds": 0.8,
+     "loop": false
+    },
+    {
+     "name": "TakeTwoBooks",
+     "seconds": 1.05,
+     "loop": false
+    },
+    {
+     "name": "ReturnTwoBooks",
+     "seconds": 0.8,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "Wardrobe",
+   "name": "Wardrobe",
+   "description": "Tall wardrobe with two panelled doors, brass knobs, crown moulding and bun feet",
+   "mount": "floor",
+   "file": "Wardrobe.glb",
+   "size": {
+    "width": 1.2,
+    "height": 2.07,
+    "depth": 0.75
+   },
+   "bboxMin": [
+    -0.601,
+    0,
+    -0.376
+   ],
+   "bboxMax": [
+    0.601,
+    2.07,
+    0.376
+   ],
+   "spriteSpan": [
+    -0.601,
+    0.601
+   ],
+   "triangles": 2656,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "Open",
+     "seconds": 1,
+     "loop": false
+    },
+    {
+     "name": "Close",
+     "seconds": 1,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "IronBoundChest",
+   "name": "Iron-Bound Chest",
+   "description": "Wooden chest with a rounded lid, iron bands and a gold lock",
+   "mount": "floor",
+   "file": "IronBoundChest.glb",
+   "size": {
+    "width": 0.93,
+    "height": 0.68,
+    "depth": 0.54
+   },
+   "bboxMin": [
+    -0.467,
+    -0.002,
+    -0.26
+   ],
+   "bboxMax": [
+    0.467,
+    0.678,
+    0.279
+   ],
+   "spriteSpan": [
+    -0.467,
+    0.467
+   ],
+   "triangles": 1732,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "Open",
+     "seconds": 1,
+     "loop": false
+    },
+    {
+     "name": "Close",
+     "seconds": 1,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "ChestOfDrawers",
+   "name": "Chest of Drawers",
+   "description": "Five drawers with brass pulls, a top with an overhang and bracket feet",
+   "mount": "floor",
+   "file": "ChestOfDrawers.glb",
+   "size": {
+    "width": 0.96,
+    "height": 1.1,
+    "depth": 0.52
+   },
+   "bboxMin": [
+    -0.48,
+    0,
+    -0.25
+   ],
+   "bboxMax": [
+    0.48,
+    1.1,
+    0.27
+   ],
+   "spriteSpan": [
+    -0.48,
+    0.48
+   ],
+   "triangles": 4300,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "OpenDrawer",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "OpenTopDrawer",
+     "seconds": 0.5,
+     "loop": false
+    },
+    {
+     "name": "CloseDrawer",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "CloseTopDrawer",
+     "seconds": 0.5,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "WritingDesk",
+   "name": "Writing Desk",
+   "description": "Desk with a drawer pedestal, a small back shelf, an inkwell, a quill and papers",
+   "mount": "floor",
+   "file": "WritingDesk.glb",
+   "size": {
+    "width": 1.2,
+    "height": 1.05,
+    "depth": 0.63
+   },
+   "bboxMin": [
+    -0.6,
+    0,
+    -0.3
+   ],
+   "bboxMax": [
+    0.6,
+    1.051,
+    0.327
+   ],
+   "spriteSpan": [
+    -0.6,
+    0.6
+   ],
+   "triangles": 4492,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "OpenDrawer",
+     "seconds": 0.6,
+     "loop": false
+    },
+    {
+     "name": "CloseDrawer",
+     "seconds": 0.6,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "VelvetArmchair",
+   "name": "Velvet Armchair",
+   "description": "Padded red velvet armchair with rolled arms, a buttoned back and gold-tipped feet",
+   "mount": "floor",
+   "file": "VelvetArmchair.glb",
+   "size": {
+    "width": 0.87,
+    "height": 0.93,
+    "depth": 0.79
+   },
+   "bboxMin": [
+    -0.435,
+    0,
+    -0.399
+   ],
+   "bboxMax": [
+    0.435,
+    0.929,
+    0.39
+   ],
+   "spriteSpan": [
+    -0.435,
+    0.435
+   ],
+   "triangles": 2844,
+   "sockets": [],
+   "animations": [
+    {
+     "name": "SitDown",
+     "seconds": 0.5,
+     "loop": false
+    },
+    {
+     "name": "StandUp",
+     "seconds": 0.4,
+     "loop": false
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,368 @@
+{
+ "set": "plants",
+ "title": "Grass and bushes",
+ "units": "metres, y up, front faces +Z",
+ "origin": "centre of the footprint on the ground (y = 0)",
+ "pieces": [
+  {
+   "id": "MeadowGrass",
+   "name": "Meadow Grass",
+   "description": "Soft patch of short green grass; place several side by side to cover a field",
+   "file": "MeadowGrass.glb",
+   "size": {
+    "width": 1.39,
+    "height": 0.35,
+    "depth": 1.57
+   },
+   "bboxMin": [
+    -0.734,
+    0,
+    -0.848
+   ],
+   "bboxMax": [
+    0.657,
+    0.351,
+    0.72
+   ],
+   "triangles": 900,
+   "meshes": 3,
+   "animations": [
+    {
+     "name": "Breeze",
+     "seconds": 4,
+     "loop": true
+    },
+    {
+     "name": "Rustle",
+     "seconds": 1.2,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "TallGrass",
+   "name": "Tall Grass",
+   "description": "High clump of grass, tall enough for small animals to hide in",
+   "file": "TallGrass.glb",
+   "size": {
+    "width": 1.53,
+    "height": 1.15,
+    "depth": 1.69
+   },
+   "bboxMin": [
+    -0.7,
+    0,
+    -0.853
+   ],
+   "bboxMax": [
+    0.825,
+    1.152,
+    0.841
+   ],
+   "triangles": 980,
+   "meshes": 3,
+   "animations": [
+    {
+     "name": "Breeze",
+     "seconds": 4,
+     "loop": true
+    },
+    {
+     "name": "Rustle",
+     "seconds": 1.2,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "GoldenGrass",
+   "name": "Golden Grass",
+   "description": "Dry golden grass with heavy seed heads",
+   "file": "GoldenGrass.glb",
+   "size": {
+    "width": 1.41,
+    "height": 1.08,
+    "depth": 1.5
+   },
+   "bboxMin": [
+    -0.686,
+    0,
+    -0.703
+   ],
+   "bboxMax": [
+    0.727,
+    1.083,
+    0.798
+   ],
+   "triangles": 1552,
+   "meshes": 3,
+   "animations": [
+    {
+     "name": "Breeze",
+     "seconds": 4,
+     "loop": true
+    },
+    {
+     "name": "Rustle",
+     "seconds": 1.2,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "BlueFescue",
+   "name": "Blue Fescue",
+   "description": "Round spiky tuft of blue-green grass",
+   "file": "BlueFescue.glb",
+   "size": {
+    "width": 1.04,
+    "height": 0.41,
+    "depth": 1.06
+   },
+   "bboxMin": [
+    -0.531,
+    0,
+    -0.521
+   ],
+   "bboxMax": [
+    0.507,
+    0.412,
+    0.537
+   ],
+   "triangles": 1100,
+   "meshes": 2,
+   "animations": [
+    {
+     "name": "Breeze",
+     "seconds": 4,
+     "loop": true
+    },
+    {
+     "name": "Rustle",
+     "seconds": 1.2,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "CloverPatch",
+   "name": "Clover Patch",
+   "description": "Low carpet of clover with white flowers, and one lucky four-leaf clover",
+   "file": "CloverPatch.glb",
+   "size": {
+    "width": 1.21,
+    "height": 0.25,
+    "depth": 1.17
+   },
+   "bboxMin": [
+    -0.594,
+    0,
+    -0.597
+   ],
+   "bboxMax": [
+    0.62,
+    0.246,
+    0.578
+   ],
+   "triangles": 1670,
+   "meshes": 4,
+   "animations": [
+    {
+     "name": "Breeze",
+     "seconds": 4,
+     "loop": true
+    },
+    {
+     "name": "Rustle",
+     "seconds": 1.2,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "RoundBush",
+   "name": "Round Bush",
+   "description": "Plump green bush, about chest high",
+   "file": "RoundBush.glb",
+   "size": {
+    "width": 1.87,
+    "height": 1.15,
+    "depth": 1.74
+   },
+   "bboxMin": [
+    -0.963,
+    -0.017,
+    -0.971
+   ],
+   "bboxMax": [
+    0.91,
+    1.146,
+    0.772
+   ],
+   "triangles": 1772,
+   "meshes": 3,
+   "animations": [
+    {
+     "name": "Breeze",
+     "seconds": 4,
+     "loop": true
+    },
+    {
+     "name": "Rustle",
+     "seconds": 1.2,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "BerryBush",
+   "name": "Berry Bush",
+   "description": "Bush full of red berries that can be picked and grow back",
+   "file": "BerryBush.glb",
+   "size": {
+    "width": 1.76,
+    "height": 1.14,
+    "depth": 1.5
+   },
+   "bboxMin": [
+    -0.886,
+    -0.01,
+    -0.668
+   ],
+   "bboxMax": [
+    0.877,
+    1.139,
+    0.834
+   ],
+   "triangles": 2568,
+   "meshes": 4,
+   "animations": [
+    {
+     "name": "Breeze",
+     "seconds": 4,
+     "loop": true
+    },
+    {
+     "name": "Rustle",
+     "seconds": 1.2,
+     "loop": false
+    },
+    {
+     "name": "PickBerries",
+     "seconds": 0.4,
+     "loop": false
+    },
+    {
+     "name": "RegrowBerries",
+     "seconds": 1.4,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "RoseBush",
+   "name": "Rose Bush",
+   "description": "Dark green bush covered in pink and red roses",
+   "file": "RoseBush.glb",
+   "size": {
+    "width": 1.66,
+    "height": 1.26,
+    "depth": 1.32
+   },
+   "bboxMin": [
+    -0.851,
+    -0.008,
+    -0.649
+   ],
+   "bboxMax": [
+    0.81,
+    1.263,
+    0.676
+   ],
+   "triangles": 2616,
+   "meshes": 5,
+   "animations": [
+    {
+     "name": "Breeze",
+     "seconds": 4,
+     "loop": true
+    },
+    {
+     "name": "Rustle",
+     "seconds": 1.2,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "FernClump",
+   "name": "Fern Clump",
+   "description": "Arching green ferns for shady places and river banks",
+   "file": "FernClump.glb",
+   "size": {
+    "width": 1.66,
+    "height": 0.42,
+    "depth": 1.73
+   },
+   "bboxMin": [
+    -0.862,
+    -0.071,
+    -0.783
+   ],
+   "bboxMax": [
+    0.801,
+    0.423,
+    0.949
+   ],
+   "triangles": 676,
+   "meshes": 2,
+   "animations": [
+    {
+     "name": "Breeze",
+     "seconds": 4,
+     "loop": true
+    },
+    {
+     "name": "Rustle",
+     "seconds": 1.2,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "TrimmedHedge",
+   "name": "Trimmed Hedge",
+   "description": "Neat square hedge, 2 m long; pieces line up to make garden walls and mazes",
+   "file": "TrimmedHedge.glb",
+   "size": {
+    "width": 2,
+    "height": 1.19,
+    "depth": 0.94
+   },
+   "bboxMin": [
+    -1,
+    -0.03,
+    -0.47
+   ],
+   "bboxMax": [
+    1.001,
+    1.192,
+    0.473
+   ],
+   "triangles": 1868,
+   "meshes": 3,
+   "animations": [
+    {
+     "name": "Breeze",
+     "seconds": 4,
+     "loop": true
+    },
+    {
+     "name": "Rustle",
+     "seconds": 1.2,
+     "loop": false
+    }
+   ]
+  }
+ ]
+}

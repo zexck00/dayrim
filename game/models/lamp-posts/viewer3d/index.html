@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dayrim lamp posts 3D</title>
+<meta name="claude:search" content="A 3D viewer for ten lamp post models made for the Dayrim game, standing in a row along a night street. You can orbit around them, pick one to look at closely, light them with eight flame colours and five flame movements, and switch between night and day, and turn the lamps on and off. Below, the same ten lamp posts appear as animated pixel-art sprites, turned or straight on. Like a game asset showcase or model gallery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c1022;--panel:#151a33;--ink:#f3eedf;--soft:#aab0cf;--acc:#ffb547;--line:#2a3157}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{padding:18px clamp(16px,3vw,32px) 10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+h1{font:600 clamp(28px,4.5vw,44px)/1.05 Fredoka,system-ui,sans-serif;margin:0}
+header p{margin:0;color:var(--soft)}
+#stage{position:relative;height:min(68vh,640px);min-height:380px;background:#05070f}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-weight:600}
+#info{position:absolute;left:12px;bottom:12px;max-width:min(360px,calc(100% - 24px));background:rgba(12,16,34,.82);border:1px solid var(--line);border-radius:14px;padding:10px 14px;backdrop-filter:blur(6px)}
+#info h2{font:600 22px/1.15 Fredoka,system-ui,sans-serif;margin:0 0 4px;color:var(--acc)}
+#info p{margin:0;font-size:14px;color:var(--ink)}
+#info small{display:block;margin-top:4px;color:var(--soft);font-size:13px}
+.bar{padding:12px clamp(16px,3vw,32px);display:flex;flex-direction:column;gap:12px;max-width:1240px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row b{width:92px;flex:none;font-size:14px;color:var(--soft);font-weight:700}
+button{font:600 15px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:8px 16px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--acc);color:#1b1306;border-color:var(--acc)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:1px solid #0006}
+#pix{padding:18px clamp(16px,3vw,32px) 8px}
+#pix h2{font:600 clamp(24px,3.5vw,34px)/1.1 Fredoka,system-ui,sans-serif;margin:0 0 4px}
+#pix p{margin:0 0 14px;color:var(--soft);max-width:70ch}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;padding:14px;border-radius:16px;background:#232a4a}
+#grid[data-night=false]{background:#b9d6ec}
+#grid figure{margin:0;text-align:center}
+#grid canvas{width:100%;height:auto;image-rendering:pixelated;display:block}
+#grid figcaption{font-weight:700;font-size:14px;margin-top:4px}
+#grid[data-night=false] figcaption{color:#16203f}
+footer{padding:8px clamp(16px,3vw,32px) 28px;color:var(--soft);font-size:14px;max-width:900px}
+@media(max-width:600px){.row b{width:100%}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><h1>Dayrim lamp posts</h1><p>10 designs, each with its own post and lamp, in 3D and pixel art. Drag to turn, scroll or pinch to zoom.</p></header>
+<div id="stage"><div id="loading">Loading the lamp posts…</div>
+  <div id="info"><h2 id="iname">All lamp posts</h2><p id="idesc">Pick one below to look at it closely.</p><small id="imeta"></small></div>
+</div>
+<section class="bar">
+  <div class="row" id="lamps"><b>Lamp post</b></div>
+  <div class="row" id="flames"><b>Flame</b></div>
+  <div class="row" id="moves"><b>Movement</b></div>
+  <div class="row" id="light"><b>Light</b></div>
+  <div class="row" id="switch"><b>Switch</b><button type="button" data-c="TurnOff">Turn off</button><button type="button" data-c="TurnOn">Turn on</button></div>
+  <div class="row" id="view"><b>Sprites</b><button type="button" data-v="30" aria-pressed="true">Turned 30°</button><button type="button" data-v="0" aria-pressed="false">Straight on</button></div>
+</section>
+<section id="pix">
+  <h2>Pixel-art sprites</h2>
+  <p>The same 10 lamp posts as pixel art, drawn from the 3D models in the style of your flames. The flame and movement buttons above change these too.</p>
+  <div id="grid" data-night="true">Loading the sprites…</div>
+</section>
+<footer>The flames are your Dayrim flames: the 3D voxel flames on the models, and half-size copies of the pixel flames in the sprites (the brazier holds a full-size one). Each model file has empty points named flame_socket (flame_socket_L and flame_socket_R on Grand Boulevard) where a flame goes.</footer>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

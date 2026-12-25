@@ -1,0 +1,107 @@
+{
+ "set": "cutwood",
+ "pixels_per_metre": 80.0,
+ "view": "straight on, level camera",
+ "anchor": "pixel where the piece's origin lands (centre of its footprint on the ground)",
+ "pieces": [
+  {
+   "id": "SawnLog",
+   "name": "Sawn Log",
+   "image": "SawnLog.png",
+   "width": 146,
+   "height": 60,
+   "anchor": {
+    "x": 72,
+    "y": 55
+   }
+  },
+  {
+   "id": "LogPile",
+   "name": "Log Pile",
+   "image": "LogPile.png",
+   "width": 172,
+   "height": 98,
+   "anchor": {
+    "x": 85,
+    "y": 92
+   }
+  },
+  {
+   "id": "SplitFirewood",
+   "name": "Split Firewood",
+   "image": "SplitFirewood.png",
+   "width": 78,
+   "height": 40,
+   "anchor": {
+    "x": 41,
+    "y": 33
+   }
+  },
+  {
+   "id": "FirewoodRack",
+   "name": "Firewood Rack",
+   "image": "FirewoodRack.png",
+   "width": 172,
+   "height": 108,
+   "anchor": {
+    "x": 86,
+    "y": 104
+   }
+  },
+  {
+   "id": "ChoppingBlock",
+   "name": "Chopping Block",
+   "image": "ChoppingBlock.png",
+   "width": 124,
+   "height": 90,
+   "anchor": {
+    "x": 61,
+    "y": 85
+   }
+  },
+  {
+   "id": "TreeStump",
+   "name": "Tree Stump",
+   "image": "TreeStump.png",
+   "width": 164,
+   "height": 48,
+   "anchor": {
+    "x": 83,
+    "y": 42
+   }
+  },
+  {
+   "id": "PlankStack",
+   "name": "Plank Stack",
+   "image": "PlankStack.png",
+   "width": 186,
+   "height": 44,
+   "anchor": {
+    "x": 92,
+    "y": 39
+   }
+  },
+  {
+   "id": "WoodSlices",
+   "name": "Wood Slices",
+   "image": "WoodSlices.png",
+   "width": 104,
+   "height": 44,
+   "anchor": {
+    "x": 52,
+    "y": 39
+   }
+  },
+  {
+   "id": "HalfLogBench",
+   "name": "Half-Log Bench",
+   "image": "HalfLogBench.png",
+   "width": 144,
+   "height": 28,
+   "anchor": {
+    "x": 72,
+    "y": 41
+   }
+  }
+ ]
+}

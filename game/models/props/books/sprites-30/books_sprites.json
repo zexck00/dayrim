@@ -1,0 +1,151 @@
+{
+ "set": "books",
+ "pixels_per_metre": 80,
+ "width": 74,
+ "height": 107,
+ "view": "turned 30 degrees, level camera",
+ "anchor": "pixel where the piece's origin lands: floor centre for floor props, bottom centre of the back for wall pieces",
+ "candles": "for pieces with sockets: draw back, then the flame (base centre at the socket pixel, clipped to mask), then front",
+ "pieces": [
+  {
+   "id": "ReadingLectern",
+   "name": "Reading Lectern",
+   "description": "Wooden tripod stand with a slanted top and an open book with a ribbon",
+   "mount": "floor",
+   "width": 74,
+   "height": 107,
+   "image": "ReadingLectern.png",
+   "anchor": {
+    "x": 34,
+    "y": 103
+   }
+  },
+  {
+   "id": "PedestalTome",
+   "name": "Pedestal Tome",
+   "description": "Huge tome with gold corners and a glowing gem, lying on an eight-sided stone pedestal",
+   "mount": "floor",
+   "width": 74,
+   "height": 107,
+   "image": "PedestalTome.png",
+   "anchor": {
+    "x": 36,
+    "y": 103
+   }
+  },
+  {
+   "id": "CandleStack",
+   "name": "Candle Stack",
+   "description": "Nine books piled on the floor with a melted candle stub on top",
+   "mount": "floor",
+   "width": 74,
+   "height": 107,
+   "image": "CandleStack.png",
+   "anchor": {
+    "x": 38,
+    "y": 103
+   },
+   "back": "CandleStack_back.png",
+   "front": "CandleStack_front.png",
+   "mask": "CandleStack_mask.png",
+   "sockets": [
+    {
+     "name": "flame_socket",
+     "x": 40,
+     "y": 59
+    }
+   ]
+  },
+  {
+   "id": "TumbledPile",
+   "name": "Tumbled Pile",
+   "description": "Messy heap of books: some flat, two leaning together, one lying open on top",
+   "mount": "floor",
+   "width": 74,
+   "height": 107,
+   "image": "TumbledPile.png",
+   "anchor": {
+    "x": 33,
+    "y": 103
+   }
+  },
+  {
+   "id": "BookendRow",
+   "name": "Books with Bookends",
+   "description": "Row of seven standing books held by two brass bookends topped with balls",
+   "mount": "floor",
+   "width": 74,
+   "height": 107,
+   "image": "BookendRow.png",
+   "anchor": {
+    "x": 36,
+    "y": 103
+   }
+  },
+  {
+   "id": "Spellbook",
+   "name": "Spellbook",
+   "description": "Thick purple spellbook with gold corners, a staring eye gem and two buckled straps",
+   "mount": "floor",
+   "width": 74,
+   "height": 107,
+   "image": "Spellbook.png",
+   "anchor": {
+    "x": 36,
+    "y": 103
+   }
+  },
+  {
+   "id": "OpenBook",
+   "name": "Open Book",
+   "description": "Book lying open with a ribbon bookmark and a pair of round spectacles",
+   "mount": "floor",
+   "width": 74,
+   "height": 107,
+   "image": "OpenBook.png",
+   "anchor": {
+    "x": 31,
+    "y": 103
+   }
+  },
+  {
+   "id": "LeatherJournal",
+   "name": "Leather Journal",
+   "description": "Standing leather journal wrapped by a strap with a brass buckle and a pencil tucked in",
+   "mount": "floor",
+   "width": 74,
+   "height": 107,
+   "image": "LeatherJournal.png",
+   "anchor": {
+    "x": 36,
+    "y": 103
+   }
+  },
+  {
+   "id": "StrappedBundle",
+   "name": "Strapped Bundle",
+   "description": "Three books tied together by two crossed straps with a buckle and a carry handle",
+   "mount": "floor",
+   "width": 74,
+   "height": 107,
+   "image": "StrappedBundle.png",
+   "anchor": {
+    "x": 36,
+    "y": 103
+   }
+  },
+  {
+   "id": "RolledScroll",
+   "name": "Rolled Scroll",
+   "description": "Parchment scroll on wooden rods, half unrolled on the floor, with a ribbon and a red wax seal",
+   "mount": "floor",
+   "width": 74,
+   "height": 107,
+   "image": "RolledScroll.png",
+   "anchor": {
+    "x": 35,
+    "y": 103
+   }
+  }
+ ]
+}

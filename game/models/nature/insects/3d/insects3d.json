@@ -1,0 +1,383 @@
+{
+ "set": "insects",
+ "title": "Insects",
+ "units": "metres, y up, front faces +Z",
+ "origin": "centre of the footprint on the ground (y = 0)",
+ "pieces": [
+  {
+   "id": "OrangeButterfly",
+   "name": "Orange Butterfly",
+   "description": "Orange butterfly with black edges and white spots",
+   "file": "OrangeButterfly.glb",
+   "size": {
+    "width": 0.3,
+    "height": 0.1,
+    "depth": 0.21
+   },
+   "bboxMin": [
+    -0.151,
+    0,
+    -0.1
+   ],
+   "bboxMax": [
+    0.151,
+    0.096,
+    0.109
+   ],
+   "triangles": 1814,
+   "meshes": 12,
+   "lifeSizeScale": 0.3,
+   "animations": [
+    {
+     "name": "Fly",
+     "seconds": 0.36,
+     "loop": true
+    },
+    {
+     "name": "Rest",
+     "seconds": 3,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "BlueButterfly",
+   "name": "Blue Butterfly",
+   "description": "Shining blue butterfly with long tails on its wings",
+   "file": "BlueButterfly.glb",
+   "size": {
+    "width": 0.28,
+    "height": 0.1,
+    "depth": 0.25
+   },
+   "bboxMin": [
+    -0.14,
+    0,
+    -0.135
+   ],
+   "bboxMax": [
+    0.14,
+    0.096,
+    0.115
+   ],
+   "triangles": 1862,
+   "meshes": 12,
+   "lifeSizeScale": 0.3,
+   "animations": [
+    {
+     "name": "Fly",
+     "seconds": 0.36,
+     "loop": true
+    },
+    {
+     "name": "Rest",
+     "seconds": 3,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "Ladybird",
+   "name": "Ladybird",
+   "description": "Round red ladybird with black spots; it opens its shell to fly",
+   "file": "Ladybird.glb",
+   "size": {
+    "width": 0.12,
+    "height": 0.06,
+    "depth": 0.13
+   },
+   "bboxMin": [
+    -0.059,
+    -0.001,
+    -0.05
+   ],
+   "bboxMax": [
+    0.059,
+    0.064,
+    0.08
+   ],
+   "triangles": 1834,
+   "meshes": 11,
+   "lifeSizeScale": 0.12,
+   "animations": [
+    {
+     "name": "Walk",
+     "seconds": 0.5,
+     "loop": true
+    },
+    {
+     "name": "Fly",
+     "seconds": 0.24,
+     "loop": true
+    },
+    {
+     "name": "OpenShell",
+     "seconds": 0.45,
+     "loop": false
+    },
+    {
+     "name": "CloseShell",
+     "seconds": 0.45,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "Bumblebee",
+   "name": "Bumblebee",
+   "description": "Fluffy yellow and black bumblebee",
+   "file": "Bumblebee.glb",
+   "size": {
+    "width": 0.18,
+    "height": 0.08,
+    "depth": 0.15
+   },
+   "bboxMin": [
+    -0.089,
+    0,
+    -0.068
+   ],
+   "bboxMax": [
+    0.089,
+    0.084,
+    0.082
+   ],
+   "triangles": 1760,
+   "meshes": 7,
+   "lifeSizeScale": 0.2,
+   "animations": [
+    {
+     "name": "Fly",
+     "seconds": 0.4,
+     "loop": true
+    },
+    {
+     "name": "Walk",
+     "seconds": 0.5,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "Dragonfly",
+   "name": "Dragonfly",
+   "description": "Long blue-green dragonfly with four clear wings, for ponds and rivers",
+   "file": "Dragonfly.glb",
+   "size": {
+    "width": 0.28,
+    "height": 0.06,
+    "depth": 0.23
+   },
+   "bboxMin": [
+    -0.142,
+    0,
+    -0.165
+   ],
+   "bboxMax": [
+    0.142,
+    0.06,
+    0.061
+   ],
+   "triangles": 1324,
+   "meshes": 17,
+   "lifeSizeScale": 0.45,
+   "animations": [
+    {
+     "name": "Fly",
+     "seconds": 0.5,
+     "loop": true
+    },
+    {
+     "name": "Rest",
+     "seconds": 2.4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "RedAnt",
+   "name": "Red Ant",
+   "description": "Busy red-brown ant carrying a piece of leaf",
+   "file": "RedAnt.glb",
+   "size": {
+    "width": 0.12,
+    "height": 0.13,
+    "depth": 0.17
+   },
+   "bboxMin": [
+    -0.059,
+    0,
+    -0.076
+   ],
+   "bboxMax": [
+    0.059,
+    0.128,
+    0.099
+   ],
+   "triangles": 1096,
+   "meshes": 5,
+   "lifeSizeScale": 0.06,
+   "animations": [
+    {
+     "name": "Walk",
+     "seconds": 0.5,
+     "loop": true
+    },
+    {
+     "name": "DropLeaf",
+     "seconds": 0.8,
+     "loop": false
+    },
+    {
+     "name": "PickLeaf",
+     "seconds": 0.4,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "StagBeetle",
+   "name": "Stag Beetle",
+   "description": "Shiny dark beetle with big jaws",
+   "file": "StagBeetle.glb",
+   "size": {
+    "width": 0.15,
+    "height": 0.06,
+    "depth": 0.23
+   },
+   "bboxMin": [
+    -0.075,
+    -0.001,
+    -0.09
+   ],
+   "bboxMax": [
+    0.075,
+    0.056,
+    0.143
+   ],
+   "triangles": 1504,
+   "meshes": 7,
+   "lifeSizeScale": 0.35,
+   "animations": [
+    {
+     "name": "Walk",
+     "seconds": 0.5,
+     "loop": true
+    },
+    {
+     "name": "Snap",
+     "seconds": 0.6,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "Firefly",
+   "name": "Firefly",
+   "description": "Night beetle whose tail glows; scatter many of them round trees and water after dark",
+   "file": "Firefly.glb",
+   "size": {
+    "width": 0.14,
+    "height": 0.06,
+    "depth": 0.12
+   },
+   "bboxMin": [
+    -0.07,
+    0,
+    -0.047
+   ],
+   "bboxMax": [
+    0.07,
+    0.06,
+    0.069
+   ],
+   "triangles": 1102,
+   "meshes": 11,
+   "lifeSizeScale": 0.12,
+   "animations": [
+    {
+     "name": "Fly",
+     "seconds": 0.4,
+     "loop": true
+    },
+    {
+     "name": "Blink",
+     "seconds": 2.4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "Grasshopper",
+   "name": "Grasshopper",
+   "description": "Bright green grasshopper with long jumping legs",
+   "file": "Grasshopper.glb",
+   "size": {
+    "width": 0.07,
+    "height": 0.09,
+    "depth": 0.23
+   },
+   "bboxMin": [
+    -0.037,
+    -0.002,
+    -0.104
+   ],
+   "bboxMax": [
+    0.037,
+    0.094,
+    0.121
+   ],
+   "triangles": 1424,
+   "meshes": 10,
+   "lifeSizeScale": 0.35,
+   "animations": [
+    {
+     "name": "Walk",
+     "seconds": 0.5,
+     "loop": true
+    },
+    {
+     "name": "Jump",
+     "seconds": 1.25,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "Caterpillar",
+   "name": "Caterpillar",
+   "description": "Chubby green caterpillar with yellow dots, on its way to be a butterfly",
+   "file": "Caterpillar.glb",
+   "size": {
+    "width": 0.04,
+    "height": 0.06,
+    "depth": 0.22
+   },
+   "bboxMin": [
+    -0.02,
+    -0.001,
+    -0.11
+   ],
+   "bboxMax": [
+    0.02,
+    0.064,
+    0.107
+   ],
+   "triangles": 2736,
+   "meshes": 25,
+   "lifeSizeScale": 0.35,
+   "animations": [
+    {
+     "name": "Crawl",
+     "seconds": 1.2,
+     "loop": true
+    },
+    {
+     "name": "LookUp",
+     "seconds": 1.5,
+     "loop": false
+    }
+   ]
+  }
+ ]
+}

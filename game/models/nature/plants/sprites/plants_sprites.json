@@ -1,0 +1,118 @@
+{
+ "set": "plants",
+ "pixels_per_metre": 80.0,
+ "view": "straight on, level camera",
+ "anchor": "pixel where the piece's origin lands (centre of its footprint on the ground)",
+ "pieces": [
+  {
+   "id": "MeadowGrass",
+   "name": "Meadow Grass",
+   "image": "MeadowGrass.png",
+   "width": 120,
+   "height": 38,
+   "anchor": {
+    "x": 63,
+    "y": 33
+   }
+  },
+  {
+   "id": "TallGrass",
+   "name": "Tall Grass",
+   "image": "TallGrass.png",
+   "width": 132,
+   "height": 102,
+   "anchor": {
+    "x": 61,
+    "y": 97
+   }
+  },
+  {
+   "id": "GoldenGrass",
+   "name": "Golden Grass",
+   "image": "GoldenGrass.png",
+   "width": 122,
+   "height": 96,
+   "anchor": {
+    "x": 59,
+    "y": 91
+   }
+  },
+  {
+   "id": "BlueFescue",
+   "name": "Blue Fescue",
+   "image": "BlueFescue.png",
+   "width": 92,
+   "height": 42,
+   "anchor": {
+    "x": 46,
+    "y": 37
+   }
+  },
+  {
+   "id": "CloverPatch",
+   "name": "Clover Patch",
+   "image": "CloverPatch.png",
+   "width": 106,
+   "height": 28,
+   "anchor": {
+    "x": 51,
+    "y": 23
+   }
+  },
+  {
+   "id": "RoundBush",
+   "name": "Round Bush",
+   "image": "RoundBush.png",
+   "width": 158,
+   "height": 102,
+   "anchor": {
+    "x": 81,
+    "y": 96
+   }
+  },
+  {
+   "id": "BerryBush",
+   "name": "Berry Bush",
+   "image": "BerryBush.png",
+   "width": 150,
+   "height": 100,
+   "anchor": {
+    "x": 75,
+    "y": 95
+   }
+  },
+  {
+   "id": "RoseBush",
+   "name": "Rose Bush",
+   "image": "RoseBush.png",
+   "width": 142,
+   "height": 110,
+   "anchor": {
+    "x": 72,
+    "y": 105
+   }
+  },
+  {
+   "id": "FernClump",
+   "name": "Fern Clump",
+   "image": "FernClump.png",
+   "width": 134,
+   "height": 44,
+   "anchor": {
+    "x": 68,
+    "y": 38
+   }
+  },
+  {
+   "id": "TrimmedHedge",
+   "name": "Trimmed Hedge",
+   "image": "TrimmedHedge.png",
+   "width": 170,
+   "height": 104,
+   "anchor": {
+    "x": 84,
+    "y": 99
+   }
+  }
+ ]
+}

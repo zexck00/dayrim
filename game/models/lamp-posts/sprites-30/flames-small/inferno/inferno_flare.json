@@ -1,0 +1,12 @@
+{
+ "flame": "inferno",
+ "movement": "flare",
+ "image": "inferno_flare.png",
+ "frame_width": 32,
+ "frame_height": 40,
+ "frames": 12,
+ "fps": 14,
+ "loop": true,
+ "base_row": 38,
+ "note": "Half-size copy of the Dayrim flame for the lamp post sprites. Horizontal strip, left to right."
+}

@@ -1,0 +1,24 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dayrim",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "game/server",
+        "start"
+      ],
+      "port": 8080
+    },
+    {
+      "name": "repo-static",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "-e",
+        "const h=require('http'),f=require('fs'),p=require('path'),R=process.cwd(),T={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.png':'image/png'};h.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]),x=p.join(R,u);if(!x.startsWith(R)){s.writeHead(403);return s.end()}f.readFile(x,(e,d)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':T[p.extname(x)]||'application/octet-stream'});s.end(d)})}).listen(8765,'127.0.0.1')"
+      ],
+      "port": 8765
+    }
+  ]
+}

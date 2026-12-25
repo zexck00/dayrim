@@ -1,0 +1,271 @@
+{
+ "set": "stars",
+ "title": "Stars",
+ "units": "metres, y up, front faces +Z",
+ "origin": "centre of the piece",
+ "pieces": [
+  {
+   "id": "GoldStar",
+   "name": "Gold Star",
+   "description": "Classic five-pointed gold star",
+   "file": "GoldStar.glb",
+   "size": {
+    "width": 1.9,
+    "height": 1.81,
+    "depth": 0.64
+   },
+   "bboxMin": [
+    -0.951,
+    -0.809,
+    -0.32
+   ],
+   "bboxMax": [
+    0.951,
+    1,
+    0.32
+   ],
+   "triangles": 20,
+   "meshes": 2,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Twinkle",
+     "seconds": 3,
+     "loop": true
+    },
+    {
+     "name": "Spin",
+     "seconds": 1,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "SparkleStar",
+   "name": "Sparkle Star",
+   "description": "White four-pointed sparkle with long thin points",
+   "file": "SparkleStar.glb",
+   "size": {
+    "width": 2.4,
+    "height": 2.4,
+    "depth": 0.4
+   },
+   "bboxMin": [
+    -1.2,
+    -1.2,
+    -0.2
+   ],
+   "bboxMax": [
+    1.2,
+    1.2,
+    0.2
+   ],
+   "triangles": 32,
+   "meshes": 4,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Twinkle",
+     "seconds": 3,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "NorthStar",
+   "name": "North Star",
+   "description": "Large eight-pointed guiding star",
+   "file": "NorthStar.glb",
+   "size": {
+    "width": 3.6,
+    "height": 3.6,
+    "depth": 0.68
+   },
+   "bboxMin": [
+    -1.8,
+    -1.8,
+    -0.34
+   ],
+   "bboxMax": [
+    1.8,
+    1.8,
+    0.34
+   ],
+   "triangles": 432,
+   "meshes": 4,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Twinkle",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "ShootingStar",
+   "name": "Shooting Star",
+   "description": "Falling star with a bright tail that streaks across the sky",
+   "file": "ShootingStar.glb",
+   "size": {
+    "width": 5.69,
+    "height": 1.24,
+    "depth": 0.48
+   },
+   "bboxMin": [
+    -5.2,
+    -0.58,
+    -0.24
+   ],
+   "bboxMax": [
+    0.49,
+    0.66,
+    0.24
+   ],
+   "triangles": 278,
+   "meshes": 3,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Glide",
+     "seconds": 3,
+     "loop": true
+    },
+    {
+     "name": "Shoot",
+     "seconds": 1.2,
+     "loop": false
+    }
+   ]
+  },
+  {
+   "id": "StarCluster",
+   "name": "Star Cluster",
+   "description": "Fifteen small stars close together; repeat it to fill a night sky",
+   "file": "StarCluster.glb",
+   "size": {
+    "width": 8.39,
+    "height": 5.07,
+    "depth": 2.17
+   },
+   "bboxMin": [
+    -4.118,
+    -2.622,
+    -1.017
+   ],
+   "bboxMax": [
+    4.273,
+    2.448,
+    1.157
+   ],
+   "triangles": 272,
+   "meshes": 12,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Twinkle",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "Constellation",
+   "name": "Constellation",
+   "description": "Seven stars joined by thin lines in the shape of a bow and arrow",
+   "file": "Constellation.glb",
+   "size": {
+    "width": 6.16,
+    "height": 5.16,
+    "depth": 0.26
+   },
+   "bboxMin": [
+    -3.78,
+    -2.58,
+    -0.13
+   ],
+   "bboxMax": [
+    2.376,
+    2.58,
+    0.13
+   ],
+   "triangles": 244,
+   "meshes": 7,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Twinkle",
+     "seconds": 4,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "TwinStars",
+   "name": "Twin Stars",
+   "description": "A blue and a pink star circling each other",
+   "file": "TwinStars.glb",
+   "size": {
+    "width": 3.61,
+    "height": 2.44,
+    "depth": 0.6
+   },
+   "bboxMin": [
+    -1.836,
+    -1.22,
+    -0.3
+   ],
+   "bboxMax": [
+    1.77,
+    1.22,
+    0.3
+   ],
+   "triangles": 400,
+   "meshes": 4,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Circle",
+     "seconds": 6,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "StarDust",
+   "name": "Star Dust",
+   "description": "Curved trail of tiny sparkles, for magic and rewards",
+   "file": "StarDust.glb",
+   "size": {
+    "width": 3.66,
+    "height": 2.65,
+    "depth": 0.64
+   },
+   "bboxMin": [
+    -2.507,
+    -1.042,
+    -0.316
+   ],
+   "bboxMax": [
+    1.155,
+    1.608,
+    0.321
+   ],
+   "triangles": 488,
+   "meshes": 8,
+   "mount": "sky",
+   "animations": [
+    {
+     "name": "Twinkle",
+     "seconds": 3,
+     "loop": true
+    },
+    {
+     "name": "Burst",
+     "seconds": 1.3,
+     "loop": false
+    }
+   ]
+  }
+ ]
+}
