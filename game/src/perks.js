@@ -7,7 +7,7 @@
    which ones, each with a number that goes up every time, so a picture knows when to start again), pseen (used at least once in this match: from then on rivals see it).
    pw: where their well is, jp: from where to where they jump, pr: how far their beam reaches now, dz: a number that goes up with every Dizzy Star that hit them (an enemy has it too).
    on: built and to be had; one without it stands on the champion screen as "Soon". */
-const PERKS={sooner:2,
+const PERKS={sooner:KITNUM.all.wait-KITNUM.all.perk,
   list:{
     /* r: how far the ground reaches; heal: the share of full life it gives in a second (25% in all) */
     CloverWell:{on:1,n:'Clover Well',t:5,r:98,heal:.05,col:'#22c55e',say:'Healing ground for 5 seconds, for your team too.'},
@@ -49,8 +49,8 @@ const perkOf=p=>p&&PERKS.list[p.perk]||null,perkOn=(p,id)=>!!(p&&p.px&&p.px[id])
 const perkIds=()=>Object.keys(PERKS.list),perkReady=()=>perkIds().filter(id=>PERKS.list[id].on);
 /* which perk whoever starts a game on this device has chosen (perkshow.js); the server never asks */
 let perkWanted=()=>'';
-/* how long until it can be used again: as the Ability has it, two seconds less */
-const perkCd=p=>Math.max(1,((abilityOf(p)||{}).cd||SPECIAL_CD)*cdMulOf(p)-PERKS.sooner);
+/* how long until it can be used again: the same for everybody (KITNUM.all.perk), also for those whose Ability waits longer (owner 2026-12-26) */
+const perkCd=p=>Math.max(1,SPECIAL_CD*cdMulOf(p)-PERKS.sooner);
 const perkHeld=p=>p.stunT>0||p.grabT>0||p.webT>0||perkOn(p,'FrostGlobe');
 const perkSpeed=p=>perkOn(p,'ZoomWheel')?plus(PERKS.list.ZoomWheel.speed):1;
 /* how much faster ordinary attacks go now, on top of what else speeds them up: together never more than +5 */
@@ -65,7 +65,7 @@ function doPerk(){const p=G.p,id=p.perk,P=perkOf(p);if(!P||!P.on||G.mode!=='play
 /* what a perk needs before it is spent: the reason why not, or nothing */
 const PERK_NEEDS={
   DizzyStar:p=>starFor(p)?'':'No target in range',
-  LaneSpring:p=>p.cl||p.rideWith||riding(p)||batForm(p)?'Not now':p.fz>0?'Not from up here':springPath(p)?'':'No room to jump',
+  LaneSpring:p=>p.cl||p.rideWith||riding(p)||batForm(p)||p.dive||p.rw>0?'Not now':p.fz>0?'Not from up here':springPath(p)?'':'No room to jump',
   PrismLens:p=>p.fz>0?'Not from up here':p.cl||p.rideWith?'Not now':''};
 /* what the keeping guards found when they went up, by player */
 const PERK_WAS=new WeakMap();

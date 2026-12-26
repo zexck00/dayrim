@@ -20,8 +20,41 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
   - Turtle Guard: halves what hurts you for 5 seconds.
   - Frost Globe: ice that stops everything for 3 seconds, but you can't move in it.
 - Your party can't take the same one, and in Warzone your rivals only learn what you have when you use it.
+- The game no longer stops for a moment while you hold an attack in third or first person, or when a new kind of enemy comes into view.
+- Relax mode: you and your friend are brighter at night in Pixel 3D, and the night itself is lighter in Classic 2D. Your flashlight no longer darkens the land round it there.
+- New numbers for five characters:
+  - Detective, Wolf Form: 8 seconds, with +3 attack, attack speed, life steal and speed (10 seconds and +5 before).
+  - Shadow Monarch, Vampire Form: the same 8 seconds and +3.
+  - Chronomancer: the held attack stops time for 1, 2 or 3 seconds. Time Field stops it for 6 seconds, and your party is stronger and faster for that time.
+  - Ranger, Trick Arrows: press C, and three arrows show for 2 seconds. Press E, or tap Ability on a phone, to go on to the next one.
+  - Sage, Raise Dead: as it was.
+- New attacks and abilities for five more characters:
+  - Beastmaster: his spirit wolf stays for 20 seconds. The first time you hold attack he jumps on its back for 6 seconds, faster, and it bites whoever is near.
+  - Falcon EX: hold attack for two wind feathers, a blade of wind that cuts a whole line, or a small tornado. Falcon Dive lifts you up where nothing can hit you: press attack three times to dive where you aim. The last dive is the hardest and sends out a ring of wind.
+  - Necromancer: the red soul beam goes through everyone and gives back 5% life. In Soul Swarm a skull that kills flies on to the next enemy.
+  - Mecha Tyrant: claws, and rocket fists that come back or explode. Titan Form is now his alone: hold attack to stomp, and press C again for the red eye, which burns a line across the ground.
+  - Cyborg: metal fists, a shock punch, and a slam that hits all around him. His new ability, Magnet Core, pulls enemies in and catches their shots. Press C again to throw everybody out.
+- New attacks and abilities for another five characters:
+  - Exorcist: her smoke heals friends. The held attack is a ring of smoke, a bigger one, or a golden bell that rings all around her. Holy Circle: for 6 seconds no enemy and no shot can enter a golden circle, and friends in it are free of poison, burns and stuns.
+  - Plague Doctor: his needle poisons. Hold attack to throw a syringe that hurts an enemy or heals a friend, or a green flask that does both. Bad Blood draws the wounds out of all friends near him. Press C again to spray it at the enemies ahead.
+  - Ash Shaman: his staff burns. Hold attack for a hot ember, a cloud of ash that slows, or a circle of fire. Rise from the Ash marks friends for 12 seconds: whoever falls stands up again, once, in a burst of fire.
+  - Cyber Priest: he throws pages of light from afar. Held, they heal the nearest friend too, and red is a cross of light from above. Save Point saves everybody's life and place. Press C again within 10 seconds to go back to it.
+  - Soul Forger: Reforge puts his anvil down for 10 seconds. Every friend who touches it hits twice as hard, with fire. The shield now belongs to the Guardian alone.
+- The 40 characters are getting new attacks and abilities, a few at a time:
+  - Updated so far, 15. Heroes: Detective, Ranger, Sage, Chronomancer, Beastmaster, Falcon EX, Cyborg, Exorcist. Villains: Shadow Monarch, Necromancer, Mecha Tyrant, Soul Forger, Plague Doctor, Ash Shaman, Cyber Priest.
+  - Not updated yet, 17. They play as before. Heroes: Illusionist, Voidwalker, Gravity Mage, Prodigy, Phantom, Druid. Villains: Toxin Alchemist, Puppeteer, Mad Scientist, Deep Siren, Demon Knight, Gravity Weaver, Ice Archmage, Blood Reaper, Soul Stealer, Chrono Thief, Swarm Queen.
+  - No update needed, 8. Heroes: Vigilante, Inventor, Guardian, Firefighter, Gunslinger, Pyromancer. Villains: Void Empress, Mirror Jester.
+- Warzone: a small red "Hit!" shows on a player for a second each time another player hits them.
+- In Warzone an ability can hold you for 2 seconds at most.
+- Perks are ready again 2 seconds before your ability.
+- A guide to every ability: press the small "i" beside a character's name in Quick Game, or beside the hints in Warzone's lobby. It says in a few words what the attack, the held attack and the ability of all 40 do, and how to use them.
+- The switch between Heroes and Villains is large and in the middle when you choose your champion.
+- Settings on the first menu has a Save button.
+- The first menu has a Back button to the title screen. Escape does the same.
 - Credits: a small button below the changelog on the first menu. The changelog is smaller too.
+- Relax mode: a new voice opens it, its words are on the screen in time with it, and the night song starts at once when you press Continue.
 - Relax mode: a new song plays when you and your friend fly for the first time.
+- Warzone's first page no longer overlaps itself in a tall, narrow window.
 - Relax mode: the flying bicycle lifts its front while it climbs. Let go of Space and it glides level for a while, then slowly tips down.
 - P no longer pauses the game, because it uses your perk. Escape and the menu button pause.
 - The view from above in Voxel keeps up with you at top speed.

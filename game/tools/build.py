@@ -171,7 +171,7 @@ data+='const THREE_WORLD_URL='+J(asset(root/'vendor'/'three-world.js','three-wor
 repo=root.parent
 data+='const GAME_VERSION='+J((repo/'VERSION').read_text().strip())+';\n'
 data+='const CHANGELOG_MD='+J((repo/'CHANGELOG.md').read_text())+';\n'
-js=data+(root/'sounds'/'dayrim-voices.js').read_text()+'\n'+''.join((root/'src'/f).read_text()+'\n' for f in ['rig.js','game.js','versus.js','pieces.js','perks.js','render.js','weather.js','guide.js','bigmap.js','monsters.js','story-map.js','story-data.js','story.js','net.js','effects3d.js','houses.js','pov.js','povhud.js','select.js','relax.js','settings.js','views.js','arena.js','vslobby.js','homeapp.js','armory.js','perkshow.js','ui.js'])
+js=data+(root/'sounds'/'dayrim-voices.js').read_text()+'\n'+''.join((root/'src'/f).read_text()+'\n' for f in ['rig.js','kits.js','game.js','versus.js','pieces.js','perks.js','render.js','weather.js','guide.js','bigmap.js','monsters.js','story-map.js','story-data.js','story.js','net.js','effects3d.js','houses.js','pov.js','povhud.js','abguide.js','select.js','relax.js','settings.js','views.js','arena.js','vslobby.js','homeapp.js','armory.js','perkshow.js','kitshow.js','ui.js'])
 page=(root/'src/page.html').read_text()
 assert '/*GAME*/' in page
 out=page.replace('/*GAME*/','(()=>{\n"use strict";\n'+js+'})();')

@@ -5,7 +5,7 @@
    sleeps, lies down, rides or is a beast it steps back to third person by itself.
    fwd: how far before the hero's middle the eyes are, eye: how high, focus: what is sharp, near: the closest thing drawn, ease: seconds in or out */
 const FP={eye:28,fwd:1,focus:170,near:2,ease:.35};
-const fpWant=()=>{const p=G.p;return camMode===4&&tpWant()&&!G.relax&&!(p.deadT>0||p.respawnT>0||p.cl||p.slp>0||p.bike||p.rideWith||riding(p)||p.pet==='wolf'||wolfForm(p)||batForm(p)||swims(p))&&!(POV_IDLE.of>0)};
+const fpWant=()=>{const p=G.p;return camMode===4&&tpWant()&&!G.relax&&!(p.deadT>0||p.respawnT>0||p.cl||p.slp>0||p.bike||p.rideWith||riding(p)||p.pet==='wolf'||p.dive||p.rw>0||wolfForm(p)||batForm(p)||swims(p))&&!(POV_IDLE.of>0)};
 const fpOn=()=>(TP.fpk||0)>.6&&TP.k>.9&&!cineOn();
 function fpStep(dt){const w=fpWant()?1:0,u=TP.fpu=reduced||camCalm()?w:clamp((TP.fpu||0)+(w?1:-1)*dt/FP.ease,0,1);return TP.fpk=povSoft(u)}
 /* The cinematic view, after the last view on V: Relax mode's shots (RX_CAM.shots) round your hero, one after another, then the view you had. It is

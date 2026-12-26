@@ -4,6 +4,7 @@
 !assets/
 !assets/**
 !src/rig.js
+!src/kits.js
 !src/game.js
 !src/versus.js
 !src/pieces.js

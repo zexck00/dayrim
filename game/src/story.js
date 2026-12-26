@@ -278,7 +278,7 @@ function initModes(){
   m.querySelector('[data-m=war]').onclick=()=>vsOpen();
   m.querySelector('[data-m=set]').onclick=()=>{audioOn();renderSettings()};
   initRelax();
-  $('mdlog').onclick=renderChangelog;$('mdcred').onclick=renderCredits;initHomeApp();
+  $('mdback').onclick=toTitle;$('mdlog').onclick=renderChangelog;$('mdcred').onclick=renderCredits;initHomeApp();
   $('dlg').addEventListener('click',()=>dlgNext());$('dlgskip').addEventListener('click',ev=>{ev.stopPropagation();dlgSkip()});
   $('story-act').addEventListener('click',ev=>{ev.preventDefault();storyAct()});
 }

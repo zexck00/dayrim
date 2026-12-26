@@ -74,7 +74,7 @@ function patch(o,d,glide,own){for(const k in d){if(k==='id')continue;if(own&&OWN
   if(k==='x'&&glide){o.tx=v;continue}if(k==='y'&&glide){o.ty=v;continue}o[k]=v===null?undefined:v}}
 function applyList(rec,map,kind){if(!rec)return false;const [upd,rm]=rec;let changed=rm.length>0;
   for(const d of upd){let o=map.get(d.id);const fresh=!o;if(fresh){o=kind==='p'?Object.assign(freshPlayer(d.char||G.p.char),{s:{maxHp:1}}):{};o.id=d.id;map.set(d.id,o);changed=true}
-    patch(o,d,kind==='p'||kind==='e'||kind==='n',false);if(fresh&&o.tx!==undefined){o.x=o.tx;o.y=o.ty}if(fresh&&kind==='l')o.t=0}
+    const x0=o.x,y0=o.y;patch(o,d,kind==='p'||kind==='e'||kind==='n',false);if(kind==='h'&&!fresh){/* a hunting skull: eased to where the server has it */if(d.x!==undefined)o.x=(o.x+x0)/2;if(d.y!==undefined)o.y=(o.y+y0)/2}if(fresh&&o.tx!==undefined){o.x=o.tx;o.y=o.ty}if(fresh&&kind==='l')o.t=0}
   for(const id of rm)map.delete(id);return changed}
 function netSnapshot(m){
   if(!net.inRoom||!net.ents)return;const E=net.ents,me=G.p;
@@ -111,6 +111,7 @@ function netUpdate(dt){
   /* a passenger sits behind the driver as drawn on this screen, every frame, so the view follows the truck smoothly */
   if(me.rideWith){const f=G.players.find(q=>(q.id||1)===me.rideWith);if(f&&f!==me){const o=seatPos(f);me.x=o.x;me.y=o.y;me.moving=false}}
   if(G.pvp)G.enemies=pvpFoes(me);G.enemies.forEach(glide);G.npcs.forEach(glide);(G.fauna||[]).forEach(glide);G.players.forEach(q=>{if(q!==me)glide(q)});
+  for(const q of G.players)if(q.pet&&q.rise<=0){const o=G.players.find(o=>(o.id||1)===q.owner);if(o&&o.rw>0)rideSeat(o,q)}/* a ridden wolf is where its rider is drawn */
   for(const s of G.shots){if(s.missile||s.voidOrb){const t=G.players.find(q=>(q.id||1)===s.target&&!(q.deadT>0||q.respawnT>0));if(t){const cur=Math.atan2(s.vy,s.vx),want=Math.atan2(t.y-22-s.y,t.x-s.x),da=((want-cur+Math.PI)%TAU+TAU)%TAU-Math.PI,turn=s.voidOrb?WEAVER.orbTurn:CYBER.missileTurn,sp=s.voidOrb?WEAVER.orbSpeed:CYBER.missileSpeed,a=cur+clamp(da,-turn*dt,turn*dt);s.vx=Math.cos(a)*sp;s.vy=Math.sin(a)*sp;s.a=a}}s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.zd)s.trav=(s.trav||0)+Math.hypot(s.vx,s.vy)*dt;trail(s,dt)}
   for(const h of G.hazards)h.t-=dt;for(const l of G.loot)l.t+=dt;
   if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null}

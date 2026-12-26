@@ -4,7 +4,7 @@
    (game/models/relax, three/riders.js) with their own clips, eased so every move is smooth (RXA); until the models load, or with no
    WebGL, stand-ins are drawn: the bike in lines and blocks, C1 and C2 as simple figures in their own colours (RX_FIG). Every movement has its
    sound (RXS). Sound levels are RELAX_SND; ui.js and weather.js read them for the night song, the finding song and the ambience. */
-const RELAX_TXT={parts:['When things get too tough,',' it\'s best to chill out,',' relax,',' and think about how far you\'ve come so far.'],at:[300,2300,3900,4800],go:'Continue',back:'Go back',buttons:7000};
+const RELAX_TXT={parts:['When things get too tough,',' it\'s best to chill out,',' relax,',' and think about how far you\'ve come.'],/* when each part shows, as it is said in the owner's recording (an-relax.m4a, 10.8 s from .25 s on). The line stays until Continue or Go back */at:[900,3500,5750,7000],go:'Continue',back:'Go back',buttons:7000};
 /* how loud, as a share of full: the night song sits well over the ambience, weather and waterfall (owner: "the song is more louder") */
 const RELAX_SND={night:.5,found:.45,/* the first flight's song, recorded 9 dB softer than the other two */first:1.35,amb:.4,voice:1.1,foley:.6,/* the bike riding and flying, over the rest (owner 2026-12-22: "volume up the bike sound") */ride:4.2,fly:2.2,/* the bell, over everything (rxRing) */bell:1};
 /* the page's own relax state: the intro's timers, the hint on screen and a message after a cue */
@@ -18,17 +18,17 @@ const RX_MAP={mate:1800,span:56,spanSmall:40};
 function relaxIntroOn(){const el=$('relaxin');return !!el&&!el.hidden}
 function relaxIntro(){const el=$('relaxin');if(!el)return;audioOn();relaxIntroStop();relaxModels();
   const t=$('rxline');t.innerHTML=RELAX_TXT.parts.map(s=>'<span>'+esc(s)+'</span>').join('');const nav=$('rxnav');nav.classList.remove('on');
-  el.hidden=false;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');if(ac)frontStop(1.2);
+  el.hidden=false;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');if(ac){frontStop(1.2);/* fetched now, so the night song is there when the game begins */longBuf(NIGHT.k)}
   const sp=[...t.children];RELAX_TXT.at.forEach((ms,i)=>RXU.timers.push(setTimeout(()=>sp[i].classList.add('on'),ms)));
   RXU.timers.push(setTimeout(()=>{nav.classList.add('on');try{$('rxgo').focus({preventScroll:true})}catch(e){}},RELAX_TXT.buttons));
   RXU.timers.push(setTimeout(relaxVoice,250))}
 function relaxIntroStop(){RXU.timers.forEach(clearTimeout);RXU.timers=[];const s=RXU.src;RXU.src=null;if(s&&ac)try{const now=ac.currentTime;s.g.gain.setTargetAtTime(0,now,.15);s.s.stop(now+.6)}catch(e){}}
-/* the spoken line (tools/make_relax_voice.sh): it waits up to 4 s for its file if it has not loaded yet */
+/* the spoken line (the owner's own recording since 2026-12-26, with its old radio hiss): it waits up to 4 s for its file if it has not loaded yet */
 function relaxVoice(tries=0){if(!relaxIntroOn()||muted||!ac)return;const b=SOUND_BUF.an_relax;if(!b){if(tries<16)RXU.timers.push(setTimeout(()=>relaxVoice(tries+1),250));return}
   try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=RELAX_SND.voice;s.connect(g).connect(mainOut());s.start();RXU.src={s,g};(window.__soundLog=window.__soundLog||[]).push('relax_voice')}catch(e){}}
 function relaxIntroClose(){relaxIntroStop();const el=$('relaxin');if(el){el.hidden=true;el.classList.remove('on')}}
 function relaxBack(){relaxIntroClose();frontMusic();try{$('modes').querySelector('[data-m=relax]').focus({preventScroll:true})}catch(e){}}
-function relaxBegin(){relaxIntroClose();hideModes();relaxRun(chosen);RXU.hint='';RXU.ha=0;RXU.say=RXU.msg=null;RXU.song=RXU.flown=false;RXU.rideAt=-99;RXU.farOn=false;RXU.far=0;RXC.k='normal';RXC.up=0;RXU.mapSeen=false;torchOn=false;RXA.run=null;relaxModels();setMode('play')}
+function relaxBegin(){relaxIntroClose();hideModes();relaxRun(chosen);RXU.hint='';RXU.ha=0;RXU.say=RXU.msg=null;RXU.song=RXU.flown=false;RXU.rideAt=-99;RXU.farOn=false;RXU.far=0;RXC.k='normal';RXC.up=0;RXU.mapSeen=false;torchOn=false;RXA.run=null;relaxModels();setMode('play');/* the night song at once, not after the first picture is drawn, and the title's song not in between (owner 2026-12-26: "3s quicker") */frontMusic();nightSong()}
 function relaxIntroKey(ev){if(ev.code==='Escape'){relaxBack();return}if((ev.code==='Enter'||ev.code==='Space')&&$('rxnav').classList.contains('on')&&!ev.repeat){ev.preventDefault();const f=document.activeElement;if(f&&f.id==='rxback')relaxBack();else relaxBegin()}}
 function initRelax(){const b=$('modes')&&$('modes').querySelector('[data-m=relax]');if(b)b.onclick=relaxIntro;const go=$('rxgo'),bk=$('rxback');if(go)go.onclick=relaxBegin;if(bk)bk.onclick=relaxBack;
   const pad=$('rxpad');if(pad){pad.addEventListener('pointerdown',rxPadDown);['pointerup','pointercancel','lostpointercapture'].forEach(n=>pad.addEventListener(n,rxPadUp));pad.addEventListener('contextmenu',ev=>ev.preventDefault())}}
@@ -272,7 +272,7 @@ function relaxFlyDue(k){const R=G.relax,b=R.bike;if(RXU.flown||!R.found&&!b.mate
    fade: how fast one clip gives way to another, turn: how fast a body turns to face its way, glide: how fast a jump in place (getting
    on or off, a step round a wall) is eased away; snap: a jump longer than this is not eased (the friend coming over from far away).
    px: pixels a unit in the flat views, the 2D art's own pixel (PS), so the models sit with the pixel art round them. */
-const RX_MODEL={s:54,walkL:54,mateL:[['WalkSlow',22,32.5],['Walk',45,45],['WalkFast',88,59]],cap:2.7,wheelL:108.6,backL:20.4,girlRide:1.333,fade:7,turn:10,glide:8,snap:300,px:1/PS,/* Classic 2D lays the night over them: lit this much more there */lift:2.1};
+const RX_MODEL={s:54,walkL:54,mateL:[['WalkSlow',22,32.5],['Walk',45,45],['WalkFast',88,59]],cap:2.7,wheelL:108.6,backL:20.4,girlRide:1.333,fade:7,turn:10,glide:8,snap:300,px:1/PS,/* Classic 2D lays the night over them: lit this much more there. Pixel 3D brightens its night for the land only, not for bodies, so they were the darkest thing in it (owner 2026-12-26: "make the riders brighter in Pixel 3D at night") */lift:2.1,lift3:3.2};
 const RXM={st:'',mod:null,rigs:null,paint:null,paintBad:false,layer:null,layerOk:false,cards:{}};
 /* load them once, while the first screen speaks (the 3D module is the same one the 3D views load) */
 async function relaxModels(){if(RXM.st&&RXM.st!=='failed')return;RXM.st='loading';
@@ -419,7 +419,7 @@ function relaxAnim(dt){const R=G.relax,b=R.bike,m=R.mate,p=G.p,K=RX_MODEL;
 /* the flat views: one group drawn by the painter where it stands, its shadow on the ground under it */
 function relaxPaintGroup(o){const P=relaxPainter(),S=RX_MODEL.s,list=RXA.items.filter(it=>it.grp===o.grp);if(!P||!list.length)return;const L=list[0];
   ctx.save();ctx.globalAlpha=clamp(1-(L.z||0)/600,.25,1);shadow(L.x,L.y,L.k==='bike'?16:L.k==='boy'?9:8);ctx.restore();
-  /* the open wings need a wider picture */const big=RXA.bike.wm!=='fold',vw=(big?3.6:1.8)*S,vh=(big?3.2:2.3)*S,cx=L.x,cy=L.y-(L.z||0)-.55*S,cv=P.draw(list,cx,cy,vw,vh,RX_MODEL.px,W3.d3?1:RX_MODEL.lift),l=cx-vw/2,t=cy-vh/2,/* in the water, only what is above it shows */vis=L.wet?clamp((L.y+2-t)/vh,.05,1):1;if(L.wet&&!reduced)ripple({x:L.x,y:L.y+WADE-3});
+  /* the open wings need a wider picture */const big=RXA.bike.wm!=='fold',vw=(big?3.6:1.8)*S,vh=(big?3.2:2.3)*S,cx=L.x,cy=L.y-(L.z||0)-.55*S,cv=P.draw(list,cx,cy,vw,vh,RX_MODEL.px,W3.d3?RX_MODEL.lift3:RX_MODEL.lift),l=cx-vw/2,t=cy-vh/2,/* in the water, only what is above it shows */vis=L.wet?clamp((L.y+2-t)/vh,.05,1):1;if(L.wet&&!reduced)ripple({x:L.x,y:L.y+WADE-3});
   // Pixel 3D stands bodies up as cards (effects3d.js w3Boss): each group gets a canvas of its own, as the cards are drawn later
   if(W3.d3){let c=RXM.cards[o.grp];if(!c)c=RXM.cards[o.grp]=document.createElement('canvas');if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}
     const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(cv,0,0);if(vis<1)g.clearRect(0,c.height*vis,c.width,c.height);W3.cards.push({canvas:c,q:[l,t,l+vw,t,l+vw,t+vh,l,t+vh],footY:L.y,dynamic:true,body:true});return}

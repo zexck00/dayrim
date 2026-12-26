@@ -13,13 +13,15 @@ const VERSUS={lvl:10,
   /* k: the share of a hit on an enemy that a hit on a player does; hit, ult: at most this share of full life in one blow; burst: and this much from
      one opponent in a second, so nobody falls to a single ability */
   k:.62,hit:.26,ult:.2,burst:.42,
-  /* a push moves a player kb as far as an enemy. Stuns, freezes and holds last ccK as long, never over ccMax, and then nothing holds them for ccRest.
+  /* a push moves a player kb as far as an enemy. Stuns, freezes and holds last ccK as long, never over ccMax (those of an ability: KITNUM.all.hold), and then nothing holds them for ccRest.
      slow: how much of the speed is left while slowed, for slowMax seconds at most; grab: how long somebody can be held */
   kb:.55,ccK:.45,ccMax:1,ccRest:3,slow:.65,slowMax:2,grab:1.4,mark:1.2,
   /* ultR: how far an ultimate reaches (720 against enemies); hidden: harm taken while invisible or a shade, which makes nobody untouchable here */
   ultR:320,hidden:.5,cover:.94,
   /* seconds: back after a fall, safe after it, before the start, the result, extra time when it is even, and until a side left alone wins */
   back:4,safe:2,count:5,over:12,extra:60,alone:12,
+  /* say: how long the red "Hit!" stays by somebody who was hit */
+  say:1,
   rage:{deal:70,take:25,ko:15},bag:{potions:2,fast:0,magic:0,stamina:1},
   flag:{reach:34,base:62,lie:12,slow:.88},
   /* near: whoever fights within arm's reach (blades, fists, shields, tools: pvpNear) is faster and lasts longer than marksmen and casters, who strike from afar */
@@ -33,12 +35,12 @@ const VERSUS={lvl:10,
   night:.2,lift:.55,hill:160,
   /* even: what each character's hits are multiplied by here, so the strong and the weak ones are closer to each other (from 2,000 fights between
      AI players, 2026-12-23) */
-  even:{Detective:.6,Inventor:.6,Gunslinger:.6,Patriot:.6,Pyromancer:.61,Sage:.6,Necromancer:.66,'Ice Archmage':.68,'Gravity Mage':.75,Phantom:.8,'Toxin Alchemist':.75,'Swarm Queen':.78,Firefighter:.81,Ranger:.78,Chronomancer:.86,'Gravity Weaver':.84,Puppeteer:.81,Illusionist:.87,'Void Empress':.88,'Soul Stealer':.91,Beastmaster:1.02,Guardian:1.1,'Chrono Thief':1.01,Voidwalker:1.14,'Mad Scientist':1.05,Vigilante:1.22,'Soul Forger':1.17,Druid:1.34,'Shadow Monarch':1.31,Exorcist:1.43,Prodigy:1.51,'Blood Reaper':1.36,'Demon Knight':1.36,Cyborg:1.6,'Deep Siren':1.6,'Ash Shaman':1.6,'Plague Doctor':1.6,'Cyber Priest':1.6,'Mecha Tyrant':1.6,'Mirror Jester':1.6},
+  even:{Detective:.6,Inventor:.6,Gunslinger:.6,Patriot:.6,Pyromancer:.61,Sage:.6,Necromancer:.66,'Ice Archmage':.68,'Gravity Mage':.75,Phantom:.8,'Toxin Alchemist':.75,'Swarm Queen':.78,Firefighter:.81,Ranger:.78,Chronomancer:.86,'Gravity Weaver':.84,Puppeteer:.81,Illusionist:.87,'Void Empress':.88,'Soul Stealer':.91,Beastmaster:1.02,Guardian:1.1,'Chrono Thief':1.01,Voidwalker:1.14,'Mad Scientist':1.05,Vigilante:1.22,'Soul Forger':1.17,Druid:1.34,'Shadow Monarch':1.31,Exorcist:1.43,Prodigy:1.51,'Blood Reaper':1.36,'Demon Knight':1.36,Cyborg:1.6,'Deep Siren':1.6,'Ash Shaman':1.6,'Plague Doctor':1.6,'Cyber Priest':1.35/* he shoots now (step 3 of the 40 kits); at 1.6 he hurt more from afar than any other caster */,'Mecha Tyrant':1.6,'Mirror Jester':1.6},
   modes:{ctf:{n:'Capture the Flag',sizes:[1,2],time:360,goal:()=>3},tdm:{n:'Team Deathmatch',sizes:[1,2,3,4],time:300,goal:n=>5+5*n},ffa:{n:'Free for All',sizes:[8],time:300,goal:()=>10}},max:8};
 /* the arena's radius: n is players a side, or everybody in a Free for All */
 const pvpSpan=(m,n)=>{const a=VERSUS.span[m];return Math.min(a[2],a[0]+a[1]*n)};
 /* who fights close up, and what a match gives them for it (recalc in game.js) */
-const pvpNear=c=>!['shoot','spell'].includes((WEAPONS[weaponOf(c)]||{}).m);
+const pvpNear=c=>!['shoot','spell'].includes(armOf({char:c,weapon:weaponOf(c)}));
 const pvpStats=(p,s)=>{if(pvpNear(p.char)&&!p.summon){const k=VERSUS[archKey(p.char)==='bruiser'?'tank':'near'];s.maxHp*=k.hp;s.speed*=k.speed}};
 const pvpTeams=()=>!!G.pvp&&G.pvp.m!=='ffa';
 let PVP_ALL=null;
@@ -69,18 +71,20 @@ function pvpHit(e,base,ang,kb,heavy){const q=e.pl,p=G.p,own=pvpOwner(p),V=G.pvp;
   {const B=PVP_BURST.get(q)||{};PVP_BURST.set(q,B);const b=B[own.id]&&G.t-B[own.id].t<1?B[own.id]:(B[own.id]={t:G.t,n:0});d=Math.min(d,Math.max(0,full*VERSUS.burst-b.n));b.n+=d}
   e.lastD=d;e.lastA=ang;e.flash=.11;if(q.guard)kb*=.5;e.kx+=Math.cos(ang)*kb*VERSUS.kb;e.ky+=Math.sin(ang)*kb*VERSUS.kb;q.slp=0;if(q.sit)q.sit=0;
   G.fx.push({k:'spark',x:q.x,y:q.y-24,a:ang,t:crit?.26:.18,m:crit?.26:.18,crit:crit?1:0,c:q.guard?'150,210,255':heavy||crit?'255,220,120':'255,250,235'});
-  if(d<.5)return;q.hp-=d;q.hitT=.18;dmgNum(e,d,crit,ELEMENT[p.char]);if(!q.guard)bleed(q.x,q.y-24,Math.cos(ang),Math.sin(ang),clamp(Math.round(d/full*50),2,14));
+  if(d<.5)return;q.hp-=d;q.hitT=.18;if(!q.summon)hitSay(q);dmgNum(e,d,crit,ELEMENT[p.char]);if(!q.guard)bleed(q.x,q.y-24,Math.cos(ang),Math.sin(ang),clamp(Math.round(d/full*50),2,14));
   addRage(d/full*VERSUS.rage.deal,own);addRage(d/full*VERSUS.rage.take,q);if(p.s.leech>0)p.hp=Math.min(p.s.maxHp,p.hp+p.s.leech);lifeSteal(p,d);
   if(p.char==='Pyromancer')ignite(e,p,raw);if(p.char==='Void Empress'&&(WEAPONS[p.weapon]||{}).m==='spell')e.slowT=Math.max(e.slowT||0,1);cue(q,q.guard?'block':'struck','hit',own.id);G.p=q;quake(3);G.p=p;
   if(q.hp<=0)pvpDown(q,p);else sigOnHit(p,e,raw,heavy)}
+/* a small red "Hit!" at whoever was just hit, for VERSUS.say seconds, afresh with every blow (owner 2026-12-26). Everybody in the match sees it: render.js draws it (drawHitSay) */
+const hitSay=q=>{const id=q.id||1,f=G.fx.find(f=>f.k==='hitsay'&&f.id===id);if(f)f.t=f.m;else G.fx.push({k:'hitsay',id,x:q.x,y:q.y,t:VERSUS.say,m:VERSUS.say})};
 /* how much each opponent did to somebody within the last second */
 const PVP_BURST=new WeakMap();
 /* p holds the opponent e: false once it has lasted long enough or e slips out (a dodge, the safe seconds after a fall) */
 function pvpHold(p,e){const q=e.pl,a=p.abil;if(!a||a.armed>VERSUS.grab||q.inv>0||q.dashT>0||q.pfr>G.t||G.pvp.st!=='play'||perkStops(q,true))return false;q.stunT=Math.max(q.stunT||0,.12);q.ccRest=G.t+VERSUS.ccRest;return true}
 /* a pull moves an opponent at most 120 toward the place */
-function pvpPull(e,x,y,k){const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy);if(d<30||e.pl.inv>0||perkStops(e.pl,true))return;const v=Math.min(d-24,120*k)*5.5;e.kx=dx/d*v;e.ky=dy/d*v}
+function pvpPull(e,x,y,k){const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy);if(d<30||e.pl.inv>0||titanOn(e.pl)||perkStops(e.pl,true))return;const v=Math.min(d-24,120*k)*5.5;e.kx=dx/d*v;e.ky=dy/d*v}
 /* somebody falls: the point, the flag they carried, and a few seconds until they are back */
-function pvpDown(q,by){if(q.deadT>0||q.respawnT>0||!G.pvp)return;if(q.summon){q.hp=0;q.summonT=0;return}const V=G.pvp,o=pvpOwner(by),own=o&&o!==q&&o.tm!==q.tm?o:null,e=pvpFoe(q),me=G.p;
+function pvpDown(q,by){if(q.deadT>0||q.respawnT>0||!G.pvp)return;if(q.summon){q.hp=0;q.summonT=0;return}if(ashSave(q)){pvpDrop(q);return}/* marked with ash: they stand up again, and it is no knockout */const V=G.pvp,o=pvpOwner(by),own=o&&o!==q&&o.tm!==q.tm?o:null,e=pvpFoe(q),me=G.p;
   q.hp=0;downClear(q);clearEncounterStatus(q);q.ccRest=0;q.slowT=0;PVP_BURST.delete(q);pvpDrop(q);G.fx.push({k:'ko',name:q.char,x:q.x,y:q.y,a:Math.round((q.face||0)*100)/100,t:.7,m:.7},{k:'ring',x:q.x,y:q.y-20,r:8,to:58,t:.3,m:.3,c:'#fff2d0'});burst(q.x,q.y-20,'#f0805c',20,200);sfxBy(q,'downed');cue(q,'downed');
   for(const k of PVP_FX)e[k]=0;(G.graves||(G.graves=[])).push({x:Math.round(q.x),y:Math.round(q.y),n:'Skeleton',s:0,t:G.t,st:G.stage});if(G.graves.length>12)G.graves.shift();q.respawnT=VERSUS.back;q.falls=(q.falls||0)+1;
   if(own){own.kos=(own.kos||0)+1;addRage(VERSUS.rage.ko,own);text(q.x,q.y-96,'KO','#ffd860',true);if(V.m==='tdm')V.sc[own.tm-1]++}
@@ -148,8 +152,8 @@ function pvpFlags(dt){const V=G.pvp,F=VERSUS.flag;V.f.forEach((f,i)=>{const side
       if(q.flag)continue;f.by=q.id;f.home=false;q.flag=side;text(q.x,q.y-92,'You have the flag','#ffe27a',true);G.banner={t:2,a:pvpName(q.tm)+' have the flag',b:(q.pname||label(q.char))+' took it'};break}})}
 function pvpDrop(q){const V=G.pvp;if(!q.flag||!V||!V.f.length){q.flag=0;return}const f=V.f[q.flag-1],o=dryNear(q.x,q.y,12);q.flag=0;f.by=0;f.x=o.x;f.y=o.y;f.t=VERSUS.flag.lie;f.home=false}
 /* what the hits left on somebody: pushes, stuns (shorter than an enemy's, with a rest after each) and slows */
-function pvpSettle(q,dt){const e=pvpFoe(q),F=VERSUS;if(perkGuard(q,true)){/* a push alone doesn't ring: the beam pushes too, and it goes through the shield */if(PVP_FX.some(k=>!['flash','redT','kx','ky'].includes(k)&&e[k]>0))perkStops(q,true);for(const k of PVP_FX)e[k]=0}if(e.kx||e.ky){if(!(q.dashT>0)&&!e.dead)move(q,e.kx*dt,e.ky*dt);const k=Math.pow(.004,dt);e.kx*=k;e.ky*=k;if(Math.hypot(e.kx,e.ky)<6)e.kx=e.ky=0}
-  const c=Math.max(e.stunT||0,e.frozenT||0,e.airT||0,e.voidT||0);if(c>0){if(!(q.ccRest>G.t)&&!(q.inv>0)){const t=Math.min(F.ccMax,c*F.ccK);q.stunT=Math.max(q.stunT||0,t);q.ccRest=G.t+t+F.ccRest;q.chg=q.holdT=0;q.beam=null;if(e.frozenT>0)G.fx.push({k:'kit',p:'ice',x:q.x,y:q.y,r:30,t,m:t,u0:0,c:'#bff0ff'})}e.stunT=e.frozenT=e.airT=e.voidT=0}
+function pvpSettle(q,dt){const e=pvpFoe(q),F=VERSUS;if(perkGuard(q,true)){/* a push alone doesn't ring: the beam pushes too, and it goes through the shield */if(PVP_FX.some(k=>!['flash','redT','kx','ky'].includes(k)&&e[k]>0))perkStops(q,true);for(const k of PVP_FX)e[k]=0}if(e.kx||e.ky){if(!(q.dashT>0)&&!e.dead&&!titanOn(q)&&!q.dive)move(q,e.kx*dt,e.ky*dt);const k=Math.pow(.004,dt);e.kx*=k;e.ky*=k;if(Math.hypot(e.kx,e.ky)<6)e.kx=e.ky=0}
+  const c=Math.max(e.stunT||0,e.frozenT||0,e.airT||0,e.voidT||0);if(c>0){if(!(q.ccRest>G.t)&&!(q.inv>0)){const H=KITNUM.all.hold,t=e.abH?Math.min(H.max,c*H.k):Math.min(F.ccMax,c*F.ccK);q.stunT=Math.max(q.stunT||0,t);q.ccRest=G.t+t+F.ccRest;q.chg=q.holdT=0;q.beam=null;if(e.frozenT>0)G.fx.push({k:'kit',p:'ice',x:q.x,y:q.y,r:30,t,m:t,u0:0,c:'#bff0ff'})}e.stunT=e.frozenT=e.airT=e.voidT=0}e.abH=0;
   if(e.tiedT>0){e.slowT=Math.max(e.slowT||0,.3);e.tiedT=Math.min(4,e.tiedT)-dt}if(e.slowT>0){q.slowT=Math.max(q.slowT||0,Math.min(F.slowMax,e.slowT));e.slowT=0}if(q.slowT>0)q.slowT=Math.max(0,q.slowT-dt);for(const k of ['markT','exposedT','brokenT','shatterT','staggerT','flash','redT'])if(e[k]>0)e[k]=Math.max(0,e[k]-dt)}
 /* one step of a match, in place of update() */
 function pvpUpdate(dt){const V=G.pvp;G.t+=dt;const hold=V.st!=='play';
@@ -176,15 +180,16 @@ function pvpWay(p,o){if(dist(p,o)<260&&los(p,o)&&!blocked(p.x+(o.x-p.x)*.2,p.y+(
   let x=clamp(p.x/T|0,1,MW-2),y=clamp(p.y/T|0,1,MH-2),v=F[idx(x,y)],to=null;if(v<0){let bd=1e9;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const X=clamp(x+i,0,MW-1),Y=clamp(y+j,0,MH-1),f=F[idx(X,Y)];if(f>=0&&i*i+j*j<bd){bd=i*i+j*j;to={x:(X+.5)*T,y:(Y+.5)*T}}}return to||o}
   for(let n=0;n<4&&v>0;n++){let bx=x,by=y;for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]]){const f=F[idx(x+i,y+j)];if(f>=0&&f<v){v=f;bx=x+i;by=y+j}}if(bx===x&&by===y)break;x=bx;y=by;const q={x:(x+.5)*T,y:(y+.5)*T};if(to&&!los(p,q))break;to=q}return to||o}
 function pvpBot(p,dt){const i=p.aiIn||(p.aiIn={x:0,y:0,ax:p.x,ay:p.y-22,l:false,t:0}),V=G.pvp,B=PVP_BOT;i.t-=dt;if(p.respawnT>0||V.st!=='play'){i.x=i.y=0;i.l=false;return}if(i.t>0)return;i.t=B.think;
-  const W=WEAPONS[p.weapon]||{},ranged=W.m==='shoot'||W.m==='spell',want=ranged?B.keep[W.m]:(W.reach||50)*.7,low=p.hp<p.s.maxHp*B.low;let foe=null,bd=1e9;for(const e of G.enemies){if(!foeAlive(e)||concealed(e,p)&&dist(e,p)>160)continue;const d=dist(e,p)*(e.pl.flag?.6:1)*(los(e,p)?1:1.5);if(d<bd){bd=d;foe=e}}
+  const W=WEAPONS[p.weapon]||{},ranged=rangedArm(p),want=ranged?B.keep[armOf(p)]||B.keep.spell:(W.reach||50)*.7,low=p.hp<p.s.maxHp*B.low;let foe=null,bd=1e9;for(const e of G.enemies){if(!foeAlive(e)||concealed(e,p)&&dist(e,p)>160)continue;const d=dist(e,p)*(e.pl.flag?.6:1)*(los(e,p)?1:1.5);if(d<bd){bd=d;foe=e}}
   let goal=foe,run=false;
   if(V.m==='ctf'&&!p.summon){const mine=V.f[p.tm-1],theirs=V.f[2-p.tm],home=V.bases[p.tm-1],odd=G.players.filter(q=>!q.summon).indexOf(p)%2;
     if(p.flag&&(mine.home||!mine.by||dist(p,home)>90&&G.players.filter(q=>q.tm===p.tm&&!q.summon).length>1)){goal=mine.home||mine.by?home:mine;run=true}else if(p.flag)goal=mine;else if(!mine.home&&(odd||theirs.by||dist(p,mine)<400))goal=mine;else if(!theirs.by)goal=theirs;else goal=foe||theirs}
   let tx=p.x,ty=p.y;const near=foe&&dist(foe,p)<(run?260:B.see)&&los(foe,p);
   if(near){const d=dist(foe,p),a=Math.atan2(foe.y-p.y,foe.x-p.x),side=((G.t*.6+p.id*3.1)|0)%2?1:-1;i.ax=foe.x+(foe.pl.vx||0)*d/900;i.ay=foe.y-22+(foe.pl.vy||0)*d/900;
     if(d>want+30){const o=pvpWay(p,foe);tx=o.x;ty=o.y}else if(ranged&&d<want-70){tx=p.x-Math.cos(a)*80;ty=p.y-Math.sin(a)*80}else{tx=p.x+Math.cos(a+side*Math.PI/2)*50;ty=p.y+Math.sin(a+side*Math.PI/2)*50}
-    if(perkOn(p,'BlitzMetronome'))p.aiHold=0;const reach=d<=(ranged?want+160:(W.reach||50)+(foe.r||14)+8);if(p.abil&&!keepsAttack(p))i.l=!i.l;else if(reach&&perkOn(p,'BlitzMetronome'))i.l=true;else if(reach){if(p.aiHold>0){p.aiHold-=B.think;i.l=true}else if(Math.random()<.07){p.aiHold=1.1;i.l=true}else i.l=!i.l}else i.l=false;
-    if(p.rage>=100&&d<240&&Math.random()<.3)p.aiDo='ult';else if(!(p.abilT>0)&&!p.abil&&!p.abilCast&&d<300&&Math.random()<.12)p.aiDo='ability';else if(low&&p.potions>0&&Math.random()<.25)p.aiDo='potion';else if(!(p.cd.dash>0)&&(low||run)&&Math.random()<.12)p.aiDo='dash';else if(perkBot(p,foe,d,low,run))p.aiDo='perk'}
+    if(perkOn(p,'BlitzMetronome'))p.aiHold=0;const reach=d<=(ranged?want+160:(W.reach||50)+(foe.r||14)+8);if(p.abil&&!keepsAttack(p))i.l=!i.l;else if(reach&&perkOn(p,'BlitzMetronome'))i.l=true;else if(reach){if(p.aiHold>0){p.aiHold-=B.think;i.l=true}else if(Math.random()<(titanOn(p)||rideReady(p)?.35:.07)){p.aiHold=1.1;i.l=true}else i.l=!i.l}else i.l=false;
+    if(p.rage>=100&&d<240&&Math.random()<.3)p.aiDo='ult';else if(aiFinish(p,d)||!(p.abilT>0)&&!p.abil&&!p.abilCast&&d<300&&Math.random()<.12&&aiWants(p,d))p.aiDo='ability';else if(low&&p.potions>0&&Math.random()<.25)p.aiDo='potion';else if(!(p.cd.dash>0)&&(low||run)&&Math.random()<.12)p.aiDo='dash';else if(perkBot(p,foe,d,low,run))p.aiDo='perk'}
   else{i.l=false;p.aiHold=0}
   if(goal&&(!near||V.m==='ctf'&&(run||!goal.pl&&dist(p,goal)<420))){const o=pvpWay(p,goal);tx=o.x;ty=o.y;if(!near){i.ax=tx;i.ay=ty-22}}
+  {const a=!run&&aiAnvil(p);if(a){tx=a.x;ty=a.y}}
   const dx=tx-p.x,dy=ty-p.y,L=Math.hypot(dx,dy);if(L>10){i.x=dx/L;i.y=dy/L;if(blocked(p.x+i.x*20,p.y+i.y*20,p.r||13)){const a=Math.atan2(i.y,i.x)+(((G.t*.8+p.id)|0)%2?1:-1)*Math.PI/2;i.x=Math.cos(a);i.y=Math.sin(a)}}else i.x=i.y=0}

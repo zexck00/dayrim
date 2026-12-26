@@ -1,0 +1,48 @@
+/* ---------- The ability guide (owner 2026-12-26: "easy & simplified guide for heroes and villains abilities ... small 'i' info button ... both on quick-mode and warzone mode") ----------
+   A small round i stands by the character's name where you choose one: in quick mode (select.js) and in Warzone's lobby (vslobby.js). It opens this page: all heroes or
+   villains on the left, and for the one you point at what the attack, the held attack and the ability do, in plain words, and how to use it.
+   The words about attack and ability are Warzone's hints (VS_ATK, VS_ABL in vslobby.js), the seconds come from the rules, so they stay right when a number changes. */
+const AG={el:null,c:'',tab:'hero',back:null};
+/* the held attack, one line each. Whoever has no line of their own: by the weapon, as releaseCharge0 in game.js does it */
+const AG_HOLD={Detective:'One strong shot that pushes hard. On red you also roll aside',Ranger:'One strong arrow that pushes hard. On red your next arrows are stronger for a few seconds',Inventor:'A strong bolt that pushes and slows. Red is a ray through everybody in a line',
+  Patriot:'Blue is two feathers of wind, green a blade that cuts a whole line, red a small tornado',Necromancer:'A beam of souls. Red goes through everybody and gives you life back',
+  'Mecha Tyrant':'Rocket fists: one that comes back, then both, then both explode',Cyborg:'A strong punch. Green also stuns, red hits and stuns everybody around you',Vigilante:'A wider sweep that reaches farther. Red pushes hard',Guardian:'Blue stuns in front of you, green throws opponents back, red stuns all around you',
+  'Soul Forger':'Blue hits all around you, green burns a line ahead, red drops an anvil where you aim',Pyromancer:'Blue is a wave of fire, green leaves the ground burning, red is a pillar of fire that stuns',Gunslinger:'No held attack: keep holding to fire again and again',
+  Sage:'A beam of light. Red also slows everybody near you',Beastmaster:'Quick thrusts in a fan: 3, then 5, then 7',Voidwalker:'A void where you aim. Red also scares opponents away','Void Empress':'A void where you aim. Red also scares opponents away',
+  'Shadow Monarch':'A dash that hits everybody in the way and gives you life back',Chronomancer:'Stops time in front of you for '+CHRONO.stop[1]+', '+CHRONO.stop[2]+' or '+CHRONO.stop[3]+' seconds','Mirror Jester':'Shards that fly out and come back: 3, then 5, then 7',
+  'Toxin Alchemist':'Three flasks that leave poison on the ground','Mad Scientist':'One big bolt that bursts',
+  Exorcist:'Rings of smoke that hurt opponents and heal friends near you. Red is a golden bell that rings all around you','Plague Doctor':'A syringe that hurts an opponent or heals a friend. Red is a flask that does both where it breaks',
+  'Ash Shaman':'Blue is a hot ember, green a cloud of ash that slows, red a circle of fire that also heals friends','Cyber Priest':'Bigger pages that also heal the nearest friend. Red is a cross of light from above, and heals all friends near you'};
+const agHold=c=>AG_HOLD[c]||({spell:'A beam that goes through everybody in a line',shoot:'A strong blast of shots'}[(WEAPONS[weaponOf(c)]||{}).m]||'A dash that hits everybody in the way');
+/* how to use an ability: the keys, or the buttons of a phone */
+const AG_KEEP=new Set(['truck','bat','raise','aegis','wolf','shade','lasso','cyborg','dual','titan','magnet']);
+function agHow(c){const a=ABILITIES[c],t=touchMode,press=t?'Tap Ability':'Press C',again=t?'Tap it again':'Press C again';
+  if(c==='Mirror Jester')return'Aim at somebody. '+press+' to copy, then '+again.toLowerCase().replace(' c ',' C ')+' to start what you copied.';
+  if(a.fx==='quiver')return press+'. You have '+KITNUM.Ranger.pick+' seconds: '+(t?'tap Ability':'press E')+' to go on to the next arrow.';if(a.fx==='spiritwolf')return press+' once. The next time you hold '+(t?'Attack':'click')+', you ride the wolf for '+KITNUM.Beastmaster.ride.t+' seconds.';
+  if(a.fx==='dive')return press+' to fly up, then '+(t?'tap Attack':'click')+' three times: each one dives where you aim.';if(a.fx==='titan')return press+' to grow. Hold '+(t?'Attack':'click')+' to stomp. '+(t?'Tap Ability again':again)+' to end it with '+a.use+'.';
+  if(a.fx==='holy')return press+'. The circle stays where you drew it, and you and your friends can walk in and out.';if(a.fx==='rise')return press+' when friends near you are in danger. The rest happens by itself.';if(a.fx==='forge')return press+', then let your friends touch the anvil.';
+  if(a.fx==='blood')return press+' when somebody near you is hurt. '+again+' within '+a.dur+' seconds to spray.';if(a.fx==='save')return press+' to save. '+again+' within '+a.dur+' seconds to load it.';
+  if(a.aim==='grab')return'Stand close. '+press+' to grab, aim, then '+(t?'tap it again':'click')+' to throw.';if(a.aim==='ally')return press+', then '+(t?'tap it again.':'click.');if(a.aim!=='self')return press+', aim, then '+(t?'tap it again.':'click.');
+  if(a.fx==='timefield'||a.fx==='push')return press+', then '+(t?'tap it again.':'click.');return press+' to start. '+(t||AG_KEEP.has(a.fx)?again:'Click')+' to end it with '+a.use+'.'}
+/* how long it works, and how long until it is ready again */
+function agTimes(c){const a=ABILITIES[c],f=a.fx,n=f==='timefield'?CHRONO.field.stop:f==='quiver'?ARROWS.t:a.aim==='self'&&a.dur&&f!=='push'?a.dur:0,w=(a.cd||SPECIAL_CD)+' seconds';
+  return(c==='Mirror Jester'?['One use for each copy']:f==='spiritwolf'?['Stays for '+KITNUM.Beastmaster.t+' seconds']:f==='dive'?['Three dives']:n?['Works for '+n+' seconds']:[]).concat('Ready again after '+w)}
+const agRow=(k,t,h)=>'<section><kbd>'+k+'</kbd><div><h4>'+t+'</h4>'+h+'</div></section>';
+function agOne(c){const h=vsHint(c),t=touchMode;return'<header><i style="'+vsFace(c)+';--c:'+csColor(c)+'"></i><div><b>'+esc(fullName(c))+'</b><span class="k-'+vsKind(c)+'">'+vsKind(c)+'</span></div></header>'+
+  agRow(t?'Attack':'Click','Attack','<p>'+h.a+'.</p>')+
+  agRow(t?'Hold Attack':'Hold click','Held attack','<p>'+agHold(c)+'.</p>'+(c==='Gunslinger'?'':'<p class="ag-t"><u style="--c:#62b4ff"></u>1.2 s<u style="--c:#6fe08a"></u>2 s<u style="--c:#ff6a5a"></u>4 s, the strongest</p>'))+
+  agRow(t?'Ability':'C','Ability: '+esc(h.n),'<p>'+h.b+'.</p><p class="ag-h">'+agHow(c)+'</p><p class="ag-w">'+agTimes(c).map(v=>'<span>'+v+'</span>').join('')+'</p>')+
+  (typeof vsOpenNow==='function'&&vsOpenNow()?'<p class="ag-n">In Warzone an ability holds a player for '+KITNUM.all.hold.max+' seconds at most.</p>':'')}
+function agDraw(){const el=AG.el;if(!el)return;const L=Object.keys(ROSTER[AG.tab]),b=el.querySelector('.ag-list');if(b._t!==AG.tab){b._t=AG.tab;b.setAttribute('aria-label',AG.tab==='hero'?'Heroes':'Villains');b.innerHTML=L.map(n=>'<button type="button" data-g="'+esc(n)+'"><i style="'+vsFace(n)+'"></i><span><b>'+esc(label(n))+'</b>'+esc(ABILITIES[n].n)+'</span></button>').join('')}
+  if(!L.includes(AG.c))AG.c=L[0];el.querySelectorAll('[data-gt]').forEach(v=>v.setAttribute('aria-pressed',String(v.dataset.gt===AG.tab)));b.querySelectorAll('[data-g]').forEach(v=>{const on=v.dataset.g===AG.c;v.setAttribute('aria-pressed',String(on));v.tabIndex=on?0:-1});
+  const o=el.querySelector('.ag-one');if(o._c!==AG.c){o._c=AG.c;o.innerHTML=agOne(AG.c);o.scrollTop=0}}
+function agOpen(c){agShut();AG.back=document.activeElement;AG.c=ABILITIES[c]?c:'';AG.tab=AG.c?factionOf(AG.c):'hero';const el=AG.el=document.createElement('div');el.className='ag';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Ability guide');
+  el.innerHTML='<div class="ag-card"><div class="ag-top"><h3>Ability guide</h3><div class="ag-tabs"><button type="button" data-gt="hero">Heroes</button><button type="button" data-gt="villain">Villains</button></div><button type="button" class="ag-x">Close</button></div><div class="ag-body"><div class="ag-list" role="group"></div><div class="ag-one" aria-live="polite"></div></div></div>';
+  $('screen').appendChild(el);agDraw();const cur=el.querySelector('[data-g][aria-pressed="true"]');if(cur)cur.scrollIntoView({block:'center'});el.querySelector('.ag-x').focus({preventScroll:true});audioOn();sfx('hover');
+  el.addEventListener('click',ev=>{ev.stopPropagation();if(ev.target===el||ev.target.closest('.ag-x')){agShut();return}const t=ev.target.closest('[data-gt]'),b=ev.target.closest('[data-g]');if(t&&t.dataset.gt!==AG.tab){AG.tab=t.dataset.gt;AG.c='';agDraw();el.querySelector('.ag-list').scrollTop=0}else if(b&&b.dataset.g!==AG.c){AG.c=b.dataset.g;agDraw();sfx('hover')}})}
+function agShut(){const b=AG.back;if(!AG.el)return;AG.el.remove();AG.el=AG.back=null;if(b&&b.isConnected&&b.focus)b.focus({preventScroll:true})}
+/* while it is open the keys belong to it: Escape closes, the arrows go through the names, Tab stays inside (this file comes before select.js and vslobby.js, which listen too) */
+addEventListener('keydown',ev=>{const el=AG.el;if(!el||ev.metaKey||ev.ctrlKey||ev.altKey)return;const k=ev.key,L=[...el.querySelectorAll('[data-g]')],i=L.findIndex(b=>b.dataset.g===AG.c),d={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1}[k];ev.stopImmediatePropagation();
+  if(k==='Escape'){ev.preventDefault();agShut()}else if(d){ev.preventDefault();const b=L[(i+d+L.length)%L.length];AG.c=b.dataset.g;agDraw();b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'})}
+  else if(k==='Tab'){const F=[...el.querySelectorAll('button')].filter(b=>b.tabIndex>=0),j=F.indexOf(document.activeElement);ev.preventDefault();F[(j+(ev.shiftKey?-1:1)+F.length)%F.length].focus()}},true);
+const AG_BTN='<button type="button" class="ibtn" data-do="guide" aria-label="Ability guide" title="Ability guide">i</button>';

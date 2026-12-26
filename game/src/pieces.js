@@ -249,7 +249,7 @@ function hardGap(s,x,y){const dx=x-s.x,dy=y-s.y;if(Math.abs(dx)>s.R+HARD.margin|
   if(d>1e-6){p=a/d;q=b/d;g=d-s.r}else{const i=s.hx-Math.abs(u),j=s.hy-Math.abs(v);if(i<j){p=u<0?-1:1;q=0;g=-i-s.r}else{p=0;q=v<0?-1:1;g=-j-s.r}}return[g,p*s.c-q*s.n,p*s.n+q*s.c]}
 /* does something of radius a touch one there? For finding a free place (freeSpot in game.js) */
 const hardIn=(x,y,a)=>{const L=hardNear(x,y);return!!L&&L.some(s=>{if(hardGone(s))return false;const g=hardGap(s,x,y);return!!g&&g[0]<a})};
-const hardFree=e=>e.fz>0||e.cl>0||e.buried||e.az>0||e.z>30||e.k==='butterfly'||e.kind==='boss'||(e.r||12)>=HARD.big||e.grab>0||!!e.stats&&(batForm(e)||riding(e));
+const hardFree=e=>e.fz>0||e.cl>0||e.buried||e.az>0||e.z>30||e.k==='butterfly'||e.kind==='boss'||(e.r||12)>=HARD.big||e.grab>0||!!e.stats&&(batForm(e)||riding(e)||!!e.dive);
 /* somebody has gone from (ox,oy) to where they are: back out of whatever is there (moveStep in game.js) */
 function hardStop(e,ox,oy){const L=hardNear(e.x,e.y);if(!L||hardFree(e))return;const b=Math.min(HARD.top,(e.wr||e.r||12)*HARD.body),B=G.relax&&e===G.p&&G.relax.bike,bike=!!B&&!!B.rider,z=(e.lz||0)+(bike?B.z||0:0),led=!e.stats||!!e.ai||!!e.pet||!!e.summon||bike;
   for(const s of L){if(z>s.h-4||hardGone(s))continue;const g=hardGap(s,e.x,e.y);if(!g||g[0]>=b)continue;const w=hardGap(s,ox,oy),was=w?w[0]:99,out=was>b-1,k=out?b-g[0]:Math.min(HARD.out,b-g[0]),nx=g[1],ny=g[2];let X=e.x+nx*k,Y=e.y+ny*k;
