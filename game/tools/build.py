@@ -102,6 +102,7 @@ OWN_LOOK=['Vigilante','Soul Stealer','Puppeteer','Void Empress','Plague Doctor',
 PICK={'knife':'Knife','cane':'Cane','baton':'Baton','pin':'RollingPin','wrench':'Wrench','torch':'Flashlight','money':'MoneyBag','gavel':'Gavel','shovel':'Shovel','cleaver':'Cleaver','tommy':'TommyGun','camera':'FlashCamera','hellfire':'HellfireGun',
  'hook':'Crowbar','bat':'BaseballBat','axe':'FireAxe','pistol':'SnubRevolver','blaster':'CoilBlaster','candle':'CursedCandle','book':'SpellBook','flask':'VenomFlask','orb':'RiftOrb','sword':'ShadowBlade','scythe':'BloodScythe','hammer':'SoulHammer','trident':'TideTrident',
  'staff':'BoneStaff','spear':'FangSpear','cards':'TrickCards','medkit':'CyberMedkit','censer':'HolyCenser','herb':'LivingHerb','bow':'Longbow'}
+WHERE={}  # where each sound file ended up: its .snd file, where it starts after the list, and how long it is
 def armory():
     if INLINE:return {}
     wd,sd=root/'models'/'weapons',root/'sounds';load=lambda p:json.loads(p.read_text())
@@ -117,6 +118,7 @@ def armory():
         for f in files:b=(sd/f).read_bytes();out[f]=[at,len(b)];at+=len(b);parts.append(b)
         h=J(head(out)).encode();b=len(h).to_bytes(4,'little')+h+b''.join(parts);fn=f'snd-{name}.{hashlib.sha1(b).hexdigest()[:10]}.snd';used.add(fn);t=out_dir/fn
         if not t.exists():t.write_bytes(b)
+        for f in files:WHERE[f]=['assets/'+fn,*out[f]]
         return 'assets/'+fn
     def sounds(k):
         S=snd[k];return pack(k.replace('_','-'),[f for s in S['sounds'].values() for f in s['files']],lambda at:{'base':S.get('base',{}),'s':{n:dict(f=[at[f] for f in s['files']],**({'loop':s['loop']} if s.get('loop') else {})) for n,s in S['sounds'].items()}})
@@ -142,6 +144,31 @@ def perk_art():
         if s.exists():a|={'sheet':asset(s.with_suffix('.png'),'perk-sheet-'+i),'fx2':json.loads(s.read_text())}
     return out
 data+='const PERK_ART='+J(perk_art())+';\n'
+# The smooth Falcon EX, Pixie and June (2026-12-31, models/smooth, sprites/smooth, three/smooth and src/smooth.js): a picture, a model, the list of moves and the buttons of
+# each. Their sounds are mostly the game's own, taken out of the .snd files above; the ones only they have (sounds/smooth) get a .snd file a hero. The inline page has none of it
+def smooth_art():
+    if INLINE:return {}
+    d=root/'models'/'smooth';load=lambda f:json.loads((d/f).read_text());at=load('sounds.json');buttons=load('smooth-buttons.json');out={'buttons':buttons,'moves':{},'pic':{},'model':{},'snd':{},'match':{}}
+    # the bodies for a match (three/fighter.js), for those whose small model is here
+    for k,m in load('smooth-match.json').items():
+        if k=='about' or not (d/m['small']).exists():continue
+        for v in m['moves'].values():v.pop('say',None);v.pop('isNew',None)
+        out['match'][k]=m;out['model'][m['small']]=asset(d/m['small'],m['small'][:-4])
+    for k,f in (('falcon-ex','smooth-falcon-ex'),('mirror-jester','smooth-pixie'),('june-ranger','smooth-june')):
+        m=out['moves'][k]=load(f+'.moves.json');out['pic'][k]=asset(root/'sprites'/'smooth'/(k+'.jpg'),'smooth-'+k);out['model'][f+'.glb']=asset(d/(f+'.glb'),f)
+        files=sorted({x for l in m['sounds'].values() for x in l if x in at});own=[x for x in files if at[x].startswith('sounds/smooth/')];body=b''
+        for x in own:b=(root/at[x]).read_bytes();out['snd'][x]=[k,len(body),len(b)];body+=b
+        fn=f'snd-smooth-{k}.{hashlib.sha1(body).hexdigest()[:10]}.snd';used.add(fn);t=out_dir/fn
+        if not t.exists():t.write_bytes((0).to_bytes(4,'little')+body)
+        for x in own:out['snd'][x][0]='assets/'+fn
+        for x in files:
+            if x in own:continue
+            p=at[x]
+            if p.startswith('sounds/') and p[7:] in WHERE:out['snd'][x]=WHERE[p[7:]]
+            elif p.startswith('sprites/voice/'):out['snd'][x]=[asset(root/p,'voice-'+Path(p).stem)]
+            else:sys.exit(f'models/smooth: the sound {x} is in {p}, and no .snd file has it')
+    return out
+data+='const SMOOTH_ART='+J(smooth_art())+';\n'
 # The owner's animal looks, saved by tools/animal-editor.html: only what differs from the built-in ones (LOOKS in three/animals.js, which checks it again)
 def animal_looks():
     p=root/'models'/'animals'/'animals.json'
@@ -171,7 +198,7 @@ data+='const THREE_WORLD_URL='+J(asset(root/'vendor'/'three-world.js','three-wor
 repo=root.parent
 data+='const GAME_VERSION='+J((repo/'VERSION').read_text().strip())+';\n'
 data+='const CHANGELOG_MD='+J((repo/'CHANGELOG.md').read_text())+';\n'
-js=data+(root/'sounds'/'dayrim-voices.js').read_text()+'\n'+''.join((root/'src'/f).read_text()+'\n' for f in ['rig.js','kits.js','game.js','versus.js','pieces.js','perks.js','render.js','weather.js','guide.js','bigmap.js','monsters.js','story-map.js','story-data.js','story.js','net.js','effects3d.js','houses.js','pov.js','povhud.js','abguide.js','select.js','relax.js','settings.js','phonepick.js','views.js','arena.js','vslobby.js','homeapp.js','armory.js','perkshow.js','kitshow.js','ui.js'])
+js=data+(root/'sounds'/'dayrim-voices.js').read_text()+'\n'+''.join((root/'src'/f).read_text()+'\n' for f in ['rig.js','kits.js','game.js','versus.js','pieces.js','perks.js','render.js','weather.js','guide.js','bigmap.js','monsters.js','story-map.js','story-data.js','story.js','net.js','effects3d.js','houses.js','pov.js','povhud.js','abguide.js','select.js','smooth.js','relax.js','settings.js','phonepick.js','views.js','arena.js','vslobby.js','homeapp.js','armory.js','perkshow.js','kitshow.js','ui.js'])
 page=(root/'src/page.html').read_text()
 assert '/*GAME*/' in page
 out=page.replace('/*GAME*/','(()=>{\n"use strict";\n'+js+'})();')

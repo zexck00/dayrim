@@ -1,0 +1,503 @@
+{
+ "hero": "Mirror Jester",
+ "name": "Pixie",
+ "file": "mirror-jester.glb",
+ "height": 1.8,
+ "facing": "+z",
+ "about": "Times are seconds from the start of the clip. gain 1 is the file as it is, chance = how often, once = only the first time round. hit = the moment a blow lands. blow = the parts of a click attack, as HIT in the moves.js of the game, with one second for the whole blow. game = the move in the files of the game that this clip follows. boots = when each boot is on the ground in the run. The run is right at exactly its speed: play it at her real speed divided by it. A clip never moves her over the ground: speed is metres a second for skipping and running, dash says when the backward flip covers ground, air and rise say when and how high (metres) the game should lift her. The small hops in Skip, Hopscotch and Guitar are in the clips. shards = how many splinters fly in Broken Mirror, back = when they are home again. confetti = when it falls.",
+ "blow": {
+  "land": 0.14,
+  "end": 0.42,
+  "rest": 0.62
+ },
+ "held": {
+  "blue": "BrokenMirror3",
+  "green": "BrokenMirror5",
+  "red": "BrokenMirror7"
+ },
+ "sounds": {
+  "step": ["mirror_jester_step_1.mp3", "mirror_jester_step_2.mp3", "mirror_jester_step_3.mp3", "mirror_jester_step_4.mp3"],
+  "land": ["mirror_jester_land_1.mp3", "mirror_jester_land_2.mp3"],
+  "bells": ["mirror_jester_bells_soft_1.mp3", "mirror_jester_bells_soft_2.mp3", "mirror_jester_bells_soft_3.mp3", "mirror_jester_bells_soft_4.mp3"],
+  "shake": ["mirror_jester_bells_shake_1.mp3", "mirror_jester_bells_shake_2.mp3", "mirror_jester_bells_shake_3.mp3"],
+  "gather": ["mirror_jester_shards_1.mp3", "mirror_jester_shards_2.mp3", "mirror_jester_shards_3.mp3"],
+  "fly": ["mirror_jester_shards_fly_1.mp3", "mirror_jester_shards_fly_2.mp3", "mirror_jester_shards_fly_3.mp3"],
+  "mirror": ["mirror_jester_mirror_1.mp3"],
+  "confetti": ["mirror_jester_confetti_1.mp3", "mirror_jester_confetti_2.mp3"],
+  "flop": ["mirror_jester_flop_1.mp3"],
+  "slash": ["knife_slash_1.mp3", "knife_slash_2.mp3", "knife_slash_3.mp3"],
+  "stab": ["knife_stab_1.mp3", "knife_stab_2.mp3", "knife_stab_3.mp3"],
+  "flick": ["knife_flick_1.mp3", "knife_flick_2.mp3", "knife_flick_3.mp3"],
+  "unsheathe": ["knife_unsheathe_1.mp3", "knife_unsheathe_2.mp3", "knife_unsheathe_3.mp3"],
+  "sheathe": ["knife_sheathe_1.mp3", "knife_sheathe_2.mp3", "knife_sheathe_3.mp3"],
+  "swish": ["fists_cloth_swish_1.mp3", "fists_cloth_swish_2.mp3", "fists_cloth_swish_3.mp3"],
+  "body": ["surfaces_flesh_1.mp3", "surfaces_flesh_2.mp3", "surfaces_flesh_3.mp3"],
+  "shatter": ["potion_flask_glass_shatter_1.mp3", "potion_flask_glass_shatter_2.mp3", "potion_flask_glass_shatter_3.mp3"],
+  "voice_attack": ["mirror_jester_attack_1.mp3", "mirror_jester_attack_2.mp3", "mirror_jester_attack_3.mp3"],
+  "voice_ability": ["mirror_jester_ability_1.mp3", "mirror_jester_ability_2.mp3"],
+  "voice_hurt": ["mirror_jester_hurt_1.mp3", "mirror_jester_hurt_2.mp3", "mirror_jester_hurt_3.mp3"],
+  "voice_downed": ["mirror_jester_downed_1.mp3", "mirror_jester_downed_2.mp3"],
+  "voice_laugh": ["mirror_jester_laugh_1.mp3", "mirror_jester_laugh_2.mp3"],
+  "voice_talk": ["mirror_jester_talk_1.mp3", "mirror_jester_talk_2.mp3", "mirror_jester_talk_3.mp3"],
+  "voice_exclaim": ["mirror_jester_exclaim_1.mp3", "mirror_jester_exclaim_2.mp3"],
+  "voice_question": ["mirror_jester_question_1.mp3", "mirror_jester_question_2.mp3"],
+  "voice_revive": ["mirror_jester_revive_me.mp3"],
+  "voice_thanks": ["mirror_jester_thanks.mp3"],
+  "voice_ultimate": ["shattered-reflection.mp3"]
+ },
+ "moves": {
+  "JesterStance": {
+   "seconds": 2.4,
+   "loop": true,
+   "from": "JesterStance",
+   "to": "JesterStance",
+   "say": "One hand offers, the other hides the knife",
+   "sounds": [
+    { "t": 0.7, "play": "bells", "gain": 0.35 },
+    { "t": 1.12, "play": "bells", "gain": 0.3 }
+   ]
+  },
+  "Idle": {
+   "seconds": 4.8,
+   "loop": true,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "Hands behind her back, heel to toe",
+   "sounds": [
+    { "t": 1.2, "play": "bells", "gain": 0.35 },
+    { "t": 3.4, "play": "bells", "gain": 0.35 }
+   ]
+  },
+  "Skip": {
+   "seconds": 0.92,
+   "loop": true,
+   "from": "Skip",
+   "to": "Skip",
+   "say": "Skips",
+   "game": "skip in moves.js",
+   "speed": 1.02,
+   "sounds": [
+    { "t": 0, "play": "step", "gain": 0.55 },
+    { "t": 0.156, "play": "bells", "gain": 0.35 },
+    { "t": 0.331, "play": "step", "gain": 0.45 },
+    { "t": 0.46, "play": "step", "gain": 0.55 },
+    { "t": 0.616, "play": "bells", "gain": 0.35 },
+    { "t": 0.791, "play": "step", "gain": 0.45 }
+   ]
+  },
+  "Run": {
+   "seconds": 0.62,
+   "loop": true,
+   "from": "Run",
+   "to": "Run",
+   "say": "Runs like on a tightrope",
+   "speed": 2.7,
+   "boots": {
+    "left": [0, 0.125],
+    "right": [0.31, 0.435]
+   },
+   "sounds": [
+    { "t": 0, "play": "step", "gain": 0.6 },
+    { "t": 0.31, "play": "step", "gain": 0.6 }
+   ]
+  },
+  "Jump": {
+   "seconds": 1.05,
+   "loop": false,
+   "from": "JesterStance",
+   "to": "JesterStance",
+   "say": "Jumps into a star, one turn round",
+   "air": [0.2, 0.76],
+   "rise": 0.7,
+   "sounds": [
+    { "t": 0.14, "play": "swish", "gain": 0.7 },
+    { "t": 0.2, "play": "shake", "gain": 0.5 },
+    { "t": 0.24, "play": "voice_exclaim", "gain": 0.7, "chance": 0.5 },
+    { "t": 0.76, "play": "land", "gain": 0.7 }
+   ]
+  },
+  "Dodge": {
+   "seconds": 0.8,
+   "loop": false,
+   "from": "JesterStance",
+   "to": "JesterStance",
+   "say": "Flips over backwards",
+   "air": [0.14, 0.58],
+   "rise": 0.42,
+   "dash": [0.1, 0.58],
+   "dashBack": true,
+   "sounds": [
+    { "t": 0.08, "play": "swish", "gain": 0.8 },
+    { "t": 0.12, "play": "shake", "gain": 0.5 },
+    { "t": 0.57, "play": "land", "gain": 0.6 }
+   ]
+  },
+  "KnifeSpin": {
+   "seconds": 0.75,
+   "loop": false,
+   "from": "JesterStance",
+   "to": "JesterStance",
+   "say": "A quick turn on her toes with the knife",
+   "hit": 0.14,
+   "game": "MOVES['Mirror Jester'] in moves.js, first click",
+   "sounds": [
+    { "t": 0.03, "play": "voice_attack", "gain": 0.8, "chance": 0.5 },
+    { "t": 0.06, "play": "slash", "gain": 1 },
+    { "t": 0.1, "play": "shake", "gain": 0.4 },
+    { "t": 0.26, "play": "swish", "gain": 0.5 },
+    { "t": 0.42, "play": "step", "gain": 0.4 }
+   ]
+  },
+  "Cartwheel": {
+   "seconds": 0.9,
+   "loop": false,
+   "from": "JesterStance",
+   "to": "JesterStance",
+   "say": "A cartwheel in the air",
+   "hit": 0.14,
+   "air": [0.04, 0.44],
+   "rise": 0.36,
+   "game": "COMBO_MOVES.cart in moves.js, second click",
+   "sounds": [
+    { "t": 0.02, "play": "swish", "gain": 0.9 },
+    { "t": 0.04, "play": "voice_attack", "gain": 0.8, "chance": 0.5 },
+    { "t": 0.08, "play": "shake", "gain": 0.5 },
+    { "t": 0.43, "play": "land", "gain": 0.6 }
+   ]
+  },
+  "HeelKick": {
+   "seconds": 0.85,
+   "loop": false,
+   "from": "JesterStance",
+   "to": "JesterStance",
+   "say": "A spinning heel kick, bell first",
+   "hit": 0.14,
+   "game": "COMBO_MOVES.heel in moves.js, third click",
+   "sounds": [
+    { "t": 0.03, "play": "swish", "gain": 1 },
+    { "t": 0.05, "play": "voice_attack", "gain": 0.9 },
+    { "t": 0.12, "play": "shake", "gain": 0.6 },
+    { "t": 0.44, "play": "step", "gain": 0.5 }
+   ]
+  },
+  "MirrorCall": {
+   "seconds": 0.5,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "JesterStance",
+   "to": "MirrorHold",
+   "say": "Calls the splinters together",
+   "sounds": [
+    { "t": 0.04, "play": "gather", "gain": 0.8 },
+    { "t": 0.1, "play": "bells", "gain": 0.4 }
+   ]
+  },
+  "MirrorHold": {
+   "seconds": 1.2,
+   "loop": true,
+   "from": "MirrorHold",
+   "to": "MirrorHold",
+   "say": "The splinters turn in front of her hand",
+   "game": "the wind-up of her held attack",
+   "sounds": [
+    { "t": 0.1, "play": "fly", "gain": 0.22 }
+   ]
+  },
+  "BrokenMirror3": {
+   "seconds": 1.45,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "MirrorHold",
+   "to": "JesterStance",
+   "say": "Three splinters out and back",
+   "hit": 0.34,
+   "hits": [0.34, 0.95],
+   "back": 1.12,
+   "shards": 3,
+   "game": "Broken Mirror, her held attack",
+   "sounds": [
+    { "t": 0.06, "play": "swish", "gain": 0.7 },
+    { "t": 0.1, "play": "voice_attack", "gain": 0.8 },
+    { "t": 0.14, "play": "fly", "gain": 0.71 },
+    { "t": 0.62, "play": "fly", "gain": 0.55 },
+    { "t": 1.02, "play": "gather", "gain": 0.35 },
+    { "t": 1.08, "play": "shake", "gain": 0.4 }
+   ]
+  },
+  "BrokenMirror5": {
+   "seconds": 1.45,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "MirrorHold",
+   "to": "JesterStance",
+   "say": "Five splinters out and back",
+   "hit": 0.34,
+   "hits": [0.34, 0.95],
+   "back": 1.12,
+   "shards": 5,
+   "game": "Broken Mirror, her held attack",
+   "sounds": [
+    { "t": 0.06, "play": "swish", "gain": 0.7 },
+    { "t": 0.1, "play": "voice_attack", "gain": 0.8 },
+    { "t": 0.14, "play": "fly", "gain": 0.8500000000000001 },
+    { "t": 0.62, "play": "fly", "gain": 0.65 },
+    { "t": 1.02, "play": "gather", "gain": 0.35 },
+    { "t": 1.08, "play": "shake", "gain": 0.4 }
+   ]
+  },
+  "BrokenMirror7": {
+   "seconds": 1.45,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "MirrorHold",
+   "to": "JesterStance",
+   "say": "All seven splinters out and back",
+   "hit": 0.34,
+   "hits": [0.34, 0.95],
+   "back": 1.12,
+   "shards": 7,
+   "game": "Broken Mirror, her held attack",
+   "sounds": [
+    { "t": 0.06, "play": "swish", "gain": 0.7 },
+    { "t": 0.1, "play": "voice_attack", "gain": 0.8 },
+    { "t": 0.14, "play": "fly", "gain": 0.99 },
+    { "t": 0.62, "play": "fly", "gain": 0.75 },
+    { "t": 1.02, "play": "gather", "gain": 0.35 },
+    { "t": 1.08, "play": "shake", "gain": 0.4 }
+   ]
+  },
+  "MirrorCopy": {
+   "seconds": 2.1,
+   "loop": false,
+   "from": "JesterStance",
+   "to": "JesterStance",
+   "say": "Looks into the mirror and takes the trick",
+   "hit": 1.27,
+   "game": "Mirror Copy, her ability",
+   "sounds": [
+    { "t": 0.1, "play": "gather", "gain": 0.8 },
+    { "t": 0.6, "play": "voice_question", "gain": 0.8 },
+    { "t": 1, "play": "mirror", "gain": 0.9 },
+    { "t": 1.26, "play": "flick", "gain": 0.9 },
+    { "t": 1.3, "play": "voice_ability", "gain": 0.9 },
+    { "t": 1.5, "play": "shake", "gain": 0.4 }
+   ]
+  },
+  "ShatteredReflection": {
+   "seconds": 3.3,
+   "loop": false,
+   "from": "JesterStance",
+   "to": "JesterStance",
+   "say": "Shattered reflection",
+   "hit": 1.6,
+   "game": "her ultimate",
+   "sounds": [
+    { "t": 0.1, "play": "gather", "gain": 0.7 },
+    { "t": 0.32, "play": "voice_ultimate", "gain": 1 },
+    { "t": 0.6, "play": "shake", "gain": 0.5 },
+    { "t": 0.95, "play": "shake", "gain": 0.6 },
+    { "t": 1, "play": "mirror", "gain": 0.7 },
+    { "t": 1.55, "play": "stab", "gain": 0.9 },
+    { "t": 1.58, "play": "shatter", "gain": 1 },
+    { "t": 1.6, "play": "land", "gain": 0.7 },
+    { "t": 2.35, "play": "gather", "gain": 0.5 },
+    { "t": 2.42, "play": "voice_laugh", "gain": 0.8 }
+   ]
+  },
+  "Draw": {
+   "seconds": 0.62,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "Idle",
+   "to": "JesterStance",
+   "say": "A knife out of nowhere",
+   "sounds": [
+    { "t": 0.14, "play": "bells", "gain": 0.5 },
+    { "t": 0.25, "play": "unsheathe", "gain": 1 },
+    { "t": 0.36, "play": "flick", "gain": 0.5 }
+   ]
+  },
+  "Sheathe": {
+   "seconds": 0.66,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "JesterStance",
+   "to": "Idle",
+   "say": "And it is gone",
+   "sounds": [
+    { "t": 0.16, "play": "flick", "gain": 0.5 },
+    { "t": 0.42, "play": "sheathe", "gain": 1 }
+   ]
+  },
+  "Hit": {
+   "seconds": 0.46,
+   "loop": false,
+   "from": "JesterStance",
+   "to": "JesterStance",
+   "say": "Takes a hit",
+   "sounds": [
+    { "t": 0, "play": "body", "gain": 0.8 },
+    { "t": 0.02, "play": "shake", "gain": 0.6 },
+    { "t": 0.04, "play": "voice_hurt", "gain": 0.9 }
+   ]
+  },
+  "Downed": {
+   "seconds": 1.5,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "JesterStance",
+   "to": "DownedHold",
+   "say": "Swoons and drops like a bad actor",
+   "sounds": [
+    { "t": 0, "play": "body", "gain": 0.5 },
+    { "t": 0.2, "play": "voice_downed", "gain": 0.9 },
+    { "t": 1.08, "play": "flop", "gain": 0.8 }
+   ]
+  },
+  "DownedHold": {
+   "seconds": 3.2,
+   "loop": true,
+   "from": "DownedHold",
+   "to": "DownedHold",
+   "say": "Plays dead, one eye open",
+   "sounds": [
+    { "t": 1.7, "play": "voice_revive", "gain": 0.8, "once": true }
+   ]
+  },
+  "GetUp": {
+   "seconds": 1.05,
+   "loop": false,
+   "from": "DownedHold",
+   "to": "JesterStance",
+   "say": "Kicks herself up",
+   "air": [0.26, 0.5],
+   "rise": 0.3,
+   "sounds": [
+    { "t": 0.12, "play": "swish", "gain": 0.7 },
+    { "t": 0.5, "play": "land", "gain": 0.6 },
+    { "t": 0.66, "play": "voice_thanks", "gain": 0.9 },
+    { "t": 0.7, "play": "unsheathe", "gain": 0.6 }
+   ]
+  },
+  "Bow": {
+   "seconds": 2.2,
+   "loop": false,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "A deep bow",
+   "sounds": [
+    { "t": 0.1, "play": "swish", "gain": 0.5 },
+    { "t": 0.66, "play": "shake", "gain": 0.6 },
+    { "t": 1.45, "play": "bells", "gain": 0.6 },
+    { "t": 1.5, "play": "voice_thanks", "gain": 0.9 }
+   ]
+  },
+  "Laugh": {
+   "seconds": 2,
+   "loop": false,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "Laughs at you",
+   "sounds": [
+    { "t": 0.18, "play": "voice_laugh", "gain": 1 },
+    { "t": 0.42, "play": "bells", "gain": 0.6 },
+    { "t": 0.7, "play": "bells", "gain": 0.6 },
+    { "t": 0.98, "play": "bells", "gain": 0.6 },
+    { "t": 1.1, "play": "voice_laugh", "gain": 0.9 },
+    { "t": 1.26, "play": "bells", "gain": 0.6 }
+   ]
+  },
+  "FallFlat": {
+   "seconds": 6.1,
+   "loop": false,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "Silly steps, flat on her face, and up again",
+   "game": "OWN['Mirror Jester'] in idle.js",
+   "air": [3.88, 4.42],
+   "rise": 0.5,
+   "confetti": 4.6,
+   "sounds": [
+    { "t": 0.3, "play": "bells", "gain": 0.7 },
+    { "t": 0.46, "play": "step", "gain": 0.6 },
+    { "t": 0.7, "play": "bells", "gain": 0.7 },
+    { "t": 0.86, "play": "step", "gain": 0.6 },
+    { "t": 1, "play": "voice_exclaim", "gain": 0.8 },
+    { "t": 1.2, "play": "flop", "gain": 1 },
+    { "t": 2.8, "play": "voice_talk", "gain": 0.8 },
+    { "t": 3.9, "play": "swish", "gain": 0.8 },
+    { "t": 4, "play": "shake", "gain": 0.5 },
+    { "t": 4.42, "play": "land", "gain": 0.7 },
+    { "t": 4.6, "play": "confetti", "gain": 0.9 },
+    { "t": 4.66, "play": "voice_laugh", "gain": 0.8 },
+    { "t": 4.8, "play": "shake", "gain": 0.4 }
+   ]
+  },
+  "Hopscotch": {
+   "seconds": 4.1,
+   "loop": false,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "Hopscotch",
+   "game": "BITS.hopscotch in idle.js",
+   "sounds": [
+    { "t": 0.16, "play": "step", "gain": 0.5 },
+    { "t": 0.5, "play": "step", "gain": 0.5 },
+    { "t": 0.55, "play": "voice_talk", "gain": 0.8 },
+    { "t": 0.84, "play": "step", "gain": 0.5 },
+    { "t": 1.18, "play": "step", "gain": 0.6 },
+    { "t": 1.3, "play": "bells", "gain": 0.7 },
+    { "t": 1.52, "play": "land", "gain": 0.4 },
+    { "t": 2.01, "play": "step", "gain": 0.5 },
+    { "t": 2.35, "play": "step", "gain": 0.5 },
+    { "t": 2.69, "play": "step", "gain": 0.5 },
+    { "t": 3.03, "play": "step", "gain": 0.6 },
+    { "t": 3.15, "play": "bells", "gain": 0.7 },
+    { "t": 3.37, "play": "land", "gain": 0.4 },
+    { "t": 3.5, "play": "voice_exclaim", "gain": 0.7 }
+   ]
+  },
+  "Pirouette": {
+   "seconds": 5,
+   "loop": false,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "Three turns, and then the world goes on turning",
+   "game": "BITS.pirouette in idle.js",
+   "sounds": [
+    { "t": 0.45, "play": "swish", "gain": 0.7 },
+    { "t": 0.6, "play": "shake", "gain": 0.5 },
+    { "t": 1, "play": "shake", "gain": 0.5 },
+    { "t": 1.5, "play": "step", "gain": 0.5 },
+    { "t": 1.52, "play": "voice_exclaim", "gain": 0.8 },
+    { "t": 2.1, "play": "bells", "gain": 0.6 },
+    { "t": 2.48, "play": "bells", "gain": 0.6 },
+    { "t": 2.6, "play": "voice_question", "gain": 0.7 },
+    { "t": 2.84, "play": "bells", "gain": 0.5 },
+    { "t": 3.2, "play": "bells", "gain": 0.5 }
+   ]
+  },
+  "Guitar": {
+   "seconds": 5.6,
+   "loop": false,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "A solo on a guitar that nobody can see",
+   "game": "BITS.guitar in idle.js",
+   "sounds": [
+    { "t": 0.5, "play": "voice_talk", "gain": 0.8 },
+    { "t": 0.74, "play": "bells", "gain": 0.5 },
+    { "t": 1.22, "play": "bells", "gain": 0.5 },
+    { "t": 1.7, "play": "bells", "gain": 0.5 },
+    { "t": 2.38, "play": "shake", "gain": 0.5 },
+    { "t": 3.3, "play": "land", "gain": 0.4 },
+    { "t": 3.5, "play": "bells", "gain": 0.5 },
+    { "t": 3.6, "play": "voice_talk", "gain": 0.8 },
+    { "t": 4.05, "play": "bells", "gain": 0.5 },
+    { "t": 4.7, "play": "swish", "gain": 0.6 },
+    { "t": 4.92, "play": "land", "gain": 0.5 },
+    { "t": 4.95, "play": "voice_laugh", "gain": 0.8 }
+   ]
+  }
+ }
+}

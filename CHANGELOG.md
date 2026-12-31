@@ -6,6 +6,11 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ### 31 December 2026
 
+- Falcon EX, Pixie and June come to life where you choose a character: first a finished picture, then a smooth 3D figure on a stage of their own that runs, fights, and shows the ability and the ultimate. Four large buttons show Attack, Hold, Ability and Ultimate with their sounds, and More moves has them all, 71 for the three. Drag to turn them. New bodies in Settings turns this off.
+- Falcon EX has his smooth 3D body in matches too, in Classic 2D, Pixel 3D and Voxel: he walks, runs, strikes, dives, swims, climbs, sits and sleeps in it, and his gauntlets take the colour of their level. First person stays as it was. New bodies in the menu's Settings switches it while you play.
+- Pixie and June have their smooth 3D bodies in matches too. Pixie spins, cartwheels and kicks, flips away when she dodges, and gathers her mirror splinters while you hold. June carries her own bow, draws and shoots with it, her arrowhead glows with the trick you chose, and her eyes turn red in Berserk.
+- Falcon EX, Pixie and June cheer when a boss, a wave or a match is won, and Pixie laughs when she knocks out somebody big. After two minutes without a key they play new waiting acts of their own, with the same lines.
+- Pixie's cartwheel and flip and June's leaping shot now really leave the ground.
 - Four more characters have new attacks and a new ability:
   - Prodigy, Three Strikes: three lightning balls fly in, one after the other. Press attack when the ring closes on you, and the ball shoots through every enemy in line. Every third hit of the bat sparks.
   - Blood Reaper, Blood Price: for 8 seconds each swing costs a little of your life, hits much harder and reaches twice as far. Held attacks make enemies bleed. Press again: everybody who bleeds near you bursts, and you get life back.

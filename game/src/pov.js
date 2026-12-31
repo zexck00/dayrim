@@ -145,7 +145,7 @@ const povMeUp=p=>(80*(batForm(p)||wolfForm(p)?1.15:1)+tagLift(p))*vxBodyK()+((p.
    same acts, and Classic 2D and Pixel 3D play them with their pictures (povFlat). It waits while anything hostile is near, and it starts over when you are hurt.
    of: how far the camera has come round (0 to 1), orb: by how much it turns in all. ox, oy: how far the body has wandered, cx, cy: the
    camera after it. back: after a key the body slides to where it really stands from bx, by, looking bf, in a quarter of a second. */
-const POV_IDLE={t:0,wait:120,mm:0,f0:0,f1:0,mod:null,on:false,id:null,at:0,gap:0,bag:[],first:true,own:0,bit:0,said:0,m:1,g:1,f:0,x:0,y:0,ox:0,oy:0,cx:0,cy:0,d:0,hp:0,of:0,orb:0,drift:0,back:0,bx:0,by:0,bf:0,way:{x:0,y:0,turn:0,walk:0}};
+const POV_IDLE={t:0,wait:120,mm:0,f0:0,f1:0,mod:null,on:false,id:null,sm:null,at:0,gap:0,bag:[],first:true,own:0,bit:0,said:0,m:1,g:1,f:0,x:0,y:0,ox:0,oy:0,cx:0,cy:0,d:0,hp:0,of:0,orb:0,drift:0,back:0,bx:0,by:0,bf:0,way:{x:0,y:0,turn:0,walk:0}};
 function povWake(){const I=POV_IDLE;I.t=0;if(!I.on)return;I.back=I.id?1:0;I.bx=I.ox;I.by=I.oy;I.bf=I.f+I.way.turn;I.on=false;I.id=null;I.ox=I.oy=0;I.way.walk=I.way.turn=0;if(selfTalk&&selfTalk.idle)selfTalk.t=Math.min(selfTalk.t,.25)}
 for(const n of ['keydown','pointerdown','wheel'])addEventListener(n,povWake,{capture:true,passive:true});
 // from above the mouse aims: a real move of it ends the act, a nudge of the table does not
@@ -162,6 +162,7 @@ function povRoom(p,stops,m){const c=Math.cos(POV_IDLE.f),s=Math.sin(POV_IDLE.f);
 function povIdleNext(p){const I=POV_IDLE,M=idleMod(),acts=M.idleActs(p.char);if(!acts){I.gap=9;return}for(let n=0;n<8;n++){
     if(!I.bag.length){I.bag=acts.filter(a=>a!==I.last).sort(()=>Math.random()-.5);if(I.first){I.bag=['own',...I.bag.filter(a=>a!=='own')];I.first=false}}
     const id=I.bag.shift(),A=M.idleInfo(p.char,id),m=Math.random()<.5&&id!=='own'?-1:1;I.m=m;I.g=1;
+    /* a smooth body has acts of its own, on the spot, with the same lines at the same part of the act */I.sm=smWaits(p,id,acts);if(I.sm){I.id=I.last=id;I.at=I.d=I.said=0;I.T=I.sm.T;I.says=A.say.map(q=>q/A.T*I.T);return}
     if(A.far>1&&!povRoom(p,A.stops,I.m)&&!povRoom(p,A.stops,I.m=-m)){if(id!=='own'&&A.far>30)continue;I.m=m;I.g=0}
     I.id=I.last=id;I.at=I.d=I.said=0;I.T=A.T;I.says=A.say;return}
   I.gap=2}
@@ -176,24 +177,24 @@ function povIdle(p,dt){const I=POV_IDLE,hurt=p.hp<I.hp-.01;I.hp=p.hp;if(I.who!==
   // the camera takes about five seconds to come round, and a third of one to go back. Reduced motion leaves it where it is
   I.of=clamp(I.of+(I.on&&tp&&!reduced&&!camCalm()&&!touchMode/* there only a finger turns the view */?dt/5:-dt/.34),0,1);I.back=Math.max(0,I.back-dt/.26);{const q=Math.min(1,dt*2.4);if(I.on||!I.of){I.cx+=(I.ox-I.cx)*(I.of?q:1);I.cy+=(I.oy-I.cy)*(I.of?q:1)}}if(!I.on)return;I.drift+=dt;if(!tp&&I.f!==I.f1){const d=wrapA(I.f1-I.f);I.f=Math.abs(d)<dt*5?I.f1:I.f+Math.sign(d)*dt*5}
   if(!I.id){if((I.gap-=dt)<=0)povIdleNext(p);return}
-  const w=I.way,c=Math.cos(I.f),s=Math.sin(I.f),x0=I.ox,y0=I.oy;I.at+=dt;M.idleWay(p.char,I.id,I.at,w,I.m,I.g);I.ox=c*w.x-s*w.y;I.oy=s*w.x+c*w.y;if(w.walk)I.d+=Math.hypot(I.ox-x0,I.oy-y0);
+  const w=I.way,c=Math.cos(I.f),s=Math.sin(I.f),x0=I.ox,y0=I.oy;I.at+=dt;if(I.sm)w.x=w.y=w.turn=w.walk=0;else M.idleWay(p.char,I.id,I.at,w,I.m,I.g);I.ox=c*w.x-s*w.y;I.oy=s*w.x+c*w.y;if(w.walk)I.d+=Math.hypot(I.ox-x0,I.oy-y0);
   while(I.said<I.says.length&&I.at>=I.says[I.said]){I.said++;povIdleSay(p)}
   if(I.at>=I.T){I.id=null;I.ox=I.oy=w.walk=w.turn=0;I.gap=1.4+Math.random()*1.8}}
 /* your own body while it plays: the act (idle.js poses it), where it has walked to and which way it looks; the head is its own again */
-function povActor(p,h){const I=POV_IDLE;if(p!==G.p||h.kind==='gwolf')return h;if(!I.on){if(I.back>0){const k=povSoft(I.back);h.x+=I.bx*k;h.y+=I.by*k;h.face+=wrapA(I.bf-h.face)*k}return h}delete h.hy;delete h.hp;if(!I.id){if(!tpWant())h.face=I.f;return h}const w=I.way;return Object.assign(h,{x:p.x+I.ox,y:p.y+I.oy,face:I.f+w.turn,act:'idle',cs:0,idle:{id:I.id,t:I.at,m:I.m,g:I.g},moving:!!w.walk,anim:w.walk?'walk':'idle',ph:I.d*.23})}
+function povActor(p,h){const I=POV_IDLE;if(p!==G.p||h.kind==='gwolf')return h;if(!I.on){if(I.back>0){const k=povSoft(I.back);h.x+=I.bx*k;h.y+=I.by*k;h.face+=wrapA(I.bf-h.face)*k}return h}delete h.hy;delete h.hp;if(!I.id){if(!tpWant())h.face=I.f;return h}const w=I.way;if(h.sm)h.sm.now.moving=!!w.walk;return Object.assign(h,{x:p.x+I.ox,y:p.y+I.oy,face:I.f+w.turn,act:'idle',cs:0,idle:{id:I.id,t:I.at,m:I.m,g:I.g},moving:!!w.walk,anim:w.walk?'walk':'idle',ph:I.d*.23})}
 const povSoft=k=>k*k*(3-2*k);
 /* The same acts with the pictures of Classic 2D and Pixel 3D: null, or your hero as it is drawn now (where it has walked to, which way it looks, which picture) and
    move(o), what is added to the picture's own movement: how high it hops, how far it leans, spins and lies down. Its small things are little squares (povFlatBits) */
 const POV_FLAT={p:null,a:{},t:0};
 function povFlat(p){const I=POV_IDLE,M=FX3.mod||I.mod;if(p!==G.p||VX.on||!I.on||!M||!M.idleFlat)return null;const F=POV_FLAT,w=I.way,q=F.p=Object.assign(F.p||{},p,{x:p.x+I.ox,y:p.y+I.oy,face:I.f+(I.id?w.turn:0),moveA:I.f+w.turn,moving:!!I.id&&!!w.walk,sprint:false,walk:I.d*.055,atkT:0,castT:0,pickT:0});
-  if(!I.id)return{p:q,anim:null,move(){}};const a=M.idleFlat(p.char,I.id,I.at,F.a);q.face+=a.spin*I.m+(Math.abs(a.look)>.45?a.look*1.5*I.m:0);const hi=Math.max(a.r[1],a.l[1])*a.on;
+  if(!I.id||I.sm)return{p:q,anim:null,move(){}};const a=M.idleFlat(p.char,I.id,I.at,F.a);q.face+=a.spin*I.m+(Math.abs(a.look)>.45?a.look*1.5*I.m:0);const hi=Math.max(a.r[1],a.l[1])*a.on;
   const anim=w.walk?null:a.aim?['attack',hi>.6?1:2]:hi>.55?['cast',Math.floor(I.at*3)%2]:hi>-.25&&a.on>.5?['cast',0]:a.lean>.5&&a.lean<1.1?['pickup',1]:null;
   /* lying down and rolling turn it about its middle (rot), so that nothing of it goes under the ground */const lie=!reduced&&Math.abs(a.lean)>1.1,s=I.m;
   return{p:q,anim,rot:reduced?0:((lie?Math.sign(a.lean)*1.45:0)+a.roll)*s,move(o){if(reduced)return;if(lie)o.dy+=10;else{o.dy-=Math.max(-7,a.up)*1.15;o.rot+=clamp(a.lean,-.7,.7)*.32*s}if(!lie&&a.up<-1.5){const k=clamp(-a.up/14,0,.22);o.sy*=1-k;o.sx*=1+k*.6}}}}
 /* the name and the speech go along with a hero who wanders about in an act (third person has its own way: povTags) */
 const povTagAt=p=>{const I=POV_IDLE;return p&&I.on&&(I.ox||I.oy)&&!tpWant()?Object.assign(Object.create(p),{x:p.x+I.ox,y:p.y+I.oy}):p};
 /* an act's butterfly, book or marshmallow in small squares: x ahead, y its left and z up of the body, as three/idle.js places them */
-function povFlatBits(p){const I=POV_IDLE,M=FX3.mod||I.mod;if(p!==G.p||VX.on||!I.on||!I.id||!M||!M.idleProps)return;const F=POV_FLAT,a=F.a,K=1.1,f=I.f+I.way.turn+(a.spin||0),c=Math.cos(f),s=Math.sin(f),X=p.x+I.ox,Y=p.y+I.oy-2,L=[],up=Math.max(-7,a.up||0);
+function povFlatBits(p){const I=POV_IDLE,M=FX3.mod||I.mod;if(I.sm&&I.on&&!VX.on){smWaitDraw(p);return}if(p!==G.p||VX.on||!I.on||!I.id||!M||!M.idleProps)return;const F=POV_FLAT,a=F.a,K=1.1,f=I.f+I.way.turn+(a.spin||0),c=Math.cos(f),s=Math.sin(f),X=p.x+I.ox,Y=p.y+I.oy-2,L=[],up=Math.max(-7,a.up||0);
   const arm=(q,sd,l,u=0,lf=0)=>{const e=Math.cos(q[1]);return[e*Math.cos(q[0])*l,sd*8+e*Math.sin(q[0])*l+lf,31+up+Math.sin(q[1])*l+u]};
   M.idleProps(p.char,I.id,I.at,{put(x,y,z,z0,col){if(L.length<190){const w=z0.length?z0:[z0,z0,z0];L.push([X+(x*c-y*s)*K,Y+(x*s+y*c)*K*.42-z*K*.92,Math.max(w[0],w[1])*K,w[2]*K,col])}},hand:(k,l,u,lf)=>arm(k==='R'?a.r:a.l,k==='R'?-1:1,l||13,u,lf),foot:k=>[4,k==='R'?-5:5,1]},.7,I.m,I.g);
   ctx.save();for(const [x,y,w,h,col] of L){if(w<.3||h<.3)continue;ctx.fillStyle='#'+(col>>>0).toString(16).padStart(6,'0');ctx.fillRect(x-w/2,y-h/2,Math.max(1,w),Math.max(1,h))}ctx.restore()}

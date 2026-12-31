@@ -239,7 +239,7 @@ function motionOf(a,st){let m=ANIM.get(a);if(!m){m={t:G.t};ANIM.set(a,m)}const d
   const dashing=a.dashT>0;if(dashing!==!!m.dash){dust(a.x,a.y,dashing?10:8,a.dashX);if(!dashing)m.land=LAND_T}m.dash=dashing;m.land=Math.max(0,(m.land||0)-dt);
   /* Sprint dust kicks */
   if(st.anim==='run'){m.kick=(m.kick||0)-dt;if(m.kick<=0){m.kick=.14;dust(a.x,a.y,2,Math.cos(st.moveA||0))}}
-  const o={dx:0,dy:0,rot:0,sx:1,sy:1,red:a.redT>0},c=Math.cos(st.face||0);
+  const o={dx:0,dy:0,rot:0,sx:1,sy:1,red:a.redT>0,face:st.face},c=Math.cos(st.face||0);
   /* jumping a water border: up and over, stretched going up, gathered at the top, squashed on landing */
   {const k=jumpOf(a);if(k>=0){o.dy-=jumpLift(k)*RIM.h*1.5;if(!reduced&&!dashing){const s=Math.cos(k*Math.PI*2);o.sy=1+.1*s;o.sx=1-.07*s;o.rot=(Math.abs(Math.cos(st.moveA||0))>.3?Math.sign(Math.cos(st.moveA||0)):0)*.14*Math.sin(k*Math.PI)}return o}}
   if(reduced)return o;
@@ -543,7 +543,7 @@ function ripple(a){const q=(G.t*1.4+a.x*.01)%1,y=a.y-WADE+3;ctx.save();ctx.strok
 function drawActor(name,a,dir,anim,f,flip,rot,alpha,wpn,size,mo){
   if(inWater(a)){blitSink=WADE;try{drawActor0(name,a,dir,anim,f,flip,rot,alpha,wpn,size,mo)}finally{blitSink=0}ripple(a);return}
   drawActor0(name,a,dir,anim,f,flip,rot,alpha,wpn,size,mo)}
-function drawActor0(name,a,dir,anim,f,flip,rot,alpha,wpn,size,mo){
+function drawActor0(name,a,dir,anim,f,flip,rot,alpha,wpn,size,mo){if(smFlat(name,a,alpha,size,mo))return;/* the smooth bodies (smooth.js) */
   if(!reduced&&anim==='dodge'&&a.dashT>0)for(let i=3;i>=1;i--)blit(ctx,name,a.x-(a.dashX||0)*i*13,a.y-(a.dashY||0)*i*13,dir,anim,f,flip,rot-(Math.cos(Math.atan2(a.dashY||0,a.dashX||0))<0?-1:1)*i*.5,.32/i*(alpha===undefined?1:alpha),wpn,size,mo);
   if(!reduced&&anim==='attack'&&(f===2||f===3)){ctx.save();ctx.globalCompositeOperation='lighter';blit(ctx,name,a.x,a.y,dir,anim,f-1,flip,rot,.28,wpn,size,mo);ctx.restore()}
   blit(ctx,name,a.x,a.y,dir,anim,f,flip,rot,alpha,wpn,size,mo)}
@@ -598,7 +598,7 @@ function speechBalloon(x,y,rows,o={}){const lh=Math.max(11,(o.lh||15)*Math.min(1
 function tagPill(x,y,w,h,fill,edge){const r=h/2,x0=x-w/2,y0=y-h/2;ctx.beginPath();ctx.moveTo(x0+r,y0);ctx.arcTo(x0+w,y0,x0+w,y0+h,r);ctx.arcTo(x0+w,y0+h,x0,y0+h,r);ctx.arcTo(x0,y0+h,x0,y0,r);ctx.arcTo(x0,y0,x0+w,y0,r);ctx.closePath();ctx.fillStyle='rgba(6,7,9,.6)';ctx.fill();if(edge){ctx.strokeStyle=edge;ctx.lineWidth=.8;ctx.stroke()}}
 function drawMyTag(p,lift=0,k=1,bare=false){watchUpgrades(p);const now=performance.now(),name=p.pname||fullName(p.char),lv='Lv '+p.lvl;
   const q=clamp((now-MY_TAG.pulse)/700,0,1),pop=q<1?1+.22*Math.sin(q*Math.PI):1,glow=q<1?1-q:0;
-  const y=p.y-72-(bare?-30:tagLift(p))-lift;if(!bare){ctx.save();ctx.translate(p.x,y);ctx.scale(pop*k,pop*k);ctx.textAlign='center';ctx.textBaseline='middle';
+  const y=p.y-72-(bare?-30:tagLift(p)+smTall(p))-lift;if(!bare){ctx.save();ctx.translate(p.x,y);ctx.scale(pop*k,pop*k);ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.font='600 11px "Barlow","Helvetica Neue",Arial,sans-serif';const wn=ctx.measureText(name+'  ').width;ctx.font='700 11px "Barlow","Helvetica Neue",Arial,sans-serif';const wl=ctx.measureText(lv).width,w=wn+wl+16;
   if(glow){ctx.shadowColor='rgba(240,194,60,'+glow+')';ctx.shadowBlur=14*glow}
   // words alone: the name, then the level in silver
@@ -614,14 +614,14 @@ function drawMyTag(p,lift=0,k=1,bare=false){watchUpgrades(p);const now=performan
 }
 /* what somebody says to themselves, in one row or, when it is long, two of about the same length */
 function selfRows(s){if(ctx.measureText(s).width<=190)return[s];const w=s.split(' ');let best=null,bd=1e9;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),d=Math.max(ctx.measureText(a).width,ctx.measureText(b).width);if(d<bd){bd=d;best=[a,b]}}return best||[s]}
-function drawTag(q){const rv=pvpRival(q),y=q.y-70-tagLift(q),n=q.pname||fullName(q.char),v=clamp(q.hp/(q.s.maxHp||1),0,1);ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 11px '+UI_FONT;ctx.lineWidth=2.4;ctx.strokeStyle='rgba(6,7,9,.75)';ctx.strokeText(n,q.x,y+3);ctx.fillStyle=rv?'#ffb3a8':G.pvp?'#bfe0ff':q.ai?'#dbe9c8':'#c4ecff';ctx.fillText(n,q.x,y+3);
+function drawTag(q){const rv=pvpRival(q),y=q.y-70-tagLift(q)-smTall(q),n=q.pname||fullName(q.char),v=clamp(q.hp/(q.s.maxHp||1),0,1);ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 11px '+UI_FONT;ctx.lineWidth=2.4;ctx.strokeStyle='rgba(6,7,9,.75)';ctx.strokeText(n,q.x,y+3);ctx.fillStyle=rv?'#ffb3a8':G.pvp?'#bfe0ff':q.ai?'#dbe9c8':'#c4ecff';ctx.fillText(n,q.x,y+3);
   bar(q.x-20,y+10,40,4,v,rv?'#ff5a4e':v>.5?'#5fd76a':v>.25?'#ffb85a':'#ff4d42');ctx.restore()}
 function drawDowned(p){const r=G.players.find(q=>q.reviveTarget===p.id&&q.reviveProgress>0);ctx.textAlign='center';ctx.font='700 14px "Barlow","Helvetica Neue",Arial,sans-serif';ctx.lineWidth=4;ctx.strokeStyle='#101019';const t=r?'Reviving '+Math.round(r.reviveProgress*100)+'%':'Down · '+Math.ceil(p.deadT)+'s';ctx.strokeText(t,p.x,p.y-125);ctx.fillStyle='#ffcf65';ctx.fillText(t,p.x,p.y-125)}
 /* asleep in the barracks, seen from above: on the bed with the head on the pillow, the cover over the legs */
 function drawSleeper(p){ctx.save();ctx.translate(p.x,p.y+(HP.bed===G.w?15:34)/* the head on the pillow of the bed in the picture */);ctx.scale(.72,.72);ctx.translate(-p.x,-p.y);const f=p.face;p.face=Math.PI/2;try{drawPlayer(p,1)}finally{p.face=f}ctx.restore();ctx.fillStyle=havenLook()[5];ctx.fillRect(p.x-19,p.y-6,38,43);ctx.fillStyle='#f0ece0';ctx.fillRect(p.x-19,p.y-9,38,5)}
 /* on a bench, in the flat pictures: the body cut at the hips, as in the truck, and two feet that swing in turn for a while and then hang still */
 function drawSitter(p,flat){const s=sitAt(p),d=dirOf(s.a),fl=d===2&&Math.cos(s.a)<0,y=p.y-12,w=G.t/13+(p.id||1)*.37,u=w-Math.floor(w),k=reduced||u>.45&&u<.72?0:1,q=G.t*3.1+(p.id||1),foot=(i,v)=>{const sx=d===2?(fl?-1:1)*(7+v*3):i*4.2,z=d===2?0:v*2.2;ctx.fillStyle='#2e2a38';ctx.fillRect(p.x+sx-2.4,y-3,4.8,8-z);ctx.fillStyle='#17131c';ctx.fillRect(p.x+sx-2.8+(d===2?(fl?-1:1):0),y+4-z,5.8,3.4)},A=k*Math.sin(q),B=k*Math.sin(q+2.9);
-  if(d!==1){foot(-1,A);foot(1,B)}blitSink=6;try{drawActor(p.char,Object.assign({},p,{y:y+2}),d,'idle',Math.floor(G.t*1.6)%2,fl,0,undefined,wpnLv(p),abilSize(p),motionOf(p,{anim:'idle',walk:0,moveA:s.a,face:s.a,q:0,kind:attackKind(p)}))}finally{blitSink=0}}
+  if(d!==1&&!smFlatOn(p.char)){foot(-1,A);foot(1,B)}blitSink=6;try{drawActor(p.char,Object.assign({},p,{y:y+2}),d,'idle',Math.floor(G.t*1.6)%2,fl,0,undefined,wpnLv(p),abilSize(p),motionOf(p,{anim:'idle',walk:0,moveA:s.a,face:s.a,q:0,kind:attackKind(p)}))}finally{blitSink=0}}
 /* a speck at the feet, for what hangs round a hero for a while (a potion, a cast, a full ultimate): it stays on the ground, in the 3D views too (lo: vxBit) */
 const feetP=(p,c,k='p')=>G.fx.push({k,lo:1,x:p.x+rnd(-18,18),y:p.y+rnd(-7,7),vx:rnd(-8,8),vy:-12,t:.4,m:.4,c,s:rnd(2,3)});
 function drawPlayer(p,abed){const idle=abed?null:povFlat(p);if(idle)p=idle.p;/* two minutes without a key (pov.js) */
@@ -652,7 +652,7 @@ function drawPlayer(p,abed){const idle=abed?null:povFlat(p);if(idle)p=idle.p;/* 
   if(p.fastT>0&&Math.random()<.4)feetP(p,'#6fb4ff');
   if(p.magicT>0&&Math.random()<.4)feetP(p,'#c88cff');
   if(p.castT>0&&Math.random()<.6)feetP(p,'#e0c8ff');
-  if(p.lungeT>0&&!reduced)for(let i=3;i>=1;i--)blit(ctx,p.char,p.x-Math.cos(p.lungeA||0)*i*14,p.y-Math.sin(p.lungeA||0)*i*14,dir,'attack',2,flip,0,.3/i,wpnLv(p),abilSize(p));
+  if(p.lungeT>0&&!reduced&&!smFlatOn(p.char))for(let i=3;i>=1;i--)blit(ctx,p.char,p.x-Math.cos(p.lungeA||0)*i*14,p.y-Math.sin(p.lungeA||0)*i*14,dir,'attack',2,flip,0,.3/i,wpnLv(p),abilSize(p));
   const kind=attackKind(p),ride=riding(p),bat=batForm(p),mount=p.rw>0,mfl=Math.cos(p.moving&&p.moveA!==undefined?p.moveA:p.face)<0,me=ride?Object.assign({},p,dirOf(rideAng(p))===2?{x:p.x+(Math.cos(rideAng(p))<0?-12:12),y:p.y-27}:{x:p.x-(seatedWith(p)?SEAT_SIDE:0),y:p.y-(dirOf(rideAng(p))===1?40:32)}):bat?Object.assign({},p,{y:p.y-batLift(p)}):p.dive?Object.assign({},p,{y:p.y-diveLift(p)}):mount?Object.assign({},p,{x:p.x-(mfl?-1:1)*3,y:p.y-RIDE_UP.d2}):p;
   if(ride&&W3.skip!==p)drawTruck(p,false);if(bat&&W3.skip!==p)drawWings(p,false);
   const who=dualOn(p)&&p.weapon==='shotgun'?'Gunslinger Dual':p.char,drawMe=()=>(ride?drawActor0:drawActor)(who,me,ride?dirOf(rideAng(p)):dir,ride?'idle':anim,ride?0:f,ride?Math.cos(rideAng(p))<0&&dirOf(rideAng(p))===2:flip,ride?0:rot,blink?.5:abilStealth(p)?.3:undefined,wpnLv(p),abilSize(p)*(bat?1.12:1),mot);const mot=motionOf(p,{anim,walk:p.walk,moveA:p.moveA,face,q:atkQ,kind});if(idle)idle.move(mot);if(p.dive&&p.dive.s)rot=Math.cos(p.face)<0?-.9:.9;
@@ -754,7 +754,7 @@ function drawRival0(e){
   if(e.castT>0){anim='cast';f=e.castT>.15?0:1}else if(e.guarding&&!e.moving){anim='guard';f=0}else if(e.wind>0||e.atkShow>0){anim='attack';f=enemyAttackFrame(e)}else if(e.moving){anim='walk';f=walkFrame(e.walk)}
   const dir=dirOf(e.ang),flip=dir===2&&Math.cos(e.ang)<0,mo=motionOf(e,{anim,walk:e.walk,moveA:e.ang,face:e.ang,q:anim==='attack'?f/(ATTACK_N-1):0});
   drawActor(e.name,e,dir,anim,f,flip,0,undefined,undefined,1,mo);hitSpark(e);
-  if(e.flash>0){ctx.globalCompositeOperation='lighter';blit(ctx,e.name,e.x,e.y,dir,anim,f,flip,0,.7,undefined,1,mo);ctx.globalCompositeOperation='source-over'}
+  if(e.flash>0&&!smFlatOn(e.name)){ctx.globalCompositeOperation='lighter';blit(ctx,e.name,e.x,e.y,dir,anim,f,flip,0,.7,undefined,1,mo);ctx.globalCompositeOperation='source-over'}
   if(e.hp<e.maxHp||e.aware)enemyBar(e,e.r*2.8,e.y-74,4,e.elite?'#e8c95c':'#e8463f');
 }
 /* Ability aim and cast, drawn by aim type: a crosshair on a target, a ring on a spot, a line, or a
@@ -1212,7 +1212,7 @@ function render(){
   for(const q of G.players){if(q.deadT>0||q.respawnT>0)continue;const a=auraOf(q);if(!a||!inView(q))continue;ctx.save();ctx.globalAlpha=.22;ctx.strokeStyle=a.col;ctx.lineWidth=2;ctx.setLineDash([8,8]);ctx.beginPath();ctx.arc(q.x,q.y,AURA_RADIUS,0,TAU);ctx.stroke();ctx.restore()}
   const PVB=VX&&tpWant();G.fx.forEach(f=>{if(f.k!=='p')return;if(PVB){vxBit(f);return}ctx.globalAlpha=clamp(f.t/f.m,0,1);ctx.fillStyle=f.c;ctx.fillRect(f.x-f.s/2,f.y-f.s/2,f.s,f.s)});ctx.globalAlpha=1;
   for(const e of G.enemies){if(e.role!=='lurker'||e.dead)continue;if(e.lurk&&concealed(e,G.p)&&dist(e,G.p)<420){const q=(G.t*1.3+e.x*.01)%1;ctx.strokeStyle='rgba(200,230,255,'+(.35*(1-q)).toFixed(2)+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(e.x,e.y,8+18*q,4+9*q,0,0,TAU);ctx.stroke()}if(e.grab){const t=G.players.find(o=>(o.id||1)===e.grab);if(t){ctx.strokeStyle='#5a7a50';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(e.x,e.y-10);ctx.quadraticCurveTo((e.x+t.x)/2,(e.y+t.y)/2+18,t.x,t.y-14);ctx.stroke()}}}
-  G.fx.forEach(f=>{if(f.k==='ko'&&!(VX&&vxKo(f)))blit(ctx,f.name,f.x,f.y,2,'ko',0,false,Math.PI/2,clamp(f.t/f.m,0,1))});
+  G.fx.forEach(f=>{if(f.k==='ko'&&!(VX?vxKo(f):smKo(f)))blit(ctx,f.name,f.x,f.y,2,'ko',0,false,Math.PI/2,clamp(f.t/f.m,0,1))});
   drawGuide(VX);if(VX)vxFences();else drawFences2D();
   if(!VX)pkFlat(inView,false);kitGround(inView);if(D3)ctx=W3.octx;
   const list=[...G.enemies.filter(e=>!e.pl&&!concealed(e,G.p)),...risenViews(),...G.players.filter(q=>!(q.respawnT>0)&&!(q===G.p&&G.relax)&&!pvpHid(q)),...(VX?G.loot:G.loot.filter(hpSeen)),...G.npcs,...(G.relax?[]:G.fauna||[]),...(G.relax?relaxViews(VX):[]),...kitThings(),...G.w.props.filter(inView),...(G.w.posts||[]).filter(inView),...(VX?[]:benches().filter(inView).map(benchProp).concat(hardViews().filter(inView)))].filter(inView).concat(VX?[]:HP.L).sort(VX?(a,b)=>a.y-b.y:(a,b)=>hpKey(a)-hpKey(b));

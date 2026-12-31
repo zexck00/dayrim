@@ -631,7 +631,7 @@ function vxAnchor(x,y,z){let best=null,bd=1e9;
 /* every hero stands as a block body (Phase 1); the Fire Truck stays a card until Phase 5 */
 const vxHero=o=>vxOn()&&(isHero(o.char)||vxCast('me'));
 /* a see-through or second copy of a body (dodge and lunge trails, decoys): never the body itself, so it has no id */
-const vxCopy=(h,key,o)=>Object.assign({},h,{key:key+':'+h.key,uid:undefined,blink:false,dome:null},o);
+const vxCopy=(h,key,o)=>Object.assign({},h,{key:key+':'+h.key,of:h.uid,uid:undefined,blink:false,dome:null},o);
 /* the Fire Truck under its driver, drawn by drawTruck and turned into voxels */
 function vxTruckOf(p){const a=rideAng(p);return{kind:'form',key:'truck',art:vxFormArt('truck',p,0,false),size:1,x:p.x,y:p.y,face:a,hit:0,dash:-1,jump:jumpOf(p),blink:false,sink:false}}
 /* Phase 3: the same animation choice as drawPlayer (anim, frame, attack progress), plus the weapon's motion kind and
@@ -670,7 +670,7 @@ function vxMoveDust(p){const m=!!p.moving,a=p.moveA||0,j=typeof jumpOf==='functi
   else if(m&&o.m){let d=Math.abs(a-o.a)%(2*Math.PI);if(d>Math.PI)d=2*Math.PI-d;if(d>1.9)vxPuff(p.x,p.y,o.a,6,1)}
   if(o.j>=0&&j<0)vxPuff(p.x,p.y,Math.random()*6.283,9,1.25)}
 function vxPushHero(p){vxHigh(p.fz,()=>vxPushHero1(p))}
-function vxPushHero1(p){const h=povActor(p,vxHeroOf(p));W3.heroes.push(h);if(!p.cl)vxMoveDust(p);if(!(p.fz>0))vxFootMark(p);
+function vxPushHero1(p){const h=povActor(p,vxHeroOf(p));W3.heroes.push(h);smWaitDraw(p);if(!p.cl)vxMoveDust(p);if(!(p.fz>0))vxFootMark(p);
   // a dodge leaves three fading copies behind it and kicks up dust where it starts and lands
   {const on=p.dashT>0,was=VX_DASHED.get(p);if(on!==!!was){VX_DASHED.set(p,on);const a=Math.atan2(p.dashY||0,p.dashX||0)+Math.PI;if(on||was)vxPuff(p.x,p.y,a,on?9:6,on?1.3:1)}
    if(on&&!reduced&&!h.fp&&!wolfForm(p)){const u=1-p.dashT/DASH.t;for(let i=1;i<=3;i++){const ds=i*20*(1-u*.6);W3.heroes.push(vxCopy(h,'ghost'+i,{x:p.x-p.dashX*ds,y:p.y-p.dashY*ds,dash:Math.max(0,u-i*.1),ghost:.42/i}))}
@@ -734,7 +734,7 @@ function vxHeroNow(p){if(p.pet==='wolf')return vxWolfOf(p);const lad=vxOnLadder(
   return{kind,fp:fp?1:0,hol:hs?hs.a:0,holK:hs?hs.k:1,key:wolf?'wolf':kind==='rig'?'hero:'+p.char:kind,uid:'p'+(p.id||1),riv:vxRival(p),name:p.char,spec:sp,art:wolf?{}:{head:vxHeadArt(p.char)},weapon:wolf?undefined:lad?'fists':p.weapon,wc,wart:wolf?undefined:lad?null:vxWeaponArt(p.weapon,wc,sp.s,p.wl||0),wl:wolf||lad?0:p.wl||0,offArt:lad?null:!wolf&&p.weapon==='shield'?vxWeaponArt('glowsword','#d9a22a',sp.s,p.wl||0):!wolf&&typeof dualOn==='function'&&dualOn(p)&&p.weapon==='shotgun'?vxWeaponArt('shotgun',wc,sp.s,p.wl||0):null,
     sleep:p.slp>0?1:0,size:wolf?1.75:1.55*(p.slp>0?W3.fur&&pcLie(p)?pcLie(p).k:BUNK_BED.k:1)*(typeof abilSize==='function'?abilSize(p):1)*(bat?1.12:1),bat,air:vxAir(p),up:p.fz||0,clD:p.cl||0,z:(p.lz||0)+(p.fz||0)+(ride?(p.bike?relaxSeatZ()+bikeBob(G.relax.bike):18):bat&&!lad?batLift(p):0)+(p.slp>0?W3.fur&&pcLie(p)?pcLie(p).z:BUNK_BED.z:0)+(sit?vxSitZ(p,sit):0)+(p.dive?diveLift(p):0)+(mount?RIDE_UP.vx*vxBodyK():0),seated:ride||mount,sit,dome:tank?{r:TANK.r,col:0xffe178}:null,x:p.x+(seat&&p!==G.p?vxSitShift(p).x:0)-(mount?Math.cos(face)*7*vxBodyK():0),y:p.y+(seat&&p!==G.p?vxSitShift(p).y:0)-(mount?Math.sin(face)*7*vxBodyK():0)+(p.slp>0?W3.fur&&pcLie(p)?pcLie(p).y:BUNK_BED.y:0),face:p.slp>0?Math.PI/2:face,moving:!!p.moving,sprint:!!p.sprint,atk:p.atkT>0||p.chg>0||!!p.beam,guard:!!p.guard,hit:p.hitT>0?p.hitT:0,dash:p.dashT>0?1-p.dashT/DASH.t:-1,dead:p.deadT>0||p.slp>0,still:reduced,
     jump:p.lz>0?-1:jumpOf(p),crouch:p.jcT>0?1:p.landT>0?clamp(p.landT/JUMP.land,0,1):0,blink:p.inv>0&&!p.dive&&p.dashT<=0&&Math.floor(G.t*22)%2===0,sink:typeof inWater==='function'&&inWater(p),
-    ...(reduced?{}:vxUpOf(p)),...A,...(seat?{act:null}:vxActOf(p,A)),mk:vxMotionKind(p.weapon),walk:p.walk||0,ph:strideOf(p).ph,tier:p.sprint?runTier(p):0,chg:p.chg>0?Math.min(1,p.chg):0,land:p.atkL||.08,cue:armCueOf('p'+(p.id||1)),stealth:typeof abilStealth==='function'&&abilStealth(p),...(look||{})}}
+    ...(reduced?{}:vxUpOf(p)),...A,...(seat?{act:null}:vxActOf(p,A)),mk:vxMotionKind(p.weapon),walk:p.walk||0,ph:strideOf(p).ph,tier:p.sprint?runTier(p):0,chg:p.chg>0?Math.min(1,p.chg):0,land:p.atkL||.08,cue:armCueOf('p'+(p.id||1)),stealth:typeof abilStealth==='function'&&abilStealth(p),sm:kind==='rig'?smRec(p.char,p):undefined,...(look||{})}}
 /* Minions and rivals are painted with their bars and markers onto a small picture that stands up as one card */
 /* Pixels per world unit for the voxel camera; DAYRIM_GFX.vxZoom changes it for screenshots only (above 1 a close-up, down to
    0.5 a wider view, used for the 20-hero lineup sheets) */
@@ -1572,7 +1572,7 @@ const vxFoeArm=e=>{const sp=SPECS[e.name]||{},w=e.shade&&e.w||sp.w,wc=w===sp.w||
 function vxFoeOf(e){const sp=SPECS[e.name],W=vxFoeArm(e),hero=isHero(e.name),s=e.line?null:vxFoeMind(e),act=s&&s.act,u=s?s.u:0,held=e.frozenT>0||e.tiedT>0||e.voidT>0,hit=act==='hit',run=s&&e.moving&&(s.sp>95||e.retreat),jump=jumpOf(e);
   return{kind:e.name==='Detective'?'det':'rig',key:vxFoeKey(e),uid:s?s.uid:undefined,name:e.name,spec:sp,art:{head:vxHeadArt(e.name)},weapon:W.w,wc:W.wc,wart:vxWeaponArt(W.w,W.wc,sp.s),size:vxFoeSize(e),shade:!!e.shade,x:e.x,y:e.y,face:s?vxFoeFace(e,s):e.ang,moving:!!e.moving&&!held,
   atk:act==='wind'||hit,guard:!!e.guarding&&!e.moving,hit:e.flash>0?Math.min(.2,e.flash):0,dash:-1,dead:false,blink:false,jump,sink:typeof inWater==='function'&&!e.line&&inWater(e),foe:true,still:reduced||held,act:W.mine?act:null,u,n:s?s.n:0,ph:s?s.ph:undefined,
-  anim:act==='cast'?'cast':act==='wind'||hit?'attack':act?hero||!W.mine?'hit':'idle':e.guarding&&!e.moving?'guard':jump>=0?'jump':e.moving?run?'run':'walk':'idle',f:u<.5?0:1,q:hit?u<.14?.3+u*1.5:Math.min(1,.5+(u-.14)*.8):.08,mk:vxMotionKind(W.w),walk:e.walk||0}}
+  anim:act==='cast'?'cast':act==='wind'||hit?'attack':act?hero||!W.mine?'hit':'idle':e.guarding&&!e.moving?'guard':jump>=0?'jump':e.moving?run?'run':'walk':'idle',f:u<.5?0:1,q:hit?u<.14?.3+u*1.5:Math.min(1,.5+(u-.14)*.8):.08,mk:vxMotionKind(W.w),walk:e.walk||0,sm:smRec(e.name,e)}}
 /* a minion's life bar and marks, sharp over its head as a villain's are (they were part of its small picture, and unreadable) */
 function vxMobTag(e){const z=FX3.layer.voxTop&&FX3.layer.voxTop('rig:'+e.name),a=FX3.mod.ISO_ELEV,up=((z||49)*Math.cos(a)+11*Math.sin(a))*1.55*(e.mob==='strong'?MINION_SIZE:1)+5+jumpLift(jumpOf(e))*24;
   W3.tags.push({o:e,up,min:.92,draw(){markUp=up;try{if(e.hp<e.maxHp||e.aware)enemyBar(e,e.mob==='strong'?44:34,e.y-up,4,e.mob==='strong'?'#e8c95c':'#e8463f');drawCombatMarker(e);drawTargetMark(e);if(e.title)drawStoryEliteTag(e)}finally{markUp=0}}})}
@@ -1718,7 +1718,7 @@ function vxFoeState(e){const bl=e.kind==='rival'&&!e.mob&&vxFoe(e),top=bl?vxFoeT
 function vxShield(e){const R=e.r+12,n=9;for(let i=0;i<n;i++){const a=e.ang+(i/(n-1)-.5)*2.1,x=e.x+Math.cos(a)*R,y=e.y+Math.sin(a)*R,rim=i===0||i===n-1;for(let j=0;j<7;j++)vxB(x,y,6+j*6,6.4,rim||j===0||j===6?0x6f95a8:j===3&&i===4?0xf0d070:0x9bc5d5,0)}}
 /* Beaten: the body falls on its back where it stood, lies there a moment and fades. The three villains with moves of their own lie there longer */
 function vxKitKo(f){const n=Object.keys(KIT_OF).find(k=>KIT_OF[k]===f.key);return !!n&&vxCast('kits')&&vxKo({name:n,x:f.x,y:f.y,a:f.mir?Math.PI:0,t:f.m-f.t<.42?.7-(f.m-f.t):f.t<.28?f.t:.28,m:.7})}
-function vxKo(f){const sp=SPECS[f.name];if(!sp||!vxCast(f.sh||isHero(f.name)?'shade':'villains'))return false;const u=1-clamp(f.t/f.m,0,1);W3.heroes.push({kind:f.name==='Detective'?'det':'rig',key:vxFoeKey(f),name:f.name,spec:sp,art:{head:vxHeadArt(f.name)},weapon:sp.w,wc:sp.wc,wart:vxWeaponArt(sp.w,sp.wc,sp.s),size:1.55*(f.fs||1),x:f.x,y:f.y,face:f.a===undefined?Math.PI/4:f.a,moving:false,atk:false,hit:u<.15?.2:0,dash:-1,dead:true,getup:1-clamp(u/.36,0,.999),jump:-1,foe:true,shade:!!f.sh,still:true,anim:'idle',ghost:clamp(f.t/f.m/.4,0,1)});return true}
+function vxKo(f){const sp=SPECS[f.name];if(!sp||!vxCast(f.sh||isHero(f.name)?'shade':'villains'))return false;const u=1-clamp(f.t/f.m,0,1);W3.heroes.push({kind:f.name==='Detective'?'det':'rig',key:vxFoeKey(f),name:f.name,spec:sp,art:{head:vxHeadArt(f.name)},weapon:sp.w,wc:sp.wc,wart:vxWeaponArt(sp.w,sp.wc,sp.s),size:1.55*(f.fs||1),x:f.x,y:f.y,face:f.a===undefined?Math.PI/4:f.a,moving:false,atk:false,hit:u<.15?.2:0,dash:-1,dead:true,sm:smLies(f.name,clamp(u/.36,0,1)),getup:1-clamp(u/.36,0,.999),jump:-1,foe:true,shade:!!f.sh,still:true,anim:'idle',ghost:clamp(f.t/f.m/.4,0,1)});return true}
 /* The upright effect layer: whatever a draw function paints around an actor (its sprite is swallowed when it has a block
    body) lands on one picture that stands up at the actor's feet facing the camera, so arcs, rings and glows stand too. */
 function vxActor(e,draw,cw=200,ch=240,fy=200,body=true){

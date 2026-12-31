@@ -24,6 +24,7 @@ function setRows(part){const pc=!coarsePointer(),on=FX3.enabled&&!FX3.failed?gfx
   if(part==='quality')return[['Quality',QUAL_D[q]+(q==='auto'&&voxLvlNow()!=='full'?'. Now: '+voxLvlNow():''),qualKeys().map(k=>['qual:'+k,QUAL[k].n,q===k])],...(touchMode?[ppRow()]:[])];
   if(part==='style')return[['Style',FX3.loading?'Loading':FX3.failed?rxBroken()?'The 3D files did not load. Reload the page to get them':'3D is not available on this device right now':'Classic is the fastest, Voxel shows the most',[['gfx:classic','Classic 2D',on==='classic'],['gfx:pixel3d','Pixel 3D',on==='pixel3d'],['gfx:voxel','Voxel',on==='voxel']]],
     ...(pc?[['Extra effects','Voxel only: finer shade, sun shadows and reflections',[['fxq:','Off',!qualFx()],...VXFX_Q.map(k=>['fxq:'+k,setUp(k),qualFx()===k])]]]:[]),
+    ...(smHave()?[['New bodies','Falcon EX, Pixie and June as smooth 3D figures where you choose a character and in matches',[['smooth:1','On',SMOOTH_BODIES.on],['smooth:','Off',!SMOOTH_BODIES.on]]]]:[]),
     ['Third person','HD is smooth, with soft shadows. Voxel keeps the block look and runs faster',[['hd:1','HD',tpHd()],['hd:','Voxel',!tpHd()]]]];
   if(part==='sound')return[['Sound',touchMode?'Music, voices and effects':'Music, voices and effects. M does the same while you play',[['sound:1','On',!muted],['sound:','Off',muted]]]];
   if(part==='screen')return[...(canFullscreen?[['Fullscreen','',[['full:1','On',!!fsEl()],['full:','Off',!fsEl()]]]]:[]),...(pc?[['Picture','Widescreen has black above and below on a taller screen',[['shape:1','16:9',wideOn],['shape:','Fill the screen',!wideOn]]]]:[]),
@@ -37,7 +38,7 @@ const setSens=()=>coarsePointer()&&!touchMode?'':setRange('sens',touchMode?'Look
 async function setPick(v){const i=v.indexOf(':'),k=v.slice(0,i),x=v.slice(i+1);
   if(k==='qual')setQual(x);else if(k==='phone')await ppUse(PP.sets[ppDevice()]);else if(k==='gfx')await setGfx(x);else if(k==='fxq'){setVoxFx(x?'enhanced':'standard');if(x)setVoxQ(x)}else if(k==='hd')setTpHd(!!x);
   else if(k==='sound'){audioOn();if(muted===!!x)toggleSound()}else if(k==='full'){if(!!fsEl()!==!!x)toggleFullscreen()}else if(k==='shape')setWide(!!x);else if(k==='fps')store.set('dayrim-fps',x?'1':'');
-  else if(k==='motion'){if(CAM_MOTIONS.includes(x)){camMotion=x;store.set('dayrim-cammotion',x)}}else if(k==='shake'){abilShake=!!x;store.set('dayrim-shake',x?'1':'')}else return false;return true}
+  else if(k==='motion'){if(CAM_MOTIONS.includes(x)){camMotion=x;store.set('dayrim-cammotion',x)}}else if(k==='smooth')smSwitch(!!x);else if(k==='shake'){abilShake=!!x;store.set('dayrim-shake',x?'1':'')}else return false;return true}
 /* wires the rows and sliders inside a box; draw() draws the page again after a choice */
 function setWire(box,draw){const again=v=>{draw();const b=box.querySelector('[data-set="'+v+'"]');if(b)b.focus({preventScroll:true})};
   box.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const v=b.dataset.set,p=setPick(v);again(v);p.then(()=>{if(v.startsWith('gfx:')&&b.ownerDocument.contains(box))again(v)})});

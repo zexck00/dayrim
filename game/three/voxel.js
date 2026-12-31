@@ -8,6 +8,7 @@ import {Euler,Quaternion,BoxGeometry,Group,Box3,InstancedMesh,BufferGeometry,Buf
 import {dress,undress,inHand,frameOf,SHOP} from './levels.js';
 import {arm,onGround,readNext,armedAs,armedNow,tipOf,FAR_AT} from './weapons.js';
 export {LEVELS,ornament} from './levels.js';
+import {needSmooth,smoothBody,poseSmooth,smoothTip,smoothFail,U1} from './fighter.js';
 import {flipBox,markChar,joinRig,joinMat,setFoe,LITE,OWNLIT,PVW,gripOn} from './joined.js';
 import {createFar,farPose} from './far.js';
 import {animalModel,poseAnimal,lookOf,beastKey} from './animals.js';
@@ -234,11 +235,11 @@ const WEAPON_BOXES={
 };
 const WEAPON_WC={wind:0x6fe8ff,blaster:0x3ac85a,candle:0xa050d8,book:0x5a3a7a,flask:0x3ac85a,orb:0xa050d8,sword:0x5a3a8a,staff:0x6fe0a0,shield:0x6a7488};
 /* a second weapon in the left hand (the Gunslinger's Dual Guns): the chibi weapon drawing given thickness, or nothing */
-function setOff(M,art){if(M.offA===art)return;M.offA=art;M.alpha=undefined;
+export function setOff(M,art){if(M.offA===art)return;M.offA=art;M.alpha=undefined;
   if(M.offG){M.offG.parent.remove(M.offG);M.offG.traverse(o=>{if(o.isInstancedMesh){o.material.dispose();o.dispose()}});M.offG=null}
   // beside a shield the second weapon is a sword, so it goes in the right hand
   if(!art||!M.armL)return;const g=new Group();(M.wpn==='shield'?M.hdR||M.armR:M.hdL||M.armL).add(g);M.offG=g;let v=HULL.get(art);if(!v){v=extrudeVoxels(art);HULL.set(art,v)}g.add(voxMesh(null,v))}
-function setWeapon(M,w,wc,art){
+export function setWeapon(M,w,wc,art){
   if(M.wpn===w&&M.wpnC===wc&&M.wpnA===art)return;M.wpn=w;M.wpnC=wc;M.wpnA=art;M.alpha=undefined;
   if(M.wpnG){M.wpnG.parent.remove(M.wpnG);M.wpnG.traverse(o=>{if(o.isMesh&&o.geometry!==VOXGEO&&!o.geometry.userData.keep)o.geometry.dispose();if(o.isInstancedMesh){o.material.dispose();o.dispose()}})}
   if(M.wpnG&&M.wpnG.userData.spare)M.wpnG.userData.mat.dispose();M.wpnG=null;
@@ -548,15 +549,15 @@ const keyAt=(arr,q)=>{const u=Math.max(0,Math.min(4,q*5-.5)),i=Math.min(3,Math.f
    card's detail; at .5 the face, clothes, trims and weapon still read, darker and violet (owner request 2026-12-10:
    doubles on par with the bodies you play). Glowing parts turn violet instead of going dark. */
 const SMOKE=new Color(0x1c0d2c),SHADE_GLOW=new Color(0x8a4ad8),SHADE_TINT={body:.5,glow:.45},EYE_X=11.6;
-function darken(M){if(M.smoked&&M.smokeW===M.wpnG)return;
+export function darken(M){if(M.smoked&&M.smokeW===M.wpnG)return;
   if(!M.smoked&&M.head)for(const s of [1,-1]){const e=new Mesh(flipBox(1.4,3.4,2.4),glowChar(0xd09aff));e.position.set(EYE_X,s*4.3,6.6);e.material.userData.smoked=1;e.dispose=()=>e.geometry.dispose();M.head.add(e);(M.vmeshes||(M.vmeshes=[])).push(e)}
   M.smoked=1;M.smokeW=M.wpnG;M.flash=undefined;M.root.traverse(o=>{const m=o.isMesh&&o.material;if(!m||m.userData.smoked||!m.color)return;m.userData.smoked=1;m.color.lerp(SMOKE,SHADE_TINT.body);if(m.userData.base)m.userData.base.lerp(SHADE_GLOW,SHADE_TINT.glow)})}
-function setAlpha(M,a){if(M.alpha===a)return;M.alpha=a;const on=a<.99;M.root.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(m.userData.solid===undefined)m.userData.solid=!m.transparent;if(!m.userData.solid)return;m.transparent=on;m.opacity=a;m.depthWrite=!on;m.needsUpdate=true})}
+export function setAlpha(M,a){if(M.alpha===a)return;M.alpha=a;const on=a<.99;M.root.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(m.userData.solid===undefined)m.userData.solid=!m.transparent;if(!m.userData.solid)return;m.transparent=on;m.opacity=a;m.depthWrite=!on;m.needsUpdate=true})}
 /* the dodge roll: one full front flip over the dodge (u 0..1), eased so it tucks in and lands, lifted up to 6 at the top */
 /* The roll starts at full speed and eases out (the dash does the same); tuck: 0 to 1, how far arms, legs and head are pulled in */
 const vxRoll=u=>{const q=Math.max(0,Math.min(1,u)),e=1-Math.pow(1-q,2.1);return{tilt:Math.PI*2*e,lift:Math.sin(Math.min(1,q*1.15)*Math.PI)*9,tuck:Math.min(1,Math.sin(q*Math.PI)*1.5)}};
 /* height over a water border while jumping it (h.jump 0 to 1), the same for every body: heroes, minions, people, forms */
-const JUMP_H=24,jumpZ=h=>h.jump>=0?Math.sin(Math.min(1,h.jump)*Math.PI)*JUMP_H:0;
+export const JUMP_H=24,jumpZ=h=>h.jump>=0?Math.sin(Math.min(1,h.jump)*Math.PI)*JUMP_H:0;
 /* Where a body's feet go (GROUND, set by land.js): on the ground as it rises and dips, on a bridge's deck, and in water
    down at the surface (which lies a fifth of a cliff below the ground, owner 2026-12-08) and sunk to wading depth (sink,
    only while h.sink says the rules make it wade). Across a shore jump, and for a moment after, it eases from one height to
@@ -745,7 +746,7 @@ function poseSit(M,h,t){const k=h.sit*h.sit*(3-2*h.sit),q=(h.still?0:t)+(M.phase
   M.legL.rotation.y=mix(M.legL.rotation.y,-1.12-.3*sw*s);M.legR.rotation.y=mix(M.legR.rotation.y,-1.12+.3*sw*Math.sin(q*3.1+.25)-.2*tap*Math.max(0,Math.sin(q*7)));if(M.legZ!==undefined){M.legL.position.z=mix(M.legL.position.z,M.legZ);M.legR.position.z=mix(M.legR.position.z,M.legZ)}
   M.body.rotation.y=mix(M.body.rotation.y,-.09+.012*Math.sin(q*1.7));if(M.armL){M.armL.rotation.set(mix(M.armL.rotation.x,.06),mix(M.armL.rotation.y,-.62+.02*Math.sin(q*1.7)),mix(M.armL.rotation.z,0));M.armR.rotation.set(mix(M.armR.rotation.x,-.06),mix(M.armR.rotation.y,-.62+.02*Math.sin(q*1.7)),mix(M.armR.rotation.z,0))}
   if(M.head&&h.hy===undefined)M.head.rotation.z+=k*.28*(up(.2,.34)-up(.56,.7))}
-function poseDomeFlash(M,h,t){
+export function poseDomeFlash(M,h,t){
   // Aegis: a golden dome around the Guardian while it soaks damage (Soul Anvil uses ember orange)
   if(h.dome){if(!M.dome){M.dome=new Mesh(DOME_GEO,new MeshBasicMaterial({color:h.dome.col,transparent:true,opacity:.2,depthWrite:false,side:2}));M.dome.add(new Mesh(DOME_GEO,new MeshBasicMaterial({color:h.dome.col,wireframe:true,transparent:true,opacity:.55,depthWrite:false})));M.root.add(M.dome)}
     M.dome.visible=true;M.dome.material.color.setHex(h.dome.col);M.dome.children[0].material.color.setHex(h.dome.col);const r=h.dome.r/(h.size||1);M.dome.scale.set(r,r,r*.75);M.dome.material.opacity=.1+.05*Math.sin(t*4);M.dome.children[0].material.opacity=.45+.2*Math.sin(t*4)}else if(M.dome)M.dome.visible=false;
@@ -875,12 +876,13 @@ export function createPreview(){
 /* for test-three.mjs: build a model and pose it without a scene */
 export const VX_POSE_TEST={poseHero,detectiveModel,rigModel,weaponModel,wolfModel,ghostWolfModel,pvHall};
 /* Models are kept per kind (detective, wolf, or a rig name) and reused from frame to frame */
-export function createHeroes(root){
-  const pool=new Map(),owner=new Map(),tops=new Map();let n=0,fr=0;
+/* own: the bodies of the world itself, where the smooth ones (fighter.js) take the place of those three; every other picture keeps the block bodies */
+export function createHeroes(root,own=false){
+  const pool=new Map(),smTop=new Map(),smooth=h=>own&&!!h.sm&&!h.fp&&needSmooth(h.sm.id),owner=new Map(),tops=new Map();let n=0,fr=0;
   /* bodies (not weapons, houses or props) are built light in the light voxel view (LITE in joined.js), under a key of their own */
-  const isBody=h=>h.kind!=='beast'&&h.kind!=='fence'&&h.kind!=='wpn'&&h.kind!=='house'&&h.kind!=='tower'&&h.kind!=='bunk'&&h.kind!=='prop',keyOf=h=>h.kind==='beast'?beastKey(h):(h.key||h.kind||'det')+(LITE.on&&isBody(h)?'~lite':'');
+  const isBody=h=>h.kind!=='beast'&&h.kind!=='fence'&&h.kind!=='wpn'&&h.kind!=='house'&&h.kind!=='tower'&&h.kind!=='bunk'&&h.kind!=='prop',keyOf=h=>smooth(h)?'smooth:'+h.sm.id+(h.of?'~g':''):h.kind==='beast'?beastKey(h):(h.key||h.kind||'det')+(LITE.on&&isBody(h)?'~lite':'');
   const build=h=>{LITE.now=LITE.on&&isBody(h);try{return make(h)}finally{LITE.now=false}};
-  const make=h=>{const M=h.kind==='fence'?fenceModel(h.stage,h.end):h.kind==='beast'?animalModel(h.beast,lookOf(h.beast,h.v,h.seed)):h.kind==='wpn'?h.key==='wpn:bow'?bowLoot():weaponModel(h.wart):h.kind==='house'?houseModel(h.fac,h.w):h.kind==='tower'?towerModel(h.fac,h.lone!==false):h.kind==='bunk'?barracksModel(h.fac,!!h.fur):h.kind==='prop'?propModel(h.prop,h.cols):h.kind==='form'?formModel():h.kind==='wolf'?wolfModel():h.kind==='gwolf'?ghostWolfModel():h.kind==='boss'?bossModel(h.art):h.kind==='rig'||h.kind==='det'&&HEROES.Detective&&h.spec?rigModel(h.spec||{},h.name||'Detective',h.art):detectiveModel(h.art);M.phase=(n++)*1.7;root.add(M.root);
+  const make=h=>{if(smooth(h)){const M=smoothBody(h.sm.id);root.add(M.root);return M}const M=h.kind==='fence'?fenceModel(h.stage,h.end):h.kind==='beast'?animalModel(h.beast,lookOf(h.beast,h.v,h.seed)):h.kind==='wpn'?h.key==='wpn:bow'?bowLoot():weaponModel(h.wart):h.kind==='house'?houseModel(h.fac,h.w):h.kind==='tower'?towerModel(h.fac,h.lone!==false):h.kind==='bunk'?barracksModel(h.fac,!!h.fur):h.kind==='prop'?propModel(h.prop,h.cols):h.kind==='form'?formModel():h.kind==='wolf'?wolfModel():h.kind==='gwolf'?ghostWolfModel():h.kind==='boss'?bossModel(h.art):h.kind==='rig'||h.kind==='det'&&HEROES.Detective&&h.spec?rigModel(h.spec||{},h.name||'Detective',h.art):detectiveModel(h.art);M.phase=(n++)*1.7;root.add(M.root);
     // bodies (not weapons, houses or props) are drawn after the scenery, with a gold copy of each part drawn just before
     // them where scenery stands in front (the x-ray); only players show it, and only scenery can set it off
     if(h.kind!=='beast'&&h.kind!=='fence'&&h.kind!=='wpn'&&h.kind!=='house'&&h.kind!=='tower'&&h.kind!=='bunk'&&h.kind!=='prop'){M.chr=true;M.xrs=[];const parts=[];M.root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.nomark&&!o.userData.xr)parts.push(o)});
@@ -895,25 +897,27 @@ export function createHeroes(root){
        lod (third person only): {x,y: the camera's spot; r: heads farther than this have half the blocks; far: bodies farther than this are one piece} */
     update(list,t,lod,pv){fr++;PVW.on=!!(lod||pv);let made=0;const keep=new Map();built=0;far.begin();readNext();
       for(const h of list){/* how fine its weapon is (GRID in weapons.js) */const d=lod?Math.hypot(h.x-lod.x,h.y-lod.y):0;h.wq=pv||h.fp?0:LITE.on?2:!lod?1:d<FAR_AT[0]?0:d<FAR_AT[1]?1:2}
-      if(lod&&lod.far){const rest=[];for(const h of list){const an=farPose(h);if(!an||Math.hypot(h.x-lod.x,h.y-lod.y)<lod.far||!(far.draw(h,keyOf(h),an,feet(h),h.size||HERO_SIZE)||built>=3&&!owner.has(h.uid)))rest.push(h)}list=rest}
+      if(lod&&lod.far){const rest=[];for(const h of list){const an=smooth(h)?null:farPose(h);if(!an||Math.hypot(h.x-lod.x,h.y-lod.y)<lod.far||!(far.draw(h,keyOf(h),an,feet(h),h.size||HERO_SIZE)||built>=3&&!owner.has(h.uid)))rest.push(h)}list=rest}
       for(const h of list)if(h.uid){const M=owner.get(h.uid);if(M&&M.key===keyOf(h)&&M.used!==fr){M.used=fr;keep.set(h,M)}}
       for(const h of list){const key=keyOf(h),arr=pool.get(key)||(pool.set(key,[]),pool.get(key));let M=keep.get(h);
         if(!M){M=arr.find(m=>m.used!==fr);if(!M){
             // someone coming near needs a full body: two new ones a frame at most, the others stay in one piece a moment longer
-            const an=lod&&lod.far&&built>=2&&farPose(h);if(an&&far.has(h,key)&&far.draw(h,key,an,feet(h),h.size||HERO_SIZE,false))continue;built++;M=make1(h,key,arr)}
-          M.used=fr;M.rival=!!(h.foe||h.riv);/* an opponent behind cover stays hidden */if(M.uid!==h.uid){owner.delete(M.uid);M.uid=h.uid;M.lt=undefined;if(h.uid)owner.set(h.uid,M)}}
-        M.root.visible=true;poseHero(M,h,t);if(M.vox&&(lod||M.lo)){const far=!!lod&&Math.hypot(h.x-lod.x,h.y-lod.y)>lod.r;M.lo=far;made+=lodHead(M,far,made<2)}}
+            const an=lod&&lod.far&&built>=2&&!smooth(h)&&farPose(h);if(an&&far.has(h,key)&&far.draw(h,key,an,feet(h),h.size||HERO_SIZE,false))continue;built++;M=make1(h,key,arr)}
+          M.used=fr;M.rival=!!(h.foe||h.riv);/* an opponent behind cover stays hidden */if(M.uid!==h.uid||h.uid&&owner.get(h.uid)!==M/* another body of the same hero had the name in between (first person, the smooth bodies) */){if(owner.get(M.uid)===M)owner.delete(M.uid);M.uid=h.uid;M.lt=undefined;if(h.uid)owner.set(h.uid,M)}}
+        M.root.visible=true;if(M.smooth){try{const src=h.of&&owner.get(h.of);poseSmooth(M,h,t,src&&src.smooth===M.smooth&&src.used===fr?src:null,!!lod&&Math.hypot(h.x-lod.x,h.y-lod.y)>lod.r);smTop.set(h.key,M.f.top*U1)}catch(e){smoothFail(M.smooth,e);M.root.visible=false}continue}poseHero(M,h,t);if(M.vox&&(lod||M.lo)){const far=!!lod&&Math.hypot(h.x-lod.x,h.y-lod.y)>lod.r;M.lo=far;made+=lodHead(M,far,made<2)}}
       far.end();pool.forEach(arr=>{for(const M of arr)if(M.used!==fr)M.root.visible=false})},
     farInfo:()=>far.stats(),
     /* where a point of somebody's weapon was in the last picture (weapons.js) */
-    tip:(uid,name)=>{const M=owner.get(uid);return M&&M.used>=fr-1&&M.root.visible?tipOf(M,name):null},
+    tip:(uid,name)=>{const M=owner.get(uid);return M&&M.used>=fr-1&&M.root.visible?tipOf(M,name)||(M.smooth?smoothTip(M):null):null},
     body:uid=>owner.get(uid),
     /* the near bodies drawn in the last picture */
     shown(){const l=[];pool.forEach(arr=>{for(const M of arr)if(M.used===fr)l.push(M)});return l},
     /* the x-ray (gold through scenery) for players' bodies; on: false turns it off everywhere */
     xray(on){let n=0;pool.forEach(arr=>{for(const M of arr){if(!M.chr)continue;const w=on&&M.used===fr&&!M.abed&&!M.rival&&!!M.uid&&String(M.uid)[0]==='p';if(w)n++;if(M.xron!==w){M.xron=w;for(const x of M.xrs)x.visible=w}}});return n},
     /* how high a body's head reaches, hats and horns included (at size 1), once it has been built */
-    top:key=>tops.get(key),
+    top:key=>smTop.get(key)||tops.get(key),
+    /* the smooth bodies are switched off: their memory goes back */
+    dropSmooth(){for(const [k,arr] of pool)if(k.startsWith('smooth:')){for(const M of arr){if(owner.get(M.uid)===M)owner.delete(M.uid);root.remove(M.root);M.dispose()}pool.delete(k)}smTop.clear()},
     dispose(){far.dispose();pool.forEach(arr=>arr.forEach(M=>{root.remove(M.root);M.dispose()}))}
   };
 }

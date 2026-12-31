@@ -1,0 +1,88 @@
+/* The smooth bodies in a match (owner 2026-12-31): three/smooth/smooth-fighter.js is the owner's script as it came and moves the body; this file stands it in the voxel world
+   among the block bodies (createHeroes in voxel.js) and, for Classic 2D and Pixel 3D, draws it with a small renderer of its own, beside the riders' (riders.js).
+   A record has sm: {id, now} only when src/smooth.js wants the new body (smNow there turns the game's fields into now). Here: how fast it goes and which way, where it stands,
+   what it holds, its level's colour, the flash, the shadow double and the outline.
+   Until its files are read, and if anything goes wrong, needSmooth says no and the body of before is drawn. */
+import {Camera,ColorManagement,DirectionalLight,Group,HemisphereLight,LinearSRGBColorSpace,Matrix4,MeshLambertMaterial,Plane,Scene,SkinnedMesh,Vector3,WebGLRenderer} from '../vendor/three.module.js';
+import {SMOOTH_THREE} from './smooth.js';
+import {SmoothFighters} from './smooth/smooth-fighter.js';
+import {markChar,setFoe,LITE} from './joined.js';
+import {LEVELS,dress} from './levels.js';
+import {arm} from './weapons.js';
+import {BAKE_LIGHT} from './cards.js';
+import {setWeapon,setOff,setAlpha,darken,footZ,jumpZ,poseDomeFlash,XRAY_MAT} from './voxel.js';
+
+/* U: units a metre at full size. FULL: the size of a hero. LIT: its own light. HIP: how high a block body's seat is over its feet, for which the game's seats are made */
+export const U1=40/1.55;// units a metre at size 1
+const U=40,FULL=1.55,LIT=.34,HIP=20,AGAIN=60;
+let SET=null,GET=null;const AT=new Map();
+/* {match: smooth-match.json, bytes(file): a promise of its bytes} */
+export function smoothBodies(o){SET=new SmoothFighters(SMOOTH_THREE,{match:o.match,material:skin});GET=o.bytes;AT.clear()}
+/* true: this body can be drawn now. The first time it is asked for, its two files are fetched; after a failure again a minute later */
+export function needSmooth(id){if(!SET||!SET.match[id])return false;const s=AT.get(id);if(s==='ready')return true;if(s==='loading'||s==='bad'||s&&performance.now()-s<AGAIN*1000)return false;AT.set(id,'loading');const mine=SET;
+  mine.load(id,GET).then(M=>{if(SET!==mine)return;for(const k of ['big','small'])ready(M[k].geometry);AT.set(id,'ready')}).catch(e=>{if(SET===mine){AT.set(id,performance.now());console.warn('Smooth body not loaded: '+id,e)}});return false}
+export const smoothFail=(id,e)=>{if(AT.get(id)!=='bad')console.warn('Smooth body off: '+id,e);AT.set(id,'bad')};
+/* the colours in the points are linear, as in every .glb; the game's shaders take them as they are seen. And the game's cameras see everything mirrored (flipBox in joined.js), so the
+   corners of each triangle go round the other way: otherwise only the inside of the body shows */
+function ready(g){const a=g.attributes.color,ix=g.index;if(!a||g.userData.seen)return;g.userData.seen=1;for(let i=0,I=ix.array;i<I.length;i+=3){const q=I[i+1];I[i+1]=I[i+2];I[i+2]=q}ix.needsUpdate=true;const A=a.array,top=A instanceof Uint16Array?65535:A instanceof Uint8Array?255:1;for(let i=0;i<A.length;i++){if(i%4===3)continue;const v=A[i]/top,s=v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055;A[i]=top===1?s:Math.round(s*top)}a.needsUpdate=true}
+function skin(){const m=new MeshLambertMaterial({vertexColors:true});m.userData.solid=false;m.userData.smoked=1;/* setAlpha and darken leave it to look() */
+  m.onBeforeCompile=sh=>{markChar(m,sh);sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance+=diffuseColor.rgb*'+LIT+';')};return m}
+
+/* where a block weapon goes: its own axes (x ahead, y to the side, z up the arm) in the axes of the hand. blade: along f.hand; gun: along f.barrel, also for a bow; left: the shield
+   on the other arm. The third one is turned round, because the body is mirrored and the weapon must not be */
+const V=(x,y,z)=>new Vector3(x,y,z),K1=FULL/U,FIST=V(1,0,-13.8),MOUNT={blade:[V(0,0,1),V(1,0,0),V(0,-1,0)],gun:[V(0,1,0),V(-1,0,0),V(0,0,-1)],left:[V(0,0,1),V(-1,0,0),V(0,1,0)]};
+const mount=k=>{const g=new Group(),m=new Matrix4().makeBasis(...MOUNT[k].map(v=>v.clone().multiplyScalar(K1)));m.setPosition(FIST.clone().applyMatrix4(m).negate());g.matrixAutoUpdate=false;g.matrix.copy(m);return g};
+const GUNS=new Set(['shoot','bow']);
+
+/* one body. flat: for the pictures of Classic 2D and Pixel 3D */
+export function smoothBody(id,flat){const f=SET.make(id,{small:true,mirror:true,hide:flat?/^shard/:undefined}),root=new Group(),tip=new Group(),turn=new Group(),up=new Group();turn.rotation.z=Math.PI/2;up.rotation.x=Math.PI/2;f.root.scale.setScalar(1/K1);
+  up.add(f.root);turn.add(up);tip.add(turn);root.add(tip);const M={root,tip,f,smooth:id,flat:!!flat,chr:!flat,xrs:[],mats:new Map(),vmats:[],now:{},hn:0,hitWas:0,armR:mount('blade'),gun:mount('gun'),armL:mount('left')};
+  M.blade=M.armR;f.hand.add(M.blade);f.barrel.add(M.gun);if(f.arms[0])f.arms[0].add(M.armL);M.dispose=()=>{setWeapon(M,'none',undefined,null);setOff(M,null);f.free()};sized(M);return M}
+/* after a change of size: shadow, drawing order and the gold copy that shows through scenery */
+function sized(M){for(const k in M.f.bodies){const m=M.f.bodies[k].mesh;if(m.userData.done)continue;m.userData.done=1;m.castShadow=true;m.renderOrder=10;m.frustumCulled=!M.flat;M.foe=undefined;if(M.flat)m.material.userData.mark={value:1};
+    else{const x=new SkinnedMesh(m.geometry,XRAY_MAT);x.bind(m.skeleton,new Matrix4());x.boundingSphere=m.boundingSphere;x.renderOrder=5;x.userData.xr=1;x.visible=false;m.add(x);M.xrs.push(x);M.xron=undefined}}}
+const small=(M,on)=>{if(M.f.small!==on){M.f.small=on;sized(M)}};
+
+/* the game's record into one step of the body */
+export function driveSmooth(M,h,t){const s=h.sm,N=M.now,dt=M.lt===undefined?0:Math.max(0,Math.min(.1,t-M.lt)),K=U*(h.size||FULL)/FULL;if(M.lt===undefined){M.vx=M.vy=0;M.px=h.x;M.py=h.y;M.hitWas=h.hit||0}M.lt=t;
+  if(dt>0){let dx=h.x-M.px,dy=h.y-M.py;if(dx*dx+dy*dy>200*200)dx=dy=0;const k=1-Math.exp(-dt*14);M.vx+=(dx/dt-M.vx)*k;M.vy+=(dy/dt-M.vy)*k;M.px=h.x;M.py=h.y}
+  if((h.hit||0)>M.hitWas+.01)M.hn++;M.hitWas=h.hit||0;for(const k in N)delete N[k];Object.assign(N,s.now);N.hurt=M.hn;const v=Math.hypot(M.vx,M.vy);N.speed=N.moving?v/K:0;N.way=v>6?Math.atan2(M.vy,M.vx)-(h.face||0):0;
+  if(N.bare!==undefined||M.bared){M.loose=M.loose||M.f.names.map((n,i)=>/^shard/.test(n)?i:-1).filter(i=>i>=0);M.keep=M.keep||M.f.never;M.bared=!!N.bare;M.f.never=N.bare?M.loose:M.keep}
+  M.f.step(dt,N)}
+function held(M,h){const N=M.now,other=N.hold==='other'&&!!(h.wart||h.weapon==='bow'),gun=GUNS.has(h.mk);if(other){M.armR=gun?M.gun:M.blade;if(M.wpnG&&M.wasGun!==gun)setWeapon(M,'none',undefined,null);M.wasGun=gun}
+  setWeapon(M,other?h.weapon:'none',other?h.wc:undefined,other?h.wart:null);setOff(M,other&&h.offArt||null);return other}
+function looks(M,h,fade){const l=M.now.hold==='own'&&h.wl>0&&LEVELS[h.wl],f=h.hit>0?Math.min(.9,h.hit*4):0;M.f.look({flash:f,dark:h.shade?.8:0,fade,tint:l?l.r[1]:null,shine:l?.04+.03*h.wl:0});return f}
+/* lying: the game's own tipping over (0 to 1), on the back, its middle where it stood */
+const lay=(M,h)=>{const k=h.sm.now.lies||0;M.tip.rotation.y=-k*Math.PI/2;M.tip.position.set(k*24,0,k*7)};
+
+/* how high a leap inside a move goes, in metres: a cartwheel, a flip, the shot in the air. The jump of the game itself is lifted by the game */
+export function leap(f){const a=f.act&&!f.act.over?f.act:f.rising?{clip:f.info.getUp,t:f.rising.t}:null,m=a&&f.info.moves[a.clip];if(!m||!m.rise||!m.air||m.air[1]<=a.t||a.t<=m.air[0])return 0;const k=(a.t-m.air[0])/(m.air[1]-m.air[0]);return 4*m.rise*k*(1-k)}
+/* the voxel world. from: the body whose afterimage this is; far: draw the small one */
+export function poseSmooth(M,h,t,from,far){const fade=h.ghost||((h.blink?.5:1)*(h.stealth?.3:1));small(M,!!(far||from||LITE.on));
+  if(from){M.f.pose.set(from.f.pose);M.f.write();M.now.hold=from.now.hold}else driveSmooth(M,h,t);
+  const N=h.sm.now,sz=h.size||FULL,k=sz/FULL,I=M.f.info,seat=N.ride?I.seats.Ride:N.sit?I.seats.Sit:null,water=N.water?(N.moving?I.moves.Swim:I.moves.Tread).water*U*k:12;M.wet=M.wet===undefined||!N.water?water:M.wet+(water-M.wet)*.12;
+  M.up=from?from.up||0:leap(M.f)*U*k;M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+M.up+footZ(h,M,t,N.water?M.wet:12)+jumpZ(h)-(h.rise!==undefined&&h.rise<1?(1-h.rise)*60:0)+(seat===null?0:(HIP-seat*U)*k*(N.sit?h.sit>0?h.sit:1:1)));
+  M.root.rotation.z=h.face;M.root.scale.setScalar(sz);lay(M,h);M.abed=h.sleep?1:0;
+  looks(M,h,fade);if(held(M,h)){arm(M,h,t,XRAY_MAT);if(h.wl>0||M.lvK)dress(M,h,t)}else if(M.lvK)dress(M,{...h,wl:0},t);
+  if(h.shade)darken(M);if(M.foe!==!!h.foe||M.foeW!==M.wpnG){M.foe=!!h.foe;M.foeW=M.wpnG;setFoe(M,M.foe)}
+  setAlpha(M,fade);poseDomeFlash(M,h,t)}
+/* where a shot starts: the point of what is in the hand */
+export function smoothTip(M){if(M.now.hold!=='own')return null;return M.f.tip(new Vector3())}
+
+/* The flat styles. draw(key,h,t,{cut}) poses the body of that key and draws it on the canvas, BOX units wide and high with its feet at (BOX.x, BOX.y); cut: nothing under this height; seatAt: how high the seat is */
+export const BOX={w:176,h:176,x:88,y:132};
+export function createSmoothPainter(px=2){ColorManagement.enabled=false;const canvas=document.createElement('canvas');canvas.width=BOX.w*px;canvas.height=BOX.h*px;
+  const r=new WebGLRenderer({canvas,alpha:true,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:true,powerPreference:'low-power',stencil:false});r.outputColorSpace=LinearSRGBColorSpace;r.setPixelRatio(1);r.setSize(BOX.w*px,BOX.h*px,false);r.setClearColor(0,0);
+  const scene=new Scene(),cam=new Camera(),plane=new Plane(new Vector3(0,0,1),1e4),hemi=new HemisphereLight(BAKE_LIGHT.sky,BAKE_LIGHT.ground,BAKE_LIGHT.hemi*1.25),sun=new DirectionalLight(0xffffff,BAKE_LIGHT.sun);r.clippingPlanes=[plane];cam.matrixAutoUpdate=false;cam.matrixWorldAutoUpdate=false;sun.position.set(-.5,.9,1.3);scene.add(hemi,sun);
+  const R=1000,cx=BOX.w/2-BOX.x,cy=BOX.h/2-BOX.y;cam.projectionMatrix.set(2/BOX.w,0,0,-2*cx/BOX.w, 0,-2/BOX.h,2/BOX.h,2*cy/BOX.h, 0,-1/R,-.01/R,0, 0,0,0,1);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+  const pool=new Map();let swept=0;
+  return{canvas,
+    draw(key,h,t,cut=0,seatAt=cut){let M=pool.get(key);if(M&&M.smooth!==h.sm.id){free(M);M=null}if(!M){M=smoothBody(h.sm.id,true);pool.set(key,M)}
+      driveSmooth(M,h,t);const N=h.sm.now,I=M.f.info,k=(h.size||FULL)/FULL,seat=N.ride?I.seats.Ride:N.sit?I.seats.Sit:null,water=N.water?(N.moving?I.moves.Swim:I.moves.Tread).water:0;
+      M.root.position.set(0,0,N.water?cut-water*U*k:seat===null?leap(M.f)*U*k:seatAt+3-seat*U*k);M.root.rotation.z=h.face||0;M.root.scale.setScalar(h.size||FULL);lay(M,h);looks(M,h,1);held(M,h);if(h.shade)darken(M);
+      if(M.wpnG&&M.foeW!==M.wpnG){M.foeW=M.wpnG;M.root.traverse(o=>{if(o.isMesh)(o.material.userData.mark||(o.material.userData.mark={})).value=1})}
+      plane.constant=cut>0?-cut:1e4;for(const q of pool.values())q.root.visible=q===M;if(!M.root.parent)scene.add(M.root);M.seen=t;r.render(scene,cam);
+      if(t<swept||t-swept>5){swept=t;for(const [n,q] of pool)if(!(t-q.seen<5)){free(q);pool.delete(n)}}return canvas},
+    size:()=>pool.size,
+    dispose(){for(const M of pool.values())free(M);pool.clear();r.dispose();r.forceContextLoss()}};
+  function free(M){scene.remove(M.root);M.dispose()}}

@@ -36,6 +36,8 @@ import {createPieces} from './pieces.js';
 import {createPerks} from './perks.js';
 import {setArsenal,arsenal} from './weapons.js';
 export {FLU,standMove};
+export {createSmoothShow,SmoothSounds,SMOOTH_THREE,smoothModel} from './smooth.js';
+export {smoothBodies,needSmooth,createSmoothPainter,BOX as SMOOTH_BOX} from './fighter.js';
 export {parseRig,createRiderPainter,RIDER_EYE,FP_ARM,SPLIT as RIDER_SPLIT} from './riders.js';
 import {Group,MeshLambertMaterial} from '../vendor/three.module.js';
 export {DAYRIM64,buildLut,nearest,lutLookup} from './palette.js';
@@ -86,7 +88,7 @@ export function createWorld(canvas){
   const underSize=[0,0],under=new Mesh(underGeo,underMat);under.frustumCulled=false;under.renderOrder=1;scene.add(under);
   let vegAt=null,water=null,theme=STAGE_THEMES[0],lastSt=null,vox=null,voxOn=false,voxLight=false;
   // voxel preview: block stage built on demand, block heroes
-  const heroRoot=new Group();scene.add(heroRoot);const heroes=createHeroes(heroRoot),dyn=createDynBlocks(heroRoot),riders=createRiders(heroRoot);
+  const heroRoot=new Group();scene.add(heroRoot);const heroes=createHeroes(heroRoot,true),dyn=createDynBlocks(heroRoot),riders=createRiders(heroRoot);
   // foreground clumps (follow camera only, A3): branches in forests, tall grass elsewhere, standing just below the bottom edge
   const wetSeen=new Map(),splashAt=new Map(),wSky=new Color(),wSun=new Color(),skyHor=new Color(),wSkyL=new Color();let skyUp=false;
   const fg=new Group();scene.add(fg);const fgBox=new BoxGeometry(1,1,1),fgLeaf=new MeshLambertMaterial({color:0x1a2a18,side:2}),fgLeaf2=new MeshLambertMaterial({color:0x22341e,side:2}),fgLeaf3=new MeshLambertMaterial({color:0x2a4024,side:2}),fgGrass=new MeshLambertMaterial({color:0x3a5a2a,side:2}),fgGrass2=new MeshLambertMaterial({color:0x4a6a32,side:2}),fgStem=new MeshLambertMaterial({color:0x1c1610,side:2}),fgSlots=[];
@@ -160,7 +162,7 @@ export function createWorld(canvas){
     fires:a=>fires.load(a),fireInfo:()=>fires.info(),
     /* the owner's furniture, plants, rocks and insects (pieces.js): where their files are, told once per layer; roomReady: those of the house are all there */
     /* the owner's weapons (weapons.js): where their files are and whose they are; tip: where a point of somebody's weapon was in the last picture */
-    arsenal:a=>setArsenal(a),arsenalInfo:()=>arsenal(),tip:(uid,name)=>heroes.tip(uid,name),body:uid=>heroes.body(uid),
+    arsenal:a=>setArsenal(a),arsenalInfo:()=>arsenal(),tip:(uid,name)=>heroes.tip(uid,name),body:uid=>heroes.body(uid),dropSmooth:()=>heroes.dropSmooth(),
     perks:a=>perks.load(a),perkInfo:()=>perks.info(),
     pieces:a=>pieces.load(a),pieceInfo:()=>pieces.info(),roomReady:()=>pieces.room(),
     debug:()=>({scene,vox,light,heroRoot,renderer,pieces}),

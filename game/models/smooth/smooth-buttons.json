@@ -1,0 +1,894 @@
+{
+ "about": "Every button of the smooth heroes, in the order of the Dayrim Heroes page. The id for stage.press() is the hero's id + \".\" + the button's id, such as falcon-ex.Storm. loop = goes on until another button is pressed. seconds = from the press until the hero is back in their stance or idle, or the length of one round. clips = the clips in the model that it plays from rest. hello = the button that is the hero's own hello. game = the name that this hero has in the game's moves.js and idle.js. accent = the colour of the buttons on the page.",
+ "casts": [
+  {
+   "id": "falcon-ex",
+   "name": "Falcon EX",
+   "hello": "Storm",
+   "game": "Patriot",
+   "accent": "#58d3ff",
+   "picture": "falcon-ex.jpg",
+   "groups": [
+    {
+     "title": "Move",
+     "buttons": [
+      {
+       "id": "Stance",
+       "label": "Stance",
+       "loop": true,
+       "seconds": 1.6,
+       "sees": "Both gauntlets on, turbines spinning",
+       "clips": [
+        "FightStance"
+       ]
+      },
+      {
+       "id": "Idle",
+       "label": "Idle",
+       "loop": true,
+       "seconds": 4,
+       "sees": "Gauntlets off, standing by",
+       "clips": [
+        "Holster",
+        "Idle"
+       ]
+      },
+      {
+       "id": "Walk",
+       "label": "Walk",
+       "loop": true,
+       "seconds": 0.96,
+       "sees": "Walks at ease, the cape behind him, 0.61 m/s",
+       "clips": [
+        "Walk"
+       ]
+      },
+      {
+       "id": "Run",
+       "label": "Run",
+       "loop": true,
+       "seconds": 0.65,
+       "sees": "Runs flat out with the wind streaming past, 3.5 m/s",
+       "clips": [
+        "Run"
+       ]
+      },
+      {
+       "id": "Dodge",
+       "label": "Dash",
+       "loop": false,
+       "seconds": 0.55,
+       "sees": "A dash on a burst of wind",
+       "clips": [
+        "Dodge"
+       ]
+      },
+      {
+       "id": "Jump",
+       "label": "Jump",
+       "loop": false,
+       "seconds": 1.13,
+       "sees": "Up and down on the spot",
+       "clips": [
+        "Jump"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Fight",
+     "buttons": [
+      {
+       "id": "Punch",
+       "label": "Punch",
+       "loop": false,
+       "seconds": 0.85,
+       "sees": "Wind punch, right and left in turn. Pressed again at once: the kick, then the clap",
+       "clips": [
+        "Attack"
+       ]
+      },
+      {
+       "id": "Feathers",
+       "label": "Hold blue",
+       "loop": false,
+       "seconds": 2.05,
+       "sees": "Gathers wind a moment, then two wind feathers",
+       "clips": [
+        "Charge",
+        "ChargeHold",
+        "HeldBlue"
+       ]
+      },
+      {
+       "id": "Blade",
+       "label": "Hold green",
+       "loop": false,
+       "seconds": 3,
+       "sees": "Gathers wind longer, then a flat wind blade",
+       "clips": [
+        "Charge",
+        "ChargeHold",
+        "HeldGreen"
+       ]
+      },
+      {
+       "id": "Tornado",
+       "label": "Hold red",
+       "loop": false,
+       "seconds": 5.47,
+       "sees": "Gathers wind to the end, then a small tornado",
+       "clips": [
+        "Charge",
+        "ChargeHold",
+        "HeldRed"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Ability",
+     "buttons": [
+      {
+       "id": "Dive",
+       "label": "Falcon Dive",
+       "loop": false,
+       "seconds": 4.43,
+       "sees": "Up, then three dives. The last one lands in a ring of wind",
+       "clips": [
+        "DiveUp",
+        "DiveHover",
+        "Dive",
+        "Dive",
+        "DiveLast"
+       ]
+      },
+      {
+       "id": "Storm",
+       "label": "Falcon storm",
+       "loop": false,
+       "seconds": 1.92,
+       "sees": "His ultimate: a storm all round him",
+       "clips": [
+        "Ultimate"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "React",
+     "buttons": [
+      {
+       "id": "Hit",
+       "label": "Take a hit",
+       "loop": false,
+       "seconds": 0.43,
+       "sees": "Rocks back and stays up",
+       "clips": [
+        "Hit"
+       ]
+      },
+      {
+       "id": "Fall",
+       "label": "Go down",
+       "loop": true,
+       "seconds": 2.6,
+       "sees": "Down on one knee, waiting for help, until another button is pressed",
+       "clips": [
+        "Downed",
+        "DownedHold"
+       ]
+      },
+      {
+       "id": "GetUp",
+       "label": "Get up",
+       "loop": false,
+       "seconds": 3.2,
+       "sees": "Back on his feet. If he is standing, he goes down first",
+       "clips": [
+        "Downed",
+        "DownedHold",
+        "GetUp"
+       ]
+      },
+      {
+       "id": "Cheer",
+       "label": "Cheer",
+       "loop": false,
+       "seconds": 1.72,
+       "sees": "One gauntlet in the air",
+       "clips": [
+        "Cheer"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Waiting",
+     "buttons": [
+      {
+       "id": "Show",
+       "label": "Show off",
+       "loop": false,
+       "seconds": 7.27,
+       "sees": "Flexes, kisses both arms and salutes",
+       "clips": [
+        "IdleShow"
+       ]
+      },
+      {
+       "id": "March",
+       "label": "March",
+       "loop": false,
+       "seconds": 4.27,
+       "sees": "Marches round and salutes",
+       "clips": [
+        "IdleMarch"
+       ]
+      },
+      {
+       "id": "Jacks",
+       "label": "Star jumps",
+       "loop": false,
+       "seconds": 5.37,
+       "sees": "Five star jumps, then out of breath",
+       "clips": [
+        "IdleJacks"
+       ]
+      },
+      {
+       "id": "Box",
+       "label": "Shadow box",
+       "loop": false,
+       "seconds": 4.47,
+       "sees": "Boxes with the air and wins",
+       "clips": [
+        "IdleBox"
+       ]
+      },
+      {
+       "id": "Gauntlets",
+       "label": "Check gauntlets",
+       "loop": false,
+       "seconds": 4.42,
+       "sees": "Looks at both turbines",
+       "clips": [
+        "IdleGauntlets"
+       ]
+      }
+     ]
+    }
+   ],
+   "main": {
+    "Attack": "Punch",
+    "Hold": "Tornado",
+    "Ability": "Dive",
+    "Ultimate": "Storm"
+   }
+  },
+  {
+   "id": "mirror-jester",
+   "name": "Pixie, the Mirror Jester",
+   "hello": "Ultimate",
+   "game": "Mirror Jester",
+   "accent": "#ff6fc0",
+   "picture": "mirror-jester.jpg",
+   "groups": [
+    {
+     "title": "Move",
+     "buttons": [
+      {
+       "id": "Stance",
+       "label": "Stance",
+       "loop": true,
+       "seconds": 2.4,
+       "sees": "One hand offers, the other hides the knife",
+       "clips": [
+        "JesterStance"
+       ]
+      },
+      {
+       "id": "Idle",
+       "label": "Idle",
+       "loop": true,
+       "seconds": 4.8,
+       "sees": "Hands behind her back, heel to toe",
+       "clips": [
+        "Sheathe",
+        "Idle"
+       ]
+      },
+      {
+       "id": "Skip",
+       "label": "Skip",
+       "loop": true,
+       "seconds": 0.92,
+       "sees": "Step, hop, step, hop, 1.02 m/s",
+       "clips": [
+        "Sheathe",
+        "Skip"
+       ]
+      },
+      {
+       "id": "Run",
+       "label": "Run",
+       "loop": true,
+       "seconds": 0.62,
+       "sees": "Runs on her toes, arms out, like on a tightrope, 2.7 m/s",
+       "clips": [
+        "Sheathe",
+        "Run"
+       ]
+      },
+      {
+       "id": "Jump",
+       "label": "Jump",
+       "loop": false,
+       "seconds": 1.05,
+       "sees": "Up into a star, one turn, and down",
+       "clips": [
+        "Jump"
+       ]
+      },
+      {
+       "id": "Flip",
+       "label": "Back flip",
+       "loop": false,
+       "seconds": 0.82,
+       "sees": "Over backwards and out of the way",
+       "clips": [
+        "Dodge"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Fight",
+     "buttons": [
+      {
+       "id": "Knife",
+       "label": "Knife turn",
+       "loop": false,
+       "seconds": 0.75,
+       "sees": "Her first blow: a quick turn with the knife",
+       "clips": [
+        "KnifeSpin"
+       ]
+      },
+      {
+       "id": "Cart",
+       "label": "Cartwheel",
+       "loop": false,
+       "seconds": 0.9,
+       "sees": "Her second blow comes over the top",
+       "clips": [
+        "Cartwheel"
+       ]
+      },
+      {
+       "id": "Heel",
+       "label": "Heel kick",
+       "loop": false,
+       "seconds": 0.87,
+       "sees": "Her third blow: all the way round, bell first",
+       "clips": [
+        "HeelKick"
+       ]
+      },
+      {
+       "id": "Three",
+       "label": "All three",
+       "loop": false,
+       "seconds": 2.52,
+       "sees": "Knife, cartwheel, heel, one after the other",
+       "clips": [
+        "KnifeSpin",
+        "Cartwheel",
+        "HeelKick"
+       ]
+      },
+      {
+       "id": "Blue",
+       "label": "Hold blue",
+       "loop": false,
+       "seconds": 2.68,
+       "sees": "Broken Mirror: 3 splinters fly out and come back",
+       "clips": [
+        "MirrorCall",
+        "MirrorHold",
+        "BrokenMirror3"
+       ]
+      },
+      {
+       "id": "Green",
+       "label": "Hold green",
+       "loop": false,
+       "seconds": 3.5,
+       "sees": "Broken Mirror: 5 splinters fly out and come back",
+       "clips": [
+        "MirrorCall",
+        "MirrorHold",
+        "BrokenMirror5"
+       ]
+      },
+      {
+       "id": "Red",
+       "label": "Hold red",
+       "loop": false,
+       "seconds": 5.5,
+       "sees": "Broken Mirror: all 7 splinters fly out and come back",
+       "clips": [
+        "MirrorCall",
+        "MirrorHold",
+        "BrokenMirror7"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Ability",
+     "buttons": [
+      {
+       "id": "Copy",
+       "label": "Mirror Copy",
+       "loop": false,
+       "seconds": 2.1,
+       "sees": "Looks into the mirror and takes somebody else’s trick",
+       "clips": [
+        "MirrorCopy"
+       ]
+      },
+      {
+       "id": "Ultimate",
+       "label": "Shattered reflection",
+       "loop": false,
+       "seconds": 3.3,
+       "sees": "Her ultimate: four reflections turn with her, then everything breaks",
+       "clips": [
+        "ShatteredReflection"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "React",
+     "buttons": [
+      {
+       "id": "Hit",
+       "label": "Take a hit",
+       "loop": false,
+       "seconds": 0.47,
+       "sees": "Takes a hit, bells and all",
+       "clips": [
+        "Hit"
+       ]
+      },
+      {
+       "id": "Down",
+       "label": "Go down",
+       "loop": true,
+       "seconds": 3.2,
+       "sees": "Swoons and plays dead, one eye open, until another button is pressed",
+       "clips": [
+        "Downed",
+        "DownedHold"
+       ]
+      },
+      {
+       "id": "Up",
+       "label": "Get up",
+       "loop": false,
+       "seconds": 3.77,
+       "sees": "Up on her feet with one kick. If she is standing, she goes down first",
+       "clips": [
+        "Downed",
+        "DownedHold",
+        "GetUp"
+       ]
+      },
+      {
+       "id": "Laugh",
+       "label": "Laugh",
+       "loop": false,
+       "seconds": 2.68,
+       "sees": "Laughs at you",
+       "clips": [
+        "Sheathe",
+        "Laugh"
+       ]
+      },
+      {
+       "id": "Bow",
+       "label": "Bow",
+       "loop": false,
+       "seconds": 2.88,
+       "sees": "A deep bow",
+       "clips": [
+        "Sheathe",
+        "Bow"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Waiting",
+     "buttons": [
+      {
+       "id": "Flat",
+       "label": "Fall flat",
+       "loop": false,
+       "seconds": 6.77,
+       "sees": "Silly steps, flat on her face, and up again with confetti",
+       "clips": [
+        "Sheathe",
+        "FallFlat"
+       ]
+      },
+      {
+       "id": "Hopscotch",
+       "label": "Hopscotch",
+       "loop": false,
+       "seconds": 4.77,
+       "sees": "One foot, the other, both, and round",
+       "clips": [
+        "Sheathe",
+        "Hopscotch"
+       ]
+      },
+      {
+       "id": "Pirouette",
+       "label": "Pirouette",
+       "loop": false,
+       "seconds": 5.68,
+       "sees": "Three turns, and stars round her head",
+       "clips": [
+        "Sheathe",
+        "Pirouette"
+       ]
+      },
+      {
+       "id": "Guitar",
+       "label": "Air guitar",
+       "loop": false,
+       "seconds": 6.27,
+       "sees": "A solo on a guitar that nobody can see",
+       "clips": [
+        "Sheathe",
+        "Guitar"
+       ]
+      }
+     ]
+    }
+   ],
+   "main": {
+    "Attack": "Three",
+    "Hold": "Red",
+    "Ability": "Copy",
+    "Ultimate": "Ultimate"
+   }
+  },
+  {
+   "id": "june-ranger",
+   "name": "June The Ranger",
+   "hello": "Rain",
+   "game": "Ranger",
+   "accent": "#8edb5a",
+   "picture": "june-ranger.jpg",
+   "groups": [
+    {
+     "title": "Move",
+     "buttons": [
+      {
+       "id": "Stance",
+       "label": "Stance",
+       "loop": true,
+       "seconds": 3.2,
+       "sees": "Bow low, an arrow on the string",
+       "clips": [
+        "RangerStance"
+       ]
+      },
+      {
+       "id": "Idle",
+       "label": "Idle",
+       "loop": true,
+       "seconds": 5.6,
+       "sees": "Weight on one leg, a hand to the braid",
+       "clips": [
+        "Lower",
+        "Idle"
+       ]
+      },
+      {
+       "id": "Walk",
+       "label": "Walk",
+       "loop": true,
+       "seconds": 0.96,
+       "sees": "Walks, light and narrow, 0.47 m/s",
+       "clips": [
+        "Lower",
+        "Walk"
+       ]
+      },
+      {
+       "id": "Run",
+       "label": "Run",
+       "loop": true,
+       "seconds": 0.6,
+       "sees": "Runs low and quick, the bow level at her side, 3 m/s",
+       "clips": [
+        "Lower",
+        "Run"
+       ]
+      },
+      {
+       "id": "Jump",
+       "label": "Jump",
+       "loop": false,
+       "seconds": 1,
+       "sees": "Up like a deer, one knee high",
+       "clips": [
+        "Jump"
+       ]
+      },
+      {
+       "id": "Slide",
+       "label": "Slide",
+       "loop": false,
+       "seconds": 0.87,
+       "sees": "Under it on one knee, the bow still ready",
+       "clips": [
+        "Slide"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Fight",
+     "buttons": [
+      {
+       "id": "Shot",
+       "label": "Shoot",
+       "loop": false,
+       "seconds": 1.03,
+       "sees": "Drawn to the cheek and gone, into the straw target",
+       "clips": [
+        "Shot"
+       ]
+      },
+      {
+       "id": "Low",
+       "label": "On one knee",
+       "loop": false,
+       "seconds": 1.13,
+       "sees": "Her second arrow comes from low down",
+       "clips": [
+        "LowShot"
+       ]
+      },
+      {
+       "id": "Leap",
+       "label": "Out of a leap",
+       "loop": false,
+       "seconds": 1.22,
+       "sees": "Her third arrow leaves in mid-air",
+       "clips": [
+        "LeapShot"
+       ]
+      },
+      {
+       "id": "Three",
+       "label": "All three",
+       "loop": false,
+       "seconds": 3.1,
+       "sees": "Standing, kneeling, leaping, one after the other",
+       "clips": [
+        "Shot",
+        "LowShot",
+        "LeapShot"
+       ]
+      },
+      {
+       "id": "Blue",
+       "label": "Hold blue",
+       "loop": false,
+       "seconds": 2.03,
+       "sees": "Draws, holds a moment, lets go early",
+       "clips": [
+        "Aim",
+        "AimHold",
+        "LooseBlue"
+       ]
+      },
+      {
+       "id": "Green",
+       "label": "Hold green",
+       "loop": false,
+       "seconds": 2.97,
+       "sees": "Draws, holds longer, lets go in good time",
+       "clips": [
+        "Aim",
+        "AimHold",
+        "LooseGreen"
+       ]
+      },
+      {
+       "id": "Red",
+       "label": "Hold red",
+       "loop": false,
+       "seconds": 4.7,
+       "sees": "Draws and holds to the very end",
+       "clips": [
+        "Aim",
+        "AimHold",
+        "LooseRed"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Ability",
+     "buttons": [
+      {
+       "id": "Fire",
+       "label": "Fire arrow",
+       "loop": false,
+       "seconds": 2.83,
+       "sees": "Blows on the arrowhead until it burns, and shoots it. For 20 seconds every arrow burns",
+       "clips": [
+        "TrickFire",
+        "Shot"
+       ]
+      },
+      {
+       "id": "Ice",
+       "label": "Ice arrow",
+       "loop": false,
+       "seconds": 2.83,
+       "sees": "One turn through cold air, and shoots it. For 20 seconds every arrow freezes",
+       "clips": [
+        "TrickIce",
+        "Shot"
+       ]
+      },
+      {
+       "id": "Poison",
+       "label": "Poison arrow",
+       "loop": false,
+       "seconds": 2.83,
+       "sees": "Dips it in her pouch, and shoots it. For 20 seconds every arrow bites",
+       "clips": [
+        "TrickPoison",
+        "Shot"
+       ]
+      },
+      {
+       "id": "Berserk",
+       "label": "Berserk",
+       "loop": false,
+       "seconds": 2.1,
+       "sees": "A slow breath in, and her eyes stay red until she falls or the stage ends",
+       "clips": [
+        "Berserk"
+       ]
+      },
+      {
+       "id": "Rain",
+       "label": "Rain of arrows",
+       "loop": false,
+       "seconds": 3.72,
+       "sees": "Her ultimate: one arrow straight up, a snap of the fingers, and they all come down",
+       "clips": [
+        "RainOfArrows"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "React",
+     "buttons": [
+      {
+       "id": "Hit",
+       "label": "Take a hit",
+       "loop": false,
+       "seconds": 0.52,
+       "sees": "Teeth together, bow up",
+       "clips": [
+        "Hit"
+       ]
+      },
+      {
+       "id": "Down",
+       "label": "Go down",
+       "loop": true,
+       "seconds": 3.4,
+       "sees": "Her knees give way and the bow catches her. She waits until another button is pressed",
+       "clips": [
+        "Downed",
+        "DownedHold"
+       ]
+      },
+      {
+       "id": "Up",
+       "label": "Get up",
+       "loop": false,
+       "seconds": 3.97,
+       "sees": "Up, and straight to the quiver. If she is standing, she goes down first",
+       "clips": [
+        "Downed",
+        "DownedHold",
+        "GetUp"
+       ]
+      },
+      {
+       "id": "Salute",
+       "label": "Salute",
+       "loop": false,
+       "seconds": 2.77,
+       "sees": "A hand to the hood, and a wink",
+       "clips": [
+        "Lower",
+        "Salute"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Waiting",
+     "buttons": [
+      {
+       "id": "Butterfly",
+       "label": "Butterfly",
+       "loop": false,
+       "seconds": 9.48,
+       "sees": "A butterfly lands on her nose",
+       "clips": [
+        "Lower",
+        "Butterfly"
+       ]
+      },
+      {
+       "id": "Stars",
+       "label": "Count the stars",
+       "loop": false,
+       "seconds": 6.27,
+       "sees": "Counts five stars, and one falls",
+       "clips": [
+        "Lower",
+        "Stars"
+       ]
+      },
+      {
+       "id": "Pebble",
+       "label": "Kick a pebble",
+       "loop": false,
+       "seconds": 6.68,
+       "sees": "Kicks a pebble, and something far away breaks",
+       "clips": [
+        "Lower",
+        "Pebble"
+       ]
+      },
+      {
+       "id": "Stretch",
+       "label": "Stretch",
+       "loop": false,
+       "seconds": 7.87,
+       "sees": "Up on her toes, to both sides, and down",
+       "clips": [
+        "Lower",
+        "Stretch"
+       ]
+      }
+     ]
+    }
+   ],
+   "main": {
+    "Attack": "Three",
+    "Hold": "Red",
+    "Ability": "Fire",
+    "Ultimate": "Rain"
+   }
+  }
+ ]
+}

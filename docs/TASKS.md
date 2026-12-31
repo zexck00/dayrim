@@ -19,9 +19,68 @@ The split below assumes these strengths. I don't know each person's skills, so s
 - Follow the rules in [AGENTS.md](../AGENTS.md). Rules go in `game/src/game.js`, and anything a player does online must be checked on the server.
 - Sizes are rough effort: **S** is up to a day, **M** is 2 to 4 days, **L** is a week or more. Dates depend on how many hours each person has.
 
+## Progress snapshot — 2026-12-31 (night), smooth heroes step 4 of 4: the extra moves
+
+- **Z-343, step 4 of 4 is built; the owner says it is good** (2026-12-31, [picture](smooth-extra-step4.jpg)). All four steps are built now.
+- **On `dev`:** Z-338 to Z-343 and steps 4 to 6 of the abilities are committed and pushed to `dev` on 2026-12-31, on the owner's word, in two commits: the earlier work first, then the smooth heroes. Every file the page names was checked to be in Git.
+- **Cheer:** Falcon EX, Pixie and June cheer when a boss falls, a wave of the Swarm is cleared or a Warzone match is won (only the side that won). It starts once the hero stands still, within 4 seconds, and any key ends it. After a stage boss the victory card comes after 1.6 seconds, so there it is often cut short.
+- **Laugh:** Pixie laughs when she knocks out a boss, an elite, a strong minion, a villain or a player, at most once in 8 seconds. Online only the player's own game counts the knockouts of enemies, so others may not see it.
+- **Waiting acts:** after two minutes without a key each plays four acts of the new body with today's lines, on the spot; the walk-about is as before. Stars, notes, a pebble, hearts and June's butterfly go with them.
+- **Both are silent,** and nothing new goes over the network.
+- **Fixed from step 3:** the height of leaps inside a move (Pixie's cartwheel and flip, June's leaping shot) was missing. In Pixel 3D the ground no longer hides a body lying towards the viewer.
+- **Checks (2026-12-31):** 2595 rule, 1014 story, 543 3D and 110 networking checks pass, and `check-reactions` passes. Six mixed heroes at phone size slowed 4 times: Voxel 55 to 59 fps old, 58 to 59 new; Pixel 3D 60 for both. Not tried: a real phone, a real online match, a whole round.
+- **Can wait:** Falcon EX's fifth waiting act (`wait4`, checks his gauntlets), a key to cheer or laugh (needs one small field over the network for others to see it), sounds for these moves, the new bodies in the T menu.
+
+**Next work:** the owner has another job that comes before step 7 of the abilities and says when to start it; `incoming/` is not to be read until then. A real online match and a real phone are still to be tried, best on the dev site. Paused: step 7 of the abilities. On the owner's word: the side quests (Z-341).
+
+## Progress snapshot — 2026-12-31 (night), smooth heroes step 3 of 4: Pixie and June in matches
+
+- **Z-343, step 3 of 4 is built (on `dev` since 2026-12-31), not played by the owner:** Pixie (Mirror Jester) and June (Ranger) have their smooth bodies in matches in all three graphics styles ([picture](smooth-pixie-june-step3.jpg)). Every line of the table of moves works for both, and enemies and doubles have the bodies too.
+- **Pixie:** Mirror Copy, the copied ability, and the ultimate go on after the rules have done their part, and stop as soon as she walks, strikes, dodges or is hit. Her seven splinters show in Voxel only, and are hidden from the throw of Broken Mirror until the last of the game's splinters is back. Her name stands higher, over the hat.
+- **June:** her own bow, in her left hand. While the player chooses a trick arrow she gets that one ready; its arrowhead stays lit for as long as the trick lasts. Berserk has its own start and red eyes. First person keeps the old hands and longbow.
+- **From above every blow is the first of the three,** as with Falcon EX; third person plays all three.
+- **Checks (2026-12-31):** 2595 rule, 1014 story, 537 3D and 110 networking checks pass, and `check-reactions` passes. Six mixed heroes: 60 fps on a computer (Voxel, Pixel 3D); at phone size slowed 4 times Voxel 57 old and 59 to 60 new, Pixel 3D and Classic 60 for both. Not tried: a real phone, a real online match, a whole round.
+- **Files:** two small models, 0.3 MB in `game/models/smooth/`, and the same again as built copies in `game/assets/`.
+
+**Next work at that time:** step 4, the extra moves (built since). Paused: step 7 of the abilities. On the owner's word: the side quests (Z-341).
+
+## Progress snapshot — 2026-12-31 (late night), smooth heroes step 2 of 4: Falcon EX in matches
+
+On `dev` since 2026-12-31. **Not played by a person.**
+
+- **Z-343, step 2 of 4 is built:** Falcon EX has his smooth body in matches, in Classic 2D, Pixel 3D and Voxel ([picture](smooth-falcon-step2.jpg)): walk and run in every direction, three blows, held attack and its colours, dodge, Falcon Dive with the big third dive, ultimate, jump and fall, swim, climb, bench, bed, truck, carry, guard, hurt, stunned, scared, down and getting up. Enemies and doubles of him have it too. Any other weapon goes in his hand with its level's ornaments; his own gauntlets take the level's colour.
+- **Unchanged:** all rules, numbers and hit times, and what goes over the network. First person, the round face, the Warzone lobby and the other 39 characters look as before.
+- **The switch:** New bodies in Settings, and now also a button in the menu's Settings during a match. Off, or if his file does not come, today's body is drawn.
+- **Smaller than planned:** ornaments on his own gauntlets come later (colours only now). In the two flat styles, with more than two of these bodies about, all but your own are painted every second frame.
+- **Seen on the way, not changed:** in Pixel 3D the tower's ladder covers whoever climbs it, and a knocked-out hero is mostly hidden by the ground. Both were so before; for Falcon EX the second is solved.
+
+Checks on 2026-12-31: 2595 rule checks, 1014 story checks, 529 3D checks (23 new) and 110 networking checks passed; `check-reactions` passed (780 pairs).
+
+Speed with six Falcons (four players, two enemies), today's body against the new one. On the computer 60 pictures a second either way; work in one picture: Voxel 4.9 and 4.5 ms, Pixel 3D 3.5 and 4.0, Classic 2D 2.6 and 3.5 (measured before the every-second-frame saving). At phone size with a processor slowed four times: Voxel 53 to 58 and 60 pictures a second, Pixel 3D 60 and 59 to 60, Classic 2D 60 and 60. **Not tried:** a real phone, a real online match, a whole round played.
+
+It adds about 0.7 MB to Git (the small model twice, as source and as served file, and the picture).
+
+**Next work at that time:** step 3, Pixie and June in matches (built since). Paused: step 7 of the abilities. On the owner's word: the side quests (Z-341).
+
+## Progress snapshot — 2026-12-31 (night), smooth Falcon EX, Pixie and June: step 1 of 4, the choosing screen
+
+On `dev` since 2026-12-31. **Not played by a person, and nobody has listened to the sounds.** Step 7 of the 40 abilities is paused by the owner.
+
+- **Z-343, step 1 of 4 is built:** on the choosing screen (quick game) these three show a finished picture, then a smooth 3D figure that plays a round of moves, silent. Four large buttons and More moves (21, 24 and 26 buttons), with sounds on a press; pointing at a skill shows it without a sound. On a phone held sideways one Moves button on the stage opens them all, and the skills on the right play too. New bodies in Settings is the switch. Off, on the single-file page, or without 3D, everything is as before. If only the model does not come, the picture stays.
+- **The owner's answers (2026-12-31):** the choosing screen only, the T menu later; June keeps her own bow; Pixie's splinters in Voxel only; an enemy or double of the three gets the new body too, with the red outline; weak phones get the small new bodies, once measured; first-person hands stay; the switch is in Settings. Matches show the new bodies in all three graphics styles.
+- **Later, by the plan:** the T menu; ornaments of the weapon levels; Falcon EX's fifth waiting act; a key to cheer or laugh (it needs one more network field).
+
+Checks on 2026-12-31: 2595 rule checks, 1014 story checks, 506 3D checks (17 new) and 110 networking checks passed; `check-reactions` passed (780 pairs).
+
+Tried in a test browser, on a computer and at phone size: all three, picture first; all 71 buttons; changing quickly from one to another; a missing model; the switch off; a match afterwards (the memory is given back); the other characters, Relax mode's first screen, the round face and the Warzone lobby. Speed on that screen: 60 pictures a second before and after on the computer; at phone size with a processor slowed four times 60 before, 59.6 after, the longest picture 50 ms (17 before). **Not tried:** a real phone, the sounds by ear.
+
+It adds about 3.5 MB to Git for good. One hero is 0.6 to 1 MB to load, fetched only when somebody looks at them for a quarter of a second.
+
+**Next work:** the owner looks at step 1 and says OK, then step 2: Falcon EX in matches. Paused: step 7 of the abilities. On the owner's word: the side quests (Z-341).
+
 ## Progress snapshot — 2026-12-31, step 6 of the 40 abilities
 
-On `fixable-playable`, **not committed**; the owner looks first. **Not played by a person.**
+On `dev` since 2026-12-31. **Not played by a person.**
 
 - **Z-329, step 6 of 7 is built:** Prodigy (Three Strikes), Blood Reaper (Blood Price), Chrono Thief (Stolen Time), Soul Stealer (Soul Lantern), with their normal and held attacks ([picture](abilities-step6.jpg)). 29 of 40 are updated, 8 need nothing, 3 are open.
 - **The owner changed the Chrono Thief's ability (2026-12-31):** Time Pickpocket (running through enemies to steal seconds) is gone. Stolen Time is a time stop like the Chronomancer's, with a longer wait (90 s, his is 60) and a longer cast (2 s, his is 1). It reaches 11 m, his 8 m: the owner tried it on a phone the same day ("its good") and asked for a wider ring, then for the aim mark to follow it: on a phone, from above, the mark rides on the ring while it is out, or at the edge of the picture where the ring leaves it (`ringOut` in `ui.js`). The 6 s stop (boss 3, Warzone 2 at most) and what her side gets are the same as his. If she falls while she casts, nothing happens.
@@ -43,7 +102,7 @@ Warzone, 24 computer fights a time, damage given for each taken: Prodigy .64, Bl
 
 ## Progress snapshot — 2026-12-31, step 5 of the 40 abilities
 
-On `fixable-playable`, **not committed**; the owner looks first. **Not played by a person.**
+On `dev` since 2026-12-31. **Not played by a person.**
 
 - **Z-329, step 5 of 7 is built:** Gravity Mage (Zero Gravity), Gravity Weaver (Planet Clash), Voidwalker (Two Doors), Ice Archmage (Frozen Lake), Demon Knight (Hell's Duel), with their normal and held attacks ([picture](abilities-step5.jpg)). The Void Field belongs to the Void Empress alone. 25 of 40 are updated, 8 need nothing, 7 are open.
 - **Z-341, the side quests:** the owner answered the four questions: 2,500 gold once for the long story, sad and warm, drawings in code first, and the King is El Alderwynde, "Ladrón de Hora". Still nothing is built.
@@ -64,7 +123,7 @@ Warzone, 24 computer fights each, damage given for each taken: Ice Archmage 1.79
 
 ## Progress snapshot — 2026-12-31, step 4 of the 40 abilities, phone view and graphics, Stage 3's water, and the side quest plan
 
-On `fixable-playable`, **not committed**; the owner looks first. **Not played by a person.**
+On `dev` since 2026-12-31. **Not played by a person.**
 
 - **Z-329, step 4 of 7 is built:** Illusionist (Rabbit Trick), Deep Siren (Lullaby), Toxin Alchemist (Laughing Gas), Puppeteer (One String), Mad Scientist (Living Battery), with their normal and held attacks.
 - **Z-338, the character stays in the middle on a phone** in the views from above. A finger on the right no longer slides the picture.
@@ -165,7 +224,7 @@ Checks on 2026-12-26: 2091 rule checks, 1014 story checks, 486 3D checks and 110
 
 ## Progress snapshot — 2026-12-26, ten bosses drawn anew, the ultimates' voices, ten perks, 3D flames, and fixes
 
-On `fixable-playable`, **not committed** (the owner: "Don't commit or push until I say so"). Seen in pictures and tried in test browsers. **Nobody has played it, and nobody has listened to the new voices in the game.**
+On `dev` since `90a818d`. Seen in pictures and tried in test browsers. **Nobody has played it, and nobody has listened to the new voices in the game.**
 
 - **Z-313, all ten bosses are larger and drawn anew** ([beside the card](redraw-bosses.jpg), [in the game](redraw-bosses-in-game.jpg)): three times their size, the Spore Brute 3.5 and the Nameless King 5. Each has a new body in all three graphics styles, moves for its own attacks and its final attack, and room to fight in: walls, trees and posts are cleared from its ground on every stage. The view steps back beside a large boss, and from above it also looks up so the head stays in the picture. Only the King is taller than the picture from above in Voxel. Attacks, damage and life are as before.
 - **Z-319, all 40 ultimates are spoken by their own hero or villain** (the owner's 40 recordings, 2.9 MB with the announcer). Everybody in the room hears the line as the banner opens. Measured, the strikes were about 11 dB louder than the voice. As the owner decided on 2026-12-26, while a line is spoken the fight's sounds are 9 dB softer and the voice 3 dB louder, the music stays as it is, and the speaker's own shout is left out (`LINE`, `lineDuck` in `game.js`).
@@ -186,7 +245,7 @@ Last run on 2026-12-26, with Z-324 to Z-326: 2091 rule checks, 1014 story checks
 
 ## Progress snapshot — 2026-12-25, the owner's weapons, sounds and voices for everybody, and six fixes
 
-On `fixable-playable`, **not committed** (the owner: "Don't commit or push until I say so"). Seen in pictures and tried in test browsers. **Nobody has played it, and nobody has listened to the sounds and voices**, the maker of the packs included.
+On `dev` since `90a818d`. Seen in pictures and tried in test browsers. **Nobody has played it, and nobody has listened to the sounds and voices**, the maker of the packs included.
 
 - **Z-306 and Z-307, both packs are in** ([everybody with their weapon](weapons-all.jpg), [the five samples](weapon-samples.jpg)): 33 heroes and villains, all six minions, the villagers, and what lies about to be picked up hold the pack's models: 56 of its 61. All 70 sets of sounds and 78 voices are used, for stage foes and bosses too. Speech balloons and Relax mode's gestures babble as well.
 - **As drawn today, on the owner's word:** the Vigilante's grappling hook, the Soul Stealer's lantern, the Puppeteer's puppets, the Void Empress' black holes, the Plague Doctor's syringe, the Ash Shaman's burning staff and the Cyber Priest's cross. They only took the sounds.
@@ -1706,6 +1765,7 @@ Work that was built before it had a task row. Owners are who built it; Z approve
 | Z-340 | Z | S | **Stage 3: rising water no longer slows anybody** (owner 2026-12-31). | Implemented (2026-12-31): `TIDE.slow` is 0. Measured: 176 at low water, 177 at high. | | |
 | Z-341 | Z | L | **New stories for all side quests, and one long quest about the bosses of Stages 1 to 10** with extra gold, drawings and animations; as many side quests in each stage as now (owner 2026-12-31). | Open: a plan, [SIDE_QUEST_PLAN.md](SIDE_QUEST_PLAN.md). The owner answered its four questions on 2026-12-31. Nothing is built. | The owner's word to start | |
 | Z-342 | Z | S | **Heavier turning on a phone,** for melee, guns and magic, so attacks are easier to control (owner 2026-12-31, after playing on a phone). | Implemented (2026-12-31): `TURN` and `curStep` in `ui.js`, `tpSteer` in `pov.js`. 4 new checks in `test-three.mjs`. | The owner tries how heavy it feels | |
+| Z-343 | Z | L | **Smooth 3D bodies for Falcon EX, Pixie and June** (owner 2026-12-31, `incoming/heroes-in-game/PROMPT.md`), in 4 steps with the owner's OK after each: choosing screen, Falcon EX in matches, Pixie and June in matches, extra moves. | Prototype (2026-12-31): steps 1 (choosing screen, OK by the owner), 2 (Falcon EX in matches, the owner said go on), 3 (Pixie and June in matches, the owner said go on) and 4 (extra moves): all built. `game/src/smooth.js`, `game/three/smooth.js`, `game/three/fighter.js` and `game/three/smooth/`. 54 checks in `test-three.mjs`. | On `dev` since 2026-12-31. A real phone and a real online match | |
 | Z-118 | Z | M | **Voxel character preview on the select screen** (owner request 2026-11-30, with a reference video of a figure turning on a round stand): show the chosen character as their voxel self, in a medieval setting, turning, with normal, attack and ability poses. | Prototype (2026-11-30). Broken from 2026-12-02 (`da8565c`) to 2026-12-03, when it showed the flat animation; fixed in Z-135, with a test that builds the hall. Villains now show their new block bodies. `createPreview` in `three/voxel.js` (exported by `world.js`) has its own renderer on an offscreen canvas with a low camera (`pvMatrix`, 17°, same handedness as the iso view the block geometry is wound for) and a block hall (`pvHall`: flagstones, red runner, stone wall, pillars with torches and point lights, two banners in the role colour, a two-tier dais with a gold rim, embers, an ability ring). `ui.js` `pv3State` builds the hero record for each moment of a 17.6 s loop (stand and turn, walk and turn, sprint, three attacks, ability charge and release with its colour, dodge flip); `drawPreview` copies the frame into `#pv`, falling back to the sprite loop. Agent browser check of three characters in the real select screen; the pose name sits on a plate under the scene. Changed 2026-12-01 (owner request): no labels; a hold-attack part (tier colours at the hand, then the release); the ability part shows the real form or effect per hero (`pv3Ability`: werewolf, fire truck, Aegis dome, Titan size, see-through Vanish, leaps, afterimages, decoy, Cyborg ally; others cast with their glow). All 20 heroes stepped through in the browser with no errors. | Z-100 |
 | Z-119 | Z | M | **Haven house: wider door, solid walls, bigger room** (owner request 2026-11-30): widen the door so a character goes in and out easily; nobody, the player included, passes through the walls; a bigger house with the gym, shop, save and other stations and the bed clearly apart. | Prototype (2026-11-30). Rules: `HAVEN` (210×170, walls 7 thick, door 56) and `havenWall` in `game.js` join `blocked`, so movement, unstuck, spawns, shots and vehicles all respect them, online too; `havenInside` makes anyone inside count as `nearSafe`. The escort starts outside the door. Drawing: `HOUSE` in `voxel.js` matches (test-three checks), with stations spread along the walls and the hearth moved; Classic 2D draws the walls as a log outline. 7 rule checks and 2 Pixel 3D checks. Agent browser play-through of the house, walls, door, stations and respawn (2026-11-30); the Gym tile moved off the spawn spot (`HOUSE.spawn`, checked by test-three). | Z-111 |
 
