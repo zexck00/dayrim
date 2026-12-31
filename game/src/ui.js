@@ -260,6 +260,10 @@ ATLAS.addEventListener('load',()=>{try{if(document.querySelector('#card .rc'))re
 const onTower=()=>!!G.p&&(G.p.fz>0||!!G.p.cl),nearGiver=()=>G.p&&!onTower()&&(G.props||[]).find(o=>(o.k||o.kind)==='sq_giver'&&Math.hypot(o.x-G.p.x,o.y-G.p.y)<46);
 /* The hold-to-charge tiers, as shown in character details */
 const QUICK_TEXT={
+ Prodigy:'Bat swings hit +1 and push back, and every third hit sparks (+2). Hold to charge: blue (1.2 s) a quick swing, +2 with a push, green (2 s hold) a slide through everybody ahead, +4, red (4 s hold) a full spin with the bat, +7 to all around with a harder push.',
+ 'Blood Reaper':'Wide scythe swings hit +2. Hold to charge, and whoever is hit bleeds: blue (1.2 s) +3 and bleeding for 2 s, green (2 s hold) +5 and 3 s, red (4 s hold) a full circle, +8 and 4 s.',
+ 'Chrono Thief':'Clockwork shots hit +1 and slow a little; keep firing for 2 s and attack speed goes +2. Hold to charge: blue (1.2 s) a cog, +3, green (2 s hold) a clock hand, +4, that slows for 2 s, red (4 s hold) an hourglass that breaks where you aim, +6, and slows all near it for 3 s.',
+ 'Soul Stealer':'Ghosts from the lantern hit +1 and slow. Hold to charge: blue (1.2 s) one bigger ghost, +2, green (2 s hold) two, +4, red (4 s hold) three ghosts that bite all around, +6, and hold for 1 s.',
  'Mirror Jester':'Everything you do hits twice as hard (+2). Hold for Broken Mirror: shards fly out and come back to you, cutting both ways. Blue (1.2 s) throws 3, green (2 s hold) 5, red (4 s hold) 7.',
  Firefighter:'Fire axe hits +2. Hold to charge: blue (1.2 s) +4, green (2 s hold) +6, red (4 s hold) +10.',
  Voidwalker:'Basic shots open a small void that pushes enemies back (+1). Hold to charge a void area at your aim: blue +1, green (2 s hold) +2, red (4 s hold) +3 and scares enemies for 1 s.',
@@ -315,27 +319,32 @@ function mouseButtons(ev,move){if(G.mode!=='play')return;const l=!!(ev.buttons&1
   if(move){if(l||r||!(mouse.left||mouse.right)){BTN_UP=0}else if(++BTN_UP<3)return;}else BTN_UP=0;
   if(l&&!mouse.left)mouse.tap=true;if(G.relax&&(r&&!mouse.right||l&&!mouse.left&&G.relax.bike.rider))relaxBell();mouse.left=l;mouse.right=r}
 /* Touch screens, the same in every kind of graphics (owner 2026-12-23 and 24): the stick is the lower left of the picture, and a finger anywhere else on it
-   moves the view and nothing else. In third and first person it turns the view, and so does a finger that holds Attack or Shield; from above it slides the
-   view to the side it is drawn to, at most CUR.pan of the picture, so you stay in it. The view stays as it was left: let go close to the middle, or change
-   the view, and it is on you again. From above the sight belongs to the left hand: it stands ahead of you, the way the stick last went.
+   turns the view in third and first person, and so does a finger that holds Attack or Shield. From above it does nothing: you stay in the middle of the
+   picture, as in Relax mode, so the right side can be touched freely (owner 2026-12-31; from 2026-12-24 until then it slid the view away and left you
+   under the buttons). From above the sight belongs to the left hand: it stands ahead of you, the way the stick last went.
+   Turning has some weight in a fight (owner 2026-12-31, after playing on a phone: "make it turning a bit heavy, so can control the attacks"), the same for
+   melee, guns and magic. TURN: from above the sight comes round softly (ease, a second) and at most so fast (max, radians a second); in third and first
+   person a finger turns the view less (look) and it comes to rest more slowly (rest, seconds); busy: how much of all that is left while you attack.
+   A flick of the stick is still turned to the end. Walking is as quick as ever, and a mouse turns as before.
    lookAt: the last place of each such finger, one entry longer for a button; LOOK_K: how far it turns, against the same way with a mouse */
-const lookAt=new Map(),LOOK_K=2.1,CUR={dead:.25,out:150,help:.35,abil:.6,reach:420,drag:1.3,pan:[.26,.2],home:26};
+const lookAt=new Map(),LOOK_K=2.1,CUR={dead:.25,out:150,help:.35,abil:.6,reach:420};
+const TURN={ease:11,max:8,busy:.6,look:.78,rest:.045},turnBusy=()=>{const p=G.p;return !!p&&(touchHold.slash||p.atkT>0)},lookK=()=>G.relax?LOOK_K:LOOK_K*TURN.look*(turnBusy()?TURN.busy:1);
 const stickAt=(x,y)=>x<W*.45&&y>H*.3;
 function lookDrag(ev){const q=lookAt.get(ev.pointerId);if(!q)return false;const x=ev.clientX,y=ev.clientY;
-  if(tpWant())tpLook((x-q[0])*LOOK_K,(y-q[1])*LOOK_K);else if(q.length<3&&!G.relax&&!cineOn()){viewPan.px=clamp(viewPan.px+(x-q[0])*CUR.drag,-W*CUR.pan[0],W*CUR.pan[0]);viewPan.py=clamp(viewPan.py+(y-q[1])*CUR.drag,-H*CUR.pan[1],H*CUR.pan[1])}
+  if(tpWant()){const k=lookK();tpLook((x-q[0])*k,(y-q[1])*k)}
   q[0]=x;q[1]=y;return true}
-function lookEnd(id){const q=lookAt.get(id);if(q&&lookAt.delete(id)&&q.length<3&&Math.hypot(viewPan.px,viewPan.py)<CUR.home)viewHome()}
-const viewHome=()=>{viewPan.px=viewPan.py=0};
-/* once a frame: from the picture's pixels to the ground's, which the voxel view shows turned and tilted; eased, so it never jumps */
-function viewStep(dt){const V=viewPan,on=touchMode&&!tpWant()&&!cineOn()&&!!G&&!G.relax,k=reduced?1:Math.min(1,dt*14);let x=on?V.px:0,y=on?V.py:0;
-  if((x||y)&&vxOn()){const M=FX3.mod,s=W3.f&&W3.f.s||vxScale(),v=y/Math.sin(M.ISO_ELEV),h=x;x=(M.ISO_R[0]*h-M.ISO_U[0]*v)/s;y=(M.ISO_R[1]*h-M.ISO_U[1]*v)/s}else{x/=zoom;y/=zoom}
-  V.x+=(x-V.x)*k;V.y+=(y-V.y)*k;if(Math.abs(V.x)+Math.abs(V.y)<.05&&!x&&!y)V.x=V.y=0}
+const lookEnd=id=>lookAt.delete(id);
 /* the sight over a place in the world */
 function sightAt(x,y){const r=canvas.getBoundingClientRect(),q=vxOn()?vxScreen(x,y,18/* as vxUnproject */):{x:(x-G.cam.x)*zoom+W/2,y:(y-G.cam.y)*zoom+H/2};mouse.sx=r.left+q.x;mouse.sy=r.top+q.y}
+/* While the Chrono Thief's ring is out (Stolen Time), the sight rides on it, at its outermost edge (owner 2026-12-31), or as far that way as the picture
+   goes (edge: how far it stays from its border, in pixels) */
+const ringOut=p=>p.abil&&p.abil.fx==='stolen'?KITNUM['Chrono Thief'].stolen.r:0;
+function sightIn(edge=30){const r=canvas.getBoundingClientRect(),x=mouse.sx-r.left,y=mouse.sy-r.top;return x>=edge&&x<=W-edge&&y>=edge&&y<=H-edge}
 /* once a frame from above: the sight goes along ahead of the hero. An attack or an ability goes to an enemy near that way (a thumb points less finely than a mouse) */
-function curStep(){const p=G.p,C=touchCur;if(!p)return;if(C.G!==G){C.G=G;C.a=p.face||0;viewHome()}C.on=!G.relax;if(!C.on)return;
-  if(!p.cl){const v=moveVec();if(Math.hypot(v.x,v.y)>CUR.dead)C.a=Math.atan2(v.y,v.x)}
-  const d=Math.min(CUR.out,Math.min(W,H)*.3/zoom);mouse.x=p.x+Math.cos(C.a)*d;mouse.y=p.y-aimLift(p)+Math.sin(C.a)*d;sightAt(mouse.x,mouse.y);
+function curStep(dt=1){const p=G.p,C=touchCur;if(!p)return;if(C.G!==G){C.G=G;C.a=p.face||0}C.on=!G.relax;if(!C.on)return;if(C.a!==C.was)C.to=C.a;/* another view has set it */
+  if(!p.cl){const v=moveVec();if(Math.hypot(v.x,v.y)>CUR.dead)C.to=Math.atan2(v.y,v.x);const d=wrapA(C.to-C.a),k=turnBusy()?TURN.busy:1,m=TURN.max*k*dt;C.a=Math.abs(d)<.01?C.to:wrapA(C.a+clamp(d*(1-Math.exp(-TURN.ease*k*dt)),-m,m))}C.was=C.a;
+  const base=Math.min(CUR.out,Math.min(W,H)*.3/zoom),R=ringOut(p),at=d=>{mouse.x=p.x+Math.cos(C.a)*d;mouse.y=p.y-(R?0:aimLift(p))+Math.sin(C.a)*d;sightAt(mouse.x,mouse.y)};C.d=C.d===undefined?base:C.d+((R||base)-C.d)*(1-Math.exp(-14*dt));if(Math.abs(C.d-(R||base))<.5)C.d=R||base;
+  at(C.d);if(C.d>base)for(let d=C.d;d>base&&!sightIn();)at(d=Math.max(base,d-12));
   const f=p.abil?curFoe(p,C.a,CUR.abil):touchHold.slash||p.atkT>0?curFoe(p,C.a,CUR.help):null;if(f){mouse.x=f.x;mouse.y=f.y-aimLift(p)}}
 function curFoe(p,a,help){let b=null,bd=help;for(const e of G.enemies){if(e.dead||e.fleshDown||e.scrapDown||concealed(e,p))continue;const d=dist(e,p);if(d>CUR.reach)continue;const q=Math.abs(wrapA(Math.atan2(e.y-p.y,e.x-p.x)-a))-Math.atan((e.r||14)/Math.max(d,20))+d/CUR.reach*.1;if(q<bd&&los(e,p)){bd=q;b=e}}return b}
 canvas.addEventListener('pointerdown',ev=>{if(mapTap(ev)||faceTap(ev)){ev.preventDefault();return}if(ev.pointerType==='touch'){setTouch(true);if(G.mode!=='play')return;const r=canvas.getBoundingClientRect();povWake();const lx=ev.clientX-r.left,ly=ev.clientY-r.top;if(joy.on||!stickAt(lx,ly)){lookAt.set(ev.pointerId,[ev.clientX,ev.clientY]);try{canvas.setPointerCapture(ev.pointerId)}catch(e){}return}{joy.on=true;joy.id=ev.pointerId;joy.ox=lx;joy.oy=ly;joy.dx=joy.rx=0;joy.dy=joy.ry=0;const el=$('joystick');el.style.left=joy.ox+'px';el.style.top=joy.oy+'px';el.firstElementChild.style.transform='';el.hidden=false;canvas.setPointerCapture(ev.pointerId)}return}
@@ -695,7 +704,7 @@ function bossFarStep(dt){const b=G&&G.mode==='play'&&G.boss,p=G&&G.p,s=b&&!b.dea
   if(vx){const a=vxUnproject(W/2,H/2),c=vxUnproject(W/2,H/2-60);U.x=(c.x-a.x)*U.px/60;U.y=(c.y-a.y)*U.px/60}else{U.x=0;U.y=-U.px/zoom}}
 const camGoal=()=>(1-BOSS_FAR.zoom(BOSS_FAR.big)*BOSS_FAR.far)*CAM[Math.min(camMode,2)][touchMode?'touch':'k']*(G&&G.p&&G.p.fz>200&&!(vxOn()&&(vxFollow()||tpWant()))?.72:1)*(1-RX_FAR.zoom*relaxFarK())/* relax mode's far view (V) */,camViews=()=>vxOn()||(touchMode||VSV.on)&&!FX3.failed&&vxAllowed()?5:3;camK=camGoal();
 /* after the last view comes the cinematic one (views.js), which is never remembered */
-function cycleCam(){const m=camViews(),c=vxOn()?1:0,n=m+c,g0=camGoal();if(c&&!cineOn()&&camMode>=m-1&&cineStart()){G.camNote={t:1.6,s:'Cinematic view',i:m,n};return}cineStop();viewHome();camMode=camMode>=m-1?0:camMode+1;if(VSV.on)vsCam();else{if(touchMode&&camMode===3&&!vxOn())setGfx('voxel');/* only the voxel world has these views */store.set('dayrim-cam',String(camMode))}G.camNote={t:1.6,s:CAM[camMode].n,i:camMode,n};
+function cycleCam(){const m=camViews(),c=vxOn()?1:0,n=m+c,g0=camGoal();if(c&&!cineOn()&&camMode>=m-1&&cineStart()){G.camNote={t:1.6,s:'Cinematic view',i:m,n};return}cineStop();camMode=camMode>=m-1?0:camMode+1;if(VSV.on)vsCam();else{if(touchMode&&camMode===3&&!vxOn())setGfx('voxel');/* only the voxel world has these views */store.set('dayrim-cam',String(camMode))}G.camNote={t:1.6,s:CAM[camMode].n,i:camMode,n};
   if(reduced||camCalm()){camK=camGoal();camV=0}else camV-=(camGoal()-g0)*2.5;if(tpWant())tpLock();else tpUnlock();if(touchMode&&camMode>2&&vxOn())povFirst()}
 function camStep(dt){bossFarStep(dt);const g=camGoal();if(camK!==g||camV){const w=10;camV+=((g-camK)*w*w-1.2*w*camV)*dt;camK+=camV*dt;if(Math.abs(camK-g)<.002&&Math.abs(camV)<.01){camK=g;camV=0}}CAMFX.zoomV=camV;cineStep(dt);
   const z=zoomBase*camK;if(zoom!==z)zoom=z;if(G.camNote&&(G.camNote.t-=dt)<=0)G.camNote=null;if(tpLocked()&&(G.mode!=='play'||!tpWant()))tpUnlock()}
@@ -711,7 +720,7 @@ function tpUnlock(){if(tpLocked()&&document.exitPointerLock)document.exitPointer
 /* in play, the aim follows the mouse; in third person, where the camera looks */
 /* the way the thumb points, in the world: again every frame, as the view turns under a thumb that rests */
 function joyTurn(){if(!joy.on||joy.id===null)return;const c=Math.cos(moveRot),s=Math.sin(moveRot),x=joy.rx||0,y=joy.ry||0;joy.dx=x*c-y*s;joy.dy=x*s+y*c}
-function aimStep(dt=0){joyTurn();viewStep(dt);const p=G.p;cineKeys(dt);pickShow();if(p)p.pov=tpWant();if(cineOn()){mouse.x=p.x+Math.cos(CINK.a)*240;mouse.y=p.y+Math.sin(CINK.a)*240;if(touchMode){/* leaving it, you still look the way you went */touchCur.a=CINK.a;touchCur.G=G}return}if(touchMode&&!tpWant()){curStep();return}if(tpWant()){tpEdge(dt);if(tpAim(dt)){if(touchMode){/* the same way when the view changes to one from above */touchCur.a=TP.yaw;touchCur.G=G}return}}if(mouse.sx!==undefined){const w=scrPt(mouse.sx,mouse.sy);mouse.x=w.x;mouse.y=w.y}}
+function aimStep(dt=0){joyTurn();const p=G.p;cineKeys(dt);pickShow();if(p)p.pov=tpWant();if(cineOn()){mouse.x=p.x+Math.cos(CINK.a)*240;mouse.y=p.y+Math.sin(CINK.a)*240;if(touchMode){/* leaving it, you still look the way you went */touchCur.a=CINK.a;touchCur.G=G}return}if(touchMode&&!tpWant()){curStep(dt);return}if(tpWant()){tpEdge(dt);if(tpAim(dt)){if(touchMode){/* the same way when the view changes to one from above */touchCur.a=TP.yaw;touchCur.G=G}return}}if(mouse.sx!==undefined){const w=scrPt(mouse.sx,mouse.sy);mouse.x=w.x;mouse.y=w.y}}
 /* The flashlight: F takes it out and puts it away, in every kind of graphics; see torchAt in render.js and vxLamp. net.js tells the server (torSync), and the others see it too. */
 let torchOn=false;
 const nearDowned=()=>{const p=G.p,r=archKey(p.char)==='medic'?120:60;return(G.players||[]).some(q=>q!==p&&q.deadT>0&&dist(p,q)<=r&&sameFloor(p,q))||!onTower()&&(G.npcs||[]).some(q=>q.wounded&&!q.dead&&dist(p,q)<=Math.max(r,80))};
@@ -744,7 +753,7 @@ function countDraw(now){const el=$('cnt'),n=counting()?Math.max(1,Math.ceil(G.pv
   const say=!G||G.mode!=='play'||CNT.g!==G?'':n?String(n):now<CNT.go?'Game on!':'';if(say===CNT.say)return;CNT.say=say;el.hidden=!say;el.innerHTML=say?'<b class="'+(n?'':'cnt-on')+'">'+say+'</b>':''}
 /* one error in a frame must never stop the game (Phase 21.20): each part is guarded, reported once, and the next frame carries on */
 const TICK_ERR={};function guard(k,f){try{f()}catch(err){if(!TICK_ERR[k]){TICK_ERR[k]=err.message;console.error('In '+k+':',err)}}}
-function tick(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;TP.ft=dt;requestAnimationFrame(tick);guard('the camera',()=>camStep(dt));guard('the map',()=>bigMapStep(now));guard('the count',()=>countDraw(now));guard('the weapon sounds',armStep);
+function tick(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;TP.ft=dt;requestAnimationFrame(tick);guard('the camera',()=>camStep(dt));guard('the speed of a phone',()=>ppTick(now));guard('the map',()=>bigMapStep(now));guard('the count',()=>countDraw(now));guard('the weapon sounds',armStep);
   /* a mistake in one frame of the rules must never stop the game: it is reported once and the next frame carries on */
   try{tickPlay(now,dt)}catch(err){if(!window.__updErr){window.__updErr=err.message;console.error(err)}}
   guard('the cursor',()=>{const hide=aimHidden()?'none':'';if(canvas.style.cursor!==hide)canvas.style.cursor=hide});

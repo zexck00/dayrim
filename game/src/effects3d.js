@@ -251,7 +251,7 @@ function drawFx3(now){
   W3.frame=null;
   // a device that keeps missing frames gets the classic view
   const dt=performance.now()-t0;W3.slowT+=1;W3.slow=W3.slow*.97+Math.min(dt,60)*.03;/* one long hitch is not a slow device */
-  if(W3.slowT>180&&W3.slow>22){if(vxOn()){W3.slowT=0;W3.slow=0;vxStepDown();return}store.set('dayrim-gfx','classic');fx3Off('too slow ('+W3.slow.toFixed(1)+' ms)',true);if(G)G.banner={t:4,a:'3D was too slow just now',b:'Now in Classic 2D. Graphics in the menu turns it back on'}}
+  if(W3.slowT>180&&W3.slow>22){if(vxOn()){W3.slowT=0;W3.slow=0;vxStepDown();return}if(touchMode&&ppSlow()){W3.slowT=0;W3.slow=0;return}store.set('dayrim-gfx','classic');fx3Off('too slow ('+W3.slow.toFixed(1)+' ms)',true);if(G)G.banner={t:4,a:'3D was too slow just now',b:'Now in Classic 2D. Graphics in the menu turns it back on'}}
 }
 {if(store.get('dayrim-gfx')==='hybrid'){store.set('dayrim-gfx','voxel');setVoxFx('enhanced')}if(store.get('dayrim-vox')==='1'&&store.get('dayrim-gfx')!=='classic')store.set('dayrim-gfx','voxel');store.set('dayrim-vox','');fx3Button.textContent=gfxLabel();if(gfxMode()!=='classic')setFx3(true)}
 
@@ -324,6 +324,7 @@ function vxStepDown(far){
   if(VSV.on&&vsSlow())return;
   // Pixel 3D has no third-person view: who plays in it keeps it, in the light picture (2026-12-12)
   if(tpWant()){vxSpeedReset();if(!VX_SPD.tpTip&&G&&G.mode==='play'){VX_SPD.tpTip=true;G.banner={t:4,a:'This view is slow here',b:touchMode?'Tap the view button for a lighter one':'Press V for a lighter one'}}return}
+  if(touchMode&&ppSlow()){vxSpeedReset();return}/* a phone asks first (phonepick.js) */
   VX.want=false;store.set('dayrim-gfx','pixel3d');vxStop('Too slow on this device, back to Pixel 3D')}
 /* the Graphics button shows the current choice (kept up to date by the check below) */
 function vxButton(){const t=gfxLabel();if(fx3Button.textContent!==t)fx3Button.textContent=t;fx3Button.setAttribute('aria-pressed',String(FX3.enabled))}
@@ -579,7 +580,7 @@ function vxCamStep(rc){const M=FX3.mod,p=G.p,t=G.t,first=VCAM.x===null||VCAM.G!=
   const sh=M.camShake(G.shake>.05?G.shake/10:0,performance.now()/1000,camCalm()||reduced,soft),ox=sh.x,oy=sh.y,roll=sh.roll;VCAM.zone=want.zone;
   // up on the watchtower the whole camera stands that much higher (the hero keeps the same size) and shows up to a fifth more
   const s0=vxScale()*vxAreaK(vxScale())/VCAM.dm*(1-.22*clamp(W3.rise/WATCH.h,0,1)),D0=H/(2*s0*Math.tan(VCAM.fov/2)),si=Math.sin(VCAM.th),uk=W3.rise*Math.cos(VCAM.th)/si,s=s0*D0/(D0+W3.rise/si);
-  const C=tpCam({cx:VCAM.x+viewPan.x+ox+M.ISO_U[0]*uk,cy:VCAM.y+viewPan.y+oy+M.ISO_U[1]*uk,s,th:VCAM.th,roll,persp:true,fov:VCAM.fov,W,H},ox,oy);return relaxShot()&&relaxCam()||cineCam()||C}
+  const C=tpCam({cx:VCAM.x+ox+M.ISO_U[0]*uk,cy:VCAM.y+oy+M.ISO_U[1]*uk,s,th:VCAM.th,roll,persp:true,fov:VCAM.fov,W,H},ox,oy);return relaxShot()&&relaxCam()||cineCam()||C}
 /* ---- Ground marks (A5): footprints in sand, snow and mud, scorch after fire, cracks after slams, frost after big icy rings
    (other rings are hits, heals and buffs, so they leave nothing). Pooled:
    at most 64 (16 on light voxel), each fading over 12 s (footprints 6 s), drawn on the voxel ground layer. An effect seen
@@ -807,7 +808,7 @@ function vxScout(c){const x=c.campX,y=c.campY,f=Math.PI/4,t=reduced?0:G.t,at=(u,
 /* an animal (game.js FAUNA): its own jointed body from three/animals.js, and a shadow that stays on the ground under what flies */
 const BEAST_ID=new WeakMap();let beastN=0;
 function vxBeast(o){let id=BEAST_ID.get(o);if(!id)BEAST_ID.set(o,id='b'+(++beastN));const K=FAUNA.kinds[o.k];if(!K)return;if(o.k!=='fish')shadow(o.x,o.y,K.r*(o.z>30?.7:1));
-  W3.heroes.push({kind:'beast',key:'beast:'+o.k+o.v,beast:o.k,v:o.v,uid:id,x:o.x,y:o.y,z:o.z||0,face:o.a,st:o.st,moving:o.st===2||o.st===3,flash:o.flash||0,seed:o.seed||0,still:reduced})}
+  W3.heroes.push({kind:'beast',key:'beast:'+o.k+o.v,beast:o.k,v:o.v,uid:id,x:o.x,y:o.y,z:o.z||0,face:o.a,st:o.st,moving:o.st===2||o.st===3,flash:o.flash||0,seed:o.seed||0,size:o.sc||0,still:reduced})}
 /* the fences (game.js FENCE): one body a panel, standing, falling or lying */
 function vxFences(){if(!fencesOn())return;const p=G.p,T0=G.t;for(const f of G.w.fences){if(!p||Math.abs(f.x-p.x)>1150||Math.abs(f.y-p.y)>1150)continue;if(!f.uid)f.uid='f'+f.i;
   W3.heroes.push({kind:'fence',key:'fence:'+G.stage+(f.end?'e':''),stage:G.stage,end:f.end,uid:f.uid,x:f.x,y:f.y,v:f.v,dn:f.dn,age:T0-f.dt,bump:f.bt===undefined?9:T0-f.bt,still:reduced})}}
@@ -1137,7 +1138,7 @@ const VX_HELD={
  wblade(o){for(let i=-9;i<=9;i++){const a=i*.115,R=30,f=Math.cos(a)*R-R*.62,w=Math.sin(a)*R,t=1-Math.abs(i)/11;for(let j=0;j<3;j++)vxB(o.x+o.dx*(f-j*4.4)+o.px*w,o.y+o.dy*(f-j*4.4)+o.py*w,o.z-1.6,(5.4-j*1.3)*(.4+.6*t),j?j===1?o.c:0x7fd0ff:0xffffff,1)}for(let i=0;i<7;i++){const u=vxFr(o.t*3+i/7),w=(i-3)*7;vxB(o.x-o.dx*(14+u*34)+o.px*w,o.y-o.dy*(14+u*34)+o.py*w,o.z-1,2.4*(1-u)+.4,0xe8fbff,1)}},
  twister(o){const q=reduced?0:o.t*9;for(let j=0;j<8;j++){const u=j/7,R=5+u*22,n=6+j,sx=Math.sin(q*.3+u*3)*5*u;for(let i=0;i<n;i++){const a=q*(1.25-u*.5)+i*TAU/n+j*.7;vxB(o.x+sx+Math.cos(a)*R,o.y+Math.sin(a)*R,1+u*58,(3.4+u*1.6)*(i%4?1:.7),i%3?i%3===1?o.c:0x8fd8f4:0xffffff,1)}}for(let i=0;i<8;i++){const u=vxFr(o.t*1.6+i/8),a=q*.8+i*2.4,R=8+u*30;vxB(o.x+Math.cos(a)*R,o.y+Math.sin(a)*R,u*50,2.6*(1-u)+.8,i%2?0x8a7a5a:0x5f7a4a,0)}},
  fist(o){const s=o.mir===2?-1:1,dx=o.dx*s,dy=o.dy*s,at=(f,w,h,b,c,g)=>vxB(o.x+dx*f+o.px*w,o.y+dy*f+o.py*w,o.z+h-b/2,b,c,g||0),k=o.mir===2?.5:1;for(const w of[-4,4])for(const h of[-4,4])at(0,w,h,8,h>0?0xa8b0c0:0x767e8e);for(const w of[-6,-2,2,6])at(7,w,1,4.6,0xc8d0de);for(const w of[-5,0,5])at(7.4,w,-4,4,0x4a505c);at(-8,0,0,9,0x5a606e);at(-12,0,0,7,0xff8a3a,1);at(1,0,8,4,0xff4a2a,1);if(reduced)return;for(let i=0;i<9;i++){const u=vxFr(o.t*4+i/9),w=i*2.4;vxB(o.x-dx*(14+u*30*k)+o.px*Math.sin(w)*4*(1-u),o.y-dy*(14+u*30*k)+o.py*Math.sin(w)*4*(1-u),o.z-2+Math.cos(w)*4*(1-u),(6*(1-u)+1)*(.5+.5*k),u<.3?0xfff0c0:u<.65?0xffa030:0xe03a10,1)}}};
-function vxShot(s){if(s.zd)return vxArc(s);const up=VXU?0:vxDrop(s);if(up>0)return vxHigh(up,()=>vxShot(s));if(!VXZ&&!VXU){const m=vxFrom(s,s.x,s.y+VX_CHEST,VX_HAND);if(m){const c=Object.assign({},s,{x:s.x+m[0],y:s.y+m[1]});VXU=m[2]||.01;try{vxShot(c)}finally{VXU=0}return}}const held=VX_HELD[s.fx],own=held||s.fx!=='hellfire'&&!VX_PHYS.has(s.fx)&&s.fx!=='current'&&s.hs&&VX_SHOT[s.hs];if(own){const a=Math.atan2(s.vy,s.vx),lift=thrownLift(s)||0,tier=Math.max(0,Math.min(5,s.tier||0)),o={x:s.x,y:s.y+VX_CHEST,z:VX_HAND+lift*(s.from==='p'?.4:1),dx:Math.cos(a),dy:Math.sin(a),px:-Math.sin(a),py:Math.cos(a),c:HEX(s.col),k:(s.fx==='comet'?1.45:1)*(1+tier*.07),t:G.t+(s.id||0)*.37,mir:s.mir,big:s.big,tier};
+function vxShot(s){if(s.zd)return vxArc(s);const up=VXU?0:vxDrop(s);if(up>0)return vxHigh(up,()=>vxShot(s));if(!VXZ&&!VXU){const m=vxFrom(s,s.x,s.y+VX_CHEST,VX_HAND);if(m){const c=Object.assign({},s,{x:s.x+m[0],y:s.y+m[1]});VXU=m[2]||.01;try{vxShot(c)}finally{VXU=0}return}}const held=VX_HELD[s.fx],own=held||s.fx!=='hellfire'&&!VX_PHYS.has(s.fx)&&s.fx!=='current'&&s.hs&&VX_SHOT[s.hs];if(own){const a=Math.atan2(s.vy,s.vx),lift=thrownLift(s)||0,tier=Math.max(0,Math.min(5,s.tier||0)),o={nr:s.nr||0,x:s.x,y:s.y+VX_CHEST,z:VX_HAND+lift*(s.from==='p'?.4:1),dx:Math.cos(a),dy:Math.sin(a),px:-Math.sin(a),py:Math.cos(a),c:HEX(s.col),k:(s.fx==='comet'?1.45:1)*(1+tier*.07),t:G.t+(s.id||0)*.37,mir:s.mir,big:s.big,tier};
     if(!VXZ){ctx.fillStyle='rgba(10,14,20,.22)';ctx.beginPath();ctx.ellipse(o.x,o.y,7,3.4,0,0,TAU);ctx.fill()}own(o);if(held)return;
     if(tier){const LV=WEAPON_LV[Math.min(MAX_WEAPON_TIER,s.tier)],ac=vxHex(LV.a),ac2=s.tier>5?vxHex(LV.r[1]):ac,n=2+tier*2,r=13+tier*1.6;for(let i=0;i<n;i++){const q=o.t*(4+tier)+i*TAU/n;vxB(o.x+Math.cos(q)*r,o.y+Math.sin(q)*r,o.z-1,1.8+tier*.2,ac,1)}}return}
   const f=s.fx||'bullet',a=Math.atan2(s.vy,s.vx),dx=Math.cos(a),dy=Math.sin(a),lift=thrownLift(s)||0,x=s.x,y=s.y+VX_CHEST,z=VX_HAND+lift,c=HEX(s.col),big=(s.big?1.6:1)*(s.from==='p'?1.25:1),t=G.t;
@@ -1336,7 +1337,6 @@ function vxFinDraw(q,f,u){const {fx,ab,x,y}=f,c=VXC(ab.col),e=1-(1-u)*(1-u),g=1-
   else if(fx==='bat'){for(let i=0;i<40;i++){const an=i*2.4,v=.5+vxFr(i*.37)*.5,d=R*v*e;vxB(x+Math.cos(an)*d,y+Math.sin(an)*d,24+Math.sin(u*Math.PI)*(i%5*7)-u*22,(6.4-i%3*1.4)*g+.5,i%3?0xb01428:0xff5a68,i%3?0:1)}vxWave(x,y,16+(R-16)*e,36,4.6*g+.5,0xd01c30,0xff8a90);
     for(let i=0;i<7;i++){const an=i*TAU/7+.4,d=20+R*1.1*e,bx=x+Math.cos(an)*d,by=y+Math.sin(an)*d,z=34+u*46,w=Math.sin(G.t*30+i)*4;vxB(bx,by,z,4.6*g+.6,0x2a1838,0);for(const s of[-1,1])for(let j=1;j<3;j++)vxB(bx-Math.sin(an)*s*j*3.6,by+Math.cos(an)*s*j*3.6,z+w*j*.6,(4-j*.6)*g+.4,0x4a2444,0)}}
   else if(fx==='souls'){for(let i=0;i<5;i++){const an=(q.face||0)+(i-2)*.5+Math.PI,d=16+10*e;for(let j=0;j<7;j++){const z=e*64-j*7;if(z>0)vxB(x+Math.cos(an+j*.3)*d,y+Math.sin(an+j*.3)*d,z,(7-j*.8)*g+.5,j?j%2?0x3ae890:0x1a8a58:0xe8fff0,1)}}vxWave(x,y,14+40*e,24,4*g+.5,c,0xe8fff0)}
-  else if(fx==='rain'){for(let i=0;i<14;i++){const an=i*2.4,d=8+26*e;vxB(q.x+Math.cos(an)*d,q.y+Math.sin(an)*d,34+e*(20+i%4*8),5*g+.5,i%2?0x7aff9a:0x2fae4c,1)}}
   else if(fx==='hook'){const k=1-e,n=Math.floor(Math.hypot(f.hx-q.x,f.hy-q.y)*k/7);const an=Math.atan2(f.hy-q.y,f.hx-q.x);for(let i=0;i<Math.min(60,n);i++)vxB(q.x+Math.cos(an)*(10+i*7),q.y+Math.sin(an)*(10+i*7),VX_HAND-4+(i%2)*1.6-VXU*Math.min(1,(10+i*7)/Math.max(20,Math.hypot(f.hx-q.x,f.hy-q.y))),i%2?3.8:2.8,i%2?c:0xe8ecf4,1);vxWave(q.x+Math.cos(an)*34,q.y+Math.sin(an)*34,8+26*e,18,4*g+.5,c,W,2)}
   else if(fx==='hurl'){vxWave(x,y,12+(R-12)*e,34,5.6*g+.5,c,W);vxRocks(x,y,R,u,16,[0x5a4a44,0x6a5060,0x3a302c]);for(let i=0;i<6;i++){const an=i*TAU/6;for(let j=0;j<8;j++)vxB(x+Math.cos(an)*(6+j*4*e),y+Math.sin(an)*(6+j*4*e),8+j*9*(1+u*.4),1.8*g+.4,c,1)}}
   else if(fx==='stun'&&ab.freeze){for(let i=0;i<16;i++){const an=i*2.4,d=12+i%4*8,h=(22+i%5*9)*Math.min(1,u*5);for(let z=0;z<h;z+=6)vxB(x+Math.cos(an)*(d+z*.25),y+Math.sin(an)*(d+z*.25),z,(7.4-z/h*5.4)*g+.5,z>h*.6?W:(i+z)%2?0x8ad8ff:0xc0f0ff,1)}vxWave(x,y,10+44*e,26,4*g+.5,0xa8e8ff,W)}
@@ -1521,7 +1521,7 @@ function vxLoot(l){if(!l||!l.kind)return false;if(l.kind==='chest')return vxChes
   if(l.kind==='item'){const c=parseInt(col.slice(1,7),16);W3.heroes.push(vxPropEntry(l,'lootGem',{key:'prop:gem'+l.item.rar,cols:{gem:c},face:0,size:1.2}));for(let z=0;z<54;z+=6)vxB(l.x,l.y,z,3*(1-z/60)+.6,c,1);vxLabel(l,l.item.name,72,col);return true}
   const shape=LOOT_SHAPE[l.fr]||LOOT_SHAPE[l.kind];if(!shape)return false;W3.heroes.push(vxPropEntry(l,shape,{face:0,size:POT_OF[l.kind]?1.15:1.3}));return true}
 function vxStatus(p){if(p.deadT>0||p.respawnT>0)return;const tm=G.t,sz=(typeof abilSize==="function"?abilSize(p):1),top=80*sz;
-  if(p.stunT>0&&!p.dz&&!perkOn(p,'FrostGlobe'))for(let i=0;i<5;i++){const a=i*TAU/5+tm*4;vxB(p.x+Math.cos(a)*12,p.y+Math.sin(a)*12,top+Math.sin(a*2+tm*6)*2,2.6,i%2?0xfff080:0xffffff,1)}
+  if(p.stunT>0&&!p.dz&&!p.zz&&!perkOn(p,'FrostGlobe'))for(let i=0;i<5;i++){const a=i*TAU/5+tm*4;vxB(p.x+Math.cos(a)*12,p.y+Math.sin(a)*12,top+Math.sin(a*2+tm*6)*2,2.6,i%2?0xfff080:0xffffff,1)}
   if(p.webT>0)for(let j=0;j<2;j++)for(let i=0;i<10;i++){const a=i*TAU/10+j*.3;vxB(p.x+Math.cos(a)*(12-j*2),p.y+Math.sin(a)*(12-j*2),4+j*8+((i+j)%2)*2,1.6,0xe6e6c8,0)}
   if((p.rust||0)+(p.fieldRust||0)>0&&!reduced)for(let i=0;i<5;i++){const u=vxFr(tm*.8+i/5),a=i*2.4;vxB(p.x+Math.cos(a)*10,p.y+Math.sin(a)*10,2+u*10,2*(1-u)+.6,0xd2823c,0)}
   if(p.fastT>0&&!reduced)for(let i=0;i<3;i++){const u=vxFr(tm*2+i/3);vxB(p.x-Math.cos(p.moveA||0)*u*20,p.y-Math.sin(p.moveA||0)*u*20,2+i*4,2*(1-u)+.5,0x6fb4ff,1)}

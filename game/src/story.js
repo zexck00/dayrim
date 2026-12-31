@@ -223,7 +223,7 @@ function landInit(){const im=$('landim'),was=+store.get('dayrim-land');if(!im||!
   return(im.decode?im.decode():new Promise(ok=>{im.onload=ok})).then(()=>{landPan();im.classList.add('on')}).catch(()=>{})}
 /* shown on those screens only (ui.js asks every frame) */
 function landTick(){const b=$('land'),on=landOn();if(b&&b.hidden===on){b.hidden=!on;if(on)landPan()}return on}
-function showModes(){const m=$('modes');m.hidden=false;m.classList.remove('open');modeOpen=null;$('mdpanel').hidden=true;$('mdpanel').innerHTML='';$('mdlogo').src=TITLE_URLS.words;$('mdver').textContent='v'+GAME_VERSION;document.documentElement.style.setProperty('--stone','url('+TITLE_URLS.stone+')');const b=m.querySelector('[data-m=quick]');if(b&&!touchMode)try{b.focus({preventScroll:true})}catch(e){}}
+function showModes(){const m=$('modes');m.hidden=false;m.classList.remove('open');modeOpen=null;$('mdpanel').hidden=true;$('mdpanel').innerHTML='';$('mdlogo').src=TITLE_URLS.words;$('mdver').textContent='v'+GAME_VERSION;document.documentElement.style.setProperty('--stone','url('+TITLE_URLS.stone+')');const b=m.querySelector('[data-m=quick]');if(b&&!touchMode)try{b.focus({preventScroll:true})}catch(e){}ppAsk()}
 function hideModes(){$('modes').hidden=true}
 function modePanel(html){const m=$('modes'),p=$('mdpanel');m.classList.add('open');p.hidden=false;p.innerHTML=html;p.scrollTop=0;const bk=p.querySelector('.mp-back');if(bk)bk.onclick=()=>{m.classList.remove('open');p.hidden=true;p.innerHTML='';modeOpen=null}}
 function renderStoryPanel(){

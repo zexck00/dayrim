@@ -21,7 +21,7 @@ if(store.get('dayrim-mute')==='1'){muted=true;$('sound').textContent='Sound off'
 /* ---- the rows ---- */
 const setUp=q=>q[0].toUpperCase()+q.slice(1);
 function setRows(part){const pc=!coarsePointer(),on=FX3.enabled&&!FX3.failed?gfxMode():'classic',q=qualNow();
-  if(part==='quality')return[['Quality',QUAL_D[q]+(q==='auto'&&voxLvlNow()!=='full'?'. Now: '+voxLvlNow():''),qualKeys().map(k=>['qual:'+k,QUAL[k].n,q===k])]];
+  if(part==='quality')return[['Quality',QUAL_D[q]+(q==='auto'&&voxLvlNow()!=='full'?'. Now: '+voxLvlNow():''),qualKeys().map(k=>['qual:'+k,QUAL[k].n,q===k])],...(touchMode?[ppRow()]:[])];
   if(part==='style')return[['Style',FX3.loading?'Loading':FX3.failed?rxBroken()?'The 3D files did not load. Reload the page to get them':'3D is not available on this device right now':'Classic is the fastest, Voxel shows the most',[['gfx:classic','Classic 2D',on==='classic'],['gfx:pixel3d','Pixel 3D',on==='pixel3d'],['gfx:voxel','Voxel',on==='voxel']]],
     ...(pc?[['Extra effects','Voxel only: finer shade, sun shadows and reflections',[['fxq:','Off',!qualFx()],...VXFX_Q.map(k=>['fxq:'+k,setUp(k),qualFx()===k])]]]:[]),
     ['Third person','HD is smooth, with soft shadows. Voxel keeps the block look and runs faster',[['hd:1','HD',tpHd()],['hd:','Voxel',!tpHd()]]]];
@@ -35,7 +35,7 @@ const setVols=()=>setRange('all','Volume',Math.round(SND.all*100),0,100)+setRang
 const setSens=()=>coarsePointer()&&!touchMode?'':setRange('sens',touchMode?'Look sensitivity, third and first person':'Mouse sensitivity, third person',Math.round(POV_SENS.k*100),POV_SENS.min*100,POV_SENS.max*100,touchMode?'':'[ and ] change it while you play');
 /* true when the key was one of these */
 async function setPick(v){const i=v.indexOf(':'),k=v.slice(0,i),x=v.slice(i+1);
-  if(k==='qual')setQual(x);else if(k==='gfx')await setGfx(x);else if(k==='fxq'){setVoxFx(x?'enhanced':'standard');if(x)setVoxQ(x)}else if(k==='hd')setTpHd(!!x);
+  if(k==='qual')setQual(x);else if(k==='phone')await ppUse(PP.sets[ppDevice()]);else if(k==='gfx')await setGfx(x);else if(k==='fxq'){setVoxFx(x?'enhanced':'standard');if(x)setVoxQ(x)}else if(k==='hd')setTpHd(!!x);
   else if(k==='sound'){audioOn();if(muted===!!x)toggleSound()}else if(k==='full'){if(!!fsEl()!==!!x)toggleFullscreen()}else if(k==='shape')setWide(!!x);else if(k==='fps')store.set('dayrim-fps',x?'1':'');
   else if(k==='motion'){if(CAM_MOTIONS.includes(x)){camMotion=x;store.set('dayrim-cammotion',x)}}else if(k==='shake'){abilShake=!!x;store.set('dayrim-shake',x?'1':'')}else return false;return true}
 /* wires the rows and sliders inside a box; draw() draws the page again after a choice */

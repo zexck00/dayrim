@@ -166,9 +166,11 @@ export function createWorld(canvas){
     debug:()=>({scene,vox,light,heroRoot,renderer,pieces}),
     /* f: {W,H,iw,ih,cx,cy,vw,vh,sun,amb,lights,tint,cardLight,cards:[{canvas,q,footY,dynamic}]} */
     frame(f){
-      const sw=Math.round(f.W*f.dpr),sh=Math.round(f.H*f.dpr);
-      if(canvas.width!==sw||canvas.height!==sh)renderer.setSize(sw,sh,false);
-      const iso=!!(f.iso&&voxOn&&vox);post.size(iso?f.rw:f.iw,iso?f.rh:f.ih);
+      const iso=!!(f.iso&&voxOn&&vox);
+      /* a phone's light picture (f.low): the last pass, the dearest one, runs once for each dot of the picture and not of the screen; the browser enlarges it
+         (page.html .fx3, in hard squares as the pass did), so it looks the same (2026-12-31). HD smooths the edges in that pass, so it keeps the screen's dots */
+      const fit=f.low&&!(f.hd&&iso&&f.cam&&f.cam.tp>.5),full=[Math.round(f.W*f.dpr),Math.round(f.H*f.dpr)],dots=iso?[f.rw,f.rh]:[f.iw,f.ih],[sw,sh]=fit&&dots[0]*dots[1]<full[0]*full[1]?dots:full;
+      if(canvas.width!==sw||canvas.height!==sh)renderer.setSize(sw,sh,false);post.size(iso?f.rw:f.iw,iso?f.rh:f.ih);
       // HD in third person: smooth reads and edges (post.js), soft sun shadows, smooth ground marks, a thin faint outline
       const hd=!!(f.hd&&iso&&f.cam&&f.cam.tp>.5);post.hd(hd);light.sun.shadow.radius=hd&&renderer.shadowMap.type===PCFShadowMap?2.5:1;
       {const uf=hd?LinearFilter:NearestFilter;if(underTex.magFilter!==uf)underTex.minFilter=underTex.magFilter=uf}

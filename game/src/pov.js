@@ -31,7 +31,7 @@ function tpLook(dx,dy){if(cineAny())return;/* the cinematic view is steered with
 const tpTurning=()=>Math.abs(TP.mx)+Math.abs(TP.my)+Math.abs(TP.nx)+Math.abs(TP.ny);
 /* how far down you can look: farther from the top of the watchtower, whose parapet would otherwise hide whoever stands within 360 units */
 const povDown=()=>POV_AIM.down+.18*clamp((TP.fl-200)/200,0,1);
-function tpSteer(dt){const Z=POV_AIM,dn=povDown(),m=tpTurning();if(m){const q=m<.04?1:1-Math.exp(-dt/Z.ease),x=TP.mx*q,y=TP.my*q,u=(TP.nx+x)*q,v=(TP.ny+y)*q;TP.mx-=x;TP.my-=y;TP.nx+=x-u;TP.ny+=y-v;TP.yaw=wrapA((TP.yaw||0)+u*TP_K.sens);TP.el+=v*TP_K.sens}
+function tpSteer(dt){const Z=POV_AIM,dn=povDown(),m=tpTurning();if(m){const q=m<.04?1:1-Math.exp(-dt/(touchMode&&!G.relax?TURN.rest:Z.ease)),x=TP.mx*q,y=TP.my*q,u=(TP.nx+x)*q,v=(TP.ny+y)*q;TP.mx-=x;TP.my-=y;TP.nx+=x-u;TP.ny+=y-v;TP.yaw=wrapA((TP.yaw||0)+u*TP_K.sens);TP.el+=v*TP_K.sens}
   if(TP.el<Z.up||TP.el>dn){TP.el=clamp(TP.el,Z.up,dn);TP.my=TP.ny=0}TP.pitch=povTilt(TP.el)}
 /* Without the pointer lock (a page that may not take it) the hidden cursor steers the same way, by how far it moves; when it has run out of
    room, in the outer edge of the view, the view goes on turning that way (edgeV: at most so fast, in radians a second) */

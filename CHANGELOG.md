@@ -4,6 +4,36 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ## [Unreleased]
 
+### 31 December 2026
+
+- Four more characters have new attacks and a new ability:
+  - Prodigy, Three Strikes: three lightning balls fly in, one after the other. Press attack when the ring closes on you, and the ball shoots through every enemy in line. Every third hit of the bat sparks.
+  - Blood Reaper, Blood Price: for 8 seconds each swing costs a little of your life, hits much harder and reaches twice as far. Held attacks make enemies bleed. Press again: everybody who bleeds near you bursts, and you get life back.
+  - Chrono Thief, Stolen Time: she winds her clock back for 2 seconds, then everybody in a wide circle around her stands still for 6 seconds (bosses 3, players in Warzone 2). You and your party hit harder and are twice as fast. It works like the Chronomancer's Time Field and reaches farther, but takes twice as long to cast, and is ready again after 90 seconds instead of 60. On a phone the aim mark rides on the edge of her circle while she casts.
+  - Soul Stealer, Soul Lantern: takes the souls of the 3 nearest enemies. Their bodies stand still, and each soul makes you stronger and faster for 10 seconds. Hold attack beside a fallen friend to give them a soul, and they stand up at once.
+- Another five characters have new attacks and a new ability:
+  - Gravity Mage, Zero Gravity: everybody in a wide area floats up for 5 seconds and can't attack, and friends jump twice as high. Then the enemies crash down. A boss stays on the ground and slows down.
+  - Gravity Weaver, Planet Clash: leave one planet, then another. They fly together and crush everybody between them.
+  - Voidwalker, Two Doors: two black doors for 10 seconds. Friends, enemies and shots that go in one come out of the other, and it hurts enemies. The Void Field now belongs to the Void Empress alone. Attack and held attack are as they were.
+  - Ice Archmage, Frozen Lake: the floor turns to ice for 8 seconds. Friends skate faster, and enemies slip and fall. Press again to break the ice.
+  - Demon Knight, Hell's Duel: a ring of fire closes round you and the strongest enemy near for 8 seconds. Nobody and no shot gets in or out. Win and you get 30% of your life back. His leap is his red held attack now.
+- Five more characters have new attacks and a new ability:
+  - Illusionist, Rabbit Trick: enemies ahead of you turn into rabbits in top hats for 4 seconds. They only hop, and every hit hurts them more. A boss grows rabbit ears and hits 30% weaker.
+  - Deep Siren, Lullaby: she sings for 2 seconds, and everybody near her sleeps for 5. The first hit wakes them and does double damage. A boss gets 30% slower instead.
+  - Toxin Alchemist, Laughing Gas: a wide green cloud for 6 seconds. Enemies inside lose life and hit each other, and your friends inside take 30% less damage.
+  - Puppeteer, One String: ties up to five enemies together for 6 seconds. Hit one and the others feel it too. Press again to pull them all into each other.
+  - Mad Scientist, Living Battery: aim at one enemy. Lightning jumps from them to everybody near for 6 seconds, then they blow up.
+- The 40 characters are getting new attacks and abilities, a few at a time:
+  - Updated so far, 29. Heroes: Prodigy, Detective, Ranger, Sage, Chronomancer, Beastmaster, Falcon EX, Cyborg, Exorcist, Illusionist, Voidwalker, Gravity Mage. Villains: Blood Reaper, Soul Stealer, Chrono Thief, Shadow Monarch, Necromancer, Mecha Tyrant, Soul Forger, Plague Doctor, Ash Shaman, Cyber Priest, Deep Siren, Toxin Alchemist, Puppeteer, Mad Scientist, Demon Knight, Gravity Weaver, Ice Archmage.
+  - Not updated yet, 3. They play as before. Heroes: Phantom, Druid. Villain: Swarm Queen.
+  - No update needed, 8. Heroes: Vigilante, Inventor, Guardian, Firefighter, Gunslinger, Pyromancer. Villains: Void Empress, Mirror Jester.
+- On a phone your character stays in the middle of the screen in the views from above, in Quick Game and Warzone, as in Relax mode. Touching the right side no longer slides the picture away.
+- On a phone the game looks at your phone once and suggests graphics that suit it. You choose: use them or keep your own. The suggestion is in Settings too. If the picture gets slow while you play, it asks once whether you want a lighter one.
+- On a phone, turning in a fight has some weight for every character, so attacks are easier to aim. It is a little heavier while you attack. Walking is as quick as before, and Look sensitivity in Settings still changes how fast a finger turns the view.
+- Low graphics on a phone draw a much smaller picture, so they run faster.
+- Duskwater Fen: the rising water no longer slows you down. Lurkers still hunt off the islands.
+- Warzone: the Illusionist, the Puppeteer, the Mad Scientist, the Voidwalker and the Ice Archmage hit a little softer, because their new attacks were too strong there. So do the Chrono Thief and the Soul Stealer. The Gravity Mage, the Prodigy and the Blood Reaper hit a little harder.
+
 ### 26 December 2026
 
 - All ten stage bosses are drawn anew in every graphics style and are far larger: three times their old size, the Spore Brute three and a half times, and the last boss five times. Each moves in its own way for every attack and its final attack, and has more open ground to fight on. The view steps back so you can see them.
@@ -40,10 +70,6 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
   - Ash Shaman: his staff burns. Hold attack for a hot ember, a cloud of ash that slows, or a circle of fire. Rise from the Ash marks friends for 12 seconds: whoever falls stands up again, once, in a burst of fire.
   - Cyber Priest: he throws pages of light from afar. Held, they heal the nearest friend too, and red is a cross of light from above. Save Point saves everybody's life and place. Press C again within 10 seconds to go back to it.
   - Soul Forger: Reforge puts his anvil down for 10 seconds. Every friend who touches it hits twice as hard, with fire. The shield now belongs to the Guardian alone.
-- The 40 characters are getting new attacks and abilities, a few at a time:
-  - Updated so far, 15. Heroes: Detective, Ranger, Sage, Chronomancer, Beastmaster, Falcon EX, Cyborg, Exorcist. Villains: Shadow Monarch, Necromancer, Mecha Tyrant, Soul Forger, Plague Doctor, Ash Shaman, Cyber Priest.
-  - Not updated yet, 17. They play as before. Heroes: Illusionist, Voidwalker, Gravity Mage, Prodigy, Phantom, Druid. Villains: Toxin Alchemist, Puppeteer, Mad Scientist, Deep Siren, Demon Knight, Gravity Weaver, Ice Archmage, Blood Reaper, Soul Stealer, Chrono Thief, Swarm Queen.
-  - No update needed, 8. Heroes: Vigilante, Inventor, Guardian, Firefighter, Gunslinger, Pyromancer. Villains: Void Empress, Mirror Jester.
 - Warzone: a small red "Hit!" shows on a player for a second each time another player hits them.
 - In Warzone an ability can hold you for 2 seconds at most.
 - Perks are ready again 2 seconds before your ability.

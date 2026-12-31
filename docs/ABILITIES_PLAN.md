@@ -1,12 +1,12 @@
 # The 40 abilities: plan
 
-Status: **steps 1 to 3 of 7 are built** (2026-12-26: Detective, Shadow Monarch, Chronomancer, Sage, Ranger; then Beastmaster, Falcon EX, Necromancer, Mecha Tyrant, Cyborg; then Exorcist, Plague Doctor, Ash Shaman, Cyber Priest, Soul Forger). The owner changed one thing during step 3: the Exorcist's golden cross is a golden bell. None of it is played yet. The owner accepted all 15 suggestions on 2026-12-26 ("OK to all, build it"). Each next step waits for the owner's OK. The numbers of finished kits are in `game/src/kits.js`. "How abilities work now" and the comparison below describe the game before step 1. Written 2026-12-26 from the owner's list `dayrim-40-abilities.md`. Task row: Z-329.
+Status: **steps 1 to 6 of 7 are built** (step 6 on 2026-12-31: Prodigy, Blood Reaper, Chrono Thief, Soul Stealer; step 5 on 2026-12-31: Gravity Mage, Gravity Weaver, Voidwalker, Ice Archmage, Demon Knight; step 4 on 2026-12-31: Illusionist, Deep Siren, Toxin Alchemist, Puppeteer, Mad Scientist; steps 1 to 3 on 2026-12-26: Detective, Shadow Monarch, Chronomancer, Sage, Ranger; then Beastmaster, Falcon EX, Necromancer, Mecha Tyrant, Cyborg; then Exorcist, Plague Doctor, Ash Shaman, Cyber Priest, Soul Forger). The owner changed one thing during step 3: the Exorcist's golden cross is a golden bell. After step 6 the owner changed another: the Chrono Thief stops time like the Chronomancer, with a longer wait and a longer cast. None of it is played yet. The owner accepted all 15 suggestions on 2026-12-26 ("OK to all, build it"). Each next step waits for the owner's OK. The numbers of finished kits are in `game/src/kits.js`. "How abilities work now" and the comparison below describe the game before step 1. Written 2026-12-26 from the owner's list `dayrim-40-abilities.md`. Task row: Z-329.
 
 ## Where all 40 stand (2026-12-26)
 
-**15 updated, 17 not updated yet, 8 that need no update.** Step 4 is next, in the next session (owner, 2026-12-26). Update this list with every step.
+**29 updated, 3 not updated yet, 8 that need no update** (2026-12-31). Step 7 is next, after the owner's OK. Update this list with every step.
 
-### Updated: 15
+### Updated: 29
 
 | Character | Side | Step | What they have now |
 |---|---|---|---|
@@ -25,27 +25,27 @@ Status: **steps 1 to 3 of 7 are built** (2026-12-26: Detective, Shadow Monarch, 
 | Plague Doctor (Mortimer) | Villain | 3 | Bad Blood (new). New attack and held attack |
 | Ash Shaman (Kane) | Villain | 3 | Rise from the Ash (new). New attack and held attack |
 | Cyber Priest (Enoch) | Villain | 3 | Save Point (new). New attack and held attack; he shoots now |
+| Illusionist (Vivian) | Hero | 4 | Rabbit Trick (new). New attack and held attack |
+| Deep Siren (Marina) | Villain | 4 | Lullaby (new). New attack and held attack |
+| Toxin Alchemist (Ivy) | Villain | 4 | Laughing Gas (new). Flasks poison; held 2, 3 or 6 flasks |
+| Puppeteer (Silas) | Villain | 4 | One String (new). New attack and held attack |
+| Mad Scientist (Otto) | Villain | 4 | Living Battery (new). New attack and held attack |
+| Voidwalker (Orion) | Hero | 5 | Two Doors (new). Attack and held attack as they were |
+| Gravity Mage (Nova) | Hero | 5 | Zero Gravity (new). New attack and held attack |
+| Demon Knight (Azrael) | Villain | 5 | Hell's Duel (new). The leap is his red held attack now |
+| Gravity Weaver (Celeste) | Villain | 5 | Planet Clash (new). New attack and held attack |
+| Ice Archmage (Boris) | Villain | 5 | Frozen Lake (new). New attack and held attack |
+| Prodigy (Riley) | Hero | 6 | Three Strikes (new). New attack and held attack |
+| Blood Reaper (Vlad) | Villain | 6 | Blood Price (new). New attack and held attack, which makes enemies bleed |
+| Chrono Thief (Quinn) | Villain | 6 | Stolen Time (new; the owner's change of 2026-12-31, the list had Time Pickpocket): a time stop like Time Field, 11 m wide on each side, 6 s, cast 2 s, ready again after 90 s. New attack and held attack |
+| Soul Stealer (Lilith) | Villain | 6 | Soul Lantern (new). New attack and held attack |
 
-### Not updated yet: 17
+### Not updated yet: 3
 
 They still have their old attack, held attack and ability.
 
 | Character | Side | Step | Ability in the game now | Ability in the owner's list |
 |---|---|---|---|---|
-| Illusionist (Vivian) | Hero | 4, next | Decoy | Rabbit Trick |
-| Toxin Alchemist (Ivy) | Villain | 4, next | Plague Rain | Laughing Gas |
-| Puppeteer (Silas) | Villain | 4, next | String Grab | One String |
-| Mad Scientist (Otto) | Villain | 4, next | Tesla Lock | Living Battery |
-| Deep Siren (Marina) | Villain | 4, next | Siren Lure | Lullaby |
-| Voidwalker (Orion) | Hero | 5 | Void Field | Two Doors |
-| Gravity Mage (Nova) | Hero | 5 | Singularity | Zero Gravity |
-| Demon Knight (Azrael) | Villain | 5 | Hellmark | Hell's Duel |
-| Gravity Weaver (Celeste) | Villain | 5 | Gravity Ring | Planet Clash |
-| Ice Archmage (Boris) | Villain | 5 | Frost Lock | Frozen Lake |
-| Prodigy (Riley) | Hero | 6 | Grab | Three Strikes |
-| Blood Reaper (Vlad) | Villain | 6 | Blood Roar | Blood Price |
-| Soul Stealer (Lilith) | Villain | 6 | Soul Chain | Soul Lantern |
-| Chrono Thief (Quinn) | Villain | 6 | Haste | Time Pickpocket |
 | Phantom (Wren) | Hero | 7 | Phase Run | Possession |
 | Druid (Willow) | Hero | 7 | Thorn Field | Great Tree |
 | Swarm Queen (Beatrix) | Villain | 7 | Swarm Mark | Body of Bees |
@@ -151,7 +151,7 @@ One metre is 40 units. For comparison: a sword reaches 1.8 m, Time Field 8 m aro
 | Hell's Duel | Picks within 9 m | Ring 5 m around |
 | Three Strikes | | Line 15 m long |
 | Blood Price | Swing 4.2 m | Bursts within 9 m |
-| Time Pickpocket | Touch within 1.2 m | |
+| Stolen Time | 11 m around her (Time Field: 8 m) | |
 | Soul Lantern | 9 m | Raises a friend within 2 m |
 | Great Tree | | 4.5 m around |
 | Body of Bees | | 2 m around |

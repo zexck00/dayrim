@@ -1,6 +1,6 @@
 /* ---------- The numbers of the 40 kits (owner 2026-12-26, dayrim-40-abilities.md; docs/ABILITIES_PLAN.md) ----------
    One line for each character whose kit is finished: change a number here and the game, the texts and the server follow (then run tools/build.py).
-   It is built in seven steps, so the characters of the later steps are not here yet; their numbers still stand in game.js.
+   It is built in seven steps (six are done), so the characters of the later steps are not here yet; their numbers still stand in game.js.
    Damage, speed and the like: +1 is 50% more, +1 life steal gives back 10% of the damage. t: seconds. wait: seconds until the ability is ready again.
    Sizes: 40 is one metre, and r is always from the middle to the edge. */
 const KITNUM={
@@ -42,5 +42,50 @@ const KITNUM={
  /* cross: how far away it may come down, and how wide it is. save: the seconds to load it */
  'Cyber Priest':{wait:90,hit:1,held:[1,3,5],heal:[5,10,10],near:400,cross:{far:340,r:115},save:{t:10}},
  /* forge: how long the anvil stands, how near is touching it, how much harder those who did hit, and how long their hits burn */
- 'Soul Forger':{wait:60,hit:1,held:[2,3,5],forge:{t:10,r:60,dmg:2,burn:2}}
+ 'Soul Forger':{wait:60,hit:1,held:[2,3,5],forge:{t:10,r:60,dmg:2,burn:2}},
+
+ /* ---- step 4 ---- */
+ /* slow: how long a card slows. cards: how many blue and green throw; slows: how long blue, green and red slow; storm: how far the red pack flies and half its angle.
+    rabbit: how long they are rabbits, how far ahead, half the angle, how much more harm they take, and what is left of a boss's blows while it wears the ears */
+ Illusionist:{wait:60,hit:1,slow:.8,held:[2,4,6],cards:[3,5],slows:[.8,2,3],storm:{r:300,arc:.65},rabbit:{t:4,r:360,arc:Math.PI/4,take:2,boss:.7}},
+ /* wave: how hard green pushes; pool: how wide the red whirlpool is. lull: how long she sings, how far it is heard, how long they sleep, how much harder the blow that wakes them is, and for a boss how slow it gets and how long */
+ 'Deep Siren':{wait:60,hit:2,held:[3,5,7],wave:2,pool:150,lull:{sing:2,r:320,t:5,wake:2,slow:.7,boss:4}},
+ /* poison: its seconds, and the share of the hit it bites each second. flasks: how many blue, green and red throw; pool: how long red's poison lies there, how wide, and its harm over that time as a share of the blow.
+    gas: how long, how wide, the harm each second, how hard those inside hit each other (a share of her ordinary hit), what is left of a blow on a friend inside, and how fast a boss or a player still attacks */
+ 'Toxin Alchemist':{wait:60,hit:1,poison:{t:2,k:.15},held:[2,3,5],flasks:[2,3,6],pool:{t:4,r:80,k:.3},gas:{t:6,r:220,dmg:1,slap:.6,left:.7,slow:.7}},
+ /* lift: how far away red picks somebody up, and the stun. string: how long, how many, from how far, the share the others feel, and the crash of the second press */
+ Puppeteer:{wait:60,hit:1,slow:.8,held:[2,4,6],lift:{far:360,stun:1},string:{t:6,n:5,r:360,k:.6,crash:6}},
+ /* jumps: to how many more the lightning jumps: an ordinary shot, blue, green; hop: how far each jump goes, and the share of the harm it does. ball: how fast red's ball rolls, how long, how thick.
+    battery: how long, from how far away, how near the lightning reaches, its harm each second, the blast and how wide it is */
+ 'Mad Scientist':{wait:60,hit:1,held:[2,4,6],jumps:[1,2,3],hop:{r:180,k:.6},ball:{sp:150,t:2.6,r:28},battery:{t:6,far:520,r:180,dmg:3,blast:8,blastR:160}},
+
+ /* ---- step 5 ---- */
+ /* tug: how far an ordinary hit pulls towards her, and kb: how hard it pushes (nearly not at all). fall: how far away red's stone comes down, and how wide it hits; stun: for how long.
+    zero: how long (pvp: in Warzone), from how far, how wide, the crash at the end, how high they float, how many times as high friends jump, and how fast a boss still is */
+ 'Gravity Mage':{wait:60,hit:1,tug:40,kb:1,held:[2,4,6],stun:1,fall:{far:380,r:95},zero:{t:5,pvp:2,far:460,r:260,dmg:8,lift:74,jump:2,slow:.6}},
+ /* kb: how hard an ordinary hit pushes. clash: the seconds for the second planet, from how far, half the width of the lane, the seconds they fly, the blow and the stun */
+ 'Gravity Weaver':{wait:60,hit:1,kb:520,held:[2,4,6],clash:{t:5,far:460,w:60,fly:.55,dmg:10,stun:3}},
+ /* doors: how long, from how far, half the width of a door, how high a shot may come in, how far a door moves to find room, how far apart they stand at least, and the harm on the way */
+ Voidwalker:{wait:60,hit:1,held:[1,2,3],doors:{t:10,far:460,r:24,h:110,slide:80,apart:90,dmg:3}},
+ /* slow: how long a shard slows; slows: blue, green and red. spikes: how long green's row is and half its width; storm: how far ahead red's snow falls, and how wide.
+    lake: how long, how wide, the speed of friends, the seconds between two falls, the harm of each and how long they lie, the blow of the second press, and how fast a boss still is */
+ 'Ice Archmage':{wait:60,hit:1,slow:1,held:[2,4,6],slows:[1,2,3],spikes:{len:300,w:34},storm:{at:170,r:145},lake:{t:8,r:280,speed:3,every:2,slip:2,lie:.8,dmg:8,slow:.6}},
+ /* burn: how long an ordinary hit burns; burns: blue, green and red. cuts: how far blue and green reach, and half the angle. leap: how far red jumps, and how wide it hits.
+    duel: how long (pvp: in Warzone), from how far he picks, how wide the ring is, how much harder he hits in it, and the share of life (%) for winning */
+ 'Demon Knight':{wait:60,hit:2,burn:2,held:[3,5,9],burns:[2,2,3],cuts:[{r:115,arc:1.2},{r:230,arc:.42}],leap:{far:320,r:115},duel:{t:8,pvp:4,far:360,r:200,dmg:3,heal:30}},
+
+ /* ---- step 6 ---- */
+ /* kb: how hard an ordinary swing pushes. spark: every which hit sparks, and how hard that one is. swing: how far blue reaches and half its angle, and kbs: how hard blue and red push; slide: the seconds green slides; spin: how wide red is.
+    strikes: how many balls, how far and how wide each shoots, its harm when hit in time, and too late; fly: the seconds a ball is in the air, early and late: how long before and after it is there the swing is in time,
+    miss: how long after it a late swing still hits it, rest: the pause between two, lock: how long a swing that came too early costs */
+ Prodigy:{wait:60,hit:1,kb:300,spark:{every:3,dmg:2},held:[2,4,7],swing:{r:105,arc:1.2},kbs:[380,520],slide:.34,spin:145,strikes:{n:3,len:600,w:26,hits:[5,7,10],slow:3,fly:1,early:.26,late:.2,miss:.55,rest:.4,lock:.4}},
+ /* arc: half the angle of an ordinary swing. bleed: the share of the held hit it bites each second; bleeds: how long blue, green and red bleed. cuts: how far blue and green reach, and half the angle; spin: how wide red is.
+    price: how long, the share of life (%) each swing costs, the share it never takes, how hard a swing is and how far it reaches; far: from how far those who bleed burst, how hard, the life each gives back (%) and at most */
+ 'Blood Reaper':{wait:60,hit:2,arc:1.5,held:[3,5,8],bleed:.12,bleeds:[2,3,4],cuts:[{r:115,arc:1.3},{r:140,arc:1.5}],spin:155,price:{t:8,cost:4,keep:10,dmg:6,reach:168,far:360,burst:7,heal:5,max:40}},
+ /* slow: how long an ordinary shot slows; slows: green and red. glass: how far away red's hourglass breaks, and how wide.
+stolen (Stolen Time, the owner's change of 2026-12-31: a time stop like the Chronomancer's, with a longer wait and a longer cast): cast: the seconds until it goes off, how far, how long they stand still, and how long her side is stronger and faster (as much as with the Time Field) */
+ 'Chrono Thief':{wait:90,hit:1,slow:.8,held:[3,4,6],slows:[2,3],glass:{far:340,r:135},stolen:{cast:2,r:440,t:6,boost:6}},
+ /* slow: how long an ordinary ghost slows. ghosts: how many blue and green send; bite: how wide red bites, and how long it holds.
+    lantern: from how far, how many souls, how long the empty bodies stand and how much more they take, what each soul gives, for how long; raise: how near a fallen friend is, and how long attack is held */
+ 'Soul Stealer':{wait:60,hit:1,slow:.8,held:[2,4,6],ghosts:[1,2],bite:{r:165,hold:1},lantern:{far:360,n:3,stand:3,take:2,dmg:1,speed:1,t:10,raise:{r:80,hold:.3}}}
 };
