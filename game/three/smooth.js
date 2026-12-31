@@ -5,7 +5,7 @@ import {AdditiveBlending,AnimationClip,AnimationMixer,BackSide,Bone,Box3,BoxGeom
   Float32BufferAttribute,Fog,Group,HemisphereLight,IcosahedronGeometry,InstancedMesh,InterpolateDiscrete,InterpolateLinear,LinearFilter,LinearMipmapLinearFilter,LoopOnce,LoopRepeat,MathUtils,Matrix4,Mesh,
   MeshBasicMaterial,MeshLambertMaterial,MeshStandardMaterial,MeshToonMaterial,NearestFilter,NoToneMapping,Object3D,PCFShadowMap,PerspectiveCamera,PlaneGeometry,PointLight,Points,PointsMaterial,Quaternion,
   QuaternionKeyframeTrack,RedFormat,RepeatWrapping,RingGeometry,SRGBColorSpace,Scene,Shape,ShapeGeometry,Skeleton,SkinnedMesh,Sphere,SphereGeometry,Sprite,SpriteMaterial,TetrahedronGeometry,Vector3,
-  VectorKeyframeTrack,ColorManagement,WebGLRenderer} from '../vendor/three.module.js';
+  VectorKeyframeTrack,ColorManagement,WebGLRenderer,Euler,Vector2,Texture,FrontSide,NeutralToneMapping,LinearSRGBColorSpace,TorusGeometry} from '../vendor/three.module.js';
 import {SmoothShow} from './smooth/smooth-show.js';
 import {smoothModel} from './smooth/smooth-model.js';
 export {SmoothSounds} from './smooth/smooth-sounds.js';
@@ -15,6 +15,8 @@ export const SMOOTH_THREE={AdditiveBlending,AnimationClip,AnimationMixer,BackSid
   Float32BufferAttribute,Fog,Group,HemisphereLight,IcosahedronGeometry,InstancedMesh,InterpolateDiscrete,InterpolateLinear,LinearFilter,LinearMipmapLinearFilter,LoopOnce,LoopRepeat,MathUtils,Matrix4,Mesh,
   MeshBasicMaterial,MeshLambertMaterial,MeshStandardMaterial,MeshToonMaterial,NearestFilter,NoToneMapping,Object3D,PCFShadowMap,PerspectiveCamera,PlaneGeometry,PointLight,Points,PointsMaterial,Quaternion,
   QuaternionKeyframeTrack,RedFormat,RepeatWrapping,RingGeometry,SRGBColorSpace,Scene,Shape,ShapeGeometry,Skeleton,SkinnedMesh,Sphere,SphereGeometry,Sprite,SpriteMaterial,TetrahedronGeometry,Vector3,VectorKeyframeTrack};
+/* the same and a few more for clay mode, whose own file (three/clay.js) carries no Three.js */
+export const CLAY_THREE={...SMOOTH_THREE,ColorManagement,WebGLRenderer,Euler,Vector2,Texture,FrontSide,NeutralToneMapping,LinearSRGBColorSpace,TorusGeometry};
 /* counted, because two models can come at the same moment */
 let deep=0,base=false;const coloursOn=()=>{if(!deep++)base=ColorManagement.enabled;ColorManagement.enabled=true},coloursOff=()=>{if(!--deep)ColorManagement.enabled=base},colours=fn=>{coloursOn();try{return fn()}finally{coloursOff()}};
 /* bytes(file): a promise of the model's bytes. renderer: only the tests hand one in */

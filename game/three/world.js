@@ -36,7 +36,7 @@ import {createPieces} from './pieces.js';
 import {createPerks} from './perks.js';
 import {setArsenal,arsenal} from './weapons.js';
 export {FLU,standMove};
-export {createSmoothShow,SmoothSounds,SMOOTH_THREE,smoothModel} from './smooth.js';
+export {createSmoothShow,SmoothSounds,SMOOTH_THREE,CLAY_THREE,smoothModel} from './smooth.js';
 export {smoothBodies,needSmooth,createSmoothPainter,BOX as SMOOTH_BOX} from './fighter.js';
 export {parseRig,createRiderPainter,RIDER_EYE,FP_ARM,SPLIT as RIDER_SPLIT} from './riders.js';
 import {Group,MeshLambertMaterial} from '../vendor/three.module.js';
@@ -158,6 +158,8 @@ export function createWorld(canvas){
     voxTop:key=>heroes.top(key),
     /* relax mode's riders (riders.js): the three .glb files once, then f.riders each voxel frame */
     riders:bufs=>{riders.set(bufs);return riders.ready()},
+    /* the clay cast of explore mode (three/clay-cast.js) stands among the bodies; null takes it away */
+    cast:o=>{if(o)heroRoot.add(o);else for(const c of heroRoot.children.filter(c=>c.name==='clay-cast'))heroRoot.remove(c)},
     /* the owner's flames and lamp posts (fires.js): where their files are; told once per layer */
     fires:a=>fires.load(a),fireInfo:()=>fires.info(),
     /* the owner's furniture, plants, rocks and insects (pieces.js): where their files are, told once per layer; roomReady: those of the house are all there */

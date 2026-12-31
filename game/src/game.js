@@ -3800,7 +3800,7 @@ function trail(s,dt){const c=s.col||'255,200,120',f=s.fx;s.age=(s.age||0)+dt;s.t
 function tickFx(dt){for(const f of G.fx){f.t-=dt;if(f.k==='p'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92}}G.fx=G.fx.filter(f=>f.t>0);
   for(const f of G.fx){if(f.k==='g'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.93;f.vy*=.93}else if(f.k==='blood'||f.k==='gib'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vz+=760*dt;f.z+=f.vz*dt;if(f.spin)f.rot+=f.spin*dt;if(f.z>=0&&f.vz>0){if(f.k==='blood'){if(Math.random()<GORE.mark)addDecal(f.x,f.y,f.s*rnd(.9,2.2),false);f.t=0}else{addDecal(f.x,f.y,f.s*.8,false);f.vz*=-.32;f.vx*=.5;f.vy*=.5;f.spin*=.5;f.z=0}}}}
   for(const x of G.texts){x.t-=dt;x.y-=34*dt}G.texts=G.texts.filter(x=>x.t>0);G.shake*=Math.pow(.002,dt);
-  const c=G.cam,p=G.p,up=30+(G.relax?(p.fz||0)*.8:0),gx=p.x+BOSS_UP.x,gy=p.y-up+BOSS_UP.y;c.x+=(gx-c.x)*Math.min(1,dt*8);c.y+=(gy-c.y)*Math.min(1,dt*8);
+  const c=G.cam,p=G.p,up=30+(G.relax?(p.fz||0)*.8:0),gx=p.x+BOSS_UP.x,gy=p.y-up+BOSS_UP.y;{const k=Math.min(1,dt*8*(typeof exPace==='function'?exPace():1));c.x+=(gx-c.x)*k;c.y+=(gy-c.y)*k}
   /* the view never trails further than this behind you, however fast you run (a sprinting wolf used to leave the screen) */
   const lx=gx-c.x,ly=gy-c.y,ld=Math.hypot(lx,ly);if(ld>CAM_LEASH){c.x=gx-lx/ld*CAM_LEASH;c.y=gy-ly/ld*CAM_LEASH}}
 const CAM_LEASH=70;
@@ -3937,7 +3937,7 @@ function relaxEnter(){const p=G.p,P=RELAX.place;G.relax={t:0,found:false,togethe
 function relaxInput(){const e=typeof cineVec==='function'?cineVec():null,v=e||moveVec(),t=typeof relaxPadIn==='function'?relaxPadIn():{};return{x:v.x,y:v.y,up:keys.has('Space')||!!t.up,down:keys.has('ShiftLeft')||keys.has('ShiftRight')||keys.has('KeyC')||!!t.down,/* the Fly button on touch screens: one tap for the three of Space */fly:!!t.fly,/* third and first person: S backs the bike up in a straight line */back:!e&&typeof tpWant==='function'&&tpWant()&&(keys.has('KeyS')||keys.has('ArrowDown')||joy.on&&(joy.ry||0)>.7&&Math.abs(joy.rx||0)<.5)}}
 function relaxUpdate(dt,inp){const R=G.relax,p=G.p;G.t+=dt;R.t+=dt;G.hour=RELAX.hour;wxStep(dt);
   for(const c of G.w.cars){if(c.v){c.y+=c.s*dt;if(c.y<-60)c.y=MH*T+60;if(c.y>MH*T+60)c.y=-60}else{c.x+=c.s*dt;if(c.x<-60)c.x=MW*T+60;if(c.x>MW*T+60)c.x=-60}}
-  relaxPlayer(p,dt,inp||relaxInput());relaxMate(dt);
+  /* explore mode (explore.js) moves the hero that is played, with C1 and C2 on their bench */if(!(R.ex&&typeof exRules==='function'&&exRules(dt,inp))){relaxPlayer(p,dt,inp||relaxInput());relaxMate(dt)}
   if(p.lx!==undefined&&dt>0){p.vx=(p.x-p.lx)/dt;p.vy=(p.y-p.ly)/dt}p.lx=p.x;p.ly=p.y;
   tickFx(dt);if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null}}
 function relaxPlayer(p,dt,inp){const b=G.relax.bike;p.inv=p.swing=p.atkT=p.dashT=0;p.guard=false;

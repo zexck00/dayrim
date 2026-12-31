@@ -6,6 +6,15 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ### 1 January 2027
 
+- New on the first page: Clay. Falcon EX, Pixie, C1, C2 and C3 made of clay, with a button for every move, alone and together, with their sounds. Drag to turn them, and choose smooth or stop motion.
+- In Relax mode C1, C2 and C3 are now made of clay. The land, the light and the sky are as they were. Press G (or Moves on a phone) for all their new moves: high fives, dances, hand shadows, no hands on the bike, and what only clay can do.
+- Ring the bell and C2 answers in 15 different ways, never the same twice in a row. The song of the first flight is louder. Gliding, the two let go and hold their arms out.
+- Explore mode in Relax: when C1 and C2 sit on a bench, press X. Choose Falcon EX or Pixie and play them, while C1 and C2 stay on the bench, wave and cheer. Choose nobody, and the two play their six little scenes together, again and again, while you walk about.
+  - Falcon EX: C to fly and to land, Shift for speed, Space up and X down. Let go and he glides.
+  - Pixie: C opens a door, C again opens the other one, anywhere, with Space also high in the sky. She glides when she falls, and doors open before her by themselves.
+  - Tap C ten times quickly and they turn berserk: turbo flight or ultra run, their biggest moves, and a storm round them. P calms them down.
+  - Near the bench, E gives C1 and C2 back. Z asks Falcon EX and Pixie to leave, and they say goodbye.
+- Downloads: on the first visit, and in Settings, you can fetch the game's files ahead: Low 16 MB, Medium 71 MB or High 160 MB, the full game. They stay in your browser. Explore mode asks before it fetches its 17 MB.
 - Falcon EX fights as he used to, in his new body. Hold attack for Gale Burst: three gusts of wind that go through enemies and push them back, stronger with each level. Falcon Dive locks onto the enemy nearest your aim, and at your attack he flies up and dives three times by himself. Without an enemy near, it doesn't start.
 - Falcon EX, Pixie and June have new faces, made from their 3D bodies, where you choose a character, in Warzone and in the ability guide. New bodies in Settings turns them off too.
 - Playing Falcon EX, Pixie or June, the round picture at top left is their live 3D face: it breathes, blinks, flinches when you are hit, turns grey when you are down, and June's eyes turn red in Berserk. The menu (T) shows the same face, larger. On Low graphics it is a still picture. In your party they have their new faces too.

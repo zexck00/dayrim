@@ -9,15 +9,16 @@
    'Bell' (the lever), 'Stand' (0 folded, 1 down), its body (root, frame and handlebar) as clip:b, and its wings as clip:w. The boy and the girl: every clip as
    clip:lo (hips and legs, with the lean) and clip:up (back, head and arms), so he rings, waves or looks up while his legs pedal on. */
 import {Group,Bone,Skeleton,SkinnedMesh,Mesh,BufferGeometry,BufferAttribute,MeshLambertMaterial,Matrix4,AnimationMixer,AnimationClip,
-  VectorKeyframeTrack,QuaternionKeyframeTrack,InterpolateDiscrete,DoubleSide,FrontSide,Scene,Camera,WebGLRenderer,HemisphereLight,
-  DirectionalLight,ColorManagement,LinearSRGBColorSpace,Quaternion,Vector3} from '../vendor/three.module.js';
+  VectorKeyframeTrack,QuaternionKeyframeTrack,InterpolateDiscrete,InterpolateLinear,DoubleSide,FrontSide,Scene,Camera,WebGLRenderer,HemisphereLight,
+  DirectionalLight,ColorManagement,LinearSRGBColorSpace,Quaternion,Vector3,Texture,RepeatWrapping,LinearFilter,LinearMipmapLinearFilter} from '../vendor/three.module.js';
 import {BAKE_LIGHT} from './cards.js';
+import {glbParts,unpack,turnOver} from './clay-model.js';
 import {GROUND} from './weather.js';
 import {makeMoves} from './ridermoves.js';
 import {makeStand,PARK} from './bikestand.js';
 export {PARK};
 
-const ARR={5126:Float32Array,5125:Uint32Array,5123:Uint16Array,5122:Int16Array,5121:Uint8Array,5120:Int8Array},NUM={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16};
+const NUM={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16};
 // three's PropertyBinding drops these characters from names ('hand.L' becomes 'handL'), so nodes and tracks use the same cleaned name
 const clean=s=>String(s||'').replace(/\s/g,'_').replace(/[\[\]\.:\/]/g,'');
 // glTF colours are linear; the game draws with colour management off, so they go in as the sRGB values its own colours use
@@ -30,6 +31,19 @@ export const SPLIT={bike:Object.assign({Wheels:['WheelsSlow',['wheel_F','wheel_R
     Object.fromEntries(['WingsFolded','WingsOpen','WingsClose','FlySlow','FlyFast','Landing'].map(n=>[n+':w',[n,WING]]))),
   boy:halves(['Jump','Sit','Swim','Tread','Idle','Walk','Wave','LookUp','ClimbOn','ClimbOff','Ride','RideFast','RideFastSway','RideBell','RideLookUp','RideWave','LegsOut','TurnLeft','TurnRight','Reverse']),
   girl:halves(['Sit','Swim','Tread','ClimbOnL','ClimbOnR','ClimbOffL','ClimbOffR','Idle','WalkSlow','Walk','WalkFast','WaveBack','LookUp','Ride','RideHandUp','RideHold','RideHoldSway','RideLookUp','TurnLeft','TurnRight','Reverse'])};
+/* ---- C1, C2 and C3 in clay (owner 2027-01-01: "the characters are all in clay mode"). The files hold more joints (a chest, elbows, knees, fingers, faces that change), so what is legs
+   and what is body is told by the joints' names, and every clip is there in halves. They are filmed in pictures, 12 to 24 a second; here a picture flows into the next one ("so it does not
+   appear choppy"), and a loop's last into its first. Jump and Sit are the game's own (ridermoves.js), made for its jump and its benches: the clay ones are called JumpClay and SitGround */
+const CLAY_LO=/^(root|hips|lump|seat|thigh|knee|shin|foot|toe)/,CLAY_WING=/^wing_/,CLAY_WHEEL=/^wheel_/,CLAY_CRANK=/^(crank|pedal)/,CLAY_LOOP=/^(Idle|Walk|Run|MoonWalk|Ride(?!Bump)|Turn|Reverse|LegsOut|Dance|Twirl|Sit|Wheels|Pedal|Fly|WingsFolded)/,CLAY_NAME={Jump:'JumpClay',Sit:'SitGround'};
+function flow(track,step,loop){const T=track.times,V=track.values,k=V.length/T.length;if(T.length<2)return track;const end=T[T.length-1],n=Math.max(1,Math.round(end/step)),times=new Float32Array(n+1),vals=new Float32Array((n+1)*k);let j=0;
+  for(let i=0;i<=n;i++){const t=i*step;while(j+1<T.length&&T[j+1]<=t+1e-4)j++;const q=i===n?loop?0:Math.max(0,j-(T[j]>=end-1e-4?1:0)):j;times[i]=i===n?end:t;for(let c=0;c<k;c++)vals[i*k+c]=V[q*k+c]}
+  const o=track.clone();o.times=times;o.values=vals;o.setInterpolation(InterpolateLinear);return o}
+function claySplit(kind,clips){const out=[],by=(n,to,ok)=>{const c=clips.get(n);if(c)out.push([to,new AnimationClip(to,c.duration,c.tracks.filter(t=>ok(t.name.slice(0,t.name.lastIndexOf('.')))))])};
+  if(kind==='bike'){by('WheelsSlow','Wheels',n=>CLAY_WHEEL.test(n));by('PedalSlow','Cranks',n=>CLAY_CRANK.test(n));by('BellRing','Bell',n=>n==='bell_lever');for(const n of [...clips.keys()]){by(n,n+':b',q=>!CLAY_WING.test(q)&&!CLAY_WHEEL.test(q)&&!CLAY_CRANK.test(q)&&q!=='bell_lever');by(n,n+':w',q=>CLAY_WING.test(q))}}
+  else for(const n of [...clips.keys()]){by(n,n+':lo',q=>CLAY_LO.test(q));by(n,n+':up',q=>!CLAY_LO.test(q))}return out}
+/* the fingerprints: a picture in the file, put on the clay when it has been read */
+function clayPrint(J,bytes,mats){if(typeof createImageBitmap!=='function'||typeof document==='undefined')return;(J.materials||[]).forEach((m,i)=>{const t=m.normalTexture&&J.textures[m.normalTexture.index],g=t&&J.images[t.source];if(!g||m.alphaMode==='BLEND')return;
+  createImageBitmap(new Blob([bytes(g.bufferView)],{type:g.mimeType}),{colorSpaceConversion:'none',premultiplyAlpha:'none'}).then(b=>{const x=new Texture(b);x.flipY=false;x.wrapS=x.wrapT=RepeatWrapping;x.magFilter=LinearFilter;x.minFilter=LinearMipmapLinearFilter;x.needsUpdate=true;mats[i].normalMap=x;mats[i].normalScale.set(1.2,-1.2);mats[i].needsUpdate=true}).catch(()=>{})})}
 /* A mesh's opaque parts as one, their colours painted on the corners: the v3 models have 13 to 17 parts each, and this draws them in 1 to 3 */
 function joinParts(list){const out=[],by=new Map();for(const p of list){const m=p.mat,k=m.transparent||m.emissive.getHex()?null:m.side+(p.g.attributes.skinIndex?'s':'');if(k===null){out.push(p);continue}if(!by.has(k))by.set(k,[]);by.get(k).push(p)}
   for(const l of by.values()){if(l.length<2){out.push(...l);continue}
@@ -40,27 +54,24 @@ function joinParts(list){const out=[],by=new Map();for(const p of list){const m=
   return out}
 
 /* One model from a .glb file: the parts every copy shares (geometry, materials, clips) and make() for a new posable copy */
-export function parseRig(buf,kind=''){
-  const dv=new DataView(buf);if(dv.getUint32(0,true)!==0x46546C67)throw new Error('not a .glb file');
-  let o=12,J=null,bin=null;while(o+8<=dv.byteLength){const n=dv.getUint32(o,true),t=dv.getUint32(o+4,true);
-    if(t===0x4E4F534A)J=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,o+8,n)));else if(t===0x004E4942)bin=buf.slice(o+8,o+8+n);o+=8+n}
-  if(!J||!bin)throw new Error('a .glb file without its parts');
-  const acc=i=>{const a=J.accessors[i],v=J.bufferViews[a.bufferView],T=ARR[a.componentType],k=NUM[a.type],at=(v.byteOffset||0)+(a.byteOffset||0);
-    if(v.byteStride&&v.byteStride!==T.BYTES_PER_ELEMENT*k)throw new Error('interleaved data is not read here');return new T(bin.slice(at,at+a.count*k*T.BYTES_PER_ELEMENT))};
+export function parseRig(buf,kind='',clay=false){
+  const {J,read:acc,bytes}=glbParts(buf);
   const mats=(J.materials||[]).map(m=>{const p=m.pbrMetallicRoughness||{},c=p.baseColorFactor||[1,1,1,1],blend=m.alphaMode==='BLEND',mat=new MeshLambertMaterial({side:m.doubleSided?DoubleSide:FrontSide,transparent:blend,opacity:blend?c[3]:1,depthWrite:!blend});
     mat.color.setRGB(srgb(c[0]),srgb(c[1]),srgb(c[2]));mat.name=m.name||'';const e=m.emissiveFactor;if(e&&(e[0]||e[1]||e[2]))mat.emissive.setRGB(srgb(e[0]),srgb(e[1]),srgb(e[2]));return mat});
-  const plain=new MeshLambertMaterial({color:0xcccccc});
-  const geos=(J.meshes||[]).map(me=>joinParts(me.primitives.map(p=>{const g=new BufferGeometry(),A=p.attributes;g.setAttribute('position',new BufferAttribute(acc(A.POSITION),3));
-    if(A.NORMAL!==undefined)g.setAttribute('normal',new BufferAttribute(acc(A.NORMAL),3));else g.computeVertexNormals();
-    if(A.JOINTS_0!==undefined){g.setAttribute('skinIndex',new BufferAttribute(acc(A.JOINTS_0),4));g.setAttribute('skinWeight',new BufferAttribute(acc(A.WEIGHTS_0),4))}
-    if(p.indices!==undefined)g.setIndex(new BufferAttribute(acc(p.indices),1));g.computeBoundingSphere();return{g,mat:mats[p.material]||plain}})));
+  const plain=new MeshLambertMaterial({color:0xcccccc}),at=(i,k)=>new BufferAttribute(acc(i),k,!!J.accessors[i].normalized);if(clay)clayPrint(J,bytes,mats);
+  const geos=(J.meshes||[]).map(me=>(clay?l=>l:joinParts)(me.primitives.map(p=>{const g=new BufferGeometry(),A=p.attributes;g.setAttribute('position',at(A.POSITION,3));
+    if(clay&&A.TEXCOORD_0!==undefined)g.setAttribute('uv',at(A.TEXCOORD_0,2));if(clay&&A.COLOR_0!==undefined){/* the colours of the points, as the game's own are */const v=acc(A.COLOR_0),k=NUM[J.accessors[A.COLOR_0].type],most=v instanceof Uint16Array?65535:v instanceof Uint8Array?255:1,n=v.length/k,c=new Uint8Array(n*3);for(let i=0;i<n;i++)for(let q=0;q<3;q++)c[i*3+q]=Math.round(255*srgb(v[i*k+q]/most));g.setAttribute('color',new BufferAttribute(c,3,true));if(p.material!==undefined)mats[p.material].vertexColors=true}
+    if(A.NORMAL!==undefined)g.setAttribute('normal',at(A.NORMAL,3));else g.computeVertexNormals();
+    if(A.JOINTS_0!==undefined){g.setAttribute('skinIndex',at(A.JOINTS_0,4));g.setAttribute('skinWeight',at(A.WEIGHTS_0,4))}
+    if(p.indices!==undefined)g.setIndex(new BufferAttribute(clay?turnOver(acc(p.indices).slice()):acc(p.indices),1));g.computeBoundingSphere();return{g,mat:mats[p.material]||plain}})));
   const inv=(J.skins||[]).map(s=>{const a=acc(s.inverseBindMatrices);return s.joints.map((_,i)=>new Matrix4().fromArray(a,i*16))}),joint=new Set();(J.skins||[]).forEach(s=>s.joints.forEach(i=>joint.add(i)));
   const clips=new Map();for(const an of J.animations||[]){const tracks=an.channels.map(ch=>{const s=an.samplers[ch.sampler],P=ch.target.path,name=clean(J.nodes[ch.target.node].name)+'.'+(P==='translation'?'position':P==='rotation'?'quaternion':'scale');
-      const tr=new (P==='rotation'?QuaternionKeyframeTrack:VectorKeyframeTrack)(name,acc(s.input),acc(s.output));if(s.interpolation==='STEP')tr.setInterpolation(InterpolateDiscrete);return tr});
-    clips.set(an.name,new AnimationClip(an.name,-1,tracks))}
+      const tr=new (P==='rotation'?QuaternionKeyframeTrack:VectorKeyframeTrack)(name,acc(s.input),unpack(acc(s.output)));if(s.interpolation==='STEP')tr.setInterpolation(InterpolateDiscrete);return tr});
+    const name=clay&&CLAY_NAME[an.name]||an.name;if(clay){let step=1;for(const t of tracks)for(let i=1;i<t.times.length;i++)step=Math.min(step,t.times[i]-t.times[i-1]);const loop=CLAY_LOOP.test(an.name);tracks.forEach((t,i)=>{tracks[i]=flow(t,step,loop)})}
+    clips.set(name,new AnimationClip(name,-1,tracks))}
   // the moves the file does not have (ridermoves.js)
   for(const [name,c] of makeMoves(kind,J.nodes,clips,clean))if(!clips.has(name))clips.set(name,c);
-  for(const [name,[from,bones]] of Object.entries(SPLIT[kind]||{})){const c=clips.get(from);if(!c)continue;const keep=new Set(bones.map(clean));
+  if(clay)for(const [n,c] of claySplit(kind,clips))clips.set(n,c);else for(const [name,[from,bones]] of Object.entries(SPLIT[kind]||{})){const c=clips.get(from);if(!c)continue;const keep=new Set(bones.map(clean));
     clips.set(name,new AnimationClip(name,c.duration,c.tracks.filter(t=>keep.has(t.name.slice(0,t.name.lastIndexOf('.'))))))}
   // the bike's stand (bikestand.js), with its clips
   const stand=kind==='bike'?makeStand(clips):null;if(stand)for(const c of stand.clips)clips.set(c.name,c);
@@ -76,7 +87,7 @@ export function parseRig(buf,kind=''){
     for(const [name,c] of clips){const a=mixer.clipAction(c);a.play();a.paused=true;a.enabled=false;a.setEffectiveWeight(0);acts.set(name,a)}
     const bones=new Map();root.traverse(q=>{if(q.isBone)bones.set(q.name,q)});
     return{root,meshes,mixer,acts,bones}}
-  return{kind,clips,tris,calls:parts.length,names:[...clips.keys()],make,dispose(){if(stand)stand.dispose();parts.forEach(p=>{p.g.dispose();if(p.own)p.mat.dispose()});mats.forEach(m=>m.dispose());plain.dispose()}}
+  return{kind,clay,clips,tris,calls:parts.length,names:[...clips.keys()],make,dispose(){if(stand)stand.dispose();parts.forEach(p=>{p.g.dispose();if(p.own)p.mat.dispose()});mats.forEach(m=>m.dispose());plain.dispose()}}
 }
 
 /* Pose one copy: each [clip, u, weight] sets that clip to u of its loop (the weights of one body add up to 1); the others are let go */
@@ -129,7 +140,7 @@ export function createRiderPainter(rigs){
   const scene=new Scene(),cam=new Camera(),hemi=new HemisphereLight(BAKE_LIGHT.sky,BAKE_LIGHT.ground,1);cam.matrixAutoUpdate=false;cam.matrixWorldAutoUpdate=false;scene.add(hemi);
   const sun=new DirectionalLight(0xffffff,BAKE_LIGHT.sun*LIFT.sun);sun.position.set(-.5,.9,1.3);scene.add(sun);
   const pool=new Map();let w0=0,h0=0;
-  return{canvas,
+  const api={canvas,
     /* draw the items into a box vw by vh world units centred on (cx,cy) at px pixels a unit; returns the canvas */
     draw(list,cx,cy,vw,vh,px,lift=1){hemi.intensity=BAKE_LIGHT.hemi*LIFT.hemi*lift;sun.intensity=BAKE_LIGHT.sun*LIFT.sun*lift;const w=Math.max(8,Math.round(vw*px)),h=Math.max(8,Math.round(vh*px));if(w!==w0||h!==h0){r.setSize(w,h,false);w0=w;h0=h}
       const R=4000;cam.projectionMatrix.set(2/vw,0,0,-2*cx/vw, 0,-2/vh,2/vh,2*cy/vh, 0,-1/R,-.01/R,cy/R, 0,0,0,1);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
@@ -137,5 +148,7 @@ export function createRiderPainter(rigs){
         used.add(key);I.outer.visible=true;place(I,it);pose(I,it.act)}
       for(const [k,I] of pool)if(!used.has(k))I.outer.visible=false;
       r.render(scene,cam);return canvas},
-    dispose(){for(const I of pool.values())scene.remove(I.outer);pool.clear();r.dispose()}};
+    /* anything else that stands in the land: the clay cast of explore mode (three/clay-cast.js). only: what of it to draw */
+    paint(obj,cx,cy,vw,vh,px,lift=1){for(const I of pool.values())I.outer.visible=false;const was=obj.parent;scene.add(obj);try{return api.draw([],cx,cy,vw,vh,px,lift)}finally{scene.remove(obj);if(was)was.add(obj)}},
+    dispose(){for(const I of pool.values())scene.remove(I.outer);pool.clear();r.dispose()}};return api;
 }

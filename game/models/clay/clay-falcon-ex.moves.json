@@ -1,0 +1,1447 @@
+{
+ "hero": "Falcon EX, in clay",
+ "files": {
+  "full": "clay-falcon-ex.glb",
+  "play": "clay-falcon-ex-play.glb",
+  "helper": "clay-falcon-ex.js"
+ },
+ "height": 1.8,
+ "facing": "+z",
+ "about": "Every picture is held until the next one: keep the steps (STEP), do not smooth them. pictures_a_second is 12 for slow moves and 24 for fast ones. t is the second when a sound starts. lift = his height over the ground (metres), one number per picture; the clip itself stays on the spot. go = [second, share of his speed]. speed = metres a second the loop is meant for; suits = the one at which it looks exactly right (feet stay put, streaks fit). from and to = the loop it starts and ends in. gold = how much of him has turned, one number per picture. frame = what a camera has to see: middle x, middle y, height, width.",
+ "forms": {
+  "normal": {
+   "colours": "COLOR_0",
+   "aura": false
+  },
+  "berserk": {
+   "colours": "COLOR_1",
+   "aura": true
+  }
+ },
+ "trails": {
+  "wind": "COLOR_0",
+  "green": "COLOR_1",
+  "blue": "COLOR_2",
+  "red": "COLOR_3",
+  "gold": "COLOR_4"
+ },
+ "joins": [
+  {
+   "from": "Stance",
+   "to": "Hover",
+   "by": "TakeOff"
+  },
+  {
+   "from": "Walk",
+   "to": "Hover",
+   "by": "TakeOff"
+  },
+  {
+   "from": "Run",
+   "to": "Hover",
+   "by": "TakeOff"
+  },
+  {
+   "from": "RunFast",
+   "to": "Hover",
+   "by": "TakeOff"
+  },
+  {
+   "from": "Hover",
+   "to": "Fly",
+   "by": "FlyStart"
+  },
+  {
+   "from": "Hover",
+   "to": "Glide",
+   "by": "FlyStart"
+  },
+  {
+   "from": "Fly",
+   "to": "FlyFast",
+   "by": "Boost"
+  },
+  {
+   "from": "Glide",
+   "to": "FlyFast",
+   "by": "Boost"
+  },
+  {
+   "from": "FlyFast",
+   "to": "FlyTurbo",
+   "by": "TurboStart"
+  },
+  {
+   "from": "Fly",
+   "to": "Hover",
+   "by": "FlyStop"
+  },
+  {
+   "from": "Glide",
+   "to": "Hover",
+   "by": "FlyStop"
+  },
+  {
+   "from": "FlyFast",
+   "to": "Hover",
+   "by": "FlyStop"
+  },
+  {
+   "from": "FlyTurbo",
+   "to": "Hover",
+   "by": "FlyStop"
+  },
+  {
+   "from": "Hover",
+   "to": "Stance",
+   "by": "Land"
+  },
+  {
+   "from": "Run",
+   "to": "Stance",
+   "by": "RunStop"
+  },
+  {
+   "from": "RunFast",
+   "to": "Stance",
+   "by": "RunStop"
+  },
+  {
+   "from": "Stance",
+   "to": "Walk"
+  },
+  {
+   "from": "Walk",
+   "to": "Stance"
+  },
+  {
+   "from": "Walk",
+   "to": "Run"
+  },
+  {
+   "from": "Run",
+   "to": "Walk"
+  },
+  {
+   "from": "Run",
+   "to": "RunFast"
+  },
+  {
+   "from": "RunFast",
+   "to": "Run"
+  },
+  {
+   "from": "Fly",
+   "to": "Glide"
+  },
+  {
+   "from": "Glide",
+   "to": "Fly"
+  },
+  {
+   "from": "FlyFast",
+   "to": "Fly"
+  },
+  {
+   "from": "FlyFast",
+   "to": "Glide"
+  },
+  {
+   "from": "FlyTurbo",
+   "to": "FlyFast"
+  }
+ ],
+ "loopParts": {
+  "charge": [1.4, 2.4],
+  "whoosh": [0.1, 2.1]
+ },
+ "sounds": {
+  "draw": [
+   "gale_gauntlets_draw_1.mp3",
+   "gale_gauntlets_draw_2.mp3",
+   "gale_gauntlets_draw_3.mp3"
+  ],
+  "gust": [
+   "gale_gauntlets_wind_gust_1.mp3",
+   "gale_gauntlets_wind_gust_2.mp3",
+   "gale_gauntlets_wind_gust_3.mp3"
+  ],
+  "blast": [
+   "gale_gauntlets_wind_blast_1.mp3",
+   "gale_gauntlets_wind_blast_2.mp3",
+   "gale_gauntlets_wind_blast_3.mp3"
+  ],
+  "charge": [
+   "gale_gauntlets_wind_charge.mp3"
+  ],
+  "whoosh": [
+   "gale_gauntlets_whoosh_loop.mp3"
+  ],
+  "swish": [
+   "fists_cloth_swish_1.mp3",
+   "fists_cloth_swish_2.mp3",
+   "fists_cloth_swish_3.mp3"
+  ],
+  "slam": [
+   "fists_ground_slam_1.mp3",
+   "fists_ground_slam_2.mp3",
+   "fists_ground_slam_3.mp3"
+  ],
+  "knuckles": [
+   "fists_knuckle_crack_1.mp3",
+   "fists_knuckle_crack_2.mp3",
+   "fists_knuckle_crack_3.mp3"
+  ],
+  "step": [
+   "falcon_ex_step_1.mp3",
+   "falcon_ex_step_2.mp3",
+   "falcon_ex_step_3.mp3",
+   "falcon_ex_step_4.mp3"
+  ],
+  "kiss": [
+   "falcon_ex_kiss_1.mp3",
+   "falcon_ex_kiss_2.mp3"
+  ],
+  "voice_attack": [
+   "falcon_ex_attack_1.mp3",
+   "falcon_ex_attack_2.mp3",
+   "falcon_ex_attack_3.mp3"
+  ],
+  "voice_ability": [
+   "falcon_ex_ability_1.mp3",
+   "falcon_ex_ability_2.mp3"
+  ],
+  "voice_hurt": [
+   "falcon_ex_hurt_1.mp3",
+   "falcon_ex_hurt_2.mp3",
+   "falcon_ex_hurt_3.mp3"
+  ],
+  "voice_laugh": [
+   "falcon_ex_laugh_1.mp3",
+   "falcon_ex_laugh_2.mp3"
+  ],
+  "voice_exclaim": [
+   "falcon_ex_exclaim_1.mp3",
+   "falcon_ex_exclaim_2.mp3"
+  ],
+  "voice_talk": [
+   "falcon_ex_talk_1.mp3",
+   "falcon_ex_talk_2.mp3",
+   "falcon_ex_talk_3.mp3"
+  ],
+  "voice_thanks": [
+   "falcon_ex_thanks.mp3"
+  ],
+  "pop": [
+   "clay_pop_1.mp3",
+   "clay_pop_2.mp3",
+   "clay_pop_3.mp3",
+   "clay_pop_4.mp3"
+  ],
+  "squish": [
+   "clay_squish_1.mp3",
+   "clay_squish_2.mp3",
+   "clay_squish_3.mp3"
+  ],
+  "pat": [
+   "clay_pat_1.mp3",
+   "clay_pat_2.mp3",
+   "clay_pat_3.mp3"
+  ],
+  "splat": [
+   "clay_splat_1.mp3",
+   "clay_splat_2.mp3"
+  ],
+  "roll": [
+   "clay_roll.mp3"
+  ],
+  "turn_gold": [
+   "berserk_turn.mp3"
+  ],
+  "voice_storm_deep": [
+   "berserk_falcon_storm.mp3"
+  ]
+ },
+ "moves": {
+  "Hover": {
+   "say": "Hovers",
+   "group": "air",
+   "seconds": 2,
+   "pictures": 24,
+   "pictures_a_second": 12,
+   "loop": true,
+   "air": true,
+   "speed": [0, 1],
+   "frame": [0, 0.95, 2.5, 2.1],
+   "bed": {
+    "play": "whoosh",
+    "gain": 0.16
+   },
+   "sounds": []
+  },
+  "Fly": {
+   "say": "Flies",
+   "group": "air",
+   "seconds": 2,
+   "pictures": 24,
+   "pictures_a_second": 12,
+   "loop": true,
+   "air": true,
+   "speed": [2.5, 8],
+   "suits": 5,
+   "frame": [0, 0.85, 2.4, 2.7],
+   "bed": {
+    "play": "whoosh",
+    "gain": 0.4
+   },
+   "sounds": []
+  },
+  "FlyFast": {
+   "say": "Flies at high speed",
+   "group": "air",
+   "seconds": 1,
+   "pictures": 24,
+   "pictures_a_second": 24,
+   "loop": true,
+   "air": true,
+   "colours": true,
+   "speed": [8, 20],
+   "suits": 14,
+   "frame": [0, 0.85, 2.6, 4.2],
+   "bed": {
+    "play": "whoosh",
+    "gain": 0.75
+   },
+   "sounds": []
+  },
+  "FlyTurbo": {
+   "say": "Turbo flight",
+   "group": "gold",
+   "seconds": 0.667,
+   "pictures": 16,
+   "pictures_a_second": 24,
+   "loop": true,
+   "air": true,
+   "only": "berserk",
+   "speed": [20, 40],
+   "suits": 28,
+   "frame": [0, 0.85, 3, 5.6],
+   "bed": {
+    "play": "whoosh",
+    "gain": 1.1
+   },
+   "sounds": []
+  },
+  "Glide": {
+   "say": "Glides",
+   "group": "air",
+   "seconds": 3,
+   "pictures": 36,
+   "pictures_a_second": 12,
+   "loop": true,
+   "air": true,
+   "speed": [3, 9],
+   "suits": 6,
+   "frame": [0, 0.85, 2.4, 2.8],
+   "bed": {
+    "play": "whoosh",
+    "gain": 0.3
+   },
+   "sounds": []
+  },
+  "TakeOff": {
+   "say": "Takes off",
+   "group": "air",
+   "seconds": 2.75,
+   "pictures": 66,
+   "pictures_a_second": 24,
+   "loop": false,
+   "air": true,
+   "from": "Stance",
+   "to": "Hover",
+   "lift": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.128, 0.336, 0.483, 0.802, 0.98, 1.052, 1.221, 1.418, 1.573, 1.621, 1.657, 1.73, 1.818, 1.902, 1.963, 1.98, 1.98, 1.98, 1.98, 1.98, 1.956, 1.956, 1.837, 1.837, 1.706, 1.706, 1.658, 1.658, 1.615, 1.615, 1.572, 1.572, 1.583, 1.583],
+   "frame": [0, 0.95, 2.3, 2.2],
+   "frames": [
+    [
+     1.3,
+     [0, 1.75, 3.9, 3]
+    ],
+    [
+     2.15,
+     [0, 2.3, 3.1, 2.8]
+    ]
+   ],
+   "sounds": [
+    {
+     "t": 0.35,
+     "play": "squish",
+     "gain": 0.5
+    },
+    {
+     "t": 0.52,
+     "play": "pat",
+     "gain": 0.8
+    },
+    {
+     "t": 0.6,
+     "play": "charge",
+     "gain": 0.45
+    },
+    {
+     "t": 1.27,
+     "play": "voice_ability",
+     "gain": 0.8
+    },
+    {
+     "t": 1.33,
+     "play": "blast",
+     "gain": 0.9
+    },
+    {
+     "t": 1.33,
+     "play": "splat",
+     "gain": 0.5
+    },
+    {
+     "t": 1.45,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 2.05,
+     "play": "swish",
+     "gain": 0.5
+    }
+   ]
+  },
+  "FlyStart": {
+   "say": "From hovering into flight",
+   "group": "air",
+   "seconds": 0.75,
+   "pictures": 9,
+   "pictures_a_second": 12,
+   "loop": false,
+   "air": true,
+   "from": "Hover",
+   "to": "Fly",
+   "go": [
+    [0, 0],
+    [0.3, 0],
+    [0.75, 1]
+   ],
+   "frame": [0, 0.95, 2.5, 2.6],
+   "sounds": [
+    {
+     "t": 0.3,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 0.4,
+     "play": "gust",
+     "gain": 0.7
+    }
+   ]
+  },
+  "Boost": {
+   "say": "From flying to high speed",
+   "group": "air",
+   "seconds": 0.625,
+   "pictures": 15,
+   "pictures_a_second": 24,
+   "loop": false,
+   "air": true,
+   "from": "Fly",
+   "to": "FlyFast",
+   "go": [
+    [0, 0.35],
+    [0.25, 0.3],
+    [0.4, 1.05],
+    [0.625, 1]
+   ],
+   "frame": [0, 0.85, 2.6, 4.2],
+   "sounds": [
+    {
+     "t": 0.25,
+     "play": "blast",
+     "gain": 0.8
+    },
+    {
+     "t": 0.25,
+     "play": "swish",
+     "gain": 0.5
+    }
+   ]
+  },
+  "TurboStart": {
+   "say": "From high speed to turbo",
+   "group": "gold",
+   "seconds": 0.875,
+   "pictures": 21,
+   "pictures_a_second": 24,
+   "loop": false,
+   "air": true,
+   "from": "FlyFast",
+   "to": "FlyTurbo",
+   "only": "berserk",
+   "go": [
+    [0, 0.5],
+    [0.3, 0.45],
+    [0.45, 1.05],
+    [0.875, 1]
+   ],
+   "frame": [0, 0.85, 3, 5.6],
+   "sounds": [
+    {
+     "t": 0.25,
+     "play": "voice_attack",
+     "gain": 0.8
+    },
+    {
+     "t": 0.33,
+     "play": "blast",
+     "gain": 1
+    },
+    {
+     "t": 0.33,
+     "play": "slam",
+     "gain": 0.5
+    }
+   ]
+  },
+  "FlySpin": {
+   "say": "Spins while flying",
+   "group": "air",
+   "seconds": 1.125,
+   "pictures": 27,
+   "pictures_a_second": 24,
+   "loop": false,
+   "air": true,
+   "from": "Fly",
+   "to": "Fly",
+   "colours": true,
+   "speed": [2.5, 20],
+   "frame": [0, 0.85, 2.6, 3.4],
+   "sounds": [
+    {
+     "t": 0.2,
+     "play": "swish",
+     "gain": 0.7
+    },
+    {
+     "t": 0.35,
+     "play": "gust",
+     "gain": 0.6
+    },
+    {
+     "t": 0.6,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 0.85,
+     "play": "swish",
+     "gain": 0.5
+    }
+   ]
+  },
+  "FlyStop": {
+   "say": "Stops in the air",
+   "group": "air",
+   "seconds": 1.5,
+   "pictures": 36,
+   "pictures_a_second": 24,
+   "loop": false,
+   "air": true,
+   "from": "FlyFast",
+   "to": "Hover",
+   "go": [
+    [0, 1],
+    [0.12, 0.95],
+    [0.3, 0.45],
+    [0.5, 0.12],
+    [0.7, 0],
+    [1.5, 0]
+   ],
+   "lift": [0, 0, 0, 0.003, 0.02, 0.048, 0.08, 0.112, 0.14, 0.157, 0.159, 0.154, 0.144, 0.132, 0.12, 0.12, 0.102, 0.102, 0.095, 0.095, 0.069, 0.069, 0.033, 0.033, -0.001, -0.001, -0.019, -0.019, -0.019, -0.019, -0.014, -0.014, -0.008, -0.008, -0.002, -0.002],
+   "frame": [0, 1, 2.8, 3.2],
+   "sounds": [
+    {
+     "t": 0.08,
+     "play": "swish",
+     "gain": 0.7
+    },
+    {
+     "t": 0.27,
+     "play": "gust",
+     "gain": 0.9
+    },
+    {
+     "t": 0.9,
+     "play": "swish",
+     "gain": 0.3
+    }
+   ]
+  },
+  "Land": {
+   "say": "Lands softly",
+   "group": "air",
+   "seconds": 1.75,
+   "pictures": 21,
+   "pictures_a_second": 12,
+   "loop": false,
+   "air": true,
+   "from": "Hover",
+   "to": "Stance",
+   "lift": [1.6, 1.447, 1.294, 1.142, 0.953, 0.709, 0.466, 0.238, 0.033, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+   "frame": [0, 1.6, 3.6, 2.8],
+   "sounds": [
+    {
+     "t": 0.3,
+     "play": "swish",
+     "gain": 0.4
+    },
+    {
+     "t": 0.67,
+     "play": "pat",
+     "gain": 0.9
+    },
+    {
+     "t": 0.67,
+     "play": "splat",
+     "gain": 0.35
+    },
+    {
+     "t": 1.2,
+     "play": "draw",
+     "gain": 0.3
+    }
+   ]
+  },
+  "Run": {
+   "say": "Runs",
+   "group": "ground",
+   "seconds": 0.667,
+   "pictures": 16,
+   "pictures_a_second": 24,
+   "loop": true,
+   "speed": [1.6, 5],
+   "suits": 3.5,
+   "feet": {
+    "left": [0, 0.133],
+    "right": [0.333, 0.467]
+   },
+   "frame": [0, 0.95, 2.2, 2.2],
+   "bed": {
+    "play": "whoosh",
+    "gain": 0.18
+   },
+   "sounds": [
+    {
+     "t": 0,
+     "play": "step",
+     "gain": 0.55
+    },
+    {
+     "t": 0.333,
+     "play": "step",
+     "gain": 0.55
+    }
+   ]
+  },
+  "RunFast": {
+   "say": "Runs at high speed",
+   "group": "ground",
+   "seconds": 0.5,
+   "pictures": 12,
+   "pictures_a_second": 24,
+   "loop": true,
+   "speed": [5, 9],
+   "suits": 7,
+   "feet": {
+    "left": [0, 0.083],
+    "right": [0.25, 0.333]
+   },
+   "frame": [0, 0.95, 2.3, 3.2],
+   "bed": {
+    "play": "whoosh",
+    "gain": 0.35
+   },
+   "sounds": [
+    {
+     "t": 0,
+     "play": "step",
+     "gain": 0.6
+    },
+    {
+     "t": 0.25,
+     "play": "step",
+     "gain": 0.6
+    }
+   ]
+  },
+  "RunStop": {
+   "say": "Skids to a stop",
+   "group": "ground",
+   "seconds": 1.375,
+   "pictures": 33,
+   "pictures_a_second": 24,
+   "loop": false,
+   "from": "Run",
+   "to": "Stance",
+   "go": [
+    [0, 1],
+    [0.1, 0.95],
+    [0.3, 0.6],
+    [0.5, 0.28],
+    [0.7, 0.06],
+    [0.8, 0],
+    [1.375, 0]
+   ],
+   "frame": [0, 0.95, 2.3, 2.6],
+   "sounds": [
+    {
+     "t": 0.08,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 0.12,
+     "play": "roll",
+     "gain": 0.7,
+     "for": 0.5
+    },
+    {
+     "t": 0.8,
+     "play": "step",
+     "gain": 0.5
+    }
+   ]
+  },
+  "ToBerserk": {
+   "say": "Turns gold",
+   "group": "gold",
+   "seconds": 5.5,
+   "pictures": 66,
+   "pictures_a_second": 12,
+   "loop": false,
+   "from": "Stance",
+   "to": "Stance",
+   "form": "berserk",
+   "lift": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.057, 0.212, 0.226, 0.245, 0.27, 0.291, 0.3, 0.299, 0.295, 0.29, 0.284, 0.279, 0.274, 0.271, 0.269, 0.242, 0.188, 0.122, 0.058, 0.013, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+   "gold": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.002, 0.01, 0.018, 0.027, 0.035, 0.043, 0.052, 0.061, 0.071, 0.08, 0.09, 0.1, 0.109, 0.119, 0.128, 0.134, 0.139, 0.144, 0.149, 0.154, 0.159, 0.173, 0.34, 0.45, 0.56, 0.67, 0.78, 0.89, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+   "frame": [0, 0.95, 2.3, 2.3],
+   "frames": [
+    [
+     2.7,
+     [0, 1.25, 3.2, 3]
+    ],
+    [
+     4.6,
+     [0, 1, 2.5, 2.3]
+    ]
+   ],
+   "sounds": [
+    {
+     "t": 0.35,
+     "play": "knuckles",
+     "gain": 0.5
+    },
+    {
+     "t": 0.9,
+     "play": "turn_gold",
+     "gain": 1
+    },
+    {
+     "t": 1.25,
+     "play": "squish",
+     "gain": 0.4
+    },
+    {
+     "t": 1.75,
+     "play": "squish",
+     "gain": 0.5
+    },
+    {
+     "t": 2.17,
+     "play": "squish",
+     "gain": 0.5
+    },
+    {
+     "t": 2.5,
+     "play": "squish",
+     "gain": 0.7
+    },
+    {
+     "t": 4.5,
+     "play": "pat",
+     "gain": 0.7
+    }
+   ]
+  },
+  "FromBerserk": {
+   "say": "Turns back",
+   "group": "gold",
+   "seconds": 5,
+   "pictures": 60,
+   "pictures_a_second": 12,
+   "loop": false,
+   "from": "Stance",
+   "to": "Stance",
+   "only": "berserk",
+   "form": "normal",
+   "gold": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.997, 0.98, 0.963, 0.947, 0.93, 0.913, 0.888, 0.826, 0.764, 0.702, 0.64, 0.578, 0.516, 0.454, 0.392, 0.33, 0.269, 0.207, 0.145, 0.108, 0.089, 0.069, 0.05, 0.042, 0.035, 0.027, 0.02, 0.012, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+   "frame": [0, 1, 2.7, 2.6],
+   "sounds": [
+    {
+     "t": 0.33,
+     "play": "gust",
+     "gain": 0.3
+    },
+    {
+     "t": 0.67,
+     "play": "gust",
+     "gain": 0.25
+    },
+    {
+     "t": 1.42,
+     "play": "squish",
+     "gain": 0.8
+    },
+    {
+     "t": 1.58,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 1.75,
+     "play": "pop",
+     "gain": 0.5
+    },
+    {
+     "t": 1.83,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 2,
+     "play": "pop",
+     "gain": 0.5
+    },
+    {
+     "t": 2.08,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 2.25,
+     "play": "pop",
+     "gain": 0.5
+    },
+    {
+     "t": 2.67,
+     "play": "squish",
+     "gain": 0.6
+    },
+    {
+     "t": 3.08,
+     "play": "voice_talk",
+     "gain": 0.45
+    },
+    {
+     "t": 4.42,
+     "play": "pat",
+     "gain": 0.5
+    }
+   ]
+  },
+  "MaxStorm": {
+   "say": "Falcon storm, full power",
+   "group": "gold",
+   "seconds": 8,
+   "pictures": 96,
+   "pictures_a_second": 12,
+   "loop": false,
+   "from": "Stance",
+   "to": "Stance",
+   "only": "berserk",
+   "lift": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.001, 0.041, 0.123, 0.229, 0.343, 0.446, 0.521, 0.55, 0.559, 0.583, 0.62, 0.667, 0.719, 0.775, 0.831, 0.883, 0.93, 0.967, 0.991, 1, 0.991, 0.97, 0.945, 0.926, 0.923, 1.001, 1.11, 1.15, 1.15, 1.149, 1.149, 1.148, 1.147, 1.146, 1.144, 1.143, 1.141, 1.14, 1.138, 1.136, 1.134, 1.133, 1.131, 1.129, 1.128, 1.126, 1.125, 1.124, 1.123, 1.122, 1.121, 1.12, 1.12, 1.12, 1.115, 1.106, 1.095, 1.083, 1.07, 1.06, 1.053, 1.05, 1.037, 1.003, 0.956, 0.904, 0.856, 0.819, 0.801, 0.764, 0.639, 0.461, 0.271, 0.108, 0.011, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+   "frame": [0, 1.25, 3.2, 3.2],
+   "frames": [
+    [
+     2.92,
+     [0, 2.35, 5.2, 7.2]
+    ],
+    [
+     6.7,
+     [0, 1.25, 3.4, 3.4]
+    ]
+   ],
+   "sounds": [
+    {
+     "t": 0.33,
+     "play": "knuckles",
+     "gain": 0.6
+    },
+    {
+     "t": 0.6,
+     "play": "charge",
+     "gain": 0.8
+    },
+    {
+     "t": 0.9,
+     "play": "whoosh",
+     "gain": 0.8,
+     "for": 2
+    },
+    {
+     "t": 1,
+     "play": "gust",
+     "gain": 0.7
+    },
+    {
+     "t": 2,
+     "play": "voice_storm_deep",
+     "gain": 1
+    },
+    {
+     "t": 3,
+     "play": "blast",
+     "gain": 1
+    },
+    {
+     "t": 3,
+     "play": "slam",
+     "gain": 0.9
+    },
+    {
+     "t": 3,
+     "play": "splat",
+     "gain": 0.5
+    },
+    {
+     "t": 3.08,
+     "play": "whoosh",
+     "gain": 1.4,
+     "for": 3.3
+    },
+    {
+     "t": 3.92,
+     "play": "gust",
+     "gain": 1
+    },
+    {
+     "t": 3.92,
+     "play": "slam",
+     "gain": 0.5
+    },
+    {
+     "t": 4.75,
+     "play": "gust",
+     "gain": 1
+    },
+    {
+     "t": 4.75,
+     "play": "slam",
+     "gain": 0.5
+    },
+    {
+     "t": 5.5,
+     "play": "voice_attack",
+     "gain": 1
+    },
+    {
+     "t": 5.58,
+     "play": "blast",
+     "gain": 1
+    },
+    {
+     "t": 5.58,
+     "play": "slam",
+     "gain": 0.8
+    },
+    {
+     "t": 6.67,
+     "play": "swish",
+     "gain": 0.4
+    },
+    {
+     "t": 7.17,
+     "play": "pat",
+     "gain": 0.9
+    },
+    {
+     "t": 7.17,
+     "play": "slam",
+     "gain": 0.3
+    }
+   ]
+  },
+  "Stance": {
+   "say": "Fighting stance",
+   "group": "ground",
+   "seconds": 1.333,
+   "pictures": 16,
+   "pictures_a_second": 12,
+   "loop": true,
+   "speed": [0, 0],
+   "frame": [0, 0.9, 2.02, 1.8],
+   "sounds": []
+  },
+  "Walk": {
+   "say": "Walks",
+   "group": "ground",
+   "seconds": 1,
+   "pictures": 12,
+   "pictures_a_second": 12,
+   "loop": true,
+   "speed": [0.3, 1.2],
+   "suits": 0.58,
+   "frame": [0, 0.9, 2.02, 1.8],
+   "sounds": [
+    {
+     "t": 0,
+     "play": "pat",
+     "gain": 0.6
+    },
+    {
+     "t": 0.5,
+     "play": "pat",
+     "gain": 0.6
+    }
+   ]
+  },
+  "WindPunch": {
+   "say": "Wind punch",
+   "group": "own",
+   "seconds": 2.5,
+   "pictures": 30,
+   "pictures_a_second": 12,
+   "loop": false,
+   "from": "Stance",
+   "to": "Stance",
+   "frame": [0, 0.9, 2.02, 2],
+   "sounds": [
+    {
+     "t": 0.38,
+     "play": "gust",
+     "gain": 0.7
+    },
+    {
+     "t": 0.92,
+     "play": "charge",
+     "gain": 0.45
+    },
+    {
+     "t": 1.25,
+     "play": "voice_attack",
+     "gain": 0.9
+    },
+    {
+     "t": 1.27,
+     "play": "blast",
+     "gain": 0.9
+    },
+    {
+     "t": 2.1,
+     "play": "swish",
+     "gain": 0.4
+    }
+   ]
+  },
+  "HeroLanding": {
+   "say": "Hero landing",
+   "group": "air",
+   "seconds": 2.75,
+   "pictures": 33,
+   "pictures_a_second": 12,
+   "loop": false,
+   "air": true,
+   "from": "Hover",
+   "to": "Stance",
+   "lift": [1.9, 1.581, 1.263, 0.775, 0.288, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+   "frame": [0, 1.1, 2.9, 2.4],
+   "sounds": [
+    {
+     "t": 0.05,
+     "play": "gust",
+     "gain": 0.5
+    },
+    {
+     "t": 0.36,
+     "play": "splat",
+     "gain": 0.7
+    },
+    {
+     "t": 0.36,
+     "play": "slam",
+     "gain": 0.7
+    },
+    {
+     "t": 0.7,
+     "play": "voice_ability",
+     "gain": 0.7
+    },
+    {
+     "t": 2.3,
+     "play": "swish",
+     "gain": 0.4
+    }
+   ]
+  },
+  "Flex": {
+   "say": "Flexes, kisses his arms, salutes",
+   "group": "own",
+   "seconds": 7.917,
+   "pictures": 95,
+   "pictures_a_second": 12,
+   "loop": false,
+   "from": "Stance",
+   "to": "Stance",
+   "frame": [0, 0.9, 2.02, 1.8],
+   "sounds": [
+    {
+     "t": 0.5,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 0.75,
+     "play": "knuckles",
+     "gain": 0.5
+    },
+    {
+     "t": 1.65,
+     "play": "voice_talk",
+     "gain": 0.8
+    },
+    {
+     "t": 2.3,
+     "play": "kiss",
+     "gain": 0.7
+    },
+    {
+     "t": 2.95,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 3.55,
+     "play": "kiss",
+     "gain": 0.7
+    },
+    {
+     "t": 4.2,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 4.55,
+     "play": "whoosh",
+     "gain": 1.1,
+     "for": 0.9
+    },
+    {
+     "t": 5.75,
+     "play": "step",
+     "gain": 0.35
+    }
+   ]
+  },
+  "Cheer": {
+   "say": "Cheers",
+   "group": "own",
+   "seconds": 2.667,
+   "pictures": 32,
+   "pictures_a_second": 12,
+   "loop": false,
+   "from": "Stance",
+   "to": "Stance",
+   "frame": [0, 0.9, 2.02, 1.8],
+   "sounds": [
+    {
+     "t": 0.426,
+     "play": "gust",
+     "gain": 0.5
+    },
+    {
+     "t": 0.544,
+     "play": "voice_laugh",
+     "gain": 0.9
+    },
+    {
+     "t": 0.956,
+     "play": "step",
+     "gain": 0.3
+    },
+    {
+     "t": 1.485,
+     "play": "step",
+     "gain": 0.3
+    }
+   ]
+  },
+  "MakeHimself": {
+   "say": "Makes himself out of a ball",
+   "group": "clay",
+   "seconds": 6,
+   "pictures": 72,
+   "pictures_a_second": 12,
+   "loop": false,
+   "to": "Stance",
+   "frame": [0, 0.9, 2.02, 1.8],
+   "sounds": [
+    {
+     "t": 0.5,
+     "play": "squish",
+     "gain": 0.7
+    },
+    {
+     "t": 0.84,
+     "play": "swish",
+     "gain": 0.35
+    },
+    {
+     "t": 1.26,
+     "play": "splat",
+     "gain": 0.55
+    },
+    {
+     "t": 1.62,
+     "play": "pop",
+     "gain": 0.8
+    },
+    {
+     "t": 1.75,
+     "play": "pop",
+     "gain": 0.8
+    },
+    {
+     "t": 2.08,
+     "play": "squish",
+     "gain": 0.7
+    },
+    {
+     "t": 2.12,
+     "play": "pop",
+     "gain": 0.8
+    },
+    {
+     "t": 2.5,
+     "play": "pop",
+     "gain": 0.7
+    },
+    {
+     "t": 2.67,
+     "play": "pop",
+     "gain": 0.7
+    },
+    {
+     "t": 2.75,
+     "play": "pop",
+     "gain": 0.7
+    },
+    {
+     "t": 2.92,
+     "play": "pop",
+     "gain": 0.7
+    },
+    {
+     "t": 3,
+     "play": "swish",
+     "gain": 0.5
+    },
+    {
+     "t": 3.15,
+     "play": "pop",
+     "gain": 1
+    },
+    {
+     "t": 3.58,
+     "play": "pop",
+     "gain": 0.8
+    },
+    {
+     "t": 3.75,
+     "play": "pop",
+     "gain": 0.8
+    },
+    {
+     "t": 4.33,
+     "play": "squish",
+     "gain": 0.4
+    },
+    {
+     "t": 4.85,
+     "play": "squish",
+     "gain": 0.4
+    },
+    {
+     "t": 5.08,
+     "play": "draw",
+     "gain": 0.6
+    },
+    {
+     "t": 5.15,
+     "play": "voice_exclaim",
+     "gain": 0.8
+    }
+   ]
+  },
+  "FistOff": {
+   "say": "Loses his fist and puts it back",
+   "group": "clay",
+   "seconds": 6.5,
+   "pictures": 78,
+   "pictures_a_second": 12,
+   "loop": false,
+   "from": "Stance",
+   "to": "Stance",
+   "frame": [0.02, 0.9, 2.02, 1.9],
+   "sounds": [
+    {
+     "t": 0.3,
+     "play": "voice_attack",
+     "gain": 0.8
+    },
+    {
+     "t": 0.34,
+     "play": "pop",
+     "gain": 1
+    },
+    {
+     "t": 0.8,
+     "play": "pat",
+     "gain": 0.9
+    },
+    {
+     "t": 1.08,
+     "play": "pat",
+     "gain": 0.6
+    },
+    {
+     "t": 1.3,
+     "play": "pat",
+     "gain": 0.4
+    },
+    {
+     "t": 1.75,
+     "play": "voice_exclaim",
+     "gain": 0.7
+    },
+    {
+     "t": 3.05,
+     "play": "squish",
+     "gain": 0.6
+    },
+    {
+     "t": 4.14,
+     "play": "squish",
+     "gain": 0.9
+    },
+    {
+     "t": 4.42,
+     "play": "squish",
+     "gain": 0.7
+    },
+    {
+     "t": 4.95,
+     "play": "knuckles",
+     "gain": 0.45
+    },
+    {
+     "t": 5.65,
+     "play": "voice_thanks",
+     "gain": 0.8
+    }
+   ]
+  },
+  "Splat": {
+   "say": "Jumps, lands flat, pops up",
+   "group": "clay",
+   "seconds": 4.417,
+   "pictures": 53,
+   "pictures_a_second": 12,
+   "loop": false,
+   "from": "Stance",
+   "to": "Stance",
+   "frame": [0, 1.12, 2.95, 2.5],
+   "sounds": [
+    {
+     "t": 0.71,
+     "play": "swish",
+     "gain": 0.5
+    },
+    {
+     "t": 1.56,
+     "play": "splat",
+     "gain": 1
+    },
+    {
+     "t": 2.45,
+     "play": "squish",
+     "gain": 0.7
+    },
+    {
+     "t": 2.63,
+     "play": "pop",
+     "gain": 1
+    },
+    {
+     "t": 2.97,
+     "play": "voice_hurt",
+     "gain": 0.6
+    },
+    {
+     "t": 3.55,
+     "play": "swish",
+     "gain": 0.35
+    },
+    {
+     "t": 3.7,
+     "play": "swish",
+     "gain": 0.35
+    }
+   ]
+  },
+  "RollUp": {
+   "say": "Rolls up and rolls away",
+   "group": "clay",
+   "seconds": 3,
+   "pictures": 36,
+   "pictures_a_second": 12,
+   "loop": false,
+   "from": "Stance",
+   "to": "MakeHimself",
+   "frame": [0.55, 0.86, 2.5, 3.1],
+   "sounds": [
+    {
+     "t": 0.3,
+     "play": "swish",
+     "gain": 0.4
+    },
+    {
+     "t": 0.62,
+     "play": "squish",
+     "gain": 0.8
+    },
+    {
+     "t": 0.82,
+     "play": "squish",
+     "gain": 0.7
+    },
+    {
+     "t": 1.24,
+     "play": "pat",
+     "gain": 0.7
+    },
+    {
+     "t": 1.7,
+     "play": "roll",
+     "gain": 0.8,
+     "for": 1.2
+    }
+   ]
+  }
+ }
+}

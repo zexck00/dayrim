@@ -8,6 +8,7 @@ Solo play and local-network multiplayer are playable prototypes. Two scripted pl
 
 | Area | Status |
 |---|---|
+| Clay mode: the Clay screen, clay C1, C2 and C3 in Relax, explore mode with Falcon EX and Pixie, and Downloads (Z-345 to Z-348) | Built 2027-01-01, on `dev` since 2027-01-01, on the owner's word, **not tried on a real phone**. Tried by script in a test browser |
 | Attack blocks, new small faces and the live round face of the three smooth heroes, and Falcon EX by his older rules (Z-344, all 3 steps) | Built 2027-01-01, on `dev` since 2027-01-01, on the owner's word, **not played**. Tried by script in a test browser |
 | Smooth Falcon EX, Pixie and June in matches, all three graphics styles (Z-343, steps 2 to 4 of 4, extra moves included) | Built 2026-12-31, on `dev`, **no whole round played**. Tried by script in a test browser: every move, the switch, a missing file, six heroes at once |
 | Smooth Falcon EX, Pixie and June on the choosing screen (Z-343, step 1 of 4) | Built 2026-12-31, the owner said go on, on `dev`. Tried in a test browser on a computer and at phone size |
@@ -101,6 +102,7 @@ See [Combat depth review](docs/COMBAT_DEPTH_REVIEW.md) for C-01–C-16 findings 
 
 Nothing here is promised, and the owner sets priorities.
 
+- **Clay mode** (Z-345 to Z-349): on `dev` since 2027-01-01, on the owner's word. Left: a real phone, a listen to the sounds. Pixie's numbers in clay are 10 s for a copied trick (nothing uses it yet) and 2.5 s for the stun; matches keep 20 s (`JESTER.keep`).
 - **Z-344, fix later** ([docs/FIX_LATER.md](docs/FIX_LATER.md)): all 3 steps are built: attack blocks and Falcon EX's older rules, new faces on the hero selection, and the live round face in the game and the T menu. All are on `dev` since 2027-01-01, on the owner's word. The live face is `smRound(p)` in `game/src/smooth.js`, painted by `face()` of `createSmoothPainter` in `game/three/fighter.js`; `smStill(n)` is the finished picture it falls back to, and `null` means the old one.
 - **Z-343, smooth bodies:** all 4 steps are built and on `dev`; the owner says the extra moves are good. Still to try: a real phone and a real online match. Can wait: `wait4` of Falcon EX, a key to cheer or laugh, sounds for these, the T menu. Copying a small model into `models/smooth/` and building is what turns a hero on in matches, see `smooth_art` in `build.py`.
 - **Z-329, 40 abilities (step 7 is paused by the owner, 2026-12-31):** steps 1 to 6 are built, 29 characters; 8 need no update; 3 still have their old kits ([who is who](docs/ABILITIES_PLAN.md)). Next, after the owner's OK: step 7, Druid, Swarm Queen, Phantom. After step 7, measure `VERSUS.even` again.
@@ -271,6 +273,13 @@ So anything belonging to one player goes on the player object (`p.combo`, `p.ult
 **Your own movement is predicted.** The browser moves your character at once and records each move in `net.pending`. On each snapshot it takes the server's position, adds the moves not yet acknowledged, and eases toward the result. It snaps if the gap passes 110 units. Other players and enemies glide toward their last reported position. The speed formula in `netUpdate` must match `updatePlayer`, including the Scout aura and crawl/drag modifiers.
 
 ## Current prototypes
+
+- **Clay mode** (Z-345 to Z-348, 2027-01-01). Only the page has it; the server knows nothing of it.
+  - `three/clay/` holds the owner's scripts as they came (June's is a stub), `models/clay/` and `sounds/clay/` the files. `three/clay.js` is the entry of its own bundle, `vendor/clay.js`, which loads only when needed: `bash tools/build-three.sh`, then `python3 tools/build.py`.
+  - `src/clay.js` is the Clay screen, the files and the sounds; `src/claymoves.js` the new moves in Relax, the panel (G) and the bell answers; `src/pack.js` the downloads; `src/explore.js` explore mode.
+  - **While a hero is played, `G.p` is the hero's place and `G.relax.ex.c1` is C1.** `exAs(fn)` lends `G.p` to C1. `exRules` moves the hero (called from `relaxUpdate` in `game.js`), `exTick` shows him through `three/clay-cast.js` and takes his place back when a move of his own lifts him or a door takes her.
+  - `clay-cast.js` thinks in metres. The land mirrors, so one-sided meshes need `turnOver`, and the scripts ask for world places: anything that calls them goes through `apart`, or a thrown blade flies to the wrong end of the map.
+  - In Pixel 3D each size of picture needs its own canvas in `RXM.cards`: a canvas that changes size keeps showing the old picture.
 
 - **Smooth Falcon EX, Pixie and June (Z-343, all 4 steps, 2026-12-31).** "The new smooth bodies of Falcon EX, Pixie and June belong to the character screen and to matches, in all three graphics styles. The clay prompt does not replace them. Today's block bodies stay as the fallback behind the switch. `june-ranger.glb` is for the clay screen only, `smooth-june.glb` for everything else." Built so far: the choosing screen and matches for all three.
   - **What only Pixie and June have in a match** is in `smTail` (`src/smooth.js`). It watches fields the game already has (`cop`, `abil`, `aq`, `arrow`, `bzk`, `ult`) and starts the long moves with `hitAt`, so the move meets the moment the rules act (`SMM.tail`: that second, and how long the rest may go on). Walking, a blow, a hold, a dodge, a jump, a guard or a hit drops the rest. `bare` hides Pixie's own splinters while `G.shots` holds hers (`mir`). `smTall` lifts the name over her hat.

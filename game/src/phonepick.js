@@ -25,7 +25,7 @@ function ppCard(cls,title,text,yes,no,done){const o=$('ppick');if(o)o.remove();c
 /* the question on the first page (story.js showModes) */
 function ppAsk(again){if(!touchMode||!again&&(store.get('dayrim-phonepick')||PP.asked))return;PP.asked=true;const S=PP.sets[ppDevice()],same=ppHas(S);
   ppCard('ask','Graphics for this phone','We suggest <b>'+S.n+'</b>: '+S.d+'.'+(same?' You have it already.':' You have '+ppNow()+' now.')+' You can change it at any time in Settings.',same?'Keep it':'Use it',same?'Choose myself':'Keep mine',y=>{store.set('dayrim-phonepick','1');
-    if(y&&!same)ppUse(S).then(()=>{if(modeOpen==='set')renderSettings()});else if(!y&&same&&modesOn())renderSettings()})}
+    if(y&&!same)ppUse(S).then(()=>{if(modeOpen==='set')renderSettings()});else if(!y&&same&&modesOn())renderSettings();packAsk()})}
 /* the row in Settings, on a phone only */
 const ppRow=()=>{const S=PP.sets[ppDevice()];return['For this phone','We suggest '+S.n+': '+S.d,[['phone:1',S.n,ppHas(S)]]]};
 /* the next lighter settings, null when there are none */

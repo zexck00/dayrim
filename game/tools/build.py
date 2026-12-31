@@ -169,6 +169,24 @@ def smooth_art():
             else:sys.exit(f'models/smooth: the sound {x} is in {p}, and no .snd file has it')
     return out
 data+='const SMOOTH_ART='+J(smooth_art())+';\n'
+# Clay mode (owner 2027-01-01): the owner's clay Falcon EX, Pixie, C1, C2 and C3 (models/clay, sounds/clay, three/clay). Only the addresses are in the page: the scripts, the lists
+# and the sounds each come when somebody opens the clay screen, Relax mode or explore mode. June isn't in it
+def clay_art():
+    if INLINE:return {}
+    d=root/'models'/'clay';load=lambda f:json.loads((d/f).read_text());buttons=load('buttons.json');buttons['casts']=[c for c in buttons['casts'] if c['id']!='june'];buttons['frames']={k:v for k,v in buttons['frames'].items() if k!='june'};buttons.pop('about',None)
+    lists={'falcon':load('clay-falcon-ex.moves.json'),'pixie':load('clay-mirror-jester.moves.json'),'scenes':load('clay-scenes.json'),'kids':load('clay-kids.moves.json')};snd={}
+    said=lambda o:{x for q in o['sounds'].values() for x in q};kids={x for f in lists['kids']['figures'].values() for x in said(f)};heroes=(said(lists['falcon'])|said(lists['pixie'])|said(lists['scenes']))-kids;out={'model':{},'snd':{}}
+    for k,files in (('kids',kids),('heroes',heroes)):
+        body=b''
+        for f in sorted(files):b=(root/'sounds'/'clay'/f).read_bytes();snd[f]=[k,len(body),len(b)];body+=b
+        fn=f'snd-clay-{k}.{hashlib.sha1(body).hexdigest()[:10]}.snd';used.add(fn);out['snd'][k]='assets/'+fn
+        if not (out_dir/fn).exists():(out_dir/fn).write_bytes((0).to_bytes(4,'little')+body)
+    for f in sorted(d.glob('*.glb')):out['model'][f.name]=asset(f,f.stem)
+    for q in lists.values():q.pop('about',None)
+    b=J({'buttons':buttons,'lists':lists,'snd':snd}).encode();fn=f'clay-lists.{hashlib.sha1(b).hexdigest()[:10]}.json';used.add(fn);out['lists']='assets/'+fn
+    if not (out_dir/fn).exists():(out_dir/fn).write_bytes(b)
+    out['js']=asset(root/'vendor'/'clay.js','clay');return out
+data+='const CLAY_ART='+J(clay_art())+';\n'
 # The owner's animal looks, saved by tools/animal-editor.html: only what differs from the built-in ones (LOOKS in three/animals.js, which checks it again)
 def animal_looks():
     p=root/'models'/'animals'/'animals.json'
@@ -198,7 +216,19 @@ data+='const THREE_WORLD_URL='+J(asset(root/'vendor'/'three-world.js','three-wor
 repo=root.parent
 data+='const GAME_VERSION='+J((repo/'VERSION').read_text().strip())+';\n'
 data+='const CHANGELOG_MD='+J((repo/'CHANGELOG.md').read_text())+';\n'
-js=data+(root/'sounds'/'dayrim-voices.js').read_text()+'\n'+''.join((root/'src'/f).read_text()+'\n' for f in ['rig.js','kits.js','game.js','versus.js','pieces.js','perks.js','render.js','weather.js','guide.js','bigmap.js','monsters.js','story-map.js','story-data.js','story.js','net.js','effects3d.js','houses.js','pov.js','povhud.js','abguide.js','select.js','smooth.js','relax.js','settings.js','phonepick.js','views.js','arena.js','vslobby.js','homeapp.js','armory.js','perkshow.js','kitshow.js','ui.js'])
+# The downloads (src/pack.js): every file, its bytes and the size it belongs to: a Low, b Medium, c High, x explore mode and the clay screen
+def pack_list():
+    if INLINE:return ''
+    first={'cast','card','people','stage','boss','title','menu','mus','sfx','step','hero','villain','an'};second={'three','land','house','lamp','weapon','perk','relax','wx','ambience','fire','smooth','falcon','pixie'};rows=[]
+    for f in sorted(used):
+        k=re.split(r'[-.]',f)[0];x=(f.startswith('clay') or f.startswith('snd-clay') or 'scenes' in f) and 'boy' not in f and 'girl' not in f and 'bike' not in f and 'kids' not in f
+        g='x' if x else 'b' if 'clay' in f else 'a' if k in first and f.startswith('cast') is False or f.startswith('cast') and f.endswith('.webp') else 'b' if k in second else 'c'
+        rows.append(['assets/'+f,(out_dir/f).stat().st_size,g])
+    b=J(rows).encode();fn=f'pack.{hashlib.sha1(b).hexdigest()[:10]}.json';used.add(fn)
+    if not (out_dir/fn).exists():(out_dir/fn).write_bytes(b)
+    return 'assets/'+fn
+data+='const PACK_URL='+J(pack_list())+';\n'
+js=data+(root/'sounds'/'dayrim-voices.js').read_text()+'\n'+''.join((root/'src'/f).read_text()+'\n' for f in ['rig.js','kits.js','game.js','versus.js','pieces.js','perks.js','render.js','weather.js','guide.js','bigmap.js','monsters.js','story-map.js','story-data.js','story.js','net.js','effects3d.js','houses.js','pov.js','povhud.js','abguide.js','select.js','smooth.js','relax.js','clay.js','claymoves.js','explore.js','pack.js','settings.js','phonepick.js','views.js','arena.js','vslobby.js','homeapp.js','armory.js','perkshow.js','kitshow.js','ui.js'])
 page=(root/'src/page.html').read_text()
 assert '/*GAME*/' in page
 out=page.replace('/*GAME*/','(()=>{\n"use strict";\n'+js+'})();')

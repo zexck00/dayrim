@@ -1,0 +1,1996 @@
+{
+ "set": "C1, C2 and C3 in clay",
+ "facing": "+z",
+ "unit": "metre",
+ "helper": "clay-kids.js",
+ "about": "Every picture is held until the next one: keep the steps (STEP), do not smooth them. pictures_a_second is 12 for slow moves, 24 for fast ones, 15 or 20 where a loop has to keep its old length. t is the second when a sound starts. A clip stays on the spot: speed = metres a second at which planted feet and wheels fit. lift = height over the ground that the game adds, one number per picture (moves without it have their rise in the clip). begins_at and ends_at = where the figure stands at the first and last picture, seen from its own middle (x to its left, z in front). only_clay = new, there was no such move before. wings = this clip moves only the wings, play it on top of any other. from and to = the pose it starts and ends in.",
+ "scenes": {
+  "about": "Who does what at the same moment. girl_at / boy_at = [x, z, turn in degrees]: together, she stands there seen from him; in BuildBike both are seen from the bicycle. When riding and flying all three have the same place and turn. on_top = a clip of the bicycle played on top. seconds and then = how long it goes on, and what follows.",
+  "together": {
+   "HighFive": {
+    "say": "A high five with a hop",
+    "boy": "HighFive",
+    "girl": "HighFive",
+    "girl_at": [0.588, 0, 0],
+    "seconds": 1.9167
+   },
+   "StickyFive": {
+    "say": "A high five that sticks: the arms stretch like chewing gum, and snap",
+    "boy": "StickyFive",
+    "girl": "StickyFive",
+    "girl_at": [0.588, 0, 0],
+    "seconds": 7.3333
+   },
+   "Dance": {
+    "say": "A dance",
+    "boy": "Dance",
+    "girl": "Dance",
+    "girl_at": [0.66, 0, 0],
+    "loop": true
+   },
+   "Twirl": {
+    "say": "Round and round, hand in hand",
+    "boy": "Twirl",
+    "girl": "Twirl",
+    "girl_at": [0, 0.35, 180],
+    "loop": true
+   },
+   "Secret": {
+    "say": "She tells him a secret from inside her helmet",
+    "boy": "Secret",
+    "girl": "Secret",
+    "girl_at": [0.69, 0, 0],
+    "seconds": 3.8
+   },
+   "SitDown": {
+    "say": "They sit down",
+    "boy": "SitDown",
+    "girl": "SitDown",
+    "girl_at": [0.56, 0, 0],
+    "then": "Sit",
+    "seconds": 1.2
+   },
+   "Sit": {
+    "say": "They look at the sky, and she points at a star",
+    "boy": "Sit",
+    "girl": "Sit",
+    "girl_at": [0.56, 0, 0],
+    "loop": true
+   },
+   "GetUp": {
+    "say": "They get up again",
+    "boy": "GetUp",
+    "girl": "GetUp",
+    "girl_at": [0.56, 0, 0],
+    "seconds": 1.1333
+   },
+   "BuildBike": {
+    "say": "They pat and roll a ball of clay until it is a bicycle",
+    "boy": "BuildBike",
+    "girl": "BuildBike",
+    "bike": "MakeItself",
+    "boy_at": [-0.56, -0.05, 90],
+    "girl_at": [0.56, -0.05, -90],
+    "seconds": 5.5
+   }
+  },
+  "riding": {
+   "GetOn": {
+    "say": "Both get on, from the left",
+    "boy": "ClimbOn",
+    "girl": "HopOn",
+    "bike": "Idle",
+    "then": "Ride",
+    "seconds": 2
+   },
+   "Ride": {
+    "say": "A slow ride",
+    "boy": "Ride",
+    "girl": "Ride",
+    "bike": "RideSlow",
+    "loop": true,
+    "speed": 2.01
+   },
+   "RideFast": {
+    "say": "A fast ride, she holds on to him",
+    "boy": "RideFast",
+    "girl": "RideHold",
+    "bike": "RideFast",
+    "loop": true,
+    "speed": 4.02
+   },
+   "RideSway": {
+    "say": "Fast, swinging from side to side",
+    "boy": "RideFastSway",
+    "girl": "RideHoldSway",
+    "bike": "RideFastSway",
+    "loop": true,
+    "speed": 4.02
+   },
+   "RideBell": {
+    "say": "He rings the bell",
+    "boy": "RideBell",
+    "girl": "Ride",
+    "bike": "RideSlow",
+    "on_top": "BellRing",
+    "loop": true,
+    "speed": 2.01
+   },
+   "RideWave": {
+    "say": "Both wave",
+    "boy": "RideWave",
+    "girl": "RideHandUp",
+    "bike": "RideSlow",
+    "loop": true,
+    "speed": 2.01
+   },
+   "RideLookUp": {
+    "say": "Look, up there!",
+    "boy": "RideLookUp",
+    "girl": "RidePoint",
+    "bike": "RideSlow",
+    "loop": true,
+    "speed": 2.01
+   },
+   "NoHands": {
+    "say": "No hands!",
+    "boy": "RideNoHands",
+    "girl": "Ride",
+    "bike": "RideSlow",
+    "loop": true,
+    "speed": 2.01
+   },
+   "RideStand": {
+    "say": "He stands on the pedals and lets it roll",
+    "boy": "RideStand",
+    "girl": "RideHold",
+    "bike": "WheelsFast",
+    "loop": true,
+    "speed": 4.02
+   },
+   "LegsOut": {
+    "say": "Legs out, arms out",
+    "boy": "LegsOut",
+    "girl": "RideFly",
+    "bike": "WheelsFast",
+    "loop": true,
+    "speed": 4.02
+   },
+   "TurnLeft": {
+    "say": "A bend to the left",
+    "boy": "TurnLeft",
+    "girl": "TurnLeft",
+    "bike": "TurnLeft",
+    "loop": true,
+    "speed": 2.01
+   },
+   "TurnRight": {
+    "say": "A bend to the right",
+    "boy": "TurnRight",
+    "girl": "TurnRight",
+    "bike": "TurnRight",
+    "loop": true,
+    "speed": 2.01
+   },
+   "Reverse": {
+    "say": "Backwards",
+    "boy": "Reverse",
+    "girl": "Reverse",
+    "bike": "Reverse",
+    "loop": true,
+    "speed": -0.31
+   },
+   "RideHighFive": {
+    "say": "A high five without looking",
+    "boy": "RideHighFive",
+    "girl": "RideHighFive",
+    "bike": "RideSlow",
+    "loop": true,
+    "speed": 2.01
+   },
+   "RideBump": {
+    "say": "Over a bump",
+    "boy": "RideBump",
+    "girl": "RideBump",
+    "bike": "RideBump",
+    "then": "Ride",
+    "seconds": 2,
+    "speed": 2.01
+   },
+   "GetOff": {
+    "say": "Both get off, to the left",
+    "boy": "ClimbOff",
+    "girl": "HopOff",
+    "bike": "Idle",
+    "seconds": 2
+   }
+  },
+  "flying": {
+   "WingsGrow": {
+    "say": "Wings grow out of the seat while they ride",
+    "boy": "Ride",
+    "girl": "RideLookUp",
+    "bike": "RideSlow",
+    "on_top": "WingsGrow",
+    "seconds": 2.25,
+    "then": "Fly",
+    "speed": 2.01
+   },
+   "Fly": {
+    "say": "They fly",
+    "boy": "Ride",
+    "girl": "RideFly",
+    "bike": "PedalSlow",
+    "on_top": "FlySlow",
+    "air": true,
+    "loop": true
+   },
+   "FlyFast": {
+    "say": "They fly fast",
+    "boy": "RideFast",
+    "girl": "RideHold",
+    "bike": "PedalFast",
+    "on_top": "FlyFast",
+    "air": true,
+    "loop": true
+   },
+   "FlyNoHands": {
+    "say": "Flying, and no hands",
+    "boy": "RideNoHands",
+    "girl": "RideHandUp",
+    "bike": "PedalSlow",
+    "on_top": "FlySlow",
+    "air": true,
+    "loop": true
+   },
+   "Land": {
+    "say": "Three big beats, and they are down",
+    "boy": "Ride",
+    "girl": "RideHandUp",
+    "bike": "RideSlow",
+    "on_top": "Landing",
+    "seconds": 2,
+    "comes_down": true,
+    "then": "RideWinged",
+    "speed": 2.01
+   },
+   "RideWinged": {
+    "say": "A slow ride with folded wings",
+    "boy": "Ride",
+    "girl": "Ride",
+    "bike": "RideSlow",
+    "on_top": "WingsFolded",
+    "loop": true,
+    "speed": 2.01
+   },
+   "WingsGone": {
+    "say": "The wings shrink back into the seat",
+    "boy": "Ride",
+    "girl": "RideLookUp",
+    "bike": "RideSlow",
+    "on_top": "WingsGone",
+    "seconds": 1.8333,
+    "then": "Ride",
+    "speed": 2.01
+   }
+  }
+ },
+ "loopParts": {
+  "wheels": [0.5, 1.5],
+  "roll": [0.2, 1.2]
+ },
+ "figures": {
+  "boy": {
+   "name": "C1, the boy",
+   "files": {
+    "full": "clay-boy.glb",
+    "play": "clay-boy-play.glb"
+   },
+   "height": 1.28,
+   "moves": {
+    "Idle": {
+     "say": "Stands, a little bounce in his knees",
+     "seconds": 2,
+     "pictures": 24,
+     "pictures_a_second": 12,
+     "loop": true,
+     "sounds": []
+    },
+    "Walk": {
+     "say": "Walks, arms swinging wide",
+     "seconds": 1,
+     "pictures": 12,
+     "pictures_a_second": 12,
+     "loop": true,
+     "speed": 0.63,
+     "sounds": [
+      { "t": 0.25, "play": "step", "gain": 0.5 },
+      { "t": 0.75, "play": "step", "gain": 0.5 }
+     ]
+    },
+    "Wave": {
+     "say": "A big wave, and then: come along!",
+     "seconds": 3,
+     "pictures": 36,
+     "pictures_a_second": 12,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.3, "play": "swish", "gain": 0.4 },
+      { "t": 0.45, "play": "voice_exclaim", "gain": 0.9 },
+      { "t": 1.9, "play": "voice_go", "gain": 0.9 }
+     ]
+    },
+    "LookUp": {
+     "say": "Looks up at the sky",
+     "seconds": 3,
+     "pictures": 36,
+     "pictures_a_second": 12,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.7, "play": "voice_question", "gain": 0.6, "chance": 0.6 }
+     ]
+    },
+    "Ride": {
+     "say": "Rides slowly",
+     "seconds": 1,
+     "pictures": 12,
+     "pictures_a_second": 12,
+     "loop": true,
+     "sounds": []
+    },
+    "RideFast": {
+     "say": "Rides fast",
+     "seconds": 0.5,
+     "pictures": 12,
+     "pictures_a_second": 24,
+     "loop": true,
+     "sounds": []
+    },
+    "RideFastSway": {
+     "say": "Rides fast, the bicycle swinging under him",
+     "seconds": 0.5,
+     "pictures": 12,
+     "pictures_a_second": 24,
+     "loop": true,
+     "sounds": []
+    },
+    "RideBell": {
+     "say": "Rings the bell",
+     "seconds": 2,
+     "pictures": 24,
+     "pictures_a_second": 12,
+     "loop": true,
+     "sounds": []
+    },
+    "RideWave": {
+     "say": "Waves while he rides",
+     "seconds": 3,
+     "pictures": 36,
+     "pictures_a_second": 12,
+     "loop": true,
+     "sounds": [
+      { "t": 0.7, "play": "voice_exclaim", "gain": 0.8 }
+     ]
+    },
+    "RideLookUp": {
+     "say": "Looks up at the sky while he rides",
+     "seconds": 3,
+     "pictures": 36,
+     "pictures_a_second": 12,
+     "loop": true,
+     "sounds": []
+    },
+    "LegsOut": {
+     "say": "Lets it roll, both legs in the air",
+     "seconds": 1,
+     "pictures": 12,
+     "pictures_a_second": 12,
+     "loop": true,
+     "sounds": [
+      { "t": 0.1, "play": "voice_laugh", "gain": 0.9, "once": true }
+     ]
+    },
+    "TurnLeft": {
+     "say": "Leans into a bend to his left",
+     "seconds": 1,
+     "pictures": 12,
+     "pictures_a_second": 12,
+     "loop": true,
+     "sounds": []
+    },
+    "TurnRight": {
+     "say": "Leans into a bend to his right",
+     "seconds": 1,
+     "pictures": 12,
+     "pictures_a_second": 12,
+     "loop": true,
+     "sounds": []
+    },
+    "Reverse": {
+     "say": "Pushes the bicycle back with one foot",
+     "seconds": 1.2,
+     "pictures": 18,
+     "pictures_a_second": 15,
+     "loop": true,
+     "sounds": [
+      { "t": 0.25, "play": "step", "gain": 0.5 }
+     ]
+    },
+    "ClimbOn": {
+     "say": "Gets on, from the left of the bicycle",
+     "seconds": 2,
+     "pictures": 24,
+     "pictures_a_second": 12,
+     "loop": false,
+     "from": "Idle",
+     "to": "Ride",
+     "begins_at": [0.251, 0.031],
+     "sounds": [
+      { "t": 0.2, "play": "swish", "gain": 0.4 },
+      { "t": 1.62, "play": "pedal", "gain": 0.5 }
+     ]
+    },
+    "ClimbOff": {
+     "say": "Gets off, to the left of the bicycle",
+     "seconds": 2,
+     "pictures": 24,
+     "pictures_a_second": 12,
+     "loop": false,
+     "from": "Ride",
+     "to": "Idle",
+     "ends_at": [0.251, 0.031],
+     "sounds": [
+      { "t": 0.6, "play": "step", "gain": 0.5 },
+      { "t": 1.7, "play": "step", "gain": 0.5 }
+     ]
+    },
+    "Run": {
+     "say": "Runs flat out",
+     "seconds": 0.5,
+     "pictures": 12,
+     "pictures_a_second": 24,
+     "loop": true,
+     "speed": 2.1,
+     "shoes": {
+      "left": [0, 0.125],
+      "right": [0.25, 0.375]
+     },
+     "sounds": [
+      { "t": 0, "play": "step", "gain": 0.6 },
+      { "t": 0.25, "play": "step", "gain": 0.6 }
+     ]
+    },
+    "Jump": {
+     "say": "Jumps with both arms up",
+     "seconds": 1,
+     "pictures": 24,
+     "pictures_a_second": 24,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "lift": [0, 0, 0, 0, 0, 0, 0.028, 0.131, 0.213, 0.275, 0.316, 0.337, 0.338, 0.318, 0.277, 0.216, 0.134, 0.032, 0, 0, 0, 0, 0, 0],
+     "air": [0.24, 0.72],
+     "rise": 0.34,
+     "sounds": [
+      { "t": 0.2, "play": "swish", "gain": 0.5 },
+      { "t": 0.24, "play": "voice_exclaim", "gain": 0.8, "chance": 0.7 },
+      { "t": 0.72, "play": "land", "gain": 0.8 }
+     ]
+    },
+    "TuftPuff": {
+     "say": "Blows at the tuft on his head. It gets up again",
+     "seconds": 3.5833,
+     "pictures": 43,
+     "pictures_a_second": 12,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.74, "play": "puff", "gain": 0.9 },
+      { "t": 1.08, "play": "tuft", "gain": 0.7 },
+      { "t": 1.56, "play": "puff", "gain": 1 },
+      { "t": 2.2, "play": "swish", "gain": 0.5 },
+      { "t": 2.44, "play": "swish", "gain": 0.5 },
+      { "t": 2.8, "play": "tuft", "gain": 0.9 },
+      { "t": 3.02, "play": "voice_laugh", "gain": 0.9 }
+     ]
+    },
+    "Call": {
+     "say": "Calls, and puts a hand behind his ear for the answer",
+     "seconds": 3.4167,
+     "pictures": 41,
+     "pictures_a_second": 12,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.62, "play": "voice_exclaim", "gain": 1 },
+      { "t": 2.72, "play": "voice_talk", "gain": 0.8 }
+     ]
+    },
+    "KickStone": {
+     "say": "Hands behind his back, kicks a pebble",
+     "seconds": 2.8,
+     "pictures": 42,
+     "pictures_a_second": 15,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "sounds": [
+      { "t": 1.1, "play": "pebble", "gain": 0.9 },
+      { "t": 1.36, "play": "step", "gain": 0.4 },
+      { "t": 1.7, "play": "voice_talk", "gain": 0.6, "chance": 0.5 }
+     ]
+    },
+    "Laugh": {
+     "say": "Laughs with his whole belly",
+     "seconds": 2,
+     "pictures": 24,
+     "pictures_a_second": 12,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.24, "play": "voice_laugh", "gain": 1 },
+      { "t": 1.06, "play": "voice_laugh", "gain": 0.9 }
+     ]
+    },
+    "Cheer": {
+     "say": "Two hops with both fists in the air",
+     "seconds": 1.6,
+     "pictures": 24,
+     "pictures_a_second": 15,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.28, "play": "voice_exclaim", "gain": 1 },
+      { "t": 0.62, "play": "land", "gain": 0.6 },
+      { "t": 1.12, "play": "land", "gain": 0.6 }
+     ]
+    },
+    "RideNoHands": {
+     "say": "No hands!",
+     "seconds": 3,
+     "pictures": 36,
+     "pictures_a_second": 12,
+     "loop": true,
+     "sounds": [
+      { "t": 0.5, "play": "voice_exclaim", "gain": 0.9 }
+     ]
+    },
+    "RideStand": {
+     "say": "Stands on the pedals and lets it roll",
+     "seconds": 1,
+     "pictures": 24,
+     "pictures_a_second": 24,
+     "loop": true,
+     "sounds": [
+      { "t": 0.3, "play": "voice_exclaim", "gain": 0.8, "once": true }
+     ]
+    },
+    "HighFive": {
+     "say": "A high five with a hop",
+     "seconds": 1.9167,
+     "pictures": 46,
+     "pictures_a_second": 24,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "touch": 0.875,
+     "sounds": [
+      { "t": 0.62, "play": "swish", "gain": 0.5 },
+      { "t": 0.86, "play": "clap", "gain": 1 },
+      { "t": 1.02, "play": "land", "gain": 0.6 },
+      { "t": 1.14, "play": "voice_exclaim", "gain": 0.9 }
+     ]
+    },
+    "Dance": {
+     "say": "Steps from side to side, fists going",
+     "seconds": 4,
+     "pictures": 48,
+     "pictures_a_second": 12,
+     "loop": true,
+     "sounds": [
+      { "t": 0.02, "play": "step", "gain": 0.45 },
+      { "t": 0.52, "play": "step", "gain": 0.3 },
+      { "t": 1.02, "play": "step", "gain": 0.45 },
+      { "t": 1.3, "play": "voice_exclaim", "gain": 0.6, "chance": 0.5 },
+      { "t": 1.52, "play": "step", "gain": 0.3 },
+      { "t": 2.02, "play": "step", "gain": 0.45 },
+      { "t": 2.52, "play": "step", "gain": 0.3 },
+      { "t": 3.02, "play": "step", "gain": 0.45 },
+      { "t": 3.52, "play": "step", "gain": 0.3 }
+     ]
+    },
+    "Twirl": {
+     "say": "Round and round, holding both her hands",
+     "seconds": 2.4,
+     "pictures": 36,
+     "pictures_a_second": 15,
+     "loop": true,
+     "sounds": [
+      { "t": 0, "play": "step", "gain": 0.4 },
+      { "t": 0.48, "play": "step", "gain": 0.3 },
+      { "t": 0.96, "play": "step", "gain": 0.4 },
+      { "t": 1.44, "play": "step", "gain": 0.3 },
+      { "t": 1.92, "play": "step", "gain": 0.4 },
+      { "t": 2, "play": "voice_laugh", "gain": 0.8 }
+     ]
+    },
+    "Secret": {
+     "say": "Puts his ear to her helmet to hear a secret",
+     "seconds": 3.8,
+     "pictures": 57,
+     "pictures_a_second": 15,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "touch": 1.2,
+     "sounds": [
+      { "t": 2.42, "play": "voice_exclaim", "gain": 0.9 },
+      { "t": 2.98, "play": "voice_laugh", "gain": 0.8 }
+     ]
+    },
+    "SitDown": {
+     "say": "Sits down on the ground",
+     "seconds": 1.2,
+     "pictures": 18,
+     "pictures_a_second": 15,
+     "loop": false,
+     "from": "Idle",
+     "to": "Sit",
+     "holds": true,
+     "sounds": [
+      { "t": 0.3, "play": "swish", "gain": 0.4 },
+      { "t": 0.86, "play": "land", "gain": 0.5 }
+     ]
+    },
+    "Sit": {
+     "say": "Sits back on his hands and looks at the sky, feet wagging",
+     "seconds": 4,
+     "pictures": 48,
+     "pictures_a_second": 12,
+     "loop": true,
+     "sounds": [
+      { "t": 1.75, "play": "star", "gain": 0.7 },
+      { "t": 2.2, "play": "voice_question", "gain": 0.6, "chance": 0.5 }
+     ]
+    },
+    "GetUp": {
+     "say": "Gets up again",
+     "seconds": 1.1333,
+     "pictures": 17,
+     "pictures_a_second": 15,
+     "loop": false,
+     "from": "Sit",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.3, "play": "swish", "gain": 0.4 },
+      { "t": 0.7, "play": "step", "gain": 0.4 }
+     ]
+    },
+    "RideHighFive": {
+     "say": "Holds a hand back without looking, and she claps it",
+     "seconds": 2,
+     "pictures": 24,
+     "pictures_a_second": 12,
+     "loop": true,
+     "touch": 1,
+     "sounds": [
+      { "t": 1, "play": "clap", "gain": 0.9 },
+      { "t": 1.12, "play": "voice_laugh", "gain": 0.8 }
+     ]
+    },
+    "MakeHimself": {
+     "say": "A ball of clay becomes a boy, tuft last",
+     "seconds": 5,
+     "pictures": 60,
+     "pictures_a_second": 12,
+     "loop": false,
+     "only_clay": true,
+     "from": "RollUp",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.1, "play": "squish", "gain": 0.5 },
+      { "t": 0.7, "play": "squish", "gain": 0.6 },
+      { "t": 1.3, "play": "splat", "gain": 0.4 },
+      { "t": 1.45, "play": "pop", "gain": 0.6 },
+      { "t": 2.05, "play": "pop", "gain": 0.8 },
+      { "t": 2.52, "play": "pop", "gain": 0.6 },
+      { "t": 2.85, "play": "pop", "gain": 0.6 },
+      { "t": 3.42, "play": "tuft", "gain": 0.8 },
+      { "t": 3.45, "play": "voice_question", "gain": 0.7 },
+      { "t": 4.1, "play": "voice_laugh", "gain": 0.8 }
+     ]
+    },
+    "RollUp": {
+     "say": "Curls up into a ball and rolls about",
+     "seconds": 3,
+     "pictures": 36,
+     "pictures_a_second": 12,
+     "loop": false,
+     "only_clay": true,
+     "from": "Idle",
+     "to": "MakeHimself",
+     "holds": true,
+     "sounds": [
+      { "t": 0.3, "play": "squish", "gain": 0.5 },
+      { "t": 0.83, "play": "squish", "gain": 0.8 },
+      { "t": 1.1, "play": "roll", "gain": 0.6, "for": 1.6 }
+     ]
+    },
+    "LongArm": {
+     "say": "His arm is too short for his tuft, so he pulls it longer",
+     "seconds": 6,
+     "pictures": 72,
+     "pictures_a_second": 12,
+     "loop": false,
+     "only_clay": true,
+     "from": "Idle",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.62, "play": "voice_question", "gain": 0.5 },
+      { "t": 0.85, "play": "step", "gain": 0.3 },
+      { "t": 1.35, "play": "step", "gain": 0.25 },
+      { "t": 1.75, "play": "stretch", "gain": 0.5 },
+      { "t": 2.1, "play": "stretch", "gain": 0.7 },
+      { "t": 2.55, "play": "stretch", "gain": 0.85 },
+      { "t": 3.05, "play": "swish", "gain": 0.5 },
+      { "t": 3.45, "play": "pat", "gain": 0.8 },
+      { "t": 3.62, "play": "pat", "gain": 0.5 },
+      { "t": 4.42, "play": "boing", "gain": 0.9 },
+      { "t": 4.5, "play": "snap", "gain": 0.8 },
+      { "t": 4.6, "play": "voice_exclaim", "gain": 0.8 },
+      { "t": 5.3, "play": "pat", "gain": 0.4 },
+      { "t": 5.42, "play": "voice_laugh", "gain": 0.6 }
+     ]
+    },
+    "Splat": {
+     "say": "Lands flat as a gingerbread man, and pops back into shape",
+     "seconds": 4.75,
+     "pictures": 57,
+     "pictures_a_second": 12,
+     "loop": false,
+     "only_clay": true,
+     "from": "Idle",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.42, "play": "swish", "gain": 0.5 },
+      { "t": 0.5, "play": "voice_exclaim", "gain": 0.9 },
+      { "t": 0.95, "play": "splat", "gain": 1 },
+      { "t": 1.42, "play": "squish", "gain": 0.3 },
+      { "t": 2.12, "play": "peel", "gain": 0.8 },
+      { "t": 2.42, "play": "boing", "gain": 0.5 },
+      { "t": 2.95, "play": "swish", "gain": 0.5 },
+      { "t": 3.1, "play": "voice_question", "gain": 0.7 },
+      { "t": 3.7, "play": "pop", "gain": 1 },
+      { "t": 3.92, "play": "boing", "gain": 0.5 },
+      { "t": 4.15, "play": "voice_laugh", "gain": 0.9 }
+     ]
+    },
+    "StickyFive": {
+     "say": "A high five that sticks: the arms stretch like chewing gum, and snap",
+     "seconds": 7.3333,
+     "pictures": 88,
+     "pictures_a_second": 12,
+     "loop": false,
+     "only_clay": true,
+     "from": "Idle",
+     "to": "Idle",
+     "touch": 0.833,
+     "sounds": [
+      { "t": 0.58, "play": "swish", "gain": 0.5 },
+      { "t": 0.83, "play": "clap", "gain": 0.9 },
+      { "t": 0.86, "play": "splat", "gain": 0.5 },
+      { "t": 1.1, "play": "land", "gain": 0.5 },
+      { "t": 1.42, "play": "squish", "gain": 0.5 },
+      { "t": 1.85, "play": "squish", "gain": 0.6 },
+      { "t": 2.1, "play": "voice_question", "gain": 0.7 },
+      { "t": 2.65, "play": "step", "gain": 0.35 },
+      { "t": 2.75, "play": "stretch", "gain": 0.7 },
+      { "t": 2.95, "play": "step", "gain": 0.35 },
+      { "t": 3.25, "play": "step", "gain": 0.35 },
+      { "t": 3.5, "play": "stretch", "gain": 0.9 },
+      { "t": 3.55, "play": "step", "gain": 0.35 },
+      { "t": 4, "play": "stretch", "gain": 1 },
+      { "t": 4.25, "play": "snap", "gain": 1 },
+      { "t": 4.27, "play": "boing", "gain": 0.7 },
+      { "t": 4.35, "play": "voice_exclaim", "gain": 0.9 },
+      { "t": 5.25, "play": "voice_laugh", "gain": 1 },
+      { "t": 6.2, "play": "step", "gain": 0.35 },
+      { "t": 6.5, "play": "step", "gain": 0.35 },
+      { "t": 6.8, "play": "step", "gain": 0.35 }
+     ]
+    },
+    "BuildBike": {
+     "say": "Pats and rolls a ball of clay until it is a bicycle",
+     "seconds": 5.5,
+     "pictures": 66,
+     "pictures_a_second": 12,
+     "loop": false,
+     "only_clay": true,
+     "from": "Idle",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.35, "play": "swish", "gain": 0.4 },
+      { "t": 0.62, "play": "pat", "gain": 0.8 },
+      { "t": 1.2, "play": "pat", "gain": 0.8 },
+      { "t": 1.78, "play": "pat", "gain": 0.8 },
+      { "t": 2.36, "play": "pat", "gain": 0.9 },
+      { "t": 3.12, "play": "voice_exclaim", "gain": 1 },
+      { "t": 4.26, "play": "land", "gain": 0.6 },
+      { "t": 4.4, "play": "voice_laugh", "gain": 0.9 }
+     ]
+    },
+    "RideBump": {
+     "say": "Over a bump",
+     "seconds": 2,
+     "pictures": 48,
+     "pictures_a_second": 24,
+     "loop": false,
+     "only_clay": true,
+     "from": "Ride",
+     "to": "Ride",
+     "sounds": [
+      { "t": 0.62, "play": "voice_exclaim", "gain": 0.9 }
+     ]
+    }
+   },
+   "sounds": {
+    "boing": [
+     "clay_boing_1.mp3",
+     "clay_boing_2.mp3"
+    ],
+    "clap": [
+     "kids_clap_1.mp3",
+     "kids_clap_2.mp3",
+     "kids_clap_3.mp3"
+    ],
+    "land": [
+     "boy_land_1.mp3",
+     "boy_land_2.mp3"
+    ],
+    "pat": [
+     "clay_pat_1.mp3",
+     "clay_pat_2.mp3",
+     "clay_pat_3.mp3"
+    ],
+    "pebble": [
+     "boy_pebble_1.mp3",
+     "boy_pebble_2.mp3"
+    ],
+    "pedal": [
+     "kids_pedal_1.mp3",
+     "kids_pedal_2.mp3"
+    ],
+    "peel": [
+     "clay_peel_1.mp3"
+    ],
+    "pop": [
+     "clay_pop_1.mp3",
+     "clay_pop_2.mp3",
+     "clay_pop_3.mp3",
+     "clay_pop_4.mp3"
+    ],
+    "puff": [
+     "boy_puff_1.mp3",
+     "boy_puff_2.mp3"
+    ],
+    "roll": [
+     "clay_roll.mp3"
+    ],
+    "snap": [
+     "clay_snap_1.mp3",
+     "clay_snap_2.mp3"
+    ],
+    "splat": [
+     "clay_splat_1.mp3",
+     "clay_splat_2.mp3"
+    ],
+    "squish": [
+     "clay_squish_1.mp3",
+     "clay_squish_2.mp3",
+     "clay_squish_3.mp3"
+    ],
+    "star": [
+     "kids_star_1.mp3",
+     "kids_star_2.mp3"
+    ],
+    "step": [
+     "boy_step_1.mp3",
+     "boy_step_2.mp3",
+     "boy_step_3.mp3",
+     "boy_step_4.mp3"
+    ],
+    "stretch": [
+     "clay_stretch_1.mp3",
+     "clay_stretch_2.mp3",
+     "clay_stretch_3.mp3"
+    ],
+    "swish": [
+     "fists_cloth_swish_1.mp3",
+     "fists_cloth_swish_2.mp3",
+     "fists_cloth_swish_3.mp3"
+    ],
+    "tuft": [
+     "boy_tuft_1.mp3"
+    ],
+    "voice_exclaim": [
+     "boy_exclaim_1.mp3",
+     "boy_exclaim_2.mp3"
+    ],
+    "voice_go": [
+     "boy_go.mp3"
+    ],
+    "voice_laugh": [
+     "boy_laugh_1.mp3",
+     "boy_laugh_2.mp3"
+    ],
+    "voice_question": [
+     "boy_question_1.mp3",
+     "boy_question_2.mp3"
+    ],
+    "voice_talk": [
+     "boy_talk_1.mp3",
+     "boy_talk_2.mp3",
+     "boy_talk_3.mp3"
+    ]
+   }
+  },
+  "girl": {
+   "name": "C2, the girl",
+   "files": {
+    "full": "clay-girl.glb",
+    "play": "clay-girl-play.glb"
+   },
+   "height": 1.11,
+   "moves": {
+    "Idle": {
+     "say": "Stands and rocks on her toes",
+     "seconds": 2,
+     "pictures": 24,
+     "pictures_a_second": 12,
+     "loop": true,
+     "sounds": []
+    },
+    "Walk": {
+     "say": "Walks with light steps, head from side to side",
+     "seconds": 1,
+     "pictures": 12,
+     "pictures_a_second": 12,
+     "loop": true,
+     "speed": 0.525,
+     "sounds": [
+      { "t": 0.25, "play": "step", "gain": 0.5 },
+      { "t": 0.75, "play": "step", "gain": 0.5 }
+     ]
+    },
+    "WalkFast": {
+     "say": "Walks fast",
+     "seconds": 0.6667,
+     "pictures": 16,
+     "pictures_a_second": 24,
+     "loop": true,
+     "speed": 1,
+     "sounds": [
+      { "t": 0.167, "play": "step", "gain": 0.55 },
+      { "t": 0.5, "play": "step", "gain": 0.55 }
+     ]
+    },
+    "WalkSlow": {
+     "say": "Walks slowly",
+     "seconds": 1.4667,
+     "pictures": 22,
+     "pictures_a_second": 15,
+     "loop": true,
+     "speed": 0.256,
+     "sounds": [
+      { "t": 0.367, "play": "step", "gain": 0.4 },
+      { "t": 1.1, "play": "step", "gain": 0.4 }
+     ]
+    },
+    "WaveBack": {
+     "say": "Waves with her whole arm",
+     "seconds": 2.5,
+     "pictures": 30,
+     "pictures_a_second": 12,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.34, "play": "swish", "gain": 0.4 },
+      { "t": 0.5, "play": "voice_exclaim", "gain": 0.9 }
+     ]
+    },
+    "LookUp": {
+     "say": "Looks up, on her toes",
+     "seconds": 3,
+     "pictures": 36,
+     "pictures_a_second": 12,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.8, "play": "voice_question", "gain": 0.7, "chance": 0.7 }
+     ]
+    },
+    "Ride": {
+     "say": "Sits behind him, hands on her knees, feet swinging",
+     "seconds": 1.3333,
+     "pictures": 16,
+     "pictures_a_second": 12,
+     "loop": true,
+     "sounds": []
+    },
+    "RideHold": {
+     "say": "Holds on to him",
+     "seconds": 0.6667,
+     "pictures": 16,
+     "pictures_a_second": 24,
+     "loop": true,
+     "sounds": []
+    },
+    "RideHoldSway": {
+     "say": "Holds on while the bicycle swings",
+     "seconds": 2,
+     "pictures": 48,
+     "pictures_a_second": 24,
+     "loop": true,
+     "sounds": [
+      { "t": 0.5, "play": "voice_laugh", "gain": 0.8, "chance": 0.6 }
+     ]
+    },
+    "RideHandUp": {
+     "say": "Waves from the seat",
+     "seconds": 1.3333,
+     "pictures": 16,
+     "pictures_a_second": 12,
+     "loop": true,
+     "sounds": [
+      { "t": 0.2, "play": "voice_exclaim", "gain": 0.8, "chance": 0.5 }
+     ]
+    },
+    "RideLookUp": {
+     "say": "Looks up at the sky from the seat",
+     "seconds": 2.6667,
+     "pictures": 32,
+     "pictures_a_second": 12,
+     "loop": true,
+     "sounds": [
+      { "t": 0.8, "play": "voice_question", "gain": 0.6, "chance": 0.5 }
+     ]
+    },
+    "TurnLeft": {
+     "say": "Leans into a bend to her left",
+     "seconds": 1.3333,
+     "pictures": 16,
+     "pictures_a_second": 12,
+     "loop": true,
+     "sounds": []
+    },
+    "TurnRight": {
+     "say": "Leans into a bend to her right",
+     "seconds": 1.3333,
+     "pictures": 16,
+     "pictures_a_second": 12,
+     "loop": true,
+     "sounds": []
+    },
+    "Reverse": {
+     "say": "Looks back while he pushes the bicycle back",
+     "seconds": 1.3333,
+     "pictures": 20,
+     "pictures_a_second": 15,
+     "loop": true,
+     "sounds": []
+    },
+    "Run": {
+     "say": "Runs with her arms stretched back, ready to take off",
+     "seconds": 0.5,
+     "pictures": 12,
+     "pictures_a_second": 24,
+     "loop": true,
+     "speed": 1.8,
+     "shoes": {
+      "left": [0, 0.11],
+      "right": [0.25, 0.36]
+     },
+     "sounds": [
+      { "t": 0, "play": "step", "gain": 0.6 },
+      { "t": 0.25, "play": "step", "gain": 0.6 }
+     ]
+    },
+    "Jump": {
+     "say": "Jumps and takes her time to come down",
+     "seconds": 1.4167,
+     "pictures": 34,
+     "pictures_a_second": 24,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "lift": [0, 0, 0, 0, 0, 0, 0, 0.039, 0.091, 0.137, 0.178, 0.212, 0.241, 0.264, 0.282, 0.293, 0.299, 0.299, 0.294, 0.282, 0.265, 0.242, 0.213, 0.179, 0.138, 0.092, 0.041, 0, 0, 0, 0, 0, 0, 0],
+     "air": [0.26, 1.1],
+     "rise": 0.3,
+     "sounds": [
+      { "t": 0.24, "play": "float", "gain": 0.9 },
+      { "t": 0.3, "play": "voice_exclaim", "gain": 0.7, "chance": 0.5 },
+      { "t": 1.1, "play": "land", "gain": 0.6 }
+     ]
+    },
+    "MoonWalk": {
+     "say": "Long slow steps, as on the moon",
+     "seconds": 1.8,
+     "pictures": 27,
+     "pictures_a_second": 15,
+     "loop": true,
+     "speed": 0.61,
+     "sounds": [
+      { "t": 0, "play": "step", "gain": 0.5 },
+      { "t": 0.2, "play": "float", "gain": 0.5 },
+      { "t": 0.9, "play": "step", "gain": 0.5 },
+      { "t": 1.1, "play": "float", "gain": 0.5 }
+     ]
+    },
+    "KnockGlass": {
+     "say": "Knocks on her helmet: anyone home? Then wipes the glass",
+     "seconds": 3.8,
+     "pictures": 57,
+     "pictures_a_second": 15,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.62, "play": "knock", "gain": 0.9 },
+      { "t": 0.84, "play": "knock", "gain": 0.9 },
+      { "t": 1.06, "play": "knock", "gain": 0.9 },
+      { "t": 1.24, "play": "voice_question", "gain": 0.8 },
+      { "t": 2.16, "play": "wipe", "gain": 0.6 },
+      { "t": 2.36, "play": "wipe", "gain": 0.6 },
+      { "t": 2.56, "play": "wipe", "gain": 0.6 },
+      { "t": 2.76, "play": "wipe", "gain": 0.6 }
+     ]
+    },
+    "Rocket": {
+     "say": "Three, two, one, lift-off!",
+     "seconds": 3.4,
+     "pictures": 51,
+     "pictures_a_second": 15,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "lift": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.104, 0.228, 0.321, 0.383, 0.415, 0.417, 0.388, 0.329, 0.239, 0.118, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+     "air": [2.02, 2.72],
+     "rise": 0.42,
+     "sounds": [
+      { "t": 0.28, "play": "three", "gain": 1 },
+      { "t": 0.78, "play": "two", "gain": 1 },
+      { "t": 1.28, "play": "one", "gain": 1 },
+      { "t": 1.6, "play": "rocket", "gain": 0.9 },
+      { "t": 2.05, "play": "voice_exclaim", "gain": 1 },
+      { "t": 2.72, "play": "land", "gain": 0.8 }
+     ]
+    },
+    "Spin": {
+     "say": "Spins twice, and then the world goes on turning",
+     "seconds": 2.2,
+     "pictures": 33,
+     "pictures_a_second": 15,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.24, "play": "swish", "gain": 0.7 },
+      { "t": 0.55, "play": "swish", "gain": 0.6 },
+      { "t": 0.85, "play": "swish", "gain": 0.5 },
+      { "t": 1.36, "play": "step", "gain": 0.5 },
+      { "t": 1.5, "play": "voice_question", "gain": 0.6 }
+     ]
+    },
+    "Laugh": {
+     "say": "Laughs behind both hands",
+     "seconds": 2,
+     "pictures": 24,
+     "pictures_a_second": 12,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.24, "play": "voice_laugh", "gain": 1 },
+      { "t": 1.1, "play": "voice_laugh", "gain": 0.8 }
+     ]
+    },
+    "RideFly": {
+     "say": "Arms out: she flies",
+     "seconds": 2,
+     "pictures": 48,
+     "pictures_a_second": 24,
+     "loop": true,
+     "sounds": [
+      { "t": 0.3, "play": "voice_exclaim", "gain": 0.8, "once": true }
+     ]
+    },
+    "RidePoint": {
+     "say": "Look, up there!",
+     "seconds": 2.4167,
+     "pictures": 29,
+     "pictures_a_second": 12,
+     "loop": true,
+     "sounds": [
+      { "t": 0.5, "play": "voice_exclaim", "gain": 0.9 }
+     ]
+    },
+    "HopOn": {
+     "say": "Up onto the purple seat, from the left of the bicycle",
+     "seconds": 2,
+     "pictures": 24,
+     "pictures_a_second": 12,
+     "loop": false,
+     "from": "Idle",
+     "to": "Ride",
+     "begins_at": [0.33, -0.454],
+     "sounds": [
+      { "t": 0.75, "play": "swish", "gain": 0.5 },
+      { "t": 1, "play": "float", "gain": 0.5 }
+     ]
+    },
+    "HopOff": {
+     "say": "Down from the seat, to the left of the bicycle",
+     "seconds": 1.6,
+     "pictures": 24,
+     "pictures_a_second": 15,
+     "loop": false,
+     "from": "Ride",
+     "to": "Idle",
+     "ends_at": [0.332, -0.454],
+     "sounds": [
+      { "t": 0.6, "play": "swish", "gain": 0.4 },
+      { "t": 1.02, "play": "land", "gain": 0.5 }
+     ]
+    },
+    "HighFive": {
+     "say": "A high five with a hop",
+     "seconds": 1.9167,
+     "pictures": 46,
+     "pictures_a_second": 24,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "touch": 0.875,
+     "sounds": [
+      { "t": 1.02, "play": "land", "gain": 0.5 },
+      { "t": 1.2, "play": "voice_laugh", "gain": 0.9 }
+     ]
+    },
+    "Dance": {
+     "say": "Sways with her arms out and turns once",
+     "seconds": 4,
+     "pictures": 48,
+     "pictures_a_second": 12,
+     "loop": true,
+     "sounds": [
+      { "t": 0.02, "play": "step", "gain": 0.45 },
+      { "t": 0.52, "play": "step", "gain": 0.3 },
+      { "t": 1.02, "play": "step", "gain": 0.45 },
+      { "t": 1.52, "play": "step", "gain": 0.3 },
+      { "t": 2.02, "play": "step", "gain": 0.45 },
+      { "t": 2.05, "play": "swish", "gain": 0.5 },
+      { "t": 2.52, "play": "step", "gain": 0.3 },
+      { "t": 2.9, "play": "voice_laugh", "gain": 0.7, "chance": 0.6 },
+      { "t": 3.02, "play": "step", "gain": 0.45 },
+      { "t": 3.52, "play": "step", "gain": 0.3 }
+     ]
+    },
+    "Twirl": {
+     "say": "Round and round, holding both his hands",
+     "seconds": 2.4,
+     "pictures": 36,
+     "pictures_a_second": 15,
+     "loop": true,
+     "sounds": [
+      { "t": 0.24, "play": "step", "gain": 0.3 },
+      { "t": 0.72, "play": "step", "gain": 0.3 },
+      { "t": 1, "play": "voice_laugh", "gain": 0.9 },
+      { "t": 1.68, "play": "step", "gain": 0.3 }
+     ]
+    },
+    "Secret": {
+     "say": "Tells him a secret from inside her helmet",
+     "seconds": 3.8,
+     "pictures": 57,
+     "pictures_a_second": 15,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "touch": 1.2,
+     "sounds": [
+      { "t": 1.1, "play": "voice_talk", "gain": 0.45 },
+      { "t": 3, "play": "voice_laugh", "gain": 0.8 }
+     ]
+    },
+    "SitDown": {
+     "say": "Sits down on the ground",
+     "seconds": 1.2,
+     "pictures": 18,
+     "pictures_a_second": 15,
+     "loop": false,
+     "from": "Idle",
+     "to": "Sit",
+     "holds": true,
+     "sounds": [
+      { "t": 0.3, "play": "swish", "gain": 0.4 },
+      { "t": 0.86, "play": "land", "gain": 0.4 }
+     ]
+    },
+    "Sit": {
+     "say": "Hugs her knees and points at a star",
+     "seconds": 4,
+     "pictures": 48,
+     "pictures_a_second": 12,
+     "loop": true,
+     "sounds": [
+      { "t": 1.6, "play": "voice_talk", "gain": 0.6, "chance": 0.6 }
+     ]
+    },
+    "GetUp": {
+     "say": "Gets up again",
+     "seconds": 1.1333,
+     "pictures": 17,
+     "pictures_a_second": 15,
+     "loop": false,
+     "from": "Sit",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.3, "play": "swish", "gain": 0.4 },
+      { "t": 0.7, "play": "step", "gain": 0.4 }
+     ]
+    },
+    "RideHighFive": {
+     "say": "Claps the hand that he holds back",
+     "seconds": 2,
+     "pictures": 24,
+     "pictures_a_second": 12,
+     "loop": true,
+     "touch": 1,
+     "sounds": [
+      { "t": 1.14, "play": "voice_laugh", "gain": 0.8 }
+     ]
+    },
+    "MakeHerself": {
+     "say": "A ball of clay becomes a girl, helmet last",
+     "seconds": 5,
+     "pictures": 60,
+     "pictures_a_second": 12,
+     "loop": false,
+     "only_clay": true,
+     "from": "RollUp",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.1, "play": "squish", "gain": 0.5 },
+      { "t": 0.7, "play": "squish", "gain": 0.6 },
+      { "t": 1.3, "play": "splat", "gain": 0.4 },
+      { "t": 1.45, "play": "pop", "gain": 0.6 },
+      { "t": 2.05, "play": "pop", "gain": 0.8 },
+      { "t": 2.52, "play": "pop", "gain": 0.6 },
+      { "t": 2.85, "play": "pop", "gain": 0.6 },
+      { "t": 3.42, "play": "knock", "gain": 0.7 },
+      { "t": 3.45, "play": "pop", "gain": 0.5 },
+      { "t": 3.6, "play": "voice_question", "gain": 0.7 },
+      { "t": 4.15, "play": "voice_laugh", "gain": 0.8 }
+     ]
+    },
+    "RollUp": {
+     "say": "Curls up into a ball and rolls about",
+     "seconds": 3,
+     "pictures": 36,
+     "pictures_a_second": 12,
+     "loop": false,
+     "only_clay": true,
+     "from": "Idle",
+     "to": "MakeHerself",
+     "holds": true,
+     "sounds": [
+      { "t": 0.3, "play": "squish", "gain": 0.5 },
+      { "t": 0.83, "play": "squish", "gain": 0.8 },
+      { "t": 1.1, "play": "roll", "gain": 0.6, "for": 1.6 }
+     ]
+    },
+    "Balloon": {
+     "say": "Breathes in until she floats, and comes down like a balloon",
+     "seconds": 6,
+     "pictures": 72,
+     "pictures_a_second": 12,
+     "loop": false,
+     "only_clay": true,
+     "from": "Idle",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.33, "play": "breath", "gain": 0.7 },
+      { "t": 0.88, "play": "breath", "gain": 0.8 },
+      { "t": 1.42, "play": "breath", "gain": 0.95 },
+      { "t": 1.55, "play": "stretch", "gain": 0.5 },
+      { "t": 1.85, "play": "float", "gain": 0.8 },
+      { "t": 2.6, "play": "voice_laugh", "gain": 0.5 },
+      { "t": 3.5, "play": "voice_exclaim", "gain": 0.6 },
+      { "t": 3.58, "play": "pfff", "gain": 1 },
+      { "t": 4.65, "play": "land", "gain": 0.6 },
+      { "t": 4.68, "play": "squish", "gain": 0.4 },
+      { "t": 5.1, "play": "voice_laugh", "gain": 0.8 }
+     ]
+    },
+    "HelmetOff": {
+     "say": "Squeezes out of her helmet, shakes her hair and squeezes back in",
+     "seconds": 5.25,
+     "pictures": 63,
+     "pictures_a_second": 12,
+     "loop": false,
+     "only_clay": true,
+     "from": "Idle",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.68, "play": "pat", "gain": 0.4 },
+      { "t": 0.85, "play": "squish", "gain": 0.5 },
+      { "t": 1.15, "play": "stretch", "gain": 0.6 },
+      { "t": 1.45, "play": "gloop", "gain": 1 },
+      { "t": 1.55, "play": "voice_exclaim", "gain": 0.7 },
+      { "t": 2.1, "play": "swish", "gain": 0.45 },
+      { "t": 2.38, "play": "swish", "gain": 0.4 },
+      { "t": 2.64, "play": "swish", "gain": 0.4 },
+      { "t": 3.4, "play": "squish", "gain": 0.5 },
+      { "t": 3.62, "play": "stretch", "gain": 0.4 },
+      { "t": 3.95, "play": "pop", "gain": 0.9 },
+      { "t": 4, "play": "knock", "gain": 0.6 },
+      { "t": 4.5, "play": "voice_laugh", "gain": 0.7 }
+     ]
+    },
+    "StickyFive": {
+     "say": "A high five that sticks: the arms stretch like chewing gum, and snap",
+     "seconds": 7.3333,
+     "pictures": 88,
+     "pictures_a_second": 12,
+     "loop": false,
+     "only_clay": true,
+     "from": "Idle",
+     "to": "Idle",
+     "touch": 0.833,
+     "sounds": [
+      { "t": 1.1, "play": "land", "gain": 0.4 },
+      { "t": 1.95, "play": "voice_question", "gain": 0.6 },
+      { "t": 2.8, "play": "step", "gain": 0.3 },
+      { "t": 3.1, "play": "step", "gain": 0.3 },
+      { "t": 3.4, "play": "step", "gain": 0.3 },
+      { "t": 3.7, "play": "step", "gain": 0.3 },
+      { "t": 4.45, "play": "voice_exclaim", "gain": 0.8 },
+      { "t": 5.4, "play": "voice_laugh", "gain": 1 },
+      { "t": 6.35, "play": "step", "gain": 0.3 },
+      { "t": 6.65, "play": "step", "gain": 0.3 },
+      { "t": 6.95, "play": "step", "gain": 0.3 }
+     ]
+    },
+    "BuildBike": {
+     "say": "Pats and rolls a ball of clay until it is a bicycle",
+     "seconds": 5.5,
+     "pictures": 66,
+     "pictures_a_second": 12,
+     "loop": false,
+     "only_clay": true,
+     "from": "Idle",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.91, "play": "pat", "gain": 0.7 },
+      { "t": 1.49, "play": "pat", "gain": 0.7 },
+      { "t": 2.07, "play": "pat", "gain": 0.7 },
+      { "t": 2.65, "play": "pat", "gain": 0.8 },
+      { "t": 3.2, "play": "voice_exclaim", "gain": 0.9 },
+      { "t": 4.26, "play": "land", "gain": 0.4 },
+      { "t": 4.6, "play": "voice_laugh", "gain": 0.8 }
+     ]
+    },
+    "RideBump": {
+     "say": "Thrown up from her seat, and down again",
+     "seconds": 2,
+     "pictures": 48,
+     "pictures_a_second": 24,
+     "loop": false,
+     "only_clay": true,
+     "from": "Ride",
+     "to": "Ride",
+     "sounds": [
+      { "t": 0.72, "play": "voice_exclaim", "gain": 0.9 },
+      { "t": 1.35, "play": "voice_laugh", "gain": 0.9 }
+     ]
+    }
+   },
+   "sounds": {
+    "breath": [
+     "girl_breath_1.mp3",
+     "girl_breath_2.mp3",
+     "girl_breath_3.mp3"
+    ],
+    "float": [
+     "girl_float_1.mp3",
+     "girl_float_2.mp3"
+    ],
+    "gloop": [
+     "clay_gloop_1.mp3",
+     "clay_gloop_2.mp3"
+    ],
+    "knock": [
+     "girl_helmet_knock_1.mp3",
+     "girl_helmet_knock_2.mp3",
+     "girl_helmet_knock_3.mp3"
+    ],
+    "land": [
+     "girl_land_1.mp3",
+     "girl_land_2.mp3"
+    ],
+    "one": [
+     "girl_count_3.mp3"
+    ],
+    "pat": [
+     "clay_pat_1.mp3",
+     "clay_pat_2.mp3",
+     "clay_pat_3.mp3"
+    ],
+    "pfff": [
+     "girl_pfff_1.mp3"
+    ],
+    "pop": [
+     "clay_pop_1.mp3",
+     "clay_pop_2.mp3",
+     "clay_pop_3.mp3",
+     "clay_pop_4.mp3"
+    ],
+    "rocket": [
+     "girl_rocket_1.mp3"
+    ],
+    "roll": [
+     "clay_roll.mp3"
+    ],
+    "splat": [
+     "clay_splat_1.mp3",
+     "clay_splat_2.mp3"
+    ],
+    "squish": [
+     "clay_squish_1.mp3",
+     "clay_squish_2.mp3",
+     "clay_squish_3.mp3"
+    ],
+    "step": [
+     "girl_step_1.mp3",
+     "girl_step_2.mp3",
+     "girl_step_3.mp3",
+     "girl_step_4.mp3"
+    ],
+    "stretch": [
+     "clay_stretch_1.mp3",
+     "clay_stretch_2.mp3",
+     "clay_stretch_3.mp3"
+    ],
+    "swish": [
+     "fists_cloth_swish_1.mp3",
+     "fists_cloth_swish_2.mp3",
+     "fists_cloth_swish_3.mp3"
+    ],
+    "three": [
+     "girl_count_1.mp3"
+    ],
+    "two": [
+     "girl_count_2.mp3"
+    ],
+    "voice_exclaim": [
+     "girl_exclaim_1.mp3",
+     "girl_exclaim_2.mp3"
+    ],
+    "voice_laugh": [
+     "girl_laugh_1.mp3",
+     "girl_laugh_2.mp3"
+    ],
+    "voice_question": [
+     "girl_question_1.mp3",
+     "girl_question_2.mp3"
+    ],
+    "voice_talk": [
+     "girl_talk_1.mp3",
+     "girl_talk_2.mp3",
+     "girl_talk_3.mp3"
+    ],
+    "wipe": [
+     "girl_helmet_wipe_1.mp3",
+     "girl_helmet_wipe_2.mp3",
+     "girl_helmet_wipe_3.mp3"
+    ]
+   }
+  },
+  "bike": {
+   "name": "C3, the bicycle",
+   "files": {
+    "full": "clay-bike.glb",
+    "play": "clay-bike-play.glb",
+    "full_with_wings": "clay-bike-wings.glb",
+    "play_with_wings": "clay-bike-wings-play.glb"
+   },
+   "height": 0.69,
+   "moves": {
+    "BellRing": {
+     "say": "The bell rings",
+     "seconds": 2,
+     "pictures": 24,
+     "pictures_a_second": 12,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.5, "play": "bell", "gain": 0.9 },
+      { "t": 0.7, "play": "bell", "gain": 0.9 }
+     ]
+    },
+    "FlyFast": {
+     "say": "Wings beat fast",
+     "seconds": 0.4,
+     "pictures": 8,
+     "pictures_a_second": 20,
+     "loop": true,
+     "wings": true,
+     "sounds": [
+      { "t": 0.2, "play": "flap", "gain": 0.55 }
+     ]
+    },
+    "FlySlow": {
+     "say": "Wings beat slowly",
+     "seconds": 1,
+     "pictures": 12,
+     "pictures_a_second": 12,
+     "loop": true,
+     "wings": true,
+     "sounds": [
+      { "t": 0.46, "play": "flap", "gain": 0.7 }
+     ]
+    },
+    "Idle": {
+     "say": "Stands, the ball on its aerial trembling",
+     "seconds": 2,
+     "pictures": 24,
+     "pictures_a_second": 12,
+     "loop": true,
+     "sounds": []
+    },
+    "Landing": {
+     "say": "Three big beats to come down on",
+     "seconds": 2,
+     "pictures": 24,
+     "pictures_a_second": 12,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "wings": true,
+     "sounds": [
+      { "t": 0.35, "play": "flap", "gain": 0.7 },
+      { "t": 1.05, "play": "flap", "gain": 0.7 },
+      { "t": 1.75, "play": "flap", "gain": 0.5 }
+     ]
+    },
+    "PedalFast": {
+     "say": "Pedals only, fast (in the air)",
+     "seconds": 0.5,
+     "pictures": 12,
+     "pictures_a_second": 24,
+     "loop": true,
+     "sounds": [
+      { "t": 0.05, "play": "pedal", "gain": 0.3 },
+      { "t": 0.3, "play": "pedal", "gain": 0.3 }
+     ]
+    },
+    "PedalSlow": {
+     "say": "Pedals only, slow (in the air)",
+     "seconds": 1,
+     "pictures": 12,
+     "pictures_a_second": 12,
+     "loop": true,
+     "sounds": [
+      { "t": 0.1, "play": "pedal", "gain": 0.35 },
+      { "t": 0.6, "play": "pedal", "gain": 0.35 }
+     ]
+    },
+    "Reverse": {
+     "say": "Rolls back, steering turned. Eight rounds of 1.2 s, so that every bead on the spokes is back where it began",
+     "seconds": 9.6,
+     "pictures": 144,
+     "pictures_a_second": 15,
+     "loop": true,
+     "speed": -0.31,
+     "sounds": [],
+     "bed": {
+      "play": "wheels",
+      "gain": 0.3
+     }
+    },
+    "RideFast": {
+     "say": "Pedals and wheels, fast: 4.0 m/s",
+     "seconds": 0.5,
+     "pictures": 12,
+     "pictures_a_second": 24,
+     "loop": true,
+     "speed": 4.02,
+     "sounds": [
+      { "t": 0.05, "play": "pedal", "gain": 0.3 },
+      { "t": 0.3, "play": "pedal", "gain": 0.3 }
+     ],
+     "bed": {
+      "play": "wheels",
+      "gain": 0.8
+     }
+    },
+    "RideFastSway": {
+     "say": "Fast, swinging from side to side",
+     "seconds": 0.5,
+     "pictures": 12,
+     "pictures_a_second": 24,
+     "loop": true,
+     "speed": 4.02,
+     "sounds": [
+      { "t": 0.05, "play": "pedal", "gain": 0.3 },
+      { "t": 0.3, "play": "pedal", "gain": 0.3 }
+     ],
+     "bed": {
+      "play": "wheels",
+      "gain": 0.8
+     }
+    },
+    "RideSlow": {
+     "say": "Pedals and wheels, slow: 2.0 m/s",
+     "seconds": 1,
+     "pictures": 12,
+     "pictures_a_second": 12,
+     "loop": true,
+     "speed": 2.01,
+     "sounds": [
+      { "t": 0.1, "play": "pedal", "gain": 0.35 },
+      { "t": 0.6, "play": "pedal", "gain": 0.35 }
+     ],
+     "bed": {
+      "play": "wheels",
+      "gain": 0.45
+     }
+    },
+    "TurnLeft": {
+     "say": "Leans into a bend to the left",
+     "seconds": 1,
+     "pictures": 12,
+     "pictures_a_second": 12,
+     "loop": true,
+     "speed": 2.01,
+     "sounds": [
+      { "t": 0.1, "play": "pedal", "gain": 0.35 },
+      { "t": 0.6, "play": "pedal", "gain": 0.35 }
+     ],
+     "bed": {
+      "play": "wheels",
+      "gain": 0.6
+     }
+    },
+    "TurnRight": {
+     "say": "Leans into a bend to the right",
+     "seconds": 1,
+     "pictures": 12,
+     "pictures_a_second": 12,
+     "loop": true,
+     "speed": 2.01,
+     "sounds": [
+      { "t": 0.1, "play": "pedal", "gain": 0.35 },
+      { "t": 0.6, "play": "pedal", "gain": 0.35 }
+     ],
+     "bed": {
+      "play": "wheels",
+      "gain": 0.6
+     }
+    },
+    "WheelsFast": {
+     "say": "Rolls, pedals still, fast",
+     "seconds": 0.5,
+     "pictures": 12,
+     "pictures_a_second": 24,
+     "loop": true,
+     "speed": 4.02,
+     "sounds": [],
+     "bed": {
+      "play": "wheels",
+      "gain": 0.9
+     }
+    },
+    "WheelsSlow": {
+     "say": "Rolls, pedals still, slow",
+     "seconds": 1,
+     "pictures": 12,
+     "pictures_a_second": 12,
+     "loop": true,
+     "speed": 2.01,
+     "sounds": [],
+     "bed": {
+      "play": "wheels",
+      "gain": 0.5
+     }
+    },
+    "WingsClose": {
+     "say": "Wings fold in",
+     "seconds": 1,
+     "pictures": 12,
+     "pictures_a_second": 12,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "wings": true,
+     "sounds": [
+      { "t": 0.55, "play": "flap", "gain": 0.6 }
+     ]
+    },
+    "WingsFolded": {
+     "say": "Wings folded",
+     "seconds": 2,
+     "pictures": 24,
+     "pictures_a_second": 12,
+     "loop": true,
+     "wings": true,
+     "sounds": []
+    },
+    "WingsOpen": {
+     "say": "Wings fold out",
+     "seconds": 1,
+     "pictures": 12,
+     "pictures_a_second": 12,
+     "loop": false,
+     "from": "Idle",
+     "to": "Idle",
+     "wings": true,
+     "sounds": [
+      { "t": 0.25, "play": "flap", "gain": 0.7 }
+     ]
+    },
+    "MakeItself": {
+     "say": "A ball of clay becomes a bicycle, part by part",
+     "seconds": 5.5,
+     "pictures": 66,
+     "pictures_a_second": 12,
+     "loop": false,
+     "only_clay": true,
+     "from": "Idle",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.6, "play": "squish", "gain": 0.4 },
+      { "t": 1.75, "play": "squish", "gain": 0.4 },
+      { "t": 2.92, "play": "pop", "gain": 1 },
+      { "t": 3.12, "play": "boing", "gain": 0.5 },
+      { "t": 3.27, "play": "pop", "gain": 0.5 },
+      { "t": 3.37, "play": "pop", "gain": 0.5 },
+      { "t": 3.5, "play": "pop", "gain": 0.5 },
+      { "t": 3.65, "play": "pop", "gain": 0.5 },
+      { "t": 3.95, "play": "pop", "gain": 0.35 },
+      { "t": 4.1, "play": "bell", "gain": 0.8 }
+     ]
+    },
+    "Hop": {
+     "say": "Gathers itself and hops",
+     "seconds": 1.6667,
+     "pictures": 40,
+     "pictures_a_second": 24,
+     "loop": false,
+     "only_clay": true,
+     "from": "Idle",
+     "to": "Idle",
+     "sounds": [
+      { "t": 0.2, "play": "squish", "gain": 0.4 },
+      { "t": 0.34, "play": "boing", "gain": 0.8 },
+      { "t": 0.71, "play": "thud", "gain": 0.7 },
+      { "t": 0.82, "play": "bell", "gain": 0.5 }
+     ]
+    },
+    "WingsGrow": {
+     "say": "Wings grow out of the seat",
+     "seconds": 2.25,
+     "pictures": 27,
+     "pictures_a_second": 12,
+     "loop": false,
+     "only_clay": true,
+     "from": "Idle",
+     "to": "Idle",
+     "wings": true,
+     "sounds": [
+      { "t": 0.1, "play": "squish", "gain": 0.5 },
+      { "t": 0.5, "play": "stretch", "gain": 0.5 },
+      { "t": 0.9, "play": "flap", "gain": 0.9 },
+      { "t": 0.95, "play": "star", "gain": 0.5 },
+      { "t": 1.3, "play": "flap", "gain": 0.5 }
+     ]
+    },
+    "WingsGone": {
+     "say": "Wings shrink back into the seat",
+     "seconds": 1.8333,
+     "pictures": 22,
+     "pictures_a_second": 12,
+     "loop": false,
+     "only_clay": true,
+     "from": "Idle",
+     "to": "Idle",
+     "wings": true,
+     "sounds": [
+      { "t": 0.1, "play": "flap", "gain": 0.6 },
+      { "t": 0.9, "play": "squish", "gain": 0.7 },
+      { "t": 1.45, "play": "pop", "gain": 0.8 }
+     ]
+    },
+    "RideBump": {
+     "say": "Over a bump",
+     "seconds": 2,
+     "pictures": 48,
+     "pictures_a_second": 24,
+     "loop": false,
+     "only_clay": true,
+     "from": "RideSlow",
+     "to": "RideSlow",
+     "speed": 2.01,
+     "sounds": [
+      { "t": 0.1, "play": "pedal", "gain": 0.35 },
+      { "t": 0.58, "play": "thud", "gain": 0.7 },
+      { "t": 1.15, "play": "thud", "gain": 1 },
+      { "t": 1.2, "play": "boing", "gain": 0.45 },
+      { "t": 1.6, "play": "pedal", "gain": 0.35 }
+     ],
+     "bed": {
+      "play": "wheels",
+      "gain": 0.5
+     }
+    }
+   },
+   "sounds": {
+    "bell": [
+     "kids_bell_1.mp3",
+     "kids_bell_2.mp3"
+    ],
+    "boing": [
+     "clay_boing_1.mp3",
+     "clay_boing_2.mp3"
+    ],
+    "flap": [
+     "wings_flap_1.mp3",
+     "wings_flap_2.mp3",
+     "wings_flap_3.mp3"
+    ],
+    "pedal": [
+     "kids_pedal_1.mp3",
+     "kids_pedal_2.mp3"
+    ],
+    "pop": [
+     "clay_pop_1.mp3",
+     "clay_pop_2.mp3",
+     "clay_pop_3.mp3",
+     "clay_pop_4.mp3"
+    ],
+    "squish": [
+     "clay_squish_1.mp3",
+     "clay_squish_2.mp3",
+     "clay_squish_3.mp3"
+    ],
+    "star": [
+     "kids_star_1.mp3",
+     "kids_star_2.mp3"
+    ],
+    "stretch": [
+     "clay_stretch_1.mp3",
+     "clay_stretch_2.mp3",
+     "clay_stretch_3.mp3"
+    ],
+    "thud": [
+     "kids_thud_1.mp3",
+     "kids_thud_2.mp3"
+    ],
+    "wheels": [
+     "kids_wheels_loop.mp3"
+    ]
+   }
+  }
+ }
+}

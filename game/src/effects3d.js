@@ -456,7 +456,7 @@ const wrapA=a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI;
 /* the pitch the camera circles at for a view that looks this far down: never under pMin, and it comes to a stop there softly */
 const tpLow=p=>{const q=(p-TP_K.pMin)/TP_K.soft;return q>12?p:TP_K.pMin+TP_K.soft*Math.log1p(Math.exp(q))};
 /* The watchtower in the views from above: the camera rises with the hero (W3.rise, softened; a teleport jumps there) */
-function vxRise(){const p=G.p,z=(p&&!(p.respawnT>0)&&p.fz||0)+(G.relax&&p?relaxMid():0)+(p?hillZ(p.x,p.y):0)/* a hill (HILLS) */,t=G.t,dt=Math.min(.1,Math.max(0,t-(W3.riseT===undefined?t:W3.riseT))),r=W3.rise||0;W3.riseT=t;VXU=0;W3.rise=Math.abs(z-r)>240||Math.abs(z-r)<.4?z:r+(z-r)*Math.min(1,dt*10)}
+function vxRise(){const p=G.p,z=(p&&!(p.respawnT>0)&&p.fz||0)+(G.relax&&p?relaxMid():0)+(p?hillZ(p.x,p.y):0)/* a hill (HILLS) */,t=G.t,dt=Math.min(.1,Math.max(0,t-(W3.riseT===undefined?t:W3.riseT))),r=W3.rise||0;W3.riseT=t;VXU=0;W3.rise=Math.abs(z-r)>(exHero()?900:240)||Math.abs(z-r)<.4?z:r+(z-r)*Math.min(1,dt*(exHero()?6:10))}
 /* on a hill everything drawn at a height over flat ground stands that much higher: effect blocks, lights, picture cards */
 function vxHills(){const H=G.w&&G.w.hills;if(!H||!H.length||!(W3.f&&W3.f.iso))return;/* onto the ground as it is drawn, which has small bumps of its own (up to 9 off hillZ, Z-296) */const GR=FX3.mod&&FX3.mod.GROUND,up=(x,y)=>{const z=hillZ(x,y);return z>0&&GR?z+(GR.stand(x,y)-z)*Math.min(1,z/12):z},B=W3.blocks;for(let i=0;i<B.length;i+=6){const z=up(B[i],B[i+1]);if(z)B[i+2]+=z}{const F=W3.flames;for(let i=0;i<F.length;i+=7)F[i+2]+=up(F[i],F[i+1])}for(const c of W3.cards){const z=up((c.q[0]+c.q[2])/2,c.footY);if(z)c.z=(c.z||0)+z}}
 /* what stands behind the hero along one line: the pitch that looks over it, or (too close for that) how much of the distance is left */
@@ -556,7 +556,7 @@ function vxShrink(){const k=vxBodyK();if(k===1)return;for(const h of W3.heroes){
 /* the zoom blur of a view change: amount, then the hero's place on screen (0 to 1, from the bottom left) */
 function vxBlur(){if(reduced||camCalm()||!W3.f||!W3.f.cam)return null;const a=Math.min(.1,Math.abs(CAMFX.zoomV)*.2+TP.v*.05);if(a<.004)return null;const p=G.p,P=p?vxScreen(p.x,p.y,28+(p.fz||0)):{x:W/2,y:H/2};return[a,P.x/W,1-P.y/H]}
 function vxCamStep(rc){const M=FX3.mod,p=G.p,t=G.t,first=VCAM.x===null||VCAM.G!==G;let dt=first||VCAM.t===null?0:Math.min(.1,Math.max(0,t-VCAM.t));VCAM.t=t;
-  const play=p&&G.mode!=='title',hx=play?p.x:rc.x,hy=play?p.y-(G.relax?0:30):rc.y,jump=Math.hypot(hx-VCAM.hx,hy-VCAM.hy)>VCAM_K.snap;
+  const play=p&&G.mode!=='title',hx=play?p.x:rc.x,hy=play?p.y-(G.relax?0:30):rc.y,jump=Math.hypot(hx-VCAM.hx,hy-VCAM.hy)>(exHero()?1600:VCAM_K.snap);
   // a frame with no game step (dt 0) only redraws: the view stays where it is
   if(dt>0&&!jump){const k=Math.min(1,dt*10);VCAM.hvx+=((hx-VCAM.hx)/dt-VCAM.hvx)*k;VCAM.hvy+=((hy-VCAM.hy)/dt-VCAM.hvy)*k}else if(jump||first){VCAM.hvx=VCAM.hvy=0}
   const still=dt===0&&!first&&!jump;if(!still){VCAM.hx=hx;VCAM.hy=hy}
@@ -573,7 +573,7 @@ function vxCamStep(rc){const M=FX3.mod,p=G.p,t=G.t,first=VCAM.x===null||VCAM.G!=
     if(soft&&dt>0&&d>K.dead*.5){const m=(d-K.dead*.5)*(1-Math.exp(-K.drift*dt));VCAM.gx+=dx/d*m;VCAM.gy+=dy/d*m}
     {const ex=tx-VCAM.gx,ey=ty-VCAM.gy,e=Math.hypot(ex,ey);if(e>K.dead){VCAM.gx=tx-ex/e*K.dead;VCAM.gy=ty-ey/e*K.dead}}
     if(dt>0){const k=Math.min(1,dt*(soft?K.gvK:12));VCAM.gvx+=((VCAM.gx-ox)/dt-VCAM.gvx)*k;VCAM.gvy+=((VCAM.gy-oy)/dt-VCAM.gvy)*k}}
-  if(dt>0){const sp=M.camSpring,x0=VCAM.x,y0=VCAM.y,run=VCAM_SOFT.sprint*((p&&p.s&&p.s.speed)||165),/* faster than anybody's sprint (the Zoom Wheel, a +5 ability): the view hurries as much, or they would run out of the picture (seen 2026-12-26) */fast=play&&p.s?Math.max(1,paceOf(p,false,false)/run):1,w=K.wPos*(soft?fast:1);sp(VCAM,'x','vx',VCAM.gx,w,dt,VCAM.gvx);sp(VCAM,'y','vy',VCAM.gy,w,dt,VCAM.gvy);
+  if(dt>0){const sp=M.camSpring,x0=VCAM.x,y0=VCAM.y,run=VCAM_SOFT.sprint*((p&&p.s&&p.s.speed)||165),/* faster than anybody's sprint (the Zoom Wheel, a +5 ability): the view hurries as much, or they would run out of the picture (seen 2026-12-26) */fast=play&&p.s?Math.max(1,paceOf(p,false,false)/run,exPace()):1,w=K.wPos*(soft?fast:1);sp(VCAM,'x','vx',VCAM.gx,w,dt,VCAM.gvx);sp(VCAM,'y','vy',VCAM.gy,w,dt,VCAM.gvy);
     if(soft&&play)M.camCap(VCAM,x0,y0,K.cap*run*fast,dt);
     const wd=want.w||VCAM_K.wDist;sp(VCAM,'th','vth',want.th,wd,dt);sp(VCAM,'dm','vdm',want.dm,wd,dt);sp(VCAM,'fov','vfov',want.fov,wd,dt)}
   // shake: hits add trauma (G.shake, up to 12, fading fast); the camera moves by trauma² and rolls a little

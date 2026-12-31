@@ -1,0 +1,4092 @@
+{
+ "about": "Every button of the clay stage. The id for stage.press() is cast.id + \".\" + button.id, such as falcon.TakeOff. clip = the clip or scene that it shows. loop = goes on until another button is pressed; seconds = its length; from = the move it starts out of; then = what follows by itself. does = what clay-stage.js does for it. frames = what the camera has to see: middle x, middle y, height, width, middle z, in metres.",
+ "casts": [
+  {
+   "id": "falcon",
+   "name": "Falcon EX",
+   "groups": [
+    {
+     "title": "In the air",
+     "buttons": [
+      {
+       "id": "TakeOff",
+       "label": "Take off",
+       "clip": "TakeOff",
+       "loop": false,
+       "seconds": 2.75,
+       "from": "Stance",
+       "then": "Hover",
+       "only": null,
+       "sees": "Crouches, winds up, shoots off with a turn, stops with a flourish",
+       "does": {
+        "clip": "TakeOff"
+       }
+      },
+      {
+       "id": "Hover",
+       "label": "Hover",
+       "clip": "Hover",
+       "loop": true,
+       "seconds": 2,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Hangs in the air and breathes, cape and wings moving",
+       "does": {
+        "clip": "Hover"
+       }
+      },
+      {
+       "id": "FlyStart",
+       "label": "Into flight",
+       "clip": "FlyStart",
+       "loop": false,
+       "seconds": 0.75,
+       "from": "Hover",
+       "then": "Fly",
+       "only": null,
+       "sees": "Tips forward from hovering into flight",
+       "does": {
+        "clip": "FlyStart"
+       }
+      },
+      {
+       "id": "Fly",
+       "label": "Fly",
+       "clip": "Fly",
+       "loop": true,
+       "seconds": 2,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Normal flight, level, fists ahead, nothing holding him up",
+       "does": {
+        "clip": "Fly"
+       }
+      },
+      {
+       "id": "Boost",
+       "label": "Speed up",
+       "clip": "Boost",
+       "loop": false,
+       "seconds": 0.63,
+       "from": "Fly",
+       "then": "FlyFast",
+       "only": null,
+       "sees": "Gathers himself and shoots off into high speed",
+       "does": {
+        "clip": "Boost"
+       }
+      },
+      {
+       "id": "FlyFast",
+       "label": "High speed",
+       "clip": "FlyFast",
+       "loop": true,
+       "seconds": 1,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "High speed, with streaks in green, blue, red or gold",
+       "does": {
+        "clip": "FlyFast"
+       }
+      },
+      {
+       "id": "Glide",
+       "label": "Glide",
+       "clip": "Glide",
+       "loop": true,
+       "seconds": 3,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Arms out, tips from side to side",
+       "does": {
+        "clip": "Glide"
+       }
+      },
+      {
+       "id": "FlySpin",
+       "label": "Spin",
+       "clip": "FlySpin",
+       "loop": false,
+       "seconds": 1.13,
+       "from": "Fly",
+       "then": "Fly",
+       "only": null,
+       "sees": "One full roll while he flies on",
+       "does": {
+        "clip": "FlySpin"
+       }
+      },
+      {
+       "id": "FlyStop",
+       "label": "Stop in the air",
+       "clip": "FlyStop",
+       "loop": false,
+       "seconds": 1.5,
+       "from": "FlyFast",
+       "then": "Hover",
+       "only": null,
+       "sees": "Swings his legs under him and brakes",
+       "does": {
+        "clip": "FlyStop"
+       }
+      },
+      {
+       "id": "Land",
+       "label": "Land softly",
+       "clip": "Land",
+       "loop": false,
+       "seconds": 1.75,
+       "from": "Hover",
+       "then": "Stance",
+       "only": null,
+       "sees": "Comes down softly on both feet",
+       "does": {
+        "clip": "Land"
+       }
+      },
+      {
+       "id": "HeroLanding",
+       "label": "Hero landing",
+       "clip": "HeroLanding",
+       "loop": false,
+       "seconds": 2.75,
+       "from": "Hover",
+       "then": "Stance",
+       "only": null,
+       "sees": "Drops in, squashes on the ground, stands up",
+       "does": {
+        "clip": "HeroLanding"
+       }
+      }
+     ]
+    },
+    {
+     "title": "On the ground",
+     "buttons": [
+      {
+       "id": "Stance",
+       "label": "Fighting stance",
+       "clip": "Stance",
+       "loop": true,
+       "seconds": 1.33,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Stands ready, both fists up",
+       "does": {
+        "clip": "Stance"
+       }
+      },
+      {
+       "id": "Walk",
+       "label": "Walk",
+       "clip": "Walk",
+       "loop": true,
+       "seconds": 1,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Walks, 0.58 m/s",
+       "does": {
+        "clip": "Walk"
+       }
+      },
+      {
+       "id": "Run",
+       "label": "Run",
+       "clip": "Run",
+       "loop": true,
+       "seconds": 0.67,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Runs, 3.5 m/s",
+       "does": {
+        "clip": "Run"
+       }
+      },
+      {
+       "id": "RunFast",
+       "label": "Run, high speed",
+       "clip": "RunFast",
+       "loop": true,
+       "seconds": 0.5,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Runs at high speed, 7 m/s",
+       "does": {
+        "clip": "RunFast"
+       }
+      },
+      {
+       "id": "RunStop",
+       "label": "Skid to a stop",
+       "clip": "RunStop",
+       "loop": false,
+       "seconds": 1.38,
+       "from": "Run",
+       "then": "Stance",
+       "only": null,
+       "sees": "Skids to a stop",
+       "does": {
+        "clip": "RunStop"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Berserk",
+     "buttons": [
+      {
+       "id": "ToBerserk",
+       "label": "Turn gold",
+       "clip": "ToBerserk",
+       "loop": false,
+       "seconds": 5.5,
+       "from": "Stance",
+       "then": "Stance",
+       "only": null,
+       "sees": "Turns gold: strains, bursts, the gold runs over him",
+       "does": {
+        "clip": "ToBerserk"
+       }
+      },
+      {
+       "id": "TurboStart",
+       "label": "Into turbo",
+       "clip": "TurboStart",
+       "loop": false,
+       "seconds": 0.88,
+       "from": "FlyFast",
+       "then": "FlyTurbo",
+       "only": "berserk",
+       "sees": "From high speed into turbo",
+       "does": {
+        "clip": "TurboStart"
+       }
+      },
+      {
+       "id": "FlyTurbo",
+       "label": "Turbo flight",
+       "clip": "FlyTurbo",
+       "loop": true,
+       "seconds": 0.67,
+       "from": null,
+       "then": null,
+       "only": "berserk",
+       "sees": "Turbo, faster still, always gold",
+       "does": {
+        "clip": "FlyTurbo"
+       }
+      },
+      {
+       "id": "MaxStorm",
+       "label": "Falcon storm, full power",
+       "clip": "MaxStorm",
+       "loop": false,
+       "seconds": 8,
+       "from": "Stance",
+       "then": "Stance",
+       "only": "berserk",
+       "sees": "Falcon storm at full power, a golden clay falcon rises over him",
+       "does": {
+        "clip": "MaxStorm"
+       }
+      },
+      {
+       "id": "FromBerserk",
+       "label": "Turn back",
+       "clip": "FromBerserk",
+       "loop": false,
+       "seconds": 5,
+       "from": "Stance",
+       "then": "Stance",
+       "only": "berserk",
+       "sees": "Turns back: the gold falls off him",
+       "does": {
+        "clip": "FromBerserk"
+       }
+      }
+     ]
+    },
+    {
+     "title": "His own moves",
+     "buttons": [
+      {
+       "id": "WindPunch",
+       "label": "Wind punch",
+       "clip": "WindPunch",
+       "loop": false,
+       "seconds": 2.5,
+       "from": "Stance",
+       "then": "Stance",
+       "only": null,
+       "sees": "Winds up and punches, with a swirl of wind made of two rolled strings",
+       "does": {
+        "clip": "WindPunch"
+       }
+      },
+      {
+       "id": "Flex",
+       "label": "Flex",
+       "clip": "Flex",
+       "loop": false,
+       "seconds": 7.92,
+       "from": "Stance",
+       "then": "Stance",
+       "only": null,
+       "sees": "Flexes, kisses both arms, salutes, as in your idle act",
+       "does": {
+        "clip": "Flex"
+       }
+      },
+      {
+       "id": "Cheer",
+       "label": "Cheer",
+       "clip": "Cheer",
+       "loop": false,
+       "seconds": 2.67,
+       "from": "Stance",
+       "then": "Stance",
+       "only": null,
+       "sees": "Cheers, one fist up",
+       "does": {
+        "clip": "Cheer"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Only clay can do this",
+     "buttons": [
+      {
+       "id": "MakeHimself",
+       "label": "Make himself",
+       "clip": "MakeHimself",
+       "loop": false,
+       "seconds": 6,
+       "from": null,
+       "then": "Stance",
+       "only": null,
+       "sees": "A kneaded ball presses itself into him, part by part",
+       "does": {
+        "clip": "MakeHimself"
+       }
+      },
+      {
+       "id": "FistOff",
+       "label": "Lose his fist",
+       "clip": "FistOff",
+       "loop": false,
+       "seconds": 6.5,
+       "from": "Stance",
+       "then": "Stance",
+       "only": null,
+       "sees": "Punches so hard that his fist comes off, then puts it back",
+       "does": {
+        "clip": "FistOff"
+       }
+      },
+      {
+       "id": "Splat",
+       "label": "Land flat",
+       "clip": "Splat",
+       "loop": false,
+       "seconds": 4.42,
+       "from": "Stance",
+       "then": "Stance",
+       "only": null,
+       "sees": "Jumps, lands flat as a pancake, pops up again",
+       "does": {
+        "clip": "Splat"
+       }
+      },
+      {
+       "id": "RollUp",
+       "label": "Roll away",
+       "clip": "RollUp",
+       "loop": false,
+       "seconds": 3,
+       "from": "Stance",
+       "then": "MakeHimself",
+       "only": null,
+       "sees": "Rolls up into a ball and rolls away, then `MakeHimself` brings him back",
+       "does": {
+        "clip": "RollUp"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Switches",
+     "buttons": [
+      {
+       "id": "normal",
+       "label": "Normal",
+       "clip": null,
+       "sees": "His own colours, without the big move",
+       "does": {
+        "form": "normal"
+       }
+      },
+      {
+       "id": "berserk",
+       "label": "Berserk",
+       "clip": null,
+       "sees": "Gold with his aura, without the big move",
+       "does": {
+        "form": "berserk"
+       }
+      },
+      {
+       "id": "streaks-wind",
+       "label": "Streaks: wind",
+       "clip": null,
+       "sees": "High speed with plain wind behind him",
+       "does": {
+        "trail": "wind"
+       }
+      },
+      {
+       "id": "streaks-green",
+       "label": "Streaks: green",
+       "clip": null,
+       "sees": "High speed with green streaks behind him",
+       "does": {
+        "trail": "green"
+       }
+      },
+      {
+       "id": "streaks-blue",
+       "label": "Streaks: blue",
+       "clip": null,
+       "sees": "High speed with blue streaks behind him",
+       "does": {
+        "trail": "blue"
+       }
+      },
+      {
+       "id": "streaks-red",
+       "label": "Streaks: red",
+       "clip": null,
+       "sees": "High speed with red streaks behind him",
+       "does": {
+        "trail": "red"
+       }
+      },
+      {
+       "id": "streaks-gold",
+       "label": "Streaks: gold",
+       "clip": null,
+       "sees": "High speed with gold streaks behind him",
+       "does": {
+        "trail": "gold"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pixie",
+   "name": "Pixie",
+   "groups": [
+    {
+     "title": "On the ground",
+     "buttons": [
+      {
+       "id": "JesterStance",
+       "label": "Stance",
+       "clip": "JesterStance",
+       "loop": true,
+       "seconds": 2.42,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "One hand offers, the other hides the knife",
+       "does": {
+        "clip": "JesterStance"
+       }
+      },
+      {
+       "id": "Idle",
+       "label": "Heel to toe",
+       "clip": "Idle",
+       "loop": true,
+       "seconds": 4.83,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Hands behind her back, heel to toe",
+       "does": {
+        "clip": "Idle"
+       }
+      },
+      {
+       "id": "Walk",
+       "label": "Walk",
+       "clip": "Walk",
+       "loop": true,
+       "seconds": 1,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Walks, 0.9 m/s",
+       "does": {
+        "clip": "Walk"
+       }
+      },
+      {
+       "id": "Skip",
+       "label": "Skip",
+       "clip": "Skip",
+       "loop": true,
+       "seconds": 1,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Skips, 1.02 m/s",
+       "does": {
+        "clip": "Skip"
+       }
+      },
+      {
+       "id": "Run",
+       "label": "Run",
+       "clip": "Run",
+       "loop": true,
+       "seconds": 0.58,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Runs, 2.8 m/s",
+       "does": {
+        "clip": "Run"
+       }
+      },
+      {
+       "id": "RunFast",
+       "label": "Run, high speed",
+       "clip": "RunFast",
+       "loop": true,
+       "seconds": 0.46,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Runs fast, 5.6 m/s",
+       "does": {
+        "clip": "RunFast"
+       }
+      },
+      {
+       "id": "RunStop",
+       "label": "Stop",
+       "clip": "RunStop",
+       "loop": false,
+       "seconds": 0.92,
+       "from": "Run",
+       "then": "JesterStance",
+       "only": null,
+       "sees": "Brakes out of a run and stands",
+       "does": {
+        "clip": "RunStop"
+       }
+      },
+      {
+       "id": "Jump",
+       "label": "Jump",
+       "clip": "Jump",
+       "loop": false,
+       "seconds": 1.04,
+       "from": "JesterStance",
+       "then": "JesterStance",
+       "only": null,
+       "sees": "Jumps into a star, with one turn, 0.7 m high",
+       "does": {
+        "clip": "Jump"
+       }
+      },
+      {
+       "id": "Cartwheel",
+       "label": "Cartwheel",
+       "clip": "Cartwheel",
+       "loop": false,
+       "seconds": 0.92,
+       "from": "JesterStance",
+       "then": "JesterStance",
+       "only": null,
+       "sees": "Her second blow: a cartwheel through the air",
+       "does": {
+        "clip": "Cartwheel"
+       }
+      },
+      {
+       "id": "Dodge",
+       "label": "Dodge",
+       "clip": "Dodge",
+       "loop": false,
+       "seconds": 0.79,
+       "from": "JesterStance",
+       "then": "JesterStance",
+       "only": null,
+       "sees": "Flips over backwards and lands 1.1 m behind",
+       "does": {
+        "clip": "Dodge"
+       }
+      }
+     ]
+    },
+    {
+     "title": "In the air",
+     "buttons": [
+      {
+       "id": "GlideStart",
+       "label": "Jump into a glide",
+       "clip": "GlideStart",
+       "loop": false,
+       "seconds": 1,
+       "from": "JesterStance",
+       "then": "Glide",
+       "only": null,
+       "sees": "Jumps up and spreads her pigtails",
+       "does": {
+        "clip": "GlideStart"
+       }
+      },
+      {
+       "id": "Glide",
+       "label": "Glide",
+       "clip": "Glide",
+       "loop": true,
+       "seconds": 2,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Glides on her pigtails, 4 m/s",
+       "does": {
+        "clip": "Glide"
+       }
+      },
+      {
+       "id": "GlidePoint",
+       "label": "Point while gliding",
+       "clip": "GlidePoint",
+       "loop": false,
+       "seconds": 0.5,
+       "from": "Glide",
+       "then": "Glide",
+       "only": null,
+       "sees": "Points while she glides",
+       "does": {
+        "clip": "GlidePoint"
+       }
+      },
+      {
+       "id": "GlideDown",
+       "label": "Land",
+       "clip": "GlideDown",
+       "loop": false,
+       "seconds": 1.08,
+       "from": "Glide",
+       "then": "JesterStance",
+       "only": null,
+       "sees": "Lands. From higher than 5 m she comes down by a door",
+       "does": {
+        "clip": "GlideDown"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Her doors",
+     "buttons": [
+      {
+       "id": "Point",
+       "label": "Point",
+       "clip": "Point",
+       "loop": false,
+       "seconds": 0.63,
+       "from": "JesterStance",
+       "then": "JesterStance",
+       "only": null,
+       "sees": "Points: a door here, a door there",
+       "does": {
+        "clip": "Point"
+       }
+      },
+      {
+       "id": "RunPoint",
+       "label": "Point while running",
+       "clip": "RunPoint",
+       "loop": false,
+       "seconds": 0.58,
+       "from": "Run",
+       "then": "Run",
+       "only": null,
+       "sees": "Points while she runs",
+       "does": {
+        "clip": "RunPoint"
+       }
+      },
+      {
+       "id": "DoorHop",
+       "label": "Hop into a door",
+       "clip": "DoorHop",
+       "loop": false,
+       "seconds": 0.75,
+       "from": "JesterStance",
+       "then": "gone",
+       "only": null,
+       "sees": "Points, hops into the door, and comes out running where she pointed",
+       "does": {
+        "door": "ground",
+        "from": "JesterStance"
+       }
+      },
+      {
+       "id": "DoorIn",
+       "label": "Run into a door",
+       "clip": "DoorIn",
+       "loop": false,
+       "seconds": 0.5,
+       "from": "Run",
+       "then": "gone",
+       "only": null,
+       "sees": "The same out of a run, without slowing down",
+       "does": {
+        "door": "ground",
+        "from": "Run"
+       }
+      },
+      {
+       "id": "DoorGlide",
+       "label": "Glide into a door",
+       "clip": "DoorGlide",
+       "loop": false,
+       "seconds": 0.5,
+       "from": "Glide",
+       "then": "gone",
+       "only": null,
+       "sees": "Points while she glides, glides through, and glides on six metres higher",
+       "does": {
+        "door": "sky",
+        "from": "Glide"
+       }
+      },
+      {
+       "id": "OutRun",
+       "label": "Door on the ground",
+       "clip": "OutRun",
+       "loop": false,
+       "seconds": 0.63,
+       "from": "gone",
+       "then": "Run",
+       "only": null,
+       "sees": "A door opens ahead of her, and she comes out running",
+       "does": {
+        "door": "ground"
+       }
+      },
+      {
+       "id": "OutJump",
+       "label": "Door a little up",
+       "clip": "OutJump",
+       "loop": false,
+       "seconds": 1.29,
+       "from": "gone",
+       "then": "JesterStance",
+       "only": null,
+       "sees": "The door stands 1.25 m up, and she comes out jumping",
+       "does": {
+        "door": "low"
+       }
+      },
+      {
+       "id": "OutGlide",
+       "label": "Door in the sky",
+       "clip": "OutGlide",
+       "loop": false,
+       "seconds": 0.75,
+       "from": "gone",
+       "then": "Glide",
+       "only": null,
+       "sees": "The door stands high up, six metres higher each time, and she comes out gliding",
+       "does": {
+        "door": "sky"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Attacks",
+     "buttons": [
+      {
+       "id": "KnifeSpin",
+       "label": "Knife spin",
+       "clip": "KnifeSpin",
+       "loop": false,
+       "seconds": 0.75,
+       "from": "JesterStance",
+       "then": "JesterStance",
+       "only": null,
+       "sees": "Her first blow: a quick turn on her toes with the knife",
+       "does": {
+        "clip": "KnifeSpin"
+       }
+      },
+      {
+       "id": "HeelKick",
+       "label": "Heel kick",
+       "clip": "HeelKick",
+       "loop": false,
+       "seconds": 0.83,
+       "from": "JesterStance",
+       "then": "JesterStance",
+       "only": null,
+       "sees": "Her third blow: a spinning heel kick, bell first",
+       "does": {
+        "clip": "HeelKick"
+       }
+      },
+      {
+       "id": "BrokenMirror",
+       "label": "Broken Mirror",
+       "clip": "BrokenMirror",
+       "loop": false,
+       "seconds": 2.33,
+       "from": "JesterStance",
+       "then": "JesterStance",
+       "only": null,
+       "sees": "Seven splinters fly out, turn, and come back to her",
+       "does": {
+        "clip": "BrokenMirror"
+       }
+      },
+      {
+       "id": "MirrorCopy",
+       "label": "Mirror copy",
+       "clip": "MirrorCopy",
+       "loop": false,
+       "seconds": 2.08,
+       "from": "JesterStance",
+       "then": "JesterStance",
+       "only": null,
+       "sees": "The splinters make a mirror beside her, she looks in and pulls the trick out",
+       "does": {
+        "clip": "MirrorCopy"
+       }
+      },
+      {
+       "id": "ShatteredReflection",
+       "label": "Shattered reflection",
+       "clip": "ShatteredReflection",
+       "loop": false,
+       "seconds": 3.29,
+       "from": "JesterStance",
+       "then": "JesterStance",
+       "only": null,
+       "sees": "Her ultimate: she turns, stamps, and everything breaks",
+       "does": {
+        "clip": "ShatteredReflection"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Berserk",
+     "buttons": [
+      {
+       "id": "ToBerserk",
+       "label": "Turn berserk",
+       "clip": "ToBerserk",
+       "loop": false,
+       "seconds": 2.58,
+       "from": "JesterStance",
+       "then": "JesterStance",
+       "only": null,
+       "sees": "Crouches and bursts up: her pink turns white and the black aura comes",
+       "does": {
+        "clip": "ToBerserk"
+       }
+      },
+      {
+       "id": "UltraStart",
+       "label": "Wind up",
+       "clip": "UltraStart",
+       "loop": false,
+       "seconds": 0.75,
+       "from": "JesterStance",
+       "then": "UltraRun",
+       "only": "berserk",
+       "sees": "Winds up and shoots off into the ultra run",
+       "does": {
+        "clip": "UltraStart"
+       }
+      },
+      {
+       "id": "UltraRun",
+       "label": "Ultra run",
+       "clip": "UltraRun",
+       "loop": true,
+       "seconds": 0.33,
+       "from": null,
+       "then": null,
+       "only": "berserk",
+       "sees": "Ultra run, 9 m/s",
+       "does": {
+        "clip": "UltraRun"
+       }
+      },
+      {
+       "id": "UltraStop",
+       "label": "Skid",
+       "clip": "UltraStop",
+       "loop": false,
+       "seconds": 1,
+       "from": "UltraRun",
+       "then": "JesterStance",
+       "only": "berserk",
+       "sees": "Skids out of the ultra run and stands",
+       "does": {
+        "clip": "UltraStop"
+       }
+      },
+      {
+       "id": "BladeThrow",
+       "label": "Throw the blade",
+       "clip": "BladeThrow",
+       "loop": false,
+       "seconds": 0.79,
+       "from": "JesterStance",
+       "then": "gone",
+       "only": "berserk",
+       "sees": "Throws her blade at a clay dummy and is there when it hits. The dummy sees stars",
+       "does": {
+        "blade": true
+       }
+      },
+      {
+       "id": "BladeAppear",
+       "label": "Appear",
+       "clip": "BladeAppear",
+       "loop": false,
+       "seconds": 0.71,
+       "from": "gone",
+       "then": "JesterStance",
+       "only": "berserk",
+       "sees": "Only the second half: she comes out of nowhere",
+       "does": {
+        "clip": "BladeAppear"
+       }
+      },
+      {
+       "id": "ShatteredDimension",
+       "label": "Shattered dimension",
+       "clip": "ShatteredDimension",
+       "loop": false,
+       "seconds": 6,
+       "from": "JesterStance",
+       "then": "JesterStance",
+       "only": "berserk",
+       "sees": "Her full-power ability: the sky breaks into twelve big splinters",
+       "does": {
+        "clip": "ShatteredDimension"
+       }
+      },
+      {
+       "id": "FromBerserk",
+       "label": "Calm down",
+       "clip": "FromBerserk",
+       "loop": false,
+       "seconds": 2.08,
+       "from": "JesterStance",
+       "then": "JesterStance",
+       "only": null,
+       "sees": "Her white turns pink again, and the aura goes",
+       "does": {
+        "clip": "FromBerserk"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Only clay can do this",
+     "buttons": [
+      {
+       "id": "JackInTheBox",
+       "label": "Spring out of her box",
+       "clip": "JackInTheBox",
+       "loop": false,
+       "seconds": 6.25,
+       "from": "JesterStance",
+       "then": "JesterStance",
+       "only": null,
+       "sees": "Springs out of her box",
+       "does": {
+        "clip": "JackInTheBox"
+       }
+      },
+      {
+       "id": "Juggle",
+       "label": "Juggle clay",
+       "clip": "Juggle",
+       "loop": false,
+       "seconds": 7,
+       "from": "JesterStance",
+       "then": "JesterStance",
+       "only": null,
+       "sees": "Juggles three balls of clay",
+       "does": {
+        "clip": "Juggle"
+       }
+      },
+      {
+       "id": "NewFace",
+       "label": "Wipe on a new face",
+       "clip": "NewFace",
+       "loop": false,
+       "seconds": 6.5,
+       "from": "JesterStance",
+       "then": "JesterStance",
+       "only": null,
+       "sees": "Wipes on a new face",
+       "does": {
+        "clip": "NewFace"
+       }
+      },
+      {
+       "id": "FallsApart",
+       "label": "Fall apart",
+       "clip": "FallsApart",
+       "loop": false,
+       "seconds": 7,
+       "from": "JesterStance",
+       "then": "JesterStance",
+       "only": null,
+       "sees": "Breaks like a mirror",
+       "does": {
+        "clip": "FallsApart"
+       }
+      },
+      {
+       "id": "Puddle",
+       "label": "Melt away",
+       "clip": "Puddle",
+       "loop": false,
+       "seconds": 6,
+       "from": "JesterStance",
+       "then": "PuddleBack",
+       "only": null,
+       "sees": "Melts into a puddle and slips away",
+       "does": {
+        "clip": "Puddle"
+       }
+      },
+      {
+       "id": "PuddleBack",
+       "label": "Climb out again",
+       "clip": "PuddleBack",
+       "loop": false,
+       "seconds": 3,
+       "from": "Puddle",
+       "then": "JesterStance",
+       "only": null,
+       "sees": "Climbs out of the puddle",
+       "does": {
+        "clip": "PuddleBack"
+       }
+      }
+     ]
+    },
+    {
+     "title": "More",
+     "buttons": [
+      {
+       "id": "FallFlat",
+       "label": "Fall flat",
+       "clip": "FallFlat",
+       "loop": false,
+       "seconds": 6.08,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Silly steps, and flat on her face",
+       "does": {
+        "clip": "FallFlat"
+       }
+      },
+      {
+       "id": "Laugh",
+       "label": "Laugh",
+       "clip": "Laugh",
+       "loop": false,
+       "seconds": 2.25,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Laughs at you",
+       "does": {
+        "clip": "Laugh"
+       }
+      },
+      {
+       "id": "Bow",
+       "label": "Bow",
+       "clip": "Bow",
+       "loop": false,
+       "seconds": 2.17,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "A deep bow",
+       "does": {
+        "clip": "Bow"
+       }
+      },
+      {
+       "id": "Draw",
+       "label": "Draw the knife",
+       "clip": "Draw",
+       "loop": false,
+       "seconds": 0.58,
+       "from": "Idle",
+       "then": "JesterStance",
+       "only": null,
+       "sees": "Draws her knife",
+       "does": {
+        "clip": "Draw"
+       }
+      },
+      {
+       "id": "Sheathe",
+       "label": "Put the knife away",
+       "clip": "Sheathe",
+       "loop": false,
+       "seconds": 0.67,
+       "from": "JesterStance",
+       "then": "Idle",
+       "only": null,
+       "sees": "Puts her knife away",
+       "does": {
+        "clip": "Sheathe"
+       }
+      },
+      {
+       "id": "Hit",
+       "label": "Take a hit",
+       "clip": "Hit",
+       "loop": false,
+       "seconds": 0.46,
+       "from": "JesterStance",
+       "then": "JesterStance",
+       "only": null,
+       "sees": "Takes a hit",
+       "does": {
+        "clip": "Hit"
+       }
+      },
+      {
+       "id": "Downed",
+       "label": "Go down",
+       "clip": "Downed",
+       "loop": false,
+       "seconds": 1.5,
+       "from": "JesterStance",
+       "then": "DownedHold",
+       "only": null,
+       "sees": "Falls and stays down",
+       "does": {
+        "clip": "Downed"
+       }
+      },
+      {
+       "id": "DownedHold",
+       "label": "Lie there",
+       "clip": "DownedHold",
+       "loop": true,
+       "seconds": 3.17,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Lies there until another button is pressed",
+       "does": {
+        "clip": "DownedHold"
+       }
+      },
+      {
+       "id": "GetUp",
+       "label": "Get up",
+       "clip": "GetUp",
+       "loop": false,
+       "seconds": 1.04,
+       "from": "DownedHold",
+       "then": "JesterStance",
+       "only": null,
+       "sees": "Gets up again",
+       "does": {
+        "clip": "GetUp"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Switches",
+     "buttons": [
+      {
+       "id": "normal",
+       "label": "Normal",
+       "clip": null,
+       "sees": "Black and pink, without the big move",
+       "does": {
+        "form": "normal"
+       }
+      },
+      {
+       "id": "berserk",
+       "label": "Berserk",
+       "clip": null,
+       "sees": "Black and white with her black aura, everything twice as fast",
+       "does": {
+        "form": "berserk"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "duo",
+   "name": "Falcon EX and Pixie",
+   "groups": [
+    {
+     "title": "Fights",
+     "buttons": [
+      {
+       "id": "FightFist",
+       "label": "The loose fist",
+       "clip": "FightFist",
+       "scene": true,
+       "loop": false,
+       "seconds": 9.25,
+       "then": null,
+       "sees": "She cuts his fist off. The fist gets even.",
+       "does": {
+        "scene": "FightFist"
+       }
+      },
+      {
+       "id": "FightHeads",
+       "label": "Wrong heads",
+       "clip": "FightHeads",
+       "scene": true,
+       "loop": false,
+       "seconds": 12.25,
+       "then": null,
+       "sees": "Splinters against fists. They end up with the wrong heads.",
+       "does": {
+        "scene": "FightHeads"
+       }
+      },
+      {
+       "id": "FightDoors",
+       "label": "Doors without end",
+       "clip": "FightDoors",
+       "scene": true,
+       "loop": false,
+       "seconds": 13.25,
+       "then": null,
+       "sees": "Berserk: a thrown blade, a kick through a door, and a fall that does not end.",
+       "does": {
+        "scene": "FightDoors"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Friendship",
+     "buttons": [
+      {
+       "id": "Friends",
+       "label": "A hand to shake",
+       "clip": "Friends",
+       "scene": true,
+       "loop": false,
+       "seconds": 13,
+       "then": null,
+       "sees": "A handshake, an arm that comes off, and a heart made of both.",
+       "does": {
+        "scene": "Friends"
+       }
+      },
+      {
+       "id": "DoorTrip",
+       "label": "Hand in hand",
+       "clip": "DoorTrip",
+       "scene": true,
+       "loop": false,
+       "seconds": 13,
+       "then": null,
+       "sees": "Hand in hand through her doors: into the sky, above the clouds, and home.",
+       "does": {
+        "scene": "DoorTrip"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Envy",
+     "buttons": [
+      {
+       "id": "Envy",
+       "label": "Green with envy",
+       "clip": "Envy",
+       "scene": true,
+       "loop": false,
+       "seconds": 14.25,
+       "then": null,
+       "sees": "He turns gold, she turns green. Her own gold does not last.",
+       "does": {
+        "scene": "Envy"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Live, whenever you like",
+     "buttons": [
+      {
+       "id": "blade",
+       "label": "Throw her blade at him",
+       "clip": null,
+       "sees": "Berserk Pixie throws her blade, is beside him when it hits, and he sees stars. Live, not a scene",
+       "does": {
+        "pair": "blade"
+       }
+      },
+      {
+       "id": "door",
+       "label": "Take him through a door",
+       "clip": null,
+       "sees": "She points, takes him along, and both come out on the other side. Live, not a scene",
+       "does": {
+        "pair": "door"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "june",
+   "name": "June",
+   "groups": [
+    {
+     "title": "Moving",
+     "buttons": [
+      {
+       "id": "Idle",
+       "label": "Stand",
+       "clip": "Idle",
+       "loop": true,
+       "seconds": 5.6,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Weight on one leg, now and then a hand to the braid",
+       "does": {
+        "clip": "Idle"
+       }
+      },
+      {
+       "id": "RangerStance",
+       "label": "Stance",
+       "clip": "RangerStance",
+       "loop": true,
+       "seconds": 3.2,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Bow low, an arrow on the string, side-on",
+       "does": {
+        "clip": "RangerStance"
+       }
+      },
+      {
+       "id": "Nock",
+       "label": "Arrow on the string",
+       "clip": "Nock",
+       "loop": false,
+       "seconds": 0.56,
+       "from": "Idle",
+       "then": "RangerStance",
+       "only": null,
+       "sees": "Puts an arrow onto the string",
+       "does": {
+        "clip": "Nock"
+       }
+      },
+      {
+       "id": "Lower",
+       "label": "Let the string go",
+       "clip": "Lower",
+       "loop": false,
+       "seconds": 0.66,
+       "from": "RangerStance",
+       "then": "Idle",
+       "only": null,
+       "sees": "Lets the string go and is calm again",
+       "does": {
+        "clip": "Lower"
+       }
+      },
+      {
+       "id": "Walk",
+       "label": "Walk",
+       "clip": "Walk",
+       "loop": true,
+       "seconds": 0.96,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Walks, light and narrow, 0.47 m/s",
+       "does": {
+        "clip": "Walk"
+       }
+      },
+      {
+       "id": "Run",
+       "label": "Run",
+       "clip": "Run",
+       "loop": true,
+       "seconds": 0.6,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Light on the balls of her feet, both boots off the ground twice a round, 3 m/s",
+       "does": {
+        "clip": "Run"
+       }
+      },
+      {
+       "id": "Jump",
+       "label": "Jump",
+       "clip": "Jump",
+       "loop": false,
+       "seconds": 1,
+       "from": "RangerStance",
+       "then": "RangerStance",
+       "only": null,
+       "sees": "Jumps like a deer, one knee high",
+       "does": {
+        "clip": "Jump"
+       }
+      },
+      {
+       "id": "Slide",
+       "label": "Slide",
+       "clip": "Slide",
+       "loop": false,
+       "seconds": 0.85,
+       "from": "RangerStance",
+       "then": "RangerStance",
+       "only": null,
+       "sees": "Slides under it on one knee",
+       "does": {
+        "clip": "Slide"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Her bow",
+     "buttons": [
+      {
+       "id": "Shot",
+       "label": "Shoot",
+       "clip": "Shot",
+       "loop": false,
+       "seconds": 1.02,
+       "from": "RangerStance",
+       "then": "RangerStance",
+       "only": null,
+       "sees": "First click: drawn to the cheek and gone, a new arrow from the quiver",
+       "does": {
+        "clip": "Shot"
+       }
+      },
+      {
+       "id": "LowShot",
+       "label": "Shoot from one knee",
+       "clip": "LowShot",
+       "loop": false,
+       "seconds": 1.12,
+       "from": "RangerStance",
+       "then": "RangerStance",
+       "only": null,
+       "sees": "Second click: down on one knee",
+       "does": {
+        "clip": "LowShot"
+       }
+      },
+      {
+       "id": "LeapShot",
+       "label": "Shoot out of a leap",
+       "clip": "LeapShot",
+       "loop": false,
+       "seconds": 1.2,
+       "from": "RangerStance",
+       "then": "RangerStance",
+       "only": null,
+       "sees": "Third click: in mid-air",
+       "does": {
+        "clip": "LeapShot"
+       }
+      },
+      {
+       "id": "Aim",
+       "label": "Draw",
+       "clip": "Aim",
+       "loop": false,
+       "seconds": 0.5,
+       "from": "RangerStance",
+       "then": "AimHold",
+       "only": null,
+       "sees": "Draws the string to her cheek",
+       "does": {
+        "clip": "Aim"
+       }
+      },
+      {
+       "id": "AimHold",
+       "label": "Hold",
+       "clip": "AimHold",
+       "loop": true,
+       "seconds": 1.4,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Holds the string drawn until another button is pressed",
+       "does": {
+        "clip": "AimHold"
+       }
+      },
+      {
+       "id": "LooseBlue",
+       "label": "Hold blue",
+       "clip": "LooseBlue",
+       "loop": false,
+       "seconds": 1,
+       "from": "AimHold",
+       "then": "RangerStance",
+       "only": null,
+       "sees": "Draws, holds 0.5 s, lets go early",
+       "does": {
+        "clip": "LooseBlue"
+       }
+      },
+      {
+       "id": "LooseGreen",
+       "label": "Hold green",
+       "clip": "LooseGreen",
+       "loop": false,
+       "seconds": 1.15,
+       "from": "AimHold",
+       "then": "RangerStance",
+       "only": null,
+       "sees": "Draws, holds 1.3 s, lets go in good time",
+       "does": {
+        "clip": "LooseGreen"
+       }
+      },
+      {
+       "id": "LooseRed",
+       "label": "Hold red",
+       "clip": "LooseRed",
+       "loop": false,
+       "seconds": 1.45,
+       "from": "AimHold",
+       "then": "RangerStance",
+       "only": null,
+       "sees": "Draws, holds 2.7 s, lets go at the very end and is thrown back",
+       "does": {
+        "clip": "LooseRed"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Abilities",
+     "buttons": [
+      {
+       "id": "TrickFire",
+       "label": "Fire arrow",
+       "clip": "TrickFire",
+       "loop": false,
+       "seconds": 1.8,
+       "from": "RangerStance",
+       "then": "RangerStance",
+       "only": null,
+       "sees": "Blows on the arrowhead until it burns. It stays lit for 20 s",
+       "does": {
+        "clip": "TrickFire"
+       }
+      },
+      {
+       "id": "TrickIce",
+       "label": "Ice arrow",
+       "clip": "TrickIce",
+       "loop": false,
+       "seconds": 1.8,
+       "from": "RangerStance",
+       "then": "RangerStance",
+       "only": null,
+       "sees": "One turn through cold air, and the arrowhead freezes for 20 s",
+       "does": {
+        "clip": "TrickIce"
+       }
+      },
+      {
+       "id": "TrickPoison",
+       "label": "Poison arrow",
+       "clip": "TrickPoison",
+       "loop": false,
+       "seconds": 1.8,
+       "from": "RangerStance",
+       "then": "RangerStance",
+       "only": null,
+       "sees": "Dips it in her belt pouch and holds it well away, for 20 s",
+       "does": {
+        "clip": "TrickPoison"
+       }
+      },
+      {
+       "id": "Berserk",
+       "label": "Berserk",
+       "clip": "Berserk",
+       "loop": false,
+       "seconds": 2.1,
+       "from": "RangerStance",
+       "then": "RangerStance",
+       "only": null,
+       "sees": "A slow breath in, and her eyes turn red for 12 s",
+       "does": {
+        "clip": "Berserk"
+       }
+      },
+      {
+       "id": "RainOfArrows",
+       "label": "Rain of arrows",
+       "clip": "RainOfArrows",
+       "loop": false,
+       "seconds": 3.7,
+       "from": "RangerStance",
+       "then": "RangerStance",
+       "only": null,
+       "sees": "Her ultimate: one arrow straight up, a snap of the fingers, and she has turned away when they fall",
+       "does": {
+        "clip": "RainOfArrows"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Reactions",
+     "buttons": [
+      {
+       "id": "Hit",
+       "label": "Take a hit",
+       "clip": "Hit",
+       "loop": false,
+       "seconds": 0.5,
+       "from": "RangerStance",
+       "then": "RangerStance",
+       "only": null,
+       "sees": "Takes a hit",
+       "does": {
+        "clip": "Hit"
+       }
+      },
+      {
+       "id": "Downed",
+       "label": "Go down",
+       "clip": "Downed",
+       "loop": false,
+       "seconds": 1.4,
+       "from": "RangerStance",
+       "then": "DownedHold",
+       "only": null,
+       "sees": "Her knees give way and the bow catches her",
+       "does": {
+        "clip": "Downed"
+       }
+      },
+      {
+       "id": "DownedHold",
+       "label": "Wait for help",
+       "clip": "DownedHold",
+       "loop": true,
+       "seconds": 3.4,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Waits on one knee",
+       "does": {
+        "clip": "DownedHold"
+       }
+      },
+      {
+       "id": "GetUp",
+       "label": "Get up",
+       "clip": "GetUp",
+       "loop": false,
+       "seconds": 1.35,
+       "from": "DownedHold",
+       "then": "RangerStance",
+       "only": null,
+       "sees": "Up again, and straight to the quiver",
+       "does": {
+        "clip": "GetUp"
+       }
+      },
+      {
+       "id": "Salute",
+       "label": "Salute",
+       "clip": "Salute",
+       "loop": false,
+       "seconds": 2.1,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "A hand to the hood, and a wink",
+       "does": {
+        "clip": "Salute"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Waiting",
+     "buttons": [
+      {
+       "id": "Butterfly",
+       "label": "Butterfly",
+       "clip": "Butterfly",
+       "loop": false,
+       "seconds": 8.8,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Draws on a butterfly, and it lands on her nose",
+       "does": {
+        "clip": "Butterfly"
+       }
+      },
+      {
+       "id": "Stars",
+       "label": "Count the stars",
+       "clip": "Stars",
+       "loop": false,
+       "seconds": 5.6,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Counts the stars",
+       "does": {
+        "clip": "Stars"
+       }
+      },
+      {
+       "id": "Pebble",
+       "label": "Kick a pebble",
+       "clip": "Pebble",
+       "loop": false,
+       "seconds": 6,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Kicks a pebble, and something far away breaks",
+       "does": {
+        "clip": "Pebble"
+       }
+      },
+      {
+       "id": "Stretch",
+       "label": "Stretch",
+       "clip": "Stretch",
+       "loop": false,
+       "seconds": 7.2,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Stretches after a long wait",
+       "does": {
+        "clip": "Stretch"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c1",
+   "name": "C1",
+   "groups": [
+    {
+     "title": "Only clay can do this",
+     "buttons": [
+      {
+       "id": "MakeHimself",
+       "label": "Make himself",
+       "clip": "MakeHimself",
+       "loop": false,
+       "seconds": 5,
+       "from": "RollUp",
+       "then": "Idle",
+       "only": null,
+       "sees": "A ball of clay becomes a boy, tuft last",
+       "does": {
+        "clip": "MakeHimself"
+       }
+      },
+      {
+       "id": "LongArm",
+       "label": "Pull his arm longer",
+       "clip": "LongArm",
+       "loop": false,
+       "seconds": 6,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "His arm is too short for his tuft, so he pulls it longer",
+       "does": {
+        "clip": "LongArm"
+       }
+      },
+      {
+       "id": "Splat",
+       "label": "Land flat",
+       "clip": "Splat",
+       "loop": false,
+       "seconds": 4.75,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Lands flat as a gingerbread man, and pops back into shape",
+       "does": {
+        "clip": "Splat"
+       }
+      },
+      {
+       "id": "RollUp",
+       "label": "Roll up",
+       "clip": "RollUp",
+       "loop": false,
+       "seconds": 3,
+       "from": "Idle",
+       "then": "MakeHimself",
+       "only": null,
+       "sees": "Curls up into a ball and rolls about",
+       "does": {
+        "clip": "RollUp"
+       }
+      }
+     ]
+    },
+    {
+     "title": "On his own",
+     "buttons": [
+      {
+       "id": "Idle",
+       "label": "Stand",
+       "clip": "Idle",
+       "loop": true,
+       "seconds": 2,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Stands, a little bounce in his knees",
+       "does": {
+        "clip": "Idle"
+       }
+      },
+      {
+       "id": "Walk",
+       "label": "Walk",
+       "clip": "Walk",
+       "loop": true,
+       "seconds": 1,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Walks, arms swinging wide",
+       "does": {
+        "clip": "Walk"
+       }
+      },
+      {
+       "id": "Run",
+       "label": "Run",
+       "clip": "Run",
+       "loop": true,
+       "seconds": 0.5,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Runs flat out",
+       "does": {
+        "clip": "Run"
+       }
+      },
+      {
+       "id": "Jump",
+       "label": "Jump",
+       "clip": "Jump",
+       "loop": false,
+       "seconds": 1,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Jumps with both arms up",
+       "does": {
+        "clip": "Jump"
+       }
+      },
+      {
+       "id": "Wave",
+       "label": "Wave",
+       "clip": "Wave",
+       "loop": false,
+       "seconds": 3,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "A big wave, and then: come along!",
+       "does": {
+        "clip": "Wave"
+       }
+      },
+      {
+       "id": "LookUp",
+       "label": "Look up",
+       "clip": "LookUp",
+       "loop": false,
+       "seconds": 3,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Looks up at the sky",
+       "does": {
+        "clip": "LookUp"
+       }
+      },
+      {
+       "id": "Call",
+       "label": "Call",
+       "clip": "Call",
+       "loop": false,
+       "seconds": 3.42,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Calls, and puts a hand behind his ear for the answer",
+       "does": {
+        "clip": "Call"
+       }
+      },
+      {
+       "id": "TuftPuff",
+       "label": "Blow at his tuft",
+       "clip": "TuftPuff",
+       "loop": false,
+       "seconds": 3.58,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Blows at the tuft on his head. It gets up again",
+       "does": {
+        "clip": "TuftPuff"
+       }
+      },
+      {
+       "id": "KickStone",
+       "label": "Kick a pebble",
+       "clip": "KickStone",
+       "loop": false,
+       "seconds": 2.8,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Hands behind his back, kicks a pebble",
+       "does": {
+        "clip": "KickStone"
+       }
+      },
+      {
+       "id": "Laugh",
+       "label": "Laugh",
+       "clip": "Laugh",
+       "loop": false,
+       "seconds": 2,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Laughs with his whole belly",
+       "does": {
+        "clip": "Laugh"
+       }
+      },
+      {
+       "id": "Cheer",
+       "label": "Cheer",
+       "clip": "Cheer",
+       "loop": false,
+       "seconds": 1.6,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Two hops with both fists in the air",
+       "does": {
+        "clip": "Cheer"
+       }
+      }
+     ]
+    },
+    {
+     "title": "With C2",
+     "buttons": [
+      {
+       "id": "HighFive",
+       "label": "High five",
+       "clip": "HighFive",
+       "loop": false,
+       "seconds": 1.92,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "A high five with a hop",
+       "does": {
+        "scene": "HighFive"
+       }
+      },
+      {
+       "id": "StickyFive",
+       "label": "High five that sticks",
+       "clip": "StickyFive",
+       "loop": false,
+       "seconds": 7.33,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "A high five that sticks: the arms stretch like chewing gum, and snap",
+       "does": {
+        "scene": "StickyFive"
+       }
+      },
+      {
+       "id": "Dance",
+       "label": "Dance",
+       "clip": "Dance",
+       "loop": true,
+       "seconds": 4,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Steps from side to side, fists going",
+       "does": {
+        "scene": "Dance"
+       }
+      },
+      {
+       "id": "Twirl",
+       "label": "Twirl",
+       "clip": "Twirl",
+       "loop": true,
+       "seconds": 2.4,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Round and round, holding both her hands",
+       "does": {
+        "scene": "Twirl"
+       }
+      },
+      {
+       "id": "Secret",
+       "label": "Hear a secret",
+       "clip": "Secret",
+       "loop": false,
+       "seconds": 3.8,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Puts his ear to her helmet to hear a secret",
+       "does": {
+        "scene": "Secret"
+       }
+      },
+      {
+       "id": "SitDown",
+       "label": "Sit down",
+       "clip": "SitDown",
+       "loop": false,
+       "seconds": 1.2,
+       "from": "Idle",
+       "then": "Sit",
+       "only": null,
+       "sees": "Sits down on the ground",
+       "does": {
+        "scene": "SitDown"
+       }
+      },
+      {
+       "id": "Sit",
+       "label": "Look at the stars",
+       "clip": "Sit",
+       "loop": true,
+       "seconds": 4,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Sits back on his hands and looks at the sky, feet wagging",
+       "does": {
+        "scene": "Sit"
+       }
+      },
+      {
+       "id": "GetUp",
+       "label": "Get up",
+       "clip": "GetUp",
+       "loop": false,
+       "seconds": 1.13,
+       "from": "Sit",
+       "then": "Idle",
+       "only": null,
+       "sees": "Gets up again",
+       "does": {
+        "scene": "GetUp"
+       }
+      },
+      {
+       "id": "BuildBike",
+       "label": "Make the bicycle",
+       "clip": "BuildBike",
+       "loop": false,
+       "seconds": 5.5,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Pats and rolls a ball of clay until it is a bicycle",
+       "does": {
+        "scene": "BuildBike"
+       }
+      }
+     ]
+    },
+    {
+     "title": "On C3, with C2 behind him",
+     "buttons": [
+      {
+       "id": "ClimbOn",
+       "label": "Get on",
+       "clip": "ClimbOn",
+       "loop": false,
+       "seconds": 2,
+       "from": "Idle",
+       "then": "Ride",
+       "only": null,
+       "sees": "Gets on, from the left of the bicycle",
+       "does": {
+        "scene": "GetOn"
+       }
+      },
+      {
+       "id": "Ride",
+       "label": "Ride",
+       "clip": "Ride",
+       "loop": true,
+       "seconds": 1,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Rides slowly",
+       "does": {
+        "scene": "Ride"
+       }
+      },
+      {
+       "id": "RideFast",
+       "label": "Ride fast",
+       "clip": "RideFast",
+       "loop": true,
+       "seconds": 0.5,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Rides fast",
+       "does": {
+        "scene": "RideFast"
+       }
+      },
+      {
+       "id": "RideFastSway",
+       "label": "Swing",
+       "clip": "RideFastSway",
+       "loop": true,
+       "seconds": 0.5,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Rides fast, the bicycle swinging under him",
+       "does": {
+        "scene": "RideSway"
+       }
+      },
+      {
+       "id": "RideBump",
+       "label": "Over a bump",
+       "clip": "RideBump",
+       "loop": false,
+       "seconds": 2,
+       "from": "Ride",
+       "then": "Ride",
+       "only": null,
+       "sees": "Over a bump",
+       "does": {
+        "scene": "RideBump"
+       }
+      },
+      {
+       "id": "RideBell",
+       "label": "Ring the bell",
+       "clip": "RideBell",
+       "loop": true,
+       "seconds": 2,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Rings the bell",
+       "does": {
+        "scene": "RideBell"
+       }
+      },
+      {
+       "id": "RideWave",
+       "label": "Wave from the bicycle",
+       "clip": "RideWave",
+       "loop": true,
+       "seconds": 3,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Waves while he rides",
+       "does": {
+        "scene": "RideWave"
+       }
+      },
+      {
+       "id": "RideLookUp",
+       "label": "Look up from the bicycle",
+       "clip": "RideLookUp",
+       "loop": true,
+       "seconds": 3,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Looks up at the sky while he rides",
+       "does": {
+        "scene": "RideLookUp"
+       }
+      },
+      {
+       "id": "RideNoHands",
+       "label": "No hands",
+       "clip": "RideNoHands",
+       "loop": true,
+       "seconds": 3,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "No hands!",
+       "does": {
+        "scene": "NoHands"
+       }
+      },
+      {
+       "id": "RideStand",
+       "label": "Stand on the pedals",
+       "clip": "RideStand",
+       "loop": true,
+       "seconds": 1,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Stands on the pedals and lets it roll",
+       "does": {
+        "scene": "RideStand"
+       }
+      },
+      {
+       "id": "LegsOut",
+       "label": "Legs out",
+       "clip": "LegsOut",
+       "loop": true,
+       "seconds": 1,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Lets it roll, both legs in the air",
+       "does": {
+        "scene": "LegsOut"
+       }
+      },
+      {
+       "id": "RideHighFive",
+       "label": "High five on the bicycle",
+       "clip": "RideHighFive",
+       "loop": true,
+       "seconds": 2,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Holds a hand back without looking, and she claps it",
+       "does": {
+        "scene": "RideHighFive"
+       }
+      },
+      {
+       "id": "TurnLeft",
+       "label": "Turn left",
+       "clip": "TurnLeft",
+       "loop": true,
+       "seconds": 1,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Leans into a bend to his left",
+       "does": {
+        "scene": "TurnLeft"
+       }
+      },
+      {
+       "id": "TurnRight",
+       "label": "Turn right",
+       "clip": "TurnRight",
+       "loop": true,
+       "seconds": 1,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Leans into a bend to his right",
+       "does": {
+        "scene": "TurnRight"
+       }
+      },
+      {
+       "id": "Reverse",
+       "label": "Backwards",
+       "clip": "Reverse",
+       "loop": true,
+       "seconds": 1.2,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Pushes the bicycle back with one foot",
+       "does": {
+        "scene": "Reverse"
+       }
+      },
+      {
+       "id": "ClimbOff",
+       "label": "Get off",
+       "clip": "ClimbOff",
+       "loop": false,
+       "seconds": 2,
+       "from": "Ride",
+       "then": "Idle",
+       "only": null,
+       "sees": "Gets off, to the left of the bicycle",
+       "does": {
+        "scene": "GetOff"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "name": "C2",
+   "groups": [
+    {
+     "title": "Only clay can do this",
+     "buttons": [
+      {
+       "id": "MakeHerself",
+       "label": "Make herself",
+       "clip": "MakeHerself",
+       "loop": false,
+       "seconds": 5,
+       "from": "RollUp",
+       "then": "Idle",
+       "only": null,
+       "sees": "A ball of clay becomes a girl, helmet last",
+       "does": {
+        "clip": "MakeHerself"
+       }
+      },
+      {
+       "id": "Balloon",
+       "label": "Float like a balloon",
+       "clip": "Balloon",
+       "loop": false,
+       "seconds": 6,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Breathes in until she floats, and comes down like a balloon",
+       "does": {
+        "clip": "Balloon"
+       }
+      },
+      {
+       "id": "HelmetOff",
+       "label": "Out of her helmet",
+       "clip": "HelmetOff",
+       "loop": false,
+       "seconds": 5.25,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Squeezes out of her helmet, shakes her hair and squeezes back in",
+       "does": {
+        "clip": "HelmetOff"
+       }
+      },
+      {
+       "id": "RollUp",
+       "label": "Roll up",
+       "clip": "RollUp",
+       "loop": false,
+       "seconds": 3,
+       "from": "Idle",
+       "then": "MakeHerself",
+       "only": null,
+       "sees": "Curls up into a ball and rolls about",
+       "does": {
+        "clip": "RollUp"
+       }
+      }
+     ]
+    },
+    {
+     "title": "On her own",
+     "buttons": [
+      {
+       "id": "Idle",
+       "label": "Stand",
+       "clip": "Idle",
+       "loop": true,
+       "seconds": 2,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Stands and rocks on her toes",
+       "does": {
+        "clip": "Idle"
+       }
+      },
+      {
+       "id": "Walk",
+       "label": "Walk",
+       "clip": "Walk",
+       "loop": true,
+       "seconds": 1,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Walks with light steps, head from side to side",
+       "does": {
+        "clip": "Walk"
+       }
+      },
+      {
+       "id": "WalkSlow",
+       "label": "Walk slowly",
+       "clip": "WalkSlow",
+       "loop": true,
+       "seconds": 1.47,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Walks slowly",
+       "does": {
+        "clip": "WalkSlow"
+       }
+      },
+      {
+       "id": "WalkFast",
+       "label": "Walk fast",
+       "clip": "WalkFast",
+       "loop": true,
+       "seconds": 0.67,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Walks fast",
+       "does": {
+        "clip": "WalkFast"
+       }
+      },
+      {
+       "id": "Run",
+       "label": "Run",
+       "clip": "Run",
+       "loop": true,
+       "seconds": 0.5,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Runs with her arms stretched back, ready to take off",
+       "does": {
+        "clip": "Run"
+       }
+      },
+      {
+       "id": "MoonWalk",
+       "label": "Moon steps",
+       "clip": "MoonWalk",
+       "loop": true,
+       "seconds": 1.8,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Long slow steps, as on the moon",
+       "does": {
+        "clip": "MoonWalk"
+       }
+      },
+      {
+       "id": "Jump",
+       "label": "Jump",
+       "clip": "Jump",
+       "loop": false,
+       "seconds": 1.42,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Jumps and takes her time to come down",
+       "does": {
+        "clip": "Jump"
+       }
+      },
+      {
+       "id": "Rocket",
+       "label": "Three, two, one",
+       "clip": "Rocket",
+       "loop": false,
+       "seconds": 3.4,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Three, two, one, lift-off!",
+       "does": {
+        "clip": "Rocket"
+       }
+      },
+      {
+       "id": "Spin",
+       "label": "Spin",
+       "clip": "Spin",
+       "loop": false,
+       "seconds": 2.2,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Spins twice, and then the world goes on turning",
+       "does": {
+        "clip": "Spin"
+       }
+      },
+      {
+       "id": "WaveBack",
+       "label": "Wave",
+       "clip": "WaveBack",
+       "loop": false,
+       "seconds": 2.5,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Waves with her whole arm",
+       "does": {
+        "clip": "WaveBack"
+       }
+      },
+      {
+       "id": "LookUp",
+       "label": "Look up",
+       "clip": "LookUp",
+       "loop": false,
+       "seconds": 3,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Looks up, on her toes",
+       "does": {
+        "clip": "LookUp"
+       }
+      },
+      {
+       "id": "KnockGlass",
+       "label": "Knock on her helmet",
+       "clip": "KnockGlass",
+       "loop": false,
+       "seconds": 3.8,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Knocks on her helmet: anyone home? Then wipes the glass",
+       "does": {
+        "clip": "KnockGlass"
+       }
+      },
+      {
+       "id": "Laugh",
+       "label": "Laugh",
+       "clip": "Laugh",
+       "loop": false,
+       "seconds": 2,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Laughs behind both hands",
+       "does": {
+        "clip": "Laugh"
+       }
+      }
+     ]
+    },
+    {
+     "title": "With C1",
+     "buttons": [
+      {
+       "id": "HighFive",
+       "label": "High five",
+       "clip": "HighFive",
+       "loop": false,
+       "seconds": 1.92,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "A high five with a hop",
+       "does": {
+        "scene": "HighFive"
+       }
+      },
+      {
+       "id": "StickyFive",
+       "label": "High five that sticks",
+       "clip": "StickyFive",
+       "loop": false,
+       "seconds": 7.33,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "A high five that sticks: the arms stretch like chewing gum, and snap",
+       "does": {
+        "scene": "StickyFive"
+       }
+      },
+      {
+       "id": "Dance",
+       "label": "Dance",
+       "clip": "Dance",
+       "loop": true,
+       "seconds": 4,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Sways with her arms out and turns once",
+       "does": {
+        "scene": "Dance"
+       }
+      },
+      {
+       "id": "Twirl",
+       "label": "Twirl",
+       "clip": "Twirl",
+       "loop": true,
+       "seconds": 2.4,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Round and round, holding both his hands",
+       "does": {
+        "scene": "Twirl"
+       }
+      },
+      {
+       "id": "Secret",
+       "label": "Tell a secret",
+       "clip": "Secret",
+       "loop": false,
+       "seconds": 3.8,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Tells him a secret from inside her helmet",
+       "does": {
+        "scene": "Secret"
+       }
+      },
+      {
+       "id": "SitDown",
+       "label": "Sit down",
+       "clip": "SitDown",
+       "loop": false,
+       "seconds": 1.2,
+       "from": "Idle",
+       "then": "Sit",
+       "only": null,
+       "sees": "Sits down on the ground",
+       "does": {
+        "scene": "SitDown"
+       }
+      },
+      {
+       "id": "Sit",
+       "label": "Point at a star",
+       "clip": "Sit",
+       "loop": true,
+       "seconds": 4,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Hugs her knees and points at a star",
+       "does": {
+        "scene": "Sit"
+       }
+      },
+      {
+       "id": "GetUp",
+       "label": "Get up",
+       "clip": "GetUp",
+       "loop": false,
+       "seconds": 1.13,
+       "from": "Sit",
+       "then": "Idle",
+       "only": null,
+       "sees": "Gets up again",
+       "does": {
+        "scene": "GetUp"
+       }
+      },
+      {
+       "id": "BuildBike",
+       "label": "Make the bicycle",
+       "clip": "BuildBike",
+       "loop": false,
+       "seconds": 5.5,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Pats and rolls a ball of clay until it is a bicycle",
+       "does": {
+        "scene": "BuildBike"
+       }
+      }
+     ]
+    },
+    {
+     "title": "On C3, behind C1",
+     "buttons": [
+      {
+       "id": "HopOn",
+       "label": "Get on",
+       "clip": "HopOn",
+       "loop": false,
+       "seconds": 2,
+       "from": "Idle",
+       "then": "Ride",
+       "only": null,
+       "sees": "Up onto the purple seat, from the left of the bicycle",
+       "does": {
+        "scene": "GetOn"
+       }
+      },
+      {
+       "id": "Ride",
+       "label": "Ride",
+       "clip": "Ride",
+       "loop": true,
+       "seconds": 1.33,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Sits behind him, hands on her knees, feet swinging",
+       "does": {
+        "scene": "Ride"
+       }
+      },
+      {
+       "id": "RideHold",
+       "label": "Hold on to him",
+       "clip": "RideHold",
+       "loop": true,
+       "seconds": 0.67,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Holds on to him",
+       "does": {
+        "scene": "RideFast"
+       }
+      },
+      {
+       "id": "RideHoldSway",
+       "label": "Hold on, swinging",
+       "clip": "RideHoldSway",
+       "loop": true,
+       "seconds": 2,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Holds on while the bicycle swings",
+       "does": {
+        "scene": "RideSway"
+       }
+      },
+      {
+       "id": "RideBump",
+       "label": "Over a bump",
+       "clip": "RideBump",
+       "loop": false,
+       "seconds": 2,
+       "from": "Ride",
+       "then": "Ride",
+       "only": null,
+       "sees": "Thrown up from her seat, and down again",
+       "does": {
+        "scene": "RideBump"
+       }
+      },
+      {
+       "id": "RideHandUp",
+       "label": "Wave from the seat",
+       "clip": "RideHandUp",
+       "loop": true,
+       "seconds": 1.33,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Waves from the seat",
+       "does": {
+        "scene": "RideWave"
+       }
+      },
+      {
+       "id": "RideLookUp",
+       "label": "Look up from the seat",
+       "clip": "RideLookUp",
+       "loop": true,
+       "seconds": 2.67,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Looks up at the sky from the seat",
+       "does": {
+        "scene": "Ride",
+        "girl": "RideLookUp"
+       }
+      },
+      {
+       "id": "RidePoint",
+       "label": "Look, up there",
+       "clip": "RidePoint",
+       "loop": true,
+       "seconds": 2.42,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Look, up there!",
+       "does": {
+        "scene": "RideLookUp"
+       }
+      },
+      {
+       "id": "RideFly",
+       "label": "Arms out",
+       "clip": "RideFly",
+       "loop": true,
+       "seconds": 2,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Arms out: she flies",
+       "does": {
+        "scene": "LegsOut"
+       }
+      },
+      {
+       "id": "RideHighFive",
+       "label": "High five on the bicycle",
+       "clip": "RideHighFive",
+       "loop": true,
+       "seconds": 2,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Claps the hand that he holds back",
+       "does": {
+        "scene": "RideHighFive"
+       }
+      },
+      {
+       "id": "TurnLeft",
+       "label": "Turn left",
+       "clip": "TurnLeft",
+       "loop": true,
+       "seconds": 1.33,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Leans into a bend to her left",
+       "does": {
+        "scene": "TurnLeft"
+       }
+      },
+      {
+       "id": "TurnRight",
+       "label": "Turn right",
+       "clip": "TurnRight",
+       "loop": true,
+       "seconds": 1.33,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Leans into a bend to her right",
+       "does": {
+        "scene": "TurnRight"
+       }
+      },
+      {
+       "id": "Reverse",
+       "label": "Backwards",
+       "clip": "Reverse",
+       "loop": true,
+       "seconds": 1.33,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Looks back while he pushes the bicycle back",
+       "does": {
+        "scene": "Reverse"
+       }
+      },
+      {
+       "id": "HopOff",
+       "label": "Get off",
+       "clip": "HopOff",
+       "loop": false,
+       "seconds": 1.6,
+       "from": "Ride",
+       "then": "Idle",
+       "only": null,
+       "sees": "Down from the seat, to the left of the bicycle",
+       "does": {
+        "scene": "GetOff"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "name": "C3",
+   "groups": [
+    {
+     "title": "Only clay can do this",
+     "buttons": [
+      {
+       "id": "MakeItself",
+       "label": "Make itself",
+       "clip": "MakeItself",
+       "loop": false,
+       "seconds": 5.5,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "A ball of clay becomes a bicycle, part by part",
+       "does": {
+        "clip": "MakeItself"
+       }
+      },
+      {
+       "id": "Hop",
+       "label": "Hop",
+       "clip": "Hop",
+       "loop": false,
+       "seconds": 1.67,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Gathers itself and hops",
+       "does": {
+        "clip": "Hop"
+       }
+      },
+      {
+       "id": "RideBump",
+       "label": "Over a bump",
+       "clip": "RideBump",
+       "loop": false,
+       "seconds": 2,
+       "from": "RideSlow",
+       "then": "RideSlow",
+       "only": null,
+       "sees": "Over a bump",
+       "does": {
+        "clip": "RideBump"
+       }
+      },
+      {
+       "id": "WingsGrow",
+       "label": "Wings grow",
+       "clip": "WingsGrow",
+       "loop": false,
+       "seconds": 2.25,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Wings grow out of the seat",
+       "does": {
+        "clip": "WingsGrow"
+       }
+      },
+      {
+       "id": "WingsGone",
+       "label": "Wings go",
+       "clip": "WingsGone",
+       "loop": false,
+       "seconds": 1.83,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Wings shrink back into the seat",
+       "does": {
+        "clip": "WingsGone"
+       }
+      }
+     ]
+    },
+    {
+     "title": "On the road",
+     "buttons": [
+      {
+       "id": "Idle",
+       "label": "Stand",
+       "clip": "Idle",
+       "loop": true,
+       "seconds": 2,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Stands, the ball on its aerial trembling",
+       "does": {
+        "clip": "Idle"
+       }
+      },
+      {
+       "id": "RideSlow",
+       "label": "Ride slowly",
+       "clip": "RideSlow",
+       "loop": true,
+       "seconds": 1,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Pedals and wheels, slow: 2.0 m/s",
+       "does": {
+        "clip": "RideSlow"
+       }
+      },
+      {
+       "id": "RideFast",
+       "label": "Ride fast",
+       "clip": "RideFast",
+       "loop": true,
+       "seconds": 0.5,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Pedals and wheels, fast: 4.0 m/s",
+       "does": {
+        "clip": "RideFast"
+       }
+      },
+      {
+       "id": "RideFastSway",
+       "label": "Swing",
+       "clip": "RideFastSway",
+       "loop": true,
+       "seconds": 0.5,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Fast, swinging from side to side",
+       "does": {
+        "clip": "RideFastSway"
+       }
+      },
+      {
+       "id": "WheelsSlow",
+       "label": "Roll slowly",
+       "clip": "WheelsSlow",
+       "loop": true,
+       "seconds": 1,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Rolls, pedals still, slow",
+       "does": {
+        "clip": "WheelsSlow"
+       }
+      },
+      {
+       "id": "WheelsFast",
+       "label": "Roll fast",
+       "clip": "WheelsFast",
+       "loop": true,
+       "seconds": 0.5,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Rolls, pedals still, fast",
+       "does": {
+        "clip": "WheelsFast"
+       }
+      },
+      {
+       "id": "TurnLeft",
+       "label": "Turn left",
+       "clip": "TurnLeft",
+       "loop": true,
+       "seconds": 1,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Leans into a bend to the left",
+       "does": {
+        "clip": "TurnLeft"
+       }
+      },
+      {
+       "id": "TurnRight",
+       "label": "Turn right",
+       "clip": "TurnRight",
+       "loop": true,
+       "seconds": 1,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Leans into a bend to the right",
+       "does": {
+        "clip": "TurnRight"
+       }
+      },
+      {
+       "id": "Reverse",
+       "label": "Backwards",
+       "clip": "Reverse",
+       "loop": true,
+       "seconds": 9.6,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Rolls back, steering turned. Eight rounds of 1.2 s, so that every bead on the spokes is back where it began",
+       "does": {
+        "clip": "Reverse"
+       }
+      },
+      {
+       "id": "BellRing",
+       "label": "Bell",
+       "clip": "BellRing",
+       "loop": false,
+       "seconds": 2,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "The bell rings",
+       "does": {
+        "clip": "BellRing"
+       }
+      }
+     ]
+    },
+    {
+     "title": "With wings",
+     "buttons": [
+      {
+       "id": "FlySlow",
+       "label": "Fly slowly",
+       "clip": "FlySlow",
+       "loop": true,
+       "seconds": 1,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Wings beat slowly",
+       "does": {
+        "clip": "FlySlow"
+       }
+      },
+      {
+       "id": "FlyFast",
+       "label": "Fly fast",
+       "clip": "FlyFast",
+       "loop": true,
+       "seconds": 0.4,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Wings beat fast",
+       "does": {
+        "clip": "FlyFast"
+       }
+      },
+      {
+       "id": "Landing",
+       "label": "Land",
+       "clip": "Landing",
+       "loop": false,
+       "seconds": 2,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Three big beats to come down on",
+       "does": {
+        "clip": "Landing"
+       }
+      },
+      {
+       "id": "WingsOpen",
+       "label": "Open wings",
+       "clip": "WingsOpen",
+       "loop": false,
+       "seconds": 1,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Wings fold out",
+       "does": {
+        "clip": "WingsOpen"
+       }
+      },
+      {
+       "id": "WingsClose",
+       "label": "Close wings",
+       "clip": "WingsClose",
+       "loop": false,
+       "seconds": 1,
+       "from": "Idle",
+       "then": "Idle",
+       "only": null,
+       "sees": "Wings fold in",
+       "does": {
+        "clip": "WingsClose"
+       }
+      },
+      {
+       "id": "WingsFolded",
+       "label": "Wings folded",
+       "clip": "WingsFolded",
+       "loop": true,
+       "seconds": 2,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Wings folded",
+       "does": {
+        "clip": "WingsFolded"
+       }
+      },
+      {
+       "id": "PedalSlow",
+       "label": "Pedal slowly in the air",
+       "clip": "PedalSlow",
+       "loop": true,
+       "seconds": 1,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Pedals only, slow (in the air)",
+       "does": {
+        "clip": "PedalSlow"
+       }
+      },
+      {
+       "id": "PedalFast",
+       "label": "Pedal fast in the air",
+       "clip": "PedalFast",
+       "loop": true,
+       "seconds": 0.5,
+       "from": null,
+       "then": null,
+       "only": null,
+       "sees": "Pedals only, fast (in the air)",
+       "does": {
+        "clip": "PedalFast"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Switches",
+     "buttons": [
+      {
+       "id": "wings-on",
+       "label": "Wings on",
+       "clip": null,
+       "sees": "Wings on, folded",
+       "does": {
+        "wings": true
+       }
+      },
+      {
+       "id": "wings-off",
+       "label": "Wings off",
+       "clip": null,
+       "sees": "The plain bicycle",
+       "does": {
+        "wings": false
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kids",
+   "name": "C1, C2 and C3",
+   "groups": [
+    {
+     "title": "Together",
+     "buttons": [
+      {
+       "id": "HighFive",
+       "label": "High five",
+       "clip": "HighFive",
+       "scene": true,
+       "loop": false,
+       "seconds": 1.92,
+       "then": null,
+       "sees": "A high five with a hop",
+       "does": {
+        "scene": "HighFive"
+       },
+       "parts": {
+        "c1": "HighFive",
+        "c2": "HighFive"
+       }
+      },
+      {
+       "id": "StickyFive",
+       "label": "High five that sticks",
+       "clip": "StickyFive",
+       "scene": true,
+       "loop": false,
+       "seconds": 7.33,
+       "then": null,
+       "sees": "A high five that sticks: the arms stretch like chewing gum, and snap",
+       "does": {
+        "scene": "StickyFive"
+       },
+       "parts": {
+        "c1": "StickyFive",
+        "c2": "StickyFive"
+       }
+      },
+      {
+       "id": "Dance",
+       "label": "Dance",
+       "clip": "Dance",
+       "scene": true,
+       "loop": true,
+       "seconds": null,
+       "then": null,
+       "sees": "A dance",
+       "does": {
+        "scene": "Dance"
+       },
+       "parts": {
+        "c1": "Dance",
+        "c2": "Dance"
+       }
+      },
+      {
+       "id": "Twirl",
+       "label": "Twirl",
+       "clip": "Twirl",
+       "scene": true,
+       "loop": true,
+       "seconds": null,
+       "then": null,
+       "sees": "Round and round, hand in hand",
+       "does": {
+        "scene": "Twirl"
+       },
+       "parts": {
+        "c1": "Twirl",
+        "c2": "Twirl"
+       }
+      },
+      {
+       "id": "Secret",
+       "label": "Tell a secret",
+       "clip": "Secret",
+       "scene": true,
+       "loop": false,
+       "seconds": 3.8,
+       "then": null,
+       "sees": "She tells him a secret from inside her helmet",
+       "does": {
+        "scene": "Secret"
+       },
+       "parts": {
+        "c1": "Secret",
+        "c2": "Secret"
+       }
+      },
+      {
+       "id": "SitDown",
+       "label": "Sit down",
+       "clip": "SitDown",
+       "scene": true,
+       "loop": false,
+       "seconds": 1.2,
+       "then": "Sit",
+       "sees": "They sit down",
+       "does": {
+        "scene": "SitDown"
+       },
+       "parts": {
+        "c1": "SitDown",
+        "c2": "SitDown"
+       }
+      },
+      {
+       "id": "Sit",
+       "label": "Look at the stars",
+       "clip": "Sit",
+       "scene": true,
+       "loop": true,
+       "seconds": null,
+       "then": null,
+       "sees": "They look at the sky, and she points at a star",
+       "does": {
+        "scene": "Sit"
+       },
+       "parts": {
+        "c1": "Sit",
+        "c2": "Sit"
+       }
+      },
+      {
+       "id": "GetUp",
+       "label": "Get up",
+       "clip": "GetUp",
+       "scene": true,
+       "loop": false,
+       "seconds": 1.13,
+       "then": null,
+       "sees": "They get up again",
+       "does": {
+        "scene": "GetUp"
+       },
+       "parts": {
+        "c1": "GetUp",
+        "c2": "GetUp"
+       }
+      },
+      {
+       "id": "BuildBike",
+       "label": "Make the bicycle",
+       "clip": "BuildBike",
+       "scene": true,
+       "loop": false,
+       "seconds": 5.5,
+       "then": null,
+       "sees": "They pat and roll a ball of clay until it is a bicycle",
+       "does": {
+        "scene": "BuildBike"
+       },
+       "parts": {
+        "c1": "BuildBike",
+        "c2": "BuildBike",
+        "c3": "MakeItself"
+       }
+      }
+     ]
+    },
+    {
+     "title": "On the bicycle",
+     "buttons": [
+      {
+       "id": "GetOn",
+       "label": "Get on",
+       "clip": "GetOn",
+       "scene": true,
+       "loop": false,
+       "seconds": 2,
+       "then": "Ride",
+       "sees": "Both get on, from the left",
+       "does": {
+        "scene": "GetOn"
+       },
+       "parts": {
+        "c1": "ClimbOn",
+        "c2": "HopOn",
+        "c3": "Idle"
+       }
+      },
+      {
+       "id": "Ride",
+       "label": "Ride",
+       "clip": "Ride",
+       "scene": true,
+       "loop": true,
+       "seconds": null,
+       "then": null,
+       "sees": "A slow ride",
+       "does": {
+        "scene": "Ride"
+       },
+       "parts": {
+        "c1": "Ride",
+        "c2": "Ride",
+        "c3": "RideSlow"
+       }
+      },
+      {
+       "id": "RideFast",
+       "label": "Ride fast",
+       "clip": "RideFast",
+       "scene": true,
+       "loop": true,
+       "seconds": null,
+       "then": null,
+       "sees": "A fast ride, she holds on to him",
+       "does": {
+        "scene": "RideFast"
+       },
+       "parts": {
+        "c1": "RideFast",
+        "c2": "RideHold",
+        "c3": "RideFast"
+       }
+      },
+      {
+       "id": "RideSway",
+       "label": "Swing",
+       "clip": "RideSway",
+       "scene": true,
+       "loop": true,
+       "seconds": null,
+       "then": null,
+       "sees": "Fast, swinging from side to side",
+       "does": {
+        "scene": "RideSway"
+       },
+       "parts": {
+        "c1": "RideFastSway",
+        "c2": "RideHoldSway",
+        "c3": "RideFastSway"
+       }
+      },
+      {
+       "id": "RideBump",
+       "label": "Over a bump",
+       "clip": "RideBump",
+       "scene": true,
+       "loop": false,
+       "seconds": 2,
+       "then": "Ride",
+       "sees": "Over a bump",
+       "does": {
+        "scene": "RideBump"
+       },
+       "parts": {
+        "c1": "RideBump",
+        "c2": "RideBump",
+        "c3": "RideBump"
+       }
+      },
+      {
+       "id": "RideBell",
+       "label": "Ring the bell",
+       "clip": "RideBell",
+       "scene": true,
+       "loop": true,
+       "seconds": null,
+       "then": null,
+       "sees": "He rings the bell",
+       "does": {
+        "scene": "RideBell"
+       },
+       "parts": {
+        "c1": "RideBell",
+        "c2": "Ride",
+        "c3": "RideSlow",
+        "c3_on_top": "BellRing"
+       }
+      },
+      {
+       "id": "RideWave",
+       "label": "Wave",
+       "clip": "RideWave",
+       "scene": true,
+       "loop": true,
+       "seconds": null,
+       "then": null,
+       "sees": "Both wave",
+       "does": {
+        "scene": "RideWave"
+       },
+       "parts": {
+        "c1": "RideWave",
+        "c2": "RideHandUp",
+        "c3": "RideSlow"
+       }
+      },
+      {
+       "id": "RideLookUp",
+       "label": "Look, up there",
+       "clip": "RideLookUp",
+       "scene": true,
+       "loop": true,
+       "seconds": null,
+       "then": null,
+       "sees": "Look, up there!",
+       "does": {
+        "scene": "RideLookUp"
+       },
+       "parts": {
+        "c1": "RideLookUp",
+        "c2": "RidePoint",
+        "c3": "RideSlow"
+       }
+      },
+      {
+       "id": "NoHands",
+       "label": "No hands",
+       "clip": "NoHands",
+       "scene": true,
+       "loop": true,
+       "seconds": null,
+       "then": null,
+       "sees": "No hands!",
+       "does": {
+        "scene": "NoHands"
+       },
+       "parts": {
+        "c1": "RideNoHands",
+        "c2": "Ride",
+        "c3": "RideSlow"
+       }
+      },
+      {
+       "id": "RideStand",
+       "label": "Stand on the pedals",
+       "clip": "RideStand",
+       "scene": true,
+       "loop": true,
+       "seconds": null,
+       "then": null,
+       "sees": "He stands on the pedals and lets it roll",
+       "does": {
+        "scene": "RideStand"
+       },
+       "parts": {
+        "c1": "RideStand",
+        "c2": "RideHold",
+        "c3": "WheelsFast"
+       }
+      },
+      {
+       "id": "LegsOut",
+       "label": "Legs out",
+       "clip": "LegsOut",
+       "scene": true,
+       "loop": true,
+       "seconds": null,
+       "then": null,
+       "sees": "Legs out, arms out",
+       "does": {
+        "scene": "LegsOut"
+       },
+       "parts": {
+        "c1": "LegsOut",
+        "c2": "RideFly",
+        "c3": "WheelsFast"
+       }
+      },
+      {
+       "id": "RideHighFive",
+       "label": "High five on the bicycle",
+       "clip": "RideHighFive",
+       "scene": true,
+       "loop": true,
+       "seconds": null,
+       "then": null,
+       "sees": "A high five without looking",
+       "does": {
+        "scene": "RideHighFive"
+       },
+       "parts": {
+        "c1": "RideHighFive",
+        "c2": "RideHighFive",
+        "c3": "RideSlow"
+       }
+      },
+      {
+       "id": "TurnLeft",
+       "label": "Turn left",
+       "clip": "TurnLeft",
+       "scene": true,
+       "loop": true,
+       "seconds": null,
+       "then": null,
+       "sees": "A bend to the left",
+       "does": {
+        "scene": "TurnLeft"
+       },
+       "parts": {
+        "c1": "TurnLeft",
+        "c2": "TurnLeft",
+        "c3": "TurnLeft"
+       }
+      },
+      {
+       "id": "TurnRight",
+       "label": "Turn right",
+       "clip": "TurnRight",
+       "scene": true,
+       "loop": true,
+       "seconds": null,
+       "then": null,
+       "sees": "A bend to the right",
+       "does": {
+        "scene": "TurnRight"
+       },
+       "parts": {
+        "c1": "TurnRight",
+        "c2": "TurnRight",
+        "c3": "TurnRight"
+       }
+      },
+      {
+       "id": "Reverse",
+       "label": "Backwards",
+       "clip": "Reverse",
+       "scene": true,
+       "loop": true,
+       "seconds": null,
+       "then": null,
+       "sees": "Backwards",
+       "does": {
+        "scene": "Reverse"
+       },
+       "parts": {
+        "c1": "Reverse",
+        "c2": "Reverse",
+        "c3": "Reverse"
+       }
+      },
+      {
+       "id": "GetOff",
+       "label": "Get off",
+       "clip": "GetOff",
+       "scene": true,
+       "loop": false,
+       "seconds": 2,
+       "then": null,
+       "sees": "Both get off, to the left",
+       "does": {
+        "scene": "GetOff"
+       },
+       "parts": {
+        "c1": "ClimbOff",
+        "c2": "HopOff",
+        "c3": "Idle"
+       }
+      }
+     ]
+    },
+    {
+     "title": "With wings",
+     "buttons": [
+      {
+       "id": "WingsGrow",
+       "label": "Grow wings",
+       "clip": "WingsGrow",
+       "scene": true,
+       "loop": false,
+       "seconds": 2.25,
+       "then": "Fly",
+       "sees": "Wings grow out of the seat while they ride",
+       "does": {
+        "scene": "WingsGrow"
+       },
+       "parts": {
+        "c1": "Ride",
+        "c2": "RideLookUp",
+        "c3": "RideSlow",
+        "c3_on_top": "WingsGrow"
+       }
+      },
+      {
+       "id": "Fly",
+       "label": "Fly",
+       "clip": "Fly",
+       "scene": true,
+       "loop": true,
+       "seconds": null,
+       "then": null,
+       "sees": "They fly",
+       "does": {
+        "scene": "Fly"
+       },
+       "parts": {
+        "c1": "Ride",
+        "c2": "RideFly",
+        "c3": "PedalSlow",
+        "c3_on_top": "FlySlow"
+       }
+      },
+      {
+       "id": "FlyFast",
+       "label": "Fly fast",
+       "clip": "FlyFast",
+       "scene": true,
+       "loop": true,
+       "seconds": null,
+       "then": null,
+       "sees": "They fly fast",
+       "does": {
+        "scene": "FlyFast"
+       },
+       "parts": {
+        "c1": "RideFast",
+        "c2": "RideHold",
+        "c3": "PedalFast",
+        "c3_on_top": "FlyFast"
+       }
+      },
+      {
+       "id": "FlyNoHands",
+       "label": "Fly, no hands",
+       "clip": "FlyNoHands",
+       "scene": true,
+       "loop": true,
+       "seconds": null,
+       "then": null,
+       "sees": "Flying, and no hands",
+       "does": {
+        "scene": "FlyNoHands"
+       },
+       "parts": {
+        "c1": "RideNoHands",
+        "c2": "RideHandUp",
+        "c3": "PedalSlow",
+        "c3_on_top": "FlySlow"
+       }
+      },
+      {
+       "id": "Land",
+       "label": "Land",
+       "clip": "Land",
+       "scene": true,
+       "loop": false,
+       "seconds": 2,
+       "then": "RideWinged",
+       "sees": "Three big beats, and they are down",
+       "does": {
+        "scene": "Land"
+       },
+       "parts": {
+        "c1": "Ride",
+        "c2": "RideHandUp",
+        "c3": "RideSlow",
+        "c3_on_top": "Landing"
+       }
+      },
+      {
+       "id": "RideWinged",
+       "label": "Ride, wings folded",
+       "clip": "RideWinged",
+       "scene": true,
+       "loop": true,
+       "seconds": null,
+       "then": null,
+       "sees": "A slow ride with folded wings",
+       "does": {
+        "scene": "RideWinged"
+       },
+       "parts": {
+        "c1": "Ride",
+        "c2": "Ride",
+        "c3": "RideSlow",
+        "c3_on_top": "WingsFolded"
+       }
+      },
+      {
+       "id": "WingsGone",
+       "label": "Wings go",
+       "clip": "WingsGone",
+       "scene": true,
+       "loop": false,
+       "seconds": 1.83,
+       "then": "Ride",
+       "sees": "The wings shrink back into the seat",
+       "does": {
+        "scene": "WingsGone"
+       },
+       "parts": {
+        "c1": "Ride",
+        "c2": "RideLookUp",
+        "c3": "RideSlow",
+        "c3_on_top": "WingsGone"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Switches",
+     "buttons": [
+      {
+       "id": "wings-on",
+       "label": "Wings on",
+       "clip": null,
+       "sees": "Wings on, folded, for the rides on the road",
+       "does": {
+        "wings": true
+       }
+      },
+      {
+       "id": "wings-off",
+       "label": "Wings off",
+       "clip": null,
+       "sees": "The plain bicycle",
+       "does": {
+        "wings": false
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "frames": {
+  "june": {
+   "Shot": [0, 1.02, 2.55, 2.7],
+   "LowShot": [0, 1.02, 2.55, 2.7],
+   "LeapShot": [0, 1.12, 2.8, 2.7],
+   "Aim": [0, 1.02, 2.55, 2.7],
+   "AimHold": [0, 1.02, 2.55, 2.7],
+   "LooseBlue": [0, 1.02, 2.55, 2.7],
+   "LooseGreen": [0, 1.02, 2.55, 2.7],
+   "LooseRed": [0, 1.02, 2.55, 2.7],
+   "TrickFire": [0, 1.02, 2.55, 2.7],
+   "TrickIce": [0, 1.02, 2.55, 2.7],
+   "TrickPoison": [0, 1.02, 2.55, 2.7],
+   "RainOfArrows": [0, 1.36, 3.6, 4.3],
+   "Berserk": [0, 1.04, 2.7, 2.9],
+   "Jump": [0, 1.3, 3.2, 2.4],
+   "Butterfly": [0, 1.14, 2.75, 2.4],
+   "Stars": [0, 1.36, 3.2, 2.5],
+   "Pebble": [0, 1.06, 2.6, 2.4],
+   "Stretch": [0, 1.14, 2.75, 2.5]
+  },
+  "yaw": {
+   "boy": -22,
+   "girl": -22,
+   "bike": -56,
+   "together": -6,
+   "riding": -52,
+   "flying": -34,
+   "boy.Walk": -58,
+   "boy.Run": -62,
+   "girl.Walk": -58,
+   "girl.WalkSlow": -58,
+   "girl.WalkFast": -58,
+   "girl.Run": -62,
+   "girl.MoonWalk": -58,
+   "boy.KickStone": -48,
+   "together.BuildBike": -12,
+   "together.Twirl": -40,
+   "together.HighFive": -4,
+   "riding.TurnLeft": -28,
+   "riding.TurnRight": 24,
+   "riding.Reverse": 40,
+   "riding.RideHighFive": -84,
+   "riding.GetOn": 34,
+   "riding.GetOff": 34,
+   "bike.MakeItself": -40
+  },
+  "boy": {
+   "rest": [0, 0.7, 1.58, 1.2],
+   "LongArm": [0, 0.82, 2, 1.4],
+   "Splat": [0, 0.62, 1.95, 1.7, -0.3],
+   "Jump": [0, 0.88, 2.15, 1.5],
+   "RollUp": [0.18, 0.62, 1.7, 1.8],
+   "Run": [0, 0.7, 1.8, 1.6]
+  },
+  "girl": {
+   "rest": [0, 0.61, 1.4, 1.15],
+   "Balloon": [0, 0.84, 2.05, 1.6],
+   "HelmetOff": [0, 0.84, 2.05, 1.5],
+   "Jump": [0, 0.78, 1.95, 1.5],
+   "Rocket": [0, 0.82, 2.05, 1.5],
+   "RollUp": [0.18, 0.56, 1.6, 1.8]
+  },
+  "bike": {
+   "rest": [0, 0.42, 1.15, 1.6, -0.12],
+   "Hop": [0, 0.45, 1.3, 1.6],
+   "RideBump": [0, 0.45, 1.3, 1.6],
+   "WingsGrow": [0, 0.5, 1.6, 2.4, -0.12],
+   "WingsGone": [0, 0.5, 1.6, 2.4, -0.12],
+   "WingsOpen": [0, 0.5, 1.6, 2.4, -0.12],
+   "WingsClose": [0, 0.5, 1.6, 2.4, -0.12],
+   "WingsFolded": [0, 0.5, 1.6, 2.4, -0.12],
+   "FlySlow": [0, 0.5, 1.6, 2.4, -0.12],
+   "FlyFast": [0, 0.5, 1.6, 2.4, -0.12],
+   "Landing": [0, 0.5, 1.6, 2.4, -0.12],
+   "PedalSlow": [0, 0.5, 1.6, 2.4, -0.12],
+   "PedalFast": [0, 0.5, 1.6, 2.4, -0.12]
+  },
+  "together": {
+   "rest": [0.29, 0.67, 1.6, 1.5],
+   "StickyFive": [0.29, 0.68, 1.85, 2.5],
+   "BuildBike": [0, 0.66, 1.85, 1.9, -0.05],
+   "Twirl": [0, 0.68, 1.8, 1.7, 0.17],
+   "Sit": [0.28, 0.48, 1.45, 1.6, 0.1],
+   "SitDown": [0.28, 0.6, 1.75, 1.7, 0.05],
+   "GetUp": [0.28, 0.6, 1.75, 1.7, 0.05]
+  },
+  "riding": {
+   "rest": [0, 0.7, 1.62, 1.5, -0.1],
+   "GetOn": [0.08, 0.72, 1.85, 1.75, -0.15],
+   "GetOff": [0.08, 0.72, 1.85, 1.75, -0.15],
+   "RideBump": [0, 0.78, 2, 1.8, -0.1]
+  },
+  "flying": {
+   "rest": [0, 0.75, 1.95, 2.2, -0.1]
+  }
+ }
+}
