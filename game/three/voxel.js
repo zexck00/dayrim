@@ -756,7 +756,7 @@ export function poseDomeFlash(M,h,t){
    [x,y,z(bottom),size,colour,glow,...] each frame, drawn by two instanced meshes (lit and glowing) */
 const DYN_MAX=3000;
 export function createDynBlocks(root){
-  const make=glow=>{const mat=glow?new MeshBasicMaterial({color:0xffffff}):new MeshLambertMaterial({color:0xffffff}),m=new InstancedMesh(VOXGEO,mat,DYN_MAX),w=new Color(1,1,1);for(let i=0;i<DYN_MAX;i++)m.setColorAt(i,w);m.count=0;m.frustumCulled=false;m.castShadow=false;root.add(m);return m};
+  const make=glow=>{const mat=glow?new MeshBasicMaterial({color:0xffffff}):new MeshLambertMaterial({color:0xffffff}),m=new InstancedMesh(VOXGEO,mat,DYN_MAX),w=new Color(1,1,1);for(let i=0;i<DYN_MAX;i++)m.setColorAt(i,w);m.count=0;m.frustumCulled=false;m.castShadow=false;/* after the x-ray (order 5): a shot or a spark in front of somebody does not count as a wall that hides them, or their body shines gold through it */m.renderOrder=6;root.add(m);return m};
   const lit=make(false),glow=make(true),o=new Object3D(),c=new Color();
   return{update(list){let a=0,b=0;
       for(let i=0;i+5<list.length;i+=6){const g=list[i+5],m=g?glow:lit,k=g?b:a;if(k>=DYN_MAX)continue;const s=list[i+3];o.position.set(list[i],list[i+1],list[i+2]+s/2);o.scale.setScalar(s);o.updateMatrix();m.setMatrixAt(k,o.matrix);c.setHex(list[i+4]);m.setColorAt(k,c);if(g)b++;else a++}

@@ -22,7 +22,7 @@ const csKeyList=L=>'<dl>'+L.map(([k,t])=>'<div><dt>'+k.split(' ').map((v,i,a)=>a
 function csSkills(n){const ro=ROSTER.hero[n]||ROSTER.villain[n],ab=ABILITIES[n],ps=passiveOf(n),w=WEAPONS[weaponOf(n)],u=ultOf({char:n,stats:STATS[n]});return[
   {k:'role',ic:ro,key:'Class',n:ARCH[ro].n,t:ARCH[ro].d,act:null},
   {k:'attack',key:touchMode?'Attack':'Click',n:w.n,t:quickAttackText(n),act:n==='Gunslinger'?'attack':'hold'},
-  ab&&{k:'ability',key:touchMode?'Ability':'C',n:abilityTitle(ab),t:ab.d+(ab.fx==='spiritwolf'||ab.fx==='dive'||KIT_STAY.has(ab.fx)?'':' '+(RIDE_FX.has(ab.fx)?'Press again to end early'+(ab.fx==='titan'||ab.fx==='magnet'?' with '+ab.use:'')+'.':'Ready it, then attack to use it.')),act:'ability'},
+  ab&&{k:'ability',key:touchMode?'Ability':'C',n:abilityTitle(ab),t:ab.d+(ab.fx==='spiritwolf'||KIT_STAY.has(ab.fx)?'':' '+(RIDE_FX.has(ab.fx)?'Press again to end early'+(ab.fx==='titan'||ab.fx==='magnet'?' with '+ab.use:'')+'.':'Ready it, then attack to use it.')),act:'ability'},
   ps&&{k:'passive',key:'Always on',n:ps[0],t:ps[1],act:'idle'},
   {k:'ult',key:touchMode?'Ultimate':'B',n:u[0],t:'Fill the rage bar by fighting, then release it to strike everything near you.',act:'ability'}].filter(Boolean)}
 /* the preview's clock: the whole show, or one move over and over */

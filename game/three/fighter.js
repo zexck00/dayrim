@@ -75,7 +75,7 @@ export function createSmoothPainter(px=2){ColorManagement.enabled=false;const ca
   const r=new WebGLRenderer({canvas,alpha:true,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:true,powerPreference:'low-power',stencil:false});r.outputColorSpace=LinearSRGBColorSpace;r.setPixelRatio(1);r.setSize(BOX.w*px,BOX.h*px,false);r.setClearColor(0,0);
   const scene=new Scene(),cam=new Camera(),plane=new Plane(new Vector3(0,0,1),1e4),hemi=new HemisphereLight(BAKE_LIGHT.sky,BAKE_LIGHT.ground,BAKE_LIGHT.hemi*1.25),sun=new DirectionalLight(0xffffff,BAKE_LIGHT.sun);r.clippingPlanes=[plane];cam.matrixAutoUpdate=false;cam.matrixWorldAutoUpdate=false;sun.position.set(-.5,.9,1.3);scene.add(hemi,sun);
   const R=1000,cx=BOX.w/2-BOX.x,cy=BOX.h/2-BOX.y;cam.projectionMatrix.set(2/BOX.w,0,0,-2*cx/BOX.w, 0,-2/BOX.h,2/BOX.h,2*cy/BOX.h, 0,-1/R,-.01/R,0, 0,0,0,1);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
-  const pool=new Map();let swept=0;
+  const pool=new Map();let swept=0,F=null;const at=new Vector3(),was=new Vector3(),P=cam.projectionMatrix.clone(),Q=cam.projectionMatrixInverse.clone();
   return{canvas,
     draw(key,h,t,cut=0,seatAt=cut){let M=pool.get(key);if(M&&M.smooth!==h.sm.id){free(M);M=null}if(!M){M=smoothBody(h.sm.id,true);pool.set(key,M)}
       driveSmooth(M,h,t);const N=h.sm.now,I=M.f.info,k=(h.size||FULL)/FULL,seat=N.ride?I.seats.Ride:N.sit?I.seats.Sit:null,water=N.water?(N.moving?I.moves.Swim:I.moves.Tread).water:0;
@@ -83,6 +83,12 @@ export function createSmoothPainter(px=2){ColorManagement.enabled=false;const ca
       if(M.wpnG&&M.foeW!==M.wpnG){M.foeW=M.wpnG;M.root.traverse(o=>{if(o.isMesh)(o.material.userData.mark||(o.material.userData.mark={})).value=1})}
       plane.constant=cut>0?-cut:1e4;for(const q of pool.values())q.root.visible=q===M;if(!M.root.parent)scene.add(M.root);M.seen=t;r.render(scene,cam);
       if(t<swept||t-swept>5){swept=t;for(const [n,q] of pool)if(!(t-q.seen<5)){free(q);pool.delete(n)}}return canvas},
+    /* the head from the front, for the round picture (src/smooth.js): v.up how high over its bone the middle is and v.tall how much is seen, in metres, v.tilt from how far above.
+       The picture follows the head slowly, so breathing and flinching show. It uses the whole canvas and a body of its own */
+    face(h,t,v){if(F&&F.smooth!==h.sm.id){free(F);F=null}if(!F){F=smoothBody(h.sm.id,true);small(F,false)}const dt=Math.max(0,Math.min(.1,t-(F.lt??t))),first=F.lt===undefined;driveSmooth(F,h,t);
+      F.root.position.set(0,0,0);F.root.rotation.z=h.face;F.root.scale.setScalar(FULL);lay(F,h);looks(F,{...h,hit:0},1);held(F,h);if(!F.root.parent)scene.add(F.root);F.root.updateMatrixWorld(true);at.setFromMatrixPosition(F.f.body.bones.head.matrixWorld);if(first)was.copy(at);else{was.lerp(at,1-Math.exp(-dt*1.6));const far=was.distanceTo(at),most=v.tall*U*.1;if(far>most)was.lerp(at,1-most/far)}/* a hard blow moves it no further than a tenth of the picture */
+      const k=2/(v.tall*U),c=Math.cos(v.tilt),s=Math.sin(v.tilt),z=was.z+v.up*U;cam.projectionMatrix.set(k,0,0,-was.x*k, 0,-s*k,c*k,(was.y*s-z*c)*k, 0,-c/R,-s/R,0, 0,0,0,1);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+      for(const q of pool.values())q.root.visible=false;F.root.visible=true;plane.constant=1e4;try{r.render(scene,cam)}finally{F.root.visible=false;cam.projectionMatrix.copy(P);cam.projectionMatrixInverse.copy(Q)}return canvas},
     size:()=>pool.size,
-    dispose(){for(const M of pool.values())free(M);pool.clear();r.dispose();r.forceContextLoss()}};
+    dispose(){for(const M of pool.values())free(M);pool.clear();if(F){free(F);F=null}r.dispose();r.forceContextLoss()}};
   function free(M){scene.remove(M.root);M.dispose()}}

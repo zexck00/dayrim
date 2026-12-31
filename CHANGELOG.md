@@ -4,6 +4,14 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ## [Unreleased]
 
+### 1 January 2027
+
+- Falcon EX fights as he used to, in his new body. Hold attack for Gale Burst: three gusts of wind that go through enemies and push them back, stronger with each level. Falcon Dive locks onto the enemy nearest your aim, and at your attack he flies up and dives three times by himself. Without an enemy near, it doesn't start.
+- Falcon EX, Pixie and June have new faces, made from their 3D bodies, where you choose a character, in Warzone and in the ability guide. New bodies in Settings turns them off too.
+- Playing Falcon EX, Pixie or June, the round picture at top left is their live 3D face: it breathes, blinks, flinches when you are hit, turns grey when you are down, and June's eyes turn red in Berserk. The menu (T) shows the same face, larger. On Low graphics it is a still picture. In your party they have their new faces too.
+- No more blocks round Falcon EX, Pixie and June when they attack. Pixie's knife leaves a thin blade of light, and shots leave from the hand or the bow.
+- In Voxel, shots and sparks in front of a character no longer make gold blocks shine through. This was wrong for everybody.
+
 ### 31 December 2026
 
 - Falcon EX, Pixie and June come to life where you choose a character: first a finished picture, then a smooth 3D figure on a stage of their own that runs, fights, and shows the ability and the ultimate. Four large buttons show Attack, Hold, Ability and Ultimate with their sounds, and More moves has them all, 71 for the three. Drag to turn them. New bodies in Settings turns this off.

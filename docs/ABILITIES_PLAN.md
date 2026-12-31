@@ -15,7 +15,7 @@ Status: **steps 1 to 6 of 7 are built** (step 6 on 2026-12-31: Prodigy, Blood Re
 | Sage (Agatha) | Hero | 1 | Raise Dead. Checked; everything was as in the list, so nothing changed |
 | Chronomancer (Theo) | Hero | 1 | Time Field: 6 s (10 before). Held attack stops time for 1, 2, 3 s (2, 4, 6 before) |
 | Beastmaster (Bjorn) | Hero | 2 | Spirit Wolf: stays 20 s, and he can ride it. Attack and held attack as they were |
-| Falcon EX (Max) | Hero | 2 | Falcon Dive: three dives where the player aims. New held attack |
+| Falcon EX (Max) | Hero | 2 | Falcon Dive and Gale Burst by the rules from before 2026-12-26, on the owner's word (Z-344, built 2027-01-01) |
 | Cyborg (Dax) | Hero | 2 | Magnet Core (new). New attack and held attack |
 | Exorcist (Miriam) | Hero | 3 | Holy Circle (new). New attack and held attack, with the golden bell |
 | Shadow Monarch (Damien) | Villain | 1 | Vampire Form: 8 s and +3 (10 s and +5 before). Attack and held attack as they were |
@@ -104,7 +104,7 @@ They were in the game as the owner's list has them ("check only").
 | Chronomancer | Normal | Held: 2, 4, 6 s to 1, 2, 3 s. Field: 10 s to 6 s | |
 | Ranger | Normal, held, the arrows, Berserk after three | | Choosing with E within 2 s, fire if nothing is pressed |
 | Beastmaster | Normal, held | Wolf: the whole stage to 20 s | Riding the wolf |
-| Falcon EX | Normal | | Held, choosing three places, the last dive |
+| Falcon EX | Everything, by the owner's word of 2026-12-31 (Z-344) | | |
 | Necromancer | Normal, 3% life for a kill | Beam strengths | Red gives life; skulls that fly on |
 | Mecha Tyrant | | Titan: +1 to +3 attack | Rocket fists, stomp while holding, the red eye |
 | Voidwalker | Normal, held | | Two Doors |
@@ -130,7 +130,7 @@ One metre is 40 units. For comparison: a sword reaches 1.8 m, Time Field 8 m aro
 
 | Ability | Reach | Width |
 |---|---|---|
-| Falcon Dive | 13 m | 2.6 m around each dive, last ring 4.5 m |
+| Falcon Dive | 13 m, locked onto an enemy | 2.6 m around each dive |
 | Soul Swarm | 14 m | |
 | Titan Form | | Stomp 5.5 m around, red line 14 m long and 2 m wide |
 | Magnet Core | | Pulls from 7 m around |

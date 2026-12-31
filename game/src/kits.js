@@ -23,7 +23,7 @@ const KITNUM={
  /* flurry: how many thrusts for blue, green and red. The wolf: how long it stays and his speed while it is out. ride: how long he sits on it, his speed then, how hard each bite is, the seconds between two, and how near the enemy must be */
  Beastmaster:{wait:60,flurry:[3,5,7],t:20,speed:2,ride:{t:6,speed:3,bite:5,every:.75,reach:70}},
  /* Falcon EX. held: blue, green and red; push: how hard the red one throws back. dive: how far, how wide, how hard each of the dives is, the ring of wind after the last, the seconds until he dives by himself, and the stun */
- Patriot:{wait:60,hit:1,held:[3,4,6],push:3,dive:{far:520,r:104,hits:[5,5,10],ring:180,wait:1.5,stun:.4}},
+ Patriot:{wait:60,hit:1,held:[1,2,4]},
  /* beam: how long it is for blue, green and red; heal: the share of life (%) the red one gives back. souls: how many skulls, how hard each is, how long they hunt and how far away the marked enemy may be */
  Necromancer:{wait:60,hit:1,held:[2,4,6],beam:[480,660,660],heal:5,souls:{n:5,dmg:4,t:8,far:560}},
  /* Titan Form: t, dmg; stomp: when attack is held, and the seconds between two; eye: the finisher, its length and half its width */

@@ -103,7 +103,7 @@ function pvWeapon(p){const own=pvArm(p);if(own)return pvIcon(own[0]);const w=p.w
   PV_IC.set(key,c);return c}
 /* your face: the block head as it is in the world (from the character preview, once that is loaded), else the old picture; the wolf and the truck use the party panel's.
    The character menu shows the same body, often in the middle of a blow or a roll: an id of its own (uid) puts it at rest at once */
-function pvFace(p){const f=partyForm(p),vox=(f==='base'||f==='titan'||f==='bat')&&!!PV3.pv&&!PV3.failed&&!!SPECS[p.char],k=p.char+'|'+f+'|'+vox;if(PV_FACE.k===k)return PV_FACE.cv;PV_FACE.k=k;
+function pvFace(p){const live=smRound(p);if(live)return live;const f=partyForm(p),vox=(f==='base'||f==='titan'||f==='bat')&&!!PV3.pv&&!PV3.failed&&!!SPECS[p.char],k=p.char+'|'+f+'|'+vox;if(PV_FACE.k===k)return PV_FACE.cv;PV_FACE.k=k;
   const c=PV_FACE.cv=document.createElement('canvas'),S=c.width=c.height=256,g=c.getContext('2d');let done=false;
   if(vox)try{const s=pv3State(p.char,.01),h=s.h[0],v=pvRgb(ROLE_COL[archKey(p.char)]||'#6a5030'),m=.36;Object.assign(h,{uid:'face',face:Math.PI/2-.42,still:true});
       const src=PV3.pv.render([h],{W:512*PV_HEAD[3],H:600*PV_HEAD[3],t:1,plain:true,face:true,back:((v[0]*m+14)<<16)|((v[1]*m+10)<<8)|(v[2]*m+8)}),[x,y,w]=PV_HEAD.map(n=>n*PV_HEAD[3]);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(src,x,y,w,w,0,0,S,S);done=true}catch(e){}
@@ -120,7 +120,7 @@ function talkPic(name,mood=''){const key=name+'|'+mood;let c=TALK_PIC.get(key);i
     c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(src,at[0]+TALK_CUT[0]*k,at[1]+TALK_CUT[1]*k,TALK_CUT[2]*k,TALK_CUT[2]*k,0,0,256,256);TALK_PIC.set(key,c);return c}
   catch(e){console.warn('Talk picture off',e);TALK_PIC.set(key,TALK_PIC.get(name+'|')||null);return null}}
 /* a party member's face, the party panel's picture */
-function pvPic(q){const down=q.deadT>0||q.respawnT>0,f=partyForm(q),key='pic|'+q.char+'|'+f+'|'+down;let c=PV_IC.get(key);if(!c){c=document.createElement('canvas');c.width=c.height=32;partyIcon(c,q,f,down);PV_IC.set(key,c)}return c}
+function pvPic(q){const down=q.deadT>0||q.respawnT>0,f=partyForm(q),sm=!!smParty(q,f),key='pic|'+q.char+'|'+f+'|'+down+sm;let c=PV_IC.get(key);if(!c){c=document.createElement('canvas');c.sm=sm;c.width=c.height=32;partyIcon(c,q,f,down);PV_IC.set(key,c)}return c}
 
 /* ---- Pieces: text, boxes, bars, keys ---- */
 const pvPx=()=>hudK*dpr,pvSnap=v=>Math.round(v*pvPx())/pvPx();
@@ -138,7 +138,7 @@ function pvBar(x,y,w,h,v,o){const r=h/2;pvCut(x-1,y-1,w+2,h+2,r+1);ctx.fillStyle
 function pvRing(x,y,r,w,v,c,g=0,back=.5){const a=-Math.PI/2,arc=(k,col,lw)=>{if(k<=.004)return;ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();ctx.arc(x,y,r,a,a+TAU*Math.min(1,k));ctx.stroke()};
   ctx.lineCap='butt';arc(1,'rgba(6,7,9,'+back+')',w+1.4);if(g>v)arc(g,'rgba(243,245,248,.9)',w);ctx.lineCap=v<.99?'round':'butt';arc(clamp(v,0,1),c,w);ctx.lineCap='butt'}
 /* a round picture */
-function pvRound(c,x,y,r,smooth){if(!c)return;ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.clip();ctx.imageSmoothingEnabled=!!smooth;ctx.drawImage(c,x-r,y-r,r*2,r*2);ctx.restore();ctx.imageSmoothingEnabled=false}
+function pvRound(c,x,y,r,smooth){if(!c)return;ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.clip();ctx.imageSmoothingEnabled=!!(smooth||c.sm);ctx.drawImage(c,x-r,y-r,r*2,r*2);ctx.restore();ctx.imageSmoothingEnabled=false}
 /* a key, in words: light letters in a thin round line. Gives its width */
 const pvKeyW=(k,z)=>{ctx.font='700 '+10*z+'px '+UI_FONT;return Math.max(13*z,ctx.measureText(pvKeyName(k)).width+8*z)},pvKeyName=k=>k==='LMB'?'Click':k==='RMB'?'Right click':k;
 function pvKey(k,x,y,z=1){const w=pvKeyW(k,z),h=13*z;pvCut(x,y,w,h,h/2);ctx.fillStyle='rgba(6,7,9,.55)';ctx.fill();ctx.strokeStyle='rgba(226,234,246,.55)';ctx.lineWidth=.8;ctx.stroke();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f3f5f8';ctx.fillText(pvKeyName(k),x+w/2,y+h/2+.4);ctx.textBaseline='alphabetic';return w}

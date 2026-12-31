@@ -93,7 +93,7 @@
        "label": "Hold blue",
        "loop": false,
        "seconds": 2.05,
-       "sees": "Gathers wind a moment, then two wind feathers",
+       "sees": "Gathers wind a moment, then three gusts of wind",
        "clips": [
         "Charge",
         "ChargeHold",
@@ -105,7 +105,7 @@
        "label": "Hold green",
        "loop": false,
        "seconds": 3,
-       "sees": "Gathers wind longer, then a flat wind blade",
+       "sees": "Gathers wind longer, then three stronger gusts",
        "clips": [
         "Charge",
         "ChargeHold",
@@ -117,7 +117,7 @@
        "label": "Hold red",
        "loop": false,
        "seconds": 5.47,
-       "sees": "Gathers wind to the end, then a small tornado",
+       "sees": "Gathers wind to the end, then the three strongest gusts",
        "clips": [
         "Charge",
         "ChargeHold",
@@ -134,7 +134,7 @@
        "label": "Falcon Dive",
        "loop": false,
        "seconds": 4.43,
-       "sees": "Up, then three dives. The last one lands in a ring of wind",
+       "sees": "Up, then three dives, one after the other",
        "clips": [
         "DiveUp",
         "DiveHover",

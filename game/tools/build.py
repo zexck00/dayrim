@@ -148,14 +148,14 @@ data+='const PERK_ART='+J(perk_art())+';\n'
 # each. Their sounds are mostly the game's own, taken out of the .snd files above; the ones only they have (sounds/smooth) get a .snd file a hero. The inline page has none of it
 def smooth_art():
     if INLINE:return {}
-    d=root/'models'/'smooth';load=lambda f:json.loads((d/f).read_text());at=load('sounds.json');buttons=load('smooth-buttons.json');out={'buttons':buttons,'moves':{},'pic':{},'model':{},'snd':{},'match':{}}
+    d=root/'models'/'smooth';load=lambda f:json.loads((d/f).read_text());at=load('sounds.json');buttons=load('smooth-buttons.json');out={'buttons':buttons,'moves':{},'pic':{},'face':{},'model':{},'snd':{},'match':{}}
     # the bodies for a match (three/fighter.js), for those whose small model is here
     for k,m in load('smooth-match.json').items():
         if k=='about' or not (d/m['small']).exists():continue
         for v in m['moves'].values():v.pop('say',None);v.pop('isNew',None)
         out['match'][k]=m;out['model'][m['small']]=asset(d/m['small'],m['small'][:-4])
     for k,f in (('falcon-ex','smooth-falcon-ex'),('mirror-jester','smooth-pixie'),('june-ranger','smooth-june')):
-        m=out['moves'][k]=load(f+'.moves.json');out['pic'][k]=asset(root/'sprites'/'smooth'/(k+'.jpg'),'smooth-'+k);out['model'][f+'.glb']=asset(d/(f+'.glb'),f)
+        m=out['moves'][k]=load(f+'.moves.json');out['pic'][k]=asset(root/'sprites'/'smooth'/(k+'.jpg'),'smooth-'+k);out['face'][k]=asset(root/'sprites'/'smooth'/(k+'-face.webp'),'smooth-face-'+k);out['model'][f+'.glb']=asset(d/(f+'.glb'),f)
         files=sorted({x for l in m['sounds'].values() for x in l if x in at});own=[x for x in files if at[x].startswith('sounds/smooth/')];body=b''
         for x in own:b=(root/at[x]).read_bytes();out['snd'][x]=[k,len(body),len(b)];body+=b
         fn=f'snd-smooth-{k}.{hashlib.sha1(body).hexdigest()[:10]}.snd';used.add(fn);t=out_dir/fn

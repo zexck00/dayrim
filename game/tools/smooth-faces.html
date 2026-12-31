@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>The faces of the smooth heroes for the hero selection</title>
+<!-- tools/smooth_faces.py opens this page in a hidden Chrome and writes sprites/smooth/<hero>-face.webp: the head of the full 3D body in its stance, with the lights of its own
+     stage, before a plain ground in the colour its old picture had. at: how far the middle of the picture is from the head bone, tall: how many metres it shows -->
+<script type="module">
+import * as THREE from '../vendor/three.module.js';
+import {SmoothStage} from '../three/smooth/smooth-stage.js';
+import {smoothModel} from '../three/smooth/smooth-model.js';
+const PX=216,SS=4,LOOK={'falcon-ex':{file:'smooth-falcon-ex',yaw:-16,up:-9,at:[0,.26,0],tall:.96,mid:'#8a1f30',far:'#3f0c18'},'mirror-jester':{file:'smooth-pixie',yaw:-14,up:2,at:[0,.31,0],tall:1,mid:'#7a3a86',far:'#331440'},
+  'june-ranger':{file:'smooth-june',yaw:-16,up:2,at:[0,.27,0],tall:.98,mid:'#3f7a50',far:'#16332a'}};
+const get=(f,k)=>fetch('../models/smooth/'+f).then(r=>{if(!r.ok)throw new Error(f);return r[k]()}),lists={};for(const h in LOOK)lists[h]=await get(LOOK[h].file+'.moves.json','json');
+const buttons=await get('smooth-buttons.json','json'),R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(PX*SS,PX*SS);R.setClearColor(0,0);
+window.make=async(h,o)=>{const L={...LOOK[h],...o},S=new SmoothStage(THREE,{load:async f=>smoothModel(THREE,await get(f,'arrayBuffer')).gltf(),lists,buttons,still:true});await S.open(h);S.size(PX,PX);for(let i=0;i<12;i++)S.update(.05);
+  const sc=S.scene,keep=new Set(),gone=[];let head=null;sc.traverse(m=>{if(m.isBone&&m.name==='head')head=m;if(m.isSkinnedMesh)for(let q=m;q;q=q.parent)keep.add(q);else if(m.isMesh||m.isPoints||m.isSprite||m.isLine)gone.push(m)});gone.forEach(m=>m.visible=false);
+  /* only the body and the lights */
+  for(const c of sc.children)if(!keep.has(c)&&!c.isLight)c.visible=false;sc.background=null;sc.fog=null;sc.updateMatrixWorld(true);
+  const r=Math.PI/180,mid=head.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(...L.at)),far=6,cam=new THREE.PerspectiveCamera(2*Math.atan(L.tall/2/far)/r,1,.1,30),u=L.up*r,y=L.yaw*r;
+  cam.position.set(mid.x+Math.sin(y)*Math.cos(u)*far,mid.y+Math.sin(u)*far,mid.z+Math.cos(y)*Math.cos(u)*far);cam.lookAt(mid);R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.NoToneMapping;R.shadowMap.enabled=true;R.render(sc,cam);
+  const step=(src,n)=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.imageSmoothingQuality='high';return[c,g,()=>g.drawImage(src,0,0,n,n)]};
+  const [half,,dh]=step(R.domElement,PX*2);dh();const [c,g,dc]=step(half,PX),b=g.createRadialGradient(PX/2,PX*.45,0,PX/2,PX*.45,PX*.75);b.addColorStop(0,L.mid);b.addColorStop(1,L.far);g.fillStyle=b;g.fillRect(0,0,PX,PX);dc();S.close();return c.toDataURL('image/webp',.9)};
+window.READY=1;
+</script>

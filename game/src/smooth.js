@@ -8,7 +8,11 @@ const smHave=()=>!!SMOOTH_ART.model,smId=n=>SMOOTH_BODIES.on&&smHave()&&!SM.bad&
 /* wait: how long a hero is looked at before the model is fetched, so running down the list of names loads nothing */
 const SM={S:null,box:null,pic:null,id:null,at:0,last:0,open:false,turn:0,loud:false,snd:null,more:false,on:null,bad:false,seen:0,wait:.25};
 const SM_BLOB=new Map(),SM_PACK=new Map();
-function smSwitch(on){SMOOTH_BODIES.on=on;store.set('dayrim-smooth',on?'on':'off');if(!on){smStop();smFree()}if($('csacts')&&PVU.hero)csActs(PVU.hero)}
+/* the small face in the lists of characters (tools/smooth_faces.py), or null: the old picture */
+const smFace=n=>{const id=smId(n);return id?SMOOTH_ART.face[id]:null};
+/* the lists that are on the page change with the switch */
+function smFaces(){for(const n in SMOOTH_BODIES.who)for(const i of document.querySelectorAll('#csro [data-c="'+n+'"] i,.vl-ch [data-v="'+n+'"] i'))i.style.cssText=vsFace(n);const i=document.querySelector('#cstext>i');if(i&&PVU.hero)i.style.cssText=vsFace(PVU.hero)}
+function smSwitch(on){SMOOTH_BODIES.on=on;store.set('dayrim-smooth',on?'on':'off');smFaces();if(!on){smStop();smFree()}if($('csacts')&&PVU.hero)csActs(PVU.hero)}
 const smCast=id=>SMOOTH_ART.buttons.casts.find(c=>c.id===id);
 /* ---- sounds: each is a part of one of the game's own .snd files, handed to the player as an address of its own ---- */
 const smPack=url=>{let P=SM_PACK.get(url);if(!P){P=fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()});P.catch(()=>SM_PACK.delete(url));SM_PACK.set(url,P)}return P};
@@ -41,7 +45,7 @@ function smHide(){if(!SM.id)return;SM.id=null;SM.open=false;SM.loud=false;if(SM.
 /* away from the screen: the memory goes back */
 function smStop(){smHide();if(SM.S){SM.S.canvas.remove();SM.S.dispose();SM.S=null}SM.snd=null}
 /* this device cannot draw them: the block bodies and their buttons again, until the page is loaded anew */
-function smFail(why,e){if(e)console.warn(why,e);SM.bad=true;smStop();if($('csacts')&&PVU.hero)csActs(PVU.hero);return false}
+function smFail(why,e){if(e)console.warn(why,e);SM.bad=true;smStop();smFaces();if($('csacts')&&PVU.hero)csActs(PVU.hero);return false}
 /* every frame, also in a match: nobody looked at the figures for a second */
 function smRest(){if(SM.S&&performance.now()-SM.seen>1000)smStop()}
 /* ---- the buttons ---- */
@@ -64,7 +68,7 @@ function smPanel(id){const st=$('csstage');let p=SM.panel;if(!id||!SM.more||!st)
 /* ---------- In a match ----------
    The game goes on deciding everything. smRec says for one hero, each frame, what the game has it do (the words of three/smooth/smooth-fighter.js); nothing here changes a rule
    and nothing goes over the network. It is used by voxel (vxHeroNow and vxFoeOf in effects3d.js) and by the flat pictures (smFlat, from drawActor0 in render.js). */
-const SMM={mod:null,get:false,paint:null,bad:false,at:new Map(),foes:new WeakMap(),n:0,cards:new Map(),px:2,land:.14,keep:{blue:.7,green:.8,red:1.2,gold:1.2,dive:.42,lastdive:1.25},
+const SMM={mod:null,get:false,paint:null,bad:false,at:new Map(),foes:new WeakMap(),n:0,cards:new Map(),px:2,land:.14,fall:.18,keep:{blue:.7,green:.8,red:1.2,gold:1.2,dive:.42,lastdive:1.25},
   /* the same for Pixie, whose splinters come back, and June, who lowers the bow */own:{'Mirror Jester':{blue:1.2,green:1.2,red:1.2,gold:1.2},Ranger:{blue:.9,green:1.05,red:1.35,gold:1.35}},
   /* moves longer than what the game does: [the second the game's part comes, how long the rest goes on]. Whoever walks, strikes or is hit drops the rest */tail:{ability:[.3,1.1],copied:[.12,.85],arrow:[.3,1.05],berserk:[.3,1.6],ultimate:[.7,2.1]}};
 /* what kind of blow somebody else's weapon gives */
@@ -75,6 +79,10 @@ function smMatch(n){if(!SMOOTH_BODIES.on||!SMOOTH_ART.match||!Object.hasOwn(SMOO
 const smRec=(n,o)=>{const id=smMatch(n);return id?{id,now:o.stats?smNow(o):smFoeNow(o)}:undefined};
 /* how much higher a name stands over somebody taller than the old bodies: Pixie's hat */
 const smTall=p=>{const id=smMatch(p.char),h=id&&!batForm(p)&&!wolfForm(p)?SMOOTH_ART.match[id].top*40-69:0;return h>8?h+(vxOn()?0:16):Math.max(0,h)};
+/* the smooth hero this player shows now: what the older effects drew for bigger bodies is left out or drawn at the hand (owner 2026-12-31: "there is whitish block whenever she attack") */
+const smHero=p=>!!p&&!!smMatch(p.char)&&!batForm(p)&&!wolfForm(p),SM_SHOT_Z=8;
+/* an old effect that would stand in front of one: the flash of a gun at a fist or a bow, and the ice round Pixie as she throws her mirror */
+const smHides=f=>(f.k==='muz'||f.k==='kit'&&f.p==='ice'&&f.r===34)&&(G.players||[]).some(p=>smHero(p)&&(f.k==='kit'?p.char==='Mirror Jester'&&Math.hypot(p.x-f.x,p.y-f.y)<60:Math.hypot(p.x+Math.cos(f.a)*30-f.x,p.y-24+Math.sin(f.a)*30-f.y)<16));
 /* beaten: over on the back. k: how far */
 const smLies=(n,k)=>{const id=smMatch(n);return id?{id,now:{stunned:true,hold:'own',lies:k}}:undefined};
 /* how far a blow is, in the body's terms (it lands at SMM.land): L is where in the attack the rules land it. The wind-up is the coiled start of the same blow */
@@ -87,8 +95,8 @@ function smNow(p){const k='p'+(p.id||1),t=G.t;let s=SMM.at.get(k);if(!s||t<s.t||
   const at=p.atkT||0;if(at>s.at+.01){s.n++;if(t-s.relT>.12)s.rel=''}s.at=at;
   /* letting go of a held attack: the colour it had reached */
   if(p.chg>0){s.chg=p.chg;s.tier=p.gAura?4:p.chgTier||0}else if(s.chg>0){if(s.chg>=CHARGE.min&&!(p.stunT>0||p.guard||p.dashT>0||p.carry||p.ult||p.webT>0||down)){s.rel=['blue','blue','green','red','gold'][s.tier];s.relT=t;s.relN++}s.chg=0}
-  /* a dive goes on for a moment after the rules have him land */
-  if(p.dive){if(p.dive.s&&!(s.dv&&s.dv.n===p.dive.n&&s.dv.on))s.dv={n:p.dive.n,on:true,w:p.dive.n>=KITNUM.Patriot.dive.hits.length-1?'lastdive':'dive'};if(p.dive.s)s.dvT=t;else if(s.dv)s.dv.on=false}
+  /* Falcon Dive: he starts down SMM.fall seconds before the rules have a dive land, and each dive goes on for a moment after it */
+  const dc=p.abilCast&&p.abilCast.fx==='dive'?p.abilCast:null;{const all=ABILITY_FX.dive.hits,i=dc?dc.t<=SMM.fall?0:-1:p.dive&&p.dive.t<=SMM.fall?all-p.dive.n:-1;if(i>=0){if(!s.dv||s.dv.n!==i||t-s.dvT>1)s.dv={n:i,k:(s.dvK=(s.dvK||0)+1),w:i>=all-1?'lastdive':'dive'};s.dvT=t}}
   smTail(p,s,o);
   if(down)return Object.assign(o,{down:true,moving:false});const u=vxUpOf(p).getup;if(u<1)o.up=u;
   if(p.slp>0)return Object.assign(o,{lie:true,moving:false});
@@ -97,10 +105,10 @@ function smNow(p){const k='p'+(p.id||1),t=G.t;let s=SMM.at.get(k);if(!s||t<s.t||
   if(jump>=0||hop>=0||spring){o.air=true;if(hop>=0)o.jump=hop;else if(jump>=0&&p.lz<=JUMP.v*JUMP.v/(2*JUMP.g)*1.25)o.jump=jump}
   if(o.stunned&&!p.ult)return o;const go=(move,turn,x)=>Object.assign(o,{move,turn},x);
   if(p.ult&&p.char==='Patriot')return go('ultimate',0,{at:clamp(p.ult.t/ULT_LEN,0,1)});if(p.ult&&!s.tail)return go('ultimate',s.tn,{hitAt:SMM.tail.ultimate[0]});
-  if(p.dive&&p.char!=='Patriot'){/* Falcon Dive, copied: Pixie has no dive of her own */if(p.dive.s)return go('heavy',s.dv.n,{hitAt:DIVE.fall});o.air=true;return o}
+  if((p.dive||dc&&s.dv)&&p.char!=='Patriot'){/* Falcon Dive, copied: Pixie has no dive of her own */if(s.dv)return go('heavy','v'+s.dv.k,{hitAt:SMM.fall});o.air=true;return o}
   if(s.tail)return go(s.tail.w,s.tail.n,{hitAt:s.tail.h});
-  if(p.dive){if(p.dive.s)return go(s.dv.w,s.dv.n,{hitAt:DIVE.fall});if(s.dv&&t-s.dvT<SMM.keep.dive)return go(s.dv.w,s.dv.n);return s.dv?go('choose',9):go('ability',0)}
-  if(s.dv){if(s.dv.w==='lastdive'&&t-s.dvT<SMM.keep.lastdive&&!p.moving&&!(at>0)&&!(p.chg>0)&&!(p.dashT>0))return go('lastdive',s.dv.n);s.dv=null}
+  if(dc||p.dive)return s.dv&&t-s.dvT<SMM.keep.dive?go(s.dv.w,s.dv.k,{hitAt:SMM.fall}):go('ability',0);
+  if(s.dv){if(s.dv.w==='lastdive'&&t-s.dvT<SMM.keep.lastdive&&!p.moving&&!(at>0)&&!(p.chg>0)&&!(p.dashT>0))return go('lastdive',s.dv.k);s.dv=null}
   if(p===G.p&&POV_IDLE.on&&POV_IDLE.id&&POV_IDLE.sm)return go(POV_IDLE.sm.w,'w',{at:clamp(POV_IDLE.at/POV_IDLE.T,0,1)});
   if(p.dashT>0)return go('dodge',0,{at:clamp(1-p.dashT/DASH.t,0,1)});
   if(p.chg>0)return go('charge',0);
@@ -171,5 +179,24 @@ function smPaint(key,sm,a,name,face,alpha,size=1,mo,card){try{if(!SMM.paint)SMM.
   catch(e){SMM.bad=true;console.warn('Smooth bodies off in the flat pictures',e);return false}}
 /* beaten, in the flat pictures: over on the back, fading. In Pixel 3D the ground would cover it, so there it is a card as well, which cannot fade and goes a little sooner */
 function smKo(f){if(!smFlatOn(f.name))return false;const k=clamp(f.t/f.m,0,1);let id=SMM.foes.get(f);if(!id)SMM.foes.set(f,id='k'+ ++SMM.n);if(W3.d3&&k<.2)return true;return smPaint(id,smLies(f.name,clamp((1-k)/.36,0,1)),{x:f.x,y:f.y,stats:0},f.name,f.a===undefined?0:f.a,Math.min(.98,k*2),1,undefined,W3.d3)}
+/* ---- the round face (owner 2026-12-31: "make it the current live face of the current player") ----
+   Yours, at the top left in the game and in the character menu: the head of the new body, painted SM_FC.fps times a second. It breathes, blinks, flinches, talks and has Berserk's red eyes.
+   On Low graphics, for somebody who asked for less motion, and until the body is there, it is the finished picture of the hero selection. Party members have that one too */
+const SM_FC={fps:12,cv:null,at:-9,id:'',bad:false,img:new Map(),look:{'falcon-ex':{up:.25,tall:1,tilt:-.1,turn:-.28,mid:'#8a1f30',far:'#3f0c18'},'mirror-jester':{up:.31,tall:1.1,tilt:.03,turn:.24,mid:'#7a3a86',far:'#331440'},'june-ranger':{up:.27,tall:1,tilt:.03,turn:.28,mid:'#3f7a50',far:'#16332a'}}};
+/* the finished picture once it has loaded, or null: the old one */
+function smStill(n){const u=smFace(n);if(!u)return null;let i=SM_FC.img.get(u);if(!i){i=new Image();i.src=u;SM_FC.img.set(u,i)}return i.complete&&i.naturalWidth?i:null}
+const smLively=()=>!SM_FC.bad&&!SMM.bad&&!reduced&&!phoneLow()&&!/^(low|light)$/.test(voxLvl())&&!VX_SPD.low&&(!VX_SPD.light||coarsePointer());/* voxel is always the light one on a touch screen: there Phone graphics says */
+/* what the head does: only what lasts or hurts, never a blow or a leap, so it stays in the picture. In the menu a flash would stand still with the game */
+function smFaceNow(p){const o={hold:'own',moving:false},q=typeof ARM!=='undefined'&&ARM.talk&&ARM.talk.get(p);if(q&&q.L)o.talk=true;if(p.bzk&&p.char==='Ranger')o.rage=true;if(p.arrow&&p.arrow.t>0&&p.char==='Ranger')o.trick=p.arrow.k;if(p.char==='Mirror Jester')o.bare=true;
+  if(p.deadT>0||p.stunT>0||p.tiedT>0||p.webT>0||p.grabT>0)o.stunned=true;else if(p.frozenT>0)o.frozen=true;else if(p.scaredT>0)o.scared=true;return o}
+/* the round face of this player as a picture, or null: the old one (another character, the wolf, the truck, the bats, or New bodies off) */
+function smRound(p){if(!p||!smHero(p)||riding(p))return null;const id=smMatch(p.char),still=()=>smStill(p.char);if(!smLively()||!SMM.mod||!SMM.mod.needSmooth(id))return still();
+  const now=performance.now()/1000,C=SM_FC;if(C.cv&&C.id===id&&now-C.at<1/C.fps&&now>=C.at)return C.cv;
+  try{if(!SMM.paint)SMM.paint=SMM.mod.createSmoothPainter(SMM.px);const L=C.look[id],src=SMM.paint.face({sm:{id,now:smFaceNow(p)},x:0,y:0,face:Math.PI/2+L.turn,hit:G.mode==='play'?p.hitT||0:0,weapon:'none',wl:p.wl||0},now,L);
+    if(!C.cv){C.cv=document.createElement('canvas');C.cv.width=C.cv.height=256}const g=C.cv.getContext('2d'),b=g.createRadialGradient(128,115,0,128,115,192);b.addColorStop(0,L.mid);b.addColorStop(1,L.far);g.globalCompositeOperation='source-over';g.fillStyle=b;g.fillRect(0,0,256,256);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(src,0,0,256,256);
+    if(p.deadT>0){g.globalCompositeOperation='saturation';g.fillStyle='#808080';g.fillRect(0,0,256,256)}C.id=id;C.at=now;return C.cv}
+  catch(e){C.bad=true;console.warn('Live face off',e);return still()}}
+/* the character menu's: the same picture on a canvas of the page */
+function smMenuFace(){const c=$('gmface');if(!c)return;const s=smRound(G.p),k=s===SM_FC.cv&&s?SM_FC.at:s?1:0;if(!s||c._k===k)return;c._k=k;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s,0,0,c.width,c.height)}
 /* switched off: what they took goes back */
-function smFree(){if(SMM.paint){SMM.paint.dispose();SMM.paint=null}SMM.cards.clear();SMM.at.clear();if(FX3.layer&&FX3.layer.dropSmooth)FX3.layer.dropSmooth()}
+function smFree(){SM_FC.cv=null;if(SMM.paint){SMM.paint.dispose();SMM.paint=null}SMM.cards.clear();SMM.at.clear();if(FX3.layer&&FX3.layer.dropSmooth)FX3.layer.dropSmooth()}
