@@ -83,6 +83,18 @@ Voxel Standard, full quality, third person, 1920x1080, 11:00, sunny, no enemies,
 - **Where the calls go (Stage 2, bridge):** about 125 visible pieces are land and plants. About 280 are buildings, objects and bodies, many of them far away and made of 20 small parts that could be joined. That is where room can be made without losing anything.
 - Enhanced on Stage 2: 471, 572 and 339. Not measured: a fight, a real phone, other computers.
 
+### After step 5 (Stages 1, 6 and 7), 2027-01-01
+
+The owner said yes on 2027-01-01 ([pictures](landscape-step5.jpg)). Room did not have to be made first: joining the far objects in step 1 had already brought all three under 420.
+
+| Stage | Calls at door, bridge, falls, before | After | Whole picture at the bridge, old and new land |
+|---|---|---|---|
+| 1 | 359, 349, 302 | 379, 357, 317 | 12.6 to 14.3 and 16.1 to 17.1 ms |
+| 6 | 374, 381, 291 | 363, 319, 301 | 10.8 to 11.1 and 14.3 to 14.4 ms |
+| 7 | 349, 342, 285 | 381, 378, 303 | 11.0 to 11.1 and 14.1 to 14.2 ms |
+
+Six pictures in a row without waiting for the screen, on a rested M3. Phone settings: 60 pictures a second on all three, at most 269 calls.
+
 ## What the code has already
 
 Simple versions of slope rock, damp banks, foam, nets of light, depth colour, sky in the water, fog in the sky's colour, and plants that fade before the hero. They are improved in place (`groundPicture`, `landMaterial`, `water.js`, `sky.js`, `post.js`, `vegetation.js`, `edge.js`), so there is no second system beside the first. Missing altogether: gullies, rock blocks, splatting, a middle storey, river mist, natural sky, light from the whole sky, brighter than white, slow change, threads, diamonds, the uphill jump.

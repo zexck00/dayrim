@@ -124,7 +124,7 @@ export function createWorld(canvas){
       u.fogCol.value.set(tc.r,tc.g,tc.b)}
     if(tp){u.invM.value.copy(cam.projectionMatrixInverse);const fl=(S.flash||0)*.35;u.skHor.value.set(S.hor.r+.6*fl,S.hor.g+.65*fl,S.hor.b+.8*fl);/* lightning, as the sky has it */{const r=S.ridge||S.hor,g=(a,b)=>Array.isArray(r)?r[a]:r[b];u.skRdg.value.set(g(0,'r'),g(1,'g'),g(2,'b'))}u.skSun.value.copy(S.sun);u.skCol.value.set(S.sunCol.r,S.sunCol.g,S.sunCol.b);u.skK.value.set(S.warm,S.sunK*(1-S.night),tp,S.night)}else u.skK.value.z=0;
     // the new land's air: the sky's own colours in the far land, blue haze, mist on the river
-    {const A=tp&&S.air?S:null;u.skA.value.z=0;u.vlHaze.value=0;u.mist.value.x=0;if(A){const a=NV.air,k=tp>.5?1:0,m=cut.vmist?0:vlyMistAt(hr,wx)*tp;u.skA.value.set(...A.air);u.vlHaze.value=a.land*k*(1+.8*night);u.vT.value=f.time||0;
+    {const A=tp&&S.air?S:null;u.skA.value.z=0;u.vlHaze.value=0;u.mist.value.x=0;if(A){const a=NV.air,k=tp>.5?1:0,m=cut.vmist?0:vlyMistAt(hr,wx,a.mist[3])*tp;u.skA.value.set(...A.air);u.vlHaze.value=a.land*k*(1+.8*night);u.vT.value=f.time||0;
       if(m>.01&&near){u.mist.value.set(a.mist[0]*m,a.mist[1],a.mist[2],GROUND.water);const h=A.horN,w=.55*A.warm,l=(1-.25*night);u.vCol.value.set((h.r*.8+.14+.10*w)*l,(h.g*.8+.14+.01*w)*l,(h.b*.8+.14)*l)}}}
     u.fog.value.set(amt,fy,fz,0);
     // depth of field: a tilt-shift blur, sharp round the hero (off on light voxel); third person keeps more of the land sharp

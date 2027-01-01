@@ -51,7 +51,7 @@ export function buildEdge(st,th,shape,{noise,smooth,grid,mean},mat){
       // wooded hills: the forest floor dark under the trees, lighter in the clearings, bare rock on the steep parts of the rocky stages
       const q=noise(x/160+3,y/160+11),f=smooth(.32,.6,noise(x/380+60,y/380+5));
       if(leaf)col.copy(soil).lerp(wood,.45).lerp(dark,.55*f).multiplyScalar(.86+.22*q);else col.copy(soil).lerp(rock,.35+.4*smooth(.15,.5,steep)).lerp(dark,.25*f).multiplyScalar(.84+.24*q);
-      if(shape.V){const w=E.worn(x,y),l=Math.max(.02,1-steep*1.6);if(leaf)col.lerp(c3,.3*l).lerp(rock,Math.min(1,w*.55+smooth(.12,.4,steep)*.6))}
+      if(shape.V){const w=E.worn(x,y),l=Math.max(.02,1-steep*1.6);if(leaf)col.lerp(c3,.3*l).lerp(rock,Math.min(1,w*.55+smooth(.12,.4,steep)*.6)*Math.min(1,(shape.V.bare||1)+.15))}
       if(y>H&&E.valley(x,y,d)>.5)col.lerp(E.inRiver(x,y)?bed:soil,.6);
       const m=own(Math.max(0,Math.min(W,x)),Math.max(0,Math.min(H,y)));if(m)col.lerp(m,1-smooth(0,EDGE.blend*.7,d));
       cl.push(col.r,col.g,col.b);return v};

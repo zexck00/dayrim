@@ -7,32 +7,52 @@ import {DataTexture,RGBAFormat,UnsignedByteType,LinearFilter,Color,Vector2,Vecto
 export const VLY={
   /* rock, scree, moss, needle, gravel: colours; ledge: [how high a step in the rock, how much of it is stepped]; roll: the second, finer roll of the open ground, in units (wide, high);
      rise: how much higher the land inside the rim goes; trees: the kinds of its woods and how many of each; wood: share of the solid tiles with a tree in the thick of the woods;
-     snow: from where to where the highest firs carry snow; erode: how deep rain may cut past the map's edge, in units */
+     snow: from where to where the highest firs carry snow; erode: how deep rain may cut past the map's edge, in units.
+     tall: the kind its thick woods are made of (old, grown, young); mid: what stands below it, [kind, share]; foot: what lies at the foot of the land on open ground; bare: how much of a steep
+     side shows rock (over 1 all of it, the waterfall's cliff always does); mossy: how much moss the rock carries; stones: how many loose stones; leaf: [colour, how much] fallen leaves in place of
+     needles; trunk, bushes: the colours of its bark and of its bushes, where they are not the theme's; hollow: 1 when they gather in the hollows; sand: [colour, how much] at the water in place of stones. river.edge: [colour, how much] leaves at the water's edge in place of foam; river.white: its white water; air.hills, air.back: the far hills and mountains, where the theme's colours do not go with a blue sky */
   pine:{rock:'#b3b1ab',rock2:'#767573',scree:'#a09a8c',moss:'#6d8a34',needle:'#5f4630',gravel:'#8f8672',ledge:[15,.85],roll:[58,7],rise:1.35,trees:[['vfir',9],['birch',2],['oak',1],['sapling',1]],wood:.5,snow:[215,300],erode:70,
     /* the river: swallow, how fast a metre of water takes red, green and blue away; shoal, the colour of the shallows, and deep, the colour it ends in; metre, how many metres of water one unit of depth counts for (the drawn
        bed is shallow: 22 units is a little over a metre); nets, the light rippling over the bed; foam; lively and still, how high its ripples go; sky, how much sky it throws back; glitter */
     river:{swallow:[1.5,.42,.3],shoal:'#3aa79f',deep:'#0d4a66',metre:.055,nets:.9,foam:.75,lively:.1,still:.03,sky:.85,glitter:1.6},
     /* the air: dust (.2 clear to 2 hazy), bright; land: metres until the air before the land is thick; mist: [how thick, how high in metres, the most it may cover]; peaks: [how high the far
        mountains stand, how sharp]; sun: the colour the sun's light is turned by; grey: how much of the sky's colour its light on the land loses; glow: light brighter than white (half-float) */
-    air:{dust:.55,bright:3.6,land:300,mist:[.17,.9,.66],peaks:[1.5,1],sun:'#ffeecf',grey:.6,glow:1}}
+    air:{dust:.55,bright:3.6,land:300,mist:[.17,.9,.66],peaks:[1.5,1],sun:'#ffeecf',grey:.6,glow:1}},
+  // Stage 1: soft hills with moss in the hollows, bare rock on the one cliff only; oaks, birches and blossom, sand and blue-green water, thin mist at sunrise
+  oak:{rock:'#b8ad98',rock2:'#7d7363',scree:'#b0a48c',moss:'#6f9a3a',needle:'#6e5a34',gravel:'#a08e6c',ledge:[17,.4],roll:[74,6],rise:1.15,trees:[['vleaf',6],['birch',3],['bloom',2],['sapling',1]],wood:.3,snow:[9e3,9.1e3],erode:34,
+    tall:'vleaf',bare:.3,mossy:1,stones:.4,sand:['#d6c08e',.85],mid:[['shrub',.24],['bigleaf',.12],['flowerbed',.1],['fernbed',.08],['tree',.07],['vboulder',.02],['stump',.02],['vlog',.02]],foot:[['vscree',.16],['flower',.22],['fern',.24]],
+    river:{swallow:[1.35,.34,.36],shoal:'#58b39c',deep:'#17606f',metre:.05,nets:1,foam:.5,lively:.07,still:.025,sky:.85,glitter:1.5},
+    air:{dust:.5,bright:3.6,land:340,mist:[.11,.8,.5,.25],peaks:[1.1,.6],sun:'#fff0cc',grey:.6,glow:1}},
+  // Stage 6: terraces of pale cut stone with grass on top, ivy and rubble on their sides; dark cypresses and poplars, clear blue water, calm bright air
+  cypress:{rock:'#c6bba0',rock2:'#8c8370',scree:'#b5a98f',moss:'#4f7c38',needle:'#6a6044',gravel:'#a79b80',ledge:[23,.95],roll:[66,5],rise:1.2,trees:[['vcyp',6],['poplar',2],['vleaf',2],['bloom',1]],wood:.3,snow:[9e3,9.1e3],erode:40,
+    tall:'vcyp',bare:1.3,mossy:1.06,stones:.9,mid:[['ivy',.24],['rubble',.16],['shrub',.15],['vscree',.08],['tree',.07],['vboulder',.05],['column',.025]],foot:[['vscree',.5],['ivy',.2],['fern',.1]],
+    river:{swallow:[1.25,.38,.24],shoal:'#56a9c2',deep:'#1c5488',metre:.05,nets:1,foam:.4,lively:.05,still:.02,sky:.9,glitter:1.5},
+    air:{dust:.35,bright:3.7,land:420,mist:[.05,.6,.3],peaks:[1.25,.9],sun:'#fff3d8',grey:.6,glow:1}},
+  // Stage 7: leaf litter, deepest in the hollows and round the trunks; red and orange maples, golden birches, evergreen bushes below; clear water over brown stones with red leaves at its edge
+  maple:{rock:'#a8937c',rock2:'#6b5a4a',scree:'#8f7a62',moss:'#7c8c34',needle:'#8e4a22',gravel:'#86684a',ledge:[16,.5],roll:[80,6],rise:1.2,trees:[['vleaf',6],['birch',3],['poplar',1],['sapling',1]],wood:.38,snow:[9e3,9.1e3],erode:36,
+    tall:'vleaf',trunk:'#5c4434',bushes:['#47703a','#5a8442','#39603a'],bare:.45,mossy:1,stones:.35,leaf:['#d08a30',1],hollow:1,mid:[['leafpile',.2],['shrub',.24],['fernbed',.08],['tree',.08],['stump',.05],['vlog',.045],['vboulder',.03],['gear',.03]],foot:[['leafpile',.34],['vscree',.12],['fern',.16]],
+    river:{swallow:[.75,.5,.6],shoal:'#7f8f66',deep:'#274a4a',metre:.045,nets:.9,foam:.5,lively:.07,still:.025,sky:.8,glitter:1.5,edge:['#b8391f',.9],white:'#efe9da'},
+    air:{hills:'#b08a3c',back:'#6a7a5a',dust:1.1,bright:3.5,land:300,mist:[.08,.8,.45],peaks:[1,.5],sun:'#ffdfae',grey:.5,glow:1}}
 };
-export function vlyOf(st,th,pixel){const L=st&&st.rich&&!pixel?VLY[th.tree]:null;return L?typeof st.rich==='object'?Object.assign({},L,st.rich):L:null}
+/* what Stage 2 has below its firs and at the foot of its rock, and every stage that names nothing else */
+const VLY_MID=[['vboulder',.09],['fernbed',.2],['shrub',.14],['tree',.13],['stump',.03],['vlog',.035],['vscree',.1]];
+export function vlyOf(st,th,pixel){const L=st&&st.rich&&!st.story/* the story's maps come later */&&!pixel?VLY[th.tree]:null;return L?typeof st.rich==='object'?Object.assign({},L,st.rich):L:null}
 /* the stage's theme with the woods of its new look */
-export const vlyTheme=(th,V)=>V&&V.trees?Object.assign({},th,{trees:V.trees}):th;
+export const vlyTheme=(th,V)=>V&&V.trees?Object.assign({},th,{trees:V.trees},V.trunk?{trunk:V.trunk}:null,V.bushes?{bushes:V.bushes}:null):th;
 const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const hash=(x,y,k=0)=>{let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(k|0,2246822519)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 /* ledges: a height in steps with worn edges. n: 0 to 1, so the steps do not run level round a hill */
 export const vlyLedge=(V,h,n)=>{const s=V.ledge[0],t=h/s+n*1.3,k=Math.floor(t),f=t-k;return h+((k+sm(.3,.92,f)-n*1.3)*s-h)*V.ledge[1]};
 
 /* ---- shaders: metres (40 units), z up ---- */
-export const VLY_GLSL=`uniform vec3 uVRock,uVRock2,uVMoss,uVScree,uVNeedle;uniform vec4 uVFall,uVWt;uniform vec3 uVSw,uVDp,uVSh;uniform vec2 uVCut,uVSize;uniform sampler2D uVNear;
+export const VLY_GLSL=`uniform vec3 uVRock,uVRock2,uVMoss,uVScree,uVNeedle;uniform vec4 uVFall,uVWt;uniform vec3 uVSw,uVDp,uVSh;uniform vec2 uVCut,uVSize,uVCliff;uniform vec4 uVKind,uVLeaf,uVSand,uVEdge;uniform sampler2D uVNear;
 float vlyNoise3(vec3 p,vec3 n){vec3 w=n*n*n*n;w/=w.x+w.y+w.z;return wxn(p.yz)*w.x+wxn(p.xz)*w.y+wxn(p.xy)*w.z;}
 vec3 vlyBump(vec3 n,vec3 p,float high,float much){vec3 a=dFdx(p),b=dFdy(p),u=cross(b,n),v=cross(n,a);float d=dot(a,u);vec3 r=abs(d)*n-much*sign(d)*(dFdx(high)*u+dFdy(high)*v);return dot(r,r)>1e-20?normalize(r):n;}
 vec3 vlyCells(vec2 q){vec2 i=floor(q),f=fract(q);float a=9.,b=9.,id=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 c=vec2(x,y),g=i+c;float h=wxh(g),d=length(c+vec2(h,wxh(g+37.))*.8+.1-f);if(d<a){b=a;a=d;id=h;}else b=min(b,d);}return vec3(b-a,id,fract(id*57.3));}
 vec4 vlySplat(vec4 want,vec4 high){vec4 a=want*(.25+high);a=max(a-max(max(a.x,a.y),max(a.z,a.w))+.1,0.)*step(.001,want);return a/max(a.x+a.y+a.z+a.w,1e-4);}
 /* rock in lying beds that jut out over each other, split by a few leaning cracks into blocks with a face and a tone of their own; alpha: how wet it shines */
 vec4 vlyBlocks(vec3 q){vec3 b=floor(q-.5);float a=9.,c=9.;vec2 id=vec2(0.);for(int k=0;k<8;k++){vec3 g=b+vec3(k&1,(k>>1)&1,(k>>2)&1);float h=wxh(g.xy+g.z*17.3),h2=fract(h*91.7),h3=fract(h*373.1);float d=length(g+.5+(vec3(h,h2,h3)-.5)*.8-q);if(d<a){c=a;a=d;id=vec2(h2,h3);}else c=min(c,d);}return vec4(c-a,id,fract(id.x*57.3));}
-vec4 vlyStone(vec3 p,inout vec3 n,float pixel,float wet){float near=(1.-smoothstep(.02,.1,pixel))*uVCut.y,blk=1.-smoothstep(.07,.26,pixel),f1=vlyNoise3(p*6.,n),f2=vlyNoise3(p*17.,n),fine=mix(.5,f1*.55+f2*.45,near),mid=vlyNoise3(p*.8+5.,n),m2=vlyNoise3(p*2.3+1.,n);
+vec4 vlyStone(vec3 p,inout vec3 n,float pixel,float wet){float near=(1.-smoothstep(.02,.1,pixel))*uVCut.y,blk=1.-smoothstep(.07,.26,pixel),f1=near>0.?vlyNoise3(p*6.,n):.5,fine=near>0.?mix(.5,f1*.55+vlyNoise3(p*17.,n)*.45,near):.5,mid=vlyNoise3(p*.8+5.,n),m2=vlyNoise3(p*2.3+1.,n);
   float z=p.z*2.2+wxn(p.xy*.33)*2.4+(p.x-p.y)*.13+(m2-.5)*.5,row=floor(z),fz=fract(z);vec2 aq=p.xy*.85;
   float j0=wxn(aq+row*7.3),j1=wxn(aq+(row+1.)*7.3),jb=wxn(aq+(row-1.)*7.3),under=smoothstep(.05,.45,j1-j0)*(1.-smoothstep(0.,.42,1.-fz)),top=smoothstep(.05,.4,j0-j1)*smoothstep(.8,.97,fz),lip=smoothstep(.05,.4,j0-jb)*(1.-smoothstep(.0,.14,fz));
   vec4 k=blk>.01?vlyBlocks(p*vec3(1.05,1.05,.8)+vec3(m2*.35,mid*.4,m2*.2)):vec4(1.,.5,.5,.5);float wd=max(.02+.024*m2,pixel*1.2),crack=(1.-smoothstep(wd*.25,wd,k.x))*smoothstep(.45,.62,wxn(p.xy*.9+p.z*.7+11.))*blk;
@@ -55,19 +75,20 @@ vec4 vlyStone(vec3 p,inout vec3 n,float pixel,float wet){float near=(1.-smoothst
 const wetAt=`float vwet=max(uWet*.85,max(1.-smoothstep(uWZ+2.,uWZ+13.,vWx.z),uVFall.w*(1.-smoothstep(uVFall.z*.5,uVFall.z,length(vWx.xy-uVFall.xy)))));`;
 /* the solid land and the ring: today's colour is the turf, rock shows by the true slope, moss grows where rock turns flat */
 export const VLY_LAND=`{vec3 vp=vWx/40.;vec3 v0=normal;float vpx=length(fwidth(vp)),rag=vlyNoise3(vp*1.9,v0),rg2=wxn(vp.xy*.7+3.),up=max(v0.z,0.);${wetAt}
-float rock=1.-smoothstep(.76,.91,up+(rag-.5)*.2+(rg2-.5)*.12);vec3 vb=v0;vec4 st=vlyStone(vp,vb,vpx,vwet);
-float gr=mix(.5,wxn(vp.xy*9.)*.5+wxn(vp.xy*23.)*.5,1.-smoothstep(.02,.09,vpx));vec3 turf=diffuseColor.rgb*(.74+.52*gr)*(.86+.3*rag);
+float rock=1.-smoothstep(.76,.91,up+(rag-.5)*.2+(rg2-.5)*.12);if(uVKind.x<1.2)rock*=max(smoothstep(0.,.2,uVKind.x-wxn(vp.xy*.3+vp.z*.5+21.)*.7-rag*.3),uVFall.w*(1.-smoothstep(uVCliff.x,uVCliff.x+80.,abs(vWx.x-uVFall.x)))*(1.-smoothstep(uVFall.y+20.,uVFall.y+90.,vWx.y)));vec3 vb=v0;vec4 st=vec4(0.);if(rock>.002)st=vlyStone(vp,vb,vpx,vwet);
+float gr=.5;if(vpx<.09)gr=mix(.5,wxn(vp.xy*9.)*.5+wxn(vp.xy*23.)*.5,1.-smoothstep(.02,.09,vpx));if(uVKind.x<1.2&&up<.8&&vpx<.09)gr=mix(mix(.5,vlyNoise3(vp*9.,v0)*.5+vlyNoise3(vp*23.,v0)*.5,1.-smoothstep(.02,.09,vpx)),gr,smoothstep(.6,.8,up));vec3 turf=diffuseColor.rgb*(.74+.52*gr)*(.86+.3*rag);if(uVKind.x<1.2&&up<.9)turf=mix(turf,uVNeedle*(.5+.75*gr)*(.8+.4*rag),.7*smoothstep(.5,.72,vlyNoise3(vp*1.3+9.,v0)*.55+rag*.15+(1.-up)*.5)*(1.-smoothstep(.72,.9,up)));
 float mossy=smoothstep(.52,.72,up+(rag-.5)*.45)*(1.-smoothstep(.9,.97,up));turf=mix(turf,uVMoss*(.62+.6*gr)*(.8+.4*rag),mossy*.75);
-float ms=rock*smoothstep(.45,.72,up*.75+rag*.55-.12);st.rgb=mix(st.rgb,uVMoss*(.55+.5*gr),ms*.8);
+float ms=min(rock*smoothstep(.45,.72,up*.75+rag*.55-.12+(uVKind.y-1.)*.45)*uVKind.y,1.);st.rgb=mix(st.rgb,uVMoss*(.55+.5*gr),ms*.8);
 diffuseColor.rgb=mix(turf,st.rgb,rock);normal=normalize(mix(vlyBump(v0,vp,gr*.03,1.-smoothstep(.02,.09,vpx)),vb,rock*(1.-ms*.5)));VLY_SHINE(normal,st.a*rock*(1.-ms))}
 `;
-/* the open ground: needles, stones and gravel stand out of the grass by height instead of melting into it. uVMask: r loose stones, g needles, b gullies, a how damp */
+/* (what has no share at a spot is not worked out there: most of the ground is grass) the open ground: needles, stones and gravel stand out of the grass by height instead of melting into it. uVMask: r loose stones, g needles, b gullies, a how damp */
 export const VLY_GROUND=`{vec2 vq=vWx.xy/40.;float vpx=length(fwidth(vq)),near=(1.-smoothstep(.016,.07,vpx))*uVCut.y,bank=1.-smoothstep(.6,4.,vWx.z-uWZ),nat=smoothstep(.8,.95,diffuseColor.a),dry=smoothstep(uWZ-1.,uWZ+3.,vWx.z);vec4 vm=texture2D(uVMask,vWx.xy*uVSize);
-if(near>.005&&dry>0.){float n1=wxn(vq*3.1),n2=wxn(vq*11.),n3=wxn(vq*27.);vec3 pb=vlyCells(vq*6.4),ps=vlyCells(vq*15.+7.);float few=mix(.78,.42,smoothstep(.2,.8,vm.r+vm.b)*nat),h1=smoothstep(.06,.34,pb.x)*step(few,pb.z),h2=smoothstep(.06,.4,ps.x)*step(few*.8,ps.z);
-float stone=clamp(max(vm.r,vm.b*.9)*nat+(1.-nat)*.6*smoothstep(.45,.7,wxn(vq*.9+4.)),0.,1.);stone=max(stone,bank*.92);vec3 pf=vlyCells(vq*31.+3.);float h3=smoothstep(.08,.4,pf.x)*step(.12,pf.z);h1*=1.-smoothstep(.12,.5,bank);h2*=1.-smoothstep(.62,.95,bank);float peb=max(max(h1,h2*.72),h3*.45*smoothstep(.15,.5,bank));
-vec2 q1=mat2(.8,.6,-.6,.8)*vq,q2=mat2(.26,.97,-.97,.26)*vq,q3=mat2(-.57,.82,-.82,-.57)*vq;float str=max(max(wxn(q1*vec2(6.,58.)),wxn(q2*vec2(6.,58.)+9.)),wxn(q3*vec2(7.,62.)+4.));str=smoothstep(.55,1.,str);
+if(near>.005&&dry>0.){float n1=wxn(vq*3.1),n2=wxn(vq*11.),n3=wxn(vq*27.);
+float stone=clamp(max(vm.r,vm.b*.9)*nat+(1.-nat)*.6*smoothstep(.45,.7,wxn(vq*.9+4.)),0.,1.);stone=max(stone,bank*.92*(1.-uVSand.w*.8));float peb=0.,h1=0.,h2=0.,lie=vm.g*nat;vec3 pb=vec3(0.),ps=pb,pf=pb;if(stone>=.001){pb=vlyCells(vq*6.4);ps=vlyCells(vq*15.+7.);float few=mix(.78,.42,smoothstep(.2,.8,vm.r+vm.b)*nat);h1=smoothstep(.06,.34,pb.x)*step(few,pb.z)*(1.-smoothstep(.12,.5,bank));h2=smoothstep(.06,.4,ps.x)*step(few*.8,ps.z)*(1.-smoothstep(.62,.95,bank));float h3=0.;if(bank>.15||h1<=h2*.72&&h2<=.05){pf=vlyCells(vq*31.+3.);h3=smoothstep(.08,.4,pf.x)*step(.12,pf.z);}peb=max(max(h1,h2*.72),h3*.45*smoothstep(.15,.5,bank));}
+vec2 q1=mat2(.8,.6,-.6,.8)*vq,q2=mat2(.26,.97,-.97,.26)*vq,q3=mat2(-.57,.82,-.82,-.57)*vq;float str=0.;vec3 lv=uVNeedle;if(lie>=.0009&&uVLeaf.w<1.){str=max(max(wxn(q1*vec2(6.,58.)),wxn(q2*vec2(6.,58.)+9.)),wxn(q3*vec2(7.,62.)+4.));str=smoothstep(.55,1.,str);}
+if(lie>=.0009&&uVLeaf.w>0.){vec3 pl=vlyCells(mat2(.3,.95,-.95,.3)*vq*vec2(12.,20.)+n2);if(pl.z<=.55)pl=vlyCells(q1*vec2(13.,22.)+n1*.8);str=mix(str,.45+.3*smoothstep(0.,.3,pl.x)+.4*(pl.z-.4),uVLeaf.w);lv=mix(uVNeedle,mix(uVNeedle*1.15,uVLeaf.rgb,smoothstep(.35,.75,pl.y)),uVLeaf.w);}
 vec4 w=vlySplat(vec4(1.-max(stone,vm.g*nat)*.85,.5*(1.-vm.g)+stone*.6,vm.g*nat*(1.-stone*.7),stone),vec4(.35+.5*n2,.25+.3*n1,.3+.3*str+.25*n2,peb));
-vec3 base=diffuseColor.rgb*(.84+.32*n3)*(.92+.16*n2),earth=base*vec3(.9,.82,.74),ndl=uVNeedle*(.72+.3*n2+.42*str),pbc=uVScree*(h1>h2*.72?.68+.5*pb.y:h2>.05?.6+.5*ps.y:.55+.55*pf.y)*(.62+.42*max(peb,bank*.6));
+vec3 base=mix(diffuseColor.rgb,uVSand.rgb,uVSand.w*smoothstep(.15,.6,bank+(n1-.5)*.3)*smoothstep(.02,.2,texture2D(uVNear,vWx.xy*uVSize).r))*(.84+.32*n3)*(.92+.16*n2),earth=base*vec3(.9,.82,.74),ndl=lv*(.72+.3*n2+.42*str),pbc=uVScree*(h1>h2*.72?.68+.5*pb.y:h2>.05?.6+.5*ps.y:.55+.55*pf.y)*(.62+.42*max(peb,bank*.6));
 vec3 c=base*w.x+earth*w.y+ndl*w.z+pbc*w.w;diffuseColor.rgb=mix(diffuseColor.rgb,c,near*dry);
 float hh=(n3*.35+n2*.4)*.03*w.x+str*.02*w.z+(peb*.06)*w.w;normal=vlyBump(normal,vec3(vq,vWx.z/40.),hh,near*.8);VLY_SHINE(normal,max(uWet,bank*.7)*w.w*near)}}
 `;
@@ -77,7 +98,8 @@ export const VLY_BED=foam=>`{float vd=(uWZ-vWx.z)*uVWt.x;if(vd>-.5&&texture2D(uV
 if(uVWt.y>0.&&vd>0.){float a=wxn(q*2.2+uT*.35),b=wxn(q*2.6-uT*.28+7.),k=max(1.-abs(a-b)*2.2,0.);k*=k;k*=k;diffuseColor.rgb*=1.+k*k*uVWt.y*uVCut.x*smoothstep(.02,.25,vd)*exp(-vd*1.1);}
 diffuseColor.rgb*=1.-.4*smoothstep(-.3,-.02,vd);vec3 left=exp(-uVSw*wvd);float thick=1.-exp(-1.7*wvd);diffuseColor.rgb=mix(diffuseColor.rgb*left,mix(uVSh,uVDp,smoothstep(.16,.9,vd)),thick);
 ${foam?`vec2 fl=vec2(0.,uVWt.w);float n0=wxn(q*.6),lap=vd+.03*sin(uT*1.1+n0*12.),torn=wxn(q*5.-fl*uT)*.6+wxn(q*13.-fl*uT*1.6)*.4;
-float fo=smoothstep(-.03,.015,lap)*(1.-smoothstep(.05,.24,lap))*smoothstep(.36,.6,torn);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.97,.96),fo*uVWt.z*(.45+.55*n0));`:''}}}
+float fo=smoothstep(-.03,.015,lap)*(1.-smoothstep(.05,.24,lap))*smoothstep(.36,.6,torn);vec3 fc=vec3(.93,.97,.96);if(uVEdge.w>0.){vec3 lc=vlyCells(q*vec2(12.,17.)+vec2(sin(uT*.25+n0*9.)*.06,-uT*.02));float lf=smoothstep(-.09,-.01,lap)*(1.-smoothstep(.1,.34,lap))*smoothstep(.05,.16,lc.x)*step(.3,lc.z)*uVEdge.w;diffuseColor.rgb=mix(diffuseColor.rgb,mix(uVEdge.rgb,uVLeaf.rgb,step(.62,lc.y))*(.75+.4*lc.z),lf);fo*=1.-uVEdge.w*.85;}
+diffuseColor.rgb=mix(diffuseColor.rgb,fc,fo*uVWt.z*(.45+.55*n0));`:''}}}
 `;
 /* plants: lasting snow on what stands highest */
 export const VLY_PLANT=`{float s=smoothstep(uVSnow.x,uVSnow.y,vWx.z+(wxn(vWx.xy*.05)-.5)*40.)*smoothstep(.2,.55,normal.z);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.96,1.),s*.9);}
@@ -118,12 +140,12 @@ export function vlySkyLight(probe,S,sky,ground,green,grey){
   probe.sh.zero();for(let k=0;k<9;k++)probe.sh.coefficients[k].addScaledVector(shU.coefficients[k],a).addScaledVector(shL.coefficients[k],b);probe.sh.getIrradianceAt(shD.set(0,0,1),shT);return[shT.x,shT.y,shT.z].map(v=>Math.max(0,v))}
 export const vlyProbe=()=>new LightProbe();
 /* how much mist lies on the river: round sunrise and sunset, blown and washed away by wind and rain */
-export const vlyMistAt=(hour,wx={})=>{const h=((hour%24)+24)%24,b=(m,w)=>Math.max(0,1-Math.abs(h-m)/w),k=Math.max(sm(0,.55,b(6.4,2.6)),sm(0,.55,b(18.6,2.2)));return k*(1-.75*Math.min(1,wx.rain||0))*(1-.45*Math.max(0,Math.min(1,(wx.wind===undefined?.3:wx.wind)-.3)))*(1-.5*Math.min(1,wx.snow||0))};
+export const vlyMistAt=(hour,wx={},eve=1/* how much of it there is in the evening */)=>{const h=((hour%24)+24)%24,b=(m,w)=>Math.max(0,1-Math.abs(h-m)/w),k=Math.max(sm(0,.55,b(6.4,2.6)),eve*sm(0,.55,b(18.6,2.2)));return k*(1-.75*Math.min(1,wx.rain||0))*(1-.45*Math.max(0,Math.min(1,(wx.wind===undefined?.3:wx.wind)-.3)))*(1-.5*Math.min(1,wx.snow||0))};
 /* a picture of the stage with one point a tile: red on the river, fading softly off it; green all of the river and one tile round it. Made once */
 export function vlyNear(st){const {MW,MH,T,map,ground}=st;let a=Float32Array.from(map,(m,i)=>!m&&ground&&(ground[i]===3||ground[i]===4)?1:0);const w=a,at=(x,y)=>x<0||y<0||x>=MW||y>=MH?0:w[y*MW+x];for(let k=0;k<3;k++){const b=new Float32Array(a.length);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){let s=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)s+=a[Math.max(0,Math.min(MH-1,y+j))*MW+Math.max(0,Math.min(MW-1,x+i))];b[y*MW+x]=s/9}a=b}
   const px=new Uint8Array(MW*MH*4);for(let i=0;i<a.length;i++){px[i*4]=255*Math.min(1,a[i]*1.25);let n=0;for(let j=-1;j<=1;j++)for(let q=-1;q<=1;q++)n=Math.max(n,at(i%MW+q,(i/MW|0)+j));px[i*4+1]=255*n}const t=new DataTexture(px,MW,MH,RGBAFormat,UnsignedByteType);t.magFilter=t.minFilter=LinearFilter;t.needsUpdate=true;t.userData={w:MW*T,h:MH*T};return t}
 const WHITE=new DataTexture(new Uint8Array(4),1,1);WHITE.needsUpdate=true;
-export function vlyUniforms(V,st,mask){const c=k=>({value:new Color(V[k])}),F=st.fall,T=st.T;return{uVRock:c('rock'),uVRock2:c('rock2'),uVMoss:c('moss'),uVScree:c('scree'),uVNeedle:c('needle'),uVSnow:{value:new Vector2(...V.snow)},uVSw:{value:new Vector3(...V.river.swallow)},uVDp:{value:new Color(V.river.deep)},uVSh:{value:new Color(V.river.shoal)},uVNear:{value:vlyNear(st)},uVWt:{value:new Vector4(V.river.metre,V.river.nets,V.river.foam,.9)},uVCut:VLY_CUT,
+export function vlyUniforms(V,st,mask){const c=k=>({value:new Color(V[k])}),c4=q=>{const k=new Color(q?q[0]:'#000');return{value:new Vector4(k.r,k.g,k.b,q?q[1]:0)}},F=st.fall,T=st.T;return{uVKind:{value:new Vector4(V.bare===undefined?1.3:V.bare,V.mossy||1,0,0)},uVLeaf:c4(V.leaf),uVSand:c4(V.sand),uVEdge:c4(V.river.edge),uVCliff:{value:new Vector2(F?(F.cliff+2)*T:0,0)},uVRock:c('rock'),uVRock2:c('rock2'),uVMoss:c('moss'),uVScree:c('scree'),uVNeedle:c('needle'),uVSnow:{value:new Vector2(...V.snow)},uVSw:{value:new Vector3(...V.river.swallow)},uVDp:{value:new Color(V.river.deep)},uVSh:{value:new Color(V.river.shoal)},uVNear:{value:vlyNear(st)},uVWt:{value:new Vector4(V.river.metre,V.river.nets,V.river.foam,.9)},uVCut:VLY_CUT,
   uVFall:{value:F?new Vector4((F.x+.5)*T,(F.face+1)*T,260,1):new Vector4(0,0,1,0)},uVMask:{value:mask?mask.tex:WHITE},uVSize:{value:mask?new Vector2(1/(st.MW*T),1/(st.MH*T)):new Vector2()}}}
 
 /* ---- rain wears the land down (the prompt's code 6): high in metres, w by h points, one every step metres; answers where it is worn and where silt lies, 0 to 1 ---- */
@@ -151,8 +173,8 @@ export function vlyMask(st,shape,noise,V,light){const {MW,MH,T,map}=st,gnd=st.gr
   const ND=new Float32Array(w*h);for(const p of st.props||[])if(p.t==='tree'){const r=78*M/T,cx=p.x/T*M-.5,cy=p.y/T*M-.5;for(let j=Math.max(0,Math.ceil(cy-r));j<=Math.min(h-1,cy+r);j++)for(let i=Math.max(0,Math.ceil(cx-r));i<=Math.min(w-1,cx+r);i++){const k=1-Math.hypot(i-cx,j-cy)/r;if(k>0)ND[j*w+i]=Math.min(1,ND[j*w+i]+k*1.5)}}
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=(i+.5)*T/M,y=(j+.5)*T/M,t=(y/T|0)*MW+(x/T|0),o=(j*w+i)*4;if(map[t]){px[o]=230*sm(.25,.55,noise(x/46+21,y/46+5));px[o+1]=150;continue}
     const m=shape.mass(x,y),arena=A&&Math.hypot(x-A.x,y-A.y)<A.r+280,n=noise(x/46+21,y/46+5),n2=noise(x/15+3,y/15+61),sl=bil(R.silt,x,y),wr=bil(R.worn,x,y),foot=sm(.035,.16,m+(n2-.5)*.05);
-    px[o]=255*Math.min(1,Math.max(foot*(.35+.65*sm(.3,.55,n)),sm(.5,.9,sl)*sm(.35,.6,n)*.8))*(arena?.4:1);
-    px[o+1]=255*Math.min(1,Math.max(ND[j*w+i]*sm(.2,.5,n2+.15),sm(.01,.06,m)*sm(.5,.35,n)*.8));
+    px[o]=255*Math.min(1,Math.max(foot*(.35+.65*sm(.3,.55,n))*(V.stones||1),sm(.5,.9,sl)*sm(.35,.6,n)*.8))*(arena?.4:1);
+    px[o+1]=255*Math.min(1,Math.max(ND[j*w+i]*sm(.2,.5,n2+.15),sm(.01,.06,m)*sm(.5,.35,n)*.8,V.hollow?sm(.5,-4.5,f.z(x,y)-(st.hills?st.hills(x,y):0))*.85*sm(.2,.5,n2+.2):0));
     px[o+2]=255*sm(.3,.8,wr+(n2-.5)*.25)*(arena?.3:.9);px[o+3]=255*sm(6,-3,f.z(x,y)-f.water-8)}
   const tex=new DataTexture(px,w,h,RGBAFormat,UnsignedByteType);tex.magFilter=tex.minFilter=LinearFilter;tex.needsUpdate=true;
   const at=(x,y)=>{const i=Math.max(0,Math.min(w-1,x/T*M|0)),j=Math.max(0,Math.min(h-1,y/T*M|0)),o=(j*w+i)*4;return[px[o]/255,px[o+1]/255,px[o+2]/255,px[o+3]/255]};
@@ -161,17 +183,18 @@ export function vlyMask(st,shape,noise,V,light){const {MW,MH,T,map}=st,gnd=st.gr
 /* ---- what grows and lies in the new land. put(kind,x,y,variant,options) is landItems's own. Tall trees, boulders and logs only on tiles nobody can walk on; on open ground nothing
    higher than a knee, and nothing on paths, in water, at doors or beside pieces (free) ---- */
 export function vlyPlants(st,V,shape,put,{noise,light,free}){const {map,MW,MH,T}=st,gnd=st.ground||[],A=st.low,S=(st.stage||1)*131,open=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&!map[y*MW+x],F=st.fall,
-    arena=(x,y)=>A&&Math.hypot(x-A.x,y-A.y)<A.r+320,low=(x,y,r)=>{let z=1e9;for(const [a,b] of [[0,0],[r,0],[-r,0],[0,r],[0,-r]])z=Math.min(z,shape.height(x+a,y+b));return z};
+    K=V.tall||'vfir',RR=K==='vleaf'?[32,22,10]:K==='vcyp'?[13,10,7]:[21,15,9],MID=V.mid||VLY_MID,FT=V.foot,arena=(x,y)=>A&&Math.hypot(x-A.x,y-A.y)<A.r+320,low=(x,y,r)=>{let z=1e9;for(const [a,b] of [[0,0],[r,0],[-r,0],[0,r],[0,-r]])z=Math.min(z,shape.height(x+a,y+b));return z};
   for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const r=k=>hash(tx,ty,S+k),x=(tx+.12+.76*r(1))*T,y=(ty+.12+.76*r(2))*T,v=(r(3)*3)|0;if(arena(x,y))continue;
     if(map[ty*MW+tx]){let d=3;for(let q=1;q<3&&d===3;q++)for(let j=-q;j<=q&&d===3;j++)for(let i=-q;i<=q;i++)if(open(tx+i,ty+j)){d=q;break}
       const wood=noise(x/210+17,y/210+43)*.75+noise(x/80+5,y/80+9)*.25,thick=sm(.36,.56,wood),z=low(x,y,7),grad=Math.hypot(shape.height(x+10,y)-shape.height(x-10,y),shape.height(x,y+10)-shape.height(x,y-10))/20;
       // the firs: old ones in the thick of the wood, younger toward its edge, each among others of other ages
-      if(z>1&&r(4)<V.wood*thick*(light?.3:1)*(d===1?.35:1)*(grad>1.6?.25:1)){const a=r(5)+(d-2)*.18+(wood-.5)*.5,k=a>.52?0:a>.22?1:2;put('tree',x,y,k,{k:'vfir',hill:1,z:z-2.5,sc:.82+.42*r(6),rr:[21,15,9][k]})}
+      if(z>1&&r(4)<V.wood*thick*(light?.3:1)*(d===1?.35:1)*(grad>1.6?.25:1)){const a=r(5)+(d-2)*.18+(wood-.5)*.5,k=a>.52&&(K!=='vleaf'||d>1)/* a wide crown stays off the way */?0:a>.22?1:2;put('tree',x,y,k,{k:K,hill:1,z:z-2.5,sc:.82+.42*r(6),rr:RR[k]})}
       if(light){if(d===1&&r(7)<.07)put('vboulder',x,y,v,{z:z-4,sc:.5+.4*r(8)});continue}
       const e=(d<3?1:.3)*(1-.5*thick*(d>2?1:0)),u=r(9),px=(tx+.15+.7*r(10))*T,py=(ty+.15+.7*r(11))*T,pz=low(px,py,6);if(pz<1)continue;let q=u/e;
-      for(const [t,c,o] of [['vboulder',grad>.5?.2:.09,{z:pz-5,sc:.55+.6*r(12)*r(13)}],['fernbed',.2,{z:pz-.6,sc:.8+.4*r(12)}],['shrub',.14,{z:pz-1,sc:.7+.5*r(12)}],['tree',.13,{k:'vfir',hill:1,z:pz-1.5,sc:.6+.5*r(12),rr:8}],['stump',.03,{z:pz-1,sc:.8+.4*r(12)}],['vlog',.035,{z:pz-.5,sc:.9+.4*r(12)}],['vscree',.1,{z:pz-.8,sc:.9+.6*r(12)}]]){if(q<c){if(t==='vlog'&&grad>.45)break;put(t,px,py,t==='tree'?2:v,o);break}q-=c}
+      for(const [t,c0] of MID){const c=t==='vboulder'&&grad>.5?c0*2.2222222222222223:c0,o=t==='tree'?{k:K,hill:1,z:pz-1.5,sc:.6+.5*r(12),rr:8}:t==='vboulder'?{z:pz-5,sc:.55+.6*r(12)*r(13)}:t==='shrub'?{z:pz-1,sc:.7+.5*r(12)}:t==='stump'?{z:pz-1,sc:.8+.4*r(12)}:t==='vlog'?{z:pz-.5,sc:.9+.4*r(12)}:t==='vscree'?{z:pz-.8,sc:.9+.6*r(12)}:{z:pz-.6,sc:.8+.4*r(12)};if(q<c){if((t==='vlog'||t==='column'||t==='gear')&&grad>.45)break;put(t,px,py,t==='tree'?2:v,o);break}q-=c}
       continue}
     if((gnd[ty*MW+tx]||0)!==0||light||!free(x,y))continue;const m=shape.mass(x,y),n=noise(x/60+31,y/60+12);
     // the foot of the rock: small stones close to it, ferns and a low shrub between them. Nothing here is higher than a knee
-    if(m>.02){if(r(14)<.72*sm(.02,.1,m)*sm(.25,.45,n)+.1)put('vscree',x,y,v,{sc:.5+.45*r(15)});else if(r(16)<.3)put('fern',x,y,v,{sc:.55+.35*r(15)})}
+    if(FT){if(m>.02){let q=r(14)/(.35+.65*sm(.02,.1,m));for(const [t,c] of FT){if(q<c){put(t,x,y,v,{sc:t==='vscree'?.5+.45*r(15):t==='leafpile'?.55+.35*r(15):.5+.35*r(15)});break}q-=c}}else if(r(16)<.05*sm(.5,.7,n))put('fern',x,y,v,{sc:.5+.35*r(15)})}
+    else if(m>.02){if(r(14)<.72*sm(.02,.1,m)*sm(.25,.45,n)+.1)put('vscree',x,y,v,{sc:.5+.45*r(15)});else if(r(16)<.3)put('fern',x,y,v,{sc:.55+.35*r(15)})}
     else if(r(16)<.05*sm(.5,.7,n))put('fern',x,y,v,{sc:.5+.35*r(15)})}}

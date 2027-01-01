@@ -129,7 +129,7 @@ export function buildWater(st,th,px){
   const m=new Mesh(g,mat);m.frustumCulled=false;m.receiveShadow=false;m.renderOrder=0;
   const U=mat.uniforms;
   // the new river only where the new ground is drawn (o.rich: not in Pixel 3D, nor in the phones' light picture)
-  m.userData.update=(time,light,iso,o)=>{const nw=!!(V&&o&&o.rich);if(nw!==!!mat.defines.VLY){if(nw)mat.defines.VLY=1;else delete mat.defines.VLY;mat.needsUpdate=true}
+  m.userData.update=(time,light,iso,o)=>{const nw=!!(V&&o&&o.rich);if(nw!==!!mat.defines.VLY){if(nw)mat.defines.VLY=1;else delete mat.defines.VLY;if(V&&V.river.white)U.foam.value.copy(c(nw?V.river.white:th.water.foam));mat.needsUpdate=true}
     m.position.z=GROUND.water<0?GROUND.water-.8:0;// the water lies below the ground (land.js groundField)
     U.t.value=time;U.light.value=light;U.px.value=iso?0:(px||0);
     if(o){if(o.eye)U.eye.value.set(...o.eye);if(o.sun){const [x,y,zz]=o.sun,l=Math.hypot(x,y,zz)||1;U.sun.value.set(x/l,y/l,zz/l)}if(o.sunCol)U.sunc.value.set(o.sunCol.r,o.sunCol.g,o.sunCol.b);if(o.sky)U.skyc.value.set(o.sky.r,o.sky.g,o.sky.b)}

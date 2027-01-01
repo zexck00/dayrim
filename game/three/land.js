@@ -108,7 +108,7 @@ function groundPicture(st,th,light,shape){
   const lies=(r,x,y,n1,n2)=>{
     if(SF==='slabs'){const c=smooth(.52,.62,noise(x*.011+33,y*.011)+(n2-.5)*.1);if(c<=0)return r;const s=27,row=Math.floor(y/s),X=x/s+(row&1)*.5,col=Math.floor(X),fx=Math.abs(X-col-.5),fy=Math.abs(y/s-row-.5),h=hash(col+9,row);if(h<.22)return r;
       return mix(r,S0.map(v=>v*(.72+.34*hash(row,col+4)+.12*(n2-.5))),smooth(.47,.4,Math.max(fx,fy)+(n2-.5)*.05)*c*.75)}
-    if(SF==='litter'){const c=smooth(.38,.62,noise(x*.009+12,y*.009)+(n1-.5)*.25);if(c<=0)return r;const a=lumps(x,y,6),h=hash(Math.floor(x/6),Math.floor(y/6));return mix(mix(r,LEAVES[1]||LEAVES[0],c*.22),(LEAVES[(h*LEAVES.length)|0]).map(v=>v*(.75+.4*n2)),smooth(.6,.8,a)*c*(h>.3?.75:0))}
+    if(SF==='litter'){const c=smooth(.38,.62,noise(x*.009+12,y*.009)+(n1-.5)*.25);if(c<=0)return r;const a=lumps(x,y,6),h=hash(Math.floor(x/6),Math.floor(y/6));return mix(mix(r,LEAVES[1]||LEAVES[0],c*.22),(LEAVES[(h*LEAVES.length)|0]).map(v=>v*(.75+.4*n2)),smooth(.6,.8,a)*c*(h>.3?.75:0)*(shape.V&&!light?.12:1)/* the new land has single leaves of its own (rich.js) */)}
     if(SF==='heather')return mix(r,HEATH.map(v=>v*(.8+.4*n2)),smooth(.5,.7,noise(x*.014+8,y*.03)+(n2-.5)*.2)*.6);
     if(SF==='cracks'){const [,e0]=plates(x+(n1-.5)*16,y+(n2-.5)*9,118),e=e0+(n2-.5)*2,m=noise(x*.0045+60,y*.0045);if(e>14)return r;const L=smooth(.5,.62,m),W=light?3.4:2.4;
       r=mix(r,CRACK,smooth(6,2.6,e)*.9);if(L>0){r=mix(r,HOT,smooth(14,3,e)*L*.22);if(e<W&&L>.4){hot=1;r=mix(HOT,HOT2,smooth(W,.4,e))}}return r}
@@ -259,7 +259,7 @@ function landMass(st,th,light,shape,mat){
         c=mix(c,mix(fc,moss,smooth(.55,.8,q2*.6+q*.4+(1-steep)*.3)*.7),cf)}}
       // Z-354: in the new land the colour is the turf only (needles and moss under the trees, grass where it is open); rock comes in the shader by the slope. Phones get it here, once a corner
       if(V){const wd=smooth(.38,.56,noise(x/210+17,y/210+43)*.75+noise(x/80+5,y/80+9)*.25),gg=grass||leaf[0];c=mix(gg.map(v=>v*(.78+.3*q2)),mix(VC[1],VC[2],smooth(.35,.7,q2)),(.25+.55*wd)*smooth(.25,.6,q+(q2-.5)*.4));
-        if(light){const rk=smooth(.1,.3,steep+(q2-.5)*.1);c=mix(c,mix(VC[3],VC[0],.5+.5*Math.sin(h*.42+q*6)).map(v=>v*(.78+.34*q2)),rk);c=mix(c,VC[2],rk*smooth(.55,.8,q2)*.6)}}
+        if(light){const rk=smooth(.1,.3,steep+(q2-.5)*.1)*(V.bare<1?Math.max(smooth(0,.2,V.bare-q*.7-q2*.3),shape.cliff?shape.cliff(x,y):0):1);c=mix(c,mix(VC[3],VC[0],.5+.5*Math.sin(h*.42+q*6)).map(v=>v*(.78+.34*q2)),rk);c=mix(c,VC[2],rk*smooth(.55,.8,q2)*.6)}}
       // corner shading, baked: creases between lumps and the foot of banks are darker, crests a touch lighter (A4)
       const H2=(a,b)=>H[Math.max(0,Math.min(ny,j+b))*(nx+1)+Math.max(0,Math.min(nx,i+a))],av=(H2(-2,0)+H2(2,0)+H2(0,-2)+H2(0,2)+H2(-2,-2)+H2(2,2)+H2(-2,2)+H2(2,-2))/8,cv=Math.max(-1,Math.min(1,(av-h)/(5*shape.k3)));
       const ao=(.7+.3*smooth(0,.35,u))*(cv>0?1-.32*cv:1-.08*cv);col.push(c[0]*ao,c[1]*ao,c[2]*ao);
@@ -282,7 +282,7 @@ export function landItems(st,th,light,shape){const CZ=caveZone(st);
   const gf=shape.field,WZ=gf?gf.water:0,gz=gf?gf.z:()=>0,z=(x,y)=>{const h=shape.height(x,y);return h>1?h-1.5:gz(x,y)},put=(t,x,y,v,o)=>out.push(Object.assign({t,x,y,v,z:t==='lily'?WZ+.3:t==='reed'?Math.max(gz(x,y),WZ-9*(gf?gf.k3:1)):z(x,y)},o));
   // trees: 5 or 6 kinds a stage (th.trees, weighted), in stands of one kind with others mixed in, the way woods grow
   const TK=th.trees||[[th.tree,1]],TW=TK.reduce((a,b)=>a+b[1],0),kindAt=(x,y)=>{let u=(noise(x/260+31,y/260+7)*.7+hash(x|0,y|0)*.3)*TW*.999;for(const [k,w] of TK){if((u-=w)<0)return k}return TK[0][0]};
-  for(const p of st.props)if(p.t!=='lamp'){const k=p.t==='tree'?kindAt(p.x,p.y):null;put(p.t,p.x,p.y,k==='vfir'&&!((p.v|0)%3)?1:p.v,k?st.own?{k,own:1}:{k}:undefined);if(k&&!light&&hash(p.x|0,(p.y|0)+71)<(ROOTY[k]||0))put('roots',p.x,p.y,(p.v|0)%3)}
+  for(const p of st.props)if(p.t!=='lamp'){const k=p.t==='tree'?kindAt(p.x,p.y):null;put(p.t,p.x,p.y,VLY_OLD.has(k)&&!((p.v|0)%3)?1:p.v,k?st.own?{k,own:1}:{k}:undefined);if(k&&!light&&hash(p.x|0,(p.y|0)+71)<(ROOTY[k]||0))put('roots',p.x,p.y,(p.v|0)%3)}
   for(const e of scatterExtras(th,st,G))put(e.t,e.x,e.y,e.v);
   // shore stones sit at the water's edge, down the bank; bridges and their rails stay at the deck. The river's own bridges are built whole
   // (bridges.js, Phase 6), so their tiles get no planks or rails here; what hangs on them (webs, thorns) sits on their walls.
@@ -352,8 +352,9 @@ export function lone(items,light){const T=items.filter(p=>p.t==='tree'&&!p.out),
    under the thick of a crown and off bushes and rocks. Drawing only: the rules never read these, but nobody walks through the map's own
    trees (own; src/pieces.js treesApart has already set them apart), so those are always here. r: the footprint radius. */
 /* Phase 10: the share of each kind of tree that shows its roots */
-const ROOTY={vfir:.3,oak:.75,maple:.7,willow:.7,dead:.6,twist:.8,bloom:.5,pine:.35,fir:.3,ashen:.45,thorn:.5};
-const TREE_R={vfir:15,oak:22,pine:18,willow:24,dead:17,shroom:24,cypress:12,maple:22,root:22,thorn:16,spire:15,birch:14,bloom:20,poplar:11,sapling:10,fir:14,twist:20,mangrove:21,stalk:13,crystal:15,ashen:15};
+const VLY_OLD=new Set(['vfir','vleaf','vcyp']);// their oldest ones stand only where nobody walks
+const ROOTY={vfir:.3,vleaf:.75,oak:.75,maple:.7,willow:.7,dead:.6,twist:.8,bloom:.5,pine:.35,fir:.3,ashen:.45,thorn:.5};
+const TREE_R={vfir:15,vleaf:22,vcyp:11,oak:22,pine:18,willow:24,dead:17,shroom:24,cypress:12,maple:22,root:22,thorn:16,spire:15,birch:14,bloom:20,poplar:11,sapling:10,fir:14,twist:20,mangrove:21,stalk:13,crystal:15,ashen:15};
 const FOOT={vboulder:15,vlog:13,bigleaf:9,shrub:11,bush:12,thicket:15,crag:12,rock:7,thornbush:10,stone:8,stump:8,mound:12,flowerbed:9,fernbed:12,leafpile:10,column:9,rubble:9,ivy:8,
   glowshroom:6,crystal:7,burrow:10,voidpool:13,lava:13,spike:7,bones:7,web:9,gear:7,mush:5,fern:6,flower:5,grass:4,bankgrass:4,bankfern:6,bankflower:5,bankmoss:7,rootarch:15,ruin:12};
 const KEEP=new Set(['vscree','deck','rail','shore','cobble','log','reed','lily','bedstone','weed','roots']),SMALLP=new Set(['bankgrass','bankfern','bankflower','bankmoss','grass','fern','flower','mush']);
@@ -388,7 +389,7 @@ export function buildLand(st,th,light=false,pixel=false){
   // In third person only for now (2026-12-13): the other views keep their look.
   const em=new MeshLambertMaterial({color:new Color(...(pic.mean||[.3,.36,.24]).map(v=>v*.82))}),eg=new PlaneGeometry(MW*T*3,MH*T*3).scale(1,-1,1),edge=new Mesh(eg,em);edge.position.set(MW*T/2,MH*T/2,Math.min(shape.field.water*2,shape.field.bedMin)-8);// under the water's beds
   root.add(edge);edge.visible=false;
-  const wm=landMaterial(new MeshLambertMaterial({vertexColors:true}),{fade:true,grain:true,rich:rich('land'),beds:!!V&&light/* phones: lying beds in the rock instead of slanted streaks */}),land=landMass(st,th,light,shape,wm);root.add(land);
+  const wm=landMaterial(new MeshLambertMaterial({vertexColors:true}),{fade:true,grain:true,rich:rich('land'),beds:!!V&&light&&!(V.bare<1)/* phones: lying beds in the rock instead of slanted streaks */}),land=landMass(st,th,light,shape,wm);root.add(land);
   const solid=landMaterial(new MeshLambertMaterial({vertexColors:true}),{sway:true,fade:true,rich:rich('plant'),thin:V?PLANT_THIN:undefined}),glow=landMaterial(new MeshBasicMaterial({vertexColors:true}),{sway:true,fade:true,lit:false}),still=landMaterial(new MeshLambertMaterial({vertexColors:true}),{fade:true,rich:rich('plant'),thin:V?PLANT_THIN:undefined});// still: plants so far off that their swaying does not show
   // Phase 6: the river's bridges, each built whole in its stage's kind (bridges.js)
   const L=shape.L,bridges=buildBridges(st,th,shape.field,{still,glow},[...(L.top||['#a29d90','#8a867a']),L.side[1]]);root.add(bridges);

@@ -53,7 +53,7 @@ export function skyState(hour,night,wx={},myst=0,glow='#c080ff',land='#2a5f38',a
   if(myst){lit.lerp(tc.set(glow),.12);dark.lerp(tc.set(glow).multiplyScalar(.6),.2)}
   // Phase 12: the far ridges, in the stage's own land colour, lit as the hour and the weather light the clouds (dimmer, as they lie in shade)
   const L0=typeof land==='string'?{col:land}:land||{},litK=tc3.copy(lit).lerp(tc2.set('#ffffff'),.25*(1-night)).clone(),shade=c=>new Color(c).lerp(tc.set(myst?glow:'#ffffff'),myst?.18:0).multiply(litK).multiplyScalar(.82-.1*over);
-  const ridge=shade(L0.col||'#2a5f38'),ridge2=shade(L0.back||L0.col||'#2a5f38'),far=Object.assign({},FAR_DEF,L0.far||{});
+  const ridge=shade(air&&air.hills||L0.col||'#2a5f38'),ridge2=shade(air&&air.back||L0.back||L0.col||'#2a5f38'),far=Object.assign({},FAR_DEF,L0.far||{});
   let N=null;if(air&&!myst){const up=Math.sin(th)*.9,lo=Math.max(0,Math.min(1,(up-.04)/.4)),k=(1-over*.85)*(1-snow*.5*day)*(.12+.88*lo*lo*(3-2*lo))/* a low sun: the game's own rose and blue evening shows through, the air alone turns olive brown */,q=Math.max(0,Math.min(1,(night-.55)/.45)),nk=q*q*(3-2*q),s=[sun.x,sun.y,sun.z],old=(c,w)=>[c.r+sunCol.r*w,c.g+sunCol.g*w,c.b+sunCol.b*w],
       at=(d,o)=>{const a=vlyAir(d,s,up,air.dust,air.bright);return o.map((v,i)=>v+(Math.max(a[i],v*nk)-v)*k)},H=[0,0,0];for(let i=0;i<8;i++){const a=i*Math.PI/4;at([Math.cos(a),Math.sin(a),.03],old(hor,Math.pow(Math.max(0,Math.cos(a-Math.atan2(sun.y,sun.x))),4)*warm*.5)).forEach((v,j)=>H[j]+=v/8)}
     N={air:[air.dust,air.bright,k,up],horN:new Color(...H),zenN:new Color(...at([0,0,1],old(zen,0))),peaks:air.peaks,thin:air.land}}

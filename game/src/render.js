@@ -65,12 +65,12 @@ function drawFall2D(l,t,r,b){const F=G.w&&G.w.fall;if(!F)return;const C=F.cave,t
   ctx.fillStyle='rgba(20,40,50,.25)';ctx.fillRect(x0,y0,x1-x0,4);// the lip
   for(let k=0;k<14;k++){const a=k/14*TAU+tm*.7,rr=(x1-x0)*.55+Math.sin(tm*3+k)*6,ex=(x0+x1)/2+Math.cos(a)*rr,ey=y1+6+Math.sin(a)*rr*.32;ctx.fillStyle='rgba(255,255,255,'+(.55+.3*Math.sin(tm*5+k*1.7)).toFixed(2)+')';ctx.beginPath();ctx.arc(ex,ey,5+3*Math.sin(tm*4+k),0,TAU);ctx.fill()}
   ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.ellipse((x0+x1)/2,y1+6,(x1-x0)*.5,(x1-x0)*.16,0,0,TAU);ctx.fill()}
-/* Z-354: Classic 2D's share of Stage 2's new land, colours only: grey stones at the foot of the rock (1) and brown needles under the trees (2). Not in the ground the 3D views are baked from, they paint their own */
-const VLY2D=new WeakMap();
-function vly2d(){if(tileBake||!newLand||G.stage!==2||G.story)return null;let m=VLY2D.get(G.w);if(!m){const {map,ground}=G.w;m=new Uint8Array(MW*MH);for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){const i=idx(x,y);if(map[i]||ground[i])continue;if(map[i-1]||map[i+1]||map[i-MW]||map[i+MW])m[i]=1}
+/* Z-354: Classic 2D's share of the new land, colours only: stones at the foot of the rock (1) and needles or fallen leaves under the trees (2), in each stage's own colours (VLY2C: stones, then what lies under the trees). Not in the ground the 3D views are baked from, they paint their own */
+const VLY2D=new WeakMap(),VLY2C={1:[['#b0a48c','#9a8e76','#7d7363'],['110,90,52','132,112,62']],2:[['#a09a8c','#8a857a','#767573'],['112,80,50','150,108,66']],6:[['#b5a98f','#a0957c','#8c8370'],['106,96,68','132,120,84']],7:[['#8f7a62','#7d6a54','#6b5a4a'],['176,62,30','208,138,48']]};
+function vly2d(){if(tileBake||!newLand||!VLY2C[G.stage]||G.story||G.relax)return null;let m=VLY2D.get(G.w);if(!m){const {map,ground}=G.w;m=new Uint8Array(MW*MH);for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){const i=idx(x,y);if(map[i]||ground[i])continue;if(map[i-1]||map[i+1]||map[i-MW]||map[i+MW])m[i]=1}
     for(const p of G.w.props)if(p.t==='tree'){const X=p.x/T|0,Y=p.y/T|0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const x=X+i,y=Y+j,k=idx(x,y);if(x>=0&&y>=0&&x<MW&&y<MH&&!map[k]&&!ground[k]&&(!i||!j))m[k]|=2}}VLY2D.set(G.w,m)}return m}
-function drawVly2d(v,px,py,d){if(v&2)for(let k=0;k<15;k++){const a=(d*(k*3+5)+k*19)%38,b=(d*(k*7+2)+k*23)%38;if(k<5){ctx.fillStyle='rgba(95,70,48,.3)';ctx.fillRect(px+a*.8,py+b*.8,7+k,5+k%3)}else{ctx.fillStyle=k%3?'rgba(112,80,50,.75)':'rgba(150,108,66,.75)';ctx.fillRect(px+a,py+b,k%2?4:1.5,k%2?1.5:4)}}
-  if(v&1)for(let k=0;k<6;k++){const x=px+(d*(k*2+3)+k*13)%33,y=py+(d*(k+5)+k*17)%34,w=4+(d+k*3)%4;ctx.fillStyle='rgba(40,36,30,.35)';ctx.fillRect(x,y+w-2,w,2);ctx.fillStyle=k%3===0?'#a09a8c':k%3===1?'#8a857a':'#767573';ctx.fillRect(x,y,w,w-1)}}
+function drawVly2d(v,px,py,d){const [S2,N2]=VLY2C[G.stage];if(v&2)for(let k=0;k<15;k++){const a=(d*(k*3+5)+k*19)%38,b=(d*(k*7+2)+k*23)%38;if(k<5){ctx.fillStyle='rgba(95,70,48,.3)';ctx.fillRect(px+a*.8,py+b*.8,7+k,5+k%3)}else{ctx.fillStyle='rgba('+N2[k%3?0:1]+',.75)';ctx.fillRect(px+a,py+b,k%2?4:1.5,k%2?1.5:4)}}
+  if(v&1)for(let k=0;k<6;k++){const x=px+(d*(k*2+3)+k*13)%33,y=py+(d*(k+5)+k*17)%34,w=4+(d+k*3)%4;ctx.fillStyle='rgba(40,36,30,.35)';ctx.fillRect(x,y+w-2,w,2);ctx.fillStyle=S2[k%3];ctx.fillRect(x,y,w,w-1)}}
 function drawTiles(l,t,r,b){const V2=vly2d();
   const {map,ground,deco,biome}=G.w,tm=G.t,tide=tileBake?0:G.tide||0;
   for(let y=t;y<=b;y++)for(let x=l;x<=r;x++){

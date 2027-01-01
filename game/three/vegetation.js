@@ -130,7 +130,7 @@ function rootGeo(pts,r){const tub=QL?4:8,rad=QL?4:5,cv=new CatmullRomCurve3(pts)
 const MOSS={oak:.55,pine:.7,willow:.6,dead:.4,shroom:.6,cypress:.5,maple:.45,root:.5,thorn:.2,spire:0};
 const mossOf=(t,k=1)=>[mixc(t.grass[0],t.shrub[0],.45),(MOSS[t.tree]===undefined?.4:MOSS[t.tree])*k];
 /* foliage colours that stand out a little more than the bush colours alone (owner: the green must stand out) */
-const bushCols=t=>[mixc(mixc(t.shrub[0],t.canopy[2],.6),t.grass[0],.25),mixc(t.canopy[2],t.grass[0],.4),mixc(mixc(t.shrub[1],t.canopy[1],.55),t.grass[0],.2)];
+const bushCols=t=>t.bushes||[mixc(mixc(t.shrub[0],t.canopy[2],.6),t.grass[0],.25),mixc(t.canopy[2],t.grass[0],.4),mixc(mixc(t.shrub[1],t.canopy[1],.55),t.grass[0],.2)];
 
 /* ---- kits: (theme, variant) → parts ---- */
 const TREES={
@@ -178,6 +178,18 @@ const TREES={
   vfir:(t,v)=>{const H=[158,104,46][v],R=[33,24,14.5][v],b=[30,17,3][v],N=QL>1?[6,5,4][v]:QL?[9,7,5][v]:[14,11,7][v],s=v*13+5,p=[P(trunkGeo([5.6,3.7,1.6][v],.7,H*.82,{bend:.8,seed:s,seg:QL?6:10}),t.trunk,0,0,0,{sway:0})];
     if(!QL&&v<2)for(let i=0;i<5-v;i++){const a=i*2.3+v,y=7+i*(b-8)/(4-v);p.push(limb(.8,.2,5+4*hs(i,s),t.trunk,Math.cos(a)*2.4,y,Math.sin(a)*2.4,-Math.cos(a)*1.25,Math.sin(a)*1.25,{sway:0,seed:i}))}
     for(let i=0;i<N;i++){const u=i/(N-1),r=R*Math.pow(1-u*.93,.82)*(.84+.32*hs(i,s)),h=(H-b)/N*(QL>1?1.9:1.65);p.push(P(boughGeo(r,h*(1-.35*u),Math.round((v===2?6:8)-u*2.4)-(QL?2:0),s+i*3),i%4===3?t.canopy[(v+1)%3]:mixc(t.canopy[0],t.canopy[2],.25+.3*hs(i,s+2)+(v===2?.3:0)),Math.sin(i*2.1+v)*.7,b+u*(H-b)*.94,Math.cos(i*2.1+v)*.7,{sway:.12+u*.8,lit:-.1+u*.22+(v===2?.14:0)}))}
+    return p},
+  /* Z-354 step 5: the broad trees of the new land (oaks on Stage 1, maples on Stage 7), three ages: old and wide on forked limbs, grown, and young. The crown is lumps of leaves of uneven
+     size round a dome, with a gap on one side; each maple is mostly of one colour */
+  vleaf:(t,v)=>{const s=v*17+3,h=[40,28,12][v],R=[33,21,10][v],r0=[7.4,4.6,1.7][v],M=t.tree==='maple',A=t.canopy[v],c=M?[mixc(A,'#2a1a10',.18),A,mixc(A,t.canopy[2],.35)]:[mixc(t.canopy[0],t.canopy[1],.5),mixc(t.canopy[1],t.canopy[2],.5),mixc(t.canopy[2],t.grass[0],.28)],
+      tr=t.trunk,p=[P(trunkGeo(r0,r0*.62,h,{bend:[5,3,1.5][v],seed:s,flare:.8}),tr,0,0,0,{sway:0})],n=[7,5,3][v],L=[[R*.56,0,h+R*.62,0]],a0=hs(s)*6;
+    for(let i=0;i<n;i++){const a=a0+i/n*5.4,q=R*(.56+.16*hs(i,s)),r=R*(.38+.15*hs(i,s+1)),y=h+R*(.08+.34*hs(i,s+2));L.push([r,Math.cos(a)*q,y,Math.sin(a)*q]);if(v<2&&i%2===0)p.push(limb(r0*.42,r0*.16,q*1.15,tr,0,h*.72,0,-Math.cos(a)*.95,Math.sin(a)*.95,{seed:s+i,sway:.1}))}
+    if(v===0)for(let i=0;i<2;i++){const a=a0+1.2+i*3;L.push([R*.4,Math.cos(a)*R*.34,h+R*.86,Math.sin(a)*R*.34])}
+    return p.concat(crown(Object.assign({},t,{canopy:c}),s,L,{sy:.82,wob:.3,sway:[.7,.9,1.2][v]}))},
+  /* the cypresses of Stage 6: dark flames, three ages, their edge ragged with upright sprays */
+  vcyp:(t,v)=>{const H=[132,92,44][v],R=[11.5,9.5,6.2][v],N=QL>1?4:[8,6,4][v],s=v*11+4,p=[P(trunkGeo([3.8,3,1.5][v],[2.6,2,1][v],H*.2,{bend:0,seed:s}),t.trunk,0,0,0,{sway:0})];
+    for(let i=0;i<N;i++){const u=i/(N-1),r=R*(1.02-.18*Math.pow(1-u,3)-.82*Math.pow(u,1.7))*(.9+.2*hs(i,s)),y=H*(.13+.78*u),x=(hs(i,s+1)-.5)*R*.3,z=(hs(i,s+2)-.5)*R*.3,c=mixc(mixc(t.canopy[(i+v)%3],'#3a5a2a',.4),'#12241c',.14-.1*u),sy=H/N/r*1.3;
+      p.push(P(blob(r*(QL?1:.9),s+i,.16,2),c,x,y,z,{sy,sway:.15+u*.55,round:1,lit:-.08+.14*u}),...leaves(Math.round(r*2.6),r,x,y,z,[t.canopy[(i+1)%3],c],s+i*3,{flat:sy,size:r*.62,sway:.15+u*.55,low:-.9,lit:.02+.1*u}))}
     return p},
   fir:(t,v)=>{const p=[P(trunkGeo(3.2,1,74,{bend:.8,seed:v+2}),t.trunk,0,0,0,{sway:0})],b=16+v*4;for(let i=0;i<3;i++){const a=i*2.1+v*1.3;p.push(limb(.6,.2,5,t.trunk,Math.cos(a)*1.3,8+i*(b-10)/3,Math.sin(a)*1.3,-Math.cos(a)*1.2,Math.sin(a)*1.2,{sway:0,seed:i+3}))}
     for(let i=0;i<8;i++){const u=i/7;p.push(P(skirtGeo(13-u*10,12-u*3,v*7+i),t.canopy[(v+i)%3],0,b+i*(71-b)/8,0,{sway:.3+u*.6,ry:i*1.1,lit:-.1+u*.16}))}

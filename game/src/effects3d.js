@@ -30,8 +30,8 @@ const gfxNext=()=>setGfx(FX3.failed?'classic':GFX_MODES[(GFX_MODES.indexOf(FX3.e
 const coarseMQ=window.matchMedia?matchMedia('(pointer:coarse)'):null,coarsePointer=()=>!!(coarseMQ&&coarseMQ.matches);
 let voxFxSaved=store.get('dayrim-voxfx')==='enhanced';
 const voxFx=()=>voxFxSaved&&!coarsePointer()?'enhanced':'standard';
-/* Z-354: the new rock, ground and woods of Voxel (three/rich.js; Stage 2 so far), on unless it is switched off in Settings. DAYRIM_GFX.vly={...} tries other values */
-let newLand=store.get('dayrim-newland')!=='0';
+/* Z-354: the new rock, ground and woods of Voxel (three/rich.js; Stages 1, 2, 6 and 7 so far: VLY_ST), on unless it is switched off in Settings. DAYRIM_GFX.vly={...} tries other values */
+const VLY_ST=new Set([1,2,6,7]);let newLand=store.get('dayrim-newland')!=='0';
 function setNewLand(on){newLand=!!on;store.set('dayrim-newland',on?'1':'0');W3.w=null;W3.mk=0}
 function setVoxFx(v){voxFxSaved=v==='enhanced';store.set('dayrim-voxfx',voxFxSaved?'enhanced':'')}
 const hybridRays=()=>W3.opts.ray!==undefined?!!W3.opts.ray:voxFx()==='enhanced'&&!(VSV.on&&VX_SPD.noRay);
@@ -97,7 +97,7 @@ function w3Stage(){
   W3.props.clear();W3.veg=new Set(FX3.layer.vegKinds);
   // the stage picks its theme, plants, scattered extras and water; the safehouse and gate stay clear
   const pcs=look>1?null:pcScene(),avoid=[!G.relax&&G.safe&&{x:G.safe.x,y:G.safe.y,r:HAVEN.w/2+100,w:HAVEN.w/2+HAVEN.cor+6,h:HAVEN.d/2+HAVEN.cor+6},...towers().map(w=>({x:w.x,y:w.y,r:w.k==='castle'?WATCH.r+8:130})),bunkHere()&&{x:G.bk.x,y:G.bk.y,r:170,w:BUNK.w/2+12,h:BUNK.d/2+12},!G.relax&&G.gate&&{x:G.gate.x,y:G.gate.y,r:120},...benches().map(o=>({x:o.x,y:o.y,r:54})),...(pcs?pcs.avoid:[])].filter(Boolean),fire=look===1?OLD_FIRE:look?FIRE_LOOK[look-1]:fireLook();
-  W3.theme=FX3.layer.setStage({rich:newLand&&(W3.opts.vly||true),low/* a Warzone arena: solid land in it stays as low as its rim (land.js) */,hills:G.w.hills&&G.w.hills.length?((H)=>(x,y)=>hillsAt(H,x,y))(G.w.hills):null,...(pcs?{tops:pcs.tops,pieces:pcs.pieces,bugs:W3.opts.noBugs?[]:pcs.bugs}:null),empty:!!W3.opts.noBugs/* no fish either: tools/landscapes.py */,isle:G.w.isle,bld:G.w.bld,deckEW:deckWays(),map:viewMap(),ground:G.w.ground,fall:G.w.fall||null,bridges:G.w.bridges||null,river:G.w.river||null,MW,MH,T,chunks,edge:(look?BIOMES[STAGES[look-1].biome]:G.w.biome).w[2],stage:look||G.stage,story:!look&&!!G.story,ci:G.story?G.story.ci:0,own:!look&&pcOn(),props:look>1?G.w.props.concat((G.w.fires||[]).map(o=>({t:'lamp',x:o.x,y:o.y}))):pcs?G.w.props.filter(o=>o.t!=='shrub'||pcs.free(o.x,o.y)):G.w.props,posts:look>1?(G.w.posts||[]).filter(o=>!o.was):G.w.posts||[],benches:look>1?[]:benches(),fire:pcs?Object.assign({},fire,{lit:pcs.lit}):fire,avoid,biome:G.w.biome});
+  W3.theme=FX3.layer.setStage({rich:newLand&&!G.relax/* Relax is on Stage 1's map and keeps the land it had (the owner) */&&(W3.opts.vly||true),low/* a Warzone arena: solid land in it stays as low as its rim (land.js) */,hills:G.w.hills&&G.w.hills.length?((H)=>(x,y)=>hillsAt(H,x,y))(G.w.hills):null,...(pcs?{tops:pcs.tops,pieces:pcs.pieces,bugs:W3.opts.noBugs?[]:pcs.bugs}:null),empty:!!W3.opts.noBugs/* no fish either: tools/landscapes.py */,isle:G.w.isle,bld:G.w.bld,deckEW:deckWays(),map:viewMap(),ground:G.w.ground,fall:G.w.fall||null,bridges:G.w.bridges||null,river:G.w.river||null,MW,MH,T,chunks,edge:(look?BIOMES[STAGES[look-1].biome]:G.w.biome).w[2],stage:look||G.stage,story:!look&&!!G.story,ci:G.story?G.story.ci:0,own:!look&&pcOn(),props:look>1?G.w.props.concat((G.w.fires||[]).map(o=>({t:'lamp',x:o.x,y:o.y}))):pcs?G.w.props.filter(o=>o.t!=='shrub'||pcs.free(o.x,o.y)):G.w.props,posts:look>1?(G.w.posts||[]).filter(o=>!o.was):G.w.posts||[],benches:look>1?[]:benches(),fire:pcs?Object.assign({},fire,{lit:pcs.lit}):fire,avoid,biome:G.w.biome});
   W3.w=G.w;W3.look=look;
 }
 
@@ -321,7 +321,7 @@ function setVoxLvl(v){voxLvlSaved=v;store.set('dayrim-voxlvl',v==='auto'?'':v);c
 function vxStepDown(far){
   if(hybridRays()&&VSV.on){VX_SPD.noRay=true;vxSpeedReset();G.banner={t:3,a:'Lighter picture, for speed',b:'Enhanced is back after the match'};return}/* a fight has to run smoothly */
   if(hybridRays()){vxSpeedReset();if(!VX_SPD.rayTip&&G&&G.mode==='play'){VX_SPD.rayTip=true;G.banner={t:4,a:'Enhanced voxel is slow here',b:'Choose Voxel: Standard in Settings for speed'}}return}
-  if(!VX_SPD.light&&(VX_SPD.cut||0)<VX_CUTS.length){const c=VX_SPD.cut||0;VX_SPD.cut=far?VX_CUTS.length:c<4?newLand&&G.stage===2?c+2:5:c+1;/* the first four go two at a time; other stages have none of them */if(VX_SPD.cut>VX_CUTS.indexOf('fg'))VX_SPD.noFg=true;vxSpeedReset();return}
+  if(!VX_SPD.light&&(VX_SPD.cut||0)<VX_CUTS.length){const c=VX_SPD.cut||0;VX_SPD.cut=far?VX_CUTS.length:c<4?newLand&&VLY_ST.has(G.stage)&&!G.story&&!G.relax?c+2:5:c+1;/* the first four go two at a time; other stages have none of them */if(VX_SPD.cut>VX_CUTS.indexOf('fg'))VX_SPD.noFg=true;vxSpeedReset();return}
   if(!VX_SPD.light&&!VX_SPD.plain&&vxRes()>1){VX_SPD.plain=true;store.set('dayrim-voxres','1');vxSpeedReset();return}
   if(!VX_SPD.light){VX_SPD.light=true;store.set('dayrim-voxlite','1');FX3.layer.setVoxel(true,true);vxSpeedReset();if(G&&G.mode==='play')G.banner={t:3,a:'Voxel view',b:'Lighter scenery, for speed on this device'};return}
   if(!VX_SPD.low){VX_SPD.low=true;store.set('dayrim-voxlow','1');vxSpeedReset();return}
