@@ -245,7 +245,7 @@ function renderStoryPanel(){
   const g=$('stgo');if(g)g.onclick=()=>start(pickC,0,null,0);
   const nw=$('stnew');if(nw)nw.onclick=()=>{if(!storyWipe){storyWipe=true;renderStoryPanel();return}storyWipe=false;const a=storyRead();delete a[storyTab];try{localStorage.setItem(STORY_KEY,JSON.stringify(a))}catch(e){}renderStoryPanel()};
 }
-/* The changelog is the project's CHANGELOG.md, turned into simple headings and lists */
+/* The changelog is the project's CHANGELOG.md, turned into simple headings and lists. It is a script in assets/ that is loaded the first time its screen is opened */
 function changelogHtml(md){
   const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1');let out='',ul=false;const close=()=>{if(ul){out+='</ul>';ul=false}};
   for(const raw of md.split('\n')){const l=raw.trim();if(!l||l.startsWith('# ')||l.startsWith('Versions follow'))continue;
@@ -256,7 +256,9 @@ function changelogHtml(md){
     else{close();out+='<p>'+inl(l)+'</p>'}}
   close();return out;
 }
-function renderChangelog(){modeOpen=null;modePanel('<div class="mp-head"><button class="ghost mp-back" type="button">‹ Back</button><h2>Changelog</h2></div><p class="mp-kick">Dayrim v'+esc(GAME_VERSION)+'</p><div class="mp-log">'+changelogHtml(CHANGELOG_MD)+'</div>')}
+function renderChangelog(){modeOpen=null;modePanel('<div class="mp-head"><button class="ghost mp-back" type="button">‹ Back</button><h2>Changelog</h2></div><p class="mp-kick">Dayrim v'+esc(GAME_VERSION)+'</p><div class="mp-log" aria-live="polite"></div>');
+  const box=document.querySelector('.mp-log'),show=()=>{if(box&&box.isConnected)box.innerHTML=changelogHtml(window.DAYRIM_CHANGELOG)},bad=()=>{if(box&&box.isConnected)box.innerHTML='<p>The changelog could not be loaded. Check your connection, then open it again.</p>'};if(window.DAYRIM_CHANGELOG){show();return}
+  if(box)box.innerHTML='<p>Loading…</p>';const s=document.createElement('script');s.src=CHANGELOG_URL;s.onload=()=>{s.remove();window.DAYRIM_CHANGELOG?show():bad()};s.onerror=()=>{s.remove();bad()};document.head.append(s)}
 /* Credits (owner request 2026-12-26). Songs and sounds: name, maker, where from */
 const CREDITS={since:'5 November 2026',cc0:'https://creativecommons.org/share-your-work/public-domain/cc0/',used:[
   ['Reaching Mid-dream','Rosko Vair','https://roskovair.itch.io/cinematic-piano-bgm'],

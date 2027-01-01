@@ -33,7 +33,7 @@ cd game/server && npm start          # Run locally on port 8080.
     - Record real numbers (test counts, bot results, playtests) with a date. Never mark something as tested or played if it wasn't.
     - If you work on something that isn't in `docs/TASKS.md`, add a row for it.
     - Keep the newest progress snapshot in `docs/TASKS.md` current: what landed (with row IDs), the latest test counts with a date, warnings, and **Next work**. Keep HANDOFF.md's "Open work" list in step with it.
-    - `game/dayrim.html` embeds `CHANGELOG.md`, so run `python3 game/tools/build.py` after the last changelog edit and commit the result, or CI fails and the dev deploy does not run.
+    - `game/assets/changelog.*.js` is made from `CHANGELOG.md`, and `game/dayrim.html` links to it, so run `python3 game/tools/build.py` after the last changelog edit and commit the result, or CI fails and the dev deploy does not run.
 
 ## Style
 

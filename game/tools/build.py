@@ -144,7 +144,7 @@ def perk_art():
         if s.exists():a|={'sheet':asset(s.with_suffix('.png'),'perk-sheet-'+i),'fx2':json.loads(s.read_text())}
     return out
 data+='const PERK_ART='+J(perk_art())+';\n'
-# The smooth Falcon EX, Pixie and June (2026-12-31, models/smooth, sprites/smooth, three/smooth and src/smooth.js): a picture, a model, the list of moves and the buttons of
+# The smooth Falcon EX, Pixie, June, Ivy and Selene (2026-12-31 and 2027-01-02, models/smooth, sprites/smooth, three/smooth and src/smooth.js): a picture, a model, the list of moves and the buttons of
 # each. Their sounds are mostly the game's own, taken out of the .snd files above; the ones only they have (sounds/smooth) get a .snd file a hero. The inline page has none of it
 def smooth_art():
     if INLINE:return {}
@@ -153,14 +153,19 @@ def smooth_art():
     for c in buttons['casts']:
         for g in c['groups']:g['buttons']=[b for b in g['buttons'] if b['id']!='Ultra']
         if c['berserk']['main']['Ability']=='Ultra':c['berserk']['main']['Ability']=c['main']['Ability']
+    buttons.pop('about',None)
     out={'buttons':buttons,'moves':{},'pic':{},'face':{},'model':{},'snd':{},'match':{}}
     # the bodies for a match (three/fighter.js), for those whose small model is here
     for k,m in load('smooth-match.json').items():
         if k=='about' or not (d/m['small']).exists():continue
         for v in m['moves'].values():v.pop('say',None);v.pop('isNew',None)
         out['match'][k]=m;out['model'][m['small']]=asset(d/m['small'],m['small'][:-4])
-    for k,f in (('falcon-ex','smooth-falcon-ex'),('mirror-jester','smooth-pixie'),('june-ranger','smooth-june')):
-        m=out['moves'][k]=load(f+'.moves.json');out['pic'][k]=asset(root/'sprites'/'smooth'/(k+'.jpg'),'smooth-'+k);out['pic'][k+'-berserk']=asset(root/'sprites'/'smooth'/(k+'-berserk.jpg'),'smooth-'+k+'-berserk');out['face'][k]=asset(root/'sprites'/'smooth'/(k+'-face.webp'),'smooth-face-'+k);out['model'][f+'.glb']=asset(d/(f+'.glb'),f)
+    for k,f in (('falcon-ex','smooth-falcon-ex'),('mirror-jester','smooth-pixie'),('june-ranger','smooth-june'),('ivy','smooth-ivy'),('selene','smooth-selene')):
+        m=out['moves'][k]=load(f+'.moves.json');out['pic'][k]=asset(root/'sprites'/'smooth'/(k+'.jpg'),'smooth-'+k);out['pic'][k+'-berserk']=asset(root/'sprites'/'smooth'/(k+'-berserk.jpg'),'smooth-'+k+'-berserk');face=root/'sprites'/'smooth'/(k+'-face.webp');out['face'].update({k:asset(face,'smooth-face-'+k)} if face.exists() else {});out['model'][f+'.glb']=asset(d/(f+'.glb'),f)
+        # notes from whoever made the figures, which nothing in the game reads: left out, or the page grows past a megabyte
+        for x in ('about','soundsFrom','facing','hero','name','file'):m.pop(x,None)
+        for v in m['moves'].values():
+            for x in ('say','game'):v.pop(x,None)
         files=sorted({x for l in m['sounds'].values() for x in l if x in at});own=[x for x in files if at[x].startswith(('sounds/smooth/','sounds/clay/'))];body=b''
         for x in own:b=(root/at[x]).read_bytes();out['snd'][x]=[k,len(body),len(b)];body+=b
         fn=f'snd-smooth-{k}.{hashlib.sha1(body).hexdigest()[:10]}.snd';used.add(fn);t=out_dir/fn
@@ -219,10 +224,16 @@ def animal_looks():
     return d
 data+='const BEAST_LOOKS='+J(animal_looks()).replace('<','\\u003c')+';\n'
 data+='const THREE_WORLD_URL='+J(asset(root/'vendor'/'three-world.js','three-world'))+';\n'
-# The modes screen shows the version and the changelog, both read from the repository root
+# The modes screen shows the version and the changelog, both read from the repository root. The changelog is a script of its own, fetched when its screen is opened
+# (renderChangelog): it grows with every task, and the page has to stay under a megabyte. A script, because a page opened as a file may not fetch
 repo=root.parent
 data+='const GAME_VERSION='+J((repo/'VERSION').read_text().strip())+';\n'
-data+='const CHANGELOG_MD='+J((repo/'CHANGELOG.md').read_text())+';\n'
+def changelog_js():
+    b=('window.DAYRIM_CHANGELOG='+J((repo/'CHANGELOG.md').read_text()).replace('<','\\u003c')+';\n').encode()
+    if INLINE:return 'data:text/javascript;base64,'+base64.b64encode(b).decode()
+    fn=f'changelog.{hashlib.sha1(b).hexdigest()[:10]}.js';used.add(fn)
+    if not (out_dir/fn).exists():(out_dir/fn).write_bytes(b)
+    return 'assets/'+fn
 # The downloads (src/pack.js): every file, its bytes and the size it belongs to: a Low, b Medium, c High, x explore mode and the clay screen
 def pack_list():
     if INLINE:return ''
@@ -235,6 +246,8 @@ def pack_list():
     if not (out_dir/fn).exists():(out_dir/fn).write_bytes(b)
     return 'assets/'+fn
 data+='const PACK_URL='+J(pack_list())+';\n'
+# after the list: a new line in the changelog must not make everybody's download count as old
+data+='const CHANGELOG_URL='+J(changelog_js())+';\n'
 js=data+(root/'sounds'/'dayrim-voices.js').read_text()+'\n'+''.join((root/'src'/f).read_text()+'\n' for f in ['rig.js','kits.js','game.js','versus.js','pieces.js','perks.js','render.js','weather.js','guide.js','bigmap.js','monsters.js','story-map.js','story-data.js','story.js','net.js','effects3d.js','houses.js','pov.js','povhud.js','abguide.js','select.js','smooth.js','relax.js','clay.js','claymoves.js','explore.js','pack.js','settings.js','phonepick.js','views.js','arena.js','vslobby.js','homeapp.js','armory.js','perkshow.js','kitshow.js','ui.js'])
 page=(root/'src/page.html').read_text()
 assert '/*GAME*/' in page

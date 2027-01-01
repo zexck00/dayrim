@@ -6,7 +6,8 @@ import * as THREE from '../vendor/three.module.js';
 import {SmoothStage} from '../three/smooth/smooth-stage.js';
 import {smoothModel} from '../three/smooth/smooth-model.js';
 const PX=216,SS=4,LOOK={'falcon-ex':{file:'smooth-falcon-ex',yaw:-16,up:-9,at:[0,.26,0],tall:.96,mid:'#8a1f30',far:'#3f0c18'},'mirror-jester':{file:'smooth-pixie',yaw:-14,up:2,at:[0,.31,0],tall:1,mid:'#7a3a86',far:'#331440'},
-  'june-ranger':{file:'smooth-june',yaw:-16,up:2,at:[0,.27,0],tall:.98,mid:'#3f7a50',far:'#16332a'}};
+  'june-ranger':{file:'smooth-june',yaw:-16,up:2,at:[0,.27,0],tall:.98,mid:'#3f7a50',far:'#16332a'},
+  ivy:{file:'smooth-ivy',yaw:-16,up:2,at:[0,.3,0],tall:1.06,mid:'#6a7a34',far:'#232c14'},selene:{file:'smooth-selene',yaw:-14,up:2,at:[0,.34,0],tall:1.12,mid:'#5a3f92',far:'#1c1238'}};
 const get=(f,k)=>fetch('../models/smooth/'+f).then(r=>{if(!r.ok)throw new Error(f);return r[k]()}),lists={};for(const h in LOOK)lists[h]=await get(LOOK[h].file+'.moves.json','json');
 const buttons=await get('smooth-buttons.json','json'),R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(PX*SS,PX*SS);R.setClearColor(0,0);
 window.make=async(h,o)=>{const L={...LOOK[h],...o},S=new SmoothStage(THREE,{load:async f=>smoothModel(THREE,await get(f,'arrayBuffer')).gltf(),lists,buttons,still:true});await S.open(h);S.size(PX,PX);for(let i=0;i<12;i++)S.update(.05);

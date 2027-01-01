@@ -16,7 +16,7 @@ if __name__=='__main__':
             time.sleep(.5)
             if p.ev('window.READY')==1:break
         else:sys.exit('the page did not start: '+str(p.ev('document.body.innerText')))
-        for i in sys.argv[1:] or ('falcon-ex','mirror-jester','june-ranger'):
+        for i in sys.argv[1:] or ('falcon-ex','mirror-jester','june-ranger','ivy','selene'):
             p.ev("window.OUT=0;make('%s').then(v=>{OUT=v},e=>{OUT='x'+e.stack});0"%i)
             for _ in range(80):
                 time.sleep(.25);u=p.ev('window.OUT')

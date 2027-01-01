@@ -597,7 +597,7 @@ function vxMarksScan(){const now=G.t;for(const f of G.fx){if(VX_FXSEEN.has(f))co
     if(!k)continue;const key=k+(f.x/20|0)+','+(f.y/20|0),t=VX_MARKED.get(key);if(t!==undefined&&now-t<1)continue;VX_MARKED.set(key,now);vxMark(k,f.x,f.y,r)}
   if(VX_MARKED.size>200)for(const [k,t] of VX_MARKED)if(now-t>2)VX_MARKED.delete(k)}
 /* a footprint on every step on soft ground, left and right: snow when it has settled, mud when wet, else sandy paths */
-function vxFootMark(p){const s=strideOf(p);if(!s.step||!p.moving||p.dashT>0||!G.w||!G.w.ground||(typeof jumpOf==='function'&&jumpOf(p)>=0))return;
+function vxFootMark(p){const s=strideOf(p);if(!s.step||smGlides(p)||!p.moving||p.dashT>0||!G.w||!G.w.ground||(typeof jumpOf==='function'&&jumpOf(p)>=0))return;
   const tx=p.x/T|0,ty=p.y/T|0,gk=G.w.ground[ty*MW+tx]||0;if(gk===2||gk===3||gk===4||wall(tx,ty))return;const k=WV.snow>.35?'snow':WV.wet>.45?'mud':gk===1?'sand':null;if(!k)return;
   const a=p.moveA||0,n=VX_MARK.length;vxMark('foot',p.x+Math.sin(a)*4*s.side,p.y-Math.cos(a)*4*s.side,k==='snow'?1.2:1,a);/* 21.19: vxMark adds nothing when the speed check has cut the marks (or with Reduced motion); a full list stays as long, so look at the last one's time */const m=VX_MARK[VX_MARK.length-1];if(m&&(VX_MARK.length>n||m.t===G.t&&m.k==='foot'))m.g=k}
 function vxMarks(){if(!W3.f||!W3.f.iso)return;vxMarksScan();if(!VX_MARK.length)return;const g=W3.uctx,now=G.t;g.save();
@@ -699,7 +699,7 @@ function vxPushHero1(p){const h=povActor(p,vxHeroOf(p));W3.heroes.push(h);vlyFly
   {const on=p.dashT>0,was=VX_DASHED.get(p);if(on!==!!was){VX_DASHED.set(p,on);const a=Math.atan2(p.dashY||0,p.dashX||0)+Math.PI;if(on||was)vxPuff(p.x,p.y,a,on?9:6,on?1.3:1)}
    if(on&&!reduced&&!h.fp&&!wolfForm(p)){const u=1-p.dashT/DASH.t;for(let i=1;i<=3;i++){const ds=i*20*(1-u*.6);W3.heroes.push(vxCopy(h,'ghost'+i,{x:p.x-p.dashX*ds,y:p.y-p.dashY*ds,dash:Math.max(0,u-i*.1),ghost:.42/i}))}
      const col=HEX(spellCol(p.char,'orb'));for(let i=0;i<5;i++){const s=(i-2)*7,d=20+((i*37)%23);vxLine(p.x-p.dashX*d-p.dashY*s,p.y-p.dashY*d+p.dashX*s,14+i%3*13,p.dashX,p.dashY,6,6,2.6*(1-u)+.6,.6,i%2?0xffffff:col,1)}}}
-  {const s=strideOf(p);if(s.step&&p.sprint&&p.moving&&!(p.dashT>0)){const a=(p.moveA||0);vxPuff(p.x-Math.cos(a)*8+Math.sin(a)*4*s.side,p.y-Math.sin(a)*8-Math.cos(a)*4*s.side,a+Math.PI,3+runTier(p),.7+.15*runTier(p))}s.step=0}
+  {const s=strideOf(p);if(s.step&&p.sprint&&p.moving&&!(p.dashT>0)&&!smGlides(p)){const a=(p.moveA||0);vxPuff(p.x-Math.cos(a)*8+Math.sin(a)*4*s.side,p.y-Math.sin(a)*8-Math.cos(a)*4*s.side,a+Math.PI,3+runTier(p),.7+.15*runTier(p))}s.step=0}
 if(p.beam)vxSmall(null,()=>vxBeamFx(p));if(!vxOnLadder(p))vxSmall(p,()=>{vxAttackFx(p);vxStatus(p);if(!(p.deadT>0)){const f=p.face||0;vxChargeFx(p,f,Math.cos(f),Math.sin(f))}});
   if(p.lungeT>0&&!reduced){const a=p.lungeA||0;for(let i=1;i<=3;i++)W3.heroes.push(vxCopy(h,'ghost'+i,{x:p.x-Math.cos(a)*i*14,y:p.y-Math.sin(a)*i*14,anim:'attack',q:.5,act:h.act===null?null:'hit',u:.3,ghost:.3/i}))}}
 /* Block bodies face the way they walk (legs and arms stride that way) and turn to the aim only while they attack, charge,
@@ -1005,13 +1005,13 @@ function vxPuffs(x,y,r,n,col,glow,speed,rise,size){if(reduced)n=Math.ceil(n/2);f
 /* Stage hazards stand up as blocks over their flat 2D area: toxin and spore clouds drift and rise, burning ground
    flickers with flames, pools bubble; they shrink away as the hazard runs out */
 /* A black void floor sunk into the ground over a circle: dark tiles with a few violet glints, faded by o (0 to 1) */
-function vxVoidFloor(x,y,R,o){if(R<4||o<=0)return;const sp=clamp(R/8,7,22),n=Math.ceil(R/sp),s=sp*1.08,lift=o*1.2-.2;
-  for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const dx=(i+(j&1)*.5)*sp,dy=j*sp*.87;if(Math.hypot(dx,dy)>R-sp*.45)continue;const v=vxFr(Math.sin(i*12.9+j*78.2)*437.5);vxB(x+dx,y+dy,lift-s,s,v>.9?0x5a2aa8:v>.5?0x0b0614:0x1a0c30,v>.9?1:0)}}
+function vxVoidFloor(x,y,R,o,own){if(R<4||o<=0)return;const sp=clamp(R/8,7,22),n=Math.ceil(R/sp),s=sp*1.08,lift=o*1.2-.2;
+  for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const dx=(i+(j&1)*.5)*sp,dy=j*sp*.87;if(Math.hypot(dx,dy)>R-sp*.45)continue;const v=vxFr(Math.sin(i*12.9+j*78.2)*437.5);vxB(x+dx,y+dy,lift-s,s,v>.9?own?0xa04bff:0x5a2aa8:v>.5?own?0x1a0938:0x0b0614:own?0x2b0f66:0x1a0c30,v>.9?1:0)}}
 /* Poison pools (the Toxin Alchemist's flasks and special) and casters' curse zones are a puddle of blocks over the exact circle that
    hurts (tickHazards: within r of the centre): a rippling surface sunk into the ground, a crusted rim, bubbles and a little fume.
    They grow in when they land and shrink away as they run out. vxHazard returns true when it has drawn the whole hazard. */
-const VX_POOLS=()=>[KIT.toxic.col,'120,90,200'],VX_BORN=new WeakMap();
-function vxPool(h,q){const t=G.t,col=rgbHex(h.col),sh=(c,k)=>((Math.min(255,((c>>16)&255)*k)|0)<<16)|((Math.min(255,((c>>8)&255)*k)|0)<<8)|(Math.min(255,(c&255)*k)|0),dark=sh(col,.42),deep=sh(col,.62),lite=sh(col,1.35);
+const VX_POOLS=()=>[KIT.toxic.col,BERSERK.who['Toxin Alchemist'].hue.own,'120,90,200'],VX_BORN=new WeakMap();
+function vxPool(h,q){const t=G.t,col=rgbHex(h.col),sh=(c,k)=>((Math.min(255,((c>>16)&255)*k)|0)<<16)|((Math.min(255,((c>>8)&255)*k)|0)<<8)|(Math.min(255,(c&255)*k)|0),bz=h.col===BERSERK.who['Toxin Alchemist'].hue.own,dark=bz?0x8a4a18:sh(col,.42),deep=sh(col,.62),lite=bz?0xd8ff7a:sh(col,1.35);
   if(!VX_BORN.has(h))VX_BORN.set(h,t);const grow=clamp((t-VX_BORN.get(h))/.28,0,1),R=(h.r||40)*Math.sqrt(grow)*(.55+.45*q),sp=clamp((h.r||40)/9,8,24),n=Math.ceil(R/sp);
   for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const x=(i+(j&1)*.5)*sp,y=j*sp*.87,d=Math.hypot(x,y);if(d>R-sp*.45)continue;const v=vxFr(Math.sin(i*12.9+j*78.2+(h.x|0))*437.5),w=reduced?0:Math.sin(t*2.4+x*.06+y*.05)*.5,s=sp*1.08;
     vxB(h.x+x,h.y+y,1.1+w-s,s,v>.86?lite:v>.45?col:deep,v>.7?1:0)}
@@ -1019,7 +1019,7 @@ function vxPool(h,q){const t=G.t,col=rgbHex(h.col),sh=(c,k)=>((Math.min(255,((c>
   if(reduced)return;const nb=Math.round(clamp(R/9,3,20));for(let i=0;i<nb;i++){const u=vxFr(t*(.6+vxFr(i*.37)*.5)+i/nb),a=i*2.4+(h.x|0),d=R*.8*Math.sqrt(vxFr(i*.618+.3)),x=h.x+Math.cos(a)*d,y=h.y+Math.sin(a)*d;
     if(u<.8)vxB(x,y,1+u*6,(2+u*3.4)*q,u>.6?lite:col,1);else{const k=(u-.8)/.2;for(let r=0;r<6;r++){const b=r*TAU/6;vxB(x+Math.cos(b)*(3+k*7),y+Math.sin(b)*(3+k*7),1.4,1.8*(1-k)+.3,lite,1)}}}
   const nf=Math.round(clamp(R/22,2,9));for(let i=0;i<nf;i++){const u=vxFr(t*.3+i/nf),a=i*2.4+t*.2,d=R*.6*Math.sqrt(vxFr(i*.5+.1));vxB(h.x+Math.cos(a)*d,h.y+Math.sin(a)*d,4+u*30,(6+i%3*2)*(1-u*.7)*q,i%2?deep:dark,0)}}
-function vxHazard(h){const q=(h.k==='corruption'||h.kind==='corruption')?1:clamp(h.t/1.2,0,1),t=G.t,R=h.r||40;if(q<=0)return false;
+function vxHazard(h){if(h.fan)return true;/* bzPours */const q=(h.k==='corruption'||h.kind==='corruption')?1:clamp(h.t/1.2,0,1),t=G.t,R=h.r||40;if(q<=0)return false;
   if(h.k==='corruption'||h.kind==='corruption'){const old=h.col;h.col='90,45,115';vxPool(h,q);h.col=old;return true}
   if(!h.fire&&VX_POOLS().includes(h.col)){vxPool(h,q);return true}
   if(h.fire&&vxFl()){vxFlames(h.x,h.y,R,Math.round(clamp(R/9,4,16)),clamp(R*.42,22,46)*(.25+.75*q),'inferno');return false}
@@ -1413,14 +1413,14 @@ function vxSigFx(f,q,al){const fl=VXU?0:vxFloor(f.x===undefined?f.x0:f.x,f.y===u
   /* The void grounds of the Voidwalker and the Void Empress you play (they were flat): a black floor sunk into the ground over the
      circle the rules use, an edge of light, and motes pulled in. voidarea is the quick attack, voidpop a shot's push, voidbolt a
      strike of Void Field, voidfield the field that holds enemies. */
-  if(k==='voidarea'){const R=f.r*Math.min(1,.4+q*2),col=VXC(f.tier>=3?'255,90,140':f.tier===2?'200,120,255':'150,110,255');vxVoidFloor(f.x,f.y,R,al);
+  if(k==='voidarea'){const R=f.r*Math.min(1,.4+q*2),col=VXC(f.c||(f.tier>=3?'255,90,140':f.tier===2?'200,120,255':'150,110,255'));vxVoidFloor(f.x,f.y,R,al,f.c);
     const m=Math.max(16,Math.round(TAU*R/8));for(let i=0;i<m;i++){const a=i*TAU/m;vxB(f.x+Math.cos(a)*R,f.y+Math.sin(a)*R,.4,(i%4?4:5.6)*al+1,i%4?col:0xffffff,1)}
     for(let i=0;i<12;i++){const a=i/12*TAU+q*4,rr=R*(1-q*.7);vxB(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr,6+Math.sin(q*9+i)*4,2.6*al+.4,0xe6d2ff,1)}return true}
-  if(k==='voidpop'){const R=f.r*(.5+q*.6),m=Math.max(12,Math.round(TAU*R/7));vxVoidFloor(f.x,f.y,R*.5,al);for(let i=0;i<m;i++){const a=i*TAU/m;vxB(f.x+Math.cos(a)*R,f.y+Math.sin(a)*R,.4+q*5,2.6*al+.4,i%3?0xb478ff:0xe6d2ff,1)}return true}
-  if(k==='voidbolt'){const u=Math.min(1,q*1.6),x0=f.x0,y0=f.y0+30,x1=f.x1,y1=f.y1+26,x=x0+(x1-x0)*u,y=y0+(y1-y0)*u,z=52-u*26;vxDots(x0,y0,52,x,y,z,7,2.6*al+.6,0xb478ff);
+  if(k==='voidpop'){const R=f.r*(.5+q*.6),m=Math.max(12,Math.round(TAU*R/7));vxVoidFloor(f.x,f.y,R*.5,al,f.c);for(let i=0;i<m;i++){const a=i*TAU/m;vxB(f.x+Math.cos(a)*R,f.y+Math.sin(a)*R,.4+q*5,2.6*al+.4,i%3?f.c?rgbHex(f.c):0xb478ff:0xe6d2ff,1)}return true}
+  if(k==='voidbolt'){const u=Math.min(1,q*1.6),x0=f.x0,y0=f.y0+30,x1=f.x1,y1=f.y1+26,x=x0+(x1-x0)*u,y=y0+(y1-y0)*u,z=52-u*26;vxDots(x0,y0,52,x,y,z,7,2.6*al+.6,f.c?rgbHex(f.c):0xb478ff);
     vxB(x,y,z-4,8,0x9a50f8,1);vxB(x,y,z-2,4,0xf4e4ff,1);for(let i=0;i<6;i++){const a=i*TAU/6+G.t*8;vxB(x+Math.cos(a)*6.5,y+Math.sin(a)*6.5,z-1+Math.sin(a)*3,2.6,i%2?0xe0c0ff:0x5a20b0,1)}return true}
-  if(k==='voidfield'){const R=f.r*Math.min(1,q*f.m*3),fade=Math.min(1,f.t*2);vxVoidFloor(f.x,f.y,R,fade);
-    for(let j=0;j<3;j++){const a0=G.t*(1.2+j*.5)+j*2,r=R*(1-j*.12),m=Math.round(TAU*r/9*3.6/TAU);for(let i=0;i<m;i++){const a=a0+3.6*i/m;vxB(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r,.6+j*1.5,(j?3:4)*fade+.4,j?0x9a5af0:0xdcb4ff,1)}}
+  if(k==='voidfield'){const R=f.r*Math.min(1,q*f.m*3),fade=Math.min(1,f.t*2);vxVoidFloor(f.x,f.y,R,fade,f.c);
+    for(let j=0;j<3;j++){const a0=G.t*(1.2+j*.5)+j*2,r=R*(1-j*.12),m=Math.round(TAU*r/9*3.6/TAU);for(let i=0;i<m;i++){const a=a0+3.6*i/m;vxB(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r,.6+j*1.5,(j?3:4)*fade+.4,f.c?j?rgbHex(f.c):0xe3c4ff:j?0x9a5af0:0xdcb4ff,1)}}
     if(!reduced)for(let i=0;i<18;i++){const u=vxFr(G.t*.5+i/18),an=i*2.4+G.t*(1.5+u*2),rr=R*(1-u)*.9;vxB(f.x+Math.cos(an)*rr,f.y+Math.sin(an)*rr,u*50,3*(1-u)+.8,i%3?0x6a3ad8:0xc080ff,1)}return true}
   if(k==='timefield'){const R=f.r*Math.min(1,q*2.5);vxTimeWall(f.x,f.y,R,0x70ddff);return false}
   return false}

@@ -1,0 +1,1294 @@
+{
+ "hero": "Selene, the Void Empress",
+ "name": "Selene",
+ "file": "smooth-selene.glb",
+ "height": 1.8,
+ "facing": "+z",
+ "about": "Times are seconds from the start of the clip. gain 1 is the file as it is, chance = how often, once = only the first time round. hit = the moment the blow counts. blow = the parts of a click attack, as HIT in the moves.js of the game, with one second for the whole blow. game = the move in the files of the game that this clip follows. A clip never moves her over the ground: speed is metres a second for walking, running and gliding, dash says when a dodge covers ground (dashSide 1 = to her left, -1 = to her right), air and rise say when and how high (metres) the game should lift her. rage on a sound = only in berserk, when her ghost is there. Her ghost is part of the model too: bones ghost, gbody, gmouth and gtail0 to gtail3; it is there in berserk only, and every clip moves it. turns = how far the change to berserk is (0 to 1) at which second. In berserk she floats 0.34 m above the ground: the game lifts her, the clips do not. SuddenDeath: dive = the holes fall into the ground, pool = from when to when it is there and how wide (metres from her), at its end everything in it dies. The four black holes are part of the model: bones hole0 to hole3, with their rings on hole0ring to hole3ring. In the attacks they leave her and come back by themselves. area = from when to when the floor is open and how wide (metres across), at = where its middle is. back = when the holes are back beside her. fear = seconds. field = from when to when the Void Field stands and how wide (metres from her). merge = when the four are one, lands = where it comes down. star = when a star shines, when she takes it and when it is gone. seat = when she sits on nothing. hover = how high she floats while she sits.",
+ "blow": {
+  "land": 0.14,
+  "end": 0.42,
+  "rest": 0.62
+ },
+ "held": {
+  "blue": "AreaBlue",
+  "green": "AreaGreen",
+  "red": "AreaRed"
+ },
+ "stance": "VoidStance",
+ "sounds": {
+  "berserk_turn": [
+   "selene_berserk_turn.mp3"
+  ],
+  "calm": [
+   "selene_calm_1.mp3"
+  ],
+  "death_pool": [
+   "selene_death_pool_1.mp3"
+  ],
+  "death_close": [
+   "selene_death_close_1.mp3"
+  ],
+  "ghost_bite": [
+   "selene_ghost_bite_1.mp3",
+   "selene_ghost_bite_2.mp3",
+   "selene_ghost_bite_3.mp3"
+  ],
+  "ghost_howl": [
+   "selene_ghost_howl_1.mp3",
+   "selene_ghost_howl_2.mp3"
+  ],
+  "ghost_hum": [
+   "selene_ghost_hum_1.mp3",
+   "selene_ghost_hum_2.mp3"
+  ],
+  "glide": [
+   "selene_glide_1.mp3",
+   "selene_glide_2.mp3",
+   "selene_glide_3.mp3"
+  ],
+  "gather": [
+   "selene_gather_1.mp3",
+   "selene_gather_2.mp3"
+  ],
+  "rift": [
+   "selene_rift_1.mp3",
+   "selene_rift_2.mp3",
+   "selene_rift_3.mp3"
+  ],
+  "implode": [
+   "selene_implode_1.mp3"
+  ],
+  "field": [
+   "selene_field_1.mp3"
+  ],
+  "horizon": [
+   "selene_horizon_1.mp3"
+  ],
+  "snack": [
+   "selene_snack_1.mp3"
+  ],
+  "star": [
+   "selene_star_1.mp3"
+  ],
+  "burst": [
+   "orb_burst_1.mp3",
+   "orb_burst_2.mp3",
+   "orb_burst_3.mp3"
+  ],
+  "cast": [
+   "orb_cast_1.mp3",
+   "orb_cast_2.mp3",
+   "orb_cast_3.mp3"
+  ],
+  "bolt": [
+   "orb_magic_bolt_1.mp3",
+   "orb_magic_bolt_2.mp3",
+   "orb_magic_bolt_3.mp3"
+  ],
+  "draw": [
+   "orb_draw_1.mp3",
+   "orb_draw_2.mp3",
+   "orb_draw_3.mp3"
+  ],
+  "holster": [
+   "orb_holster_1.mp3",
+   "orb_holster_2.mp3",
+   "orb_holster_3.mp3"
+  ],
+  "fizzle": [
+   "orb_fizzle_1.mp3",
+   "orb_fizzle_2.mp3",
+   "orb_fizzle_3.mp3"
+  ],
+  "swish": [
+   "fists_cloth_swish_1.mp3",
+   "fists_cloth_swish_2.mp3",
+   "fists_cloth_swish_3.mp3"
+  ],
+  "body": [
+   "surfaces_flesh_1.mp3",
+   "surfaces_flesh_2.mp3",
+   "surfaces_flesh_3.mp3"
+  ],
+  "voice_attack": [
+   "void_empress_attack_1.mp3",
+   "void_empress_attack_2.mp3",
+   "void_empress_attack_3.mp3"
+  ],
+  "voice_ability": [
+   "void_empress_ability_1.mp3",
+   "void_empress_ability_2.mp3"
+  ],
+  "voice_hurt": [
+   "void_empress_hurt_1.mp3",
+   "void_empress_hurt_2.mp3",
+   "void_empress_hurt_3.mp3"
+  ],
+  "voice_downed": [
+   "void_empress_downed_1.mp3",
+   "void_empress_downed_2.mp3"
+  ],
+  "voice_laugh": [
+   "void_empress_laugh_1.mp3",
+   "void_empress_laugh_2.mp3"
+  ],
+  "voice_talk": [
+   "void_empress_talk_1.mp3",
+   "void_empress_talk_2.mp3",
+   "void_empress_talk_3.mp3"
+  ],
+  "voice_exclaim": [
+   "void_empress_exclaim_1.mp3",
+   "void_empress_exclaim_2.mp3"
+  ],
+  "voice_question": [
+   "void_empress_question_1.mp3",
+   "void_empress_question_2.mp3"
+  ],
+  "voice_revive": [
+   "void_empress_revive_me.mp3"
+  ],
+  "voice_thanks": [
+   "void_empress_thanks.mp3"
+  ],
+  "voice_ultimate": [
+   "event-horizon.mp3"
+  ]
+ },
+ "moves": {
+  "VoidStance": {
+   "seconds": 3.6,
+   "loop": true,
+   "from": "VoidStance",
+   "to": "VoidStance",
+   "say": "Hands low, the four holes close",
+   "sounds": [
+    {
+     "t": 1,
+     "play": "glide",
+     "gain": 0.22
+    },
+    {
+     "t": 2.7,
+     "play": "glide",
+     "gain": 0.18
+    }
+   ]
+  },
+  "Idle": {
+   "seconds": 6,
+   "loop": true,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "Arms open, as on her card. You may look",
+   "sounds": [
+    {
+     "t": 0.8,
+     "play": "glide",
+     "gain": 0.25
+    },
+    {
+     "t": 2.1,
+     "play": "ghost_hum",
+     "gain": 0.5,
+     "chance": 0.5,
+     "rage": true
+    },
+    {
+     "t": 3.6,
+     "play": "glide",
+     "gain": 0.22
+    }
+   ]
+  },
+  "Glide": {
+   "seconds": 2.4,
+   "loop": true,
+   "from": "Glide",
+   "to": "Glide",
+   "say": "Glides. Empresses do not walk",
+   "game": "'stately' in moves.js",
+   "speed": 1.3,
+   "sounds": [
+    {
+     "t": 0.1,
+     "play": "glide",
+     "gain": 0.6
+    },
+    {
+     "t": 1.3,
+     "play": "glide",
+     "gain": 0.55
+    }
+   ]
+  },
+  "GlideFast": {
+   "seconds": 1.6,
+   "loop": true,
+   "from": "GlideFast",
+   "to": "GlideFast",
+   "say": "Glides faster, chin up",
+   "speed": 3.2,
+   "sounds": [
+    {
+     "t": 0.05,
+     "play": "glide",
+     "gain": 0.9
+    },
+    {
+     "t": 0.45,
+     "play": "swish",
+     "gain": 0.3
+    },
+    {
+     "t": 0.85,
+     "play": "glide",
+     "gain": 0.9
+    },
+    {
+     "t": 1.25,
+     "play": "swish",
+     "gain": 0.3
+    }
+   ]
+  },
+  "Rise": {
+   "seconds": 1.2,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "VoidStance",
+   "to": "VoidStance",
+   "say": "No jump: the ground simply lets go of her",
+   "air": [
+    0.18,
+    1
+   ],
+   "rise": 0.62,
+   "sounds": [
+    {
+     "t": 0.14,
+     "play": "gather",
+     "gain": 0.6
+    },
+    {
+     "t": 0.3,
+     "play": "glide",
+     "gain": 0.9
+    },
+    {
+     "t": 0.94,
+     "play": "swish",
+     "gain": 0.5
+    }
+   ]
+  },
+  "Drift": {
+   "seconds": 0.8,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "VoidStance",
+   "to": "VoidStance",
+   "say": "Out of the way like smoke, in one turn",
+   "dash": [
+    0.06,
+    0.58
+   ],
+   "dashSide": -1,
+   "sounds": [
+    {
+     "t": 0.04,
+     "play": "glide",
+     "gain": 1
+    },
+    {
+     "t": 0.1,
+     "play": "swish",
+     "gain": 0.8
+    },
+    {
+     "t": 0.4,
+     "play": "swish",
+     "gain": 0.5
+    }
+   ]
+  },
+  "Summon": {
+   "seconds": 0.8,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "Idle",
+   "to": "VoidStance",
+   "say": "Closes her eyes, and they come closer",
+   "sounds": [
+    {
+     "t": 0.16,
+     "play": "gather",
+     "gain": 0.6
+    },
+    {
+     "t": 0.46,
+     "play": "draw",
+     "gain": 0.7
+    }
+   ]
+  },
+  "Dismiss": {
+   "seconds": 0.8,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "VoidStance",
+   "to": "Idle",
+   "say": "Enough of that",
+   "sounds": [
+    {
+     "t": 0.2,
+     "play": "holster",
+     "gain": 0.6
+    }
+   ]
+  },
+  "Crush": {
+   "seconds": 0.95,
+   "loop": false,
+   "from": "VoidStance",
+   "to": "VoidStance",
+   "say": "Both arms open, and close on it",
+   "hit": 0.14,
+   "game": "MOVES['Void Empress'] in moves.js, first click",
+   "sounds": [
+    {
+     "t": 0,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 0.03,
+     "play": "voice_attack",
+     "gain": 0.7,
+     "chance": 0.5
+    },
+    {
+     "t": 0.06,
+     "play": "ghost_bite",
+     "gain": 0.9,
+     "rage": true
+    },
+    {
+     "t": 0.12,
+     "play": "rift",
+     "gain": 0.8
+    },
+    {
+     "t": 0.16,
+     "play": "bolt",
+     "gain": 0.6
+    }
+   ]
+  },
+  "Part": {
+   "seconds": 0.95,
+   "loop": false,
+   "from": "VoidStance",
+   "to": "VoidStance",
+   "say": "Hands together, and the air between them torn open",
+   "hit": 0.14,
+   "game": "COMBO_MOVES.open in moves.js, second click",
+   "sounds": [
+    {
+     "t": 0,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 0.03,
+     "play": "voice_attack",
+     "gain": 0.7,
+     "chance": 0.5
+    },
+    {
+     "t": 0.07,
+     "play": "ghost_bite",
+     "gain": 0.9,
+     "rage": true
+    },
+    {
+     "t": 0.12,
+     "play": "rift",
+     "gain": 0.9
+    },
+    {
+     "t": 0.18,
+     "play": "cast",
+     "gain": 0.5
+    }
+   ]
+  },
+  "Float": {
+   "seconds": 1.15,
+   "loop": false,
+   "from": "VoidStance",
+   "to": "VoidStance",
+   "say": "Off the floor, one hand, and that is that",
+   "hit": 0.14,
+   "air": [
+    0.02,
+    0.84
+   ],
+   "rise": 0.3,
+   "game": "COMBO_MOVES.float in moves.js, third click",
+   "sounds": [
+    {
+     "t": 0,
+     "play": "glide",
+     "gain": 0.8
+    },
+    {
+     "t": 0.03,
+     "play": "voice_attack",
+     "gain": 0.9
+    },
+    {
+     "t": 0.06,
+     "play": "ghost_bite",
+     "gain": 1,
+     "rage": true
+    },
+    {
+     "t": 0.11,
+     "play": "rift",
+     "gain": 1
+    },
+    {
+     "t": 0.16,
+     "play": "burst",
+     "gain": 0.5
+    },
+    {
+     "t": 0.2,
+     "play": "ghost_howl",
+     "gain": 0.5,
+     "rage": true
+    },
+    {
+     "t": 0.8,
+     "play": "swish",
+     "gain": 0.4
+    }
+   ]
+  },
+  "Collect": {
+   "seconds": 0.5,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "VoidStance",
+   "to": "CollectHold",
+   "say": "Calls the four together",
+   "sounds": [
+    {
+     "t": 0.02,
+     "play": "gather",
+     "gain": 0.9
+    }
+   ]
+  },
+  "CollectHold": {
+   "seconds": 1.2,
+   "loop": true,
+   "from": "CollectHold",
+   "to": "CollectHold",
+   "say": "They turn between her hands",
+   "game": "the wind-up of her held attack",
+   "sounds": [
+    {
+     "t": 0.1,
+     "play": "glide",
+     "gain": 0.35
+    },
+    {
+     "t": 0.7,
+     "play": "glide",
+     "gain": 0.3
+    }
+   ]
+  },
+  "AreaBlue": {
+   "seconds": 1.15,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "CollectHold",
+   "to": "VoidStance",
+   "say": "A patch of space that isn’t there any more",
+   "hit": 0.26,
+   "area": [
+    0.2,
+    0.48,
+    1.1
+   ],
+   "at": [
+    0,
+    0,
+    2.1
+   ],
+   "back": 1.0499999999999998,
+   "colour": "blue",
+   "game": "her held attack, blue",
+   "sounds": [
+    {
+     "t": 0.04,
+     "play": "voice_attack",
+     "gain": 0.7999999999999999
+    },
+    {
+     "t": 0.08,
+     "play": "cast",
+     "gain": 0.7999999999999999
+    },
+    {
+     "t": 0.2,
+     "play": "rift",
+     "gain": 0.73
+    },
+    {
+     "t": 0.38,
+     "play": "implode",
+     "gain": 0.65
+    },
+    {
+     "t": 0.5,
+     "play": "ghost_bite",
+     "gain": 0.7,
+     "rage": true
+    },
+    {
+     "t": 0.65,
+     "play": "draw",
+     "gain": 0.5
+    }
+   ]
+  },
+  "AreaGreen": {
+   "seconds": 1.3,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "CollectHold",
+   "to": "VoidStance",
+   "say": "A larger one",
+   "hit": 0.26,
+   "area": [
+    0.2,
+    0.62,
+    1.5
+   ],
+   "at": [
+    0,
+    0,
+    2.1
+   ],
+   "back": 1.2,
+   "colour": "green",
+   "game": "her held attack, green",
+   "sounds": [
+    {
+     "t": 0.04,
+     "play": "voice_attack",
+     "gain": 0.8999999999999999
+    },
+    {
+     "t": 0.08,
+     "play": "cast",
+     "gain": 0.8999999999999999
+    },
+    {
+     "t": 0.2,
+     "play": "rift",
+     "gain": 0.86
+    },
+    {
+     "t": 0.34,
+     "play": "burst",
+     "gain": 0.7
+    },
+    {
+     "t": 0.52,
+     "play": "implode",
+     "gain": 0.8
+    },
+    {
+     "t": 0.64,
+     "play": "ghost_bite",
+     "gain": 0.8,
+     "rage": true
+    },
+    {
+     "t": 0.8,
+     "play": "draw",
+     "gain": 0.5
+    }
+   ]
+  },
+  "AreaRed": {
+   "seconds": 1.7,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "CollectHold",
+   "to": "VoidStance",
+   "say": "Nobody wants to stand there now",
+   "hit": 0.26,
+   "area": [
+    0.2,
+    0.76,
+    2.1
+   ],
+   "at": [
+    0,
+    0,
+    2.1
+   ],
+   "back": 1.5999999999999999,
+   "fear": 2,
+   "colour": "red",
+   "game": "her held attack, red",
+   "sounds": [
+    {
+     "t": 0.04,
+     "play": "voice_attack",
+     "gain": 1
+    },
+    {
+     "t": 0.08,
+     "play": "cast",
+     "gain": 1
+    },
+    {
+     "t": 0.2,
+     "play": "rift",
+     "gain": 0.99
+    },
+    {
+     "t": 0.34,
+     "play": "burst",
+     "gain": 0.8
+    },
+    {
+     "t": 0.66,
+     "play": "implode",
+     "gain": 0.95
+    },
+    {
+     "t": 0.78,
+     "play": "ghost_bite",
+     "gain": 0.9,
+     "rage": true
+    },
+    {
+     "t": 1.2,
+     "play": "draw",
+     "gain": 0.5
+    }
+   ]
+  },
+  "VoidField": {
+   "seconds": 2.4,
+   "loop": false,
+   "from": "VoidStance",
+   "to": "VoidStance",
+   "say": "The room belongs to her",
+   "hit": 0.78,
+   "field": [
+    0.78,
+    5.78,
+    3
+   ],
+   "game": "Void Field, her ability: 5 seconds",
+   "sounds": [
+    {
+     "t": 0.1,
+     "play": "gather",
+     "gain": 0.7
+    },
+    {
+     "t": 0.5,
+     "play": "gather",
+     "gain": 0.8
+    },
+    {
+     "t": 0.66,
+     "play": "voice_ability",
+     "gain": 1
+    },
+    {
+     "t": 0.7,
+     "play": "ghost_howl",
+     "gain": 0.7,
+     "rage": true
+    },
+    {
+     "t": 0.76,
+     "play": "rift",
+     "gain": 0.9
+    },
+    {
+     "t": 0.84,
+     "play": "field",
+     "gain": 1
+    },
+    {
+     "t": 1.9,
+     "play": "draw",
+     "gain": 0.4
+    }
+   ]
+  },
+  "EventHorizon": {
+   "seconds": 3.9,
+   "loop": false,
+   "from": "VoidStance",
+   "to": "VoidStance",
+   "say": "The four become one, and it comes down",
+   "hit": 2.35,
+   "merge": 1.25,
+   "lands": [
+    0,
+    1,
+    2.6
+   ],
+   "air": [
+    0.45,
+    2.9
+   ],
+   "rise": 0.3,
+   "game": "Event Horizon, her ultimate",
+   "sounds": [
+    {
+     "t": 0.2,
+     "play": "gather",
+     "gain": 0.6
+    },
+    {
+     "t": 0.5,
+     "play": "voice_ultimate",
+     "gain": 1
+    },
+    {
+     "t": 0.81,
+     "play": "horizon",
+     "gain": 1
+    },
+    {
+     "t": 1.2,
+     "play": "burst",
+     "gain": 0.6
+    },
+    {
+     "t": 2.02,
+     "play": "voice_attack",
+     "gain": 1
+    },
+    {
+     "t": 2.36,
+     "play": "ghost_howl",
+     "gain": 1,
+     "rage": true
+    },
+    {
+     "t": 3,
+     "play": "voice_laugh",
+     "gain": 0.7,
+     "chance": 0.7
+    },
+    {
+     "t": 3.4,
+     "play": "draw",
+     "gain": 0.6
+    }
+   ]
+  },
+  "Hit": {
+   "seconds": 0.5,
+   "loop": false,
+   "from": "VoidStance",
+   "to": "VoidStance",
+   "say": "Takes a hit. You will regret that",
+   "sounds": [
+    {
+     "t": 0,
+     "play": "body",
+     "gain": 0.8
+    },
+    {
+     "t": 0.03,
+     "play": "voice_hurt",
+     "gain": 0.9
+    },
+    {
+     "t": 0.06,
+     "play": "fizzle",
+     "gain": 0.4
+    }
+   ]
+  },
+  "Downed": {
+   "seconds": 1.5,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "VoidStance",
+   "to": "DownedHold",
+   "say": "She sinks, she doesn’t fall",
+   "sounds": [
+    {
+     "t": 0,
+     "play": "body",
+     "gain": 0.6
+    },
+    {
+     "t": 0.12,
+     "play": "voice_downed",
+     "gain": 0.9
+    },
+    {
+     "t": 0.5,
+     "play": "ghost_hum",
+     "gain": 0.8,
+     "rage": true
+    },
+    {
+     "t": 0.5,
+     "play": "fizzle",
+     "gain": 0.6
+    },
+    {
+     "t": 0.8,
+     "play": "swish",
+     "gain": 0.7
+    }
+   ]
+  },
+  "DownedHold": {
+   "seconds": 3.4,
+   "loop": true,
+   "from": "DownedHold",
+   "to": "DownedHold",
+   "say": "On one knee, and still an empress",
+   "sounds": [
+    {
+     "t": 1.9,
+     "play": "voice_revive",
+     "gain": 0.8,
+     "once": true
+    }
+   ]
+  },
+  "GetUp": {
+   "seconds": 1.35,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "DownedHold",
+   "to": "VoidStance",
+   "say": "Up, and not a word about it",
+   "air": [
+    0.5,
+    1.2
+   ],
+   "rise": 0.16,
+   "sounds": [
+    {
+     "t": 0.26,
+     "play": "gather",
+     "gain": 0.8
+    },
+    {
+     "t": 0.5,
+     "play": "glide",
+     "gain": 0.9
+    },
+    {
+     "t": 0.8,
+     "play": "voice_thanks",
+     "gain": 0.9
+    }
+   ]
+  },
+  "Laugh": {
+   "seconds": 2.4,
+   "loop": false,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "Behind the back of her hand",
+   "sounds": [
+    {
+     "t": 0.5,
+     "play": "voice_laugh",
+     "gain": 1
+    },
+    {
+     "t": 0.8,
+     "play": "ghost_hum",
+     "gain": 0.7,
+     "rage": true
+    },
+    {
+     "t": 1.3,
+     "play": "voice_laugh",
+     "gain": 0.8
+    }
+   ]
+  },
+  "Throne": {
+   "seconds": 10.4,
+   "loop": false,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "This realm has no chairs. She sits anyway",
+   "seat": [
+    4.7,
+    9.5
+   ],
+   "game": "OWN['Void Empress'] in idle.js",
+   "air": [
+    4.4,
+    9.9
+   ],
+   "hover": 0.14,
+   "sounds": [
+    {
+     "t": 0.5,
+     "play": "swish",
+     "gain": 0.3
+    },
+    {
+     "t": 0.9,
+     "play": "voice_talk",
+     "gain": 0.7
+    },
+    {
+     "t": 2.2,
+     "play": "swish",
+     "gain": 0.3
+    },
+    {
+     "t": 2.7,
+     "play": "voice_thanks",
+     "gain": 0.6
+    },
+    {
+     "t": 4.5,
+     "play": "glide",
+     "gain": 0.9
+    },
+    {
+     "t": 4.9,
+     "play": "ghost_hum",
+     "gain": 0.5,
+     "rage": true
+    },
+    {
+     "t": 5.5,
+     "play": "swish",
+     "gain": 0.5
+    },
+    {
+     "t": 6.3,
+     "play": "voice_talk",
+     "gain": 0.7
+    },
+    {
+     "t": 8.2,
+     "play": "voice_question",
+     "gain": 0.6
+    },
+    {
+     "t": 9.5,
+     "play": "glide",
+     "gain": 0.8
+    }
+   ]
+  },
+  "Yawn": {
+   "seconds": 3.4,
+   "loop": false,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "Eternity is long",
+   "game": "BITS.yawn in idle.js",
+   "sounds": [
+    {
+     "t": 0.9,
+     "play": "voice_question",
+     "gain": 0.6
+    },
+    {
+     "t": 1.5,
+     "play": "ghost_hum",
+     "gain": 0.8,
+     "rage": true
+    },
+    {
+     "t": 2.5,
+     "play": "voice_talk",
+     "gain": 0.4
+    }
+   ]
+  },
+  "Stars": {
+   "seconds": 5.4,
+   "loop": false,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "Picks a star, and swallows it. Spicy",
+   "star": [
+    1.45,
+    2.5,
+    3.3
+   ],
+   "game": "BITS.stars in idle.js",
+   "sounds": [
+    {
+     "t": 1.45,
+     "play": "star",
+     "gain": 0.5
+    },
+    {
+     "t": 2.5,
+     "play": "star",
+     "gain": 0.9
+    },
+    {
+     "t": 3.28,
+     "play": "snack",
+     "gain": 1
+    },
+    {
+     "t": 3.74,
+     "play": "voice_exclaim",
+     "gain": 0.9
+    },
+    {
+     "t": 4.5,
+     "play": "voice_talk",
+     "gain": 0.7
+    }
+   ]
+  },
+  "Pirouette": {
+   "seconds": 4,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "Three turns on one toe, and the holes with her",
+   "game": "BITS.pirouette in idle.js",
+   "sounds": [
+    {
+     "t": 0.5,
+     "play": "swish",
+     "gain": 0.7
+    },
+    {
+     "t": 0.9,
+     "play": "glide",
+     "gain": 0.9
+    },
+    {
+     "t": 1.4,
+     "play": "swish",
+     "gain": 0.5
+    },
+    {
+     "t": 2,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 2.6,
+     "play": "voice_thanks",
+     "gain": 0.7
+    }
+   ]
+  },
+  "ToBerserk": {
+   "seconds": 3.1,
+   "loop": false,
+   "from": "VoidStance",
+   "to": "VoidStance",
+   "say": "The four go into her, and what comes out no longer needs the ground",
+   "turns": [
+    [
+     0.5,
+     0
+    ],
+    [
+     1.3,
+     0.44
+    ],
+    [
+     1.5,
+     0.52
+    ],
+    [
+     1.95,
+     1
+    ]
+   ],
+   "breaks": 1.5,
+   "game": "the change to berserk",
+   "sounds": [
+    {
+     "t": 0,
+     "hit": 1.5,
+     "lead": 1.5,
+     "play": "berserk_turn",
+     "gain": 1
+    },
+    {
+     "t": 0.3,
+     "play": "glide",
+     "gain": 0.6
+    },
+    {
+     "t": 1.6,
+     "play": "swish",
+     "gain": 0.8
+    },
+    {
+     "t": 1.66,
+     "play": "voice_attack",
+     "gain": 0.8
+    },
+    {
+     "t": 1.72,
+     "play": "ghost_howl",
+     "gain": 0.9
+    },
+    {
+     "t": 2.4,
+     "play": "voice_laugh",
+     "gain": 0.6
+    }
+   ]
+  },
+  "FromBerserk": {
+   "seconds": 2.1,
+   "loop": false,
+   "from": "VoidStance",
+   "to": "VoidStance",
+   "say": "The light goes out of her, and she is set down",
+   "turns": [
+    [
+     0.3,
+     1
+    ],
+    [
+     0.9,
+     0.5
+    ],
+    [
+     1.5,
+     0
+    ]
+   ],
+   "game": "the way back",
+   "sounds": [
+    {
+     "t": 0.2,
+     "play": "ghost_hum",
+     "gain": 0.6
+    },
+    {
+     "t": 0.2,
+     "play": "calm",
+     "gain": 0.9
+    },
+    {
+     "t": 0.9,
+     "play": "glide",
+     "gain": 0.6
+    },
+    {
+     "t": 1.5,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 1.7,
+     "play": "voice_talk",
+     "gain": 0.5
+    }
+   ]
+  },
+  "SuddenDeath": {
+   "seconds": 4.5,
+   "loop": false,
+   "from": "VoidStance",
+   "to": "VoidStance",
+   "say": "A pool opens under everyone. Then she closes her hands",
+   "hit": 3.1,
+   "dive": 0.95,
+   "pool": [
+    1.12,
+    3.1,
+    4.6
+   ],
+   "back": 3.5,
+   "game": "her ultimate in berserk",
+   "sounds": [
+    {
+     "t": 0.1,
+     "play": "gather",
+     "gain": 0.7
+    },
+    {
+     "t": 0.4,
+     "play": "voice_ability",
+     "gain": 1
+    },
+    {
+     "t": 0.5,
+     "play": "gather",
+     "gain": 0.7
+    },
+    {
+     "t": 0.79,
+     "play": "glide",
+     "gain": 0.8
+    },
+    {
+     "t": 1.08,
+     "play": "death_pool",
+     "gain": 1
+    },
+    {
+     "t": 1.4,
+     "play": "ghost_howl",
+     "gain": 1
+    },
+    {
+     "t": 2.1,
+     "play": "voice_laugh",
+     "gain": 0.8
+    },
+    {
+     "t": 2.8,
+     "play": "death_close",
+     "gain": 1
+    },
+    {
+     "t": 3,
+     "play": "ghost_bite",
+     "gain": 1
+    },
+    {
+     "t": 3.3,
+     "play": "voice_talk",
+     "gain": 0.6,
+     "chance": 0.6
+    },
+    {
+     "t": 3.5,
+     "play": "draw",
+     "gain": 0.6
+    }
+   ]
+  }
+ }
+}

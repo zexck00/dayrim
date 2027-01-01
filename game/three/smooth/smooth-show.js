@@ -1,4 +1,4 @@
-// smooth-show.js: the character screen of Falcon EX, Pixie and June. First the finished picture, then the hero comes to life: stands, runs, attacks, uses the ability and the ultimate, and starts again. A button plays one move.
+// smooth-show.js: the character screen of Falcon EX, Pixie, June, Ivy and Selene. First the finished picture, then the hero comes to life: stands, runs, attacks, uses the ability and the ultimate, and starts again. A button plays one move.
 //
 //   const show = new SmoothShow(THREE, { load, lists, buttons, light, still });   // the same as for SmoothStage in smooth-stage.js
 //   await show.open('june-ranger');         // the picture stands at once, the model comes behind it. false = another hero was asked for meanwhile. If the model doesn't come, the picture simply stays
@@ -19,11 +19,15 @@ export const ROUND = {
   'falcon-ex': [{ press: 'Stance', for: 1.8 }, { press: 'Run', for: 1.9 }, { press: 'Punch', times: 3, every: .5 }, { press: 'Tornado' }, { press: 'Dive' }, { press: 'Storm' }, { press: 'Stance', for: 3 }],
   'mirror-jester': [{ press: 'Stance', for: 1.8 }, { press: 'Run', for: 1.9 }, { press: 'Three' }, { press: 'Red' }, { press: 'Copy' }, { press: 'Ultimate' }, { press: 'Stance', for: 3 }],
   'june-ranger': [{ press: 'Stance', for: 1.8 }, { press: 'Run', for: 1.9 }, { press: 'Three' }, { press: 'Red' }, { press: 'Fire' }, { press: 'Rain' }, { press: 'Stance', for: 3 }],
+  ivy: [{ press: 'Stance', for: 1.8 }, { press: 'Run', for: 1.9 }, { press: 'Three' }, { press: 'Red' }, { press: 'Gas' }, { press: 'Ultimate' }, { press: 'Stance', for: 3 }],
+  selene: [{ press: 'Stance', for: 1.8 }, { press: 'Fast', for: 1.9 }, { press: 'Three' }, { press: 'Red' }, { press: 'Field' }, { press: 'Ultimate' }, { press: 'Stance', for: 3 }],
 };
 export const RAGE = {
   'falcon-ex': [{ press: 'Stance', for: 1.8 }, { press: 'Run', for: 1.9 }, { press: 'Punch', times: 3, every: .3 }, { press: 'Tornado' }, { press: 'MaxStorm' }, { press: 'Stance', for: 3 }],
   'mirror-jester': [{ press: 'Stance', for: 1.8 }, { press: 'Three' }, { press: 'Red' }, { press: 'Ultra' }, { press: 'Dimension' }, { press: 'Stance', for: 3 }],
   'june-ranger': [{ press: 'Stance', for: 1.8 }, { press: 'Run', for: 1.9 }, { press: 'Three' }, { press: 'Red' }, { press: 'Echo' }, { press: 'Stance', for: 3 }],
+  ivy: [{ press: 'Stance', for: 1.8 }, { press: 'Run', for: 1.9 }, { press: 'Three' }, { press: 'Red' }, { press: 'Tide' }, { press: 'Stance', for: 3 }],
+  selene: [{ press: 'Stance', for: 1.8 }, { press: 'Fast', for: 1.9 }, { press: 'Three' }, { press: 'Red' }, { press: 'Death' }, { press: 'Stance', for: 3 }],
 };
 const PICTURE = 2.2, FADE = .45, AFTER = 5;   // seconds: the picture alone, the change to the moving hero, and how long the show waits after a button
 

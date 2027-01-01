@@ -1,4 +1,4 @@
-// smooth-fighter.js: the bodies of Falcon EX, Pixie and June in a match. The game says what happens, this moves the body. It plays no sounds and draws no shots, light or numbers: the game does those already.
+// smooth-fighter.js: the bodies of Falcon EX, Pixie, June, Ivy and Selene in a match. The game says what happens, this moves the body. It plays no sounds and draws no shots, light or numbers: the game does those already.
 //
 //   const heroes = new SmoothFighters(THREE, { match });            // match = smooth-match.json, already parsed
 //   await heroes.load('june-ranger', file => fetch(...).then(r => r.arrayBuffer()));   // both sizes of one hero, once
@@ -16,12 +16,13 @@
 // Berserk. The models hold both forms of each hero, and `rage` says which one it is:
 //   june.step(dt, { move: 'berserk', rage: true });                 // the change, once. After it (or when it is cut short) just { rage: true } for as long as it lasts
 //   june.step(dt, { move: 'calm' });                                // the way back, with rage off. Without this move the form fades back by itself in a third of a second, and the other way too
-//   june.step(dt, { rage: true, move: 'maxultimate', hitAt });      // the ultimate of berserk: Storm at full power, Shattered dimension, Echo hunt
+//   june.step(dt, { rage: true, move: 'maxultimate', hitAt });      // the ultimate of berserk: Storm at full power, Shattered dimension, Echo hunt, Toxic Tide, Sudden Death
 //   june.step(dt, { rage: true, speed, ultra: true });              // Pixie's ultra run; 'ultrastart' and 'ultrastop' are the moves before and after it
 //   await heroes.beside('falcon-ex', get);                          // once, when Falcon EX or Pixie first goes berserk: the golden falcon, the broken sky. They come and go with the ultimate by themselves. Without them the ultimate plays alone
 //   june.withOthers = false                                         // leaves them out for this body, for a weak phone
 //   june.form                                                       // 0 = as always, 1 = berserk, between the two during the change
 //   june.reach                                                      // [width, height] in metres of what has to fit in a picture now, for the flat styles: more during a big ultimate
+//   selene.floats                                                   // how many metres Selene is off the ground now: in berserk she doesn't walk. The body does it by itself, root stays on the ground. 0 for everybody else
 //   filmAt(june, seconds)                                           // for the game's five-second film: how far the change is at that second. Give it as `at` with move: 'berserk'
 //   huntPath(from, to, i, u)                                        // Echo hunt: where arrow i (0 to 8) is at u = 0..1 on its way. from and to are [x, y, z], and so is the answer
 //
@@ -42,7 +43,7 @@
 //   trick           'fire', 'ice' or 'poison': June's arrowhead stays lit
 // }
 import { smoothModel } from './smooth-model.js';
-const LEGS = /^(hips|leg|shin|knee|foot|toe|hem)/, HANDFUL = /^(fingers|tips|thumb)R$/, WORLDLY = /^(arrow|fly|shard\d)$/, { min, max, abs, sin, cos, PI } = Math, soft = x => (x = min(1, max(0, x)), x * x * (3 - 2 * x)), mix = (a, b, t) => a + (b - a) * t, Z = 10; // ten numbers for each bone: place, turn, size
+const LEGS = /^(hips|leg|shin|knee|foot|toe|hem|gown|wisp|on_wisps|off_feet)/, HANDFUL = /^(fingers|tips|thumb)R$/, WORLDLY = /^(arrow|fly|shard\d|hole\d|gun|ghost)$/, { min, max, abs, sin, cos, PI } = Math, soft = x => (x = min(1, max(0, x)), x * x * (3 - 2 * x)), mix = (a, b, t) => a + (b - a) * t, Z = 10; // ten numbers for each bone: place, turn, size
 const along = (keys, t) => { if (t <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) { const [a, p] = keys[i - 1], [b, q] = keys[i]; return p + (q - p) * (t - a) / (b - a || 1); } return keys[keys.length - 1][1]; };   // a value over time, in straight lines
 /** How far the change into berserk is at this second of the game's film, 0..1. */
 export const filmAt = (body, seconds) => { const b = body.info.berserk; return along(b.film, seconds) / body.info.moves[b.change].seconds; };
@@ -68,7 +69,7 @@ class SmoothFighter {
     const T = this.T = set.T, M = set.models[hero]; this.set = set; this.hero = hero; this.info = set.match[hero]; this.M = M; this.root = new T.Group(); this.inner = new T.Group(); this.root.add(this.inner); this.mirror = mirror; if (mirror) this.inner.scale.x = -1; this.names = M.big.names; this.i = Object.fromEntries(this.names.map((n, i) => [n, i])); this.n = this.names.length;
     this.legs = Uint8Array.from(this.names, n => LEGS.test(n) ? 1 : 0); this.fist = this.names.map((n, i) => HANDFUL.test(n) ? i : -1).filter(i => i >= 0); this.free3 = this.names.map((n, i) => WORLDLY.test(n) ? i : -1).filter(i => i >= 0); this.own = this.info.own.map(n => this.i[n]).filter(i => i !== undefined); this.never = hide ? this.names.map((n, i) => hide.test(n) ? i : -1).filter(i => i >= 0) : [];
     this.rest = new Float32Array(M.big.rest.flat()); this.pose = this.rest.slice(); this.was = this.rest.slice(); this.a = this.rest.slice(); this.b = this.rest.slice(); this.c = this.rest.slice(); this.hands = null;
-    this.phase = 0; this.clock = 0; this.fade = 1; this.fadeFor = .14; this.label = ''; this.act = null; this.said = ''; this.wasDown = this.wasAir = false; this.rising = this.landing = null; this.airT = 0; this.hurtT = 9; this.hurtN = undefined; this.back = false; this.lean = 0; this.about = 0;
+    this.phase = 0; this.clock = 0; this.fade = 1; this.fadeFor = .14; this.label = ''; this.act = null; this.said = ''; this.wasDown = this.wasAir = false; this.rising = this.landing = null; this.airT = 0; this.hurtT = 9; this.hurtN = undefined; this.back = false; this.lean = 0; this.about = 0; this.floats = 0;
     const D = M.big.dress; this.parts = D ? [...Object.entries(D.off).map(([n, [a, b]]) => ({ i: this.i[n], a, b, on: false })), ...Object.entries(D.on).map(([n, [a, b, x]]) => ({ i: this.i[n], a, b, x, on: true }))] : []; this.skip = new Uint8Array(this.n); this.only = { on: this.kin(this.parts.filter(p => p.on)), off: this.kin(this.parts.filter(p => !p.on)) };
     this.uniforms = { sfFlash: { value: 0 }, sfDark: { value: 0 }, sfFade: { value: 1 }, sfTint: { value: new T.Color(1, 1, 1) }, sfTinted: { value: 0 }, sfShine: { value: 0 }, sfForm: { value: 0 }, sfHot: { value: new T.Color(this.info.berserk?.hot ?? '#ffffff') } }; this.form = 0; this.hand = new T.Group(); this.barrel = new T.Group(); this.arms = this.info.arms.map(() => new T.Group()); this.bodies = {}; this.q = [new T.Quaternion(), new T.Quaternion(), new T.Quaternion(), new T.Quaternion()]; this.v = [new T.Vector3(), new T.Vector3()]; this.small = small; this.write();
   }
@@ -138,10 +139,12 @@ class SmoothFighter {
     const label = alone ? act.clip : `${base.with ? 'gait' + (base.quick ?? '') : base.clip}+${act?.clip ?? ''}`; if (label !== this.label) { const quick = this.label ? act?.quick ?? (now.down ? .1 : .15) : 0; this.was.set(this.pose); this.fade = 0; this.fadeFor = this.seamless(this.label, label) ? 0 : quick; this.label = label; }
     this.fade += dt; const f = this.fadeFor > 0 ? soft(this.fade / this.fadeFor) : 1; if (f < 1) this.blend(this.was, A, f, this.pose); else this.pose.set(A);
     // a back flip goes away from the danger: the body turns its back to where it goes
-    const about = act?.back ? PI : 0; this.about += (about - this.about) * min(1, dt * 30); this.inner.rotation.y = this.about; this.now = top.clip; this.turns(dt, act, !!now.rage); this.write(); this.company(act);
+    const about = act?.back ? PI : 0; this.about += (about - this.about) * min(1, dt * 30); this.inner.rotation.y = this.about; this.now = top.clip; this.hover(dt, now, top.clip); this.turns(dt, act, !!now.rage); this.write(); this.company(act);
   }
   // the form of this moment: during the change it follows the move, otherwise it goes where rage says, quickly
   turns(dt, act, rage) { const B = this.info.berserk; if (!B) return; const keys = act && B.turn[act.clip]; if (keys) this.form = along(keys, act.t); else { const to = rage ? 1 : 0, f = this.isForm; if (f !== to) this.form = abs(to - f) < dt * 3 ? to : f + Math.sign(to - f) * dt * 3; } }
+  // Selene in berserk: off the ground, but not where she lies, sits, rides, climbs, swims or kneels
+  hover(dt, now, clip) { const h = this.info.berserk?.float; if (!h) return; const low = now.down || now.lie || now.sit || now.ride || now.water || now.air || now.climb !== undefined && now.climb !== null && now.climb !== false || clip === this.info.getUp, to = low ? 0 : h * soft(this.isForm * 1.6 - .6); this.floats += (to - this.floats) * (1 - Math.exp(-dt * 7)); if (abs(to - this.floats) < .001) this.floats = to; this.inner.position.y = this.floats; }
   // the golden falcon or the broken sky, in time with the move
   company(act) { const b = this.info.berserk?.beside, m = b && this.set.others?.[this.hero], on = !!(m?.clips && act?.clip === b.with && this.withOthers !== false); if (this.other) this.other.root.visible = on; if (!on) return; this.other ??= this.bring(m, b); this.other.root.visible = true; const c = m.clips.get(b.with); for (const k of c.tracks) { const T = k.times, V = k.values, n = T.length, z = k.path === 'rotation' ? 4 : 3, o = this.other.list[k.bone]; let i = 0; while (i < n - 1 && T[i + 1] <= act.t) i++; const j = min(n - 1, i + 1), f = k.step || j === i || act.t <= T[i] ? 0 : (act.t - T[i]) / (T[j] - T[i]); if (z === 4) { turnBetween(this.four ??= [0, 0, 0, 1], 0, V, i * 4, V, j * 4, f); o.quaternion.fromArray(this.four); } else (k.path === 'scale' ? o.scale : o.position).set(mix(V[i * 3], V[j * 3], f), mix(V[i * 3 + 1], V[j * 3 + 1], f), mix(V[i * 3 + 2], V[j * 3 + 2], f)); } }
   bring(m, b) { const T = this.T, set = { vertexColors: true }, material = b.lit ? new T.MeshLambertMaterial({ ...set, emissive: b.lit }) : new T.MeshBasicMaterial(set), o = m.body(material); o.mesh.boundingSphere.radius = 5; o.mesh.boundingBox = null; o.mesh.frustumCulled = false; this.inner.add(o.root); return o; }
@@ -151,7 +154,7 @@ class SmoothFighter {
   // the game's own time, 0..1, to the time of the move: a blow lands when the game says so
   timed(a, m, at) { at = min(1, max(0, at)); if (a.kind === 'wind') return .055 * at; if (a.kind === 'dodge') { const [x, y] = m.dash; return mix(x * .6, y, at); } if (a.kind === 'blow' && m.hit) { const land = this.info.land; return at < land ? m.hit * at / land : mix(m.hit, m.seconds, (at - land) / (1 - land)); } return at * m.seconds; }
   walk(dt, v, rage, ultra) { const B = this.info.berserk; if (rage && B) { const r = this.info.run, q = ultra && B.ultra ? B.ultra : B.run, from = r.speed * 1.05; if (ultra && B.ultra || v > from) { const g = ultra && B.ultra ? 1 : soft((v - from) / (q.speed * .85 - from)), stride = mix(r.speed * r.seconds, q.speed * q.seconds, g); this.phase = (this.phase + dt * min(3.6, v / stride) * (this.back ? -1 : 1) + 1) % 1; return { clip: r.clip, t: this.phase * r.seconds, with: q.clip, withT: this.phase * q.seconds, f: g, gait: true, quick: ultra && B.ultra ? '!!' : '!' }; } }
-    const { walk: w, run: r } = this.info, lo = w.speed * 1.6, hi = r.speed * .62, f = soft((v - lo) / (hi - lo)), stride = mix(w.speed * w.seconds, r.speed * r.seconds, f), beat = min(3.4, v / stride); this.phase = (this.phase + dt * beat * (this.back ? -1 : 1) + 1) % 1; return { clip: w.clip, t: this.phase * w.seconds, with: r.clip, withT: this.phase * r.seconds, f, gait: true }; }
+    const { walk: w, run: r } = this.info, hi = r.speed * .62, lo = w.speed * 1.6 < hi ? w.speed * 1.6 : hi * .7, f = soft((v - lo) / (hi - lo)), stride = mix(w.speed * w.seconds, r.speed * r.seconds, f), beat = min(3.4, v / stride); this.phase = (this.phase + dt * beat * (this.back ? -1 : 1) + 1) % 1; return { clip: w.clip, t: this.phase * w.seconds, with: r.clip, withT: this.phase * r.seconds, f, gait: true }; }
   // legs that go another way than the chest looks: the hips turn part of the way, the legs the rest, the chest stays. Backwards is the same step, played the other way round
   sideways(A, way, dt) { const far = abs(way); if (this.back ? far < 1.45 : far > 1.75) this.back = !this.back; let to = this.back ? way - Math.sign(way || 1) * PI : way; this.lean += (to - this.lean) * min(1, dt * 14); const y = this.lean; if (abs(y) < .01) return; const [H, S, q, up] = this.q, h = this.i.hips * Z, s = this.i.spine * Z, part = max(-.8, min(.8, y * .55)), left = y - part; up.set(0, sin(part / 2), 0, cos(part / 2)); H.fromArray(A, h + 3); S.fromArray(A, s + 3).premultiply(H); H.premultiply(up); H.toArray(A, h + 3); S.premultiply(q.copy(H).invert()).toArray(A, s + 3); const c = cos(part), d = sin(part), x = A[h], z = A[h + 2]; A[h] = c * x + d * z; A[h + 2] = c * z - d * x;
     up.set(0, sin(left / 2), 0, cos(left / 2)); q.copy(H).invert().multiply(up).multiply(H); for (const k of ['legL', 'legR']) { const o = this.i[k] * Z; S.fromArray(A, o + 3).premultiply(q).toArray(A, o + 3); } }
@@ -166,8 +169,8 @@ class SmoothFighter {
   tip(out) { const t = this.info.tips[this.now] ?? this.info.tips.any, b = this.body.bones[t.bone] ?? this.body.bones.handR; b.updateWorldMatrix(true, false); return out.fromArray(t.at).applyMatrix4(b.matrixWorld); }
   /** How high the seat is over the feet in metres, for a wolf or a chair: put root so much lower than the seat. */
   get seat() { return this.info.seats[this.now] ?? 0; }
-  get top() { return this.info.top; }
-  get reach() { return this.info.berserk?.reach?.[this.now] ?? [2.6, 2.3]; }
+  get top() { const b = this.info.berserk; return mix(this.info.top, b?.top ?? this.info.top, this.isForm) + this.floats; }
+  get reach() { const B = this.info.berserk?.reach, R = this.info.reach; return (R && this.isForm < .01 ? R[this.now] : B?.[this.now] ?? B?.any) ?? [2.6, 2.3]; }
   free() { this.root.removeFromParent(); for (const k in this.bodies) { this.bodies[k].mesh.material.dispose(); this.bodies[k].mesh.skeleton.dispose(); } this.other?.mesh.material.dispose(); this.other?.mesh.skeleton.dispose(); this.other = null; this.bodies = {}; this.body = null; }
 }
 

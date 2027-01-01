@@ -6,6 +6,9 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ### 2 January 2027
 
+- Ivy the Toxin Alchemist and Selene the Void Empress are smooth 3D figures where you choose a character, each with a stage of their own, 24 moves, a Berserk form and a new small face.
+- Ivy and Selene are smooth 3D figures in matches too, in all three graphics styles, with a live round face. Selene floats, so her steps make no sound and leave no marks. Their attacks, strength and reach are unchanged, and as enemies they look as before.
+- Ivy and Selene go Berserk in Quick Game too, with the press after three uses of Laughing Gas or Void Field. Ivy gets +2 attack speed and +2 speed, Selene +2 and +1, and both get another life. Ivy's ultimate is then Toxic Tide: a flood ahead of her that stays as poison for 4 seconds. Selene's is Sudden Death: a pool opens under everybody around her.
 - Stages 3, 4 and 8 have their own new land and water in Voxel. Stage 3: wet mud, old willows, sedge and lilies along still tea-green water, wide mist and a teal evening. Stage 4: split dark slate with lichen, dead trees, pale thin grass, cold dark water and low haze. Stage 8: giant roots, blue-green moss and dark water, as dark as before. Pixel 3D and Classic 2D have new ground colours there. "New land" in Settings switches them off too.
 - The pictures of Stages 3, 4, 5, 8, 9 and 10 behind the title screen show the new land.
 - Stages 5, 9 and 10 have their own new land and water in Voxel, so all ten stages have it now. Stage 5: olive moss, giant mushrooms, yellow-green water and a softer fall. Stage 9: thorn trees, pale stones, purple heath and mist in the bogs. Stage 10: sharp black rock, stone spires, ash, and the red sky in the water. Pixel 3D and Classic 2D have new ground colours there. "New land" in Settings switches them off too.

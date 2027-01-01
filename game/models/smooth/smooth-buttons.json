@@ -987,6 +987,640 @@
      "Ultimate": "Echo"
     }
    }
+  },
+  {
+   "id": "ivy",
+   "name": "Ivy",
+   "hello": "Ultimate",
+   "game": "Toxin Alchemist",
+   "accent": "#7be04a",
+   "picture": "ivy.jpg",
+   "groups": [
+    {
+     "title": "Move",
+     "buttons": [
+      {
+       "id": "Stance",
+       "label": "Stance",
+       "loop": true,
+       "seconds": 3,
+       "sees": "The flask up at her shoulder, a hand out to measure the distance",
+       "clips": [
+        "AlchemistStance"
+       ]
+      },
+      {
+       "id": "Idle",
+       "label": "Idle",
+       "loop": true,
+       "seconds": 5.4,
+       "sees": "A flask in one fist, a bomb floating over the other hand",
+       "clips": [
+        "Relax",
+        "Idle"
+       ]
+      },
+      {
+       "id": "Walk",
+       "label": "Walk",
+       "loop": true,
+       "seconds": 0.98,
+       "sees": "Walks without spilling, 0.44 m/s",
+       "clips": [
+        "Relax",
+        "Walk"
+       ]
+      },
+      {
+       "id": "Run",
+       "label": "Run",
+       "loop": true,
+       "seconds": 0.56,
+       "sees": "Runs low under all that luggage, 2.7 m/s. In berserk 4.1 m/s",
+       "clips": [
+        "Relax",
+        "Run"
+       ]
+      },
+      {
+       "id": "Jump",
+       "label": "Jump",
+       "loop": false,
+       "seconds": 1,
+       "sees": "Up with both knees, the flask held high",
+       "clips": [
+        "Jump"
+       ]
+      },
+      {
+       "id": "Twirl",
+       "label": "Twirl away",
+       "loop": false,
+       "seconds": 0.8,
+       "sees": "Out of the way in one low turn, the cloak flying",
+       "clips": [
+        "Twirl"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Fight",
+     "buttons": [
+      {
+       "id": "Throw",
+       "label": "Throw",
+       "loop": false,
+       "seconds": 0.95,
+       "sees": "Her first blow: a flask overhand. It breaks and leaves a pool",
+       "clips": [
+        "Throw"
+       ]
+      },
+      {
+       "id": "Under",
+       "label": "Underarm",
+       "loop": false,
+       "seconds": 0.95,
+       "sees": "Her second blow: a flask from below",
+       "clips": [
+        "UnderThrow"
+       ]
+      },
+      {
+       "id": "Heave",
+       "label": "Heave",
+       "loop": false,
+       "seconds": 1.15,
+       "sees": "Her third blow: both hands and the whole of her, a large flask",
+       "clips": [
+        "Heave"
+       ]
+      },
+      {
+       "id": "Three",
+       "label": "All three",
+       "loop": false,
+       "seconds": 3.05,
+       "sees": "Overhand, underarm and the large one, one after the other",
+       "clips": [
+        "Throw",
+        "UnderThrow",
+        "Heave"
+       ]
+      },
+      {
+       "id": "Blue",
+       "label": "Hold blue",
+       "loop": false,
+       "seconds": 2.27,
+       "sees": "Shakes the flask a moment, then one from each hand",
+       "clips": [
+        "Shake",
+        "ShakeHold",
+        "Throw2"
+       ]
+      },
+      {
+       "id": "Green",
+       "label": "Hold green",
+       "loop": false,
+       "seconds": 3.33,
+       "sees": "Shakes it longer, then three, the last one out of a full turn",
+       "clips": [
+        "Shake",
+        "ShakeHold",
+        "Throw3"
+       ]
+      },
+      {
+       "id": "Red",
+       "label": "Hold red",
+       "loop": false,
+       "seconds": 5.7,
+       "sees": "Shakes it to the end, leaps, and throws six. Four pools stay",
+       "clips": [
+        "Shake",
+        "ShakeHold",
+        "Throw6"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Ability",
+     "buttons": [
+      {
+       "id": "Gas",
+       "label": "Laughing Gas",
+       "loop": false,
+       "seconds": 3.12,
+       "sees": "Laughing Gas: the mask goes up, the tank opens, and yellow green gas rolls out for 6 seconds",
+       "clips": [
+        "LaughingGas"
+       ]
+      },
+      {
+       "id": "Ultimate",
+       "label": "Plague Bloom",
+       "loop": false,
+       "seconds": 3.92,
+       "sees": "Plague Bloom, her ultimate: one bomb, and a flower of poison opens where it lands",
+       "clips": [
+        "PlagueBloom"
+       ]
+      },
+      {
+       "id": "Tide",
+       "label": "Toxic Tide",
+       "loop": false,
+       "seconds": 4.72,
+       "sees": "Her ultimate of berserk: the big gun comes out from behind her back and floods everything in front of her with bright green poison",
+       "clips": [
+        "ToxicTide"
+       ],
+       "only": true
+      }
+     ]
+    },
+    {
+     "title": "React",
+     "buttons": [
+      {
+       "id": "Hit",
+       "label": "Take a hit",
+       "loop": false,
+       "seconds": 0.52,
+       "sees": "Takes a hit, nothing spilled",
+       "clips": [
+        "Hit"
+       ]
+      },
+      {
+       "id": "Down",
+       "label": "Go down",
+       "loop": true,
+       "seconds": 3.2,
+       "sees": "Down on one knee with a cough, until another button is pressed",
+       "clips": [
+        "Downed",
+        "DownedHold"
+       ]
+      },
+      {
+       "id": "Up",
+       "label": "Get up",
+       "loop": false,
+       "seconds": 3.95,
+       "sees": "Up again with a shake of the head. If she is standing, she goes down first",
+       "clips": [
+        "Downed",
+        "DownedHold",
+        "GetUp"
+       ]
+      },
+      {
+       "id": "Laugh",
+       "label": "Laugh",
+       "loop": false,
+       "seconds": 3.02,
+       "sees": "Laughs at a good idea",
+       "clips": [
+        "Relax",
+        "Laugh"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Waiting",
+     "buttons": [
+      {
+       "id": "Taste",
+       "label": "Have a taste",
+       "loop": false,
+       "seconds": 8.92,
+       "sees": "Drinks from her own flask, thinks about it, and hiccups",
+       "clips": [
+        "Relax",
+        "Taste"
+       ]
+      },
+      {
+       "id": "Sneeze",
+       "label": "Sneeze",
+       "loop": false,
+       "seconds": 3.42,
+       "sees": "A sneeze, and a puff of green",
+       "clips": [
+        "Relax",
+        "Sneeze"
+       ]
+      },
+      {
+       "id": "Count",
+       "label": "Count",
+       "loop": false,
+       "seconds": 5.32,
+       "sees": "Counts her flasks, then counts again",
+       "clips": [
+        "Relax",
+        "Count"
+       ]
+      },
+      {
+       "id": "Hopscotch",
+       "label": "Hopscotch",
+       "loop": false,
+       "seconds": 4.82,
+       "sees": "Hopscotch, with a bomb",
+       "clips": [
+        "Relax",
+        "Hopscotch"
+       ]
+      }
+     ]
+    }
+   ],
+   "main": {
+    "Attack": "Three",
+    "Hold": "Red",
+    "Ability": "Gas",
+    "Ultimate": "Ultimate"
+   },
+   "berserk": {
+    "picture": "ivy-berserk.jpg",
+    "accent": "#6bff2e",
+    "line": "A bright green helmet with the mask built in, brown leather, and two tanks on her back.",
+    "gain": [
+     "Attack speed +2",
+     "Life +1",
+     "Movement speed +2"
+    ],
+    "main": {
+     "Attack": "Three",
+     "Hold": "Red",
+     "Ability": "Gas",
+     "Ultimate": "Tide"
+    }
+   }
+  },
+  {
+   "id": "selene",
+   "name": "Selene",
+   "hello": "Ultimate",
+   "game": "Void Empress",
+   "accent": "#c07bff",
+   "picture": "selene.jpg",
+   "groups": [
+    {
+     "title": "Move",
+     "buttons": [
+      {
+       "id": "Stance",
+       "label": "Stance",
+       "loop": true,
+       "seconds": 3.6,
+       "sees": "Hands low, the four black holes close to her",
+       "clips": [
+        "VoidStance"
+       ]
+      },
+      {
+       "id": "Idle",
+       "label": "Idle",
+       "loop": true,
+       "seconds": 6,
+       "sees": "Arms open, palms up, as on her card",
+       "clips": [
+        "Dismiss",
+        "Idle"
+       ]
+      },
+      {
+       "id": "Glide",
+       "label": "Glide",
+       "loop": true,
+       "seconds": 2.4,
+       "sees": "Glides instead of walking, 1.3 m/s",
+       "clips": [
+        "Dismiss",
+        "Glide"
+       ]
+      },
+      {
+       "id": "Fast",
+       "label": "Glide fast",
+       "loop": true,
+       "seconds": 1.6,
+       "sees": "Glides faster, chin up, 3.2 m/s. In berserk 4.3 m/s",
+       "clips": [
+        "Dismiss",
+        "GlideFast"
+       ]
+      },
+      {
+       "id": "Rise",
+       "label": "Rise",
+       "loop": false,
+       "seconds": 1.2,
+       "sees": "No jump: the ground lets go of her, and takes her back",
+       "clips": [
+        "Rise"
+       ]
+      },
+      {
+       "id": "Drift",
+       "label": "Out of the way",
+       "loop": false,
+       "seconds": 0.8,
+       "sees": "Out of the way like smoke, in one turn",
+       "clips": [
+        "Drift"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Fight",
+     "buttons": [
+      {
+       "id": "Crush",
+       "label": "Crush",
+       "loop": false,
+       "seconds": 0.95,
+       "sees": "Her first blow: both arms open and close on it",
+       "clips": [
+        "Crush"
+       ]
+      },
+      {
+       "id": "Part",
+       "label": "Tear open",
+       "loop": false,
+       "seconds": 0.95,
+       "sees": "Her second blow: the air between her hands is torn open",
+       "clips": [
+        "Part"
+       ]
+      },
+      {
+       "id": "Float",
+       "label": "Off the floor",
+       "loop": false,
+       "seconds": 1.15,
+       "sees": "Her third blow: off the floor, one hand",
+       "clips": [
+        "Float"
+       ]
+      },
+      {
+       "id": "Three",
+       "label": "All three",
+       "loop": false,
+       "seconds": 3.05,
+       "sees": "Crush, tear open, off the floor, one after the other",
+       "clips": [
+        "Crush",
+        "Part",
+        "Float"
+       ]
+      },
+      {
+       "id": "Blue",
+       "label": "Hold blue",
+       "loop": false,
+       "seconds": 2.37,
+       "sees": "The four holes turn between her hands, then a hole of 1.1 m opens in the floor",
+       "clips": [
+        "Collect",
+        "CollectHold",
+        "AreaBlue"
+       ]
+      },
+      {
+       "id": "Green",
+       "label": "Hold green",
+       "loop": false,
+       "seconds": 3.33,
+       "sees": "Longer, then a hole of 1.5 m",
+       "clips": [
+        "Collect",
+        "CollectHold",
+        "AreaGreen"
+       ]
+      },
+      {
+       "id": "Red",
+       "label": "Hold red",
+       "loop": false,
+       "seconds": 5.75,
+       "sees": "To the end, then a hole of 2.1 m, and two seconds of fear",
+       "clips": [
+        "Collect",
+        "CollectHold",
+        "AreaRed"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Ability",
+     "buttons": [
+      {
+       "id": "Field",
+       "label": "Void Field",
+       "loop": false,
+       "seconds": 2.42,
+       "sees": "Void Field: 5 seconds in which nobody gets out, and small voids strike from every side",
+       "clips": [
+        "VoidField"
+       ]
+      },
+      {
+       "id": "Ultimate",
+       "label": "Event Horizon",
+       "loop": false,
+       "seconds": 3.92,
+       "sees": "Event Horizon, her ultimate: the four holes become one, and a black dome comes down",
+       "clips": [
+        "EventHorizon"
+       ]
+      },
+      {
+       "id": "Death",
+       "label": "Sudden Death",
+       "loop": false,
+       "seconds": 4.52,
+       "sees": "Her ultimate of berserk: a dark purple pool, 4.6 m in every direction, opens under everyone, hands reach out of it, and she closes her fists",
+       "clips": [
+        "SuddenDeath"
+       ],
+       "only": true
+      }
+     ]
+    },
+    {
+     "title": "React",
+     "buttons": [
+      {
+       "id": "Hit",
+       "label": "Take a hit",
+       "loop": false,
+       "seconds": 0.52,
+       "sees": "Takes a hit",
+       "clips": [
+        "Hit"
+       ]
+      },
+      {
+       "id": "Down",
+       "label": "Go down",
+       "loop": true,
+       "seconds": 3.4,
+       "sees": "Sinks down on one knee, until another button is pressed",
+       "clips": [
+        "Downed",
+        "DownedHold"
+       ]
+      },
+      {
+       "id": "Up",
+       "label": "Get up",
+       "loop": false,
+       "seconds": 4.07,
+       "sees": "Up, and not a word about it. If she is standing, she goes down first",
+       "clips": [
+        "Downed",
+        "DownedHold",
+        "GetUp"
+       ]
+      },
+      {
+       "id": "Laugh",
+       "label": "Laugh",
+       "loop": false,
+       "seconds": 3.22,
+       "sees": "Laughs behind the back of her hand",
+       "clips": [
+        "Dismiss",
+        "Laugh"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Waiting",
+     "buttons": [
+      {
+       "id": "Throne",
+       "label": "Sit down",
+       "loop": false,
+       "seconds": 11.2,
+       "sees": "Waves with each hand, then sits down on nothing",
+       "clips": [
+        "Dismiss",
+        "Throne"
+       ]
+      },
+      {
+       "id": "Yawn",
+       "label": "Yawn",
+       "loop": false,
+       "seconds": 4.22,
+       "sees": "A yawn",
+       "clips": [
+        "Dismiss",
+        "Yawn"
+       ]
+      },
+      {
+       "id": "Stars",
+       "label": "Stars",
+       "loop": false,
+       "seconds": 6.22,
+       "sees": "Picks a star out of the sky and swallows it",
+       "clips": [
+        "Dismiss",
+        "Stars"
+       ]
+      },
+      {
+       "id": "Pirouette",
+       "label": "Pirouette",
+       "loop": false,
+       "seconds": 4.82,
+       "sees": "Three turns on one toe, the holes with her",
+       "clips": [
+        "Dismiss",
+        "Pirouette"
+       ]
+      }
+     ]
+    }
+   ],
+   "main": {
+    "Attack": "Three",
+    "Hold": "Red",
+    "Ability": "Field",
+    "Ultimate": "Ultimate"
+   },
+   "berserk": {
+    "picture": "selene-berserk.jpg",
+    "accent": "#a04bff",
+    "line": "The ghost empress: a black gown, hair that floats, a laugh, and one big ghost that fights beside her.",
+    "gain": [
+     "Attack speed +2",
+     "Life +1",
+     "Movement speed +1"
+    ],
+    "main": {
+     "Attack": "Three",
+     "Hold": "Red",
+     "Ability": "Field",
+     "Ultimate": "Death"
+    }
+   }
   }
  ]
 }

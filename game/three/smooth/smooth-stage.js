@@ -1,11 +1,11 @@
-// smooth-stage.js: shows the smooth Falcon EX, Pixie and June one at a time, each on the stage they have on the Dayrim Heroes page, and does what a button says.
+// smooth-stage.js: shows the smooth Falcon EX, Pixie, June, Ivy and Selene one at a time, each on the stage they have on the Dayrim Heroes page, and does what a button says.
 //
 //   import * as THREE from 'three';  import { SmoothStage } from './smooth-stage.js';
 //   const stage = new SmoothStage(THREE, { load, lists, buttons, light, still });
 //     load(file)  gives a fresh model each time: smoothModel(THREE, bytes).gltf() from smooth-model.js, or what GLTFLoader gives. The stage takes the model apart when the hero leaves, so never hand it one that somebody else uses
-//     lists       { 'falcon-ex': …, 'mirror-jester': …, 'june-ranger': … }, the three .moves.json, already parsed.   buttons = smooth-buttons.json, already parsed
+//     lists       { 'falcon-ex': …, 'mirror-jester': …, 'june-ranger': …, ivy: …, selene: … }, the five .moves.json, already parsed.   buttons = smooth-buttons.json, already parsed
 //     light       true for a weak phone: no ink line and no shadows.   still = true for somebody who asked their device for less motion
-//   await stage.open('falcon-ex');                      // or 'mirror-jester' or 'june-ranger'. false = another hero was asked for meanwhile. It throws when the model doesn't come: show the block body then
+//   await stage.open('falcon-ex');                      // or 'mirror-jester', 'june-ranger', 'ivy', 'selene'. false = another hero was asked for meanwhile. It throws when the model doesn't come: show the block body then
 //   await stage.press('falcon-ex.Storm');               // hero + '.' + id, both from smooth-buttons.json. It opens the right hero first if need be. hero + '.Berserk' turns berserk on or off
 //   stage.size(width, height, { left, right, top, bottom });   // the canvas, and how much of each side is covered by words and buttons, in pixels: the hero stands in the middle of what is left
 //   stage.update(dt);  stage.draw(renderer);            // every frame. draw() leaves the renderer's own settings as they were, so a renderer can be shared
@@ -30,9 +30,11 @@ import { smoothKit } from './smooth-kit.js';
 import { smoothFalconEX } from './smooth-falcon-ex.js';
 import { smoothPixie } from './smooth-pixie.js';
 import { smoothJune } from './smooth-june.js';
+import { smoothIvy } from './smooth-ivy.js';
+import { smoothSelene } from './smooth-selene.js';
 
-export const SMOOTH_MODELS = { 'falcon-ex': 'smooth-falcon-ex.glb', 'mirror-jester': 'smooth-pixie.glb', 'june-ranger': 'smooth-june.glb' }; // what load() is asked for: the light models, the same files that the matches use. And once in berserk smooth-golden-falcon.glb or smooth-broken-sky.glb
-const MAKE = { 'falcon-ex': smoothFalconEX, 'mirror-jester': smoothPixie, 'june-ranger': smoothJune }, WHOLE = { at: [0, .9, 0], h: 2.1, w: 1.74 }, used = new WeakSet();
+export const SMOOTH_MODELS = { 'falcon-ex': 'smooth-falcon-ex.glb', 'mirror-jester': 'smooth-pixie.glb', 'june-ranger': 'smooth-june.glb', ivy: 'smooth-ivy.glb', selene: 'smooth-selene.glb' }; // what load() is asked for: the light models, the same files that the matches use. And once in berserk smooth-golden-falcon.glb or smooth-broken-sky.glb
+const MAKE = { 'falcon-ex': smoothFalconEX, 'mirror-jester': smoothPixie, 'june-ranger': smoothJune, ivy: smoothIvy, selene: smoothSelene }, WHOLE = { at: [0, .9, 0], h: 2.1, w: 1.74 }, used = new WeakSet();
 
 export class SmoothStage {
   constructor(THREE, { load, lists, buttons, light = false, still = false }) {
@@ -69,7 +71,7 @@ export class SmoothStage {
       const gltf = await this.load(SMOOTH_MODELS[hero]); if (used.has(gltf.scene)) throw new Error('load() gave the same model a second time. It has to be a fresh one each time'); used.add(gltf.scene); if (mine !== this.turns) { this.kit.clean(gltf.scene); return false; }
       const T = this.T, list = this.lists[hero], bones = {}, near = []; gltf.scene.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isSkinnedMesh) o.frustumCulled = false; });
       const room = MAKE[hero](T, this.kit)({ gltf, bones, moves: list, sound: this.#sound(list), camera: this.camera, still: this.still, keep: this.keep[hero] ??= new Map(), more: f => this.load(f), look: n => this.look(n), widen: on => this.#widen(on), tell: (title, text) => this.onWords?.({ title, text: text ?? '' }), changed: () => this.#tell() });
-      this.room = { near, bones, ...room }; this.hero = hero; this.coming = null; this.now = this.views[0]; this.room.step(1e-4, 0, 0); this.look(this.now, true); this.room.start?.(); if (this.rages.has(hero)) this.room.turn(true, { now: true }); this.#tell(); return true;
+      this.room = { near, bones, ...room }; this.hero = hero; this.coming = null; this.now = this.views[0]; this.room.step(1e-4, 0, 0); this.look(this.now, true); this.room.start?.(); if (this.rages.has(hero)) { this.room.turn(true, { now: true }); if (this.room.views[this.now]?.rage) this.look(this.now, true); } this.#tell(); return true;
     } catch (e) { if (mine === this.turns) { this.coming = null; this.#leave(); } throw e; }
   }
   #leave() { this.lastKey = this.after = null; this.rested = 0; this.goal = this.wide = null; if (!this.room) return; const r = this.room; this.room = null; this.hero = null; if (this.bed) { this.bed = null; this.onBed?.(null); } this.onHush?.(); r.leave?.(); this.kit.clean(r.scene); }
@@ -120,17 +122,17 @@ export class SmoothStage {
     if (!width || !height) return; const c = this.camera; c.aspect = width / height; this.free = { w: Math.max(.3, (width - left - right) / width), h: Math.max(.3, (height - top - bottom) / height) }; c.setViewOffset(width, height, (right - left) / 2, (bottom - top) / 2, width, height); if (this.room && this.lit) this.look(this.lit, true);
   }
   look(name, atOnce) {
-    const v = this.room?.views[name]; if (!v) return; const D = this.T.MathUtils.degToRad, e = this.eye, yaw = D(v.yaw), turn = Math.round((e.yaw - yaw) / (Math.PI * 2)) * Math.PI * 2; this.now = this.lit = name; this.wide = null;
+    const v0 = this.room?.views[name]; if (!v0) return; const v = v0.rage && this.room.form?.() ? { ...v0, ...v0.rage } : v0; const D = this.T.MathUtils.degToRad, e = this.eye, yaw = D(v.yaw), turn = Math.round((e.yaw - yaw) / (Math.PI * 2)) * Math.PI * 2; this.now = this.lit = name; this.wide = null;
     this.#glide({ t: this.#spot(v), yaw: yaw + turn, up: D(v.up), far: this.#distance(v.h ?? WHOLE.h, v.w ?? WHOLE.w), follow: typeof v.at === 'string' ? v : null }, atOnce);
   }
   turn(dx, dy = 0) { if (!this.room) return; const e = this.eye; this.goal = this.wide = this.lit = null; e.yaw += dx; e.up = Math.min(1.5, Math.max(-.03, e.up + dy)); this.#place(); }
-  zoom(by) { if (!this.room) return; this.goal = this.wide = this.lit = null; this.eye.far = Math.min(this.room.far ?? 11, Math.max(1, this.eye.far * by)); this.#place(); }
+  zoom(by) { if (!this.room) return; this.goal = this.wide = this.lit = null; this.eye.far = Math.min((this.room.form?.() && this.room.farRage) || (this.room.far ?? 11), Math.max(1, this.eye.far * by)); this.#place(); }
   #widen(on) { // big moves need more room: step back from the same side, and come in again afterwards
     if (!this.room) return; if (on && this.wide?.on !== on) { const g = this.goal ?? this.eye, home = this.wide?.home ?? { t: g.t.clone(), yaw: g.yaw, up: g.up, far: g.far, follow: g.follow ?? null }; this.wide = { home, on }; this.#glide({ ...home, t: new this.T.Vector3(0, on.y, on.z ?? 0), far: this.#distance(on.h, on.w, on.far), follow: null }); }
-    else if (!on && this.wide) { const h = this.wide.home; this.wide = null; this.#glide(h); }
+    else if (!on && this.wide) { if (this.lit && this.room.views[this.lit]?.rage) return this.look(this.lit); const h = this.wide.home; this.wide = null; this.#glide(h); }
   }
   #glide(g, atOnce) { if (atOnce || this.still) { const e = this.eye; e.t.copy(g.t); e.yaw = g.yaw; e.up = g.up; e.far = g.far; this.goal = g.follow ? g : null; this.#place(); } else this.goal = g; }
-  #distance(h, w, far = this.room.far ?? 11) { const t = Math.tan(this.T.MathUtils.degToRad(this.camera.fov / 2)); return Math.min(far, Math.max(h / 2 / t / this.free.h, w / 2 / t / this.camera.aspect / this.free.w)); }
+  #distance(h, w, far = (this.room.form?.() && this.room.farRage) || (this.room.far ?? 11)) { const t = Math.tan(this.T.MathUtils.degToRad(this.camera.fov / 2)); return Math.min(far, Math.max(h / 2 / t / this.free.h, w / 2 / t / this.camera.aspect / this.free.w)); }
   #spot(v) { const V = this.T.Vector3, at = v.at ?? WHOLE.at; return Array.isArray(at) ? new V(...at) : (this.room.bones[at]?.getWorldPosition(new V()) ?? new V(0, 1, 0)).add(new V(...(v.off ?? [0, 0, 0]))); }
   #place() { const e = this.eye, c = this.camera; c.position.set(e.t.x + Math.sin(e.yaw) * Math.cos(e.up) * e.far, e.t.y + Math.sin(e.up) * e.far, e.t.z + Math.cos(e.yaw) * Math.cos(e.up) * e.far); c.lookAt(e.t); c.updateMatrixWorld(); }
 

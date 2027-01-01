@@ -1,0 +1,1538 @@
+{
+ "hero": "Ivy, the Toxin Alchemist",
+ "name": "Ivy",
+ "file": "smooth-ivy.glb",
+ "height": 1.8,
+ "facing": "+z",
+ "about": "Times are seconds from the start of the clip. gain 1 is the file as it is, chance = how often, once = only the first time round. hit = the moment the blow counts. blow = the parts of a click attack, as HIT in the moves.js of the game, with one second for the whole blow. game = the move in the files of the game that this clip follows. A clip never moves her over the ground: speed is metres a second for walking, running and gliding, dash says when a dodge covers ground (dashSide 1 = to her left, -1 = to her right), air and rise say when and how high (metres) the game should lift her. turns = how far the change to berserk is (0 to 1) at which second. ToxicTide: pour = from when to when poison comes out of the gun, sweep = which way it points then (radians, 0 = straight ahead, + = to her left), last = the last shot, mouth = where its mouth is, in metres from the bone gun, which points along its own z. shoots = when a flask leaves her hand (the flask in the model is gone from then on; the flying one belongs to the game and starts at the bone flaskR or flaskL), flies = how long it is in the air on the page. gas = from when to when the tank gives off gas, which comes out of its mouth (see tank). bomb = when the bomb leaves her hands and when it lands, lands = where (metres, as she stands at 0,0,0); the bone bomb flies there by itself in this clip. bloom = how long the flower stands on the page. mask and lid = when the mask is over her face and the tank open. drinks, hic and sneeze = for bubbles and puffs.",
+ "blow": {
+  "land": 0.14,
+  "end": 0.42,
+  "rest": 0.62
+ },
+ "held": {
+  "blue": "Throw2",
+  "green": "Throw3",
+  "red": "Throw6"
+ },
+ "stance": "AlchemistStance",
+ "sounds": {
+  "step": [
+   "ivy_step_1.mp3",
+   "ivy_step_2.mp3",
+   "ivy_step_3.mp3",
+   "ivy_step_4.mp3"
+  ],
+  "land": [
+   "ivy_land_1.mp3",
+   "ivy_land_2.mp3"
+  ],
+  "lid": [
+   "ivy_lid_1.mp3"
+  ],
+  "gas": [
+   "ivy_gas_1.mp3"
+  ],
+  "mask": [
+   "ivy_mask_1.mp3"
+  ],
+  "fuse": [
+   "ivy_fuse_1.mp3"
+  ],
+  "bloom": [
+   "ivy_bloom_1.mp3"
+  ],
+  "bubble": [
+   "ivy_bubble_1.mp3",
+   "ivy_bubble_2.mp3",
+   "ivy_bubble_3.mp3"
+  ],
+  "sip": [
+   "ivy_sip_1.mp3"
+  ],
+  "hic": [
+   "ivy_hic_1.mp3"
+  ],
+  "berserk_turn": [
+   "ivy_berserk_turn.mp3"
+  ],
+  "gun_out": [
+   "ivy_gun_out_1.mp3"
+  ],
+  "gun_charge": [
+   "ivy_gun_charge_1.mp3"
+  ],
+  "gun_pour": [
+   "ivy_gun_pour_1.mp3"
+  ],
+  "gun_last": [
+   "ivy_gun_last_1.mp3"
+  ],
+  "mask_breath": [
+   "ivy_mask_breath_1.mp3"
+  ],
+  "throw": [
+   "potion_flask_throw_1.mp3",
+   "potion_flask_throw_2.mp3",
+   "potion_flask_throw_3.mp3"
+  ],
+  "shatter": [
+   "potion_flask_glass_shatter_1.mp3",
+   "potion_flask_glass_shatter_2.mp3",
+   "potion_flask_glass_shatter_3.mp3"
+  ],
+  "sizzle": [
+   "potion_flask_acid_sizzle_1.mp3",
+   "potion_flask_acid_sizzle_2.mp3",
+   "potion_flask_acid_sizzle_3.mp3"
+  ],
+  "cork": [
+   "potion_flask_cork_pop_1.mp3",
+   "potion_flask_cork_pop_2.mp3",
+   "potion_flask_cork_pop_3.mp3"
+  ],
+  "slosh": [
+   "potion_flask_slosh_1.mp3",
+   "potion_flask_slosh_2.mp3",
+   "potion_flask_slosh_3.mp3"
+  ],
+  "draw": [
+   "potion_flask_draw_1.mp3",
+   "potion_flask_draw_2.mp3",
+   "potion_flask_draw_3.mp3"
+  ],
+  "holster": [
+   "potion_flask_holster_1.mp3",
+   "potion_flask_holster_2.mp3",
+   "potion_flask_holster_3.mp3"
+  ],
+  "swish": [
+   "fists_cloth_swish_1.mp3",
+   "fists_cloth_swish_2.mp3",
+   "fists_cloth_swish_3.mp3"
+  ],
+  "body": [
+   "surfaces_flesh_1.mp3",
+   "surfaces_flesh_2.mp3",
+   "surfaces_flesh_3.mp3"
+  ],
+  "voice_attack": [
+   "toxin_alchemist_attack_1.mp3",
+   "toxin_alchemist_attack_2.mp3",
+   "toxin_alchemist_attack_3.mp3"
+  ],
+  "voice_ability": [
+   "toxin_alchemist_ability_1.mp3",
+   "toxin_alchemist_ability_2.mp3"
+  ],
+  "voice_hurt": [
+   "toxin_alchemist_hurt_1.mp3",
+   "toxin_alchemist_hurt_2.mp3",
+   "toxin_alchemist_hurt_3.mp3"
+  ],
+  "voice_downed": [
+   "toxin_alchemist_downed_1.mp3",
+   "toxin_alchemist_downed_2.mp3"
+  ],
+  "voice_laugh": [
+   "toxin_alchemist_laugh_1.mp3",
+   "toxin_alchemist_laugh_2.mp3"
+  ],
+  "voice_talk": [
+   "toxin_alchemist_talk_1.mp3",
+   "toxin_alchemist_talk_2.mp3",
+   "toxin_alchemist_talk_3.mp3"
+  ],
+  "voice_exclaim": [
+   "toxin_alchemist_exclaim_1.mp3",
+   "toxin_alchemist_exclaim_2.mp3"
+  ],
+  "voice_question": [
+   "toxin_alchemist_question_1.mp3",
+   "toxin_alchemist_question_2.mp3"
+  ],
+  "voice_revive": [
+   "toxin_alchemist_revive_me.mp3"
+  ],
+  "voice_thanks": [
+   "toxin_alchemist_thanks.mp3"
+  ],
+  "voice_ultimate": [
+   "plague-bloom.mp3"
+  ]
+ },
+ "moves": {
+  "AlchemistStance": {
+   "seconds": 3,
+   "loop": true,
+   "from": "AlchemistStance",
+   "to": "AlchemistStance",
+   "say": "The flask up, a hand out to measure the distance",
+   "sounds": [
+    {
+     "t": 1.2,
+     "play": "slosh",
+     "gain": 0.18
+    }
+   ]
+  },
+  "Idle": {
+   "seconds": 5.4,
+   "loop": true,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "A flask in one hand, a bomb over the other",
+   "sounds": [
+    {
+     "t": 1.5,
+     "play": "bubble",
+     "gain": 0.25
+    },
+    {
+     "t": 3.3,
+     "play": "slosh",
+     "gain": 0.35
+    },
+    {
+     "t": 3.9,
+     "play": "bubble",
+     "gain": 0.25
+    }
+   ]
+  },
+  "Walk": {
+   "seconds": 0.98,
+   "loop": true,
+   "from": "Walk",
+   "to": "Walk",
+   "say": "Walks, and nothing spills",
+   "game": "'walk' in moves.js",
+   "speed": 0.44,
+   "sounds": [
+    {
+     "t": 0,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 0.49,
+     "play": "step",
+     "gain": 0.5
+    }
+   ]
+  },
+  "Run": {
+   "seconds": 0.56,
+   "loop": true,
+   "from": "Run",
+   "to": "Run",
+   "say": "Runs low under all that luggage",
+   "speed": 2.7,
+   "boots": {
+    "left": [
+     0,
+     0.142
+    ],
+    "right": [
+     0.28,
+     0.42200000000000004
+    ]
+   },
+   "sounds": [
+    {
+     "t": 0,
+     "play": "step",
+     "gain": 0.65
+    },
+    {
+     "t": 0.28,
+     "play": "step",
+     "gain": 0.65
+    }
+   ]
+  },
+  "Jump": {
+   "seconds": 1,
+   "loop": false,
+   "from": "AlchemistStance",
+   "to": "AlchemistStance",
+   "say": "Hops up with both knees, the flask held high and safe",
+   "air": [
+    0.2,
+    0.7
+   ],
+   "rise": 0.5,
+   "sounds": [
+    {
+     "t": 0.16,
+     "play": "swish",
+     "gain": 0.7
+    },
+    {
+     "t": 0.22,
+     "play": "voice_exclaim",
+     "gain": 0.6,
+     "chance": 0.4
+    },
+    {
+     "t": 0.5,
+     "play": "slosh",
+     "gain": 0.4
+    },
+    {
+     "t": 0.7,
+     "play": "land",
+     "gain": 0.6
+    }
+   ]
+  },
+  "Twirl": {
+   "seconds": 0.8,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "AlchemistStance",
+   "to": "AlchemistStance",
+   "say": "Out of the way in one low turn, the cloak flying",
+   "dash": [
+    0.08,
+    0.56
+   ],
+   "dashSide": 1,
+   "sounds": [
+    {
+     "t": 0.06,
+     "play": "swish",
+     "gain": 0.9
+    },
+    {
+     "t": 0.3,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 0.6,
+     "play": "step",
+     "gain": 0.5
+    }
+   ]
+  },
+  "Uncork": {
+   "seconds": 0.7,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "Idle",
+   "to": "AlchemistStance",
+   "say": "The bomb away, the cork loose",
+   "sounds": [
+    {
+     "t": 0.18,
+     "play": "bubble",
+     "gain": 0.5
+    },
+    {
+     "t": 0.42,
+     "play": "cork",
+     "gain": 0.8
+    }
+   ]
+  },
+  "Relax": {
+   "seconds": 0.7,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "AlchemistStance",
+   "to": "Idle",
+   "say": "And the bomb is back",
+   "sounds": [
+    {
+     "t": 0.3,
+     "play": "holster",
+     "gain": 0.6
+    },
+    {
+     "t": 0.46,
+     "play": "bubble",
+     "gain": 0.6
+    }
+   ]
+  },
+  "Throw": {
+   "seconds": 0.95,
+   "loop": false,
+   "from": "AlchemistStance",
+   "to": "AlchemistStance",
+   "say": "Overhand",
+   "hit": 0.14,
+   "shoots": [
+    0.14
+   ],
+   "flies": 0.36,
+   "game": "MOVES['Toxin Alchemist'] in moves.js, first click",
+   "sounds": [
+    {
+     "t": 0.02,
+     "play": "voice_attack",
+     "gain": 0.7,
+     "chance": 0.5
+    },
+    {
+     "t": 0.09,
+     "play": "throw",
+     "gain": 0.8
+    },
+    {
+     "t": 0.5,
+     "play": "shatter",
+     "gain": 0.7200000000000001
+    },
+    {
+     "t": 0.53,
+     "play": "sizzle",
+     "gain": 0.5
+    },
+    {
+     "t": 0.6,
+     "play": "draw",
+     "gain": 0.6
+    },
+    {
+     "t": 0.7,
+     "play": "slosh",
+     "gain": 0.35
+    }
+   ]
+  },
+  "UnderThrow": {
+   "seconds": 0.95,
+   "loop": false,
+   "from": "AlchemistStance",
+   "to": "AlchemistStance",
+   "say": "From below, like a ball at the fair",
+   "hit": 0.14,
+   "shoots": [
+    0.14
+   ],
+   "flies": 0.44,
+   "game": "COMBO_MOVES.under in moves.js, second click",
+   "sounds": [
+    {
+     "t": 0.02,
+     "play": "voice_attack",
+     "gain": 0.7,
+     "chance": 0.5
+    },
+    {
+     "t": 0.08,
+     "play": "throw",
+     "gain": 0.8
+    },
+    {
+     "t": 0.58,
+     "play": "shatter",
+     "gain": 0.7
+    },
+    {
+     "t": 0.6,
+     "play": "draw",
+     "gain": 0.6
+    },
+    {
+     "t": 0.61,
+     "play": "sizzle",
+     "gain": 0.5
+    },
+    {
+     "t": 0.7,
+     "play": "slosh",
+     "gain": 0.35
+    }
+   ]
+  },
+  "Heave": {
+   "seconds": 1.15,
+   "loop": false,
+   "from": "AlchemistStance",
+   "to": "AlchemistStance",
+   "say": "Both hands and the whole of her",
+   "hit": 0.14,
+   "shoots": [
+    0.14
+   ],
+   "flies": 0.42,
+   "air": [
+    0.1,
+    0.42
+   ],
+   "rise": 0.2,
+   "game": "COMBO_MOVES.heave in moves.js, third click",
+   "sounds": [
+    {
+     "t": 0.02,
+     "play": "voice_attack",
+     "gain": 0.9
+    },
+    {
+     "t": 0.08,
+     "play": "throw",
+     "gain": 0.9
+    },
+    {
+     "t": 0.44,
+     "play": "land",
+     "gain": 0.5
+    },
+    {
+     "t": 0.56,
+     "play": "shatter",
+     "gain": 0.8
+    },
+    {
+     "t": 0.59,
+     "play": "sizzle",
+     "gain": 0.5
+    },
+    {
+     "t": 0.8,
+     "play": "draw",
+     "gain": 0.6
+    },
+    {
+     "t": 0.9,
+     "play": "slosh",
+     "gain": 0.35
+    }
+   ]
+  },
+  "Shake": {
+   "seconds": 0.45,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "AlchemistStance",
+   "to": "ShakeHold",
+   "say": "Up to her ear",
+   "sounds": [
+    {
+     "t": 0.16,
+     "play": "slosh",
+     "gain": 0.6
+    }
+   ]
+  },
+  "ShakeHold": {
+   "seconds": 1.2,
+   "loop": true,
+   "from": "ShakeHold",
+   "to": "ShakeHold",
+   "say": "Shakes it until it is angry",
+   "game": "the wind-up of her held attack",
+   "sounds": [
+    {
+     "t": 0.05,
+     "play": "slosh",
+     "gain": 0.6
+    },
+    {
+     "t": 0.45,
+     "play": "slosh",
+     "gain": 0.5
+    },
+    {
+     "t": 0.6,
+     "play": "bubble",
+     "gain": 0.4
+    },
+    {
+     "t": 0.85,
+     "play": "slosh",
+     "gain": 0.6
+    }
+   ]
+  },
+  "Throw2": {
+   "seconds": 1.1,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "ShakeHold",
+   "to": "AlchemistStance",
+   "say": "One from each hand",
+   "hit": 0.122,
+   "shoots": [
+    0.122,
+    0.292
+   ],
+   "flies": 0.36,
+   "colour": "blue",
+   "pools": 0,
+   "game": "her held attack, blue",
+   "sounds": [
+    {
+     "t": 0.04,
+     "play": "voice_attack",
+     "gain": 0.9
+    },
+    {
+     "t": 0.072,
+     "play": "throw",
+     "gain": 0.8
+    },
+    {
+     "t": 0.242,
+     "play": "throw",
+     "gain": 0.8
+    },
+    {
+     "t": 0.482,
+     "play": "shatter",
+     "gain": 0.7200000000000001
+    },
+    {
+     "t": 0.652,
+     "play": "shatter",
+     "gain": 0.7200000000000001
+    },
+    {
+     "t": 0.682,
+     "play": "sizzle",
+     "gain": 0.5
+    },
+    {
+     "t": 0.72,
+     "play": "draw",
+     "gain": 0.6
+    },
+    {
+     "t": 0.82,
+     "play": "slosh",
+     "gain": 0.35
+    }
+   ]
+  },
+  "Throw3": {
+   "seconds": 1.35,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "ShakeHold",
+   "to": "AlchemistStance",
+   "say": "One, two, and the third out of a full turn",
+   "hit": 0.122,
+   "shoots": [
+    0.122,
+    0.272,
+    0.632
+   ],
+   "flies": 0.36,
+   "colour": "green",
+   "pools": 0,
+   "game": "her held attack, green",
+   "sounds": [
+    {
+     "t": 0.04,
+     "play": "voice_attack",
+     "gain": 0.9
+    },
+    {
+     "t": 0.072,
+     "play": "throw",
+     "gain": 0.8
+    },
+    {
+     "t": 0.222,
+     "play": "throw",
+     "gain": 0.8
+    },
+    {
+     "t": 0.482,
+     "play": "shatter",
+     "gain": 0.7200000000000001
+    },
+    {
+     "t": 0.582,
+     "play": "throw",
+     "gain": 0.8
+    },
+    {
+     "t": 0.632,
+     "play": "shatter",
+     "gain": 0.7200000000000001
+    },
+    {
+     "t": 0.97,
+     "play": "draw",
+     "gain": 0.6
+    },
+    {
+     "t": 0.992,
+     "play": "shatter",
+     "gain": 0.7200000000000001
+    },
+    {
+     "t": 1.022,
+     "play": "sizzle",
+     "gain": 0.5
+    },
+    {
+     "t": 1.07,
+     "play": "slosh",
+     "gain": 0.35
+    }
+   ]
+  },
+  "Throw6": {
+   "seconds": 1.7,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "ShakeHold",
+   "to": "AlchemistStance",
+   "say": "A leap, three out of each hand, and poison everywhere",
+   "hit": 0.33,
+   "shoots": [
+    0.33,
+    0.37,
+    0.41,
+    0.53,
+    0.57,
+    0.61
+   ],
+   "flies": 0.36,
+   "colour": "red",
+   "pools": 4,
+   "game": "her held attack, red",
+   "air": [
+    0.14,
+    0.74
+   ],
+   "rise": 0.42,
+   "sounds": [
+    {
+     "t": 0.04,
+     "play": "voice_attack",
+     "gain": 1
+    },
+    {
+     "t": 0.1,
+     "play": "swish",
+     "gain": 0.8
+    },
+    {
+     "t": 0.27,
+     "play": "throw",
+     "gain": 1
+    },
+    {
+     "t": 0.47,
+     "play": "throw",
+     "gain": 1
+    },
+    {
+     "t": 0.69,
+     "play": "shatter",
+     "gain": 0.9
+    },
+    {
+     "t": 0.73,
+     "play": "shatter",
+     "gain": 0.7
+    },
+    {
+     "t": 0.76,
+     "play": "land",
+     "gain": 0.7
+    },
+    {
+     "t": 0.8,
+     "play": "sizzle",
+     "gain": 0.9
+    },
+    {
+     "t": 0.89,
+     "play": "shatter",
+     "gain": 0.9
+    },
+    {
+     "t": 0.95,
+     "play": "shatter",
+     "gain": 0.7
+    },
+    {
+     "t": 1,
+     "play": "sizzle",
+     "gain": 0.9
+    },
+    {
+     "t": 1.08,
+     "play": "voice_laugh",
+     "gain": 0.6,
+     "chance": 0.6
+    },
+    {
+     "t": 1.34,
+     "play": "draw",
+     "gain": 0.6
+    },
+    {
+     "t": 1.44,
+     "play": "slosh",
+     "gain": 0.35
+    }
+   ]
+  },
+  "LaughingGas": {
+   "seconds": 3.1,
+   "loop": false,
+   "from": "AlchemistStance",
+   "to": "AlchemistStance",
+   "say": "The mask goes up, the tank opens, and everybody laughs",
+   "hit": 1,
+   "gas": [
+    0.94,
+    6.94
+   ],
+   "mask": [
+    0.58,
+    2.58
+   ],
+   "lid": [
+    0.9,
+    2.74
+   ],
+   "game": "Laughing Gas, her ability: 6 seconds",
+   "sounds": [
+    {
+     "t": 0.14,
+     "play": "holster",
+     "gain": 0.5
+    },
+    {
+     "t": 0.5,
+     "play": "mask",
+     "gain": 1
+    },
+    {
+     "t": 0.86,
+     "play": "lid",
+     "gain": 0.9
+    },
+    {
+     "t": 0.96,
+     "play": "gas",
+     "gain": 1
+    },
+    {
+     "t": 1.1,
+     "play": "voice_ability",
+     "gain": 0.8
+    },
+    {
+     "t": 1.5,
+     "play": "voice_laugh",
+     "gain": 0.9
+    },
+    {
+     "t": 2.1,
+     "play": "voice_laugh",
+     "gain": 0.7
+    },
+    {
+     "t": 2.68,
+     "play": "mask",
+     "gain": 0.7
+    },
+    {
+     "t": 2.74,
+     "play": "lid",
+     "gain": 0.5
+    },
+    {
+     "t": 2.92,
+     "play": "draw",
+     "gain": 0.6
+    }
+   ]
+  },
+  "PlagueBloom": {
+   "seconds": 3.9,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "AlchemistStance",
+   "to": "AlchemistStance",
+   "say": "One good throw, and she has already turned her back",
+   "hit": 2.06,
+   "bomb": [
+    1.32,
+    2.06
+   ],
+   "lands": [
+    0,
+    0.12,
+    2.5
+   ],
+   "bloom": [
+    2.06,
+    6.0600000000000005
+   ],
+   "game": "Plague Bloom, her ultimate",
+   "sounds": [
+    {
+     "t": 0.14,
+     "play": "holster",
+     "gain": 0.5
+    },
+    {
+     "t": 0.32,
+     "play": "bubble",
+     "gain": 0.8
+    },
+    {
+     "t": 0.5,
+     "play": "voice_ultimate",
+     "gain": 1
+    },
+    {
+     "t": 0.92,
+     "play": "fuse",
+     "gain": 0.9
+    },
+    {
+     "t": 1.26,
+     "play": "throw",
+     "gain": 1
+    },
+    {
+     "t": 1.3,
+     "play": "voice_attack",
+     "gain": 0.8
+    },
+    {
+     "t": 1.76,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 2.06,
+     "play": "bloom",
+     "gain": 1
+    },
+    {
+     "t": 2.1,
+     "play": "mask",
+     "gain": 0.7
+    },
+    {
+     "t": 2.5,
+     "play": "sizzle",
+     "gain": 0.6
+    },
+    {
+     "t": 2.9,
+     "play": "voice_laugh",
+     "gain": 0.8
+    },
+    {
+     "t": 3.24,
+     "play": "mask",
+     "gain": 0.6
+    },
+    {
+     "t": 3.5,
+     "play": "draw",
+     "gain": 0.6
+    }
+   ]
+  },
+  "Hit": {
+   "seconds": 0.5,
+   "loop": false,
+   "from": "AlchemistStance",
+   "to": "AlchemistStance",
+   "say": "Takes a hit",
+   "sounds": [
+    {
+     "t": 0,
+     "play": "body",
+     "gain": 0.8
+    },
+    {
+     "t": 0.03,
+     "play": "voice_hurt",
+     "gain": 0.9
+    },
+    {
+     "t": 0.1,
+     "play": "slosh",
+     "gain": 0.5
+    }
+   ]
+  },
+  "Downed": {
+   "seconds": 1.4,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "AlchemistStance",
+   "to": "DownedHold",
+   "say": "Down on one knee; the flask rolls away",
+   "drops": 0.26,
+   "sounds": [
+    {
+     "t": 0,
+     "play": "body",
+     "gain": 0.6
+    },
+    {
+     "t": 0.12,
+     "play": "voice_downed",
+     "gain": 0.9
+    },
+    {
+     "t": 0.56,
+     "play": "shatter",
+     "gain": 0.5
+    },
+    {
+     "t": 0.72,
+     "play": "land",
+     "gain": 0.6
+    }
+   ]
+  },
+  "DownedHold": {
+   "seconds": 3.2,
+   "loop": true,
+   "from": "DownedHold",
+   "to": "DownedHold",
+   "say": "Down on one knee, with a cough",
+   "sounds": [
+    {
+     "t": 0.42,
+     "play": "voice_hurt",
+     "gain": 0.3
+    },
+    {
+     "t": 1.9,
+     "play": "voice_revive",
+     "gain": 0.8,
+     "once": true
+    }
+   ]
+  },
+  "GetUp": {
+   "seconds": 1.35,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "DownedHold",
+   "to": "AlchemistStance",
+   "say": "Up again, and a shake of the head",
+   "sounds": [
+    {
+     "t": 0.26,
+     "play": "swish",
+     "gain": 0.5
+    },
+    {
+     "t": 0.52,
+     "play": "step",
+     "gain": 0.6
+    },
+    {
+     "t": 0.7,
+     "play": "voice_thanks",
+     "gain": 0.9
+    },
+    {
+     "t": 0.98,
+     "play": "draw",
+     "gain": 0.6
+    },
+    {
+     "t": 1.08,
+     "play": "slosh",
+     "gain": 0.35
+    }
+   ]
+  },
+  "Laugh": {
+   "seconds": 2.3,
+   "loop": false,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "A good idea, and somebody else’s problem",
+   "sounds": [
+    {
+     "t": 0.2,
+     "play": "bubble",
+     "gain": 0.4
+    },
+    {
+     "t": 0.46,
+     "play": "voice_laugh",
+     "gain": 1
+    },
+    {
+     "t": 1.2,
+     "play": "voice_laugh",
+     "gain": 0.9
+    }
+   ]
+  },
+  "Taste": {
+   "seconds": 8.2,
+   "loop": false,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "It is only poison if you finish it",
+   "drinks": [
+    1.6,
+    2.4
+   ],
+   "hic": 5.68,
+   "game": "OWN['Toxin Alchemist'] in idle.js",
+   "sounds": [
+    {
+     "t": 0.86,
+     "play": "slosh",
+     "gain": 0.5
+    },
+    {
+     "t": 1.1,
+     "play": "voice_question",
+     "gain": 0.7
+    },
+    {
+     "t": 1.44,
+     "play": "cork",
+     "gain": 0.7
+    },
+    {
+     "t": 1.72,
+     "play": "sip",
+     "gain": 0.9
+    },
+    {
+     "t": 2.9,
+     "play": "voice_talk",
+     "gain": 0.6
+    },
+    {
+     "t": 3.08,
+     "play": "voice_exclaim",
+     "gain": 0.9
+    },
+    {
+     "t": 4.2,
+     "play": "slosh",
+     "gain": 0.4
+    },
+    {
+     "t": 5.1,
+     "play": "slosh",
+     "gain": 0.4
+    },
+    {
+     "t": 5.66,
+     "play": "hic",
+     "gain": 1
+    },
+    {
+     "t": 6.3,
+     "play": "voice_question",
+     "gain": 0.6
+    },
+    {
+     "t": 6.9,
+     "play": "voice_talk",
+     "gain": 0.8
+    }
+   ]
+  },
+  "Sneeze": {
+   "seconds": 2.7,
+   "loop": false,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "Something in the air, and it was hers",
+   "sneeze": 1.12,
+   "game": "BITS.sneeze in idle.js",
+   "sounds": [
+    {
+     "t": 0.7,
+     "play": "voice_question",
+     "gain": 0.5
+    },
+    {
+     "t": 1.1,
+     "play": "voice_exclaim",
+     "gain": 1
+    },
+    {
+     "t": 1.14,
+     "play": "swish",
+     "gain": 0.8
+    },
+    {
+     "t": 1.9,
+     "play": "voice_talk",
+     "gain": 0.5
+    }
+   ]
+  },
+  "Count": {
+   "seconds": 4.6,
+   "loop": false,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "Counts how many are left. Then counts again",
+   "game": "BITS.count in idle.js",
+   "sounds": [
+    {
+     "t": 0.8,
+     "play": "voice_talk",
+     "gain": 0.6
+    },
+    {
+     "t": 1.35,
+     "play": "bubble",
+     "gain": 0.3
+    },
+    {
+     "t": 1.8,
+     "play": "voice_talk",
+     "gain": 0.6
+    },
+    {
+     "t": 2.35,
+     "play": "bubble",
+     "gain": 0.3
+    },
+    {
+     "t": 3.2,
+     "play": "voice_question",
+     "gain": 0.8
+    },
+    {
+     "t": 3.7,
+     "play": "voice_laugh",
+     "gain": 0.5
+    }
+   ]
+  },
+  "Hopscotch": {
+   "seconds": 4.1,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "Hopscotch, with a bomb",
+   "game": "BITS.hopscotch in idle.js",
+   "sounds": [
+    {
+     "t": 0.16,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 0.5,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 0.55,
+     "play": "voice_talk",
+     "gain": 0.7
+    },
+    {
+     "t": 0.84,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 1.18,
+     "play": "step",
+     "gain": 0.6
+    },
+    {
+     "t": 1.3,
+     "play": "slosh",
+     "gain": 0.5
+    },
+    {
+     "t": 1.52,
+     "play": "land",
+     "gain": 0.4
+    },
+    {
+     "t": 2.01,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 2.35,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 2.69,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 3.03,
+     "play": "step",
+     "gain": 0.6
+    },
+    {
+     "t": 3.15,
+     "play": "slosh",
+     "gain": 0.5
+    },
+    {
+     "t": 3.37,
+     "play": "land",
+     "gain": 0.4
+    },
+    {
+     "t": 3.5,
+     "play": "voice_exclaim",
+     "gain": 0.8
+    }
+   ]
+  },
+  "ToBerserk": {
+   "seconds": 2.7,
+   "loop": false,
+   "from": "AlchemistStance",
+   "to": "AlchemistStance",
+   "say": "The mask goes on, she breathes in, and the rest comes out of her",
+   "turns": [
+    [
+     0.34,
+     0
+    ],
+    [
+     0.62,
+     0.4
+    ],
+    [
+     0.74,
+     0.56
+    ],
+    [
+     1.2,
+     0.62
+    ],
+    [
+     1.5,
+     1
+    ]
+   ],
+   "breaks": 1.3,
+   "game": "the change to berserk",
+   "sounds": [
+    {
+     "t": 0,
+     "hit": 1.3,
+     "lead": 1.3,
+     "play": "berserk_turn",
+     "gain": 1
+    },
+    {
+     "t": 0.14,
+     "play": "holster",
+     "gain": 0.5
+    },
+    {
+     "t": 0.56,
+     "play": "mask",
+     "gain": 1
+    },
+    {
+     "t": 1.36,
+     "play": "swish",
+     "gain": 0.8
+    },
+    {
+     "t": 1.9,
+     "play": "voice_laugh",
+     "gain": 0.9
+    },
+    {
+     "t": 2.44,
+     "play": "draw",
+     "gain": 0.6
+    }
+   ]
+  },
+  "FromBerserk": {
+   "seconds": 1.9,
+   "loop": false,
+   "from": "AlchemistStance",
+   "to": "AlchemistStance",
+   "say": "The mask comes down, with a cough",
+   "turns": [
+    [
+     0.2,
+     1
+    ],
+    [
+     0.62,
+     0.56
+    ],
+    [
+     0.74,
+     0.4
+    ],
+    [
+     1.15,
+     0
+    ]
+   ],
+   "game": "the way back",
+   "sounds": [
+    {
+     "t": 0.14,
+     "play": "holster",
+     "gain": 0.5
+    },
+    {
+     "t": 0.2,
+     "play": "mask_breath",
+     "gain": 0.7
+    },
+    {
+     "t": 0.66,
+     "play": "mask",
+     "gain": 0.9
+    },
+    {
+     "t": 1.08,
+     "play": "voice_hurt",
+     "gain": 0.4
+    },
+    {
+     "t": 1.56,
+     "play": "draw",
+     "gain": 0.6
+    }
+   ]
+  },
+  "RunFast": {
+   "seconds": 0.52,
+   "loop": true,
+   "from": "RunFast",
+   "to": "RunFast",
+   "say": "Runs like a bull with a boiler on its back",
+   "speed": 4.1,
+   "boots": {
+    "left": [
+     0,
+     0.061
+    ],
+    "right": [
+     0.26,
+     0.321
+    ]
+   },
+   "sounds": [
+    {
+     "t": 0,
+     "play": "step",
+     "gain": 0.7
+    },
+    {
+     "t": 0.26,
+     "play": "step",
+     "gain": 0.7
+    }
+   ]
+  },
+  "ToxicTide": {
+   "seconds": 4.7,
+   "loop": false,
+   "from": "AlchemistStance",
+   "to": "AlchemistStance",
+   "say": "From behind her back comes the big gun, and out of that comes everything",
+   "hit": 1.5,
+   "pour": [
+    1.5,
+    3.3
+   ],
+   "sweep": [
+    [
+     1.5,
+     -0.66
+    ],
+    [
+     2.4,
+     0
+    ],
+    [
+     3.3,
+     0.66
+    ]
+   ],
+   "last": 3.36,
+   "mouth": [
+    0,
+    0.1274,
+    0.8779
+   ],
+   "game": "her ultimate in berserk",
+   "sounds": [
+    {
+     "t": 0.14,
+     "play": "holster",
+     "gain": 0.5
+    },
+    {
+     "t": 0.46,
+     "play": "gun_out",
+     "gain": 1
+    },
+    {
+     "t": 0.8,
+     "play": "gun_charge",
+     "gain": 0.9
+    },
+    {
+     "t": 0.9,
+     "play": "mask_breath",
+     "gain": 0.6
+    },
+    {
+     "t": 0.98,
+     "play": "voice_ability",
+     "gain": 0.9
+    },
+    {
+     "t": 1.48,
+     "play": "gun_pour",
+     "gain": 1
+    },
+    {
+     "t": 2,
+     "play": "voice_laugh",
+     "gain": 0.8
+    },
+    {
+     "t": 3.34,
+     "play": "gun_last",
+     "gain": 1
+    },
+    {
+     "t": 3.9,
+     "play": "voice_laugh",
+     "gain": 0.6,
+     "chance": 0.6
+    },
+    {
+     "t": 4,
+     "play": "gun_out",
+     "gain": 0.5
+    },
+    {
+     "t": 4.5,
+     "play": "draw",
+     "gain": 0.6
+    }
+   ]
+  }
+ }
+}

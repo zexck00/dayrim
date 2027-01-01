@@ -5,7 +5,7 @@ import {AdditiveBlending,AnimationClip,AnimationMixer,BackSide,Bone,Box3,BoxGeom
   Float32BufferAttribute,Fog,Group,HemisphereLight,IcosahedronGeometry,InstancedMesh,InterpolateDiscrete,InterpolateLinear,LinearFilter,LinearMipmapLinearFilter,LoopOnce,LoopRepeat,MathUtils,Matrix4,Mesh,
   MeshBasicMaterial,MeshLambertMaterial,MeshStandardMaterial,MeshToonMaterial,NearestFilter,NoToneMapping,Object3D,PCFShadowMap,PerspectiveCamera,PlaneGeometry,PointLight,Points,PointsMaterial,Quaternion,
   QuaternionKeyframeTrack,RedFormat,RepeatWrapping,RingGeometry,SRGBColorSpace,Scene,Shape,ShapeGeometry,Skeleton,SkinnedMesh,Sphere,SphereGeometry,Sprite,SpriteMaterial,TetrahedronGeometry,Vector3,
-  VectorKeyframeTrack,LatheGeometry,CatmullRomCurve3,ColorManagement,WebGLRenderer,Euler,Vector2,Texture,FrontSide,NeutralToneMapping,LinearSRGBColorSpace,TorusGeometry} from '../vendor/three.module.js';
+  VectorKeyframeTrack,LatheGeometry,CatmullRomCurve3,ColorManagement,WebGLRenderer,Euler,Vector2,Texture,FrontSide,NeutralToneMapping,LinearSRGBColorSpace,TorusGeometry,TubeGeometry,Path,OctahedronGeometry} from '../vendor/three.module.js';
 import {SmoothShow,RAGE} from './smooth/smooth-show.js';
 import {smoothModel} from './smooth/smooth-model.js';
 export {SmoothSounds} from './smooth/smooth-sounds.js';
@@ -14,7 +14,7 @@ export {smoothModel};
 export const SMOOTH_THREE={AdditiveBlending,AnimationClip,AnimationMixer,BackSide,Bone,Box3,BoxGeometry,BufferAttribute,BufferGeometry,CircleGeometry,Color,ConeGeometry,CylinderGeometry,DataTexture,DirectionalLight,DoubleSide,
   Float32BufferAttribute,Fog,Group,HemisphereLight,IcosahedronGeometry,InstancedMesh,InterpolateDiscrete,InterpolateLinear,LinearFilter,LinearMipmapLinearFilter,LoopOnce,LoopRepeat,MathUtils,Matrix4,Mesh,
   MeshBasicMaterial,MeshLambertMaterial,MeshStandardMaterial,MeshToonMaterial,NearestFilter,NoToneMapping,Object3D,PCFShadowMap,PerspectiveCamera,PlaneGeometry,PointLight,Points,PointsMaterial,Quaternion,
-  QuaternionKeyframeTrack,RedFormat,RepeatWrapping,RingGeometry,SRGBColorSpace,Scene,Shape,ShapeGeometry,Skeleton,SkinnedMesh,Sphere,SphereGeometry,Sprite,SpriteMaterial,TetrahedronGeometry,Vector3,VectorKeyframeTrack,LatheGeometry,CatmullRomCurve3,Vector2};
+  QuaternionKeyframeTrack,RedFormat,RepeatWrapping,RingGeometry,SRGBColorSpace,Scene,Shape,ShapeGeometry,Skeleton,SkinnedMesh,Sphere,SphereGeometry,Sprite,SpriteMaterial,TetrahedronGeometry,Vector3,VectorKeyframeTrack,LatheGeometry,CatmullRomCurve3,Vector2,TorusGeometry,TubeGeometry,Path,OctahedronGeometry};
 /* the same and a few more for clay mode, whose own file (three/clay.js) carries no Three.js */
 export const CLAY_THREE={...SMOOTH_THREE,ColorManagement,WebGLRenderer,Euler,Vector2,Texture,FrontSide,NeutralToneMapping,LinearSRGBColorSpace,TorusGeometry};
 /* the ultra run belongs to Relax mode only (owner 2027-01-01), so the round of berserk leaves it out */
