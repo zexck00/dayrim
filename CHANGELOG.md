@@ -7,6 +7,8 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 ### 1 January 2027
 
 - Stage 2 has a new land in Voxel: cliffs of grey rock in layers, loose stones and boulders at their foot, pine needles and moss on the ground, and woods with old and young firs, ferns and fallen logs. Pixel 3D and Classic 2D have new ground colours there. "New land" in Settings brings the old look back.
+- Stage 2 has a new river, air and light in Voxel: turquoise at the edge and deep blue in the middle, with foam, ripples, the sky in the water and glitter under the sun. Mist lies on the river in the morning and evening. Behind it stand far mountains of cut rock and snow that glow in the evening. On phones and in Pixel 3D the river has the new colours.
+- After you sleep, the sun, the sky and the light glide to the new hour in about five seconds, on every stage.
 - The camera no longer looks at the inside of a tree on Stage 2.
 - June looks new in her Berserk: a dark green bandana over her eyes, loose hair, black and green clothes, also in the round picture at the top left.
 - June in Berserk: you see the whole change and the way back. Once in each Berserk she gets another life instead of falling, in Warzone too. Her ultimate in Berserk is Echo hunt: a ring finds the enemies, marks them, and nine arrows strike them.

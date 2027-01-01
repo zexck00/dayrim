@@ -13,6 +13,7 @@ import {PLANT_THIN,WXU,VX_FADE,ROOM_THIN,NO_CUT,GROUND,landMaterial,gustStep,gus
 import {buildLand} from './land.js';
 import {buildWater} from './water.js';
 import {FALLU} from './waterfall.js';
+import {vlyOf,vlyMistAt,vlyNear,VLY_CUT} from './rich.js';
 import {createSky,skyState,SKY_MYST} from './sky.js';
 export {skyState,SKY_MYST,SKY_KEYS} from './sky.js';
 /* Phase 12: the colour of a stage's far hills: its darkest leaves with some of its ground, or its ground where nothing grows (sky.js ridges) */
@@ -109,6 +110,8 @@ export function createWorld(canvas){
   const mixHex=(a,b,k)=>'#'+tc.set(a).lerp(tc2.set(b),k).getHexString();
   /* Light and air for the voxel view (A4): fog, depth of field, light shafts, a grade for the weather and the hour, and a
      small glow. f.cut lists what the speed check has turned off; light voxel (phones) keeps fog and the grade only. */
+  let NV=null,sky0=null,near=null;const MID_SKIP=new Set([...GRASS_SKIP,'shrub','fernbed','fern','vlog','stump']);
+  const sayS=f=>sky0||(sky0=skyState(f.hour===undefined?12:f.hour,f.night||0,f.wx||{},SKY_MYST.has(theme.n)?1:0,theme.glow||'#c080ff',farLand(theme),NV&&!voxLight?NV.air:null));
   const DEG=Math.PI/180,AIR_FOREST=new Set(['oak','pine','maple','willow','cypress','dead']);
   function air(C,f,u,S){const on=!!C,cut=f.cut||{},wx=f.wx||{},night=f.night||0,hr=f.hour===undefined?12:f.hour,rain=wx.rain||0,snow=wx.snow||0,gloom=wx.gloom||0,lt=!!voxLight,tp=on&&S?(C.tp||0):0;
     if(C)u.cam.value.set(C.persp?1:0,C.near||CAM_NEAR,C.far||4000,C.focus||C.Dw||0);u.depthR.value=DEPTH_R;
@@ -116,14 +119,17 @@ export function createWorld(canvas){
     let amt=on&&!cut.fog?Math.min(.72,.16+.28*rain+.2*snow+.14*gloom+.03*night+(f.stage===8?.24:0)):0,fy=260,fz=1400;
     if(amt||tp){tc.set(theme.sky).lerp(tc2.set('#8e99a8'),Math.min(1,rain+gloom*.6)).lerp(tc2.set('#e8eef6'),snow*.5).lerp(tc2.set('#33405a'),night*.6);
       // third person sees the horizon: the far land fades into the sky's own horizon colour, sooner in rain, snow and mist
-      if(tp){const wf=Math.min(1,rain+snow*.7+gloom*.6+(f.stage===8?.5:0));tc.lerp(S.hor,tp);amt+=(1-amt)*tp;fy+=(380-250*wf-fy)*tp;const far=C.maxW||2600;fz+=(Math.max(300,far-(C.focus||0)-150-1100*wf*Math.min(1,far/2600))/* a phone's nearer horizon leaves less room for the fog */-fz)*tp}
+      if(tp){const wf=Math.min(1,rain+snow*.7+gloom*.6+(f.stage===8?.5:0));tc.lerp(S.horN||S.hor,tp);amt+=(1-amt)*tp;fy+=(380-250*wf-fy)*tp;const far=C.maxW||2600;fz+=(Math.max(300,far-(C.focus||0)-150-1100*wf*Math.min(1,far/2600))/* a phone's nearer horizon leaves less room for the fog */-fz)*tp}
       u.fogCol.value.set(tc.r,tc.g,tc.b)}
-    if(tp){u.invM.value.copy(cam.projectionMatrixInverse);const fl=(S.flash||0)*.35;u.skHor.value.set(S.hor.r+.6*fl,S.hor.g+.65*fl,S.hor.b+.8*fl);/* lightning, as the sky has it */{const r=S.ridge||S.hor,g=(a,b)=>Array.isArray(r)?r[a]:r[b];u.skRdg.value.set(g(0,'r'),g(1,'g'),g(2,'b'))}u.skSun.value.copy(S.sun);u.skCol.value.set(S.sunCol.r,S.sunCol.g,S.sunCol.b);u.skK.value.set(S.warm,S.sunK*(1-S.night),tp)}else u.skK.value.z=0;
+    if(tp){u.invM.value.copy(cam.projectionMatrixInverse);const fl=(S.flash||0)*.35;u.skHor.value.set(S.hor.r+.6*fl,S.hor.g+.65*fl,S.hor.b+.8*fl);/* lightning, as the sky has it */{const r=S.ridge||S.hor,g=(a,b)=>Array.isArray(r)?r[a]:r[b];u.skRdg.value.set(g(0,'r'),g(1,'g'),g(2,'b'))}u.skSun.value.copy(S.sun);u.skCol.value.set(S.sunCol.r,S.sunCol.g,S.sunCol.b);u.skK.value.set(S.warm,S.sunK*(1-S.night),tp,S.night)}else u.skK.value.z=0;
+    // the new land's air: the sky's own colours in the far land, blue haze, mist on the river
+    {const A=tp&&S.air?S:null;u.skA.value.z=0;u.vlHaze.value=0;u.mist.value.x=0;if(A){const a=NV.air,k=tp>.5?1:0,m=cut.vmist?0:vlyMistAt(hr,wx)*tp;u.skA.value.set(...A.air);u.vlHaze.value=a.land*k*(1+.8*night);u.vT.value=f.time||0;
+      if(m>.01&&near){u.mist.value.set(a.mist[0]*m,a.mist[1],a.mist[2],GROUND.water);const h=A.horN,w=.55*A.warm,l=(1-.25*night);u.vCol.value.set((h.r*.8+.14+.10*w)*l,(h.g*.8+.14+.01*w)*l,(h.b*.8+.14)*l)}}}
     u.fog.value.set(amt,fy,fz,0);
     // depth of field: a tilt-shift blur, sharp round the hero (off on light voxel); third person keeps more of the land sharp
     u.dof.value.set(on&&!lt&&!cut.dof?1:0,180+240*tp,320+880*tp,3*(f.rw||f.W)/f.W);
     // light shafts: by day on forest and ruin stages, less under cloud
-    const day=hr>=7&&hr<17.5&&night<.2,sh=on&&!lt&&!cut.shafts&&day&&AIR_FOREST.has(theme.tree)?.075*(1-Math.min(1,gloom+rain*.8)):0;
+    const day=S&&S.air?S.sunK>.05&&night<.6:hr>=7&&hr<17.5&&night<.2,sh=on&&!lt&&!cut.shafts&&day&&AIR_FOREST.has(theme.tree)?.075*(1-Math.min(1,gloom+rain*.8)):0;
     if(sh>0&&f.sun&&C){const d=f.sun.dir,L=Math.hypot(d[0],d[1])||1,a=-d[0]/L,b=-d[1]/L,x=a*C.R[0]+b*C.R[1],y=a*C.U[0]+b*C.U[1],l=Math.hypot(x,y)||1;u.shaft.value.set(sh,x/l,y/l,f.time||0)}else u.shaft.value.x=0;
     tc.set(theme.sun);u.shaftCol.value.set(tc.r,tc.g*.96,tc.b*.84);
     // grade: rain cooler, sunset and dawn warmer, night bluer
@@ -145,6 +151,7 @@ export function createWorld(canvas){
       theme=st.story?STAGE_THEMES[[0,2,5][st.ci||0]||0]:themeFor(st.stage);
       clear.set(st.edge);
       water=buildWater(st,theme,1.2);if(water)scene.add(water);else water=null;
+      NV=vlyOf(st,theme);if(near){near.dispose();near=null}if(NV){near=vlyNear(st);post.uniforms.mistT.value=near;post.uniforms.mistS.value.set(near.userData.w,near.userData.h);const g=new Color(theme.gnd).lerp(new Color(NV.moss),.55);NV.greenL=[g.r,g.g,g.b]}else post.uniforms.mistT.value=null;
       vfx.setWeather(theme.weather);fires.set(st);pieces.set(st);
       const u=post.uniforms;u.grade.value.set(...theme.grade);u.lift.value.set(...theme.lift);u.sat.value=theme.sat;u.ink.value.set(...tc.set(theme.ink).toArray());
       post.setLut(themeWeights(theme));fgTint(theme);showVox();
@@ -190,9 +197,11 @@ export function createWorld(canvas){
       const fight=combat.update(dt,f);vfx.update(dt,f);
       // the stage colours the sun and sky; glowing scenery near the view joins the point lights
       const glows=(vox&&vox.userData.glows||[]).filter(g=>Math.abs(g.x-f.cx)<f.vw*.7&&Math.abs(g.y-f.cy)<f.vh*.7).map(g=>({x:g.x,y:g.y,z:g.z,col:g.col,r:120,i:.25+.5*(f.night||0)}));
-      const lsAll=light.update({cx:f.cx,cy:f.cy,vw:f.vw,vh:f.vh,half:C&&C.tp>.5?LOD_SHADE:0,sun:{dir:f.sun.dir,col:mixHex(f.sun.col,theme.sun,.35),i:f.sun.i},amb:{sky:mixHex(f.amb.sky,theme.sky,.25),ground:mixHex(f.amb.ground,theme.gnd,.5),i:f.amb.i},lights:f.lights.concat(glows,fight)});
+      /* the new land (Z-354): what it draws now. The phones' light picture takes only the light from the sky */
+      const cut=f.cut||{},NL=iso&&NV?NV:null,rich=NL&&!voxLight&&C&&C.persp&&C.tp>0?NL:null;sky0=null;VLY_CUT.value.set(cut.vnets?0:Math.max(0,1-(f.night||0))*(1-((f.wx||{}).gloom||0)*.8),cut.vgrain?0:1);post.bright(!!(rich&&rich.air.glow&&!cut.vmist));
+      const lsAll=light.update({round:NL?{S:sayS(f),green:NL.greenL,grey:NL.air.grey,sun:NL.air.sun}:null,cx:f.cx,cy:f.cy,vw:f.vw,vh:f.vh,half:C&&C.tp>.5?LOD_SHADE:0,sun:{dir:f.sun.dir,col:mixHex(f.sun.col,theme.sun,.35),i:f.sun.i},amb:{sky:mixHex(f.amb.sky,theme.sky,.25),ground:mixHex(f.amb.ground,theme.gnd,.5),i:f.amb.i},lights:f.lights.concat(glows,fight)});
       // far cards: where the camera stands, and the light now against the light their pictures were made in
-      {if(C&&C.tp>.5)CARD_U.eye.value.set(C.E[0],C.E[1],C.E[2]);const H=light.hemi,Sn=light.sun,k=1/(BAKE_LIGHT.hemi*.8+BAKE_LIGHT.sun*.45),q=(a,b)=>(a*H.intensity*.8+b*Sn.intensity*.45)*k;
+      {if(C&&C.tp>.5)CARD_U.eye.value.set(C.E[0],C.E[1],C.E[2]);const H={color:light.amb,intensity:1},Sn=light.sun,k=1/(BAKE_LIGHT.hemi*.8+BAKE_LIGHT.sun*.45),q=(a,b)=>(a*H.intensity*.8+b*Sn.intensity*.45)*k;
         CARD_U.light.value.set(q(H.color.r,Sn.color.r),q(H.color.g,Sn.color.g),q(H.color.b,Sn.color.b))}
       /* Voxel: Enhanced (D-69): sharper sun shadows, the stage bake (sky shade, light shadows, beams) and the effects pass.
          Standard keeps the 1024 hard shadow map and never bakes. */
@@ -208,7 +217,7 @@ export function createWorld(canvas){
       // the clear water reflects the sky (the horizon's colour where the sky is drawn, last frame's) and glints in the sun (water.js)
       if(water){const dl=f.dayLight===undefined?1:f.dayLight,Cw=iso?f.cam:null;if(!skyUp)wSky.set(theme.sky).multiplyScalar(.35+.65*dl);else wSky.copy(skyHor);
         wSun.set(f.sun&&f.sun.col||'#fff6e4').multiplyScalar(f.sun?Math.min(1.3,(f.sun.i||1)*.7):1);
-        water.userData.update(f.time||0,dl*(1-.22*(wx.gloom||0)),iso,{eye:Cw&&Cw.E?[Cw.E[0],Cw.E[1],Cw.E[2],1]:[0,.55,.83,0],sun:f.sun&&f.sun.dir,sunCol:wSun,sky:wSky});
+        water.userData.update(f.time||0,dl*(1-.22*(wx.gloom||0)),iso,{eye:Cw&&Cw.E?[Cw.E[0],Cw.E[1],Cw.E[2],1]:[0,.55,.83,0],sun:f.sun&&f.sun.dir,sunCol:wSun,sky:wSky,rich:!!(NL&&!voxLight),S:NL&&sayS(f),enh:!!(f.fx&&!voxLight)});
         // the waterfall and its cave (waterfall.js) are lit by the sun and the sky together, dim at night
         if(vox&&vox.userData.fall){FALLU.day.value=dl;FALLU.sky.value.copy(wSky);FALLU.light.value.copy(wSun).multiplyScalar(.6*dl*(1-.3*(wx.gloom||0))).add(wSkyL.copy(wSky).multiplyScalar(.55)).addScalar(.04+.06*(1-dl));vox.userData.fall({H:iso?f.rh:f.ih})}}
       // the fish in it swim (fish.js, built with the land)
@@ -220,7 +229,7 @@ export function createWorld(canvas){
         turn=pv&&vegAt?Math.abs(Math.atan2(Math.sin(C.yaw-vegAt.yaw),Math.cos(C.yaw-vegAt.yaw)))>VEG_TURN||tx>vegAt.tx*1.03||tx<vegAt.tx*.7:false;
         if(S&&S.userData.crowns&&pv&&vegAt){const n=S.userData.crowns(C.E[0],C.E[1],C.E[2]);if(n!==vegAt.cn){vegAt.cn=n;crownIn=vegAt.cn}else crownIn=-1}else crownIn=-1;
         if(S&&S.userData.update&&(!vegAt||crownIn>=0||vegAt.S!==S||vegAt.key!==key||turn||Math.hypot(vegAt.x-x,vegAt.y-y)>(pv?60:90))){vegAt={S,key,x,y,yaw:C?C.yaw:0,tx,cn:S.userData.crowns&&pv?S.userData.crowns(C.E[0],C.E[1],C.E[2]):0};
-        const more=S.userData.update(C?(x,y)=>camInView(C,x,y,(90+70)*f.s):iso?(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,(90+70)*f.s):(x,y)=>Math.abs(x-f.cx)<f.vw/2+170&&y>f.cy-f.vh/2-130&&y<f.cy+f.vh/2+210,pv?{x,y,ez:C.E[2],near:LOD_NEAR*zk,dim:LOD_DIM*zk,card:LOD_CARD*zk,thin:LOD_THIN,sx:f.cx,sy:f.cy,sr:LOD_SHADE*1.15,fx:C.FU[0],fy:C.FU[1],rx:C.R0[0],ry:C.R0[1],tx:tx+(1+tx*tx)*VEG_TURN*1.1,max:C.maxW||2600,skip:S.userData.grass?GRASS_SKIP:null}:null);if(more)vegAt=null}
+        const more=S.userData.update(C?(x,y)=>camInView(C,x,y,(90+70)*f.s):iso?(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,(90+70)*f.s):(x,y)=>Math.abs(x-f.cx)<f.vw/2+170&&y>f.cy-f.vh/2-130&&y<f.cy+f.vh/2+210,pv?{x,y,ez:C.E[2],near:LOD_NEAR*zk,dim:LOD_DIM*zk,card:LOD_CARD*zk,thin:LOD_THIN,sx:f.cx,sy:f.cy,sr:LOD_SHADE*1.15,fx:C.FU[0],fy:C.FU[1],rx:C.R0[0],ry:C.R0[1],tx:tx+(1+tx*tx)*VEG_TURN*1.1,max:C.maxW||2600,skip:cut.vmid&&NL?MID_SKIP:S.userData.grass?GRASS_SKIP:null}:null);if(more)vegAt=null}
         if(S&&S.userData.grass)S.userData.grass(pv)}
       under.position.set(f.cx,f.cy,2);under.scale.set(f.vw,f.vh,1);under.updateMatrix();underTex.needsUpdate=true;
       // the ground marks (rings, warnings, shadows, paths) lie on the land as it rises, on hills and on bridges: the picture's plane bends with it (it was flat until Z-259, and every
@@ -247,8 +256,8 @@ export function createWorld(canvas){
       {const m=iso&&f.murk;u.murk.value=m?m.k:0;if(m){for(let i=0;i<6;i++){const l=m.l[i];u.lan.value[i].set(l?l[0]:0,l?l[1]:0,l?l[2]:0,0)}u.dark.value=Math.max(u.dark.value,m.k);u.invM.value.copy(cam.projectionMatrixInverse)}}
       {const l=f.lamp;u.lampOn.value=l?l.on:0;const O=f.oth;u.othN.value=O?Math.min(6,O.l.length):0;if(O){for(let i=0;i<u.othN.value;i++)u.oth.value[i].set(...O.l[i]);u.othS.value.set(...O.s);if(iso)u.invM.value.copy(cam.projectionMatrixInverse)}u.lampN.value=(l||O)&&!iso?f.stage===8?1:f.night||0:0;/* Stage 8 is dark by day as well */u.pix.value=iso?0:1;u.pixN.value=iso?0:Math.min(1,(f.night||0)+.4*((f.wx&&f.wx.rain)||0));if(l){u.lamp.value.set(l.u,l.v,l.ax,l.ay);u.lampS.value.set(l.sx,l.sy)}}
       // the sky (sky.js): only while the view can see the horizon (third person and its blend); its numbers also colour the fog
-      {const tp=C&&C.persp?(C.tp||0):0,S=tp>0?skyState(f.hour===undefined?12:f.hour,f.night||0,f.wx||{},SKY_MYST.has(theme.n)?1:0,theme.glow||'#c080ff',farLand(theme)):null;
-        sky.update(C,tp,S,f.time||0,(f.stage||1)*1.37);skyUp=!!S;if(S)skyHor.copy(S.hor);u.skyOn.value=S?1:0;const z=iso&&f.zb;u.zb.value.set(z?z[0]:0,z?z[1]:.5,z?z[2]:.5);{const q=f.train;if(q){u.train.value.set(q[0],q[1],q[2],q[3]);u.trainC.value.set(q[4],q[5])}else u.train.value.z=0}air(C,f,u,S)}
+      {const tp=C&&C.persp?(C.tp||0):0,S=tp>0?sayS(f):null;
+        sky.update(C,tp,S,f.time||0,(f.stage||1)*1.37);skyUp=!!S;if(S)skyHor.copy(S.horN||S.hor);u.skyOn.value=S?1:0;const z=iso&&f.zb;u.zb.value.set(z?z[0]:0,z?z[1]:.5,z?z[2]:.5);{const q=f.train;if(q){u.train.value.set(q[0],q[1],q[2],q[3]);u.trainC.value.set(q[4],q[5])}else u.train.value.z=0}air(C,f,u,S)}
       {const sp=C&&C.persp&&f.fg?camForeground(C,f.fgSeed||1):[];for(let i=0;i<fgSlots.length;i++){const o=fgSlots[i],q=sp[i];o.g.visible=!!q;if(!q)continue;const br=f.fg==='branch',w=br?85+45*q.r:90+50*q.r;
         // it leans with the wind like the plants behind it (three/weather.js)
         const wd=WXU.wdir.value,wn=WXU.wind.value,tm=f.time||0,ga=gustAt(q.x,q.y),ta=wn*(.008+.045*ga[0]+.018*(.3+ga[0])*Math.sin(tm*1.2+WXU.gust.value.z+ga[1]))+.006*Math.sin(tm*1.9+i);

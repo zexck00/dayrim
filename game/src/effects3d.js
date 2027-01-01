@@ -159,7 +159,7 @@ function w3Boss(e,draw){
 }
 /* Day and night: sun, ambient, point lights and the screen tint, from the game clock */
 function w3Light(n,tint,inView){
-  const h=((G.hour%24)+24)%24,day=1-n,warm=(h>=5&&h<8)||(h>=16&&h<20);
+  const h=((skyHour()%24)+24)%24,day=1-n,warm=(h>=5&&h<8)||(h>=16&&h<20);
   /* rf: how far you are inside the hall. There the night is outside: its blue sheet over the picture lifts and the room takes the fires' colour */
   const now=performance.now()/1000,roofed=!G.relax&&G.p&&G.safe&&!(G.p.fz>0)&&(havenInside(G.p)||bunkIn(G.p)||inTower(G.p))||!G.relax&&G.p&&G.p.fz>0&&G.p.fz<WATCH.h-40?1:0,rf=W3.rf=W3.rfW!==G.w||W3.rf===undefined?roofed:W3.rf+(roofed-W3.rf)*(1-Math.exp(-Math.min(.1,now-(W3.rfT||now))*4)),hallEvil=rf>.01&&havenEvil(),ta=tint.a*(1-.92*rf);W3.rfT=now;W3.rfW=G.w;
   const lights=[];
@@ -188,9 +188,9 @@ function w3Light(n,tint,inView){
     else if(f.k==='muz')hits.push({k:'muz',x:f.x,y:f.y+22,z:22+up,col:'255,230,170',power:.4})}
   // Three.js divides diffuse light by pi; these keep a lit face at about its 2D brightness at noon
   const px=!iso;/* Pixel 3D has a brighter moon */
-  const fit=G.pvp?1+VERSUS.lift*nightness0(G.hour):1;/* a night match: the dark ground of the Warrens too is light enough to fight on */
-  return{sun:{dir:[-.45,.55,1],col:warm?'#ffd8a8':n>.6?rf>.5?hallEvil?'#ff9a80':'#ffc890':px?'#b8c4f4':'#8090d0':'#fff6e4',i:Math.PI*(.35+.15*day)*fit},
-    amb:{sky:n>.6?rf>.5?hallEvil?'#b08488':'#d8b894':px?'#a8b6e2':'#7080b0':'#f0f4ff',ground:'#b0a080',i:Math.PI*.55*fit},lights,
+  const fit=G.pvp?1+VERSUS.lift*nightness0(skyHour()):1;/* a night match: the dark ground of the Warrens too is light enough to fight on */
+  return{sun:{dir:[-.45,.55,1],col:skyHex('sun',warm?'#ffd8a8':n>.6?rf>.5?hallEvil?'#ff9a80':'#ffc890':px?'#b8c4f4':'#8090d0':'#fff6e4'),i:Math.PI*(.35+.15*day)*fit},
+    amb:{sky:skyHex('amb',n>.6?rf>.5?hallEvil?'#b08488':'#d8b894':px?'#a8b6e2':'#7080b0':'#f0f4ff'),ground:'#b0a080',i:Math.PI*.55*fit},lights,
     tint:ta>.01?[tint.c[0]/255,tint.c[1]/255,tint.c[2]/255,ta*.75]:[0,0,0,0],cardLight:[1,1,1],time:G.t,night:n,dayLight:1-.35*n,shots,beams,hits,reduced};
 }
 /* Third person: the dark of the Midnight Warrens (stage 8) and of a boss's lights out. The other views lay a black sheet with round holes over
@@ -219,7 +219,7 @@ function w3End(lt){
   ctx.setTransform(zoom*dpr,0,0,zoom*dpr,(W/2-W3.f.cx*zoom)*dpr,(H/2-W3.f.cy*zoom)*dpr);
   if(W3.f.iso){vxShrink();vxDust();vxBlobs()}
   vxHills();const pcs=W3.f.iso&&pcOn()&&!(W3.opts.look>1);
-  W3.frame=Object.assign({W,H,dpr,pc:pcs?pcShown():null,lamps:pcs?pcLamps():null,fac:pcs&&havenEvil()?'villain':'hero',low:picVeg(),cards:W3.cards,opts:W3.f.iso?{pal:false,ink:false,dither:false}:W3.opts,heroes:W3.heroes,forms:W3.forms,blocks:W3.blocks,flames:W3.flames,rings:W3.rings,hero:W3.f.iso&&G.p&&!(G.p.deadT>0)?{x:G.p.x,y:G.p.y,z:G.p.fz||0}:null,fade:W3.opts.wallFade!==false&&!(G.p&&G.p.fz>150)&&!(tpWant()&&(tpRoom()||byFall(G.p)))&&!relaxPov()&&!fpOn(),pfade:W3.opts.wallFade!==false&&!(G.p&&G.p.fz>150)&&!(tpWant()&&tpRoom())&&!relaxPov()&&!fpOn(),rfade:tpWant()&&!fpOn()&&(tpRoom()||{}).k==='bunk'/* the barracks' furniture (ROOM_THIN) */,tide:G.tide||0,riders:G.relax&&W3.f.iso?relaxRiders3D():null,perks:W3.f.iso?pkScene():null,bodyK:vxBodyK()*benchK(),benchAt:benchMid,fall:wxAir(),wx:{snow:WV.snow,wet:WV.wet,rain:WV.rain,wind:WV.wind,dir:WV.dir,gloom:Math.min(1,WV.gloom)*(1-(W3.rf||0)),storm:(WV.storm||0)*(1-(W3.rf||0)),flash:WV.flash||0}},W3.f,lt,W3.f.iso?{fx:vxFx(),fxDbg:W3.opts.fxDebug||0,dark:lt.night*(1-.65*(W3.rf||0)),lamp:vxLamp(),oth:lampOthers(),outline:W3.opts.outline!==false,xray:W3.opts.xray!==false&&!fpOn(),fg:vxFgKind(),still:camCalm()||reduced,fgSeed:G.stage||1,hour:G.stage===8&&!G.story&&W3.f.cam&&W3.f.cam.tp>.5?0:G.hour,murk:vxMurk(),stage:G.stage,cut:vxCuts(),push:vxPushers(),tp:W3.f.cam&&W3.f.cam.tp||0,zb:vxBlur(),hd:tpHd()}:{lamp:pxLamp(),oth:lampOthers()});
+  W3.frame=Object.assign({W,H,dpr,pc:pcs?pcShown():null,lamps:pcs?pcLamps():null,fac:pcs&&havenEvil()?'villain':'hero',low:picVeg(),cards:W3.cards,opts:W3.f.iso?{pal:false,ink:false,dither:false}:W3.opts,heroes:W3.heroes,forms:W3.forms,blocks:W3.blocks,flames:W3.flames,rings:W3.rings,hero:W3.f.iso&&G.p&&!(G.p.deadT>0)?{x:G.p.x,y:G.p.y,z:G.p.fz||0}:null,fade:W3.opts.wallFade!==false&&!(G.p&&G.p.fz>150)&&!(tpWant()&&(tpRoom()||byFall(G.p)))&&!relaxPov()&&!fpOn(),pfade:W3.opts.wallFade!==false&&!(G.p&&G.p.fz>150)&&!(tpWant()&&tpRoom())&&!relaxPov()&&!fpOn(),rfade:tpWant()&&!fpOn()&&(tpRoom()||{}).k==='bunk'/* the barracks' furniture (ROOM_THIN) */,tide:G.tide||0,riders:G.relax&&W3.f.iso?relaxRiders3D():null,perks:W3.f.iso?pkScene():null,bodyK:vxBodyK()*benchK(),benchAt:benchMid,fall:wxAir(),wx:{snow:WV.snow,wet:WV.wet,rain:WV.rain,wind:WV.wind,dir:WV.dir,gloom:Math.min(1,WV.gloom)*(1-(W3.rf||0)),storm:(WV.storm||0)*(1-(W3.rf||0)),flash:WV.flash||0}},W3.f,lt,W3.f.iso?{fx:vxFx(),fxDbg:W3.opts.fxDebug||0,dark:lt.night*(1-.65*(W3.rf||0)),lamp:vxLamp(),oth:lampOthers(),outline:W3.opts.outline!==false,xray:W3.opts.xray!==false&&!fpOn(),fg:vxFgKind(),still:camCalm()||reduced,fgSeed:G.stage||1,hour:G.stage===8&&!G.story&&W3.f.cam&&W3.f.cam.tp>.5?0:skyHour(),murk:vxMurk(),stage:G.stage,cut:vxCuts(),push:vxPushers(),tp:W3.f.cam&&W3.f.cam.tp||0,zb:vxBlur(),hd:tpHd()}:{lamp:pxLamp(),oth:lampOthers()});
   // text held back from the pixel layer is drawn here at full screen resolution
   const o=FX3.layer.overCtx,S=ctx.getTransform(),list=W3.f.iso?(FX3.layer.underCtx.__txt||[]):(o.__txt||[]);ctx.save();
   let far=1;for(const t of list){if(W3.f.iso){const m=W3.baseInv.multiply(t.m),p=m.transformPoint(new DOMPoint(t.x,t.y)),a=vxAnchor(p.x,p.y),P=vxScreen(a.x,a.y,a.z+(a.f||0)),pv=W3.f.cam&&W3.f.cam.tp>.5&&G.p,k=pv?clamp(.4+P.k*.22,.7,1.25):W3.f.s;far=pv?clamp((720-Math.hypot(a.x-G.p.x,a.y-G.p.y))/160,0,1):1;if(far<=0||pv&&P.w<CAM_NEAR_TP)continue;
@@ -310,7 +310,8 @@ function vxSpeed(now){const d=VX_SPD.last?now-VX_SPD.last:0,force=W3.opts.vxLigh
    With Voxel: Enhanced on, the player has asked for the dearer picture, so nothing is cut: a slow device gets one tip per
    session pointing at Voxel: Standard. (The ray cost is on the GPU, which the CPU-time check in drawFx3 cannot see; this
    frame-gap check is the one that notices it.) */
-const VX_CUTS=['shafts','dof','fg','marks','fog'];
+/* the new land's own pieces go first: mist (and the lights brighter than white), nets of light, the fine grain of rock and ground, the middle storey */
+const VX_CUTS=['vmist','vnets','vgrain','vmid','shafts','dof','fg','marks','fog'];
 const vxCuts=()=>{const n=VX_SPD.cut||0,o={};for(let i=0;i<n;i++)o[VX_CUTS[i]]=true;return o};
 /* Graphics level in Settings: automatic (the check above), or held at full, light or lowest */
 const VOX_LVLS=['auto','full','light','low'],VOX_LVL_N={auto:'Automatic',full:'Full',light:'Light',low:'Lowest'};
@@ -320,7 +321,7 @@ function setVoxLvl(v){voxLvlSaved=v;store.set('dayrim-voxlvl',v==='auto'?'':v);c
 function vxStepDown(far){
   if(hybridRays()&&VSV.on){VX_SPD.noRay=true;vxSpeedReset();G.banner={t:3,a:'Lighter picture, for speed',b:'Enhanced is back after the match'};return}/* a fight has to run smoothly */
   if(hybridRays()){vxSpeedReset();if(!VX_SPD.rayTip&&G&&G.mode==='play'){VX_SPD.rayTip=true;G.banner={t:4,a:'Enhanced voxel is slow here',b:'Choose Voxel: Standard in Settings for speed'}}return}
-  if(!VX_SPD.light&&(VX_SPD.cut||0)<VX_CUTS.length){VX_SPD.cut=far?VX_CUTS.length:(VX_SPD.cut||0)+1;if(VX_SPD.cut>VX_CUTS.indexOf('fg'))VX_SPD.noFg=true;vxSpeedReset();return}
+  if(!VX_SPD.light&&(VX_SPD.cut||0)<VX_CUTS.length){const c=VX_SPD.cut||0;VX_SPD.cut=far?VX_CUTS.length:c<4?newLand&&G.stage===2?c+2:5:c+1;/* the first four go two at a time; other stages have none of them */if(VX_SPD.cut>VX_CUTS.indexOf('fg'))VX_SPD.noFg=true;vxSpeedReset();return}
   if(!VX_SPD.light&&!VX_SPD.plain&&vxRes()>1){VX_SPD.plain=true;store.set('dayrim-voxres','1');vxSpeedReset();return}
   if(!VX_SPD.light){VX_SPD.light=true;store.set('dayrim-voxlite','1');FX3.layer.setVoxel(true,true);vxSpeedReset();if(G&&G.mode==='play')G.banner={t:3,a:'Voxel view',b:'Lighter scenery, for speed on this device'};return}
   if(!VX_SPD.low){VX_SPD.low=true;store.set('dayrim-voxlow','1');vxSpeedReset();return}
@@ -884,7 +885,7 @@ function vxSafe(){vxBenchHint();const s=G.safe,me=G.p,on=me&&me.nearSafe,Hs=FX3.
   const live=q=>q&&!(q.deadT>0)&&!(q.respawnT>0),inHouse=q=>Math.abs(q.x-s.x)<hx-2&&Math.abs(q.y-s.y)<hy+4,{door,back}=houseDoors(s,hy);
   const room=tpWant()?tpRoom():null,shut=!!room&&room.k==='castle'&&TP.k>.55,inside=live(me)&&inHouse(me),open=inside;// third person: the hall is a real room, its walls and roof stay up
   const st=houseStep(Hs.stations.map(o=>[o.k,o.x,o.y]),inside);
-  const fac=havenEvil()?'villain':'hero';W3.heroes.push({kind:'house',key:'house:'+fac+HAVEN.w,fac,w:HAVEN.w,x:s.x,y:s.y,door,back,inside:open,shut,dark:nightness(G.hour),station:st});
+  const fac=havenEvil()?'villain':'hero';W3.heroes.push({kind:'house',key:'house:'+fac+HAVEN.w,fac,w:HAVEN.w,x:s.x,y:s.y,door,back,inside:open,shut,dark:nightness(skyHour()),station:st});
   const cx=Hs.chim.x,cy=-hy-6,cz=Hs.chim.z+14,n=reduced||inside&&shut?0:6;for(let i=0;i<n;i++){const u=vxFr(G.t*.22+i/n);vxB(s.x+cx+Math.sin(G.t*.7+i*1.9)*u*8,s.y+cy-u*10,cz+u*50,5+u*5,u<.5?0xb8b8c0:0x8a8a94,0)}
   if(!open)vxLabel(s,G.story?storySafeName():havenName(),tpWant()?170:300,fac==='villain'?'#ffb0a0':'#f0e2c4');
   // inside, every station has its glowing name over its icon (owner 2026-12-22; until then only the nearest had one, and a line of text)

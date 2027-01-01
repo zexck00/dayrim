@@ -11,8 +11,21 @@ const WV={snow:0,wet:0,rain:0,wind:.3,gloom:0,sun:0,breeze:0,storm:0,flake:0,nig
    same for every player) and turns over 2 s when the weather changes. drift is how far the wind has carried things. */
 const wxDirOf=w=>(((G&&G.stage)||1)*7+w.k.length*3+(w.lv||1))%2?1:-1;
 const WXT={sun:{wind:.3,sun:1},breeze:{wind:1,breeze:1,sun:.45,gloom:.04},rain:{rain:1,wet:1,gloom:1,wind:.45},snow:{snow:1,flake:1,gloom:.35,wind:.35},storm:{rain:1,wet:1,gloom:1.5,wind:1.25,storm:1,breeze:.4}};
+/* The hour that is drawn (Z-354, owner 2027-01-01): it is the game's own hour, but when that jumps (four hours' sleep) the sun, the sky, the light and the fog glide after it, the short
+   way round the clock, in about five seconds. Only what is drawn asks it; the rules go on with G.hour. On a new stage it is there at once. soft: how gently it ends; most: hours a second, more only when it has farther to go than four hours */
+const SKYH={w:null,off:0,v:1,was:0,at:0,soft:.5,most:1,jump:.25};
+function skyHour(){const g=G,h=g.hour,now=performance.now()/1000;if(SKYH.w!==g.w){SKYH.w=g.w;SKYH.off=0;SKYH.was=h;SKYH.at=now;return h}
+  const dt=Math.min(.1,now-SKYH.at);SKYH.at=now;const d=((h-SKYH.was+12)%24+24)%24-12;SKYH.was=h;if(Math.abs(d)>SKYH.jump){SKYH.off=((SKYH.off-d+12)%24+24)%24-12;SKYH.v=Math.max(SKYH.most,Math.abs(SKYH.off)/4.5)}
+  if(SKYH.off){const step=-SKYH.off*(1-Math.exp(-dt/SKYH.soft));SKYH.off+=clamp(step,-SKYH.v*dt,SKYH.v*dt);if(Math.abs(SKYH.off)<.01)SKYH.off=0}
+  return SKYH.off?((h+SKYH.off)%24+24)%24:h}
+/* numbers that used to change from one picture to the next (the colour of the sun's light, the sheet of night) follow softly while the hour glides */
+const SKYE=new Map();let skyEw=null;
+function skyEase(k,v){if(skyEw!==G.w){skyEw=G.w;SKYE.clear()}const now=performance.now()/1000,o=SKYE.get(k);if(!o||!SKYH.off&&!o.on){SKYE.set(k,{v:v.slice(),at:now,on:0});return v}
+  const q=1-Math.exp(-Math.min(.1,now-o.at)*2.2);o.at=now;let far=0;o.v=o.v.map((a,i)=>{const b=a+(v[i]-a)*q;far=Math.max(far,Math.abs(v[i]-b)/(Math.abs(v[i])+.05));return b});o.on=SKYH.off||far>.01?1:0;if(!o.on)o.v=v.slice();return o.v.slice()}
+const skyHex=(k,h)=>{const v=skyEase(k,[1,3,5].map(i=>parseInt(h.substr(i,2),16)));return'#'+v.map(x=>Math.round(clamp(x,0,255)).toString(16).padStart(2,'0')).join('')};
+const skyTint=t=>{const[r,g,b,a]=skyEase('tint',[...t.c.map(v=>v*t.a),t.a]);return a>1e-4?{c:[r/a,g/a,b/a].map(Math.round),a}:t};
 function wxView(){const now=performance.now(),first=WV.w!==G.w;let dt=Math.min(.25,(now-WV.at)/1000);WV.at=now;const w=G.wx||{k:'sun',lv:1},T0=WXT[w.k]||WXT.sun,lv=w.k==='rain'?[0,.34,.66,1][w.lv]||.66:1;
-  const want={snow:0,wet:0,rain:0,wind:.3,gloom:0,sun:0,breeze:0,storm:0,flake:0,...T0};want.rain*=lv;want.wet*=.45+.55*lv;if(w.k==='rain'){want.gloom*=.35+.65*lv;want.wind+=.25*lv}want.night=nightness(G.hour);
+  const want={snow:0,wet:0,rain:0,wind:.3,gloom:0,sun:0,breeze:0,storm:0,flake:0,...T0};want.rain*=lv;want.wet*=.45+.55*lv;if(w.k==='rain'){want.gloom*=.35+.65*lv;want.wind+=.25*lv}want.night=nightness(skyHour());
   // arriving on a stage shows its weather at once
   if(first){Object.assign(WV,want);WV.w=G.w;WV.flash=0;WV.bolt=null;WV.next=5+Math.random()*6;WV.dir=wxDirOf(w);return WV}
   WV.dir+=(wxDirOf(w)-WV.dir)*(1-Math.exp(-dt*1.6));WV.drift+=dt*WV.dir;

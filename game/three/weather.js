@@ -1,7 +1,7 @@
 /* Weather and wind on the 3D landscape: one set of shared uniforms, and the shader pieces that use them.
    snow settles on everything that faces up, rain darkens the ground and lays puddles, wind bends plants and drives the
    water. The game eases the values (src/weather.js); nothing here touches the rules. */
-import {VLY_GLSL,VLY_LAND,VLY_GROUND,VLY_PLANT} from './rich.js';
+import {VLY_GLSL,VLY_LAND,VLY_GROUND,VLY_PLANT,VLY_BED} from './rich.js';
 import {Vector2,Vector3,Vector4,DataTexture,LinearFilter,RepeatWrapping} from '../vendor/three.module.js';
 
 export const WXU={snow:{value:0},wet:{value:0},rain:{value:0},wind:{value:.3},time:{value:0},
@@ -108,7 +108,7 @@ w=batchingMatrix*w;
 w=instanceMatrix*w;
 #endif
 vWx=(modelMatrix*w).xyz;}`);
-    sh.fragmentShader='varying vec3 vWx;uniform vec3 uWAbs;uniform float uWZ,uCaus,uSnow,uWet,uRain,uT,uHeroZ,uFadeOn,uFSe,uFCe,uFBack,uFTp,uFCone,uCaveOn;uniform vec2 uHero,uFR,uFU;uniform vec4 uCave,uEye;\n'+NOISE_GLSL+'\n'+(rich?'uniform vec2 uVSnow,uVSize;uniform sampler2D uVMask;\n':'')+(rich?sh.fragmentShader.replace('void main() {',VLY_GLSL+'void main() {'):sh.fragmentShader).replace('void main() {','void main() {\n'+(fade?FADE:''));
+    sh.fragmentShader='varying vec3 vWx;uniform vec3 uWAbs;uniform float uWZ,uCaus,uSnow,uWet,uRain,uT,uHeroZ,uFadeOn,uFSe,uFCe,uFBack,uFTp,uFCone,uCaveOn;uniform vec2 uHero,uFR,uFU;uniform vec4 uCave,uEye;\n'+NOISE_GLSL+'\n'+(rich?'uniform vec2 uVSnow;uniform sampler2D uVMask;\n':'')+(rich?sh.fragmentShader.replace('void main() {',VLY_GLSL+'void main() {'):sh.fragmentShader).replace('void main() {','void main() {\n'+(fade?FADE:''));
     if(lit)sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 ${rich?{land:VLY_LAND,ground:VLY_GROUND,plant:VLY_PLANT}[rich.k]:''}{float up=normal.z,n=wxn(vWx.xy*.06)*.6+wxn(vWx.xy*.21)*.4,uw=smoothstep(uWZ-1.,uWZ-6.,vWx.z);
 ${grain&&!(rich&&rich.k==='land')?`vec2 gp=${beds?'mix(vec2((vWx.x+vWx.y)*.22,vWx.z*1.6+wxn(vWx.xy*.03)*26.),vWx.xy,smoothstep(.62,.82,up))':'vWx.xy+vWx.z*vec2(.63,-.41)'};float gr=wxn(gp*.55)*.5+wxn(gp*1.3)*.5;diffuseColor.rgb*=${ground?'.87+.26*gr':'.48+.62*gr+.42*smoothstep(.25,.75,wxn(gp*.19+wxn(gp*.42)*1.6))'};`:''}
@@ -119,7 +119,7 @@ float pud=smoothstep(.62,.76,wxn(vWx.xy*.021+7.)*.75+n*.25+smoothstep(-1.,-3.5,v
 if(pud>0.){vec2 c=vWx.xy/15.,i=floor(c),f=fract(c)-.5-.28*(vec2(wxh(i),wxh(i+9.))-.5);float ph=fract(uT*1.15+wxh(i+3.)),rr=length(f);
 float ring=smoothstep(.045,0.,abs(rr-ph*.42))*(1.-ph)*uRain;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.46,.56,.66),pud*.55)+ring*pud*.5;}`:''}
 float sn=uSnow*(1.-uw)*smoothstep(.28,.62,up${ground?'':'*.9'}+(n-.5)*.5-(1.-uSnow)*.55);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.96,1.)*(.93+.1*n),sn*${ground?(grain?'mix(.4,.84,smoothstep(.8,.96,diffuseColor.a))*(.86+.2*n)':'(.5+.2*n)'):'.94'});
-if(uw>0.){float dd=uWZ-vWx.z;vec2 ca=vWx.xy*.07+vec2(uT*.14,-uT*.09),cb=vWx.xy*.095+vec2(-uT*.1,uT*.13);float m=wxn(ca)+wxn(cb+3.7),cs=1.-smoothstep(0.,.09,abs(m-1.));
-diffuseColor.rgb*=1.+cs*uCaus*.6*uw*(1.-.6*smoothstep(4.,24.,dd));diffuseColor.rgb*=mix(vec3(1.),uWAbs,uw*(.25+.75*smoothstep(0.,18.,dd)));}}`)};
+${rich?VLY_BED(ground):`if(uw>0.){float dd=uWZ-vWx.z;vec2 ca=vWx.xy*.07+vec2(uT*.14,-uT*.09),cb=vWx.xy*.095+vec2(-uT*.1,uT*.13);float m=wxn(ca)+wxn(cb+3.7),cs=1.-smoothstep(0.,.09,abs(m-1.));
+diffuseColor.rgb*=1.+cs*uCaus*.6*uw*(1.-.6*smoothstep(4.,24.,dd));diffuseColor.rgb*=mix(vec3(1.),uWAbs,uw*(.25+.75*smoothstep(0.,18.,dd)));}`}}`)};
   m.customProgramCacheKey=()=>'land'+(sway?1:0)+(fade?1:0)+(ground?1:0)+(grain?1:0)+(lit?1:0)+(rich?rich.k:'')+(beds?'beds':'');
   return m}

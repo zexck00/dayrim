@@ -8,10 +8,24 @@ import {BufferGeometry,Float32BufferAttribute,Mesh,ShaderMaterial,Color,Vector2,
   CustomBlending,AddEquation,OneFactor,ZeroFactor,OneMinusSrcColorFactor} from '../vendor/three.module.js';
 import {WXU,NOISE_GLSL,GROUND} from './weather.js';
 import {riverLook,shoreDistance} from './river.js';
+import {vlyOf} from './rich.js';
 
 const VERT=`varying vec2 vW;varying vec3 vP;void main(){vW=position.xy;vec4 p=modelMatrix*vec4(position,1.);vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`;
-const FRAG=`uniform vec3 deep,shallow,foam,hi,skyc,sunc,sun,floatc;uniform float t,light,glow,px,wind,rain,snow,flow,floats;uniform vec2 size;uniform sampler2D field;uniform vec4 wade[8],eye;varying vec2 vW;varying vec3 vP;
+const FRAG=`#ifdef VLY
+#define VLINE .4*light*wxn(vW*.06+t*.1)
+#else
+#define VLINE .4
+#endif
+uniform vec3 deep,shallow,foam,hi,skyc,sunc,sun,floatc;uniform float t,light,glow,px,wind,rain,snow,flow,floats;uniform vec2 size;uniform sampler2D field;uniform vec4 wade[8],eye;varying vec2 vW;varying vec3 vP;
 ${NOISE_GLSL}
+#ifdef VLY
+/* the new river (Z-354, rich.js VLY.river): the bed under it takes the colours of the depth (VLY_BED), so its face only carries ripples, the sky at a flat angle, the glitter under
+   the sun that stands in the sky, and white water. vR: how high the ripples go in the current and in still water, how much sky, how much glitter. skK: dawn or dusk, sunlight, how much moon;
+   the last number is 1 in Enhanced, whose reflections are its own (post.js) */
+uniform vec4 vR,skK;uniform vec3 skyz,ssun,scol;
+float vlyH(vec2 q){return wxn(q*1.6)*.62+wxn(q.yx*3.9+5.)*.28+wxn(q*9.5+11.)*.1;}
+vec2 vlyTilt(vec2 q,float h){const float e=.07;return vec2(h-vlyH(q+vec2(e,0.)),h-vlyH(q+vec2(0.,e)))/e;}
+#endif
 float rip(vec2 q){return wxn(q*.07)*.6+wxn(q*.19+3.)*.4;}
 void main(){
   vec2 w=px>0.?floor(vW/px)*px:vW;
@@ -24,6 +38,20 @@ void main(){
   vec2 fdn=normalize(vec2((F.a-.5)*2.,1.)),fd=fdn*F.b*flow,pr=vec2(fdn.y,-fdn.x),dr=vec2(t*.11,-t*.07)*sp;
   float p0=fract(t*.5),p1=fract(t*.5+.5),wb=abs(1.-2.*p0);
   vec2 q0=vW-fd*p0*20.,q1=vW-fd*p1*20.+vec2(37.,11.);
+#ifdef VLY
+  vec2 a0=(q0+dr*9.)/40.,a1=(q1+dr*9.)/40.;float far=length(fwidth(vW))/40.,quiet=1./(1.+far*9.),calm=mix(vR.y,vR.x,F.b)*(1.+.9*wind)*(1.+.5*rain)*quiet;
+  vec2 tl=mix(vlyTilt(a0,vlyH(a0)),vlyTilt(a1,vlyH(a1)),wb)/max(.72,sqrt(wb*wb+(1.-wb)*(1.-wb)));vec3 N=normalize(vec3(tl*calm,1.));
+  vec3 V=eye.w>.5?normalize(eye.xyz-vP):normalize(eye.xyz);float low=pow(1.-clamp(dot(N,V),0.,1.),4.),tr=(1.-smoothstep(.4,2.,dist+(wxn(w*.02)-.5)*1.6))*(1.-glow)*(1.-.5*low);
+  vec3 R=reflect(-V,N);R.z=abs(R.z);vec3 sk=mix(skyc,skyz,pow(clamp(R.z*1.8,0.,1.),.6)),c=shallow*.05*light;
+  float toSun=max(dot(R,ssun),0.),up=smoothstep(-.02,.05,ssun.z);sk+=scol*(pow(toSun,9.)*.34*skK.x+pow(toSun,40.)*.3*skK.y)*up;
+  if(skK.w<.5)c+=sk*(.07+vR.z*low)*mix(1.,.34,tr);else c+=skyc*.85*mix(1.,.28,tr)*min(.55,.02+.98*low)*light;
+  // glitter: broken into sparks near the eye, a shining path farther off
+  float sp1=pow(toSun,260.)*2.2+pow(toSun,60.)*.22,tw=smoothstep(.5,.85,wxn(vW*.5+vec2(t*2.3,-t*1.7)));c+=scol*min(sp1*mix(.35+1.5*tw,1.,smoothstep(.02,.12,far))*vR.w*max(skK.y,skK.z*.3)*up,2.6);
+  // white water: where the river runs over shallow stones it breaks, torn by the current, and round the pool of the falls
+  float sh=smoothstep(.56,.72,wxn(vW*.0085+41.)*.8+wxn(vW*.03)*.2)*smoothstep(.15,.7,F.b)*smoothstep(.1,.5,dist);
+  if(sh>.01){vec2 K1=vec2(.17,.055),K2=vec2(.5,.19);float tn=mix(wxn(q0*K1)*.55+wxn(q0*K2+4.)*.45,wxn(q1*K1)*.55+wxn(q1*K2+4.)*.45,wb);
+    float fm=smoothstep(.66-.16*sh,.84-.14*sh,tn)*sh;c=mix(c,foam*light,fm*.8);}
+#else
   float h=mix(rip(q0+dr*14.),rip(q1+dr*14.),wb)+wxn(vW*.018+t*.05*sp)*.5;
   // the surface's tilt, from how the ripples change across the pixel
   vec3 Q=vec3(vW,h*(.55+.9*wind+F.b*flow*.45)),N=normalize(cross(dFdx(Q),dFdy(Q)));if(N.z<0.)N=-N;
@@ -37,6 +65,7 @@ void main(){
   c+=hi*step(.972,wxn(vW*.21+vec2(t*.6*sp,t*.35)))*.08*(1.-rain*.6);
   // long streaks carried down the river
   float sk=mix(wxn(vec2(dot(q0,pr)*.16,dot(q0,fdn)*.025)),wxn(vec2(dot(q1,pr)*.16,dot(q1,fdn)*.025)),wb);c+=hi*smoothstep(.72,.9,sk)*.1*F.b;
+#endif
   // wind: long streaks running with it
   c=mix(c,hi,wind*.12*smoothstep(.72,.86,wxn(vec2(dot(w,vec2(.9,.4))*.02-t*.9,dot(w,vec2(-.4,.9))*.11))));
   // what drifts on top (spores, red leaves), carried by the current
@@ -44,8 +73,10 @@ void main(){
     fl+=smoothstep(.12,.06,length(f*vec2(1.,2.)))*step(1.-floats,wxh(i+7.))*(k==0?1.-wb:wb);}c=mix(c,floatc,fl*.85);}
   // the shore: a foam edge that breathes, and two thin lines rolling in
   float lap=.035+.022*sin(t*1.5+n*9.)+wind*.012;
+#ifndef VLY
   c=mix(c,foam,(1.-smoothstep(lap*.6,lap,e))*.7);
-  for(int k=0;k<2;k++){float q=fract(t*.13*sp+float(k)*.5+n*.25),r=.3*(1.-q);c=mix(c,foam,smoothstep(.016,.0,abs(e-r))*q*.4);}
+#endif
+  for(int k=0;k<2;k++){float q=fract(t*.13*sp+float(k)*.5+n*.25),r=.3*(1.-q);c=mix(c,foam,smoothstep(.016,.0,abs(e-r))*q*VLINE);}
   // rings where rain lands
   if(rain>.01){for(int k=0;k<2;k++){vec2 g=w/(17.+float(k)*9.)+float(k)*5.3,i=floor(g),q=fract(g)-.5-.4*(vec2(wxh(i),wxh(i+7.))-.5);float ph=fract(t*(1.1+.3*float(k))+wxh(i+3.)),rr=length(q);
     c+=foam*smoothstep(.05,.0,abs(rr-ph*.4))*(1.-ph)*rain*.5;}}
@@ -55,7 +86,11 @@ void main(){
     for(int j=0;j<2;j++){float ph=fract(t*(.9+.4*q.z)+float(j)*.5+q.x*.013),r=9.+ph*(22.+18.*q.w);c=mix(c,foam,smoothstep(1.8,0.,abs(dd-r))*(1.-ph)*.5*min(1.,q.z+q.w));}}
   // ice creeping in from the shore in snow
   c=mix(c,vec3(.8,.89,.95),snow*(1.-glow)*(1.-smoothstep(.05,.2+.1*n,e))*.7);
+#ifdef VLY
+  gl_FragColor=vec4(max(c,0.),.34);
+#else
   gl_FragColor=vec4(c*mix(light,1.,glow),.34);
+#endif
 }`;
 
 /* One byte a tile: 255 where there is water (bridges have water under them). Row 0 is the north edge. */
@@ -83,19 +118,23 @@ export function buildWater(st,th,px){
   if(!P.length)return null;
   const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(P,3));
   const tex=new DataTexture(waterInfo(st),MW,MH,RGBAFormat,UnsignedByteType);tex.minFilter=tex.magFilter=LinearFilter;tex.wrapS=tex.wrapT=ClampToEdgeWrapping;tex.unpackAlignment=1;tex.needsUpdate=true;
-  const c=h=>new Vector3(...new Color(h).toArray()),look=riverLook(th),glow=th.water.glow?1:0,fl=look.float||['#ffffff',0];
+  const V=vlyOf(st,th),c=h=>new Vector3(...new Color(h).toArray()),look=riverLook(th),glow=th.water.glow?1:0,fl=look.float||['#ffffff',0];
   const mat=new ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,transparent:true,blending:CustomBlending,blendEquation:AddEquation,blendSrc:OneFactor,blendDst:OneMinusSrcColorFactor,blendSrcAlpha:OneFactor,blendDstAlpha:ZeroFactor,
     uniforms:{deep:new Uniform(c(th.water.deep)),shallow:new Uniform(c(th.water.shallow)),foam:new Uniform(c(th.water.foam)),hi:new Uniform(c(th.water.hi)),
     skyc:new Uniform(c(th.sky)),sunc:new Uniform(new Vector3(1,.95,.85)),sun:new Uniform(new Vector3(.3,.3,.9).normalize()),eye:new Uniform(new Vector4(0,.55,.83,0)),
     flow:new Uniform(look.flow),floats:new Uniform(fl[1]),floatc:new Uniform(c(fl[0])),
-    t:new Uniform(0),light:new Uniform(1),glow:new Uniform(glow),wade:WXU.wade,px:new Uniform(px||0),size:new Uniform(new Vector2(MW*T,MH*T)),field:new Uniform(tex),wind:WXU.wind,rain:WXU.rain,snow:WXU.snow}});
+    t:new Uniform(0),light:new Uniform(1),glow:new Uniform(glow),wade:WXU.wade,px:new Uniform(px||0),size:new Uniform(new Vector2(MW*T,MH*T)),field:new Uniform(tex),wind:WXU.wind,rain:WXU.rain,snow:WXU.snow,...(V?{vR:new Uniform(new Vector4(V.river.lively,V.river.still,V.river.sky,V.river.glitter)),skK:new Uniform(new Vector4(0,1,0,0)),skyz:new Uniform(new Vector3(.2,.4,.8)),ssun:new Uniform(new Vector3(0,0,1)),scol:new Uniform(new Vector3(1,.95,.85))}:null)}});
   // see-through, so it is drawn after everything solid (the see-through outline included: a wader is not hidden), and before the ground
   // decals (render order 1), the sparks and the beams, as when it was solid; the fish's shadows go first (-1)
   const m=new Mesh(g,mat);m.frustumCulled=false;m.receiveShadow=false;m.renderOrder=0;
   const U=mat.uniforms;
-  m.userData.update=(time,light,iso,o)=>{m.position.z=GROUND.water<0?GROUND.water-.8:0;// the water lies below the ground (land.js groundField)
+  // the new river only where the new ground is drawn (o.rich: not in Pixel 3D, nor in the phones' light picture)
+  m.userData.update=(time,light,iso,o)=>{const nw=!!(V&&o&&o.rich);if(nw!==!!mat.defines.VLY){if(nw)mat.defines.VLY=1;else delete mat.defines.VLY;mat.needsUpdate=true}
+    m.position.z=GROUND.water<0?GROUND.water-.8:0;// the water lies below the ground (land.js groundField)
     U.t.value=time;U.light.value=light;U.px.value=iso?0:(px||0);
-    if(o){if(o.eye)U.eye.value.set(...o.eye);if(o.sun){const [x,y,zz]=o.sun,l=Math.hypot(x,y,zz)||1;U.sun.value.set(x/l,y/l,zz/l)}if(o.sunCol)U.sunc.value.set(o.sunCol.r,o.sunCol.g,o.sunCol.b);if(o.sky)U.skyc.value.set(o.sky.r,o.sky.g,o.sky.b)}};
+    if(o){if(o.eye)U.eye.value.set(...o.eye);if(o.sun){const [x,y,zz]=o.sun,l=Math.hypot(x,y,zz)||1;U.sun.value.set(x/l,y/l,zz/l)}if(o.sunCol)U.sunc.value.set(o.sunCol.r,o.sunCol.g,o.sunCol.b);if(o.sky)U.skyc.value.set(o.sky.r,o.sky.g,o.sky.b)}
+    // S: the sky as it is drawn (sky.js); at night its moon glitters instead of the sun
+    if(nw&&o.S){const S=o.S,n=S.night>.6,z=S.zenN||S.zen,h=S.horN||S.hor;U.skyc.value.set(h.r,h.g,h.b);U.skyz.value.set(z.r,z.g,z.b);U.ssun.value.copy(n?S.moon:S.sun);if(n)U.scol.value.set(.62,.72,.95);else U.scol.value.set(S.sunCol.r,S.sunCol.g,S.sunCol.b);U.skK.value.set(n?0:S.warm,n?0:S.sunK,n?S.night*(1-S.over):0,o.enh?1:0)}};
   m.userData.dispose=()=>{g.dispose();mat.dispose();tex.dispose()};
   return m;
 }

@@ -1246,7 +1246,7 @@ function render(){
   G.fx.forEach(f=>{if(f.k!=='ring')return;const fl=VX?vxFloor(f.x,f.y):0;if(fl>0){vxRingHigh(f,fl);return}if(PVB&&f.to<42){vxRingUp(f);return}RICH.on=1;const q=reduced?.5:1-f.t/f.m;ctx.strokeStyle=f.c;ctx.globalAlpha=clamp(f.t/f.m,0,1);ctx.lineWidth=4;const R=f.r+(f.to-f.r)*q;ctx.beginPath();if(f.shape==='diamond'){ctx.moveTo(f.x,f.y-R);ctx.lineTo(f.x+R,f.y);ctx.lineTo(f.x,f.y+R);ctx.lineTo(f.x-R,f.y);ctx.closePath()}else ctx.arc(f.x,f.y,R,0,TAU);ctx.stroke();ctx.globalAlpha=1});
   RICH.on=0;
   // day and night lighting
-  const n=nightness(G.hour),nv=G.relax&&!VX?n*RELAX.clear[D3?1:0]:n,tint=tintOf(G.hour,nv);
+  const hs=skyHour(),n=nightness(hs),nv=G.relax&&!VX?n*RELAX.clear[D3?1:0]:n,tint=skyTint(tintOf(hs,nv));
   if(D3){w3End(w3Light(nv,tint,inView));if(VX)vxTags()}
   else{
   if(!torchNight(cam,vw,vh,hpTint(tint),n)&&tint.a>.01)hpNight(tint,cam.x-vw,cam.y-vh,vw*2,vh*2);

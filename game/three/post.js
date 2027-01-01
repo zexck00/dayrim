@@ -3,9 +3,10 @@
    HD (GRAPHIC_UP_PLAN Phase 1, 2026-12-17): in third person the scene is read with smooth filtering, its edges are smoothed
    (FXAA), the outline round characters is thin and faint, and a gentle curve gives livelier colour and richer greens. */
 import {WebGLRenderTarget,DepthTexture,NearestFilter,UnsignedIntType,DataTexture,RGBAFormat,UnsignedByteType,
-  ShaderMaterial,Mesh,PlaneGeometry,Scene,OrthographicCamera,CanvasTexture,Vector2,Vector3,Vector4,SRGBColorSpace,NoColorSpace,LinearFilter,Matrix4,Color} from '../vendor/three.module.js';
+  ShaderMaterial,Mesh,PlaneGeometry,Scene,OrthographicCamera,CanvasTexture,Vector2,Vector3,Vector4,SRGBColorSpace,NoColorSpace,LinearFilter,HalfFloatType,Matrix4,Color} from '../vendor/three.module.js';
 import {buildLut,LUT_N} from './palette.js';
 import {LOW_SKY} from './sky.js';
+import {VLY_AIR} from './rich.js';
 
 const VERT=`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 const RAY_LIB=`// the ray loops read at an explicit level (these targets have no mipmaps, so it is the same texel) so drivers can keep their branches real
@@ -46,7 +47,7 @@ uniform float skyOn;uniform vec3 zb;
 // train: everything rushes by as from the window of a fast train (explore mode's ultra boost and ultra run): the smear, the sharp spot round the hero (radius, width of the picture to its height) and its middle
 uniform vec4 train;uniform vec2 trainC;
 // third person: the sky along the horizon (lowSky in sky.js), where the far land ends: its colour, the sun, the sun's colour; skK: dawn or dusk, sunlight, how much
-uniform vec3 skHor,skSun,skCol,skK,skRdg;
+uniform vec3 skHor,skSun,skCol,skRdg;uniform vec4 skK;
 // voxel light and air (VOXEL_CAMERA_PLAN.md A4): the camera's depth (cam: perspective on, near, far, distance; depthR the
 // isometric range), fog (fogCol, fog: amount, start, end beyond the hero), depth of field (dof: amount, sharp half-width, ramp,
 // radius in pixels), light shafts (shaft: amount, screen direction, time), a grade for weather and hour, and a small glow
@@ -55,6 +56,9 @@ uniform vec4 cam,fog,dof,shaft;uniform vec3 fogCol,grade2,lift2,shaftCol,raySun;
 // sky shade, light shadows; fxB: water reflections, wet streets, sun rim, water glint; fxC: more lights, bounce, beams),
 // the bake (hmT heights, sunT the sun's shadow heights, over hmBox, heights hmZ), clip to world (invM)
 uniform sampler2D tFx,hmT,sunT;uniform mat4 invM;uniform vec4 fxA,fxB,fxC,hmBox;uniform vec3 sunCol,heroW;uniform vec2 hmZ;uniform float fxOn,hmOn,wetAmt,fxTime,fxDbg;
+/* the new land's air (Z-354, rich.js VLY.air). skA: dust, bright, how much of it, how high the sun counts; vlHaze: metres until the air before the land is thick (0: none);
+   mist: how thick, how high (metres), the most it may cover, the water's height; mistT: where the river is, over mistS; vT: time; vCol: the mist's light; hdr: the picture holds light brighter than white */
+uniform sampler2D mistT;uniform vec4 skA,mist;uniform vec3 vCol;uniform vec2 mistS;uniform float vlHaze,vT,hdr;
 varying vec2 vUv;
 // 4x4 Bayer threshold built from the 2x2 one: b2(0,0)=0, (1,0)=2, (0,1)=3, (1,1)=1
 float b2(vec2 p){return mod(2.*p.x+3.*p.y,4.);}
@@ -78,7 +82,18 @@ float haze(vec2 uv){return skyOn>0.&&fog.x>0.?fog.x*smoothstep(fog.y,fog.z,relDe
 float relDepth(vec2 uv){float z=texture2D(tDepth,uv).x*2.-1.;if(cam.x>.5){float n=cam.y,f=cam.z;return 2.*f*n/((f+n)-z*(f-n))-cam.w;}return z*depthR;}
 float h1(float x){return fract(sin(x*127.1)*43758.5453);}
 float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
-${RAY_LIB}${LOW_SKY}// the others' beams at this spot: beam() from their places, worked out on the map, so it is right in every view
+${RAY_LIB}${LOW_SKY}${VLY_AIR}
+vec3 lowAir(vec2 h){vec3 o=lowSky(h,skHor,skSun,skCol,skK.x,skK.y);return skA.z>0.?vlySky(normalize(vec3(h,.03)),o,skA,skSun,skK.w):o;}
+float mh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y);}
+float mn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mh(i),mh(i+vec2(1.,0.)),f.x),mix(mh(i+vec2(0.,1.)),mh(i+vec2(1.,1.)),f.x),f.y);}
+/* mist between the eye and what it sees: the way is walked in a few steps, only where it is low enough for mist, and each asks the little picture whether the river is there.
+   Everything in the land's own places, so it stays where it is when the camera moves */
+float mistAt(vec3 e,vec3 p){float top=mist.w+mist.y*130.,zd=p.z-e.z,t0=0.,t1=1.;
+  if(abs(zd)>.01){float tt=(top-e.z)/zd;if(zd>0.)t1=min(t1,tt);else t0=max(t0,tt);}else if(e.z>top)return 0.;
+  float len=length(p-e);t1=min(t1,t0+2800./max(len,1.));if(t1<=t0)return 0.;float sum=0.,j=bayer(vUv*res);
+  for(int i=0;i<7;i++){vec3 q=mix(e,p,t0+(t1-t0)*(float(i)+j)/7.);vec2 uv=q.xy/mistS;float near=textureLod(mistT,uv,0.).r;if(near<.01)continue;
+    vec2 m=q.xy/40.;float dr=smoothstep(.34,.74,mn(m*.16+vec2(vT*.05,0.))*.62+mn(m*.55-vec2(vT*.08,vT*.03))*.38);sum+=near*dr*dr*smoothstep(90.,320.,length(q-e))*exp(-max(q.z-mist.w,0.)/(40.*mist.y));}
+  return 1.-exp(-mist.x*len*(t1-t0)/40.*sum/7.*2.);}// the others' beams at this spot: beam() from their places, worked out on the map, so it is right in every view
 float others(vec2 uv){vec3 P=pix>.5?vec3(othS.xy+(uv-.5)*othS.zw,0.):wpos(uv);float m=0.;
   for(int i=0;i<6;i++){if(float(i)>=othN)break;vec4 o=oth[i];vec2 d=P.xy-o.xy;float L=length(d),ca=dot(d/max(L,1.),vec2(cos(o.w),sin(o.w))),v=max(smoothstep(.8,.93,ca)*(1.-smoothstep(300.,560.,L)),.6*(1.-smoothstep(30.,120.,L)));
     if(pix<.5)v*=1.-smoothstep(150.,260.,abs(P.z-o.z));m=max(m,v);}
@@ -101,7 +116,7 @@ float sunH(vec2 xy){vec2 uv=hmUv(xy);if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)retur
 void main(){
   vec4 s=texture2D(tScene,vUv);vec4 o=texture2D(tOver,vUv);
   bool water=abs(s.a-.34)<.03,card=abs(s.a-.5)<.2&&!water,sky=skyOn>0.&&depthAt(vUv)>=1.;
-  vec3 col=hd>0.?fxaa(vUv):s.rgb;
+  vec3 col=hd>0.?fxaa(vUv):s.rgb;if(hdr>0.)col=min(max(col,0.),6.);
   float rd=(fog.x>0.||dof.x>0.||ray>0.)?relDepth(vUv):0.;
   // depth of field: sharp round the hero's depth, softer far up the view and near the bottom (the sky stays sharp, for its stars)
   if(dof.x>0.&&!sky){float b=dof.x*smoothstep(dof.y,dof.y+dof.z,abs(rd));if(b>.03){vec2 px=b*dof.w/res;vec3 acc=col;
@@ -110,7 +125,7 @@ void main(){
   if(zb.x>0.){vec2 dd=(vUv-zb.yz)*zb.x;vec3 acc=col;for(int k=1;k<8;k++)acc+=texture2D(tScene,vUv-dd*float(k)/7.).rgb;col=acc/8.;}
   if(train.z>0.){float m=smoothstep(train.z*.7,train.z*1.9,length((vUv-trainC)*vec2(train.w,1.)));if(m>.01){vec3 acc=vec3(0.);for(int k=0;k<13;k++)acc+=texture2D(tScene,clamp(vUv+train.xy*m*(float(k)/6.-1.),.002,.998)).rgb;col=mix(col,acc/13.,min(1.,m*1.6));}}
   // a small glow round bright effects and lamps only
-  if(bloom>0.){vec2 px=3./res;vec3 g=vec3(0.);for(int k=0;k<4;k++){float a=float(k)*1.5708+.785;vec3 c=texture2D(tScene,vUv+vec2(cos(a),sin(a))*px).rgb;g+=c*max(0.,dot(c,vec3(.299,.587,.114))-.8);}col+=g*bloom;}
+  if(bloom>0.){vec2 px=3./res;vec3 g=vec3(0.);for(int k=0;k<4;k++){float a=float(k)*1.5708+.785;vec3 c=texture2D(tScene,vUv+vec2(cos(a),sin(a))*px).rgb;if(hdr>0.)c=min(c,1.7);g+=c*max(0.,dot(c,vec3(.299,.587,.114))-.8);}col+=g*bloom;}
   // Voxel: Enhanced: shade and light from the effects pass, read at its own resolution
   if(ray>0.){if(!card&&fxOn>0.){vec4 F=textureLod(tFx,vUv,0.);col=col*F.a+col*F.rgb*2.;}}
   // the stage's colour grade (sprites keep their own colours)
@@ -124,14 +139,20 @@ void main(){
   // HD: dull colours gain the most saturation, greens get a little richer, and a soft S-curve adds depth
   if(hd>0.&&!card&&!sky){float l=dot(col,vec3(.299,.587,.114)),mx=max(col.r,max(col.g,col.b)),mn=min(col.r,min(col.g,col.b));
     col=mix(vec3(l),col,1.+.22*(1.-clamp((mx-mn)*2.5,0.,1.)));float gd=clamp((col.g-max(col.r,col.b))*5.,0.,1.);col*=mix(vec3(1.),vec3(.97,1.07,.95),gd*.7);
-    col=clamp(col,0.,1.);col=mix(col,col*col*(3.-2.*col),.18);}
+    vec3 more=hdr>0.?max(col-1.,0.):vec3(0.);col=clamp(col,0.,1.);col=mix(col,col*col*(3.-2.*col),.18)+more;}
   // fog beyond the hero: thicker in rain and mist, its colour set by the stage, the weather and the hour
   // (in third person it ends in the sky's own colour that way; off: how much, for what must not darken or tint it again further down)
-  float off=0.;if(fog.x>0.&&!sky){float f=fog.x*smoothstep(fog.y,fog.z,rd);vec3 fc=fogCol;
-    if(skK.z>0.){off=f*skK.z;vec3 lo=min(lowSky(normalize(vec2(1e-5)-wview(vUv).xy),skHor,skSun,skCol,skK.x,skK.y),1.);lo*=1.+4.*bloom*max(0.,dot(lo,vec3(.299,.587,.114))-.8);/* what stands over the horizon keeps some of the hills' colour, or far trees are pale cut-outs before them */lo=mix(lo,skRdg,.42*smoothstep(-.005,.03,-normalize(wview(vUv)).z));fc=mix(fc,lo,off);}col=mix(col,fc,f);}// lo: with the glow a bright sky gets above
+  float off=0.,ms=0.;
+  // the new land: blue goes first in far things, and mist lies low over the river. What stands in it, friend or enemy, shows through it more than the land does
+  if(vlHaze>0.&&!card){float who=step(abs(s.a-.815),.135);vec3 V=-wview(vUv);
+    if(!sky){float m=max(rd,0.)/40.;col=mix(col,vlyFar(col,m,lowAir(normalize(V.xy+vec2(1e-5)))*.92,vlHaze),1.-.5*who);}
+    if(mist.x>0.){vec4 e=invM*vec4(vUv*2.-1.,-1.,1.);vec3 E=e.xyz/e.w,P=sky?E+V*2600.:wpos(vUv);ms=min(mistAt(E,P),mist.z)*(1.-.6*who);
+      float to=pow(max(dot(V,skSun),0.),8.)*skK.y;col=mix(col,vCol+skCol*to*.35,ms);off=.75*ms;}}
+  if(fog.x>0.&&!sky){float f=fog.x*smoothstep(fog.y,fog.z,rd);vec3 fc=fogCol;
+    if(skK.z>0.){off=max(off,f*skK.z);vec3 lo=min(lowAir(normalize(vec2(1e-5)-wview(vUv).xy)),1.);lo*=1.+4.*bloom*max(0.,dot(lo,vec3(.299,.587,.114))-.8);/* what stands over the horizon keeps some of the hills' colour, or far trees are pale cut-outs before them */lo=mix(lo,skRdg,.42*smoothstep(-.005,.03,-normalize(wview(vUv)).z));fc=mix(fc,lo,off);}col=mix(col,fc,f);}// lo: with the glow a bright sky gets above
   // light shafts: soft slanting beams by day on forest and ruin stages, drifting slowly
   if(shaft.x>0.){vec2 p=vUv*vec2(res.x/res.y,1.);float a=dot(p,vec2(-shaft.z,shaft.y)),beam=smoothstep(.55,1.,n1(a*7.+shaft.w*.06))*smoothstep(.35,1.,n1(a*2.3-shaft.w*.03+5.));
-    col+=shaftCol*beam*shaft.x*(.35+.65*vUv.y)*(1.-smoothstep(200.,900.,rd));}
+    beam*=shaft.x*(.35+.65*vUv.y)*(1.-smoothstep(200.,900.,rd));if(vlHaze>0.)beam*=1.+2.5*ms;col+=shaftCol*beam;/* pollen and spray light up where they cross one */if(vlHaze>0.)col*=1.+1.4*beam;}
   // Voxel: Enhanced at full resolution: water reflections and glint, wet streets in rain, and light beams through the bake.
   // (the uniform test stands alone so Standard skips the whole block)
   if(ray>0.){if(!card&&!sky){vec3 P=wpos(vUv);
@@ -144,6 +165,8 @@ void main(){
       for(int k=0;k<10;k++){vec3 q=P+V*t*(float(k)+.5)/10.;lit+=step(sunH(q.xy),q.z);}
       col+=sunCol*(lit/10.-.35)*min(1.,t/700.)*fog.x*thin*raySun.z;}
   }}
+  // light brighter than white is bent back softly; what is not very bright stays exactly as it is
+  if(hdr>0.)col=mix(col,1.-.2*exp(-(col-.8)/.2),step(.8,col));
   // Ink: this pixel sits just outside something nearer (and not a sprite, which brings its own outline). In third person it fades with the
   // fog over that thing: in heavy rain, trees the fog has taken kept a hard dark line in the sky
   if(useInk>.5&&!card){
@@ -228,7 +251,7 @@ export function createPost(renderer){
     res:{value:new Vector2(4,4)},ink:{value:new Vector3(.1,.08,.14)},tint:{value:new Vector4(0,0,0,0)},
     spread:{value:.045},edge:{value:.002},usePal:{value:1},useInk:{value:1},useDither:{value:1},
     grade:{value:new Vector3(1,1,1)},lift:{value:new Vector3(0,0,0)},sat:{value:1},
-    charInk:{value:0},hd:{value:0},pix:{value:0},pixN:{value:0},dark:{value:0},murk:{value:0},lan:{value:Array.from({length:6},()=>new Vector4())},lampOn:{value:0},lampN:{value:0},skyOn:{value:0},zb:{value:new Vector3()},train:{value:new Vector4()},trainC:{value:new Vector2(.5,.5)},skHor:{value:new Vector3()},skRdg:{value:new Vector3()},skSun:{value:new Vector3(0,0,1)},skCol:{value:new Vector3()},skK:{value:new Vector3()},lamp:{value:new Vector4(0,0,1,0)},lampS:{value:new Vector2(1,1)},othN:{value:0},oth:{value:Array.from({length:6},()=>new Vector4())},othS:{value:new Vector4(0,0,1,1)},
+    charInk:{value:0},hd:{value:0},pix:{value:0},pixN:{value:0},dark:{value:0},murk:{value:0},lan:{value:Array.from({length:6},()=>new Vector4())},lampOn:{value:0},lampN:{value:0},skyOn:{value:0},zb:{value:new Vector3()},train:{value:new Vector4()},trainC:{value:new Vector2(.5,.5)},skHor:{value:new Vector3()},skRdg:{value:new Vector3()},skSun:{value:new Vector3(0,0,1)},skCol:{value:new Vector3()},skK:{value:new Vector4()},mistT:{value:null},skA:{value:new Vector4()},mist:{value:new Vector4()},mistS:{value:new Vector2(1,1)},vCol:{value:new Vector3()},vlHaze:{value:0},vT:{value:0},hdr:{value:0},lamp:{value:new Vector4(0,0,1,0)},lampS:{value:new Vector2(1,1)},othN:{value:0},oth:{value:Array.from({length:6},()=>new Vector4())},othS:{value:new Vector4(0,0,1,1)},
     cam:{value:new Vector4(0,10,4000,0)},fog:{value:new Vector4(0,300,1200,0)},dof:{value:new Vector4(0,160,260,3)},shaft:{value:new Vector4(0,.6,.8,0)},
     fogCol:{value:new Vector3(.7,.75,.8)},grade2:{value:new Vector3(1,1,1)},lift2:{value:new Vector3(0,0,0)},shaftCol:{value:new Vector3(1,.92,.7)},depthR:{value:4000},bloom:{value:0},ray:{value:0},raySun:{value:new Vector3(0,1,0)},
     tFx:{value:null},hmT:{value:null},sunT:{value:null},invM:{value:new Matrix4()},fxA:{value:new Vector4()},fxB:{value:new Vector4()},fxC:{value:new Vector4()},
@@ -256,6 +279,8 @@ export function createPost(renderer){
     /* HD on: the scene is read with smooth filtering (for the edge smoothing, and a smooth scale-up when it is drawn smaller than
        the screen); off: hard pixels. The target is rebuilt with the new filter on its next use, only when this changes */
     hd(on){on=on?1:0;if(U.hd.value===on)return;U.hd.value=on;rt.texture.minFilter=rt.texture.magFilter=on?LinearFilter:NearestFilter;rt.dispose()},
+    /* light brighter than white (the new land): the scene is drawn into half floats. Only this picture's own kind changes, no setting of the renderer */
+    bright(on){on=on?1:0;if(U.hdr.value===on)return;U.hdr.value=on;rt.texture.type=on?HalfFloatType:UnsignedByteType;rt.dispose()},
     render(){overTex.needsUpdate=true;if(U.fxOn.value>0&&U.ray.value>0){renderer.setRenderTarget(fxRT);renderer.render(fxScene,cam)}renderer.setRenderTarget(null);renderer.render(scene,cam)},
     dispose(){rt.dispose();rt.depthTexture.dispose();lutTex.dispose();overTex.dispose();mat.dispose();quad.geometry.dispose();fxRT.dispose();fxMat.dispose();fxQuad.geometry.dispose()}
   };

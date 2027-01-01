@@ -3,12 +3,18 @@
    Here: the values, the shaders of rock and ground, where stones, needles and gullies lie (vlyMask), the rain that wore the land past the map's edge (vlyErode) and what grows
    at the edges of the woods (vlyPlants). It hangs in land.js, edge.js, vegetation.js (the kinds vfir, vboulder, vscree, vlog), weather.js (landMaterial's rich) and grass.js.
    DAYRIM_GFX.vly={...} tries out other values; enter the stage again to see them. */
-import {DataTexture,RGBAFormat,UnsignedByteType,LinearFilter,Color,Vector2,Vector3,Vector4} from '../vendor/three.module.js';
+import {DataTexture,RGBAFormat,UnsignedByteType,LinearFilter,Color,Vector2,Vector3,Vector4,LightProbe,SphericalHarmonics3} from '../vendor/three.module.js';
 export const VLY={
   /* rock, scree, moss, needle, gravel: colours; ledge: [how high a step in the rock, how much of it is stepped]; roll: the second, finer roll of the open ground, in units (wide, high);
      rise: how much higher the land inside the rim goes; trees: the kinds of its woods and how many of each; wood: share of the solid tiles with a tree in the thick of the woods;
      snow: from where to where the highest firs carry snow; erode: how deep rain may cut past the map's edge, in units */
-  pine:{rock:'#b3b1ab',rock2:'#767573',scree:'#a09a8c',moss:'#6d8a34',needle:'#5f4630',gravel:'#8f8672',ledge:[15,.85],roll:[58,7],rise:1.35,trees:[['vfir',9],['birch',2],['oak',1],['sapling',1]],wood:.5,snow:[215,300],erode:70}
+  pine:{rock:'#b3b1ab',rock2:'#767573',scree:'#a09a8c',moss:'#6d8a34',needle:'#5f4630',gravel:'#8f8672',ledge:[15,.85],roll:[58,7],rise:1.35,trees:[['vfir',9],['birch',2],['oak',1],['sapling',1]],wood:.5,snow:[215,300],erode:70,
+    /* the river: swallow, how fast a metre of water takes red, green and blue away; shoal, the colour of the shallows, and deep, the colour it ends in; metre, how many metres of water one unit of depth counts for (the drawn
+       bed is shallow: 22 units is a little over a metre); nets, the light rippling over the bed; foam; lively and still, how high its ripples go; sky, how much sky it throws back; glitter */
+    river:{swallow:[1.5,.42,.3],shoal:'#3aa79f',deep:'#0d4a66',metre:.055,nets:.9,foam:.75,lively:.1,still:.03,sky:.85,glitter:1.6},
+    /* the air: dust (.2 clear to 2 hazy), bright; land: metres until the air before the land is thick; mist: [how thick, how high in metres, the most it may cover]; peaks: [how high the far
+       mountains stand, how sharp]; sun: the colour the sun's light is turned by; grey: how much of the sky's colour its light on the land loses; glow: light brighter than white (half-float) */
+    air:{dust:.55,bright:3.6,land:300,mist:[.17,.9,.66],peaks:[1.5,1],sun:'#ffeecf',grey:.6,glow:1}}
 };
 export function vlyOf(st,th,pixel){const L=st&&st.rich&&!pixel?VLY[th.tree]:null;return L?typeof st.rich==='object'?Object.assign({},L,st.rich):L:null}
 /* the stage's theme with the woods of its new look */
@@ -19,14 +25,14 @@ const hash=(x,y,k=0)=>{let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+M
 export const vlyLedge=(V,h,n)=>{const s=V.ledge[0],t=h/s+n*1.3,k=Math.floor(t),f=t-k;return h+((k+sm(.3,.92,f)-n*1.3)*s-h)*V.ledge[1]};
 
 /* ---- shaders: metres (40 units), z up ---- */
-export const VLY_GLSL=`uniform vec3 uVRock,uVRock2,uVMoss,uVScree,uVNeedle;uniform vec4 uVFall;
+export const VLY_GLSL=`uniform vec3 uVRock,uVRock2,uVMoss,uVScree,uVNeedle;uniform vec4 uVFall,uVWt;uniform vec3 uVSw,uVDp,uVSh;uniform vec2 uVCut,uVSize;uniform sampler2D uVNear;
 float vlyNoise3(vec3 p,vec3 n){vec3 w=n*n*n*n;w/=w.x+w.y+w.z;return wxn(p.yz)*w.x+wxn(p.xz)*w.y+wxn(p.xy)*w.z;}
 vec3 vlyBump(vec3 n,vec3 p,float high,float much){vec3 a=dFdx(p),b=dFdy(p),u=cross(b,n),v=cross(n,a);float d=dot(a,u);vec3 r=abs(d)*n-much*sign(d)*(dFdx(high)*u+dFdy(high)*v);return dot(r,r)>1e-20?normalize(r):n;}
 vec3 vlyCells(vec2 q){vec2 i=floor(q),f=fract(q);float a=9.,b=9.,id=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 c=vec2(x,y),g=i+c;float h=wxh(g),d=length(c+vec2(h,wxh(g+37.))*.8+.1-f);if(d<a){b=a;a=d;id=h;}else b=min(b,d);}return vec3(b-a,id,fract(id*57.3));}
 vec4 vlySplat(vec4 want,vec4 high){vec4 a=want*(.25+high);a=max(a-max(max(a.x,a.y),max(a.z,a.w))+.1,0.)*step(.001,want);return a/max(a.x+a.y+a.z+a.w,1e-4);}
 /* rock in lying beds that jut out over each other, split by a few leaning cracks into blocks with a face and a tone of their own; alpha: how wet it shines */
 vec4 vlyBlocks(vec3 q){vec3 b=floor(q-.5);float a=9.,c=9.;vec2 id=vec2(0.);for(int k=0;k<8;k++){vec3 g=b+vec3(k&1,(k>>1)&1,(k>>2)&1);float h=wxh(g.xy+g.z*17.3),h2=fract(h*91.7),h3=fract(h*373.1);float d=length(g+.5+(vec3(h,h2,h3)-.5)*.8-q);if(d<a){c=a;a=d;id=vec2(h2,h3);}else c=min(c,d);}return vec4(c-a,id,fract(id.x*57.3));}
-vec4 vlyStone(vec3 p,inout vec3 n,float pixel,float wet){float near=1.-smoothstep(.02,.1,pixel),blk=1.-smoothstep(.07,.26,pixel),f1=vlyNoise3(p*6.,n),f2=vlyNoise3(p*17.,n),fine=mix(.5,f1*.55+f2*.45,near),mid=vlyNoise3(p*.8+5.,n),m2=vlyNoise3(p*2.3+1.,n);
+vec4 vlyStone(vec3 p,inout vec3 n,float pixel,float wet){float near=(1.-smoothstep(.02,.1,pixel))*uVCut.y,blk=1.-smoothstep(.07,.26,pixel),f1=vlyNoise3(p*6.,n),f2=vlyNoise3(p*17.,n),fine=mix(.5,f1*.55+f2*.45,near),mid=vlyNoise3(p*.8+5.,n),m2=vlyNoise3(p*2.3+1.,n);
   float z=p.z*2.2+wxn(p.xy*.33)*2.4+(p.x-p.y)*.13+(m2-.5)*.5,row=floor(z),fz=fract(z);vec2 aq=p.xy*.85;
   float j0=wxn(aq+row*7.3),j1=wxn(aq+(row+1.)*7.3),jb=wxn(aq+(row-1.)*7.3),under=smoothstep(.05,.45,j1-j0)*(1.-smoothstep(0.,.42,1.-fz)),top=smoothstep(.05,.4,j0-j1)*smoothstep(.8,.97,fz),lip=smoothstep(.05,.4,j0-jb)*(1.-smoothstep(.0,.14,fz));
   vec4 k=blk>.01?vlyBlocks(p*vec3(1.05,1.05,.8)+vec3(m2*.35,mid*.4,m2*.2)):vec4(1.,.5,.5,.5);float wd=max(.02+.024*m2,pixel*1.2),crack=(1.-smoothstep(wd*.25,wd,k.x))*smoothstep(.45,.62,wxn(p.xy*.9+p.z*.7+11.))*blk;
@@ -35,8 +41,13 @@ vec4 vlyStone(vec3 p,inout vec3 n,float pixel,float wet){float near=1.-smoothste
   vec3 c=mix(uVRock2,uVRock,clamp(.02+.7*mid+.4*(wxh(vec2(row,7.))-.3)*blk+.3*(k.w-.5)*blk+.14*(1.-blk),0.,1.));c=mix(c,c*vec3(1.1,1.,.86),smoothstep(.55,.8,wxn(p.xy*.5+p.z*.25+40.)));
   return vec4(c*(.74+.52*fine)*(.9+.2*thin)*(1.-.5*under*blk)*(1.-.6*crack)*(1.+.22*(top+lip)*blk)*(1.-.42*wet),wet*(1.-crack));}
 /* light that wet stone throws back (the sun's direction is light.js's own) */
+#ifdef USE_LIGHT_PROBES
+#define VLY_ROUND (hemisphereLights[0].skyColor+lightProbe[0]*.886227)
+#else
+#define VLY_ROUND hemisphereLights[0].skyColor
+#endif
 #if NUM_DIR_LIGHTS>0
-#define VLY_SHINE(n,k) if(uEye.w>.5&&(k)>.01){vec3 to=normalize(vWx-uEye.xyz);totalEmissiveRadiance+=directionalLights[0].color*pow(max(dot(reflect(to,n),normalize(vec3(-.45,.55,1.))),0.),18.)*.4*(k)+hemisphereLights[0].skyColor*pow(1.-max(dot(-to,n),0.),4.)*.3*(k);}
+#define VLY_SHINE(n,k) if(uEye.w>.5&&(k)>.01){vec3 to=normalize(vWx-uEye.xyz);totalEmissiveRadiance+=directionalLights[0].color*pow(max(dot(reflect(to,n),normalize(vec3(-.45,.55,1.))),0.),18.)*.4*(k)+VLY_ROUND*pow(1.-max(dot(-to,n),0.),4.)*.3*(k);}
 #else
 #define VLY_SHINE(n,k)
 #endif
@@ -51,20 +62,68 @@ float ms=rock*smoothstep(.45,.72,up*.75+rag*.55-.12);st.rgb=mix(st.rgb,uVMoss*(.
 diffuseColor.rgb=mix(turf,st.rgb,rock);normal=normalize(mix(vlyBump(v0,vp,gr*.03,1.-smoothstep(.02,.09,vpx)),vb,rock*(1.-ms*.5)));VLY_SHINE(normal,st.a*rock*(1.-ms))}
 `;
 /* the open ground: needles, stones and gravel stand out of the grass by height instead of melting into it. uVMask: r loose stones, g needles, b gullies, a how damp */
-export const VLY_GROUND=`{vec2 vq=vWx.xy/40.;float vpx=length(fwidth(vq)),near=1.-smoothstep(.016,.07,vpx),nat=smoothstep(.8,.95,diffuseColor.a),dry=smoothstep(uWZ-1.,uWZ+3.,vWx.z);vec4 vm=texture2D(uVMask,vWx.xy*uVSize);
+export const VLY_GROUND=`{vec2 vq=vWx.xy/40.;float vpx=length(fwidth(vq)),near=(1.-smoothstep(.016,.07,vpx))*uVCut.y,bank=1.-smoothstep(.6,4.,vWx.z-uWZ),nat=smoothstep(.8,.95,diffuseColor.a),dry=smoothstep(uWZ-1.,uWZ+3.,vWx.z);vec4 vm=texture2D(uVMask,vWx.xy*uVSize);
 if(near>.005&&dry>0.){float n1=wxn(vq*3.1),n2=wxn(vq*11.),n3=wxn(vq*27.);vec3 pb=vlyCells(vq*6.4),ps=vlyCells(vq*15.+7.);float few=mix(.78,.42,smoothstep(.2,.8,vm.r+vm.b)*nat),h1=smoothstep(.06,.34,pb.x)*step(few,pb.z),h2=smoothstep(.06,.4,ps.x)*step(few*.8,ps.z);
-float stone=clamp(max(vm.r,vm.b*.9)*nat+(1.-nat)*.6*smoothstep(.45,.7,wxn(vq*.9+4.)),0.,1.),peb=max(h1,h2*.72);
+float stone=clamp(max(vm.r,vm.b*.9)*nat+(1.-nat)*.6*smoothstep(.45,.7,wxn(vq*.9+4.)),0.,1.);stone=max(stone,bank*.92);vec3 pf=vlyCells(vq*31.+3.);float h3=smoothstep(.08,.4,pf.x)*step(.12,pf.z);h1*=1.-smoothstep(.12,.5,bank);h2*=1.-smoothstep(.62,.95,bank);float peb=max(max(h1,h2*.72),h3*.45*smoothstep(.15,.5,bank));
 vec2 q1=mat2(.8,.6,-.6,.8)*vq,q2=mat2(.26,.97,-.97,.26)*vq,q3=mat2(-.57,.82,-.82,-.57)*vq;float str=max(max(wxn(q1*vec2(6.,58.)),wxn(q2*vec2(6.,58.)+9.)),wxn(q3*vec2(7.,62.)+4.));str=smoothstep(.55,1.,str);
 vec4 w=vlySplat(vec4(1.-max(stone,vm.g*nat)*.85,.5*(1.-vm.g)+stone*.6,vm.g*nat*(1.-stone*.7),stone),vec4(.35+.5*n2,.25+.3*n1,.3+.3*str+.25*n2,peb));
-vec3 base=diffuseColor.rgb*(.84+.32*n3)*(.92+.16*n2),earth=base*vec3(.9,.82,.74),ndl=uVNeedle*(.72+.3*n2+.42*str),pbc=uVScree*(h1>h2*.72?.68+.5*pb.y:.6+.5*ps.y)*(.62+.42*peb);
+vec3 base=diffuseColor.rgb*(.84+.32*n3)*(.92+.16*n2),earth=base*vec3(.9,.82,.74),ndl=uVNeedle*(.72+.3*n2+.42*str),pbc=uVScree*(h1>h2*.72?.68+.5*pb.y:h2>.05?.6+.5*ps.y:.55+.55*pf.y)*(.62+.42*max(peb,bank*.6));
 vec3 c=base*w.x+earth*w.y+ndl*w.z+pbc*w.w;diffuseColor.rgb=mix(diffuseColor.rgb,c,near*dry);
-float hh=(n3*.35+n2*.4)*.03*w.x+str*.02*w.z+(peb*.06)*w.w;normal=vlyBump(normal,vec3(vq,vWx.z/40.),hh,near*.8);VLY_SHINE(normal,uWet*w.w*near)}}
+float hh=(n3*.35+n2*.4)*.03*w.x+str*.02*w.z+(peb*.06)*w.w;normal=vlyBump(normal,vec3(vq,vWx.z/40.),hh,near*.8);VLY_SHINE(normal,max(uWet,bank*.7)*w.w*near)}}
+`;
+/* under and beside the water, last of all: the damp dark edge, what depth does to colours, torn foam where the ground comes out of the water, and nets of light on the bed.
+   foam: only the ground itself carries it */
+export const VLY_BED=foam=>`{float vd=(uWZ-vWx.z)*uVWt.x;if(vd>-.5&&texture2D(uVNear,vWx.xy*uVSize).g>.5){/* a dry hollow can lie lower than the river: only where there is water */vec2 q=vWx.xy/40.;float wvd=max(vd,0.);
+if(uVWt.y>0.&&vd>0.){float a=wxn(q*2.2+uT*.35),b=wxn(q*2.6-uT*.28+7.),k=max(1.-abs(a-b)*2.2,0.);k*=k;k*=k;diffuseColor.rgb*=1.+k*k*uVWt.y*uVCut.x*smoothstep(.02,.25,vd)*exp(-vd*1.1);}
+diffuseColor.rgb*=1.-.4*smoothstep(-.3,-.02,vd);vec3 left=exp(-uVSw*wvd);float thick=1.-exp(-1.7*wvd);diffuseColor.rgb=mix(diffuseColor.rgb*left,mix(uVSh,uVDp,smoothstep(.16,.9,vd)),thick);
+${foam?`vec2 fl=vec2(0.,uVWt.w);float n0=wxn(q*.6),lap=vd+.03*sin(uT*1.1+n0*12.),torn=wxn(q*5.-fl*uT)*.6+wxn(q*13.-fl*uT*1.6)*.4;
+float fo=smoothstep(-.03,.015,lap)*(1.-smoothstep(.05,.24,lap))*smoothstep(.36,.6,torn);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.97,.96),fo*uVWt.z*(.45+.55*n0));`:''}}}
 `;
 /* plants: lasting snow on what stands highest */
 export const VLY_PLANT=`{float s=smoothstep(uVSnow.x,uVSnow.y,vWx.z+(wxn(vWx.xy*.05)-.5)*40.)*smoothstep(.2,.55,normal.z);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.96,1.),s*.9);}
 `;
+/* what a slow computer leaves out first (vxStepDown): x the nets of light, y the fine grain; 1 is all of it */
+export const VLY_CUT={value:new Vector2(1,1)};
+/* ---- the sky's colour from the air (code 8). The sun in the game's sky stays low, so that third person can see it; up says how high it counts for the colours of the day ---- */
+export const VLY_AIR=`const vec3 vlyBlue=vec3(.049,.113,.278);
+float vlyThick(float up){up=max(up,0.);return 1./(up+.15*pow(up*57.3+3.885,-1.253));}
+vec3 vlyAir(vec3 to,vec3 sun,float up,float dust,float bright){vec3 grit=vec3(.021*dust),all=vlyBlue+grit;float mu=dot(to,sun),low=pow(1.-clamp(to.z,0.,1.),3.),day=smoothstep(-.28,.1,up);
+  float noon=smoothstep(.08,.55,up);vec3 left=exp(-all*vlyThick(up+.05)*mix(.05,.8,low)*(1.-.75*noon))*mix(vec3(1.02,.88,1.1),vec3(1.),noon);
+  vec3 c=(vlyBlue*.75*(1.+mu*mu)+grit*.42/pow(1.58-1.52*mu,1.5))/all*(1.-exp(-all*vlyThick(to.z)))*left*day*day;
+  float most=max(c.r,max(c.g,c.b))+1e-4;return mix(vec3(dot(c,vec3(.3,.6,.1))),c,mix(.84,.7,noon))*(1.-exp(-bright*pow(most,.75)))/most*mix(vec3(1.),vec3(.84,.94,1.07),low*noon);}/* the last: a clear blue and no green over the horizon by day */
+// a: dust, bright, how much of it there is (rain and snow bring the grey sky back), up. old: the game's own sky there, whose night takes over after sunset
+vec3 vlySky(vec3 to,vec3 old,vec4 a,vec3 sun,float night){return mix(old,max(vlyAir(to,sun,a.w,a.x,a.y),old*smoothstep(.55,1.,night)),a.z);}
+// far things take the colour of the air, blue first. m: metres, thin: metres until the air is thick
+vec3 vlyFar(vec3 c,float m,vec3 sky,float thin){vec3 keep=exp(-(vlyBlue+.07)*10.*m/thin);return c*keep+sky*(1.-keep);}
+`;
+const BLUE=[.049,.113,.278],thick=u=>{u=Math.max(u,0);return 1/(u+.15*Math.pow(u*57.3+3.885,-1.253))},cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+/* the same in JavaScript, for the fog, the water and the light on the land */
+export function vlyAir(to,sun,up,dust,bright){const g=.021*dust,mu=to[0]*sun[0]+to[1]*sun[1]+to[2]*sun[2],low=Math.pow(1-cl(to[2]),3),day=sm(-.28,.1,up),noon=sm(.08,.55,up),T=thick(up+.05)*(.05+.75*low)*(1-.75*noon),K=thick(to[2]),W=[1.02,.88,1.1];
+  const c=BLUE.map((b,i)=>{const all=b+g;return(b*.75*(1+mu*mu)+g*.42/Math.pow(1.58-1.52*mu,1.5))/all*(1-Math.exp(-all*K))*Math.exp(-all*T)*(W[i]+(1-W[i])*noon)*day*day});
+  const most=Math.max(...c)+1e-4,l=c[0]*.3+c[1]*.6+c[2]*.1,q=.84-.14*noon,k=(1-Math.exp(-bright*Math.pow(most,.75)))/most;return c.map((v,i)=>(l+(v-l)*q)*k*(1+([.84,.94,1.07][i]-1)*low*noon))}
+/* light from the sky all round in nine numbers (code 9), in place of the even light: as bright as that on ground that lies flat and, taken together, on walls.
+   S: skyState(...); sky, ground: today's even light [r,g,b] already times its strength; green: the land's own colour that it throws back up. Answers the light on flat ground */
+const shB=new Array(9),shD=new Vector3(),shT=new Vector3(),shU=new SphericalHarmonics3(),shL=new SphericalHarmonics3(),shE=new SphericalHarmonics3(),SIDES=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]],lum=c=>c[0]*.299+c[1]*.587+c[2]*.114;
+export function vlySkyLight(probe,S,sky,ground,green,grey){
+  const H=S.horN||S.hor,Z=S.zenN||S.zen,h=[H.r,H.g,H.b],z=[Z.r,Z.g,Z.b],s=S.sun,sl=Math.hypot(s.x,s.y)||1,w=S.warm*.5,sc=[S.sunCol.r,S.sunCol.g,S.sunCol.b],nl=S.night*.7,ls=lum(sky)||1;
+  shU.zero();shL.zero();shE.zero();const N=256,put=(to,c,k,q)=>{to.coefficients[k].x+=c[0]*q;to.coefficients[k].y+=c[1]*q;to.coefficients[k].z+=c[2]*q};
+  for(let i=0;i<N;i++){const d=1-(2*i+1)/N,r=Math.sqrt(1-d*d),a=i*2.399963,x=Math.cos(a)*r,y=Math.sin(a)*r;shD.set(x,y,d);SphericalHarmonics3.getBasisAt(shD,shB);const up=d>0;let c,e;
+    if(up){const k=Math.pow(Math.min(1,d*1.8),.6),g=Math.pow(Math.max(0,(x*s.x+y*s.y)/sl),3)*(1-d)*w;c=h.map((v,j)=>v+(z[j]-v)*k+sc[j]*g);const m=lum(c)||1;c=c.map((v,j)=>(v/m+(1-v/m)*grey)*(1-nl)*m+sky[j]/ls*nl*m);e=c.map(v=>v/m)}else c=green;
+    for(let k=0;k<9;k++){const q=shB[k]*4*Math.PI/N;put(up?shU:shL,c,k,q);if(up)put(shE,e,k,q)}}
+  const at=(o,n)=>{o.getIrradianceAt(shD.set(...n),shT);return Math.max(0,lum([shT.x,shT.y,shT.z]))},side=o=>SIDES.reduce((q,n)=>q+at(o,n),0)/4,A=lum(sky),B=(lum(sky)+lum(ground))/2;
+  // a low sun makes the horizon so bright that walls would get far more than the even light gave: then the brightness of the sky (not its colours) is evened out, just so far that the walls are right
+  {const k0=A/(at(shU,[0,0,1])||1),k1=A/(at(shE,[0,0,1])||1),s0=side(shU)*k0,s1=side(shE)*k1,T=B-.3*Math.max(0,B-s1),f=s0>T?cl((s0-T)/(s0-s1||1)):0;for(let k=0;k<9;k++)shU.coefficients[k].multiplyScalar(k0*(1-f)).addScaledVector(shE.coefficients[k],k1*f)}
+  const Uu=at(shU,[0,0,1]),Ul=at(shL,[0,0,1]),Su=side(shU),Sl=side(shL),D=Uu*Sl-Ul*Su||1;
+  let a=(A*Sl-Ul*B)/D,b=(Uu*B-A*Su)/D;if(!(b>0)){b=.05*a;a=A/(Uu+.05*Ul)}
+  probe.sh.zero();for(let k=0;k<9;k++)probe.sh.coefficients[k].addScaledVector(shU.coefficients[k],a).addScaledVector(shL.coefficients[k],b);probe.sh.getIrradianceAt(shD.set(0,0,1),shT);return[shT.x,shT.y,shT.z].map(v=>Math.max(0,v))}
+export const vlyProbe=()=>new LightProbe();
+/* how much mist lies on the river: round sunrise and sunset, blown and washed away by wind and rain */
+export const vlyMistAt=(hour,wx={})=>{const h=((hour%24)+24)%24,b=(m,w)=>Math.max(0,1-Math.abs(h-m)/w),k=Math.max(sm(0,.55,b(6.4,2.6)),sm(0,.55,b(18.6,2.2)));return k*(1-.75*Math.min(1,wx.rain||0))*(1-.45*Math.max(0,Math.min(1,(wx.wind===undefined?.3:wx.wind)-.3)))*(1-.5*Math.min(1,wx.snow||0))};
+/* a picture of the stage with one point a tile: red on the river, fading softly off it; green all of the river and one tile round it. Made once */
+export function vlyNear(st){const {MW,MH,T,map,ground}=st;let a=Float32Array.from(map,(m,i)=>!m&&ground&&(ground[i]===3||ground[i]===4)?1:0);const w=a,at=(x,y)=>x<0||y<0||x>=MW||y>=MH?0:w[y*MW+x];for(let k=0;k<3;k++){const b=new Float32Array(a.length);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){let s=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)s+=a[Math.max(0,Math.min(MH-1,y+j))*MW+Math.max(0,Math.min(MW-1,x+i))];b[y*MW+x]=s/9}a=b}
+  const px=new Uint8Array(MW*MH*4);for(let i=0;i<a.length;i++){px[i*4]=255*Math.min(1,a[i]*1.25);let n=0;for(let j=-1;j<=1;j++)for(let q=-1;q<=1;q++)n=Math.max(n,at(i%MW+q,(i/MW|0)+j));px[i*4+1]=255*n}const t=new DataTexture(px,MW,MH,RGBAFormat,UnsignedByteType);t.magFilter=t.minFilter=LinearFilter;t.needsUpdate=true;t.userData={w:MW*T,h:MH*T};return t}
 const WHITE=new DataTexture(new Uint8Array(4),1,1);WHITE.needsUpdate=true;
-export function vlyUniforms(V,st,mask){const c=k=>({value:new Color(V[k])}),F=st.fall,T=st.T;return{uVRock:c('rock'),uVRock2:c('rock2'),uVMoss:c('moss'),uVScree:c('scree'),uVNeedle:c('needle'),uVSnow:{value:new Vector2(...V.snow)},
+export function vlyUniforms(V,st,mask){const c=k=>({value:new Color(V[k])}),F=st.fall,T=st.T;return{uVRock:c('rock'),uVRock2:c('rock2'),uVMoss:c('moss'),uVScree:c('scree'),uVNeedle:c('needle'),uVSnow:{value:new Vector2(...V.snow)},uVSw:{value:new Vector3(...V.river.swallow)},uVDp:{value:new Color(V.river.deep)},uVSh:{value:new Color(V.river.shoal)},uVNear:{value:vlyNear(st)},uVWt:{value:new Vector4(V.river.metre,V.river.nets,V.river.foam,.9)},uVCut:VLY_CUT,
   uVFall:{value:F?new Vector4((F.x+.5)*T,(F.face+1)*T,260,1):new Vector4(0,0,1,0)},uVMask:{value:mask?mask.tex:WHITE},uVSize:{value:mask?new Vector2(1/(st.MW*T),1/(st.MH*T)):new Vector2()}}}
 
 /* ---- rain wears the land down (the prompt's code 6): high in metres, w by h points, one every step metres; answers where it is worn and where silt lies, 0 to 1 ---- */

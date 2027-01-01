@@ -114,6 +114,8 @@ function groundPicture(st,th,light,shape){
       r=mix(r,CRACK,smooth(6,2.6,e)*.9);if(L>0){r=mix(r,HOT,smooth(14,3,e)*L*.22);if(e<W&&L>.4){hot=1;r=mix(HOT,HOT2,smooth(W,.4,e))}}return r}
     return r};
   const VL=shape.V||shape.paint,VM=shape.vm,VK=shape.paint?.45:1,VC=VL?[C(shape.paint?'#a8946a':VL.scree),C(VL.needle),C(shape.paint?'#9a8256':VL.gravel),C(VL.moss)]:null;// Pixel 3D's 64 colours turn grey stones into flat blue-grey patches, so there they are warm and thin
+  // Z-354: the new river on phones and in Pixel 3D, where its depth is not worked out per point: turquoise at the edge and blue in the middle are painted on the bed, by how much water lies round a tile
+  const VD=VL&&(light||shape.paint)?new Float32Array(MW*MH):null,VS=VD&&C(VL.river.shoal),VB=VD&&C(VL.river.deep);if(VD)for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(cls[y*MW+x]!==3)continue;let n=0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const X=x+i,Y=y+j;n+=X<0||Y<0||X>=MW||Y>=MH||cls[Y*MW+X]===3?1:0}VD[y*MW+x]=n/25}
   const w=new Float32Array(8);
   for(let py=0;py<ch;py++){const Y=(py+.5)/P-.5,yi=Math.floor(Y),fy=Y-yi,y0=Math.max(0,yi),y1=Math.min(MH-1,yi+1),wy=(py+.5)/P*T;
     for(let px=0;px<cw;px++){const X=(px+.5)/P-.5,xi=Math.floor(X),fx=X-xi,x0=Math.max(0,xi),x1=Math.min(MW-1,xi+1),wx=(px+.5)/P*T;
@@ -149,6 +151,7 @@ function groundPicture(st,th,light,shape){
           r=mix(r,PEB[(hc*3)|0].map(v=>v*(.85+.3*n2)),smooth(.74,.9,pb)*pm*.85);
           r=mix(r,PEB[(hs2*3)|0].map(v=>v*(.8+.3*n1)),smooth(.84,.95,sn)*smooth(.45,.72,noise(wx*.03,wy*.03+40))*.9);
           r=mix(r,WEED.map(v=>v*(.75+.5*n2)),smooth(.66,.82,noise(wx*.04+90,wy*.04+20))*smooth(.45,.8,lumps(wx,wy,3.2))*.55)}
+        if(VD){const q=(VD[i00]*(1-fx)+VD[i10]*fx)*(1-fy)+(VD[i01]*(1-fx)+VD[i11]*fx)*fy;r=mix(r,mix(VS,VB,smooth(.45,.95,q)),.3+.4*smooth(.35,.9,q))}
         if(wet<.62)r=mix(BANK,r,smooth(.5,.62,wet))}
       else if(k===2)r=mix(SJ,G0,smooth(.6,.85,n1)*.35);
       else{r=art(wx,wy)}
@@ -405,5 +408,5 @@ export function buildLand(st,th,light=false,pixel=false){
         c.frustumCulled=false;c.renderOrder=water.renderOrder;c.userData.river=1;past.add(c)}}
     past.visible=true;for(const c of past.children)if(c.userData.river)c.position.z=water.position.z};
   const tide=tidePlane(st);if(tide)root.add(tide);root.userData.tide=k=>{if(tide)tide.userData.set(k)};root.userData.pixel=!!pixel;root.userData.light=!!light;root.userData.blocks=items.userData.count+land.userData.quads;root.userData.glows=items.userData.glows;root.userData.info=items.userData.info;root.userData.update=items.userData.update;
-  root.userData.ground=shape.field;root.userData.dispose=()=>{if(GROUND.z===mine.z)Object.assign(GROUND,{z:()=>0,stand:()=>0,water:0,wet:()=>false,ceil:null});land.userData.dispose();if(shape.vm)shape.vm.dispose();items.userData.dispose();bridges.userData.dispose();if(fish)fish.userData.dispose();if(fall)fall.userData.dispose();if(grass)grass.userData.dispose();if(tide)tide.userData.dispose();for(const o of [gg,gm,tex,eg,em,wm,solid,glow,still])o.dispose();if(past){past.userData.dispose();for(const c of past.children)if(c.userData.river)c.geometry.dispose()}};
+  root.userData.ground=shape.field;root.userData.dispose=()=>{if(GROUND.z===mine.z)Object.assign(GROUND,{z:()=>0,stand:()=>0,water:0,wet:()=>false,ceil:null});land.userData.dispose();if(shape.vm)shape.vm.dispose();if(VU)VU.uVNear.value.dispose();items.userData.dispose();bridges.userData.dispose();if(fish)fish.userData.dispose();if(fall)fall.userData.dispose();if(grass)grass.userData.dispose();if(tide)tide.userData.dispose();for(const o of [gg,gm,tex,eg,em,wm,solid,glow,still])o.dispose();if(past){past.userData.dispose();for(const c of past.children)if(c.userData.river)c.geometry.dispose()}};
   return root}
