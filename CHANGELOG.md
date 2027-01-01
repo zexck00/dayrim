@@ -6,6 +6,7 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ### 1 January 2027
 
+- Run up a hill and jump, and you go higher and farther: up to a quarter higher and a third farther, the steeper the hill and the faster the run. On a keyboard, let go of Shift just before Space (Shift and Space together still dodge). On flat ground and downhill the jump is as before.
 - Low land no longer stops you. Jump into it (Space in third and first person) and you go over it, sliding on above it when the jump alone is too short. In the views from above, keep pushing into it for a moment. High land, cliffs, houses and the map's edge stop you as before.
 - Flying leaves traces in Voxel: thin threads of air behind Falcon EX's gauntlets in Falcon Dive, behind Falcon EX, Pixie and the flying bicycle in Relax when they turn, and a chain of bright diamonds behind Falcon EX's boosts and the Zoom Wheel. On phones only the diamonds.
 - Explore mode: Falcon EX's Shift is now one red boost, and gold only in Berserk. The words on the screen for it are gone.

@@ -739,7 +739,7 @@ function towerWall(x,y,a){if(!G)return false;const R=WATCH.r+a;for(const w of to
    jump). push: how fast somebody coming down along the shaft is moved off it; hop: the push away from the ladder */
 const DROP={safe:90,full:440,max:.5,push:240,hop:190,drag:260,rail:8};
 /* the platform or the ladder is left behind: from here on the height is a jump's (lz), over the ground */
-function leaveTop(p){p.lz=(p.lz||0)+(p.fz||0);p.fz=0;p.cl=0;p.pk=Math.max(p.pk||0,p.lz)}
+function leaveTop(p){p.lg=0;p.lz=(p.lz||0)+(p.fz||0);p.fz=0;p.cl=0;p.pk=Math.max(p.pk||0,p.lz)}
 function fallHurt(p,pk){const k=clamp((pk-DROP.safe)/(DROP.full-DROP.safe),0,1);if(!(k>0)||p.deadT>0||p.respawnT>0||G.relax)return;const v=p.s.maxHp*DROP.max*k;p.hp-=v;p.hitT=.18;quake(5);cue(p,'hurt','hurt');text(p.x,p.y-72,'-'+Math.max(1,Math.round(v)),'#ff6a5f');burst(p.x,p.y-6,'#d8ccb0',12,150);lifeOut(p)}
 const sameFloor=(a,b)=>Math.abs((a.fz||0)-(b.fz||0))<60;
 function blocked(x,y,r){const a=r*.8;return wall((x-a)/T|0,(y-a)/T|0)||wall((x+a)/T|0,(y-a)/T|0)||wall((x-a)/T|0,(y+a)/T|0)||wall((x+a)/T|0,(y+a)/T|0)||havenWall(x,y,a)||!!G.pvp&&pvpOut(x,y)}
@@ -824,7 +824,7 @@ function overOut(p){p.ovT=0;if(blocked(p.x,p.y,p.r||13)){const o=freeSpot(p.x,p.
 function walkStep(p,dx,dy,dt){
   if(p.fz>0){p.jumpT=0;p.jumpP=0;if(dx||dy)move(p,dx,dy);return}
   if(p.ovT>0)return;// jumpStep carries it across
-  if(p.lz>0||p.lv>0){p.jumpT=0;p.jumpP=0;if(!(dx||dy))return;const o=p.lz>=OVER.from&&!p.ovN?overGo(p,dx,dy):null;if(o){p.ovN=1;/* one slide for each jump */const v=clamp(Math.hypot(dx,dy)/Math.max(dt,1e-3),OVER.v[0],OVER.v[1]);p.ovX=o.ux*v;p.ovY=o.uy*v;p.ovT=o.d/v;p.ovAx=p.x;p.ovAy=p.y;return}move(p,dx*JUMP.air,dy*JUMP.air);return}// a third-person jump: steered, over borders
+  if(p.lz>0||p.lv>0){p.jumpT=0;p.jumpP=0;if(!(dx||dy))return;const o=p.lz>=OVER.from&&!p.ovN?overGo(p,dx,dy):null;if(o){p.ovN=1;/* one slide for each jump */const v=clamp(Math.hypot(dx,dy)/Math.max(dt,1e-3),OVER.v[0],OVER.v[1]);p.ovX=o.ux*v;p.ovY=o.uy*v;p.ovT=o.d/v;p.ovAx=p.x;p.ovAy=p.y;return}{const k=JUMP.air*leapAir(p);move(p,dx*k,dy*k)}return}// a third-person jump: steered, over borders
   if(p.jumpT>0){const s=Math.min(dt,p.jumpT);p.jumpT=Math.max(0,p.jumpT-dt);p.jumpP=0;move(p,(p.jumpX||0)*s,(p.jumpY||0)*s);return}
   if(!(dx||dy)){p.jumpP=p.ovP=0;return}
   if(batForm(p)){move(p,dx,dy);return}
@@ -2431,7 +2431,7 @@ function gateSpot(p,at){const K=KITNUM.Voidwalker.doors,A=!G.pvp&&G.arena&&G.bos
 const noDoor=p=>text(p.x,p.y-70,'No room here','#ffb080');
 /* whoever steps into one comes out of the other, and has to step away before going back */
 function gateStep(p){const a=p.abil,K=KITNUM.Voidwalker.doors;if(!a.done)return;const D=gatesOf(a);
-  for(const o of [...G.enemies,...G.players]){const q=o.pl||(o.stats?o:null),key=q||o;if(q?q.deadT>0||q.respawnT>0||q.pet||q.dive||q.fz>0||q.lz>40||q.ashT>0||perkOn(q,'FrostGlobe')||perkOn(q,'LaneSpring'):!holdable(o)||o.kind==='boss'||ccFixed(o)||o.az>40)continue;
+  for(const o of [...G.enemies,...G.players]){const q=o.pl||(o.stats?o:null),key=q||o;if(q?q.deadT>0||q.respawnT>0||q.pet||q.dive||q.fz>0||leapH(q)>40||q.ashT>0||perkOn(q,'FrostGlobe')||perkOn(q,'LaneSpring'):!holdable(o)||o.kind==='boss'||ccFixed(o)||o.az>40)continue;
     const r=K.r+(o.r||14)*.4,i=D.findIndex(d=>Math.hypot(o.x-d.x,o.y-d.y)<=r+(DOOR_NEAR.has(key)?14:0));if(i<0){DOOR_NEAR.delete(key);continue}if(DOOR_NEAR.has(key))continue;
     const foe=!!o.pl||!q,b=D[1-i],w=q?(q.moving&&q.moveA!==undefined?q.moveA:q.face||0):Math.hypot(o.kx||0,o.ky||0)>60?Math.atan2(o.ky,o.kx):o.ang||0,x=b.x+Math.cos(w)*24,y=b.y+Math.sin(w)*24,at=blocked(x,y,o.r||13)?b:{x,y};DOOR_NEAR.set(key,1);
     if(foe){hitEnemy(o,basicHit(p)*plus(K.dmg),w,0,true);if(o.dead||!foeAlive(o))continue}
@@ -3655,13 +3655,22 @@ function doJump(){const p=G.p;if(p&&p.cl&&p.fz>0&&!(p.deadT>0)){
     /* else off the ladder, backwards */const w=twAt(p);leaveTop(p);p.lv=JUMP.v*.45;p.hop=DROP.hop;p.hopA=w?w.a:Math.PI/2;p.slam=0;sfx('jump');return true}
   if(!p||!(p.pov||p.fz>0)||p.cl||p.deadT>0||p.respawnT>0||p.rideWith||riding(p)||p.grabT>0||p.webT>0||p.stunT>0||p.beam||perkOn(p,'LaneSpring')||batForm(p)||p.dive||p.rw>0||airborne(p)||p.jcT>0||p.jumpT>0||p.landT>.06)return false;
   p.jcT=JUMP.crouch;p.slam=0;p.jumpP=0;p.stam=Math.max(0,(p.stam===undefined?stamMax(p):p.stam)-JUMP.stam);p.stamRest=0;return true}
+/* Running up a hill and jumping carries you higher and farther (Z-354 step 4; owner: "higher and farther, both"). At most this much more than on flat ground, and
+   more with the slope (all of it from steep on) and with the run: nothing at a walk, standing, across the slope or downhill. run: how many times one's own walking pace
+   gives nothing and gives all. after: a run still counts this long once Shift is let go, because Shift and Space together dodge. Worked out once, as the feet leave the ground, from what the server and the browser both know; other things that make one faster add nothing.
+   It opens no new ways: what stands in the way is measured against the height of today's jump (leapH) */
+const LEAP={higher:.25,farther:.33,steep:.45,look:20,run:[1.1,1.65],after:.4};
+function leapGain(p){if(p.fz>0||inZero(p)||wetAt(p.x,p.y)||!p.moving||p.moveA===undefined)return 0;const run=G.relax?p===G.p?Math.hypot(p.rvx||0,p.rvy||0)/RELAX.walk*1.1:0:Math.max(STAMINA.mul[runTier(p)],p.rnT>0?p.rnK:0),k=clamp((run-LEAP.run[0])/(LEAP.run[1]-LEAP.run[0]),0,1);if(!k)return 0;
+  const c=Math.cos(p.moveA)*LEAP.look,s=Math.sin(p.moveA)*LEAP.look;return k*clamp((hillZ(p.x+c,p.y+s)-hillZ(p.x,p.y))/LEAP.look/LEAP.steep,0,1)}
+/* how much faster one moves in the air: a higher jump lasts longer and goes farther by itself */
+const leapAir=p=>p.lg>0?(1+p.lg*LEAP.farther)/Math.sqrt(1+p.lg*LEAP.higher):1,leapH=e=>(e.lz||0)/(1+(e.lg||0)*LEAP.higher);
 /* the crouch is over: up you go */
-function jumpOff(p){p.jcT=0;if(p.deadT>0||p.cl||p.grabT>0||p.rideWith||riding(p)||p.stunT>0||p.webT>0||batForm(p)||treeOn(p)||beesOn(p)||p.dive||p.rw>0)return;p.ovN=0;p.lz=.01;p.lv=JUMP.v*(inZero(p)?Math.sqrt(KITNUM['Gravity Mage'].zero.jump):1)*(!(p.fz>0)&&wetAt(p.x,p.y)?JUMP.wet:1);sfx('jump')}
+function jumpOff(p){p.jcT=0;if(p.deadT>0||p.cl||p.grabT>0||p.rideWith||riding(p)||p.stunT>0||p.webT>0||batForm(p)||treeOn(p)||beesOn(p)||p.dive||p.rw>0)return;p.ovN=0;p.lg=leapGain(p);p.lz=.01;p.lv=JUMP.v*Math.sqrt(1+p.lg*LEAP.higher)*(inZero(p)?Math.sqrt(KITNUM['Gravity Mage'].zero.jump):1)*(!(p.fz>0)&&wetAt(p.x,p.y)?JUMP.wet:1);sfx('jump')}
 /* one step of a jump; sim is false in the browser's own prediction, which must not deal damage */
-function jumpStep(p,dt,sim=true){p.landT=Math.max(0,(p.landT||0)-dt);if(p.jcT>0){p.jcT-=dt;if(p.jcT<=0)jumpOff(p);return}if(!airborne(p))return;if(p.grabT>0||p.rideWith||riding(p)||batForm(p)||p.dive){if(p.ovT>0)overOut(p);p.lz=p.lv=p.slam=p.pk=0;return}
+function jumpStep(p,dt,sim=true){p.landT=Math.max(0,(p.landT||0)-dt);if(p.sprint&&p.moving){p.rnT=LEAP.after;p.rnK=STAMINA.mul[runTier(p)]}else if(p.rnT>0)p.rnT-=dt;if(p.jcT>0){p.jcT-=dt;if(p.jcT<=0)jumpOff(p);return}if(!airborne(p)){p.lg=0;return}if(p.grabT>0||p.rideWith||riding(p)||batForm(p)||p.dive){if(p.ovT>0)overOut(p);p.lz=p.lv=p.slam=p.pk=0;return}
   if(p.ovT>0){/* over low land: up to its height, and along it */overStep(p,dt);p.lz+=p.lv*dt-JUMP.g*dt*dt/2;p.lv-=JUMP.g*dt;if(p.lz<OVER.h){p.lz=Math.min(OVER.h,p.lz+Math.max(0,-p.lv)*dt+OVER.rise*dt);if(p.lv<0)p.lv=0}p.pk=Math.max(p.pk||0,p.lz);return}
   const w0=!G.relax&&!(p.fz>0)&&twAt(p);if(w0){/* coming down beside the tower: off its shaft (inside it you fall to its floor) */const x=p.x-w0.x,y=p.y-w0.y,d=Math.hypot(x,y),R=WATCH.r+(p.r||13);if(d<R&&d>(WATCH.r+WATCH.in)/2){const m=Math.min(R-d,DROP.push*dt),a=d>.5?Math.atan2(y,x):Math.PI/2;p.x+=Math.cos(a)*m;p.y+=Math.sin(a)*m}}
-  if(p.hop>0){const ha=p.hopA===undefined?Math.PI/2:p.hopA;move(p,Math.cos(ha)*p.hop*dt,Math.sin(ha)*p.hop*dt);p.hop=Math.max(0,p.hop-DROP.drag*dt)}p.lz+=p.lv*dt-JUMP.g*dt*dt/2;p.lv-=JUMP.g*dt;p.pk=Math.max(p.pk||0,p.lz);if(p.lz>0||p.lv>0)return;const pk=p.pk;p.lz=p.lv=p.pk=p.hop=0;p.landT=JUMP.land;const n=p.slam||0,wet=!(p.fz>0)&&wetAt(p.x,p.y);p.slam=0;if(!sim)return;sfx(wet?'splash':'land');if(!(p.fz>0))fallHurt(p,pk);if(!n||p.deadT>0||p.fz>0)return;
+  if(p.hop>0){const ha=p.hopA===undefined?Math.PI/2:p.hopA;move(p,Math.cos(ha)*p.hop*dt,Math.sin(ha)*p.hop*dt);p.hop=Math.max(0,p.hop-DROP.drag*dt)}p.lz+=p.lv*dt-JUMP.g*dt*dt/2;p.lv-=JUMP.g*dt;p.pk=Math.max(p.pk||0,p.lz);if(p.lz>0||p.lv>0)return;const pk=p.pk;p.lz=p.lv=p.pk=p.hop=p.lg=0;p.landT=JUMP.land;const n=p.slam||0,wet=!(p.fz>0)&&wetAt(p.x,p.y);p.slam=0;if(!sim)return;sfx(wet?'splash':'land');if(!(p.fz>0))fallHurt(p,pk);if(!n||p.deadT>0||p.fz>0)return;
   const S=JUMP.slam,R=S.r[n-1];for(const e of G.enemies.slice()){if(!foeAlive(e)||dist(e,p)>R+(e.r||14))continue;hitEnemy(e,basicHit(p)*S.mul[n-1],Math.atan2(e.y-p.y,e.x-p.x),S.kb[n-1],n>1);if(n>1&&!e.dead)throwFoe(e,COMBO3.toss)}
   G.fx.push({k:'kit',p:'ring',x:p.x,y:p.y,r:R,t:.34,m:.34,c:wet?'#cfeaf6':'#c8b48a'});shake(n>1?4:2)}
 /* which of the three clicks this attack is; also counts them, so the body can change hands */

@@ -653,7 +653,7 @@ function vxAnimOf(p){if(vxOnLadder(p))return{anim:'climb'};if(pkUp(p)>0)return{a
 /* A third-person jump (p.lz, its height): 0 at take-off, .5 at the top, 1 at landing, -1 on the ground. Your own goes by its speed,
    anyone else's is read from whether their height grows or shrinks. */
 const VX_AIR=new WeakMap();
-function vxAir(p){const z=p.lz||0;if(!(z>0)){VX_AIR.delete(p);return-1}const H=JUMP.v*JUMP.v/(2*JUMP.g);let s=VX_AIR.get(p);if(!s){s={z:0,up:true};VX_AIR.set(p,s)}if(p===G.p)s.up=p.lv>0;else if(z<s.z-.2)s.up=false;else if(z>s.z+.2)s.up=true;s.z=z;
+function vxAir(p){const z=p.lz||0;if(!(z>0)){VX_AIR.delete(p);return-1}const H=JUMP.v*JUMP.v/(2*JUMP.g)*(1+(p.lg||0)*LEAP.higher);let s=VX_AIR.get(p);if(!s){s={z:0,up:true};VX_AIR.set(p,s)}if(p===G.p)s.up=p.lv>0;else if(z<s.z-.2)s.up=false;else if(z>s.z+.2)s.up=true;s.z=z;
   const q=.5*Math.sqrt(Math.max(0,1-Math.min(1,z/H)));return s.up?.5-q:.5+q}
 /* down → up (revive) eases the body upright; a respawn rises out of the ground */
 function vxUpOf(p){let u=VX_UP.get(p);if(!u){u={dead:p.deadT>0,gone:p.respawnT>0,g:-9,r:-9,f:-9};VX_UP.set(p,u)}

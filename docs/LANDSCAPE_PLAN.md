@@ -127,4 +127,6 @@ The threads and diamonds went to those this plan suggested (step 3). Questions a
 
 ## Notes for the uphill jump
 
+**Built 2027-01-01, the owner said yes:** 25% higher, 33% farther at most (two numbers in `LEAP`). All of it from a slope of 0.45 and a run of 1.2 s on. Measured: 52 high and 183 far, against 42 and 138 on flat ground at the same speed.
+
 Today's jump rises about 42 and lasts 0.65 s. A quarter higher already makes it 12% longer in the air, so for a third farther the speed in the air needs only about 19% more. A rise of 52 stays under the 90 from which a fall hurts.

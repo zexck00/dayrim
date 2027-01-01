@@ -1611,6 +1611,23 @@ ok(T.SKILLS.every(k=>k.max===T.SKILL_MAX&&T.SKILL_MAX===100),'every skill trains
  set(edge-30);for(let i=0;i<30;i++)T.moveBody(p,v,0);ok(p.x>edge,'a dodge or an ability passes over it');
  let stuck=0;for(let a=0;a<16;a++){set(edge-T.RIM.pad-2);const c=Math.cos(a*Math.PI/8)*v,q=Math.sin(a*Math.PI/8)*v,x=p.x,y=p.y;for(let i=0;i<70;i++)T.walkStep(p,c,q,dt);if(Math.hypot(p.x-x,p.y-y)<20)stuck++}ok(!stuck,'no direction leaves a player stuck at a border');
 }
+/* ---------- The uphill jump (Z-354 step 4) ---------- */
+{const r=mk(),p=s.createRoom(r,'Patriot',null,'Leap');T.enter(r);const g=G(),L=T.LEAP,J=T.JUMP,dt=1/120,near=(a,b,e)=>Math.abs(a-b)<=e;p.pov=true;let full=null,flat=null;
+ const reset=(x,y,a,tier)=>{Object.assign(p,{x,y,lz:0,lv:0,pk:0,lg:0,rnT:0,jcT:0,landT:0,jumpT:0,ovT:0,ovN:0,fz:0,cl:0,slam:0,hop:0,moving:tier>=0,moveA:a,sprint:tier>0,sprintT:[0,0,2,3][Math.max(0,tier)]})};
+ const jump=(x,y,a,tier,v=200)=>{reset(x,y,a,tier);T.jumpOff(p);const g0=p.lg,x0=p.x,y0=p.y;let top=0,t=0;while((p.lz>0||p.lv>0)&&t<300){T.walkStep(p,Math.cos(a)*v*dt,Math.sin(a)*v*dt,dt);T.jumpStep(p,dt);top=Math.max(top,p.lz);t++}return{g:g0,top,way:Math.hypot(p.x-x0,p.y-y0),t:t*dt}};
+ const clear=(x,y,a)=>{for(let d=0;d<260;d+=10)for(const s of[-14,0,14]){const X=x+Math.cos(a)*d-Math.sin(a)*s,Y=y+Math.sin(a)*d+Math.cos(a)*s;if(T.blocked(X,Y,14)||T.hardIn(X,Y,16)||T.wetAt(X,Y))return false}return true};
+ T.G.p=p;T.enterStage(2);g.enemies=[];for(const h of g.w.hills)for(let y=h.y-h.b;y<h.y+h.b&&!full;y+=20)for(let x=h.x-h.a;x<h.x+h.a&&!full;x+=20)for(let k=0;k<16&&!full;k++){const a=k*Math.PI/8,c=Math.cos(a)*20,q=Math.sin(a)*20;if((T.hillZ(x+c,y+q)-T.hillZ(x,y))/20>=L.steep&&clear(x,y,a))full={x,y,a}}
+ for(let y=400;y<4000&&!flat;y+=40)for(let x=400;x<5800&&!flat;x+=40)if(clear(x,y,0)&&T.hillZ(x,y)===0&&T.hillZ(x+20,y)===0&&T.hillZ(x+260,y)===0)flat={x,y,a:0};
+ ok(full&&flat,'a steep hill and flat ground to test the jump on');const H=J.v*J.v/(2*J.g),f=jump(flat.x,flat.y,0,3),u=jump(full.x,full.y,full.a,3);
+ ok(f.g===0&&near(f.top,H,.2)&&near(f.way,200*J.air*2*J.v/J.g,3),'on flat ground a running jump is exactly as before ('+f.top.toFixed(1)+' high, '+f.way.toFixed(0)+' far)');
+ ok(u.g===1&&near(u.top/f.top,1+L.higher,.01)&&near(u.way/f.way,1+L.farther,.02),'running up a steep hill: '+u.top.toFixed(1)+' high, '+u.way.toFixed(0)+' far ('+(u.top/f.top).toFixed(2)+' and '+(u.way/f.way).toFixed(2)+' times)');
+ const G0=(a,t)=>{reset(full.x,full.y,a,t);return T.leapGain(p)};ok(G0(full.a+Math.PI,3)===0&&G0(full.a,-1)===0&&G0(full.a,0)===0,'downhill, standing and at a walk give nothing');
+ ok(G0(full.a,1)>.3&&G0(full.a,1)<1&&G0(full.a,2)===1,'the first moment of a run gives a part ('+G0(full.a,1).toFixed(2)+'), a full run all');p.s.speed*=3;ok(G0(full.a,3)===1,'whoever is made faster gets no more than all');p.s.speed/=3;
+ {reset(full.x,full.y,full.a,3);T.jumpStep(p,.05);p.sprint=false;p.sprintT=0;T.jumpStep(p,.15);const a=T.leapGain(p);T.jumpStep(p,.3);ok(a===1&&T.leapGain(p)===0,'the run counts for a moment after Shift is let go (Shift and Space together dodge), and then no more')}
+ let most=0,n=0;for(let st=1;st<=10;st++){T.G.p=p;T.enterStage(st);for(const h of g.w.hills)for(let i=0;i<400;i++){reset(h.x+(i%20/10-1)*h.a,h.y+((i/20|0)/10-1)*h.b,i*.7,3);const k=T.leapGain(p);if(k>0)n++;most=Math.max(most,k);if(!(k>=0&&k<=1))throw Error('gain '+k)}}ok(most===1&&n>500,'on every hill it stays between nothing and all');
+ reset(full.x,full.y,full.a,3);p.lg=1;p.lz=H*(1+L.higher);ok(near(T.leapH(p),H,1e-6),'what stands in the way is measured against today\'s height, so it opens no new ways');p.lz=p.lg=0;
+ {let n=0,bad=0;for(let st=1;st<=10;st++){T.G.p=p;T.enterStage(st);g.enemies=[];for(const h of g.w.hills)for(let i=0;i<60;i++){const a=i*2.4,x=h.x+Math.cos(i*1.7)*h.a*(i%10)/10,y=h.y+Math.sin(i*1.7)*h.b*(i%10)/10;if(T.blocked(x,y,p.r)||T.hardIn(x,y,p.r)||T.wetAt(x,y))continue;const q=jump(x,y,a,3,300);if(!(q.g>0))continue;n++;if(T.blocked(p.x,p.y,p.r-1))bad++}}ok(n>150&&!bad,'on all ten stages nobody lands inside anything after it ('+n+' leaps)')}
+ ok(H*(1+L.higher)<T.DROP.safe,'landing from it does not hurt')}
 /* ---------- Over low land: a jump, and a slide above it (owner 2027-01-01) ---------- */
 {const r=mk(),p=s.createRoom(r,'Patriot',null,'Over');T.enter(r);const g=G(),O=T.OVER,dt=1/60,v=170*dt;let runs=0,over=0,bad=[],high=0,cliff=0,short=0,top=0,deep=0,late=0;p.pov=true;
  const open=(x,y)=>!g.w.map[y*MW+x],put=(x,y)=>{Object.assign(p,{x,y,lz:0,lv:0,pk:0,jcT:0,landT:0,jumpT:0,jumpP:0,ovT:0,ovP:0,dashT:0,fz:0,cl:0,stam:undefined,slam:0,hop:0});p.hp=p.s.maxHp};let MW=0,MH=0;

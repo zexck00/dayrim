@@ -113,7 +113,7 @@ function smNow(p){const k='p'+(p.id||1),t=G.t;let s=SMM.at.get(k);if(!s||t<s.t||
   if(p.slp>0)return Object.assign(o,{lie:true,moving:false});
   if(p.frozenT>0||p.px&&p.px.FrostGlobe)o.frozen=true;const slip=kitLies(p);if(p.stunT>0||p.tiedT>0||p.webT>0||p.grabT>0||slip>0)o.stunned=true;if(slip>0&&vxOn())o.lies=slip;if(p.scaredT>0)o.scared=true;if(p.guard)o.guard=true;if(p.carry)o.carry=true;
   if(p.rw>0)o.ride=true;else if(p.sit||p.rideWith&&vxOn()/* the flat truck is painted over a standing passenger */||riding(p))o.sit=true;else if(ladder)o.climb=s.vz;else if(swims(p))o.water=true;
-  if(jump>=0||hop>=0||spring){o.air=true;if(hop>=0)o.jump=hop;else if(jump>=0&&p.lz<=JUMP.v*JUMP.v/(2*JUMP.g)*1.25)o.jump=jump}
+  if(jump>=0||hop>=0||spring){o.air=true;if(hop>=0)o.jump=hop;else if(jump>=0&&p.lz<=JUMP.v*JUMP.v/(2*JUMP.g)*1.5)o.jump=jump}
   if(o.stunned&&!p.ult)return o;const go=(move,turn,x)=>Object.assign(o,{move,turn},x);
   /* the ultimate of berserk goes by its own clock, because playing alone the world nearly stands still */if(s.zu){const B=smBigNow(p,s);if(B!==null)return go('maxultimate',0,{at:B})}
   if(p.ult&&p.char==='Patriot')return go('ultimate',0,{at:clamp(p.ult.t/ULT_LEN,0,1)});if(p.ult&&!s.tail)return go('ultimate',s.tn,{hitAt:SMM.tail.ultimate[0]});
