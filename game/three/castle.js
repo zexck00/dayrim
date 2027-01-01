@@ -12,7 +12,7 @@
    Since the owner's request of 2026-12-22 (b5, b6) the hall has an inside of its own, apart from the stone outside: panelled walls and a
    boarded ceiling under the slates, a back door in the north wall, and in its north-east corner the way into the tower.
    Drawing only: the stations open the haven's own menus (effects3d.js vxSafe). */
-import {BufferGeometry,BufferAttribute,Group,Mesh,MeshLambertMaterial} from '../vendor/three.module.js';
+import {BufferGeometry,BufferAttribute,Group,Mesh,MeshLambertMaterial,Object3D} from '../vendor/three.module.js';
 import {joinMat,veilMat,PVW,LITE} from './joined.js';
 import {rigBase,CHAR_GLOW} from './voxel.js';
 import {weld} from './animals.js';
@@ -388,6 +388,9 @@ export function fenceModel(st,end){const F=FENCES[((st||1)-1)%FENCES.length],{k,
   return{root,fence:1,tops,panel,stumps,vmats:[mat],mats:new Map(),dispose(){geos.forEach(g=>g.dispose());mat.dispose()}}}
 /* how far over it is (0 to 1) this long after the hit */
 export const fenceTip=t=>{if(!(t>0))return 0;const D=.42;if(t<D)return Math.pow(t/D,2.2);const u=t-D;return u<.24?1-Math.sin(u/.24*Math.PI)*.13:u<.38?1-Math.sin((u-.24)/.14*Math.PI)*.035:1};
+/* where a panel that stands is drawn, as poseFence puts it */
+const FA=new Object3D();
+export const fenceAt=h=>{const v=h.v?1:0,dx=v?0:20,dy=v?20:0,z=GROUND.stand(h.x,h.y),za=GROUND.stand(h.x-dx,h.y-dy),zb=GROUND.stand(h.x+dx,h.y+dy);FA.position.set(h.x,h.y,Math.min(z,(za+zb)/2)-.5);FA.rotation.set(0,-Math.atan2(zb-za,40),v?Math.PI/2:0,'ZYX');FA.updateMatrix();return FA.matrix};
 export function poseFence(M,h,t){const v=h.v?1:0,dx=v?0:20,dy=v?20:0,z=GROUND.stand(h.x,h.y),za=GROUND.stand(h.x-dx,h.y-dy),zb=GROUND.stand(h.x+dx,h.y+dy);M.root.visible=true;M.root.position.set(h.x,h.y,Math.min(z,(za+zb)/2)-.5);M.root.rotation.set(0,-Math.atan2(zb-za,40),v?Math.PI/2:0,'ZYX');
   // turned to run north to south, the panel's +y points west: the way it falls turns with it
   const s=(v?-1:1)*(h.dn||0),k=h.dn?fenceTip(h.still?9:h.age):0,b=!h.dn&&h.bump<.5?Math.sin(h.bump*38)*(.5-h.bump)*.16:0;

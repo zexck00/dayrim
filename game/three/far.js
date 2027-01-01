@@ -3,7 +3,7 @@
    calls and 10 ms a frame for people a finger high. Here the parts are joined as they stand in one pose, each corner with the colour and the
    light of its own material, and a few poses are kept per kind of body: one for standing, six for a walk, six for a run. The poses come from
    the near body itself (poseHero in voxel.js), so a far body is the near one, frozen between steps. Drawing only. */
-import {Mesh,BufferGeometry,BufferAttribute,Matrix4,Matrix3,Vector3} from '../vendor/three.module.js';
+import {Mesh,InstancedMesh,BufferGeometry,BufferAttribute,Matrix4,Matrix3,Vector3} from '../vendor/three.module.js';
 import {joinGeo,joinMat,CHAR,FOE} from './joined.js';
 import {armedAs} from './weapons.js';
 export const FAR_STEPS=6,FAR_KEEP=1.5e6;// poses in a stride; how many corners (20 bytes each) are kept in all before the kinds not seen lately go
@@ -24,7 +24,7 @@ export function oneBody(root,own){root.updateMatrixWorld(true);IN.copy(root.matr
   const walk=o=>{if(!o.visible||o.userData.xr)return;
     if(o.isMesh){const m=o.material,u=m.userData,v=o.userData.vox,loose=u.mark&&u.nomark;let g=null,lit=-1,glow=0;
       if(v){g=bigBlocks(v,own.head)}else if(!o.isInstancedMesh&&!loose&&o.geometry.attributes.normal){g=o.geometry;if(!g.attributes.lit){lit=own.body;glow=m.isMeshBasicMaterial?1:0}}
-      if(g){M4.multiplyMatrices(IN,o.matrixWorld);got.push({g,m:M4.clone(),c:m.color,lit,glow,bent:o.isSkinnedMesh?o:null});nv+=g.attributes.position.count;ni+=g.index.count}}
+      if(g&&m.color){if(own.took)own.took.push(o);M4.multiplyMatrices(IN,o.matrixWorld);got.push({g,m:M4.clone(),c:m.color,lit,glow,bent:o.isSkinnedMesh?o:null});nv+=g.attributes.position.count;ni+=g.index.count}}
     for(const c of o.children)walk(c)};
   walk(root);
   const P=new Float32Array(nv*3),N=new Int8Array(nv*3),K=new Uint8Array(nv*3),L=new Uint8Array(nv*2),I=nv>65535?new Uint32Array(ni):new Uint16Array(ni);let a=0,q=0;
@@ -57,3 +57,17 @@ export function createFar(root,pose,own){const kinds=new Map(),slots=[];let n=0,
     end(){for(let i=n;i<slots.length;i++)slots[i].visible=false;if(kept>FAR_KEEP&&fr%60===0)for(const [k,e] of [...kinds].sort((a,b)=>a[1].t-b[1].t)){if(kept<=FAR_KEEP*.8||fr-e.t<300)break;drop(k)}},
     stats:()=>({drawn:n,kinds:kinds.size,kept}),
     dispose(){for(const k of [...kinds.keys()])drop(k);for(const m of slots){root.remove(m);m.material.dispose()}slots.length=0}}}
+
+/* A building or a chest far away in one piece (Z-354): the castle is 34 meshes, a chest 20, and all of them were drawn at any distance. Its parts are joined once, as they
+   stand, and put aside (no layer) while it is far; what has no normals, like a flame, goes on by itself */
+export const WHOLE={house:1500,tower:1300,bunk:900,prop:520};
+export function whole(M,far,own){let W=M.whole;if(!W){if(!far)return;const took=[];M.root.updateMatrixWorld(true);const g=oneBody(M.root,Object.assign({took},own)),mat=joinMat(),m=new Mesh(g,mat);mat.userData.mark={value:0};m.castShadow=true;m.userData.xr=0;
+    W=M.whole={m,took,on:false};M.root.add(m);const d=M.dispose;M.dispose=()=>{g.dispose();mat.dispose();if(d)d.call(M)}}
+  if(W.on===far)return;W.on=far;W.m.visible=far;for(const o of W.took)o.layers.mask=far?0:1}
+/* The panels of fence that stand, all drawn at once (Z-354): one that is hit, falls or lies is a body of its own (castle.js poseFence). make(h): a fence's own model, at rest */
+export function createFences(root,make,own){const sets=new Map(),MAX=96;
+  return{begin(){for(const s of sets.values())s.n=0},
+    draw(h,key,m){let s=sets.get(key);if(!s){const M=make(h);M.stumps.visible=false;const g=oneBody(M.root,own),mat=joinMat();mat.userData.mark={value:0};M.dispose();s={n:0,im:new InstancedMesh(g,mat,MAX)};s.im.castShadow=true;s.im.frustumCulled=false;root.add(s.im);sets.set(key,s)}
+      if(s.n>=MAX)return false;s.im.setMatrixAt(s.n++,m);return true},
+    end(){for(const s of sets.values()){s.im.visible=s.n>0;s.im.count=s.n;s.im.instanceMatrix.needsUpdate=true}},
+    dispose(){for(const s of sets.values()){root.remove(s.im);s.im.geometry.dispose();s.im.material.dispose();s.im.dispose()}sets.clear()}}}

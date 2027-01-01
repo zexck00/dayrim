@@ -1,6 +1,7 @@
 /* Weather and wind on the 3D landscape: one set of shared uniforms, and the shader pieces that use them.
    snow settles on everything that faces up, rain darkens the ground and lays puddles, wind bends plants and drives the
    water. The game eases the values (src/weather.js); nothing here touches the rules. */
+import {VLY_GLSL,VLY_LAND,VLY_GROUND,VLY_PLANT} from './rich.js';
 import {Vector2,Vector3,Vector4,DataTexture,LinearFilter,RepeatWrapping} from '../vendor/three.module.js';
 
 export const WXU={snow:{value:0},wet:{value:0},rain:{value:0},wind:{value:.3},time:{value:0},
@@ -48,6 +49,8 @@ export const GROUND={z:()=>0,stand:()=>0,tone:null,water:0,wet:()=>false,ceil:nu
 export const VX_FADE={hero:{value:new Vector2(-1e6,-1e6)},hz:{value:0},on:{value:1},se:{value:Math.sin(40*Math.PI/180)},ce:{value:Math.cos(40*Math.PI/180)},fr:{value:new Vector2(Math.SQRT1_2,-Math.SQRT1_2)},fu:{value:new Vector2(-Math.SQRT1_2,-Math.SQRT1_2)},back:{value:1e5},tp:{value:0},cone:{value:.3},cave:{value:new Vector4(0,0,-1,-1)},caveOn:{value:0},eye:{value:new Vector4(0,.55,.83,0)}};
 /* eye: where the camera is (w 1), or the way it looks from (w 0) in the views from above. The scene's camera carries the whole view in its
    projection and stands at the origin, so the shaders' cameraPosition is no use: world.js sets this each frame */
+/* the new land's plants (Z-354) go on thinning out by the waterfall, where its cliff does not */
+export const PLANT_THIN={on:{value:1},hz:VX_FADE.hz,back:VX_FADE.back};
 export const NOISE_GLSL=`float wxh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y);}
 float wxn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wxh(i),wxh(i+vec2(1.,0.)),f.x),mix(wxh(i+vec2(0.,1.)),wxh(i+vec2(1.,1.)),f.x),f.y);}`;
 /* a 4×4 ordered (Bayer) pattern: a pixel goes when its threshold is under the fade */
@@ -67,8 +70,8 @@ export function thinMaterial(m,fade=true){const was=m.onBeforeCompile;m.onBefore
     sh.fragmentShader='varying vec3 vWx;uniform float uHeroZ,uFadeOn,uFSe,uFCe,uFBack,uFTp,uFCone,uCaveOn;uniform vec2 uHero,uFR,uFU;uniform vec4 uCave,uEye,uCut;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(vWx.x<uCut.x||vWx.y<uCut.y||vWx.x>uCut.z||vWx.y>uCut.w)discard;\n'+(fade?FADE:''))};m.customProgramCacheKey=()=>fade?'thin':'cut';return m}
 /* Patch a material for the landscape. sway: plants bend in the wind (needs the sway attribute); fade: thin out in front of
    the hero; ground: puddles and fine grain (a flat ground with no thickness); lit: takes snow and rain */
-export function landMaterial(m,{sway=false,fade=false,ground=false,grain=ground,lit=true,thin=VX_FADE}={}){
-  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uWZ:WXU.wz,uWAbs:WXU.wabs,uCaus:WXU.caus,uSnow:WXU.snow,uWet:WXU.wet,uRain:WXU.rain,uWind:WXU.wind,uWDir:WXU.wdir,uGustT:WXU.gustT,uGust:WXU.gust,uT:WXU.time,uPush:WXU.push,uHero:VX_FADE.hero,uHeroZ:thin.hz,uFadeOn:thin.on,uFSe:VX_FADE.se,uFCe:VX_FADE.ce,uFR:VX_FADE.fr,uFU:VX_FADE.fu,uFBack:thin.back,uFTp:VX_FADE.tp,uFCone:VX_FADE.cone,uCave:VX_FADE.cave,uCaveOn:VX_FADE.caveOn,uEye:VX_FADE.eye});
+export function landMaterial(m,{sway=false,fade=false,ground=false,grain=ground,lit=true,thin=VX_FADE,rich=null,beds=false}={}){
+  m.onBeforeCompile=sh=>{if(rich)Object.assign(sh.uniforms,rich.u);Object.assign(sh.uniforms,{uWZ:WXU.wz,uWAbs:WXU.wabs,uCaus:WXU.caus,uSnow:WXU.snow,uWet:WXU.wet,uRain:WXU.rain,uWind:WXU.wind,uWDir:WXU.wdir,uGustT:WXU.gustT,uGust:WXU.gust,uT:WXU.time,uPush:WXU.push,uHero:VX_FADE.hero,uHeroZ:thin.hz,uFadeOn:thin.on,uFSe:VX_FADE.se,uFCe:VX_FADE.ce,uFR:VX_FADE.fr,uFU:VX_FADE.fu,uFBack:thin.back,uFTp:VX_FADE.tp,uFCone:VX_FADE.cone,uCave:VX_FADE.cave,uCaveOn:VX_FADE.caveOn,uEye:VX_FADE.eye});
     sh.vertexShader='varying vec3 vWx;uniform float uT,uWind;\n'+(sway?'attribute float sway;uniform vec4 uPush[16];uniform vec2 uWDir;\n'+GUST_GLSL:'')+sh.vertexShader
       .replace('#include <begin_vertex>','#include <begin_vertex>\n'+(sway?`#ifdef USE_INSTANCING
 vec2 wp=instanceMatrix[3].xy;
@@ -105,10 +108,10 @@ w=batchingMatrix*w;
 w=instanceMatrix*w;
 #endif
 vWx=(modelMatrix*w).xyz;}`);
-    sh.fragmentShader='varying vec3 vWx;uniform vec3 uWAbs;uniform float uWZ,uCaus,uSnow,uWet,uRain,uT,uHeroZ,uFadeOn,uFSe,uFCe,uFBack,uFTp,uFCone,uCaveOn;uniform vec2 uHero,uFR,uFU;uniform vec4 uCave,uEye;\n'+NOISE_GLSL+'\n'+sh.fragmentShader.replace('void main() {','void main() {\n'+(fade?FADE:''));
+    sh.fragmentShader='varying vec3 vWx;uniform vec3 uWAbs;uniform float uWZ,uCaus,uSnow,uWet,uRain,uT,uHeroZ,uFadeOn,uFSe,uFCe,uFBack,uFTp,uFCone,uCaveOn;uniform vec2 uHero,uFR,uFU;uniform vec4 uCave,uEye;\n'+NOISE_GLSL+'\n'+(rich?'uniform vec2 uVSnow,uVSize;uniform sampler2D uVMask;\n':'')+(rich?sh.fragmentShader.replace('void main() {',VLY_GLSL+'void main() {'):sh.fragmentShader).replace('void main() {','void main() {\n'+(fade?FADE:''));
     if(lit)sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-{float up=normal.z,n=wxn(vWx.xy*.06)*.6+wxn(vWx.xy*.21)*.4,uw=smoothstep(uWZ-1.,uWZ-6.,vWx.z);
-${grain?`vec2 gp=vWx.xy+vWx.z*vec2(.63,-.41);float gr=wxn(gp*.55)*.5+wxn(gp*1.3)*.5;diffuseColor.rgb*=${ground?'.87+.26*gr':'.48+.62*gr+.42*smoothstep(.25,.75,wxn(gp*.19+wxn(gp*.42)*1.6))'};`:''}
+${rich?{land:VLY_LAND,ground:VLY_GROUND,plant:VLY_PLANT}[rich.k]:''}{float up=normal.z,n=wxn(vWx.xy*.06)*.6+wxn(vWx.xy*.21)*.4,uw=smoothstep(uWZ-1.,uWZ-6.,vWx.z);
+${grain&&!(rich&&rich.k==='land')?`vec2 gp=${beds?'mix(vec2((vWx.x+vWx.y)*.22,vWx.z*1.6+wxn(vWx.xy*.03)*26.),vWx.xy,smoothstep(.62,.82,up))':'vWx.xy+vWx.z*vec2(.63,-.41)'};float gr=wxn(gp*.55)*.5+wxn(gp*1.3)*.5;diffuseColor.rgb*=${ground?'.87+.26*gr':'.48+.62*gr+.42*smoothstep(.25,.75,wxn(gp*.19+wxn(gp*.42)*1.6))'};`:''}
 ${ground?'{float hz=clamp(vWx.z/5.,-1.,1.);diffuseColor.rgb*=hz>0.?mix(vec3(1.),vec3(1.12,1.09,.94),hz):mix(vec3(1.),vec3(.84,.9,.94),-hz);}':''}
 diffuseColor.rgb*=1.-uWet*(${ground?'.24':'.14'});
 ${ground?`/* Z-231: lava in the cracks of the Last Night glows of itself: the picture marks it (alpha .39) */float lava=smoothstep(.62,.45,diffuseColor.a);totalEmissiveRadiance+=diffuseColor.rgb*lava*(.85+.25*sin(uT*1.3+vWx.x*.02+vWx.y*.031));
@@ -118,5 +121,5 @@ float ring=smoothstep(.045,0.,abs(rr-ph*.42))*(1.-ph)*uRain;diffuseColor.rgb=mix
 float sn=uSnow*(1.-uw)*smoothstep(.28,.62,up${ground?'':'*.9'}+(n-.5)*.5-(1.-uSnow)*.55);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.96,1.)*(.93+.1*n),sn*${ground?(grain?'mix(.4,.84,smoothstep(.8,.96,diffuseColor.a))*(.86+.2*n)':'(.5+.2*n)'):'.94'});
 if(uw>0.){float dd=uWZ-vWx.z;vec2 ca=vWx.xy*.07+vec2(uT*.14,-uT*.09),cb=vWx.xy*.095+vec2(-uT*.1,uT*.13);float m=wxn(ca)+wxn(cb+3.7),cs=1.-smoothstep(0.,.09,abs(m-1.));
 diffuseColor.rgb*=1.+cs*uCaus*.6*uw*(1.-.6*smoothstep(4.,24.,dd));diffuseColor.rgb*=mix(vec3(1.),uWAbs,uw*(.25+.75*smoothstep(0.,18.,dd)));}}`)};
-  m.customProgramCacheKey=()=>'land'+(sway?1:0)+(fade?1:0)+(ground?1:0)+(grain?1:0)+(lit?1:0);
+  m.customProgramCacheKey=()=>'land'+(sway?1:0)+(fade?1:0)+(ground?1:0)+(grain?1:0)+(lit?1:0)+(rich?rich.k:'')+(beds?'beds':'');
   return m}

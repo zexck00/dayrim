@@ -10,7 +10,7 @@ import {arm,onGround,readNext,armedAs,armedNow,tipOf,FAR_AT} from './weapons.js'
 export {LEVELS,ornament} from './levels.js';
 import {needSmooth,smoothBody,poseSmooth,smoothTip,smoothFail,U1} from './fighter.js';
 import {flipBox,markChar,joinRig,joinMat,setFoe,LITE,OWNLIT,PVW,gripOn} from './joined.js';
-import {createFar,farPose} from './far.js';
+import {whole,WHOLE,createFences,createFar,farPose} from './far.js';
 import {animalModel,poseAnimal,lookOf,beastKey} from './animals.js';
 import {PEOPLE,personModel} from './people.js';
 import {fpHold,fpBow} from './women.js';
@@ -22,7 +22,7 @@ import {GROUND} from './weather.js';
 import {VILLAINS} from './villains.js';
 import {HEROES,FORMS} from './heroes.js';
 import {bossModel,poseBoss} from './bosses.js';
-import {houseModel,poseHouse,towerModel,poseTower,barracksModel,poseBarracks,fenceModel,poseFence} from './castle.js';
+import {houseModel,poseHouse,towerModel,poseTower,barracksModel,poseBarracks,fenceModel,poseFence,fenceAt} from './castle.js';
 export {FENCES,fenceModel,fenceTip} from './castle.js';
 export {LOOKS as BEASTS,animalModel} from './animals.js';
 export {HOUSE,TOWER,BARRACKS,houseAt,houseModel,towerModel,barracksModel} from './castle.js';
@@ -891,11 +891,12 @@ export function createHeroes(root,own=false){
   /* far bodies (far.js): a near body nobody is using stands in the pose that is wanted, at the origin and on flat dry ground */
   let built=0;const far=createFar(root,(h,key,an,ph)=>{let M=spare(h,key);if(!M){if(built>=3)return null;built++;M=make1(h,key,pool.get(key)||(pool.set(key,[]),pool.get(key)))}
     owner.delete(M.uid);M.uid=undefined;M.lt=undefined;M.fzT=-7;M.fz=0;M.fzE=0;M.wading=false;poseHero(M,Object.assign({},h,{x:0,y:0,z:0,face:0,anim:an,moving:an!=='idle',ph,still:true,wq:2,hit:0,jump:-1,air:-1,act:undefined,atk:false,blink:false}),-7);M.lt=undefined;return M.root},{body:CHAR_GLOW,head:VOX_GLOW});
+  const OWN={body:CHAR_GLOW,head:VOX_GLOW},rail=createFences(root,h=>fenceModel(h.stage,h.end),OWN);
   const feet=h=>(h.z||0)+(GROUND.wet(h.x,h.y)?GROUND.water-(h.sink?12:0):GROUND.stand(h.x,h.y))+jumpZ(h);
   return{
     /* A record with an id keeps its own body from frame to frame (two of one villain would swap bodies, and the pose each is in the middle of).
        lod (third person only): {x,y: the camera's spot; r: heads farther than this have half the blocks; far: bodies farther than this are one piece} */
-    update(list,t,lod,pv){fr++;PVW.on=!!(lod||pv);let made=0;const keep=new Map();built=0;far.begin();readNext();
+    update(list,t,lod,pv){fr++;PVW.on=!!(lod||pv);let made=0;const keep=new Map();built=0;far.begin();readNext();rail.begin();list=list.filter(h=>!(h.kind==='fence'&&!h.dn&&!(h.bump<.5)&&rail.draw(h,keyOf(h),fenceAt(h))));rail.end();
       for(const h of list){/* how fine its weapon is (GRID in weapons.js) */const d=lod?Math.hypot(h.x-lod.x,h.y-lod.y):0;h.wq=pv||h.fp?0:LITE.on?2:!lod?1:d<FAR_AT[0]?0:d<FAR_AT[1]?1:2}
       if(lod&&lod.far){const rest=[];for(const h of list){const an=smooth(h)?null:farPose(h);if(!an||Math.hypot(h.x-lod.x,h.y-lod.y)<lod.far||!(far.draw(h,keyOf(h),an,feet(h),h.size||HERO_SIZE)||built>=3&&!owner.has(h.uid)))rest.push(h)}list=rest}
       for(const h of list)if(h.uid){const M=owner.get(h.uid);if(M&&M.key===keyOf(h)&&M.used!==fr){M.used=fr;keep.set(h,M)}}
@@ -904,7 +905,7 @@ export function createHeroes(root,own=false){
             // someone coming near needs a full body: two new ones a frame at most, the others stay in one piece a moment longer
             const an=lod&&lod.far&&built>=2&&!smooth(h)&&farPose(h);if(an&&far.has(h,key)&&far.draw(h,key,an,feet(h),h.size||HERO_SIZE,false))continue;built++;M=make1(h,key,arr)}
           M.used=fr;M.rival=!!(h.foe||h.riv);/* an opponent behind cover stays hidden */if(M.uid!==h.uid||h.uid&&owner.get(h.uid)!==M/* another body of the same hero had the name in between (first person, the smooth bodies) */){if(owner.get(M.uid)===M)owner.delete(M.uid);M.uid=h.uid;M.lt=undefined;if(h.uid)owner.set(h.uid,M)}}
-        M.root.visible=true;if(M.smooth){try{const src=h.of&&owner.get(h.of);poseSmooth(M,h,t,src&&src.smooth===M.smooth&&src.used===fr?src:null,!!lod&&Math.hypot(h.x-lod.x,h.y-lod.y)>lod.r);smTop.set(h.key,M.f.top*U1)}catch(e){smoothFail(M.smooth,e);M.root.visible=false}continue}poseHero(M,h,t);if(M.vox&&(lod||M.lo)){const far=!!lod&&Math.hypot(h.x-lod.x,h.y-lod.y)>lod.r;M.lo=far;made+=lodHead(M,far,made<2)}}
+        M.root.visible=true;if(M.smooth){try{const src=h.of&&owner.get(h.of);poseSmooth(M,h,t,src&&src.smooth===M.smooth&&src.used===fr?src:null,!!lod&&Math.hypot(h.x-lod.x,h.y-lod.y)>lod.r);smTop.set(h.key,M.f.top*U1)}catch(e){smoothFail(M.smooth,e);M.root.visible=false}continue}poseHero(M,h,t);if(M.whole||lod&&WHOLE[h.kind]&&(h.kind!=='prop'||String(h.prop).startsWith('chest')))whole(M,!!lod&&!h.inside&&Math.hypot(h.x-lod.x,h.y-lod.y)>WHOLE[h.kind]*(M.whole&&M.whole.on?.94:1),OWN);if(M.vox&&(lod||M.lo)){const far=!!lod&&Math.hypot(h.x-lod.x,h.y-lod.y)>lod.r;M.lo=far;made+=lodHead(M,far,made<2)}}
       far.end();pool.forEach(arr=>{for(const M of arr)if(M.used!==fr)M.root.visible=false})},
     farInfo:()=>far.stats(),
     /* where a point of somebody's weapon was in the last picture (weapons.js) */
@@ -918,6 +919,6 @@ export function createHeroes(root,own=false){
     top:key=>smTop.get(key)||tops.get(key),
     /* the smooth bodies are switched off: their memory goes back */
     dropSmooth(){for(const [k,arr] of pool)if(k.startsWith('smooth:')){for(const M of arr){if(owner.get(M.uid)===M)owner.delete(M.uid);root.remove(M.root);M.dispose()}pool.delete(k)}smTop.clear()},
-    dispose(){far.dispose();pool.forEach(arr=>arr.forEach(M=>{root.remove(M.root);M.dispose()}))}
+    dispose(){far.dispose();rail.dispose();pool.forEach(arr=>arr.forEach(M=>{root.remove(M.root);M.dispose()}))}
   };
 }

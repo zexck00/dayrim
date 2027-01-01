@@ -9,7 +9,7 @@ import {createBake} from './bake.js';
 import {createCards} from './characters.js';
 import {VEG_KINDS,CARD} from './vegetation.js';
 import {createCardMaker,CARD_U,BAKE_LIGHT} from './cards.js';
-import {WXU,VX_FADE,ROOM_THIN,NO_CUT,GROUND,landMaterial,gustStep,gustAt} from './weather.js';
+import {PLANT_THIN,WXU,VX_FADE,ROOM_THIN,NO_CUT,GROUND,landMaterial,gustStep,gustAt} from './weather.js';
 import {buildLand} from './land.js';
 import {buildWater} from './water.js';
 import {FALLU} from './waterfall.js';
@@ -73,6 +73,7 @@ export const LOD={near:LOD_NEAR,dim:LOD_DIM,card:LOD_CARD,thin:LOD_THIN,shade:LO
 // set 2026-12-17 from a packed test stage (at most 156 draws and 1.1 million triangles on any theme) with room for the later phases
 export const BUDGET={calls:420,tris:3.2e6,scenery:{calls:220,tris:1.6e6}};
 export function createWorld(canvas){
+  let crownIn=-1;
   ColorManagement.enabled=false;
   const renderer=new WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance',stencil:false});
   renderer.outputColorSpace=LinearSRGBColorSpace;renderer.setPixelRatio(1);
@@ -217,8 +218,9 @@ export function createWorld(canvas){
       const zk=(C&&C.tp>.5&&C.fx?Math.max(1,.532*C.fx*2/C.H):1)*(f.low||1);
       {const S=vox,pv=C&&C.tp>.5?C:null,tx=pv?C.W/2/C.fx:0,key=pv?'L':(iso?'v':'p')+Math.round(f.vw/40)+(C&&C.persp?'f'+Math.round(C.th*20)+(C.tp>0?'y'+Math.round(C.yaw*6):''):''),x=pv?C.E[0]:f.cx,y=pv?C.E[1]:f.cy,
         turn=pv&&vegAt?Math.abs(Math.atan2(Math.sin(C.yaw-vegAt.yaw),Math.cos(C.yaw-vegAt.yaw)))>VEG_TURN||tx>vegAt.tx*1.03||tx<vegAt.tx*.7:false;
-        if(S&&S.userData.update&&(!vegAt||vegAt.S!==S||vegAt.key!==key||turn||Math.hypot(vegAt.x-x,vegAt.y-y)>(pv?60:90))){vegAt={S,key,x,y,yaw:C?C.yaw:0,tx};
-        const more=S.userData.update(C?(x,y)=>camInView(C,x,y,(90+70)*f.s):iso?(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,(90+70)*f.s):(x,y)=>Math.abs(x-f.cx)<f.vw/2+170&&y>f.cy-f.vh/2-130&&y<f.cy+f.vh/2+210,pv?{x,y,near:LOD_NEAR*zk,dim:LOD_DIM*zk,card:LOD_CARD*zk,thin:LOD_THIN,sx:f.cx,sy:f.cy,sr:LOD_SHADE*1.15,fx:C.FU[0],fy:C.FU[1],rx:C.R0[0],ry:C.R0[1],tx:tx+(1+tx*tx)*VEG_TURN*1.1,max:C.maxW||2600,skip:S.userData.grass?GRASS_SKIP:null}:null);if(more)vegAt=null}
+        if(S&&S.userData.crowns&&pv&&vegAt){const n=S.userData.crowns(C.E[0],C.E[1],C.E[2]);if(n!==vegAt.cn){vegAt.cn=n;crownIn=vegAt.cn}else crownIn=-1}else crownIn=-1;
+        if(S&&S.userData.update&&(!vegAt||crownIn>=0||vegAt.S!==S||vegAt.key!==key||turn||Math.hypot(vegAt.x-x,vegAt.y-y)>(pv?60:90))){vegAt={S,key,x,y,yaw:C?C.yaw:0,tx,cn:S.userData.crowns&&pv?S.userData.crowns(C.E[0],C.E[1],C.E[2]):0};
+        const more=S.userData.update(C?(x,y)=>camInView(C,x,y,(90+70)*f.s):iso?(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,(90+70)*f.s):(x,y)=>Math.abs(x-f.cx)<f.vw/2+170&&y>f.cy-f.vh/2-130&&y<f.cy+f.vh/2+210,pv?{x,y,ez:C.E[2],near:LOD_NEAR*zk,dim:LOD_DIM*zk,card:LOD_CARD*zk,thin:LOD_THIN,sx:f.cx,sy:f.cy,sr:LOD_SHADE*1.15,fx:C.FU[0],fy:C.FU[1],rx:C.R0[0],ry:C.R0[1],tx:tx+(1+tx*tx)*VEG_TURN*1.1,max:C.maxW||2600,skip:S.userData.grass?GRASS_SKIP:null}:null);if(more)vegAt=null}
         if(S&&S.userData.grass)S.userData.grass(pv)}
       under.position.set(f.cx,f.cy,2);under.scale.set(f.vw,f.vh,1);under.updateMatrix();underTex.needsUpdate=true;
       // the ground marks (rings, warnings, shadows, paths) lie on the land as it rises, on hills and on bridges: the picture's plane bends with it (it was flat until Z-259, and every
@@ -232,7 +234,7 @@ export function createWorld(canvas){
       riders.update(iso?f.riders:null);const own=pieces.update(f,{on:iso,light:voxLight,land:vox,ground:(x,y)=>GROUND.stand(x,y),tone:GROUND.tone,top:!(C&&C.tp>.5),see:C&&C.tp>.5?null:C?(x,y)=>camInView(C,x,y,240*f.s):(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,240)});
       perks.update(f,{on:iso,stand:(x,y)=>GROUND.stand(x,y),R:C?C.R0:ISO_R});
       fires.update(f,{on:iso,light:voxLight,own,see:C?(x,y)=>camInView(C,x,y,150*f.s):(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,150),R:C?C.R0:ISO_R,U:C?C.V:BILL_V,eye:C&&C.tp>.5?C.E:null});
-      if(iso){LIFE.off=!!f.still;heroes.update(f.heroes||[],f.time||0,C&&C.tp>.5?{x:C.E[0],y:C.E[1],r:LOD_HEAD*zk,far:LOD_BODY*zk}:null);heroes.xray(f.xray!==false);fires.rings(f.rings||[],f.time||0,!!f.reduced);dyn.update(f.blocks||[]);VX_FADE.on.value=f.fade===false?0:1;if(C){VX_FADE.se.value=Math.sin(C.th);VX_FADE.ce.value=Math.cos(C.th);VX_FADE.fr.value.set(C.R0[0],C.R0[1]);VX_FADE.fu.value.set(C.FU[0],C.FU[1]);VX_FADE.back.value=C.back||1e5;ROOM_THIN.on.value=f.rfade?1:0;ROOM_THIN.back.value=VX_FADE.back.value+ROOM_THIN.near;ROOM_THIN.hz.value=ROOM_THIN.low;ROOM_THIN.cut.value.set(...(C.cut||NO_CUT));VX_FADE.tp.value=C.tp>.5?1:0;VX_FADE.cone.value=C.fx?C.W/2/C.fx*.36:.3;if(C.persp&&C.E)VX_FADE.eye.value.set(C.E[0],C.E[1],C.E[2],1);else VX_FADE.eye.value.set(0,.55,.83,0)}else VX_FADE.eye.value.set(0,.55,.83,0);if(f.hero){VX_FADE.hero.value.set(f.hero.x,f.hero.y);VX_FADE.hz.value=Math.max(0,GROUND.stand(f.hero.x,f.hero.y))}else VX_FADE.hero.value.set(-1e6,-1e6);
+      if(iso){LIFE.off=!!f.still;heroes.update(f.heroes||[],f.time||0,C&&C.tp>.5?{x:C.E[0],y:C.E[1],r:LOD_HEAD*zk,far:LOD_BODY*zk}:null);heroes.xray(f.xray!==false);fires.rings(f.rings||[],f.time||0,!!f.reduced);dyn.update(f.blocks||[]);VX_FADE.on.value=f.fade===false?0:1;PLANT_THIN.on.value=f.pfade?1:0;if(C){VX_FADE.se.value=Math.sin(C.th);VX_FADE.ce.value=Math.cos(C.th);VX_FADE.fr.value.set(C.R0[0],C.R0[1]);VX_FADE.fu.value.set(C.FU[0],C.FU[1]);VX_FADE.back.value=C.back||1e5;ROOM_THIN.on.value=f.rfade?1:0;ROOM_THIN.back.value=VX_FADE.back.value+ROOM_THIN.near;ROOM_THIN.hz.value=ROOM_THIN.low;ROOM_THIN.cut.value.set(...(C.cut||NO_CUT));VX_FADE.tp.value=C.tp>.5?1:0;VX_FADE.cone.value=C.fx?C.W/2/C.fx*.36:.3;if(C.persp&&C.E)VX_FADE.eye.value.set(C.E[0],C.E[1],C.E[2],1);else VX_FADE.eye.value.set(0,.55,.83,0)}else VX_FADE.eye.value.set(0,.55,.83,0);if(f.hero){VX_FADE.hero.value.set(f.hero.x,f.hero.y);VX_FADE.hz.value=Math.max(0,GROUND.stand(f.hero.x,f.hero.y))}else VX_FADE.hero.value.set(-1e6,-1e6);
         // the cave behind the waterfall (waterfall.js): in the views from above its roof opens while the hero is inside (weather.js FADE)
         {const R=vox&&vox.userData.caveRect,h=f.hero,O=VX_FADE.caveOn;if(R){VX_FADE.cave.value.set(R[0],R[1],R[2],R[3]);const want=h&&!(C&&C.tp>.5)&&h.x>R[0]&&h.x<R[2]&&h.y>R[1]&&h.y<R[3]+12?1:0;O.value+=(want-O.value)*Math.min(1,dt*5);if(Math.abs(want-O.value)<.01)O.value=want}else{VX_FADE.cave.value.set(0,0,-1,-1);O.value=0}}}
       // the follow camera: cards face it and take a perspective depth from their feet (pz: on, A, B, distance)

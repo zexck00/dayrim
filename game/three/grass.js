@@ -135,8 +135,10 @@ export function buildGrass(st,th,shape,grid,pic,h){
     else{d=hill?grid.GK[k]:smooth(.4,.78,maskSmooth(meadow,x/T-.5,y/T-.5))*smooth(WZ+.4,WZ+2,zg);const q=(Math.min(ph-1,y/T*P|0)*pw+Math.min(pw-1,x/T*P|0))*4;r=PX[q];g=PX[q+1];b=PX[q+2]}
     // in patches with open ground and bare earth between (land.js meadowPatch), the edges thinning and shortening
     const d0=d,mp=meadowPatch(x,y);d*=L.d*Math.min(1.15,.03*(1-mp.dirt)+1.15*mp.grass);const gb=GB?GB(x,y):0;if(gb>0)d=Math.max(d,d0*Math.min(1,gb*1.5)*GB.look.h*(.72+.28*mp.grass));
+    // Z-354: thin among the stones under the rock and on the needles, thick and in flower on the banks that face the sun
+    let sunny=0;if(shape.vm&&!hill){const q=shape.vm.at(x,y);d*=1-.85*Math.max(q[0],q[2]*.7);d*=1-.55*q[1];const m=shape.mass(x,y);if(m>.004&&m<.2){const gx=shape.mass(x+24,y)-shape.mass(x-24,y),gy=shape.mass(x,y+24)-shape.mass(x,y-24),l=Math.hypot(gx,gy)||1;sunny=Math.max(0,(gx*.63-gy*.77)/l)*(1-q[0])}}
     if(CZ&&CZ.in(x,y)||AV[k])d=0;
-    const fl=Math.max(L.fl,gb*(GB?GB.look.fl:0))*smooth(.6,.74,noise(x/75+13,y/75+5))*smooth(.35,.6,d),dry=(1-gb*.85)*Math.min(1,L.dry*(.4+1.2*smooth(.45,.8,noise(x/110+3,y/110+40))));
+    const fl=Math.max(L.fl,gb*(GB?GB.look.fl:0))*Math.max(smooth(.6,.74,noise(x/75+13,y/75+5)),sunny)*smooth(.35,.6,d),dry=(1-gb*.85)*Math.min(1,L.dry*(.4+1.2*smooth(.45,.8,noise(x/110+3,y/110+40))));
     D[k*4]=toH(hill?hz:zg);D[k*4+1]=toH(d);D[k*4+2]=toH(fl);D[k*4+3]=toH(dry);C8[k*4]=r;C8[k*4+1]=g;C8[k*4+2]=b;C8[k*4+3]=255*(1-gb)}
   const dt=new DataTexture(D,W,HT,RGBAFormat,HalfFloatType),ct=new DataTexture(C8,W,HT,RGBAFormat,UnsignedByteType);
   for(const t of [dt,ct]){t.magFilter=t.minFilter=LinearFilter;t.wrapS=t.wrapT=MirroredRepeatWrapping;t.generateMipmaps=false;t.needsUpdate=true}

@@ -64,6 +64,16 @@ function bladeGeo(w,h,lean,turn,up=.75){const pos=[],nor=[],N=QL?2:3,c=Math.cos(
   const tri=(a,b,d)=>{for(const q of [a,b,d,a,d,b]){pos.push(...q);nor.push(c*(1-up),up,s*(1-up))}};
   for(let i=0;i<N;i++){const u0=i/N,u1=(i+1)/N,a=at(u0,-1),b=at(u0,1),d=at(u1,1),e=at(u1,-1);tri(a,b,d);if(i<N-1)tri(a,d,e)}
   const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(pos,3));g.setAttribute('normal',new Float32BufferAttribute(nor,3));g.userData.soft=true;return g}
+/* one tier of a fir (Z-354): n boughs of uneven length round the trunk, each a hanging kite with a ridge; some are short, so there are gaps. shade: dark at the trunk, light at the tips */
+function boughGeo(r,h,n,seed){n=Math.max(4,n);const pos=[],sh=[],tri=(...q)=>{for(const [c,k] of q){pos.push(...c);sh.push(k)}},hw=3.1416/n*1.3;
+  for(let i=0;i<n;i++){const a=(i+.35*hs(i,seed))/n*6.2832+hs(seed)*6,L=r*(hs(seed+7,i)<.14?.5:.78+.34*hs(i,seed+1)),d=h*(.34+.3*hs(seed+2,i)),q=(k,e,y)=>[Math.cos(a+e)*L*k,y,Math.sin(a+e)*L*k],
+      B=[q(.02,0,h*.5),.5],M=[q(.55,0,h*.16),.92],l=[q(.62,hw,-h*.16),.74],o=[q(.62,-hw,-h*.16),.74],T=[q(1,0,-d),1.28];
+    tri(B,l,M);tri(B,M,o);tri(M,l,T);tri(M,T,o);if(!QL){const k=c=>[c[0],c[1]*.55];tri(k(B),k(o),k(T));tri(k(B),k(T),k(l))}}
+  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(pos,3));g.setAttribute('shade',new Float32BufferAttribute(sh,1));g.computeVertexNormals();return g}
+/* a broken stone: a ball with flat faces struck off it, standing on a flat foot */
+function chipGeo(r,seed,d=2){const g=new IcosahedronGeometry(1,Math.max(0,d-QL)),p=g.attributes.position,c=Array.from({length:9},(_,i)=>{const y=-.25+1.25*hs(i,seed),a=i*2.4+hs(seed)*6,q=Math.sqrt(Math.max(0,1-y*y));return[Math.cos(a)*q,y,Math.sin(a)*q,.62+.26*hs(seed+3,i)]});
+  for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);for(const [a,b,e,w] of c){const k=x*a+y*b+z*e-w;if(k>0){x-=a*k;y-=b*k;z-=e*k}}p.setXYZ(i,x*r,Math.max(y,-.3)*r,z*r)}
+  return g}
 /* a skirt of pine needles: a cone with a scalloped, drooping edge */
 function skirtGeo(r,h,seed){const n=Math.max(7,13-QL*4),pos=[],ring=[];for(let i=0;i<n*2;i++){const a=i/(n*2)*6.283+hs(seed)*6,k=(i%2?.74:1)*(1+.12*(hs(seed,i)-.5));ring.push([Math.cos(a)*r*k,(i%2?.16:0)*h+hs(i,seed)*h*.06,Math.sin(a)*r*k])}
   for(let i=0;i<n*2;i++){const a=ring[i],b=ring[(i+1)%(n*2)];pos.push(0,h,0,...b,...a,0,h*.22,0,...a,...b)}
@@ -163,6 +173,12 @@ const TREES={
     return[P(trunkGeo(1.6,.8,22,{bend:3,seed:v+9,flare:.3}),t.trunk,0,0,0,{sway:.15}),limb(.6,.3,8,t.trunk,0,14,0,.8,0,{sway:.4}),
       ...crown(Object.assign({},t,{canopy:L}),v,[[7,0,26,0],[5,-5,22,3],[5,5,23,-2]],{sway:1.2,n:8})]},
   // fir: tall and narrow, stiff tiers of needles and a spike at the top
+  /* Z-354: the firs of the new land, three ages: old and tall with gaps between its boughs and a bare foot, grown, and young. Every tier is made of single boughs of uneven length that hang at
+     their tips, darker toward the trunk */
+  vfir:(t,v)=>{const H=[158,104,46][v],R=[33,24,14.5][v],b=[30,17,3][v],N=QL>1?[6,5,4][v]:QL?[9,7,5][v]:[14,11,7][v],s=v*13+5,p=[P(trunkGeo([5.6,3.7,1.6][v],.7,H*.82,{bend:.8,seed:s,seg:QL?6:10}),t.trunk,0,0,0,{sway:0})];
+    if(!QL&&v<2)for(let i=0;i<5-v;i++){const a=i*2.3+v,y=7+i*(b-8)/(4-v);p.push(limb(.8,.2,5+4*hs(i,s),t.trunk,Math.cos(a)*2.4,y,Math.sin(a)*2.4,-Math.cos(a)*1.25,Math.sin(a)*1.25,{sway:0,seed:i}))}
+    for(let i=0;i<N;i++){const u=i/(N-1),r=R*Math.pow(1-u*.93,.82)*(.84+.32*hs(i,s)),h=(H-b)/N*(QL>1?1.9:1.65);p.push(P(boughGeo(r,h*(1-.35*u),Math.round((v===2?6:8)-u*2.4)-(QL?2:0),s+i*3),i%4===3?t.canopy[(v+1)%3]:mixc(t.canopy[0],t.canopy[2],.25+.3*hs(i,s+2)+(v===2?.3:0)),Math.sin(i*2.1+v)*.7,b+u*(H-b)*.94,Math.cos(i*2.1+v)*.7,{sway:.12+u*.8,lit:-.1+u*.22+(v===2?.14:0)}))}
+    return p},
   fir:(t,v)=>{const p=[P(trunkGeo(3.2,1,74,{bend:.8,seed:v+2}),t.trunk,0,0,0,{sway:0})],b=16+v*4;for(let i=0;i<3;i++){const a=i*2.1+v*1.3;p.push(limb(.6,.2,5,t.trunk,Math.cos(a)*1.3,8+i*(b-10)/3,Math.sin(a)*1.3,-Math.cos(a)*1.2,Math.sin(a)*1.2,{sway:0,seed:i+3}))}
     for(let i=0;i<8;i++){const u=i/7;p.push(P(skirtGeo(13-u*10,12-u*3,v*7+i),t.canopy[(v+i)%3],0,b+i*(71-b)/8,0,{sway:.3+u*.6,ry:i*1.1,lit:-.1+u*.16}))}
     p.push(P(cone(1.6,9,5),t.canopy[v],0,78,0,{sway:1}));return p},
@@ -216,6 +232,10 @@ const SMALL={
 };
 const WOOD='#a67c4e',WOOD_L='#c69c66',WOOD_D='#7c5836';
 const EXTRAS={
+  // Z-354: what broke off the rock: big blocks at its foot with smaller ones against them, and a spread of small stones
+  vboulder:(t,v)=>{const c=['#98958c','#86847e','#a39e90'][v],m=mossOf(t,1.1),o={sway:0,moss:m};return[P(chipGeo(20,v*7+1),c,0,6,0,Object.assign({sy:.8+.18*v,sz:.82,ry:v},o)),P(chipGeo(9.5,v*7+2,1),c,17,2.4,8,Object.assign({sy:.8,lit:.05},o)),P(chipGeo(6,v*7+3,1),c,-16,1.4,9,Object.assign({sy:.75,lit:-.07},o)),P(chipGeo(4,v*7+4,1),c,5,1,18,Object.assign({sy:.8},o))]},
+  vscree:(t,v)=>Array.from({length:QL?5:11},(_,i)=>{const a=i*2.4+v*2,q=5.6*Math.sqrt(i)+1,r=(i<3?4.4:2.6)*(.6+.7*hs(i,v+4));return P(chipGeo(r,i+v*11,1),['#9b978c','#85827b','#aaa392'][(i+v)%3],Math.cos(a)*q,r*.18,Math.sin(a)*q*.85,{sy:.72,sway:0,lit:.16*(hs(v,i)-.5),moss:i%3?null:mossOf(t,.7)})}),
+  vlog:(t,v)=>{const L=[62,48,74][v],r=[5.4,4.4,6][v],o={sway:0,moss:mossOf(t,1.25)};return[P(trunkGeo(r,r*.55,L,{bend:3,seed:v+21,flare:.5}),mixc(t.trunk,'#6a5a48',.35),-L/2,r*.7,0,Object.assign({rz:-Math.PI/2},o)),P(cyl(r*.5,r*.5,.6,9),'#b08a58',L/2+.2,r*.7,0,{rz:Math.PI/2,sway:0}),limb(1.5,.4,13,t.trunk,-4,r,0,-.5,.7,{sway:0}),limb(1.2,.3,10,t.trunk,9,r,0,-.3,-.9,{sway:0}),P(chipGeo(4.4,v+40,1),'#8a8780',-L/2+8,1,8,{sway:0,moss:mossOf(t)})]},
   stone:(t,v)=>[P(rockGeo(7.5,v+2,.16,2),['#7c7886','#8f8b7e','#625e6e'][v],0,11,0,{sy:2.1+v*.3,sz:.62,rz:(v-1)*.09,sway:0,moss:mossOf(t,.8)}),P(blob(4.6,v,.2,1),t.grass[0],2,1,4,{sy:.4,sway:0}),P(rockGeo(3.2,v+5,.2),'#6e6a78',8,1,2,{sy:.7,sway:0,moss:mossOf(t)})],
   flowerbed:(t,v)=>[0,1,2,3,4,5,6].flatMap(i=>{const a=i*2.4,R=2.6*Math.sqrt(i)+1,x=Math.cos(a)*R*1.5,z=Math.sin(a)*R*1.3,y=5+3*hs(i,v);return[P(cyl(.35,.45,y,3),t.grass[0],x,y/2,z,{short:1}),...petals(5,1.6,t.flower[(v+i)%3],x,y,z,2,1),P(blob(.9,i,0,1),'#f0e070',x,y+.3,z,{sy:.7,short:1})]}).concat(bladesAt(t,v,8,10,7,1.6)),
   stump:(t,v)=>[P(trunkGeo(7.6,6.2,9,{seed:v,flare:.45,seg:12}),t.trunk,0,0,0,{sway:0,moss:mossOf(t,.6)}),P(cyl(6.1,6.1,.5,14),'#d09a50',0,9.1,0,{sway:0}),P(cyl(3.9,3.9,.5,12),'#b8803c',0,9.3,0,{sway:0}),P(cyl(1.6,1.6,.5,9),'#d8a860',0,9.5,0,{sway:0}),...(v?[P(capGeo(3,1.6,v),'#e0a050',7,4,2,{sway:0})]:[])],
@@ -304,13 +324,13 @@ const builderOf=(th,t,v,k)=>t==='tree'?()=>TREES[TREES[k]?k:th.tree](th,v):t==='
    That view turns with every move of the mouse, so there the list is made from map squares of CELL units (lod.fx, fy, rx, ry: ahead and to the
    right; tx: how wide the view opens; max: how far): a square out of view is passed over whole, and nothing is created on the way
    (2026-12-13: one refresh took 3 to 8 ms, at every tenth of a turn). Items with out:1 lie past the map's edge and show only there; they come last. */
-const THIN=new Set(['bankgrass','bankfern','bankflower','bankmoss','grass','flower','fern','mush','lily','rock','cobble','reed','shore','leafpile','bones','bedstone','weed','bigleaf','roots']);
+const THIN=new Set(['bankgrass','bankfern','bankflower','bankmoss','grass','flower','fern','mush','lily','rock','cobble','reed','shore','leafpile','bones','bedstone','weed','bigleaf','roots','vscree']);
 /* Far cards (GRAPHIC_UP_PLAN Phase 2, 2026-12-17): past lod.card a tree is a flat picture of itself that turns to face the camera.
    CARD.make(b) is set by the world (world.js), which has the renderer to draw the pictures: it gets a kind's full shape (b.ims) and
    returns an instanced card mesh, or null. Without it (the node checks, and before the world is up) trees stay shapes. */
 export const CARD={make:null,kinds:new Set(['tree'])};
 const CELL=320,EDGE=205;// EDGE: how far outside the view a piece is still kept (its crown and its shadow reach in)
-export function createScatter(th,items,mats,{small=new Set(['grass','flower','lily']),tint=.1}={}){
+export function createScatter(th,items,mats,{small=new Set(['grass','flower','lily']),tint=.1,crowns=false}={}){
   const ql=QL,g=new Group(),buckets=new Map(),glows=[],m=new Matrix4(),q=new Quaternion(),s=new Vector3(),pos=new Vector3(),zAxis=new Vector3(0,0,1);let tris=0,count=0;
   for(const p of items){const v=((p.v|0)%3+3)%3,tk=p.t==='tree'?(TREES[p.k]?p.k:th.tree):'',k=p.t+'|'+v+'|'+tk;let b=buckets.get(k);if(!b){const build=builderOf(th,p.t,v,tk);if(!build)continue;b={kind:p.t,tk,v,build,list:[],inn:0};buckets.set(k,b)}b.list.push(p);if(!p.out)b.inn++}
   for(const b of buckets.values()){const n=b.list.length,parts=b.build(),geos=[[merge(parts.filter(p=>!p.glow)),mats.solid],[merge(parts.filter(p=>p.glow)),mats.glow]].filter(x=>x[0]);
@@ -321,6 +341,8 @@ export function createScatter(th,items,mats,{small=new Set(['grass','flower','li
       else if((b.kind==='glowshroom'||b.kind==='crystal'||b.kind==='voidpool'||b.kind==='lava')&&i%2===0)glows.push({x:p.x,y:p.y,z:12,col:th.glow})});
     {const sq=new Map();for(let i=0;i<n;i++){const c=Math.floor(b.xy[i*2]/CELL)+','+Math.floor(b.xy[i*2+1]/CELL);let l=sq.get(c);if(!l)sq.set(c,l=[]);l.push(i)}
       b.at=new Int32Array(sq.size*2);b.from=new Uint32Array(sq.size+1);b.ord=new Uint32Array(n);let c=0,o=0;for(const [k,l] of sq){const [x,y]=k.split(',').map(Number);b.at[c*2]=(x+.5)*CELL;b.at[c*2+1]=(y+.5)*CELL;b.from[c++]=o;for(const i of l)b.ord[o++]=i}b.from[c]=o}
+    // where the crown is, as wide as it is high up: a camera inside it does not draw it
+    if(crowns&&(b.kind==='tree'||b.kind==='bush'||b.kind==='shrub')){const a=geos[0][0].attributes.position.array;let z1=0;for(let i=2;i<a.length;i+=3)z1=Math.max(z1,a[i]);b.cr=new Float32Array(20);for(let i=0;i<a.length;i+=3){const k=Math.max(0,Math.min(19,a[i+2]/z1*20|0));b.cr[k]=Math.max(b.cr[k],Math.hypot(a[i],a[i+1]))}b.top=z1}
     b.list=null;b.ims=geos.map(([geo,mat])=>{const im=new InstancedMesh(geo,mat,n);im.castShadow=mat===mats.solid&&!small.has(b.kind);im.receiveShadow=mat===mats.solid;if(!XR_BIG.has(b.kind))im.renderOrder=6;im.frustumCulled=false;im.count=0;im.name=b.kind+':'+b.v;im.setColorAt(0,tmpC.set('#fff'));tris+=b.inn*geo.attributes.position.count/3;g.add(im);return im})}
   let seen=0;
   // the simple shapes of one kind, its own instanced copies; a shadow pass draws only the first userData.cast of them
@@ -328,23 +350,28 @@ export function createScatter(th,items,mats,{small=new Set(['grass','flower','li
       if(q<2){im.onBeforeShadow=()=>{im.count=im.userData.cast||0};im.onAfterShadow=()=>{im.count=im.userData.all||0}}g.add(im);return im})}finally{QL=was}};
   const fill=(ims,k)=>{const [a]=ims,M=a.instanceMatrix.array,C=a.instanceColor.array;for(const im of ims){if(im!==a){im.instanceMatrix.array.set(M.subarray(0,k*16));im.instanceColor.array.set(C.subarray(0,k*3))}im.count=k;im.visible=k>0;if(!k)continue;
       for(const [t,w] of [[im.instanceMatrix,16],[im.instanceColor,3]]){t.clearUpdateRanges();t.addUpdateRange(0,k*w);t.needsUpdate=true}}};
-  const late=[];
+  const late=[],hid=[],inCrown=(b,i,x,y,z)=>{const M=b.mat,o=i*16,d=Math.hypot(M[o+12]-x,M[o+13]-y),s=Math.hypot(M[o],M[o+1]);if(d>60*s+8)return false;const h=(z-M[o+14])/s/b.top*20;return h>-1&&h<21&&d<b.cr[Math.max(0,Math.min(19,h|0))]*s+5};
+  // which crowns the eye is in, as a number that changes when that changes (world.js refreshes the list then)
+  g.userData.crowns=crowns?(x,y,z)=>{let n=0;for(const b of buckets.values())if(b.cr){const c0=Math.floor((x-70)/CELL),c1=Math.floor((x+70)/CELL),e0=Math.floor((y-70)/CELL),e1=Math.floor((y+70)/CELL);for(let c=0;c<b.from.length-1;c++){const X=Math.floor(b.at[c*2]/CELL),Y=Math.floor(b.at[c*2+1]/CELL);if(X<c0||X>c1||Y<e0||Y>e1)continue;for(let j=b.from[c];j<b.from[c+1];j++)if(inCrown(b,b.ord[j],x,y,z))n=(n*31+b.ord[j]+7)%1e9}}return n}:null;
   g.userData.update=(inView,lod)=>{seen=0;let made=0,todo=false;const past=!!lod;if(ql)lod=null;for(const b of buckets.values()){const n=b.xy.length/2,[a]=b.ims,M=a.instanceMatrix.array,C=a.instanceColor.array;let k=0,f=0,z=0,cd=0;
       // lod.skip: kinds another piece draws in this view (third person's grass field, grass.js)
       if(lod&&lod.skip&&lod.skip.has(b.kind)){for(const l of [b.ims,b.far,b.dim,b.card&&[b.card]])if(l)fill(l,0);continue}
       if(lod&&(!b.far||!b.dim&&!b.r)){if(made<5){if(!b.far)b.far=simple(b,1,mats.solid);else b.dim=simple(b,2,mats.still||mats.solid);made++;if(!b.dim&&!b.r)todo=true}else todo=true}
       else if(lod&&lod.card&&b.card===undefined&&CARD.make&&CARD.kinds.has(b.kind)){if(made<5){made++;const cm=CARD.make(b,n);b.card=cm||null;if(cm){cm.count=0;cm.visible=false;cm.frustumCulled=false;cm.renderOrder=b.ims[0].renderOrder;cm.setColorAt(0,tmpC.set('#fff'));g.add(cm)}}else todo=true}
-      const D=lod&&lod.card&&b.card?b.card:null,DM=D&&D.instanceMatrix.array,DC=D&&D.instanceColor.array,F=lod&&b.far?b.far[0]:null,FM=F&&F.instanceMatrix.array,FC=F&&F.instanceColor.array,Z=lod&&lod.dim&&b.dim?b.dim[0]:null,ZM=Z&&Z.instanceMatrix.array,ZC=Z&&Z.instanceColor.array,X=b.mat,K=b.col,put=(A,B,i,j)=>{i*=16;j*=16;for(let q=0;q<16;q++)A[j+q]=X[i+q];i=i/16*3;j=j/16*3;B[j]=K[i];B[j+1]=K[i+1];B[j+2]=K[i+2]};late.length=0;
+      const D=lod&&lod.card&&b.card?b.card:null,DM=D&&D.instanceMatrix.array,DC=D&&D.instanceColor.array,F=lod&&b.far?b.far[0]:null,FM=F&&F.instanceMatrix.array,FC=F&&F.instanceColor.array,Z=lod&&lod.dim&&b.dim?b.dim[0]:null,ZM=Z&&Z.instanceMatrix.array,ZC=Z&&Z.instanceColor.array,X=b.mat,K=b.col,put=(A,B,i,j)=>{i*=16;j*=16;for(let q=0;q<16;q++)A[j+q]=X[i+q];i=i/16*3;j=j/16*3;B[j]=K[i];B[j+1]=K[i+1];B[j+2]=K[i+2]};late.length=hid.length=0;
       const one=(i,x,y)=>{if(lod){const d=Math.sqrt((x-lod.x)*(x-lod.x)+(y-lod.y)*(y-lod.y));if(b.r&&d>lod.thin[0]&&b.r[i]<(d-lod.thin[0])/(lod.thin[1]-lod.thin[0]))return;
           if(D&&d>lod.card){put(DM,DC,i,cd++);return}
           if(Z&&d>lod.dim){put(ZM,ZC,i,z++);return}
           if(F&&d>lod.near){if((x-lod.sx)*(x-lod.sx)+(y-lod.sy)*(y-lod.sy)<lod.sr*lod.sr)put(FM,FC,i,f++);else late.push(i);return}}
+        if(b.cr&&lod&&lod.ez!==undefined&&inCrown(b,i,lod.x,lod.y,lod.ez)){hid.push(i);return}
         put(M,C,i,k++)};
       if(lod&&lod.tx){const {x:ex,y:ey,fx,fy,rx,ry,tx,max}=lod,R=CELL*.7072+EDGE,S=R*Math.sqrt(1+tx*tx);
         for(let c=0;c<b.from.length-1;c++){const dx=b.at[c*2]-ex,dy=b.at[c*2+1]-ey,w=dx*fx+dy*fy;if(w<-R||w>max+R||Math.abs(dx*rx+dy*ry)-w*tx>S)continue;
           for(let j=b.from[c];j<b.from[c+1];j++){const i=b.ord[j],x=b.xy[i*2],y=b.xy[i*2+1],ux=x-ex,uy=y-ey,v=ux*fx+uy*fy;if(v<4||v>max+EDGE||Math.abs(ux*rx+uy*ry)>v*tx+EDGE)continue;one(i,x,y)}}}
       else for(let i=0,e=past?n:b.inn;i<e;i++){const x=b.xy[i*2],y=b.xy[i*2+1];if(inView(x,y))one(i,x,y)}
-      fill(b.ims,k);seen+=k;if(b.dim){fill(b.dim,z);seen+=z}if(b.card){fill([b.card],cd);seen+=cd}
+      // a crown the eye is in keeps its shadow
+      if(b.cr){const all=k;for(const i of hid)put(M,C,i,k++);fill(b.ims,k);for(const im of b.ims){im.userData.cast=k;im.userData.all=all;im.count=all;if(!im.userData.cr){im.userData.cr=1;im.onBeforeShadow=()=>{im.count=im.userData.cast};im.onAfterShadow=()=>{im.count=im.userData.all}}im.visible=k>0}k=all}
+      else fill(b.ims,k);seen+=k;if(b.dim){fill(b.dim,z);seen+=z}if(b.card){fill([b.card],cd);seen+=cd}
       if(b.far){const cast=f;if(F)for(const i of late)put(FM,FC,i,f++);fill(b.far,f);for(const im of b.far){im.userData.cast=cast;im.userData.all=f}seen+=f}}
     return todo};
   g.userData.glows=glows;g.userData.count=count;
