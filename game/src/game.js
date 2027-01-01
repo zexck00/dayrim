@@ -3935,7 +3935,7 @@ function relaxEnter(){const p=G.p,P=RELAX.place;G.relax={t:0,found:false,togethe
   G.cam={x:p.x,y:p.y};updateFlow()}
 /* the player's own wishes this frame: where to go, and up or down (Shift runs on foot) */
 function relaxInput(){const e=typeof cineVec==='function'?cineVec():null,v=e||moveVec(),t=typeof relaxPadIn==='function'?relaxPadIn():{};return{x:v.x,y:v.y,up:keys.has('Space')||!!t.up,down:keys.has('ShiftLeft')||keys.has('ShiftRight')||keys.has('KeyC')||!!t.down,/* the Fly button on touch screens: one tap for the three of Space */fly:!!t.fly,/* third and first person: S backs the bike up in a straight line */back:!e&&typeof tpWant==='function'&&tpWant()&&(keys.has('KeyS')||keys.has('ArrowDown')||joy.on&&(joy.ry||0)>.7&&Math.abs(joy.rx||0)<.5)}}
-function relaxUpdate(dt,inp){const R=G.relax,p=G.p;G.t+=dt;R.t+=dt;G.hour=RELAX.hour;wxStep(dt);
+function relaxUpdate(dt,inp){const R=G.relax,p=G.p;if(typeof exSlow==='function')dt*=exSlow();G.t+=dt;R.t+=dt;G.hour=RELAX.hour;wxStep(dt);
   for(const c of G.w.cars){if(c.v){c.y+=c.s*dt;if(c.y<-60)c.y=MH*T+60;if(c.y>MH*T+60)c.y=-60}else{c.x+=c.s*dt;if(c.x<-60)c.x=MW*T+60;if(c.x>MW*T+60)c.x=-60}}
   /* explore mode (explore.js) moves the hero that is played, with C1 and C2 on their bench */if(!(R.ex&&typeof exRules==='function'&&exRules(dt,inp))){relaxPlayer(p,dt,inp||relaxInput());relaxMate(dt)}
   if(p.lx!==undefined&&dt>0){p.vx=(p.x-p.lx)/dt;p.vy=(p.y-p.ly)/dt}p.lx=p.x;p.ly=p.y;

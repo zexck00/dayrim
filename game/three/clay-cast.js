@@ -8,7 +8,13 @@ import {ClayPixie,ClayThings,DOOR} from './clay/clay-mirror-jester.js';
 import {ClayScenes} from './clay/clay-scenes.js';
 import {ClaySmooth} from './clay-smooth.js';
 import {clayModel,turnOver} from './clay-model.js';
-export const CLAY_CAST={doors:10,pairs:3,ahead:1.9,enter:1.05,side:.6};
+/* jump: how much higher Pixie jumps than in the owner's clip; lean, bank, dip: how he leans into speed and turns, and sinks at each step (owner 2027-01-01: "make some weight like C1") */
+export const CLAY_CAST={doors:10,jump:2.6,lean:[.1,.05],bank:.16,dip:.045,turns:2.9};
+/* Pixie lands like a hero too ("same with pixie"): Falcon EX's own clip on her joints, which have the same names; what only she has keeps the place of her stance */
+const BODY=/^(clay|lean|hips|spine|chest|neck|head|arm[LR]|fore[LR]|hand[LR]|leg[LR]|shin[LR]|foot[LR])$/;
+function heroLanding(T,f,p,L,FL){const a=f.animations.find(c=>c.name==='HeroLanding'),b=p.animations.find(c=>c.name==='JesterStance'),m=FL.moves.HeroLanding;if(!a||!b||!m)return L;const part=t=>t.name.split('.')[0],tr=[...b.tracks.filter(t=>!BODY.test(part(t))),...a.tracks.filter(t=>BODY.test(part(t))&&(/quaternion$/.test(t.name)||/^(clay|lean|hips)\./.test(t.name)))].map(t=>t.clone());
+  p.animations.push(new T.AnimationClip('HeroLanding',a.duration,tr));const S={gust:'swish',splat:'land',slam:'splat',voice_ability:'voice_ability',swish:'shake'},J=L.moves.Jump;
+  return Object.assign({},L,{moves:Object.assign({},L.moves,{HeroLanding:Object.assign({},m,{from:'Glide',to:'JesterStance',sounds:m.sounds.filter(s=>L.sounds[S[s.play]]).map(s=>Object.assign({},s,{play:S[s.play]}))}),Jump:Object.assign({},J,{lift:J.lift.map(v=>v*CLAY_CAST.jump)})})})}
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 /* a heading in the land and a turn on the stage */
 export const clayTurn=a=>Math.atan2(-Math.cos(a),-Math.sin(a)),clayFace=t=>Math.atan2(-Math.cos(t),-Math.sin(t));
@@ -16,18 +22,18 @@ export function createClayCast(T,{bytes,lists,scale=54,ground=()=>0}){
   const root=new T.Group();root.name='clay-cast';root.matrixAutoUpdate=false;const A=new T.Matrix4(),I=new T.Matrix4();let S=scale;
   const place=()=>{A.makeRotationX(Math.PI/2).multiply(new T.Matrix4().makeScale(-S,S,S));root.matrix.copy(A);root.matrixWorldNeedsUpdate=true};place();
   const last={},say=(L,s)=>{const f=L.sounds[s.play];if(!f||!api.onSound)return;const i=f.length>1?((last[s.play]??-1)+1+Math.floor(Math.random()*(f.length-1)))%f.length:0;last[s.play]=i;api.onSound({file:f[i],gain:s.gain??1,seconds:s.for??null,part:s.for?L.loopParts?.[s.play]??null:null,voice:s.play.startsWith('voice')})};
-  const H={falcon:null,pixie:null};let duo=null,props=null,dummy=null,waiting=null,dummyT=0,whirls=null;const pairs=[];
+  const H={falcon:null,pixie:null};let duo=null,props=null,dummy=null,waiting=null,dummyT=0,laid=null;
   const wire=(k,L)=>{const h=H[k].h;h.onSound=s=>say(L,s);h.onBed=b=>{if(api.lead===k&&api.onBed)api.onBed(b&&{file:L.sounds[b.play][0],gain:b.gain,part:L.loopParts?.[b.play]??null})};h.onMove=(n,m)=>{if(api.onMove)api.onMove(k,n,m)}};
-  const figure=(h,k)=>({k,h,on:false,sm:new ClaySmooth(T),rs:new ClaySmooth(T),x:0,y:0,z:0,a:0,own:null,float:false,vel:0,was:false});
+  const figure=(h,k)=>({k,h,on:false,sm:new ClaySmooth(T),rs:new ClaySmooth(T),x:0,y:0,z:0,a:0,own:null,float:false,vel:0,was:false,lean:0,bank:0,v0:0,a0:0});
   let got=null;
   async function load(){if(got)return got;got=(async()=>{const M=f=>bytes(f).then(b=>clayModel(T,b,{srgb:true})),[f,p,q,fs,ps]=await Promise.all(['clay-falcon-ex-play.glb','clay-mirror-jester-play.glb','clay-pixie-props.glb','falcon-scenes.glb','pixie-scenes.glb'].map(M));
-    const over=new Set();for(const g of [f,p,q])g.scene.traverse(o=>{if(o.isMesh){if(o.geometry.index&&!over.has(o.geometry)){over.add(o.geometry);turnOver(o.geometry.index.array)}o.castShadow=true;o.receiveShadow=false;if(o.material.normalMap)o.material.normalScale.multiplyScalar(1.5/Math.max(.001,Math.abs(o.material.normalScale.x)))}});props=q;
+    const over=new Set();for(const g of [f,p,q])g.scene.traverse(o=>{if(o.isMesh){if(o.geometry.index&&!over.has(o.geometry)){over.add(o.geometry);turnOver(o.geometry.index.array)}o.castShadow=true;o.receiveShadow=false;if(o.material.normalMap)o.material.normalScale.multiplyScalar(1.5/Math.max(.001,Math.abs(o.material.normalScale.x)))}});props=q;lists=Object.assign({},lists,{pixie:heroLanding(T,f,p,lists.pixie,lists.falcon)});
     const fh=new ClayFalconEX(T,f,lists.falcon,{boil:false}),ph=new ClayPixie(T,p,lists.pixie,{props:q,boil:false,ground:(X,Z)=>ground(-X*S,-Z*S)/S});fh.trail='green';
-    // more doors than the script makes, because hers stay open in pairs here; one that stays isn't shut behind her
-    const th=ph.things=new ClayThings(T,q,{doors:CLAY_CAST.doors}),shut=th.close.bind(th);th.close=d=>{if(d&&!d.keep)shut(d)};H.falcon=figure(fh,'falcon');H.pixie=figure(ph,'pixie');wire('falcon',lists.falcon);wire('pixie',lists.pixie);
+    // more doors than the script makes: one pair is still shutting while the next is laid
+    const th=ph.things=new ClayThings(T,q,{doors:CLAY_CAST.doors});H.falcon=figure(fh,'falcon');H.pixie=figure(ph,'pixie');wire('falcon',lists.falcon);wire('pixie',lists.pixie);
     const pd=(play,gain,secs)=>say(lists.pixie,{play,gain,for:secs});th.onShut=()=>pd('door_shut',.6);ph.onDoor=w=>{const v={open:['door_open',.8],in:['door_in',.9],out:['door_out',.8]}[w];if(v)pd(...v);if(api.onDoor)api.onDoor(w)};ph.onBlade=w=>{if(w==='hit'){pd('blade_hit',1);pd('stars',.5,2.2);if(api.onHit)api.onHit()}if(w==='there')dummyT=2.6};
     duo=new ClayScenes(T,{falcon:fh,pixie:ph,info:lists.scenes,falconClips:fs.animations,pixieClips:ps.animations,things:th});duo.onSound=s=>say(lists.scenes,s);
-    dummy=new T.Group();const d=q.scene.getObjectByName('Dummy').clone(),c=q.scene.getObjectByName('CloudA').clone();d.position.set(0,0,0);c.position.set(0,-.62,0);c.scale.set(1.1,.8,1.1);dummy.spot=new T.Object3D();dummy.spot.position.y=.82;dummy.cloud=c;dummy.add(d,c,dummy.spot);dummy.visible=false;root.add(dummy,th.root,duo.root);whirls=makeWhirls(T);root.add(whirls.root);api.ready=true;return api})();got.catch(()=>{got=null});return got}
+    dummy=new T.Group();const d=q.scene.getObjectByName('Dummy').clone(),c=q.scene.getObjectByName('CloudA').clone();d.position.set(0,0,0);c.position.set(0,-.62,0);c.scale.set(1.1,.8,1.1);dummy.spot=new T.Object3D();dummy.spot.position.y=.82;dummy.cloud=c;dummy.add(d,c,dummy.spot);dummy.visible=false;root.add(dummy,th.root,duo.root);api.ready=true;return api})();got.catch(()=>{got=null});return got}
   const busy=f=>!!(f.h.trip||f.h.shot||f.h.now==='BladeAppear');
   const throwIt=()=>{const f=H.pixie,p=f.h;if(busy(f)||p.move.white)return false;if(p.form!=='berserk')p.setForm('berserk',.4);f.own=null;const r=p.root.position,h=r.y+p.y,high=f.z/S>2.2,q=p.root.rotation.y,X=r.x+Math.sin(q)*4.4,Z=r.z+Math.cos(q)*4.4,g=ground(-X*S,-Z*S)/S;p.things.dizzy=[];dummy.position.set(X,high?h:g,Z);dummy.rotation.y=q+Math.PI;dummy.cloud.visible=high;dummy.visible=true;dummyT=1e9;p.queue=[];return p.throwBlade(dummy.spot,{up:.78,stun:2.5})};
   function step(dt,cs){dt=Math.min(dt,.1);const out={};if(dummyT>0&&(dummyT-=dt)<=0)dummy.visible=false;
@@ -47,20 +53,24 @@ export function createClayCast(T,{bytes,lists,scale=54,ground=()=>0}){
       if(name==='PuddleBack'){h.queue=[];h.play(name,{between:0})}else if(now||f.float||!m.loop&&(m.from===undefined||h.now===name)){h.queue=[];h.play(name)}else h.go(name);return true},
     stop(k){const f=H[k];if(f.own){f.own=null;f.h.goal=null;f.h.queue=[]}},doing:k=>H[k].own,
     form(k,form,s=.6){H[k].h.setForm(form,s)},trail(c){H.falcon.h.trail=c},
-    /* Pixie, by herself through a door that opens for her: to {x,y,z} in the land, z over the ground there, a the way she comes out */
+    /* Pixie, by herself through a door of the owner's script, which she points at first: only to say goodbye */
     door(to,done){const p=H.pixie.h,g=ground(to.x,to.y);H.pixie.own=null;return p.door({x:-to.x/S,y:(g+to.z)/S,z:-to.y/S,yaw:clayTurn(to.a)},{done})},
-    /* a door that stays: the first near her, the second where she aims; then they are a pair. Returns 'first' or 'pair' */
-    lay(at){const t=H.pixie.h.things,g=ground(at.x,at.y),o={x:-at.x/S,y:(g+at.z)/S,z:-at.y/S},open=pairs[pairs.length-1],second=open&&!open.b;if(!second&&pairs.length>=CLAY_CAST.pairs)api.unlay(pairs[0]);
-      const d=t.door(o,clayTurn(at.a),0,true);d.keep=true;if(second)open.b=d;else pairs.push({a:d,b:null});say(lists.pixie,{play:"door_open",gain:.8});return second?'pair':'first'},
-    unlay(q){const i=pairs.indexOf(q);if(i<0)return;pairs.splice(i,1);for(const d of [q.a,q.b])if(d){d.keep=false;H.pixie.h.things.close(d)}},
-    unlayAll(){while(pairs.length)api.unlay(pairs[0])},get pairs(){return pairs.length},get halfPair(){const q=pairs[pairs.length-1];return!!q&&!q.b},
+    /* her two doors: a is where she goes in, b where she comes out ({x,y,z: over the ground,a: the way she goes}). They stand open at once, without a move of hers. Called again, they move there */
+    doorsAt(a,b){const t=H.pixie.h.things,put=(d,q,turn)=>{const g=ground(q.x,q.y),at={x:-q.x/S,y:(g+q.z)/S,z:-q.y/S},y=clayTurn(q.a+turn);if(!d){d=t.door(at,y,0,true);d.on.from-=.8;say(lists.pixie,{play:'door_open',gain:.7})}d.at=at;d.yaw=y;t.set(d,t.time-d.on.from);return d};
+      if(laid&&!(laid.a.on&&laid.b.on))laid=null;laid={a:put(laid&&laid.a,a,Math.PI),b:put(laid&&laid.b,b,0)}},
+    dropDoors(){if(!laid)return;for(const d of [laid.a,laid.b])H.pixie.h.things.close(d);laid=null},get laid(){return!!laid},
+    /* in at the one, out of the other, and both are gone behind her */
+    pass(v){const f=H.pixie,p=f.h;if(!laid||busy(f)||p.move.white)return false;const {a:d,b:e}=laid,air=f.z>8;laid=null;const nx=Math.sin(d.yaw),nz=Math.cos(d.yaw),X=-f.x/S,Z=-f.y/S,n=Math.max(.9,(X-d.at.x)*nx+(Z-d.at.z)*nz),F=new T.Vector3(-nx,0,-nz),mv=air?'DoorGlide':'DoorIn',own=p.moves[mv].travel.at(-1)[1];
+      f.own=null;f.float=false;p.root.rotation.set(0,Math.atan2(F.x,F.z),0);p.root.position.set(d.at.x+nx*n,d.at.y-(air?f.z/S:0),d.at.z+nz*n);p.height=air?f.z/S:0;p.queue=[];p.speed=v/S;
+      p.trip={to:{x:e.at.x,y:e.at.y,z:e.at.z,yaw:e.yaw},bring:null,done:null,air,runs:!air,stage:'go',l:air?'Glide':'Run',f:F,a:d,b:e,own};p.play(mv,{between:0});if(api.onDoor)api.onDoor('open');return true},
+    /* whatever she or he was in the middle of is over, and they stand here: when something went wrong on the way */
+    reset(k){const f=H[k],h=f.h;h.trip=h.shot=h.rider=null;if(h.mirror){h.mirror.position.set(0,0,0);h.mirror.rotation.set(0,0,0);h.mirror.scale.set(1,1,1);h.mirror.visible=true;h.things.blade.visible=false}f.own=null;f.was=false;h.queue=[];h.goal=null;h.play(f.z>8?k==='falcon'?'Hover':'Glide':k==='falcon'?'Stance':'JesterStance',{between:0})},
+    /* a faster or slower turn of what they do now */
+    rate(k,r){H[k].h.rate=r},
+    /* one picture of the film of a first berserk: P the painter of the flat views, cam: eye and look in metres from the feet, or from the joint on, to the left, up and ahead */
+    film(P,k,cam,w,h){return api.apart(()=>{const o=H[k].h.root,b=cam.on&&o.getObjectByName(cam.on),c=b?b.getWorldPosition(new T.Vector3()):o.position,at=v=>new T.Vector3(...v).applyAxisAngle(new T.Vector3(0,1,0),o.rotation.y).add(c);return P.film(root,at(cam.eye),at(cam.look),cam.fov,w,h)},true)},
     /* the doors that stand open now, for the flat views */
     doors(){return H.pixie?H.pixie.h.things.doors.filter(d=>d.o.visible).map(d=>({d,x:-d.at.x*S,y:-d.at.z*S,z:d.at.y*S})):[]},
-    /* she runs or glides into one of a pair: through it, out of the other one */
-    enter(dx,dy,v){const f=H.pixie,p=f.h;if(busy(f)||p.move.white||v<12)return null;const X=-f.x/S,Z=-f.y/S,Y=(ground(f.x,f.y)+f.z)/S,air=f.z>8;for(const q of pairs)if(q.b)for(const [d,e] of [[q.a,q.b],[q.b,q.a]]){if(!d.on||!e.on||p.things.time-e.on.from<.5||p.things.time-d.on.from<.5)continue;const nx=Math.sin(d.yaw),nz=Math.cos(d.yaw),ax=X-d.at.x,az=Z-d.at.z,n=ax*nx+az*nz,l=Math.abs(ax*nz-az*nx),up=Y-d.at.y;
-      if(n<.15||n>CLAY_CAST.enter+v/S*.12||l>CLAY_CAST.side||up<-1.1||up>1.5||(-dx*nx-dy*nz)>-.3)continue;
-      f.own=null;f.float=false;const F=new T.Vector3(-nx,0,-nz),mv=air?'DoorGlide':'DoorIn';p.root.rotation.y=Math.atan2(F.x,F.z);p.root.position.x=d.at.x+nx*n;p.root.position.z=d.at.z+nz*n;p.height=air?Math.max(0,d.at.y-p.root.position.y):0;p.queue=[];p.speed=v/S;
-      p.trip={to:{x:e.at.x,y:e.at.y,z:e.at.z,yaw:e.yaw},bring:null,done:null,air,runs:!air,stage:'go',l:air?'Glide':'Run',f:F,a:d,b:e,own:p.moves[mv].travel.at(-1)[1]};p.play(mv,{between:0});return e}return null},
     /* her blade, at a dummy of clay that stands there for it */
     blade(){return api.apart(()=>throwIt(),true)},
     /* the scripts measure in the world: for that long the cast stands by itself, in metres */
@@ -72,24 +82,22 @@ export function createClayCast(T,{bytes,lists,scale=54,ground=()=>0}){
     /* where one of them stands now, in the land */
     /* where a body is now, also in the middle of a scene, where they stand on a stage of their own */
     at(k){return api.apart(()=>{const o=H[k].h.root,p=o.getWorldPosition(new T.Vector3()),q=new T.Vector3(0,0,1).applyQuaternion(o.getWorldQuaternion(new T.Quaternion())),x=-p.x*S,y=-p.z*S;return{x,y,z:Math.max(0,p.y*S-ground(x,y)),a:clayFace(Math.atan2(q.x,q.z))}},true)},
-    whirl(on,x,y,t,dt,still,up=0){if(whirls)whirls.step(on,-x/S,-y/S,t,dt,(X,Z)=>ground(-X*S,-Z*S)/S,still,up/S)},
     /* ---- one frame. cs: what the rules want of each body: {k,x,y,z,gz,a,v,air,turbo,glide,ultra,steer}. Returns for each where it is, when the script has it */
     frame(dt,cs=[]){return api.ready?api.apart(()=>step(dt,cs)):null},
     dispose(){root.removeFromParent();root.traverse(o=>{if(!o.isMesh)return;o.geometry.dispose();for(const v of Object.values(o.material))if(v&&v.isTexture)v.dispose();o.material.dispose()})}};
+  /* weight: forward as he gains speed and back as he brakes, into his turns, and down a little where a foot comes down */
+  function weigh(f,c,dt){const h=f.h,m=h.move,K=CLAY_CAST,v=c&&c.gv||0,own=f.own&&!m.loop,e=r=>1-Math.exp(-dt*r),acc=dt>0?(v-f.v0)/dt:0,turn=dt>0?wrap(f.a-f.a0)/dt:0;f.v0=v;f.a0=f.a;const on=!own&&c&&!m.air,k=Math.min(1,v/360);
+    f.lean+=((on?K.lean[0]*k+Math.max(-.16,Math.min(.16,acc*K.lean[1]/100)):0)-f.lean)*e(7);f.bank+=((own?0:Math.max(-.42,Math.min(.42,turn*K.bank*(m.air?1.1:k))))-f.bank)*e(6);
+    const s=on&&m.loop&&m.sounds.find(s=>s.play==='step'||s.play==='pat');if(!s)return 0;const u=(h.picture+h.time*m.pictures_a_second)/m.pictures-s.t/m.seconds;return K.dip*Math.min(1,v/150)*(.5+.5*Math.cos(4*Math.PI*u-.7))}
   function drive(f,dt,c){const h=f.h,self=busy(f);f.sm.watch(h.root.children);f.sm.before();if(f.was)f.rs.before();
     if(c&&!self){f.x=c.x;f.y=c.y;f.z=c.z;f.a=c.a;f.gz=c.gz}const gz=(f.gz===undefined?ground(f.x,f.y):f.gz)/S,m0=h.move;
-    if(!self){h.root.position.set(-f.x/S,gz+(f.float?f.z/S:0),-f.y/S);h.root.rotation.set(0,clayTurn(f.a),0);if(!f.float&&m0.air&&(m0.loop||!m0.lift))h.height=f.z/S;
-      if(f.own){f.t+=dt;const m=h.move;if(!h.queue.length&&f.t>.1&&h.now!==f.own&&m.loop||f.own&&c&&c.cancel&&(m.loop||f.t>.5&&!m.form)){f.own=null;h.goal=null;if(f.float){f.float=false;h.queue=[];h.height=f.z/S;h.play(f.k==='falcon'?'Hover':'Glide',{between:3})}}}
-      else if(c&&c.steer!==false)h.steer({speed:c.v/S,air:c.air,turbo:c.turbo,glide:c.glide,ultra:c.ultra})}
-    else if(!f.was){f.rs.watch([h.root],false);f.rs.cut();f.rs.gap=.05}
-    const news=h.update(dt),now=busy(f);if(news){const d=h.stride(c?c.v/S:0);if(self||now)h.root.translateZ(d);else f.vel=h.move.travel?d/Math.max(.03,h.gone)*S:0}
+    if(!self){h.root.position.set(-f.x/S,gz+(f.float?f.z/S:0)-weigh(f,c,dt),-f.y/S);h.root.rotation.set(f.lean,clayTurn(f.a),f.bank,'YXZ');if(!f.float&&m0.air&&(m0.loop||!m0.lift))h.height=f.z/S;
+      if(f.own){f.t+=dt;const m=h.move;if(!h.queue.length&&f.t>.1&&h.now!==f.own&&m.loop||f.own&&c&&c.cancel&&(m.loop||f.t>(f.own==='HeroLanding'?1.5:.5)&&!m.form&&!(m.lift&&h.y>.06))){f.own=null;h.goal=null;if(f.float){f.float=false;h.queue=[];h.height=f.z/S;h.play(f.k==='falcon'?'Hover':'Glide',{between:3})}else if(!m.loop&&/^(Land|HeroLanding|GlideDown|Jump)$/.test(h.now)){/* down again, and he runs on */h.queue=[];h.play('Run',{between:3})}}}
+      else if(c&&c.steer!==false){h.steer({speed:c.v/S,air:c.air,turbo:c.turbo,glide:c.glide,ultra:c.ultra});/* the feet keep up with the ground, without whirring */const m=h.move,k=f.k==='pixie'&&h.form==='berserk'?2:1;if(h.now==='TakeOff'||h.now==='GlideStart')h.rate=1.8;else if(!c.air&&m.loop&&m.suits&&c.gv)h.rate=Math.min(CLAY_CAST.turns*m.seconds/k,Math.max(.5,c.gv/S/k/m.suits))}}
+    else if(!f.was){h.root.rotation.x=h.root.rotation.z=0;f.rs.watch([h.root],false);f.rs.cut();f.rs.gap=.05}
+    const news=h.update(dt),now=busy(f);if(news){const d=h.stride(c?(self||now?c.gv??c.v:c.v)/S:0);if(self||now)h.root.translateZ(d);else f.vel=h.move.travel?d/Math.max(.03,h.gone)*S:0}
     f.sm.after(dt);const my=h.model.position.y;
     if(self||now||f.was){if(!f.was&&!self){f.rs.watch([h.root],false);f.rs.cut()}f.rs.after(dt);const p=h.root.position;f.x=-p.x*S;f.y=-p.z*S;const g=ground(f.x,f.y);f.z=Math.max(0,p.y*S+my*S-g);f.a=clayFace(h.root.rotation.y);f.gz=undefined;f.was=now;return{k:f.k,x:f.x,y:f.y,z:f.z,a:f.a,self:true}}
     const m=h.move,lift=!m.loop&&m.lift&&!f.float;if(lift){f.z=Math.max(0,my*S);return{k:f.k,z:f.z,lift:true,vel:f.vel}}
     if(!f.float&&m.air)h.model.position.y=f.z/S;return{k:f.k,z:f.z,vel:f.vel,push:h.push??1}}
   return api}
-/* small whirlwinds while somebody is berserk: some on the land round the hero, some up in the sky. Rings of pale air that turn and sway, three of each kind */
-function makeWhirls(T){const root=new T.Group(),g=new T.TorusGeometry(1,.035,4,20,Math.PI*1.55),mats=[],list=[];g.rotateX(Math.PI/2);
-  for(let i=0;i<7;i++){const o=new T.Group(),m=new T.MeshBasicMaterial({color:i%2?0xe9eef6:0xcfd8e6,transparent:true,opacity:0,depthWrite:false});mats.push(m);const sky=i>3,n=9;for(let k=0;k<n;k++){const r=new T.Mesh(g,m);r.position.y=k*.27;const w=.12+.62*Math.pow(k/(n-1),1.4);r.scale.set(w,1.6,w);r.rotation.y=k*2.1;r.frustumCulled=false;o.add(r)}o.scale.setScalar(sky?.62:.72);root.add(o);list.push({o,m,sky,a:i*2.4,r:sky?3.4+i%3*1.3:3.6+i%3*2,h:sky?i%3*1.1-1.2:0,k:0,at:null})}root.visible=false;
-  return{root,step(on,X,Z,t,dt,ground,still,up=0){let any=false;for(const w of list){w.k+=((on?1:0)-w.k)*Math.min(1,dt*1.6);w.m.opacity=(w.sky?.26:.34)*w.k;if(w.k>.01)any=true;else continue;const v=still?.15:1;w.a+=dt*.55*v;const x=X+Math.cos(w.a)*w.r,z=Z+Math.sin(w.a*1.13)*w.r;if(!w.at)w.at=[x,z];w.at[0]+=(x-w.at[0])*Math.min(1,dt*2.4);w.at[1]+=(z-w.at[1])*Math.min(1,dt*2.4);
-      w.o.position.set(w.at[0],ground(w.at[0],w.at[1])+(w.sky?Math.max(2.2,up+w.h):0),w.at[1]);w.o.children.forEach((r,k)=>{r.rotation.y-=dt*(11-k*.6)*v;r.position.x=Math.sin(t*2.3+k*.55+w.a)*.05*k;r.position.z=Math.cos(t*1.9+k*.5)*.05*k})}root.visible=any}}}

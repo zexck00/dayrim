@@ -75,8 +75,10 @@ function pvpHit(e,base,ang,kb,heavy){const q=e.pl,p=G.p,own=pvpOwner(p),V=G.pvp;
   addRage(d/full*VERSUS.rage.deal,own);addRage(d/full*VERSUS.rage.take,q);if(p.s.leech>0)p.hp=Math.min(p.s.maxHp,p.hp+p.s.leech);lifeSteal(p,d);
   if(p.char==='Pyromancer')ignite(e,p,raw);if(p.char==='Void Empress'&&(WEAPONS[p.weapon]||{}).m==='spell')e.slowT=Math.max(e.slowT||0,1);cue(q,q.guard?'block':'struck','hit',own.id);G.p=q;quake(3);G.p=p;
   if(q.hp<=0)pvpDown(q,p);else sigOnHit(p,e,raw,heavy)}
-/* a small red "Hit!" at whoever was just hit, for VERSUS.say seconds, afresh with every blow (owner 2026-12-26). Everybody in the match sees it: render.js draws it (drawHitSay) */
-const hitSay=q=>{const id=q.id||1,f=G.fx.find(f=>f.k==='hitsay'&&f.id===id);if(f)f.t=f.m;else G.fx.push({k:'hitsay',id,x:q.x,y:q.y,t:VERSUS.say,m:VERSUS.say})};
+/* a small red "Hit!" at whoever was just hit, for VERSUS.say seconds, afresh with every blow (owner 2026-12-26). Everybody in the match sees it: render.js draws it (drawHitSay).
+   Blow after blow on the same one, the word grows (owner 2027-01-01): w is its number in HIT_WORDS. Blows closer than .15 s count as one, and 1.6 s without one starts again */
+const HIT_STEPS=[3,6,10,15],HIT_CHAIN=new WeakMap();
+const hitSay=q=>{const id=q.id||1,c=HIT_CHAIN.get(q)||{t:-9,n:0};HIT_CHAIN.set(q,c);if(G.t<c.t||G.t-c.t>1.6)c.n=0,c.t=-9;if(G.t-c.t>=.15){c.n++;c.t=G.t}const w=HIT_STEPS.filter(k=>c.n>=k).length,f=G.fx.find(f=>f.k==='hitsay'&&f.id===id);if(f){f.t=f.m;f.w=w}else G.fx.push({k:'hitsay',id,x:q.x,y:q.y,t:VERSUS.say,m:VERSUS.say,w})};
 /* how much each opponent did to somebody within the last second */
 const PVP_BURST=new WeakMap();
 /* p holds the opponent e: false once it has lasted long enough or e slips out (a dodge, the safe seconds after a fall) */

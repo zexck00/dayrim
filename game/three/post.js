@@ -43,6 +43,8 @@ uniform float murk;uniform vec4 lan[6];
 // skies (sky.js, 2026-12-11): skyOn while the sky dome shows; its pixels (nothing nearer drawn, depth 1) keep their own colours.
 // zb: the zoom blur of a view change (amount, centre on screen)
 uniform float skyOn;uniform vec3 zb;
+// train: everything rushes by as from the window of a fast train (explore mode's ultra boost and ultra run): the smear, the sharp spot round the hero (radius, width of the picture to its height) and its middle
+uniform vec4 train;uniform vec2 trainC;
 // third person: the sky along the horizon (lowSky in sky.js), where the far land ends: its colour, the sun, the sun's colour; skK: dawn or dusk, sunlight, how much
 uniform vec3 skHor,skSun,skCol,skK,skRdg;
 // voxel light and air (VOXEL_CAMERA_PLAN.md A4): the camera's depth (cam: perspective on, near, far, distance; depthR the
@@ -106,6 +108,7 @@ void main(){
     for(int k=0;k<8;k++){float a=float(k)*.7854+.39;acc+=texture2D(tScene,vUv+vec2(cos(a),sin(a))*px*(k<4?1.:.55)).rgb;}col=acc/9.;}}
   // a view change: the picture streaks toward the hero for a moment
   if(zb.x>0.){vec2 dd=(vUv-zb.yz)*zb.x;vec3 acc=col;for(int k=1;k<8;k++)acc+=texture2D(tScene,vUv-dd*float(k)/7.).rgb;col=acc/8.;}
+  if(train.z>0.){float m=smoothstep(train.z*.7,train.z*1.9,length((vUv-trainC)*vec2(train.w,1.)));if(m>.01){vec3 acc=vec3(0.);for(int k=0;k<13;k++)acc+=texture2D(tScene,clamp(vUv+train.xy*m*(float(k)/6.-1.),.002,.998)).rgb;col=mix(col,acc/13.,min(1.,m*1.6));}}
   // a small glow round bright effects and lamps only
   if(bloom>0.){vec2 px=3./res;vec3 g=vec3(0.);for(int k=0;k<4;k++){float a=float(k)*1.5708+.785;vec3 c=texture2D(tScene,vUv+vec2(cos(a),sin(a))*px).rgb;g+=c*max(0.,dot(c,vec3(.299,.587,.114))-.8);}col+=g*bloom;}
   // Voxel: Enhanced: shade and light from the effects pass, read at its own resolution
@@ -225,7 +228,7 @@ export function createPost(renderer){
     res:{value:new Vector2(4,4)},ink:{value:new Vector3(.1,.08,.14)},tint:{value:new Vector4(0,0,0,0)},
     spread:{value:.045},edge:{value:.002},usePal:{value:1},useInk:{value:1},useDither:{value:1},
     grade:{value:new Vector3(1,1,1)},lift:{value:new Vector3(0,0,0)},sat:{value:1},
-    charInk:{value:0},hd:{value:0},pix:{value:0},pixN:{value:0},dark:{value:0},murk:{value:0},lan:{value:Array.from({length:6},()=>new Vector4())},lampOn:{value:0},lampN:{value:0},skyOn:{value:0},zb:{value:new Vector3()},skHor:{value:new Vector3()},skRdg:{value:new Vector3()},skSun:{value:new Vector3(0,0,1)},skCol:{value:new Vector3()},skK:{value:new Vector3()},lamp:{value:new Vector4(0,0,1,0)},lampS:{value:new Vector2(1,1)},othN:{value:0},oth:{value:Array.from({length:6},()=>new Vector4())},othS:{value:new Vector4(0,0,1,1)},
+    charInk:{value:0},hd:{value:0},pix:{value:0},pixN:{value:0},dark:{value:0},murk:{value:0},lan:{value:Array.from({length:6},()=>new Vector4())},lampOn:{value:0},lampN:{value:0},skyOn:{value:0},zb:{value:new Vector3()},train:{value:new Vector4()},trainC:{value:new Vector2(.5,.5)},skHor:{value:new Vector3()},skRdg:{value:new Vector3()},skSun:{value:new Vector3(0,0,1)},skCol:{value:new Vector3()},skK:{value:new Vector3()},lamp:{value:new Vector4(0,0,1,0)},lampS:{value:new Vector2(1,1)},othN:{value:0},oth:{value:Array.from({length:6},()=>new Vector4())},othS:{value:new Vector4(0,0,1,1)},
     cam:{value:new Vector4(0,10,4000,0)},fog:{value:new Vector4(0,300,1200,0)},dof:{value:new Vector4(0,160,260,3)},shaft:{value:new Vector4(0,.6,.8,0)},
     fogCol:{value:new Vector3(.7,.75,.8)},grade2:{value:new Vector3(1,1,1)},lift2:{value:new Vector3(0,0,0)},shaftCol:{value:new Vector3(1,.92,.7)},depthR:{value:4000},bloom:{value:0},ray:{value:0},raySun:{value:new Vector3(0,1,0)},
     tFx:{value:null},hmT:{value:null},sunT:{value:null},invM:{value:new Matrix4()},fxA:{value:new Vector4()},fxB:{value:new Vector4()},fxC:{value:new Vector4()},

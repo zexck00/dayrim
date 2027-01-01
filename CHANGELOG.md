@@ -6,13 +6,22 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ### 1 January 2027
 
-- New on the first page: Clay. Falcon EX, Pixie, C1, C2 and C3 made of clay, with a button for every move, alone and together, with their sounds. Drag to turn them, and choose smooth or stop motion.
+- Warzone: hit the same opponent again and again and the word grows: Hit!, Crit!, Fabulous!, Superb!, Ultimate!, each in its own colour. A pause of a second and a half starts it again.
+- Falcon EX and Pixie in explore mode, after your first tries:
+  - They go where the cursor points. In third person look up to climb with Falcon EX, look down to come to the ground. Pixie only glides down, never up. Seen from above, W goes to the cursor.
+  - Nobody needs a land button: they land by themselves, softly from a low flight and like a hero from high up. They can also fly much higher.
+  - Falcon EX's Shift boosts four times: green, blue, red, gold. Berserk has the ultra boost, and everything rushes past in a blur, for Pixie's ultra run too.
+  - Pixie's doors: press C and time slows down. One door is where she is, the other stands where you look. C again and she goes through, and both are gone. Doors that open by themselves are simply there.
+  - Turning berserk and calming down happen on the ground. The first time shows a five-second film with thunder.
+  - They are smaller, near the size of C1 and C2, walk and run with more weight, and jump higher. Each has a crosshair, and the keys stay on the screen while you play. The whirlwinds and rushing air of berserk are gone.
+  - Pixie no longer gets stuck at trees and rocks in her ultra run.
+- On a phone, C1 keeps pedalling and C2 keeps moving while the bike flies.
 - In Relax mode C1, C2 and C3 are now made of clay. The land, the light and the sky are as they were. Press G (or Moves on a phone) for all their new moves: high fives, dances, hand shadows, no hands on the bike, and what only clay can do.
 - Ring the bell and C2 answers in 15 different ways, never the same twice in a row. The song of the first flight is louder. Gliding, the two let go and hold their arms out.
 - Explore mode in Relax: when C1 and C2 sit on a bench, press X. Choose Falcon EX or Pixie and play them, while C1 and C2 stay on the bench, wave and cheer. Choose nobody, and the two play their six little scenes together, again and again, while you walk about.
-  - Falcon EX: C to fly and to land, Shift for speed, Space up and X down. Let go and he glides.
-  - Pixie: C opens a door, C again opens the other one, anywhere, with Space also high in the sky. She glides when she falls, and doors open before her by themselves.
-  - Tap C ten times quickly and they turn berserk: turbo flight or ultra run, their biggest moves, and a storm round them. P calms them down.
+  - Falcon EX: C or Space to fly, Shift for speed, Space up and X down. Let go and he glides.
+  - Pixie goes through doors, anywhere, also high in the sky. She glides when she falls, and doors open before her by themselves.
+  - Tap C ten times quickly and they turn berserk: ultra boost or ultra run, and their biggest moves. P calms them down.
   - Near the bench, E gives C1 and C2 back. Z asks Falcon EX and Pixie to leave, and they say goodbye.
 - Downloads: on the first visit, and in Settings, you can fetch the game's files ahead: Low 16 MB, Medium 71 MB or High 160 MB, the full game. They stay in your browser. Explore mode asks before it fetches its 17 MB.
 - Falcon EX fights as he used to, in his new body. Hold attack for Gale Burst: three gusts of wind that go through enemies and push them back, stronger with each level. Falcon Dive locks onto the enemy nearest your aim, and at your attack he flies up and dives three times by himself. Without an enemy near, it doesn't start.

@@ -8,7 +8,7 @@
    Clips are split by bone, so one body can do several things at once. The bike: 'Wheels' (2 turns a loop), 'Cranks' (1 turn a loop),
    'Bell' (the lever), 'Stand' (0 folded, 1 down), its body (root, frame and handlebar) as clip:b, and its wings as clip:w. The boy and the girl: every clip as
    clip:lo (hips and legs, with the lean) and clip:up (back, head and arms), so he rings, waves or looks up while his legs pedal on. */
-import {Group,Bone,Skeleton,SkinnedMesh,Mesh,BufferGeometry,BufferAttribute,MeshLambertMaterial,Matrix4,AnimationMixer,AnimationClip,
+import {PerspectiveCamera,Group,Bone,Skeleton,SkinnedMesh,Mesh,BufferGeometry,BufferAttribute,MeshLambertMaterial,Matrix4,AnimationMixer,AnimationClip,
   VectorKeyframeTrack,QuaternionKeyframeTrack,InterpolateDiscrete,InterpolateLinear,DoubleSide,FrontSide,Scene,Camera,WebGLRenderer,HemisphereLight,
   DirectionalLight,ColorManagement,LinearSRGBColorSpace,Quaternion,Vector3,Texture,RepeatWrapping,LinearFilter,LinearMipmapLinearFilter} from '../vendor/three.module.js';
 import {BAKE_LIGHT} from './cards.js';
@@ -150,5 +150,8 @@ export function createRiderPainter(rigs){
       r.render(scene,cam);return canvas},
     /* anything else that stands in the land: the clay cast of explore mode (three/clay-cast.js). only: what of it to draw */
     paint(obj,cx,cy,vw,vh,px,lift=1){for(const I of pool.values())I.outer.visible=false;const was=obj.parent;scene.add(obj);try{return api.draw([],cx,cy,vw,vh,px,lift)}finally{scene.remove(obj);if(was)was.add(obj)}},
+    /* a close picture from any side, for the film of a first berserk (src/explore.js). obj stands in metres, y up, its faces turned for the mirrored land: so this picture is mirrored too */
+    film(obj,eye,look,fov,w,h){for(const I of pool.values())I.outer.visible=false;if(w!==w0||h!==h0){r.setSize(w,h,false);w0=w;h0=h}const c=api.lens||=new PerspectiveCamera(),was=sun.position.clone(),a=hemi.intensity,b=sun.intensity;c.fov=fov;c.aspect=w/h;c.near=.05;c.far=80;c.position.copy(eye);c.up.set(0,1,0);c.lookAt(look);c.updateProjectionMatrix();c.projectionMatrix.elements[0]*=-1;c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+      sun.position.copy(eye).sub(look).add(fpV.set(1.2,2.2,0));hemi.position.set(0,1,0);hemi.intensity=BAKE_LIGHT.hemi*LIFT.hemi*1.05;sun.intensity=BAKE_LIGHT.sun*LIFT.sun*1.5;scene.add(obj);try{r.render(scene,c)}finally{scene.remove(obj);sun.position.copy(was);hemi.intensity=a;sun.intensity=b}return canvas},
     dispose(){for(const I of pool.values())scene.remove(I.outer);pool.clear();r.dispose()}};return api;
 }

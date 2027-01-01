@@ -8,7 +8,8 @@ Solo play and local-network multiplayer are playable prototypes. Two scripted pl
 
 | Area | Status |
 |---|---|
-| Clay mode: the Clay screen, clay C1, C2 and C3 in Relax, explore mode with Falcon EX and Pixie, and Downloads (Z-345 to Z-348) | Built 2027-01-01, on `dev` since 2027-01-01, on the owner's word, **not tried on a real phone**. Tried by script in a test browser |
+| The owner's 18 fixes to explore mode and Warzone's hit words (Z-350) | Built 2027-01-01, on `dev`, **not tried on a real phone**. Tried by script in a test browser |
+| Clay mode: the Clay screen (off the first page since Z-350), clay C1, C2 and C3 in Relax, explore mode with Falcon EX and Pixie, and Downloads (Z-345 to Z-348) | Built 2027-01-01, on `dev` since 2027-01-01, on the owner's word, **not tried on a real phone**. Tried by script in a test browser |
 | Attack blocks, new small faces and the live round face of the three smooth heroes, and Falcon EX by his older rules (Z-344, all 3 steps) | Built 2027-01-01, on `dev` since 2027-01-01, on the owner's word, **not played**. Tried by script in a test browser |
 | Smooth Falcon EX, Pixie and June in matches, all three graphics styles (Z-343, steps 2 to 4 of 4, extra moves included) | Built 2026-12-31, on `dev`, **no whole round played**. Tried by script in a test browser: every move, the switch, a missing file, six heroes at once |
 | Smooth Falcon EX, Pixie and June on the choosing screen (Z-343, step 1 of 4) | Built 2026-12-31, the owner said go on, on `dev`. Tried in a test browser on a computer and at phone size |
@@ -102,6 +103,7 @@ See [Combat depth review](docs/COMBAT_DEPTH_REVIEW.md) for C-01–C-16 findings 
 
 Nothing here is promised, and the owner sets priorities.
 
+- **Explore mode's 18 fixes** (Z-350): on `dev` since 2027-01-01. Left: a real phone, a listen to the sounds, and the owner's word on the choices listed in the newest snapshot of docs/TASKS.md.
 - **Clay mode** (Z-345 to Z-349): on `dev` since 2027-01-01, on the owner's word. Left: a real phone, a listen to the sounds. Pixie's numbers in clay are 10 s for a copied trick (nothing uses it yet) and 2.5 s for the stun; matches keep 20 s (`JESTER.keep`).
 - **Z-344, fix later** ([docs/FIX_LATER.md](docs/FIX_LATER.md)): all 3 steps are built: attack blocks and Falcon EX's older rules, new faces on the hero selection, and the live round face in the game and the T menu. All are on `dev` since 2027-01-01, on the owner's word. The live face is `smRound(p)` in `game/src/smooth.js`, painted by `face()` of `createSmoothPainter` in `game/three/fighter.js`; `smStill(n)` is the finished picture it falls back to, and `null` means the old one.
 - **Z-343, smooth bodies:** all 4 steps are built and on `dev`; the owner says the extra moves are good. Still to try: a real phone and a real online match. Can wait: `wait4` of Falcon EX, a key to cheer or laugh, sounds for these, the T menu. Copying a small model into `models/smooth/` and building is what turns a hero on in matches, see `smooth_art` in `build.py`.
@@ -279,6 +281,9 @@ So anything belonging to one player goes on the player object (`p.combo`, `p.ult
   - `src/clay.js` is the Clay screen, the files and the sounds; `src/claymoves.js` the new moves in Relax, the panel (G) and the bell answers; `src/pack.js` the downloads; `src/explore.js` explore mode.
   - **While a hero is played, `G.p` is the hero's place and `G.relax.ex.c1` is C1.** `exAs(fn)` lends `G.p` to C1. `exRules` moves the hero (called from `relaxUpdate` in `game.js`), `exTick` shows him through `three/clay-cast.js` and takes his place back when a move of his own lifts him or a door takes her.
   - `clay-cast.js` thinks in metres. The land mirrors, so one-sided meshes need `turnOver`, and the scripts ask for world places: anything that calls them goes through `apart`, or a thrown blade flies to the wrong end of the map.
+  - **Since Z-350:** `x.want` ('zerk', 'calm', 'land') brings a hero down before anything happens; `exTouch` picks the landing from `x.top`, the height he came from. Pixie's landing like a hero is Falcon EX's clip on her joints (`heroLanding` in `clay-cast.js`). `x.aim` is her slow moment (`exSlow` scales the time in `relaxUpdate` and `relaxTick`), `doorsAt` and `pass` the doors without the pointing move. `EX_FILM` is the film, drawn by the riders' painter (`film` in `three/riders.js`), so it is the same in every look. `exTrain` is the blur: `train` in `three/post.js`, `exSmear` in Classic 2D.
+  - The Clay button is hidden in `initClay` (`src/clay.js`); show it with `clayHave()` again to bring the screen back.
+  - Warzone's words: `hitSay` in `versus.js` counts (`w` 0 to 4), `HIT_WORDS` in `render.js` draws.
   - In Pixel 3D each size of picture needs its own canvas in `RXM.cards`: a canvas that changes size keeps showing the old picture.
 
 - **Smooth Falcon EX, Pixie and June (Z-343, all 4 steps, 2026-12-31).** "The new smooth bodies of Falcon EX, Pixie and June belong to the character screen and to matches, in all three graphics styles. The clay prompt does not replace them. Today's block bodies stay as the fallback behind the switch. `june-ranger.glb` is for the clay screen only, `smooth-june.glb` for everything else." Built so far: the choosing screen and matches for all three.

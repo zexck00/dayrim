@@ -247,7 +247,7 @@ function fpsTick(now,on){
 function drawFx3(now){
   const show=!!(W3.frame&&w3On());fx3Canvas.hidden=!show;if(!show){fpsTick(0,false);W3.frame=null;return}
   const t0=performance.now();fpsTick(t0,!!W3.frame.iso);if(W3.frame.iso)vxSpeed(t0);
-  try{FX3.layer.frame(W3.frame)}catch(e){fx3Off(e.message)}
+  W3.frame.train=exTrain();try{FX3.layer.frame(W3.frame)}catch(e){fx3Off(e.message)}
   W3.frame=null;
   // a device that keeps missing frames gets the classic view
   const dt=performance.now()-t0;W3.slowT+=1;W3.slow=W3.slow*.97+Math.min(dt,60)*.03;/* one long hitch is not a slow device */

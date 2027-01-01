@@ -49,4 +49,4 @@ function clayFrame(now){if(!clayOn()||!CLAY.S)return;CLAY.raf=requestAnimationFr
 function clayFree(){cancelAnimationFrame(CLAY.raf);clayHush();if(CLAY.S){CLAY.S.dispose();CLAY.S=null}for(const k in CLAY)if(k.startsWith('seen_'))delete CLAY[k]}
 function clayClose(){const e=$('clay');clayFree();e.hidden=true;e.innerHTML='';showModes();frontMusic();const b=$('modes').querySelector('[data-m=clay]');if(b)try{b.focus({preventScroll:true})}catch(x){}}
 function clayKey(ev){if(ev.code==='Escape'){clayClose();return}if(ev.code==='KeyM')toggleSound()}
-function initClay(){const b=$('modes')&&$('modes').querySelector('[data-m=clay]');if(b){b.hidden=!clayHave();b.onclick=clayOpen}}
+function initClay(){const b=$('modes')&&$('modes').querySelector('[data-m=clay]');/* not on the first page for now (owner 2027-01-01: "remove clay mode on game menu"). The screen itself is still here */if(b){b.hidden=true;b.onclick=clayOpen}}
