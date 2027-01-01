@@ -14,7 +14,7 @@ H,FOV,STEP,LAP=1080,52,10,2.5# height, the lens (degrees up and down), degrees a
 F=H/2/math.tan(math.radians(FOV/2))
 # stage: the hour, then two views (what it stands by, to the east and south of it, where the middle looks in radians (0 east, -1.57 north), how far round in degrees)
 VIEWS={1:(9,('fall',60,520,-1.45,230),('home',-420,420,-.55,230)),2:(10,('fall',60,520,-1.4,230),('safe',520,640,-1.9,215)),3:(17,('fall',430,1180,-1.8,220),('safe',-700,420,-.6,220)),
- 4:(18.9,('safe',-700,420,-.2,215),('home',-420,420,-.5,215)),5:(6,('fall',60,520,-1.1,230),('safe',-700,420,-.6,220)),6:(11,('fall',60,520,-1.2,230),('home',-420,420,-1.0,230)),
+ 4:(18.9,('safe',-700,420,-.2,215),('home',-420,420,-.5,215)),5:(6,('fall',60,520,-1.1,230),('safe',-700,420,-.6,220)),6:(11,('fall',60,520,-1.2,230),('home',-250,480,-1.0,230)),
  7:(17.4,('fall',60,520,-1.3,230),('home',-420,420,-.7,230)),8:(17.7,('fall',60,520,-1.4,220),('safe',-700,420,-.8,215)),9:(19.2,('home',-420,420,-.9,220),('safe',-700,420,-.7,215)),10:(17.5,('fall',60,520,-1.1,230),('safe',520,640,-1.8,220))}
 class Page:
     """a hidden Chrome over its devtools socket"""

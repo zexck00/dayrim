@@ -105,7 +105,7 @@ See [Combat depth review](docs/COMBAT_DEPTH_REVIEW.md) for C-01–C-16 findings 
 
 Nothing here is promised, and the owner sets priorities.
 
-- **Landscape** (Z-354, [docs/LANDSCAPE_PLAN.md](docs/LANDSCAPE_PLAN.md)): step 1 of 7, Stage 2's land and plants, is on the branch `rich-landscape`. Step 2, water, air and light on Stage 2, and Stage 2's two title pictures are there too. So are step 3 (threads of air, shock diamonds), step 4 (the uphill jump) and step 5 (Stages 1, 6 and 7). Left: their title pictures, steps 6 and 7. Watch the speed: the new land costs 3 to 4 ms a picture on an M3.
+- **Landscape** (Z-354, [docs/LANDSCAPE_PLAN.md](docs/LANDSCAPE_PLAN.md)): step 1 of 7, Stage 2's land and plants, is on the branch `rich-landscape`. Step 2, water, air and light on Stage 2, and Stage 2's two title pictures are there too. So are step 3 (threads of air, shock diamonds), step 4 (the uphill jump) and step 5 (Stages 1, 6 and 7), with their six title pictures. Left: steps 6 and 7. Watch the speed: the new land costs 3 to 4 ms a picture on an M3.
 - **The uphill jump** (Z-354 step 4): `LEAP`, `leapGain`, `leapAir`, `leapH` in `game.js`. `p.lg` (0 to 1) is set as the feet leave the ground; `p.rnT`, `p.rnK` remember a run for 0.4 s. Measure anything that stands in the way with `leapH(e)`, not `e.lz`. Waits for somebody to play it.
 - **Low land and the red boost** (Z-355, Z-356): on the same branch, wait for somebody to play them.
 - **Explore mode's 18 fixes** (Z-350): on `dev` since 2027-01-01. Left: a real phone, a listen to the sounds, and the owner's word on the choices listed in the newest snapshot of docs/TASKS.md.
