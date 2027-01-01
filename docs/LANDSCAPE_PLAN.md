@@ -53,8 +53,8 @@ One change to the order in the prompt: its step 1 shows nothing new. I suggest p
 | **3 Heroes in the air and in the water** | Air threads and shock diamonds | after the sample |
 | **4 The uphill jump** | A rule, own commit | after you have played today's jump |
 | **5 Stages 1, 6, 7** | Each in its own theme, with its room made first | after the sample |
-| **6 Stages 3, 4, 8** | the same | waits |
-| **7 Stages 5, 9, 10** | the same, with the fall of Stage 5 and the red sky in Stage 10's water | waits |
+| **6 Stages 3, 4, 8** | the same | done 2027-01-02 |
+| **7 Stages 5, 9, 10** | the same, with the fall of Stage 5 and the red sky in Stage 10's water | done 2027-01-02 |
 
 After each step I stop, show before and after from the same spots, and wait for a yes. Nothing is committed before that. The sample is done when you have walked through it at noon, at sunset, at night and in rain.
 
@@ -106,6 +106,18 @@ The owner said yes on 2027-01-02 ([pictures](landscape-step6.jpg)). First the ne
 | 8 | 394 | 406 | 2.5 ms |
 
 Without animals and people. Phone settings: 60 pictures a second on all three. The natural sky was agreed for Stages 1, 2, 6 and 7 only, so these three keep their own.
+
+### After step 7 (Stages 5, 9 and 10), 2027-01-02
+
+The owner said yes on 2027-01-02 ([pictures](landscape-step7.jpg)).
+
+| Stage | Most calls in six views, before | After | Extra time at the bridge | Extra time at the fall |
+|---|---|---|---|---|
+| 5 | 406 | 396 | 1.1 to 2.7 ms | 2.9 ms |
+| 9 | 355 | 406 | 2.6 to 2.8 ms | 3.1 to 3.6 ms |
+| 10 | 379 | 398 | 1.7 to 3.4 ms | 2.9 to 3.2 ms, once 4.6 |
+
+The bridge was measured before the rock was made cheaper, the fall after. Without animals and people. Phone settings: 60 pictures a second on all three. They keep their own skies.
 
 ## What the code has already
 

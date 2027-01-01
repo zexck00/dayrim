@@ -352,12 +352,12 @@ export function lone(items,light){const T=items.filter(p=>p.t==='tree'&&!p.out),
    under the thick of a crown and off bushes and rocks. Drawing only: the rules never read these, but nobody walks through the map's own
    trees (own; src/pieces.js treesApart has already set them apart), so those are always here. r: the footprint radius. */
 /* Phase 10: the share of each kind of tree that shows its roots */
-const VLY_OLD=new Set(['vfir','vleaf','vcyp','vwil','vsnag','vroot']);// their oldest ones stand only where nobody walks
-const ROOTY={vwil:.6,vsnag:.5,vfir:.3,vleaf:.75,oak:.75,maple:.7,willow:.7,dead:.6,twist:.8,bloom:.5,pine:.35,fir:.3,ashen:.45,thorn:.5};
-const TREE_R={vfir:15,vleaf:22,vcyp:11,vwil:22,vsnag:14,vroot:22,oak:22,pine:18,willow:24,dead:17,shroom:24,cypress:12,maple:22,root:22,thorn:16,spire:15,birch:14,bloom:20,poplar:11,sapling:10,fir:14,twist:20,mangrove:21,stalk:13,crystal:15,ashen:15};
+const VLY_OLD=new Set(['vfir','vleaf','vcyp','vwil','vsnag','vroot','vcap','vthorn','vspire']);// their oldest ones stand only where nobody walks
+const ROOTY={vthorn:.5,vwil:.6,vsnag:.5,vfir:.3,vleaf:.75,oak:.75,maple:.7,willow:.7,dead:.6,twist:.8,bloom:.5,pine:.35,fir:.3,ashen:.45,thorn:.5};
+const TREE_R={vfir:15,vleaf:22,vcyp:11,vwil:22,vsnag:14,vroot:22,vcap:24,vthorn:18,vspire:14,oak:22,pine:18,willow:24,dead:17,shroom:24,cypress:12,maple:22,root:22,thorn:16,spire:15,birch:14,bloom:20,poplar:11,sapling:10,fir:14,twist:20,mangrove:21,stalk:13,crystal:15,ashen:15};
 const FOOT={varch:15,vboulder:15,vlog:13,bigleaf:9,shrub:11,bush:12,thicket:15,crag:12,rock:7,thornbush:10,stone:8,stump:8,mound:12,flowerbed:9,fernbed:12,leafpile:10,column:9,rubble:9,ivy:8,
   glowshroom:6,crystal:7,burrow:10,voidpool:13,lava:13,spike:7,bones:7,web:9,gear:7,mush:5,fern:6,flower:5,grass:4,bankgrass:4,bankfern:6,bankflower:5,bankmoss:7,rootarch:15,ruin:12};
-const KEEP=new Set(['vsedge','vscree','deck','rail','shore','cobble','log','reed','lily','bedstone','weed','roots']),SMALLP=new Set(['bankgrass','bankfern','bankflower','bankmoss','grass','fern','flower','mush']);
+const KEEP=new Set(['vsedge','vheath','vscree','deck','rail','shore','cobble','log','reed','lily','bedstone','weed','roots']),SMALLP=new Set(['bankgrass','bankfern','bankflower','bankmoss','grass','fern','flower','mush']);
 export const LAND_ROOM={tree:.8,bush:.85,small:.9,under:.6};
 export function declutter(items,th){const CELL=48,grid=new Map(),out=[],rad=p=>p.rr?p.rr*(p.sc||1):p.t==='tree'?(TREE_R[p.k]||TREE_R[th.tree]||20)*(p.sc||1):(FOOT[p.t]||7)*(p.sc&&p.t!=='grass'?Math.max(.6,p.sc):1);
   const rank=p=>p.t==='tree'?0:SMALLP.has(p.t)?2:1,list=items.filter(p=>!KEEP.has(p.t)).map(p=>({p,r:rad(p),k:rank(p)})).sort((a,b)=>a.k-b.k||(b.p.own||0)-(a.p.own||0)||b.r-a.r);
@@ -393,7 +393,7 @@ export function buildLand(st,th,light=false,pixel=false){
   const solid=landMaterial(new MeshLambertMaterial({vertexColors:true}),{sway:true,fade:true,rich:rich('plant'),thin:V?PLANT_THIN:undefined}),glow=landMaterial(new MeshBasicMaterial({vertexColors:true}),{sway:true,fade:true,lit:false}),still=landMaterial(new MeshLambertMaterial({vertexColors:true}),{fade:true,rich:rich('plant'),thin:V?PLANT_THIN:undefined});// still: plants so far off that their swaying does not show
   // Phase 6: the river's bridges, each built whole in its stage's kind (bridges.js)
   const L=shape.L,bridges=buildBridges(st,th,shape.field,{still,glow},[...(L.top||['#a29d90','#8a867a']),L.side[1]]);root.add(bridges);
-  const its=landItems(st,th,light,shape),items=createScatter(Object.assign({},th,{crag:shape.L.top||shape.L.side,bed:riverLook(th)}),light||pixel?its:its.concat(edgeItems(st,th,shape,{noise,smooth})),{solid,glow,still},{small:new Set(['bankgrass','bankflower','bankfern','bankmoss','grass','flower','lily','cobble','deck','bedstone','weed','roots','vscree','vsedge']),crowns:!!V});root.add(items);root.userData.crowns=items.userData.crowns;root.userData.vm=shape.vm;setKitDetail(false);
+  const its=landItems(st,th,light,shape),items=createScatter(Object.assign({},th,{crag:shape.L.top||shape.L.side,bed:riverLook(th)}),light||pixel?its:its.concat(edgeItems(st,th,shape,{noise,smooth})),{solid,glow,still},{small:new Set(['bankgrass','bankflower','bankfern','bankmoss','grass','flower','lily','cobble','deck','bedstone','weed','roots','vscree','vsedge','vheath']),crowns:!!V});root.add(items);root.userData.crowns=items.userData.crowns;root.userData.vm=shape.vm;setKitDetail(false);
   // Phase 9: the grass and flowers that go with the third-person camera (grass.js); world.js moves it every frame
   const grass=light||pixel?null:buildGrass(st,th,shape,land.userData.grid,pic,{noise,maskSmooth,smooth,meadowPatch});if(grass)root.add(grass);root.userData.grass=grass?grass.userData.update:null;root.userData.grassInfo=grass?grass.userData.info:null;
   // Phase 7: the fish in the clear water (fish.js); world.js moves them every frame

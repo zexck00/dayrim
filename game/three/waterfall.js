@@ -143,9 +143,9 @@ const MOTE_F=`varying float vA;uniform vec3 uCol;void main(){float r=length(gl_P
 /* Everything for st.fall, built with the land (land.js buildLand): field (the ground's heights), shape (landShape), th (the stage's look).
    update(o): world.js every frame; o.H: the drawing's height in pixels */
 export function buildFall(st,th,field,shape,light,mats){const F=st.fall,Z=caveZone(st);if(!F||!Z)return null;
-  const T=st.T,k3=shape.k3,L=shape.L,g=new Group(),C=F.cave,cx=Z.cx,S=light?T/3:T/5,yf=Z.front(S),WZ=field.water,c3=x=>new Color(x),q=light?.5:1,K=fallLook(th),v4=a=>a?new Vector4(...c3(a[0]).toArray(),a[1]):new Vector4(0,0,0,0),CV=K.cave||{};
+  const T=st.T,k3=shape.k3,L=shape.L,g=new Group(),C=F.cave,cx=Z.cx,S=light?T/3:T/5,yf=Z.front(S),WZ=field.water,c3=x=>new Color(x),q=light?.5:1,VF=(shape.V||{}).fall,K=VF?Object.assign({},fallLook(th),{shal:VF.shal,foam:VF.foam,back:VF.back}):fallLook(th)/* Z-354: the new land may have a fall of its own colours */,FG=VF&&VF.glow||th.fallGlow,v4=a=>a?new Vector4(...c3(a[0]).toArray(),a[1]):new Vector4(0,0,0,0),CV=K.cave||{};
   const bed=channelBed(k3,L.h,shape.cliffH,K),lipZ=bed+FALLS.chan.deep*k3,D=lipZ-WZ,hw=K.w*T,prof=fallPath(K,hw),out=prof.out,land=yf+out,wat=th.water;
-  const U={t:WXU.time,light:FALLU.light,sky:FALLU.sky,day:FALLU.day,tint:{value:v4(CV.tint)},back:{value:v4(K.back)},shal:{value:c3(K.shal||wat.shallow)},foam:{value:c3(K.foam||wat.fall||wat.foam||'#ffffff')},glow:{value:th.fallGlow?new Vector4(...c3(th.fallGlow[0]).toArray(),th.fallGlow[1]):new Vector4(0,0,0,0)},deep:{value:c3(wat.deep)},
+  const U={t:WXU.time,light:FALLU.light,sky:FALLU.sky,day:FALLU.day,tint:{value:v4(CV.tint)},back:{value:v4(K.back)},shal:{value:c3(K.shal||wat.shallow)},foam:{value:c3(K.foam||wat.fall||wat.foam||'#ffffff')},glow:{value:FG?new Vector4(...c3(FG[0]).toArray(),FG[1]):new Vector4(0,0,0,0)},deep:{value:c3(wat.deep)},
     mouth:{value:new Vector4(cx,yf+18,field.z(cx,yf-T)+FALLS.mouth*k3*.45,120)},H:{value:1080},wind:{value:WXU.wdir.value}};
   const add=(m,o)=>{m.renderOrder=o;m.frustumCulled=false;g.add(m);return m};
 

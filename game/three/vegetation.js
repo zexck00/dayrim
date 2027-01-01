@@ -192,7 +192,7 @@ const TREES={
       p.push(P(blob(r*(QL?1:.9),s+i,.16,2),c,x,y,z,{sy,sway:.15+u*.55,round:1,lit:-.08+.14*u}),...leaves(Math.round(r*2.6),r,x,y,z,[t.canopy[(i+1)%3],c],s+i*3,{flat:sy,size:r*.62,sway:.15+u*.55,low:-.9,lit:.02+.1*u}))}
     return p},
   /* Z-354 step 6: the willows of Stage 3, three ages: a leaning trunk, a low dome of leaves and curtains of thin hanging boughs of uneven length, some down to the grass */
-  vwil:(t,v)=>{const s=v*19+6,h=[44,30,13][v],R=[31,21,9.5][v],r0=[8,5,1.8][v],c=[mixc(t.canopy[0],'#33502a',.45),mixc(t.canopy[1],t.canopy[0],.4),mixc(t.canopy[0],t.grass[0],.3)],p=[P(trunkGeo(r0,r0*.6,h,{bend:[8,5,2][v],seed:s,flare:.9}),t.trunk,0,0,0,{sway:0})],a0=hs(s)*6,L=[[R*.55,0,h+R*.34,0]];
+  vwil:(t,v)=>{const s=v*19+6,h=[44,30,13][v],R=[31,21,9.5][v],r0=[8,5,1.8][v],c=t.foliage||[mixc(t.canopy[0],'#33502a',.45),mixc(t.canopy[1],t.canopy[0],.4),mixc(t.canopy[0],t.grass[0],.3)],p=[P(trunkGeo(r0,r0*.6,h,{bend:[8,5,2][v],seed:s,flare:.9}),t.trunk,0,0,0,{sway:0})],a0=hs(s)*6,L=[[R*.55,0,h+R*.34,0]];
     for(let i=0;i<[6,5,3][v];i++){const a=a0+i*6.283/[6,5,3][v],q=R*(.55+.2*hs(i,s));L.push([R*(.34+.14*hs(i,s+1)),Math.cos(a)*q,h+R*(.02+.2*hs(i,s+2)),Math.sin(a)*q]);if(v<2&&i%2===0)p.push(limb(r0*.44,r0*.16,q*1.1,t.trunk,0,h*.66,0,-Math.cos(a)*.85,Math.sin(a)*.85,{seed:s+i,sway:.1}))}
     p.push(...crown(Object.assign({},t,{canopy:c}),s,L,{sy:.82,wob:.25,sway:.7}));
     const n=QL>1?[14,11,7][v]:QL?[26,20,10][v]:[46,32,14][v];for(let i=0;i<n;i++){const a=i*2.39996+a0,q=R*(.62+.42*hs(i,s+5)),d=h*(.5+.5*hs(s,i+7));p.push(P(bladeGeo([5,4.2,2.4][v]*(QL?1.5:1),d,-R*.1,-a,.35),c[(i+v)%3],Math.cos(a)*q,h+R*.16-q*.1,Math.sin(a)*q,{rx:Math.PI,sway:1.3,lit:-.1+.16*hs(i,s+9)}))}
@@ -209,6 +209,26 @@ const TREES={
     for(let i=0;i<n;i++){const a=a0+i/n*6.283+hs(i,s)*.5,D=R*(.62+.34*hs(s,i)),pts=[[r0*.3,up*1.25],[D*.36,up*(1.05+.3*hs(i,s+1))],[D*.74,up*.62],[D,-3]].map(([d,y],k)=>{const b=a+.2*Math.sin(k*1.6+i);return V3(Math.cos(b)*d,y,Math.sin(b)*d)});p.push(P(rootGeo(pts,r0*(.42+.2*hs(i,s+2))),i%2?A:B,0,0,0,{sway:0,moss:mossOf(t,.9)}))}
     const L=[[R*.52,0,h+R*.34,0]],m=[6,5,3][v];for(let i=0;i<m;i++){const a=a0+i/m*6.283,q=R*(.52+.2*hs(i,s+4));L.push([R*(.36+.14*hs(i,s+5)),Math.cos(a)*q,h+R*(.02+.24*hs(i,s+6)),Math.sin(a)*q])}
     return p.concat(crown(Object.assign({},t,{canopy:c}),s,L,{sy:.58,wob:.28,sway:.35}))},
+  /* the giant mushrooms of Stage 5, three ages: a bent stem with a torn ring, a wide cap with pale gills under it and flat pale warts on it, and a small one at the foot of the old ones */
+  vcap:(t,v)=>{const s=v*31+5,H=[64,42,17][v],R=[33,22,9][v],r0=[8,5.4,2.2][v],b=[8,5,1.5][v],a=hs(s,5)*6.28,A=t.trunk,cap=(x,y,z,R,c,k,n)=>{const h=R*[.56,.64,.95][v],o={sway:.15,rz:-Math.cos(a)*.1,rx:Math.sin(a)*.1};const q=[P(capGeo(R,h,k,.06),c,x,y,z,Object.assign({round:1},o)),P(cyl(R*.94,R*.3,R*.17,QL?10:18),mixc(A,'#b89a70',.35),x,y-R*.06,z,o)];
+      if(!QL)for(let i=0;i<n;i++){const e=i*2.39996+k,u=.18+.72*Math.sqrt((i+.5)/n),f=Math.sqrt(Math.max(0,1-u*u));q.push(P(blob(R*(.05+.055*hs(i,k)),i,.12,1),'#efe4c8',x+Math.cos(e)*R*u-Math.cos(a)*h*f*-.1,y+h*f*.97,z+Math.sin(e)*R*u,{sy:.42,sway:.15}))}return q},
+      X=Math.cos(a)*b,Z=Math.sin(a)*b,C=[mixc(t.canopy[0],'#7a5a60',.35),mixc(t.canopy[1],'#8a4a34',.3),mixc(t.canopy[2],'#c8983c',.3)],p=[P(trunkGeo(r0,r0*.62,H,{bark:0,bend:b,seed:s,flare:.7,seg:10}),A,0,0,0,{sway:0,moss:mossOf(t,.9)}),...cap(X,H-R*.06,Z,R,C[v],s,11)];
+    if(v<2){p.push(P(skirtGeo(r0*1.35,r0*.8,s),mixc(A,'#fff4dc',.3),X*.55,H*.68,Z*.55,{sway:.05}));const e=a+2.3,d=r0*2.1;p.push(P(trunkGeo(r0*.3,r0*.2,H*.26,{bark:0,bend:1.5,seed:s+2,flare:.5}),A,Math.cos(e)*d,0,Math.sin(e)*d,{sway:0}),...cap(Math.cos(e)*d+1,H*.25,Math.sin(e)*d,R*.26,C[(v+1)%3],s+4,4))}
+    return p},
+  /* the thorn trees of Stage 9, three ages: a trunk that winds, boughs that arch out and down, thorns along them and a few flat ragged pads of violet leaves */
+  vthorn:(t,v)=>{const s=v*37+3,H=[50,33,14][v],r0=[6.4,4.2,1.7][v],B=mixc(t.trunk,'#0d0b14',.35),T=mixc(t.trunk,'#a79ab0',.3),c=[mixc(t.canopy[0],'#3c3048',.4),mixc(t.canopy[1],'#5a4a6c',.55),mixc(t.canopy[2],'#3a3044',.35)],n=QL>1?3:[7,5,3][v],a0=hs(s)*6,L=[],p=[P(trunkGeo(r0,r0*.42,H*.72,{bend:[9,6,2][v],seed:s,flare:1}),t.trunk,0,0,0,{sway:0})],b=hs(s,5)*6.28,X=Math.cos(b)*[9,6,2][v],Z=Math.sin(b)*[9,6,2][v];
+    for(let i=0;i<n;i++){const a=a0+i*2.4,u=.45+.55*i/n,y=H*.72*u,D=H*(.56-.2*u)*(.8+.4*hs(i,s)),x0=X*u*u,z0=Z*u*u,ca=Math.cos(a),sa=Math.sin(a),up=H*(.24+.14*hs(s,i));
+      p.push(P(rootGeo([V3(x0,y,z0),V3(x0+ca*D*.35,y+up*.8,z0+sa*D*.35),V3(x0+ca*D*.75,y+up,z0+sa*D*.75),V3(x0+ca*D*1.12,y+up*.62,z0+sa*D*1.12)],r0*(.46-.2*u)),i%2?B:t.trunk,0,0,0,{sway:.1}));
+      if(i%3!==2)L.push([H*(.15+.06*hs(i,s+2)),x0+ca*D*.72,y+up*1.05,z0+sa*D*.72]);
+      if(!QL)for(let k=0;k<3;k++){const f=.3+.3*k,w=k%2?1:-1;p.push(P(cone(r0*.14,r0*1.1,4),T,x0+ca*D*f-sa*w*r0*.3,y+up*Math.sin(Math.min(1,f*1.25)*1.57)+r0*.3,z0+sa*D*f+ca*w*r0*.3,{rx:ca*w*.8,rz:sa*w*.8,sway:.1}))}}
+    if(!QL&&v<2)for(let i=0;i<7;i++){const a=i*2.4+1,y=H*(.1+.08*i);p.push(P(cone(r0*.16,r0*1.2,4),T,Math.cos(a)*r0*.85+X*(y/H)**2,y,Math.sin(a)*r0*.85+Z*(y/H)**2,{rz:-Math.cos(a)*1.25,rx:Math.sin(a)*1.25,sway:0}))}
+    return p.concat(crown(Object.assign({},t,{canopy:c}),s,L,{sy:.34,wob:.3,sway:.35}))},
+  /* the spires of Stage 10, three ages: shards of black rock with flat faces that lean on each other, each broken off at the top. Nothing on them shines */
+  vspire:(t,v)=>{const s=v*41+7,H=[98,60,23][v],r0=[12.5,9,4.6][v],C=['#37303a','#2a242c','#443c46'],sh=(r,h,x,z,rz,rx,k)=>{const N=QL?5:6,pos=[],ring=u=>Array.from({length:N},(_,i)=>{const a=(i+.5*hs(k,i))/N*6.283,q=r*(1-u*.86)*(.72+.5*hs(i,k))*(u>.3&&u<.5?.94+.16*hs(i,k+1):1);return[Math.cos(a)*q+Math.sin(u*2.4+k)*r*.3*u,h*u*(u>.9?.86+.22*hs(i,k+2):1),Math.sin(a)*q]}),R=(QL?[0,.5,1]:[0,.22,.5,.78,1]).map(ring);
+      for(let j=0;j<R.length-1;j++)for(let i=0;i<N;i++){const a=R[j][i],b=R[j][(i+1)%N],c=R[j+1][(i+1)%N],d=R[j+1][i];if((i+j)%2)pos.push(...a,...c,...b,...a,...d,...c);else pos.push(...a,...d,...b,...b,...d,...c)}
+      const m=R[R.length-1],q=[0,1,2].map(e=>m.reduce((z,w)=>z+w[e],0)/N);q[1]+=h*.04;for(let i=0;i<N;i++)pos.push(...m[i],...q,...m[(i+1)%N]);const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(pos,3));g.computeVertexNormals();return P(g,C[k%3],x,-2,z,{rz,rx,sway:0,lit:.1*(hs(k,3)-.5)})},p=[sh(r0,H,0,0,.05,-.04,s)],n=QL>1?2:[5,4,2][v];
+    for(let i=0;i<n;i++){const a=i*2.1+s,d=r0*(.85+.35*hs(i,s)),f=.3+.34*hs(s,i);p.push(sh(r0*(.42+.24*hs(i,s+1)),H*f,Math.cos(a)*d,Math.sin(a)*d,-Math.cos(a)*(.16+.2*hs(i,s+3)),Math.sin(a)*(.16+.2*hs(i,s+3)),s+i+1))}
+    if(!QL)for(let i=0;i<4;i++){const a=i*1.7+s;p.push(P(chipGeo(r0*(.2+.12*hs(i,s)),i+s,1),C[i%3],Math.cos(a)*r0*1.5,0,Math.sin(a)*r0*1.5,{sway:0}))}return p},
   fir:(t,v)=>{const p=[P(trunkGeo(3.2,1,74,{bend:.8,seed:v+2}),t.trunk,0,0,0,{sway:0})],b=16+v*4;for(let i=0;i<3;i++){const a=i*2.1+v*1.3;p.push(limb(.6,.2,5,t.trunk,Math.cos(a)*1.3,8+i*(b-10)/3,Math.sin(a)*1.3,-Math.cos(a)*1.2,Math.sin(a)*1.2,{sway:0,seed:i+3}))}
     for(let i=0;i<8;i++){const u=i/7;p.push(P(skirtGeo(13-u*10,12-u*3,v*7+i),t.canopy[(v+i)%3],0,b+i*(71-b)/8,0,{sway:.3+u*.6,ry:i*1.1,lit:-.1+u*.16}))}
     p.push(P(cone(1.6,9,5),t.canopy[v],0,78,0,{sway:1}));return p},
@@ -219,7 +239,7 @@ const TREES={
   // mangrove: a crown held up on arched stilt roots
   mangrove:(t,v)=>{const p=[P(trunkGeo(3.4,2.2,26,{bend:2,seed:v,flare:0}),t.trunk,0,8,0,{sway:0})];
     for(let i=0;i<7;i++){const a=i/7*6.283+hs(v)*2,R=8+3*hs(i,v);p.push(P(new TorusGeometry(R,1.1,4,Math.max(4,7-QL*3),Math.PI/2),t.trunk,0,0,0,{rz:Math.PI/2,ry:a,sway:0}))}
-    return p.concat(crown(t,v,[[15,0,40,0],[10,-11,35,5],[10,11,36,-5],[9,2,46,-6]],{sy:.7,wob:.16}))},
+    return p.concat(crown(t.foliage?Object.assign({},t,{canopy:t.foliage}):t,v,[[15,0,40,0],[10,-11,35,5],[10,11,36,-5],[9,2,46,-6]],{sy:.7,wob:.16}))},
   // stalk: a tall thin fungus with stacked caps and glowing gills
   stalk:(t,v)=>{const a=hs(v+4,5)*6.28,p=[P(trunkGeo(2.6,1.8,48,{bark:0,bend:6,seed:v+4,flare:.6}),t.trunk,0,0,0,{sway:.1})];
     for(let i=0;i<3;i++){const y=22+i*12,b=6*(y/48)**2,r=12-i*3.2,sw=.2+i*.15;p.push(P(capGeo(r,r*.55,v+i),t.canopy[(v+i)%3],Math.cos(a)*b,y,Math.sin(a)*b,{sway:sw,round:1}),P(cyl(r*.85,r*.6,1.2,10),t.glow,Math.cos(a)*b,y-.4,Math.sin(a)*b,{glow:true,sway:sw}))}return p},
@@ -266,6 +286,8 @@ const WOOD='#a67c4e',WOOD_L='#c69c66',WOOD_D='#7c5836';
 const EXTRAS={
   // Z-354 step 6: a low tuft of sedge with two brown heads for the belts along the water, and a giant root that arches out of the hill (Stage 8)
   vsedge:(t,v)=>[...Array.from({length:QL?5:9},(_,i)=>{const a=i*2.4+v,q=1+4.4*Math.sqrt(i/9);return P(bladeGeo(1.5,7+3*hs(i,v),3.4*hs(v,i)+.8,a,.5),mixc(t.grass[i%2],t.canopy[(v+i)%3],.55),Math.cos(a)*q,0,Math.sin(a)*q,{short:1,lit:.08*(hs(i,v+3)-.5)})}),...(v?[0,1].flatMap(i=>[P(cyl(.22,.3,8.4,3),t.grass[0],i*4-2,4.2,i*3-1,{short:1}),P(blob(.85,i,0,0),'#6a4c34',i*4-2,8.6,i*3-1,{sy:1.8,short:1})]):[])],
+  // heather: a low cushion of thin stems with small violet bells, no higher than a knee
+  vheath:(t,v)=>{const c=[mixc(t.canopy[1],'#a070b0',.4),mixc(t.canopy[0],'#c088c0',.4),mixc(t.canopy[1],'#e0b0d8',.35)],g=mixc(t.shrub[0],'#5a6448',.5);return Array.from({length:QL?5:13},(_,i)=>{const a=i*2.4+v,q=1.9*Math.sqrt(i),h=4.6+2.6*hs(i,v)-q*.3,X=Math.cos(a)*q,Z=Math.sin(a)*q,o={short:1,sway:.5};return QL?[P(bladeGeo(2.6,h+1.5,1.4,a,.5),c[(i+v)%3],X,0,Z,{short:1})]:[P(bladeGeo(1,h,.9,a,.5),g,X,0,Z,{short:1}),P(blob(1.15,i,.2,1),c[(i+v)%3],X+Math.cos(a)*.8,h*.86,Z+Math.sin(a)*.8,Object.assign({sy:1.5},o))]}).flat()},
   varch:(t,v)=>{const A=t.trunk,B=mixc(A,mossOf(t)[0],.4),o={sway:0,moss:mossOf(t,1.1)},n=[3,2,4][v];return Array.from({length:n},(_,i)=>{const a=i*1.9+v,D=26+16*hs(i,v+1),h=(i?15:26)+12*hs(v,i+2),c=Math.cos(a),s=Math.sin(a),x=-c*D*.5+(hs(i,v)-.5)*12,z=-s*D*.5+(hs(v,i)-.5)*12,k=8*(hs(i,v+5)-.5);return P(rootGeo([V3(x,-5,z),V3(x+c*D*.16-s*k,h*.8,z+s*D*.16+c*k),V3(x+c*D*.55,h,z+s*D*.55),V3(x+c*D+s*k,h*.35,z+s*D-c*k),V3(x+c*D*1.25,-6,z+s*D*1.25)],i?3.4:5),i%2?B:A,0,0,0,o)})},
   // Z-354: what broke off the rock: big blocks at its foot with smaller ones against them, and a spread of small stones
   vboulder:(t,v)=>{const c=stoneOf(t,['#98958c','#86847e','#a39e90'][v]),m=mossOf(t,1.1),o={sway:0,moss:m};return[P(chipGeo(20,v*7+1),c,0,6,0,Object.assign({sy:.8+.18*v,sz:.82,ry:v},o)),P(chipGeo(9.5,v*7+2,1),c,17,2.4,8,Object.assign({sy:.8,lit:.05},o)),P(chipGeo(6,v*7+3,1),c,-16,1.4,9,Object.assign({sy:.75,lit:-.07},o)),P(chipGeo(4,v*7+4,1),c,5,1,18,Object.assign({sy:.8},o))]},
@@ -359,7 +381,7 @@ const builderOf=(th,t,v,k)=>t==='tree'?()=>TREES[TREES[k]?k:th.tree](th,v):t==='
    That view turns with every move of the mouse, so there the list is made from map squares of CELL units (lod.fx, fy, rx, ry: ahead and to the
    right; tx: how wide the view opens; max: how far): a square out of view is passed over whole, and nothing is created on the way
    (2026-12-13: one refresh took 3 to 8 ms, at every tenth of a turn). Items with out:1 lie past the map's edge and show only there; they come last. */
-const THIN=new Set(['bankgrass','bankfern','bankflower','bankmoss','grass','flower','fern','mush','lily','rock','cobble','reed','shore','leafpile','bones','bedstone','weed','bigleaf','roots','vscree','vsedge']);
+const THIN=new Set(['bankgrass','bankfern','bankflower','bankmoss','grass','flower','fern','mush','lily','rock','cobble','reed','shore','leafpile','bones','bedstone','weed','bigleaf','roots','vscree','vsedge','vheath']);
 /* Far cards (GRAPHIC_UP_PLAN Phase 2, 2026-12-17): past lod.card a tree is a flat picture of itself that turns to face the camera.
    CARD.make(b) is set by the world (world.js), which has the renderer to draw the pictures: it gets a kind's full shape (b.ims) and
    returns an instanced card mesh, or null. Without it (the node checks, and before the world is up) trees stay shapes. */

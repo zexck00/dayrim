@@ -30,8 +30,8 @@ const gfxNext=()=>setGfx(FX3.failed?'classic':GFX_MODES[(GFX_MODES.indexOf(FX3.e
 const coarseMQ=window.matchMedia?matchMedia('(pointer:coarse)'):null,coarsePointer=()=>!!(coarseMQ&&coarseMQ.matches);
 let voxFxSaved=store.get('dayrim-voxfx')==='enhanced';
 const voxFx=()=>voxFxSaved&&!coarsePointer()?'enhanced':'standard';
-/* Z-354: the new rock, ground and woods of Voxel (three/rich.js; Stages 1 to 4 and 6 to 8 so far: VLY_ST), on unless it is switched off in Settings. DAYRIM_GFX.vly={...} tries other values */
-const VLY_ST=new Set([1,2,3,4,6,7,8]);let newLand=store.get('dayrim-newland')!=='0';
+/* Z-354: the new rock, ground and woods of Voxel (three/rich.js; all ten stages since step 7: VLY_ST), on unless it is switched off in Settings. DAYRIM_GFX.vly={...} tries other values */
+const VLY_ST=new Set([1,2,3,4,5,6,7,8,9,10]);let newLand=store.get('dayrim-newland')!=='0';
 function setNewLand(on){newLand=!!on;store.set('dayrim-newland',on?'1':'0');W3.w=null;W3.mk=0}
 function setVoxFx(v){voxFxSaved=v==='enhanced';store.set('dayrim-voxfx',voxFxSaved?'enhanced':'')}
 const hybridRays=()=>W3.opts.ray!==undefined?!!W3.opts.ray:voxFx()==='enhanced'&&!(VSV.on&&VX_SPD.noRay);
