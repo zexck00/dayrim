@@ -1111,7 +1111,7 @@ function objStep(dt){const o=G.obj;if(!o||o.done||G.story)return;const st=o.step
 /* The wounded scout the Stage 1 objective asks for: a falconer sitting by a signal camp (campX, campY), always at the same place, with the
    falcon circling overhead until they are helped. Revived only by a player holding F beside them; then they stay at the camp and salute. */
 function spawnScout(){const o=fixedSpots(9,()=>randomOpen(760,1500)||randomOpen(0,2200))||dryNear(G.safe.x+140,G.safe.y+40);const hp=40*stageScale(G.stage),c={name:'Scout',x:o.x,y:o.y,r:9,dx:0,dy:1,t:0,walk:0,quip:null,qt:0,sp:0,hp,maxHp:hp,scare:0,kx:0,ky:0,flash:0,wounded:true,reviveT:0,art:'Falconer',campX:o.x,campY:o.y};G.npcs.push(c);G.banner={t:3.2,a:'A scout is down',b:'Look for the circling falcon and the green smoke, then hold F or Revive'};return c}
-function enterStage(n,keepKills){wolvesLeave();for(const q of G.players){q.pin=null;q.bzk=0;q.arrow=q.aq=null;q.abil=null;q.abilCast=null;q.kl=null;q.ashT=0;q.dive=null;q.rw=q.rwT=q.mg=0;q.beam=null;q.burst=null;q.flurry=null;q.lungeT=0;q.chg=0;q.holdT=0;q.jumpT=0;q.jumpP=0;q.lz=q.lv=q.slam=q.landT=q.stepT=q.fz=q.cl=q.pk=q.slp=q.sit=0;q.csT=undefined;q.blow=null}
+function enterStage(n,keepKills){wolvesLeave();for(const q of G.players){q.pin=null;q.bzk=0;q.arrow=q.aq=null;q.abil=null;HOST.delete(q);STUNG.delete(q);q.weakT=0;q.abilCast=null;q.kl=null;q.ashT=0;q.dive=null;q.rw=q.rwT=q.mg=0;q.beam=null;q.burst=null;q.flurry=null;q.lungeT=0;q.chg=0;q.holdT=0;q.jumpT=0;q.jumpP=0;q.lz=q.lv=q.slam=q.landT=q.stepT=q.fz=q.cl=q.pk=q.slp=q.sit=0;q.csT=undefined;q.blow=null}
   const kept=keepKills?G.killsStage:0;
   G.stage=n;G.seed=stagePlan(n).seed;if(G.story)setMapSize(STORY_MW,STORY_MH);else setMapSize(STAGE_MW,STAGE_MH);G.w=G.story?storyMap(G.story.ci):stageMap(n,G.seed);G.enemies=[];G.shots=[];G.loot=[];G.fx=[];G.texts=[];G.npcs=[];G.fauna=[];G.props=[];G.shadeUp=false;G.shadeDone=false;G.boss=null;G.arena=null;G.flesh=null;G.tide=0;G.tideT=0;G.valeT=VALE.first;G.chain={n:0,t:0,tier:null};G.link=null;G.killsStage=kept;G.spawnT=0;G.clearPending=0;G.hopeMax=G.mp?Math.max(3,partyScale().hope):0;G.hopeSpent=0;G.hope=G.hopeMax;
   const st=STAGES[n-1];G.hour=st.h;G.wx=wxStageRoll();G.wxN=wxNight(G.hour);G.wxT=0;placeInStage(n);sideInit();fixedSpots(2,springInit);
@@ -1148,7 +1148,7 @@ function nearestPlayer(o,human,low,need){let b=null,bd=Infinity;for(const q of a
 const ownerOf=s=>G.players.find(q=>q.id===s.pid)||G.players[0];
 function shareXp(x){const me=G.p;for(const q of G.players){if(q.ai)continue;G.p=q;gainXp(x)}G.p=me}
 /* whatever p was in the middle of ends: when they go down, and in versus.js when they are knocked out */
-function downClear(p){kitForget(p);p.bldT=0;p.ashT=0;p.kl=null;p.bzk=0;p.hol=p.holT=p.holQ=0;p.cop=null;p.abil=null;p.abilCast=null;p.dive=null;p.mg=0;abilFoe.delete(p);shotHits.delete(p);if(p.rw>0)wolfOff(p);/* the ability ends with them, still in the hand or running (owner 2026-12-26: "if a character falls ... everything goes back to normal") */p.arrow=p.aq=null;if(hellOn(p))gunDrop(p,true);if(bowOn(p))bowDrop(p,true);p.beam=null;p.burst=null;p.flurry=null;p.lungeT=0;p.chg=0;p.holdT=0;if(p.carry&&(p.carry.kind==='canister'||p.carry.kind==='lantern')){p.carry.by=0;p.carry=null}p.ult=null;p.mv=null;p.guard=false;p.combo=0;p.comboT=0;p.comboTier=null;p.dashT=0;p.reviveHold=0;p.reviveTarget=0;p.reviveProgress=0;p.breakReady=0;p.tauntGuard=0;p.mendT=0;p.moving=false}
+function downClear(p){kitForget(p);p.bldT=0;p.weakT=0;p.ashT=0;p.kl=null;p.bzk=0;p.hol=p.holT=p.holQ=0;p.cop=null;p.abil=null;p.abilCast=null;p.dive=null;p.mg=0;abilFoe.delete(p);shotHits.delete(p);if(p.rw>0)wolfOff(p);/* the ability ends with them, still in the hand or running (owner 2026-12-26: "if a character falls ... everything goes back to normal") */p.arrow=p.aq=null;if(hellOn(p))gunDrop(p,true);if(bowOn(p))bowDrop(p,true);p.beam=null;p.burst=null;p.flurry=null;p.lungeT=0;p.chg=0;p.holdT=0;if(p.carry&&(p.carry.kind==='canister'||p.carry.kind==='lantern')){p.carry.by=0;p.carry=null}p.ult=null;p.mv=null;p.guard=false;p.combo=0;p.comboT=0;p.comboTier=null;p.dashT=0;p.reviveHold=0;p.reviveTarget=0;p.reviveProgress=0;p.breakReady=0;p.tauntGuard=0;p.mendT=0;p.moving=false}
 function playerDown(p,wind=false){downClear(p);sfx('downed');cue(p,'downed');p.windDown=wind;p.downCount=G.t-p.lastDown<=60?p.downCount+1:0;p.lastDown=G.t;p.deadT=wind?3:p.ai?AI_MATE.up:Math.max(8,20-p.downCount*5);p.respawnT=0;bleed(p.x,p.y-20,rnd(-1,1),rnd(-1,1),wind?8:16);burst(p.x,p.y-20,'#f0805c',wind?10:24,200);addLog(wind?'Second Wind: getting up in 3 seconds.':'You are down. An ally can revive you.')}
 function revive(p){sfx('revive_done');p.deadT=0;p.respawnT=0;p.hp=p.s.maxHp*.35;p.inv=1.5;p.moving=false;burst(p.x,p.y-20,'#6fdca0',18,120)}
 function respawn(p){p.deadT=0;p.respawnT=0;{const to=homeSpot(p);p.x=to.x;p.y=to.y;p.fz=p.cl=p.lz=p.lv=p.pk=p.slp=p.sit=0}fillUp(p);p.inv=2;p.fastT=p.magicT=0;if(G.pvp)pvpStock(p)}
@@ -1718,7 +1718,7 @@ function gainXp(x){const p=G.p;p.xp+=x;let up=false;
   while(p.xp>=xpNeed(p.lvl)){p.xp-=xpNeed(p.lvl);p.lvl++;p.sp++;up=true}
   if(up){const was=p.s;if(!G.swarm)achievementCheck(p);recalc();fillUp(p);const more=k=>Math.max(0,Math.round(p.s[k])-Math.round(was[k]||0));sfxMe(p,'level');burst(p.x,p.y-20,'#e8c95c',28,220);text(p.x,p.y-74,'Level '+p.lvl,'#e8c95c',true);addLog('Level '+p.lvl+': life +'+more('maxHp')+', mana +'+more('maxMana')+', stamina +'+more('maxStam')+'. Skill point earned (press T).');writeSave();if(!p.ai)aiLevel()}}
 function hurtPlayer(d){
-  const p=G.p;if(G.mode!=='play'||p.respawnT>0||p.inv>0||p.fz>0||homeTowerSafe(p)||FOE_TURN&&duelBars(FOE_TURN,p))return;if(p.deadT>0){if(!p.ai)p.deadT=Math.max(.001,p.deadT-3);p.inv=.4;return;}if(perkStops(p))return;let ar=p.s.armor*(1-Math.min(90,(p.rust||0)+(p.fieldRust||0))/100)+(p.guard?guardArmor(p):0),red=ar/(ar+60),v=d*(1-red)*abilGuard(p)*(EARS?KITNUM.Illusionist.rabbit.boss:1)*(p.ironT>0?1-LOOT_BUFF.iron:1)*(auraHas(p,'bruiser')?.92:1)*(p.tauntGuard>0?.7:1)*perkCut(p);{const left=tankSoak(p,v);if(left<=0){p.inv=.4;return}if(left<v){v=left}}if(p.guard)burst(p.x+Math.cos(p.face)*18,p.y-24,'#8fd0ff',7,120);p.hp-=v;p.inv=.4;beaconHit(p);p.hitT=.18;quake(5);cue(p,p.guard?'block':'hurt','hurt');
+  const p=G.p;if(G.mode!=='play'||p.respawnT>0||p.inv>0||p.fz>0||homeTowerSafe(p)||FOE_TURN&&duelBars(FOE_TURN,p))return;if(p.deadT>0){if(!p.ai)p.deadT=Math.max(.001,p.deadT-3);p.inv=.4;return;}if(perkStops(p))return;let ar=p.s.armor*(1-Math.min(90,(p.rust||0)+(p.fieldRust||0))/100)+(p.guard?guardArmor(p):0),red=ar/(ar+60),v=d*(1-red)*abilGuard(p)*EARS*(p.ironT>0?1-LOOT_BUFF.iron:1)*(auraHas(p,'bruiser')?.92:1)*(p.tauntGuard>0?.7:1)*perkCut(p);{const left=tankSoak(p,v);if(left<=0){p.inv=.4;return}if(left<v){v=left}}if(p.guard)burst(p.x+Math.cos(p.face)*18,p.y-24,'#8fd0ff',7,120);p.hp-=v;p.inv=.4;beaconHit(p);p.hitT=.18;quake(5);cue(p,p.guard?'block':'hurt','hurt');
   text(p.x,p.y-72,'-'+Math.round(v),'#ff6a5f');burst(p.x,p.y-20,'#f0805c',8);if(!p.guard)bleed(p.x,p.y-24,rnd(-1,1),rnd(-1,1),clamp(Math.round(v/Math.max(1,p.s.maxHp)*60),3,22));
   lifeOut(p)}
 /* out of life: down, a second wind, or the end of the run */
@@ -1825,14 +1825,14 @@ const KIT_LOOK={
  Prodigy:{u:[['ring',220,'s'],['dome',110,'s']],ur:['throw',.7,220,'s']},
  Sage:{f:[['rune',160,'s'],['summon',90,'s']],u:[['rune',300,'s'],['pillar',90,'s']]},
  Patriot:{f:[['ring',90,'a']],fr:['throw',.5,90,'a'],u:[['tornado',120,'l']],ur:['throw',.6,90,'l']},
- Phantom:{f:[['ring',80,'s']],u:[['field',260,'s']],ur:['slow',2.5,300,'s']},
+ Phantom:{u:[['field',260,'s']],ur:['slow',2.5,300,'s']},
  Pyromancer:{f:[['rune',120,'a']],u:[['rune',300,'s'],['pillar',120,'s'],['dome',260,'s'],['ring',340,'s']],ur:['panic',1,300,'s']},
  Chronomancer:{f:[['rune',200,'s']],u:[['rune',300,'s']],ur:['freeze',1,300,'s']},
  Beastmaster:{u:[['summon',120,'s'],['ring',260,'s']],ur:['push',360,260,'s']},
  Voidwalker:{u:[['tornado',200,'s']],ur:['throw',.7,300,'s']},
  Exorcist:{f:[['ring',160,'s']],u:[['rune',300,'s'],['pillar',50,'e']]},
  'Gravity Mage':{u:[['tornado',200,'s']],ur:['throw',.9,300,'s']},
- Druid:{f:[['field',120,'a'],['ring',130,'a']],fr:['throw',.3,130,'a'],u:[['rune',260,'s'],['field',260,'s']],ur:['stun',.8,300,'s']},
+ Druid:{u:[['rune',260,'s'],['field',260,'s']],ur:['stun',.8,300,'s']},
  Cyborg:{f:[['ring',280,'s'],['ring',170,'s']],fr:['throw',.6,280,'s'],u:[['dome',260,'s'],['chain',300,'c']]},
  Illusionist:{f:[['ring',110,'s']],u:[['ice',34,'e']]},
  Necromancer:{f:[['ring',150,'s']],u:[['rune',300,'s']],ur:['stun',.8,300,'s']},
@@ -1848,7 +1848,7 @@ const KIT_LOOK={
  'Gravity Weaver':{u:[['ring',260,'s'],['dome',200,'s']],ur:['stun',.5,260,'s']},
  'Mecha Tyrant':{f:[['ring',90,'s']],u:[['rune',40,'e'],['meteor',50,'e']]},
  'Chrono Thief':{u:[['rune',260,'s']],ur:['freeze',.8,260,'s']},
- 'Swarm Queen':{f:[['tornado',90,'a']],fr:['throw',.4,120,'a'],u:[['tornado',220,'s']],ur:['throw',.5,300,'s']},
+ 'Swarm Queen':{u:[['tornado',220,'s']],ur:['throw',.5,300,'s']},
  'Ice Archmage':{u:[['ring',300,'s'],['ice',34,'e']],ur:['freeze',1.5,300,'s']},
  'Deep Siren':{f:[['ring',150,'s']],u:[['ring',320,'s']],ur:['push',400,320,'s']},
  'Ash Shaman':{f:[['ring',150,'s']],u:[['tornado',200,'s'],['field',240,'s']],ur:['panic',1,260,'s']},
@@ -1887,6 +1887,7 @@ function keepClick(p){if(!p.pov){p.atkBuf=CLICK_KEEP;return}p.atkQ=Math.min(p.cs
 function keptClicks(p,dt){if(!(p.atkBuf>0)){p.atkQ=0;return}p.atkBuf-=dt;if(p.cd.slash>0)return;p.atkQ=Math.max(0,(p.atkQ||0)-1);p.atkBuf=p.pov&&p.atkQ?1.2:0;doAttack()}
 function chargeStep(p,held,dt){if(!held&&!p.chg)p.gAura=0;
   if(riding(p)){p.boost=held?1:0;p.holdT=0;p.chg=0;p.chgTier=0;return}p.boost=0;
+  if(beesOn(p)||treeOn(p)){if(treeOn(p)&&held&&!(p.cd.slash>0||p.stunT>0||p.guard||p.ult||p.webT>0||p.carry))treeSwing(p);p.holdT=0;p.chg=0;p.chgTier=0;p.gAura=0;return}/* the branches swing for as long as the button is down; bees have no hands */
   if(!held)p.rwH=0;else if(p.rwH){p.chg=0;p.chgTier=0;return}/* he has just jumped on the wolf, or she has raised a friend: nothing more until the button is let go */
   if(held&&p.holdT>=.3&&!(p.stunT>0||p.guard||p.ult||p.webT>0||hellOn(p)||bowOn(p))){const w=rideReady(p);if(w){p.rwH=1;p.holdT=p.chg=p.chgTier=p.gAura=0;mountWolf(p,w);return}}
   if(held&&abilBuff(p,'lantern')&&p.holdT>=KITNUM['Soul Stealer'].lantern.raise.hold&&!(p.stunT>0||p.guard||p.ult||p.webT>0)){const q=fallenBy(p);if(q){p.rwH=1;p.holdT=p.chg=p.chgTier=p.gAura=0;soulRaise(p,q);return}}
@@ -1970,7 +1971,8 @@ const SIG={
  'Gravity Mage':(K=>({hit:K.hit,tier:[1,...K.held]}))(KITNUM['Gravity Mage']),'Gravity Weaver':(K=>({hit:K.hit,tier:[1,...K.held]}))(KITNUM['Gravity Weaver']),
  'Ice Archmage':(K=>({hit:K.hit,tier:[1,...K.held]}))(KITNUM['Ice Archmage']),'Demon Knight':(K=>({hit:K.hit,tier:[1,...K.held]}))(KITNUM['Demon Knight']),
  Prodigy:(K=>({hit:K.hit,tier:[1,...K.held]}))(KITNUM.Prodigy),'Blood Reaper':(K=>({hit:K.hit,tier:[1,...K.held]}))(KITNUM['Blood Reaper']),
- 'Chrono Thief':(K=>({hit:K.hit,tier:[1,...K.held]}))(KITNUM['Chrono Thief']),'Soul Stealer':(K=>({hit:K.hit,tier:[1,...K.held]}))(KITNUM['Soul Stealer'])
+ 'Chrono Thief':(K=>({hit:K.hit,tier:[1,...K.held]}))(KITNUM['Chrono Thief']),'Soul Stealer':(K=>({hit:K.hit,tier:[1,...K.held]}))(KITNUM['Soul Stealer']),
+ Druid:(K=>({hit:K.hit,tier:[1,...K.held]}))(KITNUM.Druid),'Swarm Queen':(K=>({hit:K.hit,tier:[1,...K.held]}))(KITNUM['Swarm Queen']),Phantom:(K=>({hit:K.hit,tier:[1,...K.held]}))(KITNUM.Phantom)
 };
 /* ---------- Detective and Ranger ----------
    Both: basic shots hit +1 and push back. Keep firing for 2 seconds and attack speed goes +2 until you stop (a pause of
@@ -2051,7 +2053,7 @@ function invCharge(p,tier,k){const S=SIG.Inventor,t=Math.max(1,tier||1);if(t>=3)
   for(let i=n0;i<G.shots.length;i++){const s=G.shots[i];if(s.from==='p'){s.kb=Math.max(s.kb||0,S.tierKb[t]);s.slowS=S.tierSlow[t];s.stag=1}}}
 /* the Cyborg ally: a summoned teammate run by the AI, following its Inventor, with +1 on all his stats */
 let summonSeq=1e6;// far above the numbers the server gives its players
-function summonAlly(p){const S=SIG.Inventor.ally;G.players=G.players.filter(q=>!(q.summon&&q.owner===(p.id||1)));const q=freshPlayer(S.char);q.id=summonSeq++;q.ai=1;q.summon=1;q.owner=p.id||1;q.summonT=S.dur;q.pname=label(S.char)+' (ally)';
+function summonAlly(p){const S=SIG.Inventor.ally;G.players=G.players.filter(q=>!(q.summon&&q.owner===(p.id||1)));const q=freshPlayer(S.char);q.id=summonSeq++;q.ai=1;q.summon=1;q.owner=p.id||1;q.summonT=G.pvp?VERSUS.ally:S.dur;q.pname=label(S.char)+' (ally)';
   q.stats=STATS[S.char];q.lvl=p.lvl||1;q.input={s:0,x:0,y:0,ax:0,ay:0,l:false,r:false,sp:false};q.actions=[];achievementInit(q,false);q.boostOf=p.s;const was=G.p;G.p=q;recalc();fillUp(q);G.p=was;
   const at=below(p),o=freeSpot(at.x+40,at.y+10,q.r||13);q.x=o.x;q.y=o.y;G.players.push(q);G.fx.push({k:'ring',x:q.x,y:q.y,r:10,to:90,t:.5,m:.5,c:'#7fffe0'});text(q.x,q.y-90,'CYBORG ONLINE','#7fffe0',true);sfx('boom')}
 function summonTick(dt){if(!G.players.some(q=>q.summon))return;G.players=G.players.filter(q=>{if(!q.summon)return true;q.summonT-=dt;const own=G.players.find(o=>(o.id||1)===q.owner);
@@ -2209,7 +2211,7 @@ function diveStep(p,dt){const dv=p.dive,ab=ABILITY_FX.dive;if(p.deadT>0||p.respa
    A friend is everybody on p's side, p too, but nobody who was called up (kitPals). What runs for a while is p.abil, as with all abilities, so it ends with a fall, a
    new stage or whoever leaves; holy and forge stay where they were put (abil.x, abil.y). p.kl holds the list that goes with it, by player number: m, who is marked with
    ash or has touched the anvil, or s, who was saved: [number, x, y, life, height]. It counts only while the ability runs, so nothing is left behind on anybody. */
-const KIT_STAY=new Set(['holy','blood','rise','save','forge','rabbit','lull','gas','string','clash','doors','lake','duel','price','lantern']),kitStays=p=>!!(p&&p.abil&&(p.abil.done||KIT_STAY.has(p.abil.fx)));
+const KIT_STAY=new Set(['holy','blood','rise','save','forge','rabbit','lull','gas','string','clash','doors','lake','duel','price','lantern','possess']),kitStays=p=>!!(p&&p.abil&&(p.abil.done||KIT_STAY.has(p.abil.fx)));
 const kitPals=(p,r)=>G.players.filter(q=>!q.summon&&!(q.deadT>0||q.respawnT>0)&&(!r||q===p||dist(q,p)<=r));
 /* run fn as s sees it: in a match with s's own side and opponents */
 function kitAs(s,fn){if(G.pvp)return pvpAs(s,fn);const me=G.p;G.p=s;try{return fn()}finally{G.p=me}}
@@ -2217,7 +2219,7 @@ function kitAs(s,fn){if(G.pvp)return pvpAs(s,fn);const me=G.p;G.p=s;try{return f
 const kitAll=()=>typeof PVP_ALL!=='undefined'&&PVP_ALL||G.players;
 function palHeal(p,q,share){const h=Math.min(q.s.maxHp-q.hp,q.s.maxHp*share/100);if(!(h>.05))return 0;q.hp+=h;q.healFx=Math.max(q.healFx||0,.5);text(q.x,q.y-76,'+'+Math.round(h),'#80ffaa');if(q!==p)achievementUnlock(p,'healAlly');threatHeal(p,h);return h}
 /* all poison, burns and stuns off q. In a match those sit on q's stand-in (pvpFoe). The ice of the Frost Globe is q's own, and so is the ash */
-const KIT_ILLS=['stunT','webT','grabT','possT','blindT','hushT','slowT','toxin','toxinTick','toxicLoad','loadMark'];
+const KIT_ILLS=['stunT','webT','grabT','possT','blindT','hushT','slowT','toxin','toxinTick','toxicLoad','loadMark','weakT'];
 function cleanse(q){let n=0;for(const k of KIT_ILLS)if(q[k]>0&&!(k==='stunT'&&(q.ashT>0||perkOn(q,'FrostGlobe')))){q[k]=0;n++}if(q.dz)q.dz=0;if(q.zz)q.zz=0;if(q.gasT>0)q.gasT=0;if(q.bldT>0)q.bldT=0;if(G.pvp){const e=pvpFoe(q);for(const k of ['stunT','frozenT','airT','voidT','slowT','blazeT','blazeD','psnT','psnD','bldT','bldD'])if(e[k]>0){e[k]=0;n++}}return n}
 /* a fire of so many seconds (as the Pyromancer's, ignite) and a poison that bites once a second. Neither adds up, and a stronger poison of somebody else stays */
 function burnFor(e,p,d,t){if(!foeAlive(e))return;const B=SIG.Pyromancer.blaze;if(!(e.blazeT>0))e.blazeD=0;e.blazeT=Math.max(e.blazeT||0,t);e.blazeBy=p.id||1;e.blazeD=+Math.max(e.blazeD||0,d*B.k).toFixed(2)}
@@ -2278,7 +2280,7 @@ function loadPlace(q,x,y,z){const A=G.arena,inA=(x,y)=>Math.hypot(x-A.x,y-A.y)<A
 const forged=p=>!!p&&!p.summon&&kitAll().some(o=>o.abil&&o.abil.fx==='forge'&&o.kl&&o.kl.m&&o.kl.m.includes(p.id||1)&&(!G.pvp||o.tm===p.tm));
 function forgeStep(p){const a=p.abil,K=KITNUM['Soul Forger'].forge,m=p.kl&&p.kl.m||[];for(const q of kitPals(p)){if(m.includes(q.id||1)||q.fz>60||Math.hypot(q.x-a.x,q.y-a.y)>K.r)continue;p.kl={m:[...(p.kl&&p.kl.m||[]),q.id||1]};text(q.x,q.y-86,'FORGED','#ffb060',true);G.fx.push({k:'forgehit',x:Math.round(a.x),y:Math.round(a.y),x1:Math.round(q.x),y1:Math.round(q.y),t:.5,m:.5});sfxBy(q,'draw')}}
 /* somebody fell: no saved place, no mark and no glowing weapon is theirs any more */
-function kitForget(p){const id=p.id||1;foesForget(p);for(const o of kitAll()){const L=o.kl;if(!L)continue;if(L.m&&L.m.includes(id))o.kl={m:L.m.filter(i=>i!==id)};else if(L.k&&L.k.includes(id))o.kl={k:L.k.filter(i=>i!==id)};else if(L.s&&L.s.some(a=>a[0]===id))o.kl={s:L.s.filter(a=>a[0]!==id)}}}
+function kitForget(p){const id=p.id||1;foesForget(p);formEnd(p);for(const o of kitAll()){const L=o.kl;if(!L)continue;if(L.m&&L.m.includes(id))o.kl={m:L.m.filter(i=>i!==id)};else if(L.k&&L.k.includes(id))o.kl={k:L.k.filter(i=>i!==id)};else if(L.s&&L.s.some(a=>a[0]===id))o.kl={s:L.s.filter(a=>a[0]!==id)}}}
 /* what the first press does */
 const KIT_ARM={
  holy(p,ab){const K=KITNUM.Exorcist.circle;p.abil.x=Math.round(p.x);p.abil.y=Math.round(p.y);p.abil.a=+(p.face||0).toFixed(2);/* which way its bell stands, in third person */if(G.pvp)p.abil.t=K.pvp;holyStep(p,.05);kitFire(p,'f',null,null);text(p.x,p.y-96,'HOLY CIRCLE','#fff0b8',true);fxAt(p.x,p.y,ab.col,22);shake(3);sfx('heal');sfx('charge')},
@@ -2332,10 +2334,13 @@ function batteryStep(p,dt){const B=BATTERY.get(p);if(!B)return;if(B.w!==G.w||!B.
 let HOPPING=false;
 function shotHop(e,base){const s=SHOT_NOW,K=KITNUM['Mad Scientist'].hop;if(!s||!s.arc||HOPPING||BLAZE_TICK||ARROW_TICK||LV_BUSY)return;HOPPING=true;const seen=new Set([e]);let at=e;try{for(let i=0;i<s.arc;i++){let o=null,bd=K.r;for(const q of G.enemies){if(seen.has(q)||!foeAlive(q)||q.buried)continue;const d=dist(q,at);if(d<bd){bd=d;o=q}}if(!o)break;seen.add(o);G.fx.push({k:'zap',x0:Math.round(at.x),y0:Math.round(at.y),x:Math.round(o.x),y:Math.round(o.y),t:.3,m:.3});hitEnemy(o,base*K.k,Math.atan2(o.y-at.y,o.x-at.x),40,true);at=o}}finally{HOPPING=false}}
 /* one enemy's turn: a sleepy or laughing boss takes it 30% slower, and with the rabbit ears on what it does hurts 30% less */
-let EARS=false;
+/* what is left of the blows of the one whose turn it is: a boss with the ears, and anybody a ghost has made weak (weakT). An opponent in Warzone has weakT on the player */
+let EARS=1;
+const weakK=o=>o&&o.weakT>0?KITNUM.Phantom.weak:1;
+function weakFor(e,t){if(!holdable(e)||bossWarded(e))return false;const o=e.pl||e;if(e.pl&&(o.inv>0||perkGuard(o,true)))return false;o.weakT=Math.max(o.weakT||0,t);return true}
 function foeTurn(e,dt){FOE_TURN=e;try{foeTurn0(e,dt)}finally{FOE_TURN=null}}
-function foeTurn0(e,dt){for(const k of ['earT','sleepyT','gasT','dragT'])if(e[k]>0)e[k]=Math.max(0,e[k]-dt);if(!(e.sleepyT>0))e.sleepyX=0;if(e.str&&!strungBy(e))e.str=0;if(e.kind!=='boss'){updateEnemy(e,dt);return}
-  const slow=(e.sleepyT>0?KITNUM['Deep Siren'].lull.slow:1)*(e.gasT>0?KITNUM['Toxin Alchemist'].gas.slow:1)*(e.dragT>0?e.dragK||1:1),k=KITNUM.Illusionist.rabbit.boss,n=G.shots.length,hz=G.hazards,h=hz.length;EARS=e.earT>0;try{updateEnemy(e,dt*slow)}finally{if(EARS){for(const s of G.shots.slice(n))if(s.from==='e')s.dmg*=k;if(G.hazards===hz)for(const o of hz.slice(h))if(o.from==='e'&&o.dps)o.dps*=k}EARS=false}}
+function foeTurn0(e,dt){for(const k of ['earT','sleepyT','gasT','dragT','weakT'])if(e[k]>0)e[k]=Math.max(0,e[k]-dt);if(!(e.sleepyT>0))e.sleepyX=0;if(e.str&&!strungBy(e))e.str=0;const k=(e.earT>0?KITNUM.Illusionist.rabbit.boss:1)*weakK(e);if(e.kind!=='boss'&&k===1){updateEnemy(e,dt);return}
+  const slow=e.kind!=='boss'?1:(e.sleepyT>0?KITNUM['Deep Siren'].lull.slow:1)*(e.gasT>0?KITNUM['Toxin Alchemist'].gas.slow:1)*(e.dragT>0?e.dragK||1:1),n=G.shots.length,hz=G.hazards,h=hz.length;EARS=k;try{updateEnemy(e,dt*slow)}finally{if(k<1){for(const s of G.shots.slice(n))if(s.from==='e')s.dmg*=k;if(G.hazards===hz)for(const o of hz.slice(h))if(o.from==='e'&&o.dps)o.dps*=k}EARS=1}}
 Object.assign(HELD_X,{
  /* a fan of three cards, one of five, and the whole pack in a storm ahead */
  Illusionist(p,t,k){const K=KITNUM.Illusionist,a=+p.face.toFixed(3),d=basicHit(p)*HELD_K*k;
@@ -2467,7 +2472,7 @@ Object.assign(KIT_ARM,{
    a.x=Math.round(c.x);a.y=Math.round(c.y);a.done=1;if(G.pvp)a.t=K.pvp;if(e.pl){a.pf=1;a.foe=e.pl.id||1}else a.foe=e.id;DUEL_FOE.set(p,e);p.atkT=p.atkDur=.35;G.fx.push({k:'duelopen',x:a.x,y:a.y,r:K.r,t:.7,m:.7});text(p.x,p.y-96,"HELL'S DUEL",'#ff8a50',true);text(e.x,e.y-(e.ah||70)-14,'CHALLENGED','#ffb070',true);shake(6);sfx('boom');sfx('charge')}
 });
 /* what stops the press before anything is spent */
-const kitCant=(p,ab)=>ab.fx==='duel'?roofAt(p)?'Not in a building':duelPick(p)?'':'Nobody to challenge':ab.fx==='doors'&&!gateSpot(p)?'No room here':ab.fx==='lantern'&&!soulsNear(p).length?'No soul near':'';
+const kitCant=(p,ab)=>ab.fx==='duel'?roofAt(p)?'Not in a building':duelPick(p)?'':'Nobody to challenge':ab.fx==='doors'&&!gateSpot(p)?'No room here':ab.fx==='lantern'&&!soulsNear(p).length?'No soul near':['tree','bees','possess'].includes(ab.fx)&&(p.rideWith||p.rw>0)?'Not while riding':ab.fx==='tree'&&roofAt(p)?'Not in a building':ab.fx==='possess'&&!hostPick(p)?'Nobody near':'';
 Object.assign(KIT_STEP,{zero:zeroStep,clash:clashStep,doors:gateStep,lake:lakeStep,duel:duelStep});
 /* ---------- Step 6 of the 40 kits (owner 2026-12-31): Prodigy, Blood Reaper, Chrono Thief and Soul Stealer. Their numbers are in KITNUM (kits.js) ----------
    What lies on an enemy: bldT, bldD and bldBy (it bleeds; on a player in Warzone bldT is copied to the player, to be seen) and emptyT, emBy (its soul is in the lantern: it stands
@@ -2523,6 +2528,56 @@ Object.assign(KIT_ARM,{
  lantern(p,ab){const K=KITNUM['Soul Stealer'].lantern,L=soulsNear(p),id=p.id||1;p.abil.n=L.length;p.castT=.45;abilHolds(()=>{for(const e of L){G.fx.push({k:'soulpull',x:Math.round(e.x),y:Math.round(e.y),x1:Math.round(p.x),y1:Math.round(p.y),t:.8,m:.8});if(e.pl){stunFor(e,K.stand);e.zz=5}else if(e.kind!=='boss'){foeDrops(e);e.emptyT=K.stand;e.emBy=id;e.napT=e.bunT=0}}});text(p.x,p.y-96,L.length+(L.length===1?' SOUL':' SOULS'),'#e0c0ff',true);fxAt(p.x,p.y-20,ab.col,16);shake(3);sfx('pull');sfx('charge')}
 });
 Object.assign(KIT_STEP,{strikes:strikeStep,lantern:lanternStep});
+/* ---------- Step 7 of the 40 kits (owner 2027-01-01): Druid, Swarm Queen and Phantom. Their numbers are in KITNUM (kits.js) ----------
+   All three turn into something else, which is p.abil: a tree that stands where it is, a cloud of bees, and a ghost inside an enemy. What goes with it ends in formEnd. */
+const treeOn=p=>abilBuff(p,'tree'),beesOn=p=>abilBuff(p,'bees'),hostOn=p=>abilBuff(p,'possess');
+/* ---- Great Tree: every press of attack swings all the branches, and held down they swing on ---- */
+function treeSwing(p){const K=KITNUM.Druid.tree,cd=Math.max(.42,WEAPONS.herb.cd)*cdMulOf(p)/hasteOf(p);p.cd.slash=cd;p.atkT=p.atkDur=Math.min(.34,cd);ringHit(p,p.x,p.y,K.r,basicHit(p)*plus(K.dmg),150);G.fx.push({k:'branches',x:Math.round(p.x),y:Math.round(p.y),a:+(p.face||0).toFixed(2),r:K.r,t:.42,m:.42});shake(2);sfx('slash')}
+function treeStep(p,dt){const a=p.abil,K=KITNUM.Druid.tree;a.hk=(a.hk===undefined?1:a.hk)-dt;if(a.hk>.01)return;a.hk=1;for(const q of kitPals(p,K.r))if(sameFloor(p,q))palHeal(p,q,K.heal)}
+/* ---- Body of Bees: nothing touches her, and whoever she flies through is stung. abil.c: the fallen friend the bees carry ---- */
+const STUNG=new WeakMap();
+const beesLift=p=>G.pvp?null:G.players.find(q=>q!==p&&!q.summon&&!q.pet&&q.deadT>0&&sameFloor(p,q)&&dist(q,p)<=KITNUM['Swarm Queen'].body.lift&&!G.players.some(o=>o!==p&&beesOn(o)&&o.abil.c===(q.id||1)))||null;
+function beesStep(p,dt){const K=KITNUM['Swarm Queen'].body,a=p.abil;let seen=STUNG.get(p);if(!seen)STUNG.set(p,seen=new Map());p.inv=Math.max(p.inv||0,.12);
+  for(const e of G.enemies.slice()){if(!foeAlive(e)||e.buried||dist(e,p)>K.r+(e.r||14)||(seen.get(e)||0)>G.t||p.fz>0)continue;seen.set(e,G.t+K.again);const d=basicHit(p)*plus(K.dmg);hitEnemy(e,d,Math.atan2(e.y-p.y,e.x-p.x),0,true);if(!e.dead)poisonFor(e,p,d,KITNUM['Swarm Queen'].poison);G.fx.push({k:'beesting',x:Math.round(e.x),y:Math.round(e.y),t:.35,m:.35})}
+  let q=a.c&&G.players.find(q=>(q.id||1)===a.c);if(q&&!(q.deadT>0)){q=null;a.c=0}if(!q&&(q=beesLift(p))){a.c=q.id||1;text(q.x,q.y-60,'LIFTED','#ffe98a',true);sfx('pull')}
+  if(q){q.x=p.x;q.y=p.y;q.deadT+=dt;q.inv=Math.max(q.inv||0,.2)/* up there they bleed no further and nobody hits them */}}
+function beesDrop(p){const id=p.abil.c,q=id&&G.players.find(q=>(q.id||1)===id);p.abil.c=0;if(!q||!(q.deadT>0))return;const o=dryNear(p.x,p.y,q.r||13),s=freeSpot(o.x,o.y,q.r||13);q.x=s.x;q.y=s.y;G.fx.push({k:'beesdown',x:Math.round(s.x),y:Math.round(s.y),t:.6,m:.6})}
+/* ---- Possession: the enemy she is in waits outside the list of enemies (HOST), and abil.as tells every browser how it looks. Without a burst it comes back as it was, dazed for a moment ---- */
+const HOST=new WeakMap(),HOST_LOOK=['name','art','ah','r','mob','role','vill','elite','shade','lvl','fs','kind','owner'];
+const hostPick=p=>{const A=!G.pvp&&G.boss&&!G.boss.dead&&G.arena,inA=o=>!!A&&Math.hypot(o.x-A.x,o.y-A.y)<A.r;/* nobody flies in or out of a boss's ring */let b=null,bd=KITNUM.Phantom.possess.far;for(const e of G.enemies){if(!holdable(e)||bossWarded(e)||concealed(e,p)||e.sq||e.fleshSplit||e.role==='mushroom'||e.pl&&(e.pl.inv>0||e.pl.respawnT>0||perkGuard(e.pl,true)))continue;const d=dist(e,p)-(e.kind==='boss'?e.r||0:0);if(d>bd||inA(p)!==inA(e))continue;bd=d;b=e}return b};
+const hostFixed=e=>!!e.pl||e.kind==='boss';
+function hostOut(p){const e=HOST.get(p);HOST.delete(p);if(!e||G.pvp)return null;const o=freeSpot(p.x,p.y,e.r||14);e.x=o.x;e.y=o.y;e.kx=e.ky=0;e.ang=p.face||0;e.aware=true;if(!G.enemies.includes(e))G.enemies.push(e);return e}
+/* what goes with one of the three forms, when it ends in any way */
+function formEnd(p){if(!p.abil)return;if(beesOn(p)){beesDrop(p);STUNG.delete(p);G.fx.push({k:'beesin',x:Math.round(p.x),y:Math.round(p.y),t:.5,m:.5})}else if(treeOn(p))G.fx.push({k:'treedown',x:Math.round(p.x),y:Math.round(p.y),t:.7,m:.7});else if(hostOn(p)){const e=hostOut(p);if(e){foeDrops(e);stunFor(e,KITNUM.Phantom.possess.daze);G.fx.push({k:'possout',x:Math.round(p.x),y:Math.round(p.y),t:.5,m:.5})}}}
+Object.assign(HELD_X,{
+ /* a thorn whip ahead, roots that hold one of them, and flowers all round that heal her friends */
+ Druid(p,t,k){const K=KITNUM.Druid,a=+p.face.toFixed(3),d=basicHit(p)*HELD_K*k,x=Math.round(p.x),y=Math.round(p.y);
+  if(t===1){const C=K.whip;for(const e of G.enemies.slice())if(foeAlive(e)&&!e.buried&&inCone(p,e,C.r,C.arc))hitEnemy(e,d,a,140,true);beastArea(q=>inCone(p,q,C.r*.9,C.arc));fenceArea(q=>dist(q,p)<=C.r*.9&&angGap(Math.atan2(q.y-p.y,q.x-p.x),a)<C.arc,p);G.fx.push({k:'thornwhip',x,y,a,r:C.r,arc:C.arc,t:.5,m:.5})}
+  else if(t===2){const m=abilAim(p),at=G.enemies.filter(e=>holdable(e)&&dist(e,p)<=K.roots.far).sort((u,v)=>Math.hypot(u.x-m.x,u.y-m.y)-Math.hypot(v.x-m.x,v.y-m.y))[0];if(at){hitEnemy(at,d,Math.atan2(at.y-p.y,at.x-p.x),0,true);if(!at.dead)stunFor(at,K.roots.hold);G.fx.push({k:'rootup',x:Math.round(at.x),y:Math.round(at.y),r:(at.r||14)+12,t:K.roots.hold+.3,m:K.roots.hold+.3})}else text(p.x,p.y-70,'Nobody near','#a8f0a0')}
+  else{ringHit(p,p.x,p.y,K.bloom.r,d,120);for(const q of kitPals(p,K.bloom.r))if(q!==p&&sameFloor(p,q))palHeal(p,q,K.bloom.heal);G.fx.push({k:'flowers',x,y,r:K.bloom.r,t:1.3,m:1.3})}
+  p.castT=.3;text(p.x,p.y-92,['','THORN WHIP','ROOTS','FULL BLOOM'][t],'#b8f6a0',true);shake(1+t);sfx(t===1?'slash':t===2?'pull':'boom');if(t===3)sfx('heal')},
+ /* three bees, six that poison, and the whole hive */
+ 'Swarm Queen'(p,t,k){const K=KITNUM['Swarm Queen'],a=p.face,d=basicHit(p)*HELD_K*k;
+  if(t<3){const n=K.bees[t-1];for(let i=0;i<n;i++){const o=i-(n-1)/2;heldShot(p,a+o*.012,{fx:'bee',r:8,sp:520+(i%2)*40,life:1,dmg:d/n,kb:50,off:o*5,tier:t,nr:i,psn:t===2?K.long:undefined,col:'255,214,60'})}}
+  else{ringHit(p,p.x,p.y,K.hive,d,90);G.fx.push({k:'hiveburst',x:Math.round(p.x),y:Math.round(p.y),r:K.hive,t:1.1,m:1.1})}
+  p.castT=.3;text(p.x,p.y-92,['','THREE BEES','SIX BEES','THE HIVE BURSTS'][t],'#ffe98a',true);shake(1+t);sfx(t===3?'boom':'bolt')},
+ /* a cold hand, a big ghost orb through a whole line, and a scream all round that makes them weak */
+ Phantom(p,t,k){const K=KITNUM.Phantom,a=+p.face.toFixed(3),d=basicHit(p)*HELD_K*k,x=Math.round(p.x),y=Math.round(p.y);
+  if(t===1){const C=K.touch;for(const e of G.enemies.slice())if(foeAlive(e)&&!e.buried&&inCone(p,e,C.r,C.arc)){hitEnemy(e,d,a,80,true);if(!e.dead)e.slowT=Math.max(e.slowT||0,K.slow[0])}beastArea(q=>inCone(p,q,C.r*.9,C.arc));fenceArea(q=>dist(q,p)<=C.r*.9&&angGap(Math.atan2(q.y-p.y,q.x-p.x),a)<C.arc,p);G.fx.push({k:'coldtouch',x,y,a,r:C.r,t:.6,m:.6})}
+  else if(t===2)heldShot(p,a,{fx:'bigorb',r:17,sp:430,life:1.35,dmg:d,kb:60,pierce:99,slowS:K.slow[1],tier:t,col:'140,255,196'});
+  else{ringHit(p,p.x,p.y,K.scream.r,d,160,e=>weakFor(e,K.scream.t));G.fx.push({k:'scream',x,y,r:K.scream.r,t:1,m:1})}
+  p.castT=.3;text(p.x,p.y-92,['','COLD TOUCH','GREAT ORB','GHOST SCREAM'][t],'#a8ffd0',true);shake(1+t);sfx(t===3?'boom':t===1?'pull':'bolt')}
+});
+Object.assign(KIT_ARM,{
+ tree(p,ab){p.abil.done=1;p.abil.a=+(p.face||0).toFixed(2);p.holdT=p.chg=p.chgTier=0;p.dashT=p.lungeT=0;p.lz=p.lv=0;G.fx.push({k:'treeup',x:Math.round(p.x),y:Math.round(p.y),r:ab.r,t:.8,m:.8});text(p.x,p.y-96,'GREAT TREE','#b8f6a0',true);fxAt(p.x,p.y,ab.col,24);shake(5);sfx('boom');sfx('heal')},
+ bees(p,ab){p.abil.done=1;if(G.pvp)p.abil.t=KITNUM['Swarm Queen'].body.pvp;p.abil.c=0;p.holdT=p.chg=p.chgTier=0;STUNG.delete(p);G.fx.push({k:'beesout',x:Math.round(p.x),y:Math.round(p.y),t:.5,m:.5});text(p.x,p.y-96,'BODY OF BEES','#ffe98a',true);fxAt(p.x,p.y,ab.col,24);shake(3);sfx('pull');sfx('charge')},
+ possess(p,ab){const K=KITNUM.Phantom.possess,e=hostPick(p);if(!e){p.abil=null;p.abilT=0;return}const x0=Math.round(p.x),y0=Math.round(p.y);p.castT=.3;G.fx.push({k:'possfly',x:Math.round(e.x),y:Math.round(e.y),x0,y0,t:.5,m:.5});shake(3);sfx('pull');sfx('charge');
+  if(hostFixed(e)){p.abil=null;weakFor(e,K.weak);text(e.x,e.y-(e.ah||70)-14,'WEAKER','#a8ffd0',true);return}
+  foeDrops(e);e.bunT=e.napT=e.emptyT=0;HOST.set(p,e);G.enemies=G.enemies.filter(o=>o!==e);p.x=e.x;p.y=e.y;p.inv=Math.max(p.inv||0,.4);const as={};for(const k of HOST_LOOK)if(e[k]!==undefined&&e[k]!==false)as[k]=e[k];p.abil.as=as;text(p.x,p.y-96,'POSSESSED','#a8ffd0',true);fxAt(p.x,p.y-20,ab.col,20)}
+});
+Object.assign(KIT_STEP,{tree:treeStep,bees:beesStep});
+/* an AI player in her bees flies to a fallen friend first, and then through the enemies */
+const beesGoal=p=>{const K=KITNUM['Swarm Queen'].body;if(p.abil.c){let far=null;for(const e of G.enemies)if(foeAlive(e)&&dist(e,p)<260&&(!far||dist(e,p)<dist(far,p)))far=e;return far?{x:p.x*2-far.x,y:p.y*2-far.y}:null}const q=!G.pvp&&G.players.find(q=>q!==p&&!q.summon&&q.deadT>0&&dist(q,p)<360);if(q)return q;const seen=STUNG.get(p);let b=null,bd=420;for(const e of G.enemies){if(!foeAlive(e)||e.buried)continue;const d=dist(e,p)+(seen&&(seen.get(e)||0)>G.t+.3?200:0);if(d<bd){bd=d;b=e}}return b};
 const wolfForm=p=>abilBuff(p,'wolf'),shadeForm=p=>abilBuff(p,'shade'),titanOn=p=>abilBuff(p,'titan'),magnetOn=p=>abilBuff(p,'magnet');
 const wolfK=(p,k)=>wolfForm(p)?plus(SIG.Detective.wolf[k]):1;
 const shadeK=(p,k)=>shadeForm(p)?plus(SIG.Ranger.shade[k]):1;
@@ -2564,7 +2619,7 @@ let FORGE_SPLASH=false;
 function sigOnHit(p,e,d,heavy){if(p.char==='Guardian'&&foeAlive(e)){e.tauntT=Math.max(e.tauntT||0,SIG.Guardian.taunt);e.tauntId=p.id||0}
   if(p.char==='Soul Forger'&&!heavy&&!FORGE_SPLASH){const S=SIG['Soul Forger'].splash;FORGE_SPLASH=true;try{for(const o of G.enemies.slice())if(o!==e&&foeAlive(o)&&dist(o,e)<S.r+(o.r||14))hitEnemy(o,d*S.k,Math.atan2(o.y-e.y,o.x-e.x),60,true)}finally{FORGE_SPLASH=false}G.fx.push({k:'sparks',x:e.x,y:e.y,t:.35,m:.35})}
   /* step 3: the poisoned needle, the burning staff, and the glowing weapons of Reforge (a poison's or a fire's own bite leaves nothing) */
-  if(BLAZE_TICK||ARROW_TICK)return;const held=SHOT_NOW&&(SHOT_NOW.fx==='syringe'||SHOT_NOW.fx==='hotember');/* only the ordinary attack poisons and burns */if((p.char==='Plague Doctor'||p.char==='Toxin Alchemist'&&SHOT_NOW)&&!heavy&&!held)poisonFor(e,p,d,KITNUM[p.char].poison);if(p.char==='Ash Shaman'&&!heavy&&!held)burnFor(e,p,d,KITNUM['Ash Shaman'].burn);if(p.char==='Demon Knight'&&!SHOT_NOW)burnFor(e,p,d,KITNUM['Demon Knight'].burn);if(forged(p))burnFor(e,p,d,KITNUM['Soul Forger'].forge.burn);
+  if(BLAZE_TICK||ARROW_TICK)return;const held=SHOT_NOW&&(SHOT_NOW.fx==='syringe'||SHOT_NOW.fx==='hotember'||SHOT_NOW.fx==='bee');/* only the ordinary attack poisons and burns */if(SHOT_NOW&&SHOT_NOW.psn)poisonFor(e,p,d,{t:SHOT_NOW.psn,k:KITNUM['Swarm Queen'].poison.k});if((p.char==='Plague Doctor'||p.char==='Druid'&&!SHOT_NOW||(p.char==='Toxin Alchemist'||p.char==='Swarm Queen')&&SHOT_NOW)&&!heavy&&!held)poisonFor(e,p,d,KITNUM[p.char].poison);if(p.char==='Ash Shaman'&&!heavy&&!held)burnFor(e,p,d,KITNUM['Ash Shaman'].burn);if(p.char==='Demon Knight'&&!SHOT_NOW)burnFor(e,p,d,KITNUM['Demon Knight'].burn);if(forged(p))burnFor(e,p,d,KITNUM['Soul Forger'].forge.burn);
   if(p.char==='Cyber Priest'&&SHOT_NOW&&SHOT_NOW.fx==='page'&&SHOT_NOW.lv>=2)weaponHealAlly(p)}
 const inCone=(p,e,r,arc)=>dist(e,p)<=r+(e.r||14)&&angGap(Math.atan2(e.y-p.y,e.x-p.x),p.face)<=arc;
 function guardCharge(p,tier,k){const t=Math.max(1,tier||1),b=basicHit(p);
@@ -2608,7 +2663,7 @@ const tierMul=(p,t)=>((sigOf(p)||{}).tier||CHARGE_TIER.mul)[t||0];
 const sigHit=(p,id)=>{const S=sigOf(p);if(S&&S.hit&&ownWeapon(p,id))return plus(S.hit);return gunHero(p)&&ownWeapon(p,id)?plus(GUN_BASIC.hit):1};
 const riding=p=>abilBuff(p,'truck'),batForm=p=>abilBuff(p,'bat'),keepsAttack=p=>riding(p)||batForm(p)||abilBuff(p,'raise')||abilBuff(p,'aegis')||abilBuff(p,'wolf')||abilBuff(p,'shade')||abilBuff(p,'lasso')||abilBuff(p,'cyborg')||abilBuff(p,'dual')||titanOn(p)||magnetOn(p)||kitStays(p);
 const batK=(p,k)=>batForm(p)?plus(SIG['Shadow Monarch'].bat[k]):1;
-const sigSpeed=p=>(p.rw>0?plus(KITNUM.Beastmaster.ride.speed):petOf(p)?plus(BEAST.wolf.speed):1)*(riding(p)?plus(SIG.Firefighter.truck.speed)*(p.boost?SIG.Firefighter.truck.boostSpeed:1):1)*batK(p,'speed')*bzK(p,'speed')*wolfK(p,'speed')*shadeK(p,'speed')*(dualOn(p)?plus(SLINGER.speed):1)*(skates(p)?plus(KITNUM['Ice Archmage'].lake.speed):1)*(abilBuff(p,'lantern')?plus(soulsOf(p)*KITNUM['Soul Stealer'].lantern.speed):1);
+const sigSpeed=p=>(p.rw>0?plus(KITNUM.Beastmaster.ride.speed):petOf(p)?plus(BEAST.wolf.speed):1)*(riding(p)?plus(SIG.Firefighter.truck.speed)*(p.boost?SIG.Firefighter.truck.boostSpeed:1):1)*batK(p,'speed')*bzK(p,'speed')*wolfK(p,'speed')*shadeK(p,'speed')*(dualOn(p)?plus(SLINGER.speed):1)*(skates(p)?plus(KITNUM['Ice Archmage'].lake.speed):1)*(abilBuff(p,'lantern')?plus(soulsOf(p)*KITNUM['Soul Stealer'].lantern.speed):1)*(beesOn(p)?plus(KITNUM['Swarm Queen'].body.speed):1);
 function stealOf(p){if(wolfForm(p))return STEAL_STEP*SIG.Detective.wolf.steal;const S=sigOf(p);if(!S||!S.steal)return 0;if(batForm(p))return STEAL_STEP*S.bat.steal;return STEAL_STEP*(p.lungeT>0?S.stealT[p.lungeTier||1]:S.steal)}
 function lifeSteal(p,d){const f=stealOf(p)+(p.fangT>0?LOOT_BUFF.fang:0);if(!(f>0)||!(d>0)||p.deadT>0)return;const h=Math.min(p.s.maxHp-p.hp,d*f);if(h<=0)return;p.hp+=h;p.stealN=(p.stealN||0)+h;
   if(!(p.stealAt>G.t)){p.stealAt=G.t+.5;text(p.x,p.y-84,'+'+Math.round(p.stealN),'#ff6b7a');p.stealN=0}}
@@ -2647,11 +2702,11 @@ const below=q=>{const w=q&&(q.fz>0||q.cl)&&twAt(q),o=w&&twSpot(w,WATCH.r+50);ret
 /* the second press of an AI player: the red eye and the throw out, just before the form or the magnet ends */
 const aiFinish=(p,d)=>!!p.abil&&!p.abilCast&&(d<240&&(titanOn(p)||magnetOn(p))&&p.abil.t<1.3||!!AI_NEXT[p.abil.fx]&&AI_NEXT[p.abil.fx](p,d));
 /* when an AI player begins or ends an ability of step 3: the healing ones when somebody needs them, the saved place when somebody has lost much since */
-const AI_WANT={holy:(p,d)=>d<230,blood:p=>kitPals(p,KITNUM['Plague Doctor'].blood.r).some(q=>q.hp<q.s.maxHp*.6),rise:p=>kitPals(p,KITNUM['Ash Shaman'].rise.r).some(q=>q.hp<q.s.maxHp*.5),save:p=>p.hp>p.s.maxHp*.6,rabbit:(p,d)=>d<300,lull:(p,d)=>d<260,gas:(p,d)=>d<225,zero:(p,d)=>d<460,clash:(p,d)=>d<440,doors:(p,d)=>d<300,lake:(p,d)=>d<250,duel:(p,d)=>d<330&&p.hp>p.s.maxHp*.35,strikes:(p,d)=>d<300,price:(p,d)=>d<130&&p.hp>p.s.maxHp*.5,stolen:(p,d)=>d<230,lantern:(p,d)=>d<340,string:(p,d)=>d<330&&(!!G.pvp||G.enemies.filter(e=>foeAlive(e)&&dist(e,p)<340).length>1)};
-const AI_NEXT={price:p=>{const n=bleeders(p).length;return n>1||n>0&&(!!G.pvp||p.abil.t<3||p.hp<p.s.maxHp*.5)},clash:p=>!p.abil.done&&p.abil.armed>.35,doors:p=>!p.abil.done&&p.abil.armed>.35,lake:p=>p.abil.t<1.3,string:p=>p.abil.t<1.2,blood:(p,d)=>d<KITNUM['Plague Doctor'].blood.len*.8,save:p=>((p.kl||{}).s||[]).some(a=>{const q=G.players.find(q=>(q.id||1)===a[0]);return !!q&&!(q.deadT>0||q.respawnT>0)&&q.hp<a[3]*(p.abil.t<1.6?.8:.45)})};
+const AI_WANT={tree:(p,d)=>d<170||kitPals(p,KITNUM.Druid.tree.r).some(q=>q!==p&&q.hp<q.s.maxHp*.5),bees:(p,d)=>d<240,possess:(p,d)=>d<400,holy:(p,d)=>d<230,blood:p=>kitPals(p,KITNUM['Plague Doctor'].blood.r).some(q=>q.hp<q.s.maxHp*.6),rise:p=>kitPals(p,KITNUM['Ash Shaman'].rise.r).some(q=>q.hp<q.s.maxHp*.5),save:p=>p.hp>p.s.maxHp*.6,rabbit:(p,d)=>d<300,lull:(p,d)=>d<260,gas:(p,d)=>d<225,zero:(p,d)=>d<460,clash:(p,d)=>d<440,doors:(p,d)=>d<300,lake:(p,d)=>d<250,duel:(p,d)=>d<330&&p.hp>p.s.maxHp*.35,strikes:(p,d)=>d<300,price:(p,d)=>d<130&&p.hp>p.s.maxHp*.5,stolen:(p,d)=>d<230,lantern:(p,d)=>d<340,string:(p,d)=>d<330&&(!!G.pvp||G.enemies.filter(e=>foeAlive(e)&&dist(e,p)<340).length>1)};
+const AI_NEXT={possess:(p,d)=>p.abil.t<1.2||d<130&&p.abil.armed>3,price:p=>{const n=bleeders(p).length;return n>1||n>0&&(!!G.pvp||p.abil.t<3||p.hp<p.s.maxHp*.5)},clash:p=>!p.abil.done&&p.abil.armed>.35,doors:p=>!p.abil.done&&p.abil.armed>.35,lake:p=>p.abil.t<1.3,string:p=>p.abil.t<1.2,blood:(p,d)=>d<KITNUM['Plague Doctor'].blood.len*.8,save:p=>((p.kl||{}).s||[]).some(a=>{const q=G.players.find(q=>(q.id||1)===a[0]);return !!q&&!(q.deadT>0||q.respawnT>0)&&q.hp<a[3]*(p.abil.t<1.6?.8:.45)})};
 const aiWants=(p,d)=>{const ab=abilityOf(p),f=ab&&AI_WANT[ab.fx];return !f||f(p,d)};
 /* a fallen friend for whom there is a soul, or a friend's anvil near an AI player who has not touched it yet: that comes first */
-const aiAnvil=p=>{if(abilBuff(p,'lantern')&&soulsOf(p)>0){const q=fallenBy(p,320);if(q)return q}if(forged(p))return null;const o=G.players.find(o=>abilBuff(o,'forge')&&Math.hypot(o.abil.x-p.x,o.abil.y-p.y)<320);return o?o.abil:null};
+const aiAnvil=p=>{if(beesOn(p))return beesGoal(p);if(abilBuff(p,'lantern')&&soulsOf(p)>0){const q=fallenBy(p,320);if(q)return q}if(forged(p))return null;const o=G.players.find(o=>abilBuff(o,'forge')&&Math.hypot(o.abil.x-p.x,o.abil.y-p.y)<320);return o?o.abil:null};
 function aiThink(p,dt){if(G.pvp){pvpBot(p,dt);return}const i=p.aiIn||(p.aiIn={x:0,y:0,ax:p.x,ay:p.y-22,l:false,t:0}),lead=below((p.owner&&G.players.find(q=>(q.id||1)===p.owner))||leadOf());i.t-=dt;
   if(p.deadT>0||p.respawnT>0||!lead){i.x=i.y=0;i.l=false;return}
   if(!(lead.deadT>0)&&dist(p,lead)>AI_MATE.leash){const o=freeSpot(lead.x-30,lead.y+30,p.r||13);p.x=o.x;p.y=o.y}
@@ -2662,7 +2717,7 @@ function aiThink(p,dt){if(G.pvp){pvpBot(p,dt);return}const i=p.aiIn||(p.aiIn={x:
   const W=WEAPONS[p.weapon]||{},ranged=rangedArm(p),want=(ranged?AI_MATE.keep[armOf(p)]||AI_MATE.keep.spell:(W.reach||50)*.7)+bossOut(foe);let tx,ty;
   if(foe){const d=dist(foe,p),a=Math.atan2(foe.y-p.y,foe.x-p.x),side=p.id%2?1:-1;i.ax=foe.x;i.ay=foe.y-22;
     if(d>want+30){tx=foe.x;ty=foe.y}else if(ranged&&d<want-60){tx=p.x-Math.cos(a)*80;ty=p.y-Math.sin(a)*80}else{tx=p.x+Math.cos(a+side*Math.PI/2)*40;ty=p.y+Math.sin(a+side*Math.PI/2)*40}
-    const reach=d<=(ranged?want+120:(W.reach||50)+(foe.r||14)+6);
+    const reach=treeOn(p)?d<KITNUM.Druid.tree.r:d<=(ranged?want+120:(W.reach||50)+(foe.r||14)+6);
     if(p.abil&&!keepsAttack(p))i.l=!i.l;
     else if(reach){if(p.aiHold>0){p.aiHold-=AI_MATE.think;i.l=true}else if(Math.random()<(titanOn(p)||rideReady(p)||abilBuff(p,'price')?.35:.08)){p.aiHold=1.3;i.l=true}else i.l=!i.l}else{i.l=false;p.aiHold=0}
     if(aiFinish(p,d)||!(p.abilT>0)&&!p.abil&&!p.abilCast&&d<300&&Math.random()<.2&&aiWants(p,d))p.aiDo='ability';
@@ -2769,7 +2824,7 @@ function doAttack(){
 /* what leaves the hand: a gun's or a bow's shots, or a spell's */
 function shotOut(p,{id,dmg,up,vp}){const W=WEAPONS[id],fx=Math.cos(p.face),fy=Math.sin(p.face);if(pageUser(p)){pageOut(p,dmg,up);return}
   if(W.m==='shoot'){cue(p,'attack','shot');const sty={bow:'arrow',blaster:'plasma',tommy:'tracer',camera:'flash',wind:'wind'}[id]||'bullet',sp=sty==='arrow'?470:sty==='plasma'?430:sty==='wind'?560:640;for(const off of GUN_UP[up].angles){const a=p.face+off;G.shots.push({x:p.x+fx*24,y:p.y-24+fy*24,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:sty==='plasma'?7:sty==='wind'?8:4,from:'p',life:SHOT_LIFE.gun,hs:p.char,dmg:dmg*GUN_UP[up].damage*(W.tap||1),small:true,kb:ownWeapon(p,id)&&p.char!=='Inventor'&&(sigOf(p)&&sigOf(p).kb||(gunHero(p)?GUN_BASIC.kb:0))||undefined,slowS:ownWeapon(p,id)?p.char==='Inventor'?SIG.Inventor.slow:p.char==='Chrono Thief'?KITNUM['Chrono Thief'].slow:undefined:undefined,arc:ownWeapon(p,id)&&p.char==='Mad Scientist'?KITNUM['Mad Scientist'].jumps[0]:undefined,emp:p.empT>0&&p.char==='Ranger'?1:undefined,tier:up,lv:up,pierce:up>=2&&PIERCING_WEAPONS.has(id)?1:0,piercing:up>=2&&PIERCING_WEAPONS.has(id),fx:sty,col:sty==='wind'?'150,225,255':HERO_COL[p.char]&&ownWeapon(p,id)?HERO_COL[p.char]:sty==='plasma'?'111,220,255':'255,220,120',a})}muzzle(p.x+fx*30,p.y-24+fy*30,p.face,sty);return}
-  if(W.m==='spell'){cue(p,'attack','bolt');const sage=p.char==='Sage'&&ownWeapon(p,id),sty={book:'arcane',flask:'flask',candle:'ember',staff:'current',cards:'card'}[id]||'orb',cur=sty==='current',v=cur?STAFF.sp:450;for(const off of SPELL_UP[up].angles){const a=p.face+off;const ice=p.char==='Ice Archmage'&&ownWeapon(p,id);G.shots.push({stunP:cur&&!ice?STAFF.stun:undefined,stunT:cur&&!ice?STAFF.stunT:undefined,x:p.x+fx*20,y:p.y-24+fy*20,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:6,from:'p',life:SHOT_LIFE.spell,hs:p.char,dmg:dmg*SPELL_UP[up].damage*(W.tap||1),blast:SPELL_UP[up].blast,tier:up,lv:up,slowS:ownWeapon(p,id)&&(p.char==='Illusionist'||p.char==='Puppeteer'||p.char==='Soul Stealer'||ice)?KITNUM[p.char].slow:undefined,fx:sty,col:sage?SAGE.white:spellCol(p.char,sty),a,hopT:THROWN_HOP[sty]?SHOT_LIFE.spell:0,vpush:vp||undefined,kb:sage?sageKb(p):ownWeapon(p,id)&&(p.char==='Gravity Mage'||p.char==='Gravity Weaver')?KITNUM[p.char].kb:undefined,tug:ownWeapon(p,id)&&p.char==='Gravity Mage'?KITNUM[p.char].tug:undefined})}return}
+  if(W.m==='spell'){cue(p,'attack','bolt');const sage=p.char==='Sage'&&ownWeapon(p,id),sty={book:'arcane',flask:'flask',candle:'ember',staff:'current',cards:'card'}[id]||'orb',cur=sty==='current',v=cur?STAFF.sp:450;for(const off of SPELL_UP[up].angles){const a=p.face+off;const ice=p.char==='Ice Archmage'&&ownWeapon(p,id);G.shots.push({...(p.char==='Phantom'&&ownWeapon(p,id)?{small:true,pierce:99}:{}),stunP:cur&&!ice?STAFF.stun:undefined,stunT:cur&&!ice?STAFF.stunT:undefined,x:p.x+fx*20,y:p.y-24+fy*20,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:6,from:'p',life:SHOT_LIFE.spell,hs:p.char,dmg:dmg*SPELL_UP[up].damage*(W.tap||1),blast:SPELL_UP[up].blast,tier:up,lv:up,slowS:ownWeapon(p,id)&&(p.char==='Illusionist'||p.char==='Puppeteer'||p.char==='Soul Stealer'||ice)?KITNUM[p.char].slow:undefined,fx:sty,col:sage?SAGE.white:spellCol(p.char,sty),a,hopT:THROWN_HOP[sty]?SHOT_LIFE.spell:0,vpush:vp||undefined,kb:sage?sageKb(p):ownWeapon(p,id)&&(p.char==='Gravity Mage'||p.char==='Gravity Weaver')?KITNUM[p.char].kb:undefined,tug:ownWeapon(p,id)&&p.char==='Gravity Mage'?KITNUM[p.char].tug:undefined})}return}
 }
 /* what a melee attack hits, all at once: enemies, people, a webbed ally, and things that break */
 function meleeBlow(p,B){LV_NOW=B.up||0;if(isJester(p)&&p.arrow&&p.arrow.t>0)SHOT_NOW={ar:p.arrow.k};/* copied trick arrows go on her knife */try{meleeBlow0(p,B)}finally{LV_NOW=0;SHOT_NOW=null}}
@@ -3021,6 +3076,10 @@ const ABILITY_FX={
  price:(K=>({aim:'self',wind:.25,dur:K.t,r:K.far,col:'255,58,72',d:'For '+K.t+' seconds each swing costs '+K.cost+'% of your own life and hits with +'+K.dmg+' damage, twice as wide. It never takes the last '+K.keep+'%. Your held attacks make enemies bleed: press again, and all who bleed near you burst (+'+K.burst+'). Each one gives back '+K.heal+'% life, '+K.max+'% at most.'}))(KITNUM['Blood Reaper'].price),
  stolen:(K=>({aim:'self',wind:K.cast,cd:KITNUM['Chrono Thief'].wait,dur:8,r:K.r,col:'255,214,111',d:'Ready it, then use it: she winds her clock back for '+K.cast+' seconds, then steals the time of everybody near. Enemies stand still for '+K.t+' seconds ('+K.t/2+' for bosses). For '+K.boost+' seconds you and your party deal '+CHRONO.field.dmg*100+'% more damage and move and attack '+(CHRONO.field.haste===1?'twice':1+CHRONO.field.haste+' times')+' as fast (half as much while a boss is up).'}))(KITNUM['Chrono Thief'].stolen),
  lantern:(K=>({aim:'self',dur:K.t,r:K.far,col:'190,140,255',d:'Pulls the souls out of the '+K.n+' nearest enemies. The empty bodies stand still for '+K.stand+' seconds and take +'+K.take+' damage. Each soul gives you +'+K.dmg+' attack and +'+K.speed+' speed for '+K.t+' seconds. Or hold attack beside a fallen friend: one soul is used up, and the friend stands up at once. A boss gives one soul and is not held.'}))(KITNUM['Soul Stealer'].lantern),
+ /* step 7 */
+ tree:(K=>({aim:'self',dur:K.t,r:K.r,cd:KITNUM.Druid.wait,col:'139,238,139',d:'You turn into a big tree for '+K.t+' seconds. You cannot walk and take half the damage. Attack swings all your branches round you (+'+K.dmg+'), and friends under your leaves, and you, get '+K.heal+'% life each second. '+KITNUM.Druid.wait+' second cooldown.'}))(KITNUM.Druid.tree),
+ bees:(K=>({aim:'self',dur:K.t,r:K.r,col:'255,214,60',d:'You break into hundreds of bees for '+K.t+' seconds ('+K.pvp+' in Warzone): +'+K.speed+' speed, and blows and shots go right through you. Everyone you pass is stung (+'+K.dmg+') and poisoned. Fly over a fallen friend, and the bees carry them along to safety.'}))(KITNUM['Swarm Queen'].body),
+ possess:(K=>({aim:'self',wind:.2,dur:K.t,r:K.r,range:K.far,col:'140,255,196',d:'Flies into the nearest enemy, and you play as that enemy for '+K.t+' seconds with +'+K.dmg+' attack. Press again to jump out: its body bursts (+'+K.burst+'). A boss or another player cannot be taken over: they hit '+Math.round(100-KITNUM.Phantom.weak*100)+'% weaker for '+K.weak+' seconds.'}))(KITNUM.Phantom.possess),
  battery:(K=>({aim:'foe',range:K.far,r:K.r,col:'101,245,236',d:'Fills one enemy with lightning for '+K.t+' seconds. Every second it strikes that enemy and all enemies near it (+'+K.dmg+'), then it blows up (+'+K.blast+'). It works on a boss in full.'}))(KITNUM['Mad Scientist'].battery),
  truck:{aim:'self',dur:8,r:150,col:'255,120,60',d:'Ready it to ride a fire truck for 8 seconds: faster (+3 speed, or +5 at a run), and ramming enemies hits them hard (+4). Hold attack while riding to boost: faster, and rams hit even harder (+6). The finisher ends the ride with a hose blast.'},
  bat:{aim:'self',dur:KITNUM['Shadow Monarch'].t,r:KITNUM['Shadow Monarch'].burst.r,col:'220,40,70',d:'You turn into a winged vampire and fly for '+KITNUM['Shadow Monarch'].t+' seconds: '+formText(KITNUM['Shadow Monarch'])+' The finisher ends it with a blood burst.'},
@@ -3032,13 +3091,13 @@ const defAbility=(fx,n,use,o={})=>Object.assign({fx},ABILITY_FX[fx],{n,use},o);
 const ABILITIES={
  Detective:defAbility('wolf','Wolf Form','Howl'),Vigilante:defAbility('lasso','Lasso','Yank'),Guardian:defAbility('aegis','Aegis','Aegis Release'),Ranger:defAbility('quiver','Trick Arrows',null),
  Inventor:defAbility('cyborg','Cyborg Ally','Overload'),Firefighter:defAbility('truck','Fire Truck','Hose Blast'),Gunslinger:defAbility('dual','Dual Guns','Bullet Storm'),Prodigy:defAbility('strikes','Three Strikes','Swing'),
- Sage:defAbility('raise','Raise Dead','Last Rites'),Patriot:defAbility('dive','Falcon Dive','Triple Dive'),Phantom:defAbility('blitz','Phase Run','Phase Dash'),Pyromancer:defAbility('meteor','Meteor Storm','Call Meteors'),
+ Sage:defAbility('raise','Raise Dead','Last Rites'),Patriot:defAbility('dive','Falcon Dive','Triple Dive'),Phantom:defAbility('possess','Possession','Jump Out'),Pyromancer:defAbility('meteor','Meteor Storm','Call Meteors'),
  Chronomancer:defAbility('timefield','Time Field','Time Stop',{col:'112,221,255'}),Beastmaster:defAbility('spiritwolf','Spirit Wolf',null),Voidwalker:defAbility('doors','Two Doors','Second Door'),Exorcist:defAbility('holy','Holy Circle',null),
- 'Gravity Mage':defAbility('zero','Zero Gravity','Let Go'),Druid:defAbility('pool','Thorn Field','Bloom',{col:'139,238,139'}),Cyborg:defAbility('magnet','Magnet Core','Throw Out'),Illusionist:defAbility('rabbit','Rabbit Trick',null),
+ 'Gravity Mage':defAbility('zero','Zero Gravity','Let Go'),Druid:defAbility('tree','Great Tree',null),Cyborg:defAbility('magnet','Magnet Core','Throw Out'),Illusionist:defAbility('rabbit','Rabbit Trick',null),
  Necromancer:defAbility('souls','Soul Swarm','Release'),'Blood Reaper':defAbility('price','Blood Price','Collect'),'Toxin Alchemist':defAbility('gas','Laughing Gas',null),'Soul Stealer':defAbility('lantern','Soul Lantern',null),
  'Shadow Monarch':defAbility('bat','Vampire Form','Blood Burst'),Puppeteer:defAbility('string','One String','Pull Tight'),'Void Empress':defAbility('voidfield','Void Field','Open Void',{r:270}),'Plague Doctor':defAbility('blood','Bad Blood','Plague Spray'),
  'Mad Scientist':defAbility('battery','Living Battery','Overcharge'),'Demon Knight':defAbility('duel',"Hell's Duel",null),'Gravity Weaver':defAbility('clash','Planet Clash','Second Planet'),'Mecha Tyrant':defAbility('titan','Titan Form','Red Eye'),
- 'Chrono Thief':defAbility('stolen','Stolen Time','Stop Time'),'Swarm Queen':defAbility('pool','Swarm Mark','Release Swarm',{col:'229,221,98'}),'Ice Archmage':defAbility('lake','Frozen Lake','Break the Ice'),'Deep Siren':defAbility('lull','Lullaby',null),
+ 'Chrono Thief':defAbility('stolen','Stolen Time','Stop Time'),'Swarm Queen':defAbility('bees','Body of Bees',null),'Ice Archmage':defAbility('lake','Frozen Lake','Break the Ice'),'Deep Siren':defAbility('lull','Lullaby',null),
  'Ash Shaman':defAbility('rise','Rise from the Ash',null),'Soul Forger':defAbility('forge','Reforge',null),'Mirror Jester':defAbility('decoy','Mirror Copy','Swap',{col:'255,118,193',d:'Copies the Ability of the player nearest your aim, friend or opponent, or of an enemy villain. It is yours for one use: press again to ready it. With nobody near, you leave a mirror image of yourself instead; the finisher swaps you back to it and it bursts.'}),'Cyber Priest':defAbility('save','Save Point','Load')
 };
 const abilityOf=p=>p.cop&&ABILITIES[p.cop]||ABILITIES[p.char]||null;
@@ -3084,14 +3143,14 @@ function hurtAlly(p,ab){let best=null,bv=2;for(const q of G.players){if(q.deadT>
 const abilBuff=(p,fx)=>!!(p&&p.abil&&p.abil.fx===fx);
 const abilSpeed=p=>abilBuff(p,'blitz')?2:1;
 const abilSize=p=>abilBuff(p,'titan')?2:1;
-const abilDmgMul=p=>abilBuff(p,'titan')?plus(KITNUM['Mecha Tyrant'].dmg):abilBuff(p,'duel')?plus(KITNUM['Demon Knight'].duel.dmg):abilBuff(p,'lantern')?plus(soulsOf(p)*KITNUM['Soul Stealer'].lantern.dmg):1;
-const abilGuard=p=>(abilBuff(p,'titan')?.67:1)*(abilBuff(p,'roar')?.7:1)*(G.players.some(q=>abilBuff(q,'brace')&&dist(q,p)<ABILITY_FX.brace.r)?.5:1)*(inHoly(p)?KITNUM.Exorcist.circle.left:1)*(inGas(p)?KITNUM['Toxin Alchemist'].gas.left:1);
+const abilDmgMul=p=>abilBuff(p,'titan')?plus(KITNUM['Mecha Tyrant'].dmg):abilBuff(p,'duel')?plus(KITNUM['Demon Knight'].duel.dmg):abilBuff(p,'lantern')?plus(soulsOf(p)*KITNUM['Soul Stealer'].lantern.dmg):abilBuff(p,'possess')?plus(KITNUM.Phantom.possess.dmg):1;
+const abilGuard=p=>(abilBuff(p,'titan')?.67:1)*(treeOn(p)?KITNUM.Druid.tree.left:1)*(abilBuff(p,'roar')?.7:1)*(G.players.some(q=>abilBuff(q,'brace')&&dist(q,p)<ABILITY_FX.brace.r)?.5:1)*(inHoly(p)?KITNUM.Exorcist.circle.left:1)*(inGas(p)?KITNUM['Toxin Alchemist'].gas.left:1);
 const abilStealth=p=>abilBuff(p,'vanish')||abilBuff(p,'shade');
 const abilCharge=(a,ab)=>ab.charge?clamp((a.armed||0)/ab.charge,0,1):1;
 const abilityBlocked=p=>p.carry||p.stunT>0||p.hushT>0||p.guard||p.mv||p.ult||G.mode!=='play';
-function abilityEnd(p){const e=abilFoe.get(p);if(abilBuff(p,'string')){const id=p.id||1;for(const f of STRUNG.get(p)||[])if(f.str===id)f.str=0;STRUNG.delete(p)}if(e&&p.abil&&p.abil.aim==='grab')e.stunT=Math.max(e.stunT||0,.4);p.abil=null;if(!p.abilCast)p.kl=null;abilFoe.delete(p)}
+function abilityEnd(p){const e=abilFoe.get(p);if(abilBuff(p,'string')){const id=p.id||1;for(const f of STRUNG.get(p)||[])if(f.str===id)f.str=0;STRUNG.delete(p)}formEnd(p);if(e&&p.abil&&p.abil.aim==='grab')e.stunT=Math.max(e.stunT||0,.4);p.abil=null;if(!p.abilCast)p.kl=null;abilFoe.delete(p)}
 /* what can't be done on top of the watchtower: driving, grabbing, and leaping off */
-const upNo=(p,ab)=>!(p.fz>0)?p.cl&&ab.fx==='dive'?'Not from up here':'':ab.fx==='truck'?'No room up here':ab.fx==='magnet'&&!p.abil?'Not from up here':ab.aim==='grab'?'Nobody to grab up here':ab.fx==='leap'||ab.fx==='dive'||['holy','forge','gas','lake','duel','doors'].includes(ab.fx)&&!p.abil?'Not from up here':'';
+const upNo=(p,ab)=>!(p.fz>0)?p.cl&&(ab.fx==='dive'||ab.fx==='tree')?'Not from up here':'':ab.fx==='truck'?'No room up here':ab.fx==='magnet'&&!p.abil?'Not from up here':ab.aim==='grab'?'Nobody to grab up here':ab.fx==='leap'||ab.fx==='dive'||['holy','forge','gas','lake','duel','doors','tree','bees','possess'].includes(ab.fx)&&!p.abil?'Not from up here':'';
 function doAbility(){const p=G.p;if(arrowNext(p))return;const ab=abilityOf(p);if(!ab||abilityBlocked(p)||p.abilCast)return;drawNow(p);if(isJester(p)&&!p.cop&&!p.abil&&!((p.abilT||0)>0)&&takeCopy(p))return;if(ab.fx==='quiver'){quiverAbility(p);return}
   if(upNo(p,ab)){if(p.abil&&ab.aim!=='self')abilityEnd(p);text(p.x,p.y-70,upNo(p,ab),'#ffb080');return}
   if(ab.fx==='spiritwolf'){if(petOf(p)){text(p.x,p.y-70,'Your wolf is already out','#9fd8ff');return}if((p.abilT||0)>0){addLog(ab.n+' ready in '+Math.ceil(p.abilT)+' seconds.');return}callWolf(p);p.abilT=(ab.cd||SPECIAL_CD)*cdMulOf(p);return}
@@ -3184,12 +3243,14 @@ const ABILITY_FIRE={
  duel(p){abilityEnd(p)},
  /* step 6 */
  strikes(p){strikeAsk(p)},lantern(p){abilityEnd(p)},
+ possess(p,ab,c,d){const K=KITNUM.Phantom.possess,k=abilDmgMul(p),e=hostOut(p),x=Math.round(p.x),y=Math.round(p.y),dmg=d*K.burst/ABILITY_BASIC_X/k;p.abil=null;const o=overWay(p,p.x+Math.cos(p.face)*K.hop,p.y+Math.sin(p.face)*K.hop);p.x=o.x;p.y=o.y;p.inv=Math.max(p.inv||0,.5);
+  if(e){if(!e.vill&&!e.elite&&!e.shade)e.hp=Math.min(e.hp,.01);else stunFor(e,K.daze);/* an ordinary one is gone; a villain takes the burst */}ringHit(p,x,y,K.r,dmg,260);G.fx.push({k:'possburst',x,y,x1:Math.round(p.x),y1:Math.round(p.y),r:K.r,t:.8,m:.8});text(x,y-96,'OUT OF THE BODY','#a8ffd0',true);shake(7);sfx('boom');sfx('splash')},
  price(p,ab,c,d){const K=KITNUM['Blood Reaper'].price,L=bleeders(p);abilityEnd(p);if(!L.length){text(p.x,p.y-80,'Nobody is bleeding','#ff9a9a');return}for(const e of L){bldOff(e);G.fx.push({k:'bloodburst',x:Math.round(e.x),y:Math.round(e.y),x0:Math.round(p.x),y0:Math.round(p.y),r:(e.r||14)+30,t:.7,m:.7});hitEnemy(e,d*K.burst/ABILITY_BASIC_X,Math.atan2(e.y-p.y,e.x-p.x),120,true)}palHeal(p,p,Math.min(K.max,K.heal*L.length));p.healFx=1;text(p.x,p.y-96,'PAID BACK','#ff8a90',true);shake(6);sfx('boom');sfx('splash')},
  rabbit(p){abilityEnd(p)},lull(p){abilityEnd(p)},gas(p){abilityEnd(p)},
  /* One String, the second press: pulled tight they fly together and crash */
  string(p,ab,c,d){const K=KITNUM.Puppeteer.string,L=(STRUNG.get(p)||[]).filter(e=>e.str===(p.id||1)&&foeAlive(e));abilityEnd(p);if(!L.length){text(p.x,p.y-80,'Nobody on the string','#eab0ff');return}const x=L.reduce((s,e)=>s+e.x,0)/L.length,y=L.reduce((s,e)=>s+e.y,0)/L.length;for(const e of L){G.fx.push({k:'strtie',x:Math.round(x),y:Math.round(y),x0:Math.round(e.x),y0:Math.round(e.y),t:.45,m:.45});hitEnemy(e,d*K.crash/ABILITY_BASIC_X,Math.atan2(y-e.y,x-e.x),0,true);if(!e.dead&&L.length>1)pullFoe(e,x,y,1.4)}G.fx.push({k:'strcrash',x:Math.round(x),y:Math.round(y),r:70,t:.6,m:.6});text(x,y-96,'PULLED TIGHT','#eab0ff',true);shake(6);sfx('boom')},
  battery(p,ab,c,d){const e=abilFoe.get(p);if(!foeAlive(e))return;const old=BATTERY.get(p),K=KITNUM['Mad Scientist'].battery;if(old)batOff(old.e);e.bat=p.id||1;if(e.pl)e.pl.bat=p.id||1;BATTERY.set(p,{e,t:K.t,tk:.15,x:e.x,y:e.y,w:G.w});G.fx.push({k:'zap',x0:Math.round(p.x),y0:Math.round(p.y),x:Math.round(e.x),y:Math.round(e.y),t:.45,m:.45});text(e.x,e.y-96,'LIVING BATTERY','#a8fff4',true);shake(3);sfx('bolt')},
- holy(p){abilityEnd(p)},rise(p){abilityEnd(p)},forge(p){abilityEnd(p)},
+ tree(p){abilityEnd(p)},bees(p){abilityEnd(p)},holy(p){abilityEnd(p)},rise(p){abilityEnd(p)},forge(p){abilityEnd(p)},
  /* Bad Blood, the second press: what was drawn out goes on everybody ahead */
  blood(p,ab,c,d){const K=KITNUM['Plague Doctor'].blood,n=c.n||0,dmg=d*Math.min(K.max,K.dmg*n)/ABILITY_BASIC_X;abilityEnd(p);for(const e of G.enemies.slice())if(foeAlive(e)&&!e.buried&&inCone(p,e,K.len,K.arc)){hitEnemy(e,dmg,Math.atan2(e.y-p.y,e.x-p.x),220,true);fxAt(e.x,e.y,'70,110,40',5)}
    G.fx.push({k:'plague',x:Math.round(p.x),y:Math.round(p.y),a:+p.face.toFixed(3),len:K.len,arc:+K.arc.toFixed(3),n,t:.9,m:.9});text(p.x,p.y-96,'PLAGUE','#b8f07a',true);shake(4+n);sfx('boom');sfx('splash')},
@@ -3200,7 +3261,7 @@ const ABILITY_FIRE={
  truck(p,ab,c,d){abilityEnd(p);blast(p.x+Math.cos(p.face)*60,p.y+Math.sin(p.face)*40,ab.r*.8,d*.4,300,.6);G.fx.push({k:'hose',x:p.x,y:p.y,a:p.face,t:.5,m:.5});fxAt(p.x,p.y,'110,200,255',18);shake(4)},
  bat(p,ab,c,d){abilityEnd(p);blast(p.x,p.y,ab.r,d*.5,200,KITNUM['Shadow Monarch'].burst.stun);fxAt(p.x,p.y,ab.col,26);shake(5)},
  meteor(p,ab,c,d){const C=SIG.Pyromancer.meteor,n=clamp(C.base+Math.floor((p.lvl||1)/2),C.base,C.max);p.meteor={x:+c.x.toFixed(1),y:+c.y.toFixed(1),r:ab.r,left:n,n,tick:0,falls:[],d:+(d*C.k).toFixed(1)};text(c.x,c.y-90,'METEOR STORM','#ffb070',true);sfx('boom')},
- voidfield(p,ab,c,d){const S=SIG['Void Empress'].field,n=clamp(p.lvl||1,VOID_HITS[0],VOID_HITS[1]),caught=[];
+ voidfield(p,ab,c,d){const S0=SIG['Void Empress'].field,hold=G.pvp?KITNUM.all.hold.max/* Warzone: no longer than any other hold, and as many blows as fit in */:S0.hold,S={...S0,hold},n=Math.round(clamp(p.lvl||1,VOID_HITS[0],VOID_HITS[1])*hold/S0.hold),caught=[];
    for(const e of G.enemies){if(!foeAlive(e)||Math.hypot(e.x-c.x,e.y-c.y)>ab.r+(e.r||14))continue;e.voidT=Math.max(e.voidT||0,e.kind==='boss'?S.hold/2:S.hold);e.wind=0;e.castT=0;caught.push(e)}
    VOID_CAUGHT.set(p,caught);p.voidF={x:+c.x.toFixed(1),y:+c.y.toFixed(1),r:ab.r,t:S.hold,m:S.hold,gap:+(S.hold/n).toFixed(3),tick:0,left:n,d:+(basicHit(p)*plus(S.hit)).toFixed(1)};
    G.fx.push({k:'voidfield',x:c.x,y:c.y,r:ab.r,t:S.hold,m:S.hold});text(c.x,c.y-90,caught.length?'VOID FIELD':'Nothing caught','#d8b8ff',true);shake(5);sfx('boom')},
@@ -3237,7 +3298,7 @@ function singStep(p,dt){const S=p.sing,ab=ABILITY_FX.singularity;S.t-=dt;S.tick-
   for(const e of G.enemies){if(!foeAlive(e))continue;const r=Math.hypot(e.x-S.x,e.y-S.y);if(r<ab.r&&r>12){const k=e.kind==='boss'?.25:1;move(e,(S.x-e.x)/r*190*k*dt,(S.y-e.y)/r*190*k*dt)}}
   if(S.tick<=0){S.tick=.5;for(const e of G.enemies.slice())if(foeAlive(e)&&Math.hypot(e.x-S.x,e.y-S.y)<ab.r*.6)hitEnemy(e,S.d*.08,Math.atan2(S.y-e.y,S.x-e.x),0,false)}
   if(S.t<=0){blast(S.x,S.y,120,S.d*.6,260,.6);fxAt(S.x,S.y,ab.col,30);shake(7);sfx('boom');p.sing=null}}
-function tickAbility(p,dt){p.abilT=Math.max(0,(p.abilT||0)-dt);if(p.ashT>0)ashStep(p,dt);if(p.abil&&KIT_STEP[p.abil.fx])KIT_STEP[p.abil.fx](p,dt);arrowStep(p,dt);copyStep(p,dt);if(p.dive)diveStep(p,dt);if(p.sing)singStep(p,dt);if(p.voidF)voidStep(p,dt);if(p.meteor)meteorStep(p,dt);if(p.risen)risenStep(p,dt);tankStep(p,dt);blazeStep(p,dt);poisonStep(p,dt);bldStep(p,dt);batteryStep(p,dt);if(p.arrow&&(p.arrow.t-=dt)<=0){p.arrow=null;text(p.x,p.y-80,'Arrows back to normal','#e8dcc0')}if(riding(p))truckStep(p,dt);if(p.rw>0)rideStep(p,dt);if(magnetOn(p))magnetStep(p,dt);else if(p.mg)p.mg=0;p.stompCd=Math.max(0,(p.stompCd||0)-dt);const ab=abilityOf(p);if(!ab)return;
+function tickAbility(p,dt){p.abilT=Math.max(0,(p.abilT||0)-dt);if(p.weakT>0)p.weakT=Math.max(0,p.weakT-dt);if(p.ashT>0)ashStep(p,dt);if(p.abil&&KIT_STEP[p.abil.fx])KIT_STEP[p.abil.fx](p,dt);arrowStep(p,dt);copyStep(p,dt);if(p.dive)diveStep(p,dt);if(p.sing)singStep(p,dt);if(p.voidF)voidStep(p,dt);if(p.meteor)meteorStep(p,dt);if(p.risen)risenStep(p,dt);tankStep(p,dt);blazeStep(p,dt);poisonStep(p,dt);bldStep(p,dt);batteryStep(p,dt);if(p.arrow&&(p.arrow.t-=dt)<=0){p.arrow=null;text(p.x,p.y-80,'Arrows back to normal','#e8dcc0')}if(riding(p))truckStep(p,dt);if(p.rw>0)rideStep(p,dt);if(magnetOn(p))magnetStep(p,dt);else if(p.mg)p.mg=0;p.stompCd=Math.max(0,(p.stompCd||0)-dt);const ab=abilityOf(p);if(!ab)return;
   const c=p.abilCast;if(c){const e=abilFoe.get(p);if(c.aim==='foe'&&foeAlive(e)&&!c.fly){c.x=e.x;c.y=e.y}
     let land=false;if(c.fly&&G.pvp&&holyOf({x:c.px,y:c.py},q=>!G.players.includes(q))){fxAt(c.px,c.py,ABILITY_FX.holy.col,8);p.abilCast=null;abilFoe.delete(p);shotHits.delete(p);return}if(c.fly){const L=duels(),r=L?ringsAt(c.px,c.py,L):'';if(c.ri!==undefined&&c.ri!==r&&L){fxAt(c.px,c.py,ABILITY_FX.duel.col,8);p.abilCast=null;abilFoe.delete(p);shotHits.delete(p);return}c.ri=r}if(c.fly)land=flyShot(p,ab,c,dt,abilityDamage(p));else{c.t-=dt;if(c.t<=0){if(ab.shot)launchShot(p,ab,c);else land=true}}
     if(land){p.abilCast=null;const kf=abilFoe.get(p)||(typeof LASSO!=='undefined'&&LASSO.get(p))||null;abilHolds(()=>{ABILITY_FIRE[c.fx](p,ab,c,abilityDamage(p));kitFire(p,'f',c,kf)});if(c.aim==='foe')abilFoe.delete(p);shotHits.delete(p)}}
@@ -3388,7 +3449,7 @@ function moveVec(){if(G&&G.p&&G.p.cl){if(joy.on)return{x:0,y:clamp(joy.dy*Math.c
    t: seconds, v: starting speed, fall: how much of that speed is gone at the end. net.js predicts with the same numbers. */
 const DASH={t:.24,v:1060,fall:.82};
 const dashSpeed=left=>DASH.v*(1-DASH.fall*clamp(1-left/DASH.t,0,1));
-function doDash(){const p=G.p;if(p.rideWith){hopOut(p);return}if(p.cl||p.dive||p.cd.dash>0||p.stunT>0||p.grabT>0||p.webT>0||perkOn(p,'LaneSpring'))return;const v=moveVec(),a=(v.x||v.y)?Math.atan2(v.y,v.x):p.face;p.cd.dash=p.s.dashCd*cdMulOf(p);p.stam=Math.max(0,(p.stam===undefined?stamMax(p):p.stam)-STAMINA.dodge);p.stamRest=0;p.dashT=DASH.t;p.dashX=Math.cos(a);p.dashY=Math.sin(a);p.inv=Math.max(p.inv,.32+Math.min(3,(p.runBoons||{}).wide||0)*.12);sfx('dash')}
+function doDash(){const p=G.p;if(p.rideWith){hopOut(p);return}if(p.cl||p.dive||treeOn(p)||p.cd.dash>0||p.stunT>0||p.grabT>0||p.webT>0||perkOn(p,'LaneSpring'))return;const v=moveVec(),a=(v.x||v.y)?Math.atan2(v.y,v.x):p.face;p.cd.dash=p.s.dashCd*cdMulOf(p);p.stam=Math.max(0,(p.stam===undefined?stamMax(p):p.stam)-STAMINA.dodge);p.stamRest=0;p.dashT=DASH.t;p.dashX=Math.cos(a);p.dashY=Math.sin(a);p.inv=Math.max(p.inv,.32+Math.min(3,(p.runBoons||{}).wide||0)*.12);sfx('dash')}
 function usePotion(){const p=G.p;if(p.cd.potion>0||p.potions<=0||p.hp>=p.s.maxHp)return;p.potions--;p.cd.potion=1;p.pickT=.4;p.healFx=.8;const h=Math.min(p.s.maxHp-p.hp,p.s.maxHp*.45);p.hp+=h;threatHeal(p,h);text(p.x,p.y-72,'+'+Math.round(h),'#86dccb',true);burst(p.x,p.y-20,'#86dccb',16);sfx('pull');dirty()}
 function useFast(){const p=G.p;if(p.fast<=0||p.fastT>0)return;p.fast--;p.fastT=20;p.pickT=.4;p.pillT=.8;p.pillC='111,180,255';text(p.x,p.y-72,'Fast Pill','#6fb4ff',true);sfx('loot');dirty()}
 function useMagic(){const p=G.p;if(p.magic<=0||p.magicT>0)return;p.magic--;p.magicT=20;p.pickT=.4;p.pillT=.8;p.pillC='200,140,255';text(p.x,p.y-72,'Magic Pill','#c88cff',true);sfx('loot');dirty()}
@@ -3555,7 +3616,7 @@ function doJump(){const p=G.p;if(p&&p.cl&&p.fz>0&&!(p.deadT>0)){
   if(!p||!(p.pov||p.fz>0)||p.cl||p.deadT>0||p.respawnT>0||p.rideWith||riding(p)||p.grabT>0||p.webT>0||p.stunT>0||p.beam||perkOn(p,'LaneSpring')||batForm(p)||p.dive||p.rw>0||airborne(p)||p.jcT>0||p.jumpT>0||p.landT>.06)return false;
   p.jcT=JUMP.crouch;p.slam=0;p.jumpP=0;p.stam=Math.max(0,(p.stam===undefined?stamMax(p):p.stam)-JUMP.stam);p.stamRest=0;return true}
 /* the crouch is over: up you go */
-function jumpOff(p){p.jcT=0;if(p.deadT>0||p.cl||p.grabT>0||p.rideWith||riding(p)||p.stunT>0||p.webT>0||batForm(p)||p.dive||p.rw>0)return;p.lz=.01;p.lv=JUMP.v*(inZero(p)?Math.sqrt(KITNUM['Gravity Mage'].zero.jump):1)*(!(p.fz>0)&&wetAt(p.x,p.y)?JUMP.wet:1);sfx('jump')}
+function jumpOff(p){p.jcT=0;if(p.deadT>0||p.cl||p.grabT>0||p.rideWith||riding(p)||p.stunT>0||p.webT>0||batForm(p)||treeOn(p)||beesOn(p)||p.dive||p.rw>0)return;p.lz=.01;p.lv=JUMP.v*(inZero(p)?Math.sqrt(KITNUM['Gravity Mage'].zero.jump):1)*(!(p.fz>0)&&wetAt(p.x,p.y)?JUMP.wet:1);sfx('jump')}
 /* one step of a jump; sim is false in the browser's own prediction, which must not deal damage */
 function jumpStep(p,dt,sim=true){p.landT=Math.max(0,(p.landT||0)-dt);if(p.jcT>0){p.jcT-=dt;if(p.jcT<=0)jumpOff(p);return}if(!airborne(p))return;if(p.grabT>0||p.rideWith||riding(p)||batForm(p)||p.dive){p.lz=p.lv=p.slam=p.pk=0;return}
   const w0=!G.relax&&!(p.fz>0)&&twAt(p);if(w0){/* coming down beside the tower: off its shaft (inside it you fall to its floor) */const x=p.x-w0.x,y=p.y-w0.y,d=Math.hypot(x,y),R=WATCH.r+(p.r||13);if(d<R&&d>(WATCH.r+WATCH.in)/2){const m=Math.min(R-d,DROP.push*dt),a=d>.5?Math.atan2(y,x):Math.PI/2;p.x+=Math.cos(a)*m;p.y+=Math.sin(a)*m}}
@@ -3671,8 +3732,8 @@ function shotStep0(s,dt){s.life-=dt;if(holyStops(s,dt)||duelStops(s,dt)||gateCar
     if(s.from==='e'||s.from==='p'){for(const c of G.npcs){if(!c.dead&&!c.wounded&&Math.hypot(c.x-s.x,c.y-22-s.y)<c.r+s.r+3&&!(s.zd&&s.z>POVK.body+6)){s.life=0;if(s.from==='p'&&!s.small)explode(s);else{impact(s);hitNpc(c,s.dmg,Math.atan2(s.vy,s.vx),s.from==='p')}break}}if(s.life<=0)return}
     if(s.from==='p')fenceShot(s,dt);
     if(s.from==='p')for(const a of G.fauna||[])if(beastShot(a,s)){s.life=0;if(s.small){impact(s);beastHit(a,G.p)}else explode(s);return}
-    if(s.from==='p'){let propHit=false;const low=h=>!(s.zd&&s.z>h*(s.tl||1)+s.r);/* what it flies high over, it does not hit */for(const c of G.props||[])if((c.kind==='egg'||c.kind==='scrapPart'||c.kind==='bell')&&!c.done&&low(c.kind==='bell'?80:POVK.body)&&Math.hypot(c.x-s.x,c.y-22-s.y)<c.r+s.r+4){if(c.kind==='egg')eggHit(c);else if(c.kind==='bell'){bellStrike(c,G.p);if(!s.small)explode(s);else impact(s)}else scrapPartHit(c,G.p);s.life=0;propHit=true;break}if(propHit)return;for(const q of G.players)if(q!==G.p&&q.webT>0&&low(POVK.body)&&Math.hypot(q.x-s.x,q.y-22-s.y)<q.r+s.r+4){clearWeb(q,G.p);s.life=0;propHit=true;break}if(propHit||s.mend&&mendShot(s))return;for(const e of G.enemies){if(!e.dead&&!e.fleshDown&&!e.scrapDown&&!(s.hitTargets&&s.hitTargets.includes(e))&&Math.hypot(e.x-s.x,e.y-22-s.y)<e.r+s.r+4&&!(s.zd&&s.z>foeTall(e)*(s.tl||1)+s.r)){if(s.small){impact(s);if(s.stag)stagger(e,Math.atan2(s.vy,s.vx),s.kb||90,false);if(s.hell){HELL_HIT='hit';try{hitEnemy(e,s.dmg,Math.atan2(s.vy,s.vx),s.kb||90)}finally{HELL_HIT=''}hellIgnite(e,s,G.p)}else{const h0=e.hp;hitEnemy(e,s.dmg*far,Math.atan2(s.vy,s.vx),s.kb||90);if(far>1&&(e.dead||e.hp<h0))farHit(s,e)}if(s.slowS&&!e.dead)e.slowT=Math.max(e.slowT||0,s.slowS);if(s.pierce>0){G.fx.push({k:'pierceFx',x:s.x,y:s.y,a:Math.atan2(s.vy,s.vx),t:.22,m:.22});(s.hitTargets||(s.hitTargets=[])).push(e);s.pierce--}else s.life=0}else{s.life=0;s.dmg*=far;explode(s);if(far>1)farHit(s,e)}break}}}
-    else for(const q of G.players){if(!(q.respawnT>0)&&!(q.fz>0)&&!homeTowerSafe(q)&&!(q.lz>JUMP.clear&&!s.missile&&!s.voidOrb)&&Math.hypot(q.x-s.x,q.y-22-s.y)<q.r+s.r+2){s.life=0;G.p=q;if(s.web&&!(q.inv>0||q.deadT>0)&&!perkStops(q,true)){q.webT=WEBBED.webTime;q.dashT=0;G.banner={t:2.5,a:'Webbed',b:partySize()>1?'An ally can attack the web to free you':'The web breaks after 5 seconds'};text(q.x,q.y-70,'WEBBED','#e6e6c8',true)}hurtPlayer(s.dmg);impact(s);break}}}
+    if(s.from==='p'){let propHit=false;const low=h=>!(s.zd&&s.z>h*(s.tl||1)+s.r);/* what it flies high over, it does not hit */for(const c of G.props||[])if((c.kind==='egg'||c.kind==='scrapPart'||c.kind==='bell')&&!c.done&&low(c.kind==='bell'?80:POVK.body)&&Math.hypot(c.x-s.x,c.y-22-s.y)<c.r+s.r+4){if(c.kind==='egg')eggHit(c);else if(c.kind==='bell'){bellStrike(c,G.p);if(!s.small)explode(s);else impact(s)}else scrapPartHit(c,G.p);s.life=0;propHit=true;break}if(propHit)return;for(const q of G.players)if(q!==G.p&&q.webT>0&&low(POVK.body)&&Math.hypot(q.x-s.x,q.y-22-s.y)<q.r+s.r+4){clearWeb(q,G.p);s.life=0;propHit=true;break}if(propHit||s.mend&&mendShot(s))return;for(const e of G.enemies){if(!e.dead&&!e.fleshDown&&!e.scrapDown&&!(s.hitTargets&&s.hitTargets.includes(e))&&!(e.pl&&beesOn(e.pl))&&Math.hypot(e.x-s.x,e.y-22-s.y)<e.r+s.r+4&&!(s.zd&&s.z>foeTall(e)*(s.tl||1)+s.r)){if(s.small){impact(s);if(s.stag)stagger(e,Math.atan2(s.vy,s.vx),s.kb||90,false);if(s.hell){HELL_HIT='hit';try{hitEnemy(e,s.dmg,Math.atan2(s.vy,s.vx),s.kb||90)}finally{HELL_HIT=''}hellIgnite(e,s,G.p)}else{const h0=e.hp;hitEnemy(e,s.dmg*far,Math.atan2(s.vy,s.vx),s.kb||90);if(far>1&&(e.dead||e.hp<h0))farHit(s,e)}if(s.slowS&&!e.dead)e.slowT=Math.max(e.slowT||0,s.slowS);if(s.pierce>0){G.fx.push({k:'pierceFx',x:s.x,y:s.y,a:Math.atan2(s.vy,s.vx),t:.22,m:.22});(s.hitTargets||(s.hitTargets=[])).push(e);s.pierce--}else s.life=0}else{s.life=0;s.dmg*=far;explode(s);if(far>1)farHit(s,e)}break}}}
+    else for(const q of G.players){if(!(q.respawnT>0)&&!(q.fz>0)&&!beesOn(q)&&!homeTowerSafe(q)&&!(q.lz>JUMP.clear&&!s.missile&&!s.voidOrb)&&Math.hypot(q.x-s.x,q.y-22-s.y)<q.r+s.r+2){s.life=0;G.p=q;if(s.web&&!(q.inv>0||q.deadT>0)&&!perkStops(q,true)){q.webT=WEBBED.webTime;q.dashT=0;G.banner={t:2.5,a:'Webbed',b:partySize()>1?'An ally can attack the web to free you':'The web breaks after 5 seconds'};text(q.x,q.y-70,'WEBBED','#e6e6c8',true)}hurtPlayer(s.dmg);impact(s);break}}}
 /* ---------- Five seconds before you start (Z-294, owner 2026-12-24: "create a buffer, 5,4,3,2,1 game on!") ----------
    A new game, a saved one, the Swarm, a story chapter and an online room open with a count (startCount); Warzone counts by itself (VERSUS.count) and Relax
    mode has none. While it runs the whole world stands still and nobody acts: what a player asked for in a menu waits on the server until it ends.
@@ -3832,7 +3893,7 @@ function aiCamp(e,p,dt){const d=Math.hypot(p.x-e.x,p.y-e.y),far=e.hiT!==undefine
    in single-player; online, the browser parts your own player from what it sees the same way (net.js) and the server
    corrects it. */
 const BODY={gap:1,max:12};
-const bodyFree=q=>!q.cl&&!q.sit&&!(q.deadT>0)&&!(q.respawnT>0)&&!q.rideWith&&!(q.dashT>0)&&!(q.jumpT>0)&&!(q.lz>JUMP.clear*.6)&&!(q.grabT>0)&&!q.pet&&!q.summon;
+const bodyFree=q=>!beesOn(q)&&!q.cl&&!q.sit&&!(q.deadT>0)&&!(q.respawnT>0)&&!q.rideWith&&!(q.dashT>0)&&!(q.jumpT>0)&&!(q.lz>JUMP.clear*.6)&&!(q.grabT>0)&&!q.pet&&!q.summon;
 const bodySolid=e=>!e.pl&&!e.dead&&!e.buried&&!e.fleshDown&&!e.scrapDown&&!e.line&&!(e.kind==='boss'&&(e.act==='burrow'||e.act==='erupt'))&&!(e.grab>0);
 const bodyFixed=e=>e.kind==='boss'||e.kind==='sq_giver'||e.stunT>0||e.frozenT>0||e.tiedT>0||e.sp===0;
 /* Part one player p from body o. give: how much of the overlap o takes (0 to 1). Returns true if they touched. */
@@ -3867,7 +3928,7 @@ function swarmSpawn(){const w=G.swarm.wave,r=Math.random();let e=null;
 function swarmTick(dt){const S=G.swarm;
   if(S.over){S.overT-=dt;if(S.overT<=0)restartSwarm();return}
   if(S.breakT>0){S.breakT-=dt;if(S.breakT<=0)nextWave();return}
-  const alive=G.enemies.filter(e=>!e.dead&&e.kind!=='boss').length;S.spawnT-=dt;
+  const alive=G.enemies.filter(e=>!e.dead&&e.kind!=='boss').length+G.players.filter(q=>hostOn(q)&&HOST.has(q)).length/* one with the Phantom in it is still there */;S.spawnT-=dt;
   if(S.spawned<S.total&&alive<SWARM.cap&&S.spawnT<=0){S.spawnT=SWARM.spawnEvery;if(swarmSpawn())S.spawned++}
   S.left=S.total-S.spawned+alive+(G.boss?1:0);if(S.spawned>=S.total&&!alive&&!G.boss)waveCleared()}
 function waveCleared(){const S=G.swarm;S.breakT=SWARM.breakT;if(G.mp){G.hopeSpent=0;G.hope=G.hopeMax}
@@ -4122,7 +4183,7 @@ const tideAt=t=>{const c=TIDE.rise+TIDE.hold+TIDE.fall+TIDE.low,u=t%c;return u<T
 function tideTick(dt){if(!G.w.isle){G.tide=0;return}const was=G.tide||0;G.tideT=(G.tideT||0)+dt;G.tide=tideAt(G.tideT);if(was===0&&G.tide>0)G.banner={t:2.4,a:'The water is rising',b:'Lurkers hunt off the islands'}}
 const dryAt=o=>{if(bunkIn(o))return true;const W=G.w,i=idx(clamp(o.x/T|0,0,MW-1),clamp(o.y/T|0,0,MH-1));return !W.isle||!!W.isle[i]||W.ground[i]===2||W.ground[i]===4};
 /* One speed rule for the server and for online prediction, so a slowed player does not snap back. */
-const envSpeed=p=>{if(p.stunT>0||p.grabT>0||p.webT>0)return 0;if(p.fz>0)return 1;let k=1;if((G.tide||0)>0&&!dryAt(p)&&!batForm(p))k*=1-TIDE.slow*G.tide;if(inCorruption(p))k*=BLIGHT.slow;if(p.possT>0)k*=BANSHEE.possSlow;if(G.pvp){if(p.slowT>0)k*=VERSUS.slow;if(p.flag)k*=VERSUS.flag.slow}return k};
+const envSpeed=p=>{if(p.stunT>0||p.grabT>0||p.webT>0||treeOn(p))return 0;if(p.fz>0)return 1;let k=1;if((G.tide||0)>0&&!dryAt(p)&&!batForm(p)&&!beesOn(p))k*=1-TIDE.slow*G.tide;if(inCorruption(p))k*=BLIGHT.slow;if(p.possT>0)k*=BANSHEE.possSlow;if(G.pvp){if(p.slowT>0)k*=VERSUS.slow;if(p.flag)k*=VERSUS.flag.slow}return k};
 function playerStatus(q,dt){perkStep(q,dt);if(q.webT>0&&(q.deadT>0||q.respawnT>0||G.players.filter(p=>!(p.deadT>0||p.respawnT>0)).length<=1))q.webT=Math.max(0,q.webT-dt);q.stunT=Math.max(0,(q.stunT||0)-dt);if(q.dz&&!(q.stunT>0))q.dz=0;if(q.zz&&!(q.stunT>0))q.zz=0;if(q.gasT>0)q.gasT=Math.max(0,q.gasT-dt);q.blindT=Math.max(0,(q.blindT||0)-dt);q.hushT=Math.max(0,(q.hushT||0)-dt);if(q.finGrab&&!(G.boss&&!G.boss.dead&&G.boss.fin)){q.finGrab=0;q.grabT=0}if(q.possT>0){q.possT=Math.max(0,q.possT-dt);const b=G.boss;if(b&&!(q.deadT>0)){const a=Math.atan2(b.y-q.y,b.x-q.x);move(q,Math.cos(a)*BANSHEE.pull*dt,Math.sin(a)*BANSHEE.pull*dt)}}}
 function spawnLurker(){for(let t=0;t<60;t++){const c=pick(G.w.open),o={x:(c%MW+.5)*T,y:((c/MW|0)+.5)*T};if(dryAt(o)||dist(o,G.safe)<=HAVEN.w/2+130||G.players.some(q=>dist(o,q)<320))continue;const e=spawnMob(0,o,false);if(!e)return null;e.role='lurker';e.lurk=true;e.hp*=3;e.maxHp*=3;e.dmg*=1.2;e.xp*=2.5;e.gold*=2;return e}return null}
 const lurkerDue=()=>G.w.isle&&G.enemies.filter(e=>!e.dead&&e.role==='lurker').length<Math.round(LURKER.cap*partyCrowd())&&spawnLurker();

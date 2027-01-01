@@ -166,7 +166,7 @@ export function createWorld(canvas){
     /* the owner's weapons (weapons.js): where their files are and whose they are; tip: where a point of somebody's weapon was in the last picture */
     arsenal:a=>setArsenal(a),arsenalInfo:()=>arsenal(),tip:(uid,name)=>heroes.tip(uid,name),body:uid=>heroes.body(uid),dropSmooth:()=>heroes.dropSmooth(),
     perks:a=>perks.load(a),perkInfo:()=>perks.info(),
-    pieces:a=>pieces.load(a),pieceInfo:()=>pieces.info(),roomReady:()=>pieces.room(),
+    pieces:a=>pieces.load(a),pieceInfo:()=>pieces.info(),roomReady:()=>pieces.room(),/* one of them is there to be used as a form (f.forms: a tree, bees) */pieceReady:id=>pieces.has(id),
     debug:()=>({scene,vox,light,heroRoot,renderer,pieces}),
     /* f: {W,H,iw,ih,cx,cy,vw,vh,sun,amb,lights,tint,cardLight,cards:[{canvas,q,footY,dynamic}]} */
     frame(f){

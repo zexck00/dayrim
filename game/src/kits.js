@@ -1,6 +1,6 @@
 /* ---------- The numbers of the 40 kits (owner 2026-12-26, dayrim-40-abilities.md; docs/ABILITIES_PLAN.md) ----------
    One line for each character whose kit is finished: change a number here and the game, the texts and the server follow (then run tools/build.py).
-   It is built in seven steps (six are done), so the characters of the later steps are not here yet; their numbers still stand in game.js.
+   It was built in seven steps, and all seven are done. The characters who needed no update (docs/ABILITIES_PLAN.md) still have their numbers in game.js.
    Damage, speed and the like: +1 is 50% more, +1 life steal gives back 10% of the damage. t: seconds. wait: seconds until the ability is ready again.
    Sizes: 40 is one metre, and r is always from the middle to the edge. */
 const KITNUM={
@@ -87,5 +87,16 @@ stolen (Stolen Time, the owner's change of 2026-12-31: a time stop like the Chro
  'Chrono Thief':{wait:90,hit:1,slow:.8,held:[3,4,6],slows:[2,3],glass:{far:340,r:135},stolen:{cast:2,r:440,t:6,boost:6}},
  /* slow: how long an ordinary ghost slows. ghosts: how many blue and green send; bite: how wide red bites, and how long it holds.
     lantern: from how far, how many souls, how long the empty bodies stand and how much more they take, what each soul gives, for how long; raise: how near a fallen friend is, and how long attack is held */
- 'Soul Stealer':{wait:60,hit:1,slow:.8,held:[2,4,6],ghosts:[1,2],bite:{r:165,hold:1},lantern:{far:360,n:3,stand:3,take:2,dmg:1,speed:1,t:10,raise:{r:80,hold:.3}}}
+ 'Soul Stealer':{wait:60,hit:1,slow:.8,held:[2,4,6],ghosts:[1,2],bite:{r:165,hold:1},lantern:{far:360,n:3,stand:3,take:2,dmg:1,speed:1,t:10,raise:{r:80,hold:.3}}},
+
+ /* ---- step 7 ---- */
+ /* poison: as the Toxin Alchemist's. whip: how far blue reaches and half its angle; roots: how far away green holds somebody, and for how long; bloom: how wide red is, and the life (%) friends in it get back.
+    tree: how long, how far the branches reach, how hard they hit, what is left of a blow on her, and the life (%) friends under the leaves get each second */
+ Druid:{wait:90,hit:1,poison:{t:2,k:.15},held:[2,3,5],whip:{r:165,arc:.5},roots:{far:360,hold:1},bloom:{r:150,heal:10},tree:{t:8,r:180,dmg:3,left:.5,heal:5}},
+ /* bees: how many blue and green send; long: green's poison; hive: how wide red bursts.
+    body: how long (pvp: in Warzone), how near she stings, her speed, how hard, and the seconds until the same one is stung again; lift: how near a fallen friend is picked up */
+ 'Swarm Queen':{wait:60,hit:1,poison:{t:2,k:.15},held:[2,4,5],bees:[3,6],long:3,hive:150,body:{t:5,pvp:3,r:80,speed:3,dmg:3,again:1,lift:50}},
+ /* slow: blue and green; touch: how far blue reaches and half its angle; scream: how wide red is, and how long they hit weaker. weak: what is left of a weak one's blows (30% weaker).
+    possess: how long, from how far, how much harder she hits, the burst and how wide it is, how long a boss or a player is weak, how far she jumps out, and how long an enemy she leaves without a burst is dazed */
+ Phantom:{wait:60,hit:1,held:[2,4,5],slow:[1,2],touch:{r:110,arc:1},scream:{r:170,t:3},weak:.7,possess:{t:8,far:420,dmg:3,burst:7,r:160,weak:5,hop:70,daze:1.5}}
 };

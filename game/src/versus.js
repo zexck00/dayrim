@@ -28,20 +28,25 @@ const VERSUS={lvl:10,
   near:{hp:1.25,speed:1.18},
   /* and a tank: slower than any marksman here too, so tougher still (owner 2026-12-25; 400 AI duels before and 400 after) */
   tank:{hp:1.45,speed:1.1},
+  /* ally: how long the Inventor's Cyborg stays in a match (10 s elsewhere): two against one decided nearly every fight */
+  ally:6,
+  /* life: who lasts longer or shorter here than others of their kind. One blow can take a quarter of somebody's life at most, so those who strike hard but
+     seldom gain nothing from stronger hits (even). 1.25 at most: the AI plays the Prodigy, the Siren and the Vigilante worse than a person does */
+  life:{Prodigy:1.25,'Blood Reaper':1.25,'Deep Siren':1.25,Vigilante:1.25,'Mirror Jester':1.2,Exorcist:1.15,Guardian:1.04,'Ice Archmage':.84,Inventor:.83,'Void Empress':.83},
   /* the arena's radius: what a side, or everybody in a Free for All, adds to the first number, up to the last (15% wider since 2026-12-24, and 12% more since
      2026-12-25) */
   span:{ctf:[800,130,1060],tdm:[615,104,1030],ffa:[615,58,1080]},
   /* night: how dark a night match gets (1: as dark as the rest of the game) and lift: how much stronger its light is, so nobody needs a flashlight to fight; hill: no hill comes this near to the arena (owner 2026-12-25) */
   night:.2,lift:.55,hill:160,
-  /* even: what each character's hits are multiplied by here, so the strong and the weak ones are closer to each other (from 2,000 fights between
-     AI players, 2026-12-23) */
-  even:{Detective:.6,Inventor:.6,Gunslinger:.6,Patriot:.65,Pyromancer:.61,Sage:.6,Necromancer:.66,'Ice Archmage':.54,'Gravity Mage':.84,Phantom:.8,'Toxin Alchemist':.75,'Swarm Queen':.78,Firefighter:.81,Ranger:.78,Chronomancer:.86,'Gravity Weaver':.84,Puppeteer:.74,Illusionist:.74,'Void Empress':.88,'Soul Stealer':.6,Beastmaster:1.02,Guardian:1.1,'Chrono Thief':.55,Voidwalker:1.04,'Mad Scientist':.97,Vigilante:1.22,'Soul Forger':1.17,Druid:1.34,'Shadow Monarch':1.31,Exorcist:1.43,Prodigy:1.6,'Blood Reaper':1.6,'Demon Knight':1.36,Cyborg:1.6,'Deep Siren':1.6,'Ash Shaman':1.6,'Plague Doctor':1.6,'Cyber Priest':1.35/* he shoots now (step 3 of the 40 kits); at 1.6 he hurt more from afar than any other caster */,'Mecha Tyrant':1.6,'Mirror Jester':1.6},
+  /* even: what each character's hits are multiplied by here, so the strong and the weak ones are closer to each other. Measured again on 2027-01-01 with all 40
+     kits, in rounds of 1,560 to 3,120 fights between AI players, one against one; only who won less than 40 or more than 60% was moved, and never past .45 or 1.6. The Beastmaster and the Shadow Monarch stand between what is fair alone and in teams of four */
+  even:{Detective:.56,Inventor:.45,Gunslinger:.6,Patriot:.78,Pyromancer:.82,Sage:.7,Necromancer:.66,'Ice Archmage':.45,'Gravity Mage':1.18,Phantom:1.5,'Toxin Alchemist':.82,'Swarm Queen':.6,Firefighter:.58,Ranger:1,Chronomancer:1.27,'Gravity Weaver':.9,Puppeteer:.74,Illusionist:.64,'Void Empress':.45,'Soul Stealer':.57,Beastmaster:.72,Guardian:1.54,'Chrono Thief':.61,Voidwalker:.97,'Mad Scientist':.71,Vigilante:1.6,'Soul Forger':1.17,Druid:1.34,'Shadow Monarch':.75,Exorcist:1.6,Prodigy:1.6,'Blood Reaper':1.6,'Demon Knight':.98,Cyborg:1.35,'Deep Siren':1.6,'Ash Shaman':1.28,'Plague Doctor':1.38,'Cyber Priest':.87,'Mecha Tyrant':1.28,'Mirror Jester':1.6},
   modes:{ctf:{n:'Capture the Flag',sizes:[1,2],time:360,goal:()=>3},tdm:{n:'Team Deathmatch',sizes:[1,2,3,4],time:300,goal:n=>5+5*n},ffa:{n:'Free for All',sizes:[8],time:300,goal:()=>10}},max:8};
 /* the arena's radius: n is players a side, or everybody in a Free for All */
 const pvpSpan=(m,n)=>{const a=VERSUS.span[m];return Math.min(a[2],a[0]+a[1]*n)};
 /* who fights close up, and what a match gives them for it (recalc in game.js) */
 const pvpNear=c=>!['shoot','spell'].includes(armOf({char:c,weapon:weaponOf(c)}));
-const pvpStats=(p,s)=>{if(pvpNear(p.char)&&!p.summon){const k=VERSUS[archKey(p.char)==='bruiser'?'tank':'near'];s.maxHp*=k.hp;s.speed*=k.speed}};
+const pvpStats=(p,s)=>{if(pvpNear(p.char)&&!p.summon){const k=VERSUS[archKey(p.char)==='bruiser'?'tank':'near'];s.maxHp*=k.hp;s.speed*=k.speed}if(!p.summon)s.maxHp*=VERSUS.life[p.char]||1};
 const pvpTeams=()=>!!G.pvp&&G.pvp.m!=='ffa';
 let PVP_ALL=null;
 /* whose fight it is: a summoned ally or a wolf fights for the one who called it */
@@ -66,7 +71,7 @@ function pvpHit(e,base,ang,kb,heavy){const q=e.pl,p=G.p,own=pvpOwner(p),V=G.pvp;
   if(q.inv>0){if(!(e.missT>G.t)){e.missT=G.t+.5;text(q.x,q.y-84,q.dashT>0?'Dodged':'Safe','#cfe6ff')}return}
   if(perkStops(q)){if(!(e.missT>G.t)){e.missT=G.t+.5;text(q.x,q.y-84,'Blocked','#8fc4ff')}return}
   if(p.breakReady>0){p.breakReady=0;base*=1.3;e.stunT=Math.max(e.stunT||0,1.6);text(q.x,q.y-92,'BROKEN','#ffd860',true)}
-  base*=foeTakes(e);const crit=Math.random()<p.s.crit+(auraHas(p,'striker')?.04:0),raw=base*(crit?1.6:1)*rnd(.9,1.1)*(e.markT>0?VERSUS.mark:1)*(e.exposedT>0?VERSUS.mark:1),full=q.s.maxHp,ab=q.abil&&abilityOf(q);
+  base*=foeTakes(e)*weakK(own);const crit=Math.random()<p.s.crit+(auraHas(p,'striker')?.04:0),raw=base*(crit?1.6:1)*rnd(.9,1.1)*(e.markT>0?VERSUS.mark:1)*(e.exposedT>0?VERSUS.mark:1),full=q.s.maxHp,ab=q.abil&&abilityOf(q);
   let d=Math.max(0,pvpCut(q,raw*VERSUS.k*(VERSUS.even[own.char]||1)*(ab&&(ab.fx==='vanish'||ab.fx==='shade')?VERSUS.hidden:1)));d=Math.min(d,full*(own.ult?VERSUS.ult:VERSUS.hit))*perkCut(q);
   {const B=PVP_BURST.get(q)||{};PVP_BURST.set(q,B);const b=B[own.id]&&G.t-B[own.id].t<1?B[own.id]:(B[own.id]={t:G.t,n:0});d=Math.min(d,Math.max(0,full*VERSUS.burst-b.n));b.n+=d}
   e.lastD=d;e.lastA=ang;e.flash=.11;if(q.guard)kb*=.5;e.kx+=Math.cos(ang)*kb*VERSUS.kb;e.ky+=Math.sin(ang)*kb*VERSUS.kb;q.slp=0;if(q.sit)q.sit=0;
@@ -84,7 +89,7 @@ const PVP_BURST=new WeakMap();
 /* p holds the opponent e: false once it has lasted long enough or e slips out (a dodge, the safe seconds after a fall) */
 function pvpHold(p,e){const q=e.pl,a=p.abil;if(!a||a.armed>VERSUS.grab||q.inv>0||q.dashT>0||q.pfr>G.t||G.pvp.st!=='play'||perkStops(q,true))return false;q.stunT=Math.max(q.stunT||0,.12);q.ccRest=G.t+VERSUS.ccRest;return true}
 /* a pull moves an opponent at most 120 toward the place */
-function pvpPull(e,x,y,k){const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy);if(d<30||e.pl.inv>0||titanOn(e.pl)||perkStops(e.pl,true))return;const v=Math.min(d-24,120*k)*5.5;e.kx=dx/d*v;e.ky=dy/d*v}
+function pvpPull(e,x,y,k){const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy);if(d<30||e.pl.inv>0||titanOn(e.pl)||treeOn(e.pl)||perkStops(e.pl,true))return;const v=Math.min(d-24,120*k)*5.5;e.kx=dx/d*v;e.ky=dy/d*v}
 /* somebody falls: the point, the flag they carried, and a few seconds until they are back */
 function pvpDown(q,by){if(q.deadT>0||q.respawnT>0||!G.pvp)return;if(q.summon){q.hp=0;q.summonT=0;return}if(ashSave(q)){pvpDrop(q);return}/* marked with ash: they stand up again, and it is no knockout */const V=G.pvp,o=pvpOwner(by),own=o&&o!==q&&o.tm!==q.tm?o:null,e=pvpFoe(q),me=G.p;
   q.hp=0;downClear(q);clearEncounterStatus(q);q.ccRest=0;q.slowT=0;PVP_BURST.delete(q);pvpDrop(q);G.fx.push({k:'ko',name:q.char,x:q.x,y:q.y,a:Math.round((q.face||0)*100)/100,t:.7,m:.7},{k:'ring',x:q.x,y:q.y-20,r:8,to:58,t:.3,m:.3,c:'#fff2d0'});burst(q.x,q.y-20,'#f0805c',20,200);sfxBy(q,'downed');cue(q,'downed');
@@ -154,7 +159,7 @@ function pvpFlags(dt){const V=G.pvp,F=VERSUS.flag;V.f.forEach((f,i)=>{const side
       if(q.flag)continue;f.by=q.id;f.home=false;q.flag=side;text(q.x,q.y-92,'You have the flag','#ffe27a',true);G.banner={t:2,a:pvpName(q.tm)+' have the flag',b:(q.pname||label(q.char))+' took it'};break}})}
 function pvpDrop(q){const V=G.pvp;if(!q.flag||!V||!V.f.length){q.flag=0;return}const f=V.f[q.flag-1],o=dryNear(q.x,q.y,12);q.flag=0;f.by=0;f.x=o.x;f.y=o.y;f.t=VERSUS.flag.lie;f.home=false}
 /* what the hits left on somebody: pushes, stuns (shorter than an enemy's, with a rest after each) and slows */
-function pvpSettle(q,dt){const e=pvpFoe(q),F=VERSUS;if(perkGuard(q,true)){/* a push alone doesn't ring: the beam pushes too, and it goes through the shield */if(PVP_FX.some(k=>!['flash','redT','kx','ky'].includes(k)&&e[k]>0))perkStops(q,true);for(const k of PVP_FX)e[k]=0}if(e.kx||e.ky){if(!(q.dashT>0)&&!e.dead&&!titanOn(q)&&!q.dive)move(q,e.kx*dt,e.ky*dt);const k=Math.pow(.004,dt);e.kx*=k;e.ky*=k;if(Math.hypot(e.kx,e.ky)<6)e.kx=e.ky=0}
+function pvpSettle(q,dt){const e=pvpFoe(q),F=VERSUS;if(perkGuard(q,true)){/* a push alone doesn't ring: the beam pushes too, and it goes through the shield */if(PVP_FX.some(k=>!['flash','redT','kx','ky'].includes(k)&&e[k]>0))perkStops(q,true);for(const k of PVP_FX)e[k]=0}if(e.kx||e.ky){if(!(q.dashT>0)&&!e.dead&&!titanOn(q)&&!treeOn(q)&&!q.dive)move(q,e.kx*dt,e.ky*dt);const k=Math.pow(.004,dt);e.kx*=k;e.ky*=k;if(Math.hypot(e.kx,e.ky)<6)e.kx=e.ky=0}
   const c=Math.max(e.stunT||0,e.frozenT||0,e.airT||0,e.voidT||0);if(c>0){if(!(q.ccRest>G.t)&&!(q.inv>0)){const H=KITNUM.all.hold,t=e.abH?Math.min(H.max,c*H.k):Math.min(F.ccMax,c*F.ccK);q.stunT=Math.max(q.stunT||0,t);if(e.zz)q.zz=e.zz;q.ccRest=G.t+t+F.ccRest;q.chg=q.holdT=0;q.beam=null;if(e.frozenT>0)G.fx.push({k:'kit',p:'ice',x:q.x,y:q.y,r:30,t,m:t,u0:0,c:'#bff0ff'})}e.stunT=e.frozenT=e.airT=e.voidT=0}e.abH=e.zz=0;
   if(e.tiedT>0){e.slowT=Math.max(e.slowT||0,.3);e.tiedT=Math.min(4,e.tiedT)-dt}if(e.slowT>0){q.slowT=Math.max(q.slowT||0,Math.min(F.slowMax,e.slowT));e.slowT=0}if(q.slowT>0)q.slowT=Math.max(0,q.slowT-dt);for(const k of ['markT','exposedT','brokenT','shatterT','staggerT','flash','redT'])if(e[k]>0)e[k]=Math.max(0,e[k]-dt)}
 /* one step of a match, in place of update() */
@@ -189,7 +194,7 @@ function pvpBot(p,dt){const i=p.aiIn||(p.aiIn={x:0,y:0,ax:p.x,ay:p.y-22,l:false,
   let tx=p.x,ty=p.y;const near=foe&&dist(foe,p)<(run?260:B.see)&&los(foe,p);
   if(near){const d=dist(foe,p),a=Math.atan2(foe.y-p.y,foe.x-p.x),side=((G.t*.6+p.id*3.1)|0)%2?1:-1;i.ax=foe.x+(foe.pl.vx||0)*d/900;i.ay=foe.y-22+(foe.pl.vy||0)*d/900;
     if(d>want+30){const o=pvpWay(p,foe);tx=o.x;ty=o.y}else if(ranged&&d<want-70){tx=p.x-Math.cos(a)*80;ty=p.y-Math.sin(a)*80}else{tx=p.x+Math.cos(a+side*Math.PI/2)*50;ty=p.y+Math.sin(a+side*Math.PI/2)*50}
-    if(perkOn(p,'BlitzMetronome'))p.aiHold=0;const reach=d<=(ranged?want+160:(W.reach||50)+(foe.r||14)+8);if(p.abil&&!keepsAttack(p))i.l=!i.l;else if(reach&&perkOn(p,'BlitzMetronome'))i.l=true;else if(reach){if(p.aiHold>0){p.aiHold-=B.think;i.l=true}else if(Math.random()<(titanOn(p)||rideReady(p)||abilBuff(p,'price')?.35:.07)){p.aiHold=1.1;i.l=true}else i.l=!i.l}else i.l=false;
+    if(perkOn(p,'BlitzMetronome'))p.aiHold=0;const reach=treeOn(p)?d<KITNUM.Druid.tree.r:d<=(ranged?want+160:(W.reach||50)+(foe.r||14)+8);if(p.abil&&!keepsAttack(p))i.l=!i.l;else if(reach&&perkOn(p,'BlitzMetronome'))i.l=true;else if(reach){if(p.aiHold>0){p.aiHold-=B.think;i.l=true}else if(Math.random()<(titanOn(p)||rideReady(p)||abilBuff(p,'price')?.35:.07)){p.aiHold=1.1;i.l=true}else i.l=!i.l}else i.l=false;
     if(p.rage>=100&&d<240&&Math.random()<.3)p.aiDo='ult';else if(aiFinish(p,d)||!(p.abilT>0)&&!p.abil&&!p.abilCast&&d<300&&Math.random()<.12&&aiWants(p,d))p.aiDo='ability';else if(low&&p.potions>0&&Math.random()<.25)p.aiDo='potion';else if(!(p.cd.dash>0)&&(low||run)&&Math.random()<.12)p.aiDo='dash';else if(perkBot(p,foe,d,low,run))p.aiDo='perk'}
   else{i.l=false;p.aiHold=0}
   if(goal&&(!near||V.m==='ctf'&&(run||!goal.pl&&dist(p,goal)<420))){const o=pvpWay(p,goal);tx=o.x;ty=o.y;if(!near){i.ax=tx;i.ay=ty-22}}

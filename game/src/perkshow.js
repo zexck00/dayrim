@@ -44,7 +44,7 @@ function pkIm(url){let e=PKS.im.get(url);if(!e){e={im:new Image(),ok:false};e.im
 function pkCv(id,grey){const key=id+(grey?'g':'');let c=PKS.cv.get(key);if(c)return c;const url=pkPic(id),im=url&&pkIm(url);if(!im)return null;c=document.createElement('canvas');const n=c.width=c.height=Math.max(im.width,im.height),g=c.getContext('2d');g.drawImage(im,(n-im.width)/2,(n-im.height)/2);
   if(grey){const D=g.getImageData(0,0,n,n),p=D.data;for(let i=0;i<p.length;i+=4){const v=(p[i]*.3+p[i+1]*.59+p[i+2]*.11)*.62+34;p[i]=p[i+1]=p[i+2]=v}g.putImageData(D,0,0)}c.big=1;c.fit=1.5;PKS.cv.set(key,c);return c}
 /* the round picture in the row of skills, with the wait like the others (povhud.js) */
-const pkDot=p=>{const P=perkOf(p);if(!P||!P.on)return null;const cd=p.perkT||0;return{k:'P',i:pkCv(p.perk),cd:p.px?0:cd/perkCd(p),sec:p.px?0:cd,on:!!p.px}};
+const pkDot=p=>{const P=perkOf(p);if(!P||!P.on)return null;const cd=p.perkT||0;return{k:'G',i:pkCv(p.perk),cd:p.px?0:cd/perkCd(p),sec:p.px?0:cd,on:!!p.px}};
 
 /* ---- The small item over a player's right shoulder ---- */
 /* Everybody who may be seen with one: ready or at work it has its colours, on its way back it is grey (perkLit). In Voxel it is the 3D item (three/perks.js), elsewhere his picture */

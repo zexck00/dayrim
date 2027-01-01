@@ -6,6 +6,16 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ### 1 January 2027
 
+- Your perk is on G now. The team ability, which was on G, moved to P. On a phone the buttons are as they were.
+- The last three characters have new attacks and a new ability, so all 40 are done:
+  - Druid, Great Tree: she grows into a great tree for 8 seconds. She can't walk and takes half damage. Press attack to swing her branches all around; friends under her leaves get life back every second. Her thorns poison, and her held attacks are a thorn whip, roots that hold one enemy, and flowers all around that heal friends. Ready again after 90 seconds.
+  - Swarm Queen, Body of Bees: for 5 seconds (3 in Warzone) she is a fast swarm. Nothing hits her, she stings and poisons whoever she flies through, and she can carry a fallen friend to safety. Her bees poison; held, she sends three bees, six bees or a bursting hive.
+  - Phantom, Possession: she flies into the nearest enemy and fights as them for 8 seconds, hitting harder. Press again to jump out, and the body bursts. A boss or a player can't be taken over; they hit 30% weaker for 5 seconds. Her held attacks are a cold touch, a big ghost orb and a scream that makes enemies hit weaker.
+- Warzone is fairer. All 40 characters were measured against each other again, and the strong and the weak ones are much closer now:
+  - The Void Empress's Void Field holds 2 seconds there, like every other hold, and no longer 5. The Inventor's Cyborg stays 6 seconds, not 10. Both also have less life and hit softer, and so does the Ice Archmage.
+  - Prodigy, Blood Reaper, Deep Siren, Vigilante, Mirror Jester, Exorcist and Guardian last longer.
+  - Phantom, Ranger, Chronomancer, Gravity Mage, Gravity Weaver, Pyromancer, Falcon EX, Sage, Toxin Alchemist, Chrono Thief, Exorcist, Guardian and Vigilante hit harder. Shadow Monarch, Cyber Priest, Beastmaster, Firefighter, Demon Knight, Mad Scientist, Swarm Queen and a few others hit softer.
+  - Story and Quick Game are as they were.
 - Warzone: hit the same opponent again and again and the word grows: Hit!, Crit!, Fabulous!, Superb!, Ultimate!, each in its own colour. A pause of a second and a half starts it again.
 - Falcon EX and Pixie in explore mode, after your first tries:
   - They go where the cursor points. In third person look up to climb with Falcon EX, look down to come to the ground. Pixie only glides down, never up. Seen from above, W goes to the cursor.
@@ -54,9 +64,8 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
   - Toxin Alchemist, Laughing Gas: a wide green cloud for 6 seconds. Enemies inside lose life and hit each other, and your friends inside take 30% less damage.
   - Puppeteer, One String: ties up to five enemies together for 6 seconds. Hit one and the others feel it too. Press again to pull them all into each other.
   - Mad Scientist, Living Battery: aim at one enemy. Lightning jumps from them to everybody near for 6 seconds, then they blow up.
-- The 40 characters are getting new attacks and abilities, a few at a time:
-  - Updated so far, 29. Heroes: Prodigy, Detective, Ranger, Sage, Chronomancer, Beastmaster, Falcon EX, Cyborg, Exorcist, Illusionist, Voidwalker, Gravity Mage. Villains: Blood Reaper, Soul Stealer, Chrono Thief, Shadow Monarch, Necromancer, Mecha Tyrant, Soul Forger, Plague Doctor, Ash Shaman, Cyber Priest, Deep Siren, Toxin Alchemist, Puppeteer, Mad Scientist, Demon Knight, Gravity Weaver, Ice Archmage.
-  - Not updated yet, 3. They play as before. Heroes: Phantom, Druid. Villain: Swarm Queen.
+- The 40 characters have new attacks and abilities:
+  - Updated, 32. Heroes: Prodigy, Detective, Ranger, Sage, Chronomancer, Beastmaster, Falcon EX, Cyborg, Exorcist, Illusionist, Voidwalker, Gravity Mage, Phantom, Druid. Villains: Blood Reaper, Soul Stealer, Chrono Thief, Shadow Monarch, Necromancer, Mecha Tyrant, Soul Forger, Plague Doctor, Ash Shaman, Cyber Priest, Deep Siren, Toxin Alchemist, Puppeteer, Mad Scientist, Demon Knight, Gravity Weaver, Ice Archmage, Swarm Queen.
   - No update needed, 8. Heroes: Vigilante, Inventor, Guardian, Firefighter, Gunslinger, Pyromancer. Villains: Void Empress, Mirror Jester.
 - On a phone your character stays in the middle of the screen in the views from above, in Quick Game and Warzone, as in Relax mode. Touching the right side no longer slides the picture away.
 - On a phone the game looks at your phone once and suggests graphics that suit it. You choose: use them or keep your own. The suggestion is in Settings too. If the picture gets slow while you play, it asks once whether you want a lighter one.

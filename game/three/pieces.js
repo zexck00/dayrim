@@ -126,7 +126,7 @@ export const SOIL=.62;// how much of its own colour a hill has at its top
 export const ROOM_GLOW=.28,ROOM_DIM=.82;// the walls' own light (CHAR_GLOW in voxel.js), so the furniture is as bright as they are; and how much darker it is in the villains' dark house
 export function createPieces(scene){
   const root=new Group();scene.add(root);const own={value:ROOM_GLOW},still={value:1},mats={land:pieceMat({land:true}),sway:pieceMat({land:true,sway:true,still}),hill:pieceMat({land:true,hill:true,sway:true,still}),room:pieceMat({own}),clear:clearMat(),flame:flameMat()};
-  let urls=null,list=[],bugs=[],posts=[],litId='',bunches=null,want=[],busy=0,lastT=null,making=false,roomy=false,box=null,landIs=null,G0=()=>0,tone=null;const fresh=[],pool=new Map(),failed=new Set(),lamps=new Map(),M=new Matrix4(),Q=new Quaternion(),E=new Euler(),V3=new Vector3(),X=new Vector3(),Y=new Vector3(),Q2=new Quaternion(),UP=new Vector3(0,0,1);
+  let urls=null,list=[],bugs=[],posts=[],forms=new Map(),litId='',bunches=null,want=[],busy=0,lastT=null,making=false,roomy=false,box=null,landIs=null,G0=()=>0,tone=null;const fresh=[],pool=new Map(),failed=new Set(),lamps=new Map(),M=new Matrix4(),Q=new Quaternion(),E=new Euler(),V3=new Vector3(),X=new Vector3(),Y=new Vector3(),Q2=new Quaternion(),UP=new Vector3(0,0,1);
   // a copy that can play: from the pool, or a new one (SkeletonUtils.clone), with one skeleton for all its parts
   function copy(id,land){const l=pool.get(id);let c=l&&l.pop();if(!c){const P=PIECE.get(id);if(!P)return null;const o=cloneRig(P.proto),parts=o.children.filter(m=>m.isSkinnedMesh);for(const m of parts){m.skeleton=parts[0].skeleton;m.frustumCulled=false}c={id,o,P,parts,mx:new AnimationMixer(o),left:0}}
     for(const m of c.parts){const k=m.name.slice(2);m.material=k==='solid'?mats[land?'land':'room']:mats[k];if(k==='clear')m.renderOrder=5;m.castShadow=m.receiveShadow=k==='solid'&&!!land}root.add(c.o);return c}
@@ -151,7 +151,7 @@ export function createPieces(scene){
   function born(r){const P=r.P=PIECE.get(r.p.id),p=r.p;if(!P.parts.solid)return;const b=r.b=bunches[p.room?'room':p.flat?'hill':P.sway?'sway':'land'];r.lite=!!p.room;r.at=b.m.addInstance(shapeOf(r));seat(r);b.m.setVisibleAt(r.at,false);r.vis=false}
   const seat=r=>{stand(r.p);r.b.m.setMatrixAt(r.at,M.compose(X,Q,Y))};
   const see=(r,v)=>{if(r.b&&r.vis!==v){r.vis=v;r.b.m.setVisibleAt(r.at,v)}};
-  const drop=()=>{for(const r of list)if(r.c){back(r.c);r.c=null}for(const b of bugs)if(b.c){back(b.c);b.c=null}for(const c of lamps.values())back(c);lamps.clear();if(bunches)for(const k in bunches)bunches[k].dispose();bunches=null};
+  const drop=()=>{for(const r of list)if(r.c){back(r.c);r.c=null}for(const b of bugs)if(b.c){back(b.c);b.c=null}for(const c of lamps.values())back(c);lamps.clear();for(const c of forms.values())back(c);forms.clear();if(bunches)for(const k in bunches)bunches[k].dispose();bunches=null};
   // the files, nearest first, three at a time; they are made ready one after the other
   const fetchOne=id=>{busy++;fetch(urls[id]).then(r=>{if(!r.ok)throw new Error(id+': '+r.status);return r.arrayBuffer()}).then(b=>fresh.push([id,b])).catch(e=>{failed.add(id);console.warn('Piece unavailable',e)}).finally(()=>{busy--})};
   const need=(id,d)=>{if(PIECE.has(id)||failed.has(id)||!urls||!urls[id])return;const w=want.find(q=>q.id===id);if(w)w.d=Math.min(w.d,d);else want.push({id,d,on:false})};
@@ -197,12 +197,16 @@ export function createPieces(scene){
         if(PIECE.has(litId)){for(const [i,c] of lamps)if(!L.some(o=>o.i===i)){back(c);lamps.delete(i)}
           for(const {p,i} of L){const burns=!f.lamps||!!f.lamps[i];let c=lamps.get(i);if(!c){if(!burns||!(c=copy(litId,true)))continue;for(const m of c.parts)m.visible=m.name==='p_flame';act(c,'idle',true,i*.61);c.lit=true;lamps.set(i,c)}
             if(c.lit!==burns){c.lit=burns;once(c,burns?'TurnOn':'TurnOff')}place(c.o,p,ground?ground(p.x,p.y):0);c.mx.update(f.reduced?0:dt);if(c.left>0)c.left-=dt;if(!burns&&!(c.left>0)){back(c);lamps.delete(i);continue}near.add(i)}}}
+      /* what an ability turns somebody into (f.forms, src/kitshow.js: the Druid's tree, the Swarm Queen's bees): {key (whose, so it keeps its own copy), id, x,y,z (above the ground), a, s, clip (one that never ends), at (its moment)} */
+      {const now=new Set();for(const o of f.forms||[]){if(!PIECE.has(o.id)){need(o.id,0);continue}let c=forms.get(o.key);if(c&&c.id!==o.id){back(c);forms.delete(o.key);c=null}if(!c){if(!(c=copy(o.id,true)))continue;forms.set(o.key,c);const k=o.clip||c.P.sway&&c.P.sway.name;if(k)act(c,k,true,o.at||0);if(o.clip&&c.P.clips.Blink)act(c,'Blink',true,o.at||0)}
+        now.add(o.key);c.o.position.set(o.x,o.y,(o.z||0)+(ground?ground(o.x,o.y):0));c.o.rotation.set(0,0,o.a||0);c.o.scale.setScalar(Math.max(.01,o.s||1));c.mx.update(f.reduced?0:dt)}for(const [k,c] of forms)if(!now.has(k)){back(c);forms.delete(k)}}
       for(const k in bunches)bunches[k].m.visible=list.some(r=>r.vis&&r.b===bunches[k]);
       if(urls){want.sort((a,b)=>a.d-b.d);for(const w of want){if(busy>=3)break;if(!w.on){w.on=true;fetchOne(w.id)}}}
       return near},
+    has:id=>PIECE.has(id),
     /* the house's furniture is all there */
     room:()=>roomy,
-    info:()=>({pieces:list.length,ready:list.filter(r=>r.P).length,shown:list.filter(r=>r.vis).length,live:list.filter(r=>r.c).map(r=>r.c.id),bugs:bugs.filter(b=>b.c).length,lamps:lamps.size,waiting:want.length,failed:[...failed],size:bunches?Object.fromEntries(Object.entries(bunches).map(([k,b])=>[k,b.size()])):null}),
+    info:()=>({pieces:list.length,ready:list.filter(r=>r.P).length,shown:list.filter(r=>r.vis).length,live:list.filter(r=>r.c).map(r=>r.c.id),bugs:bugs.filter(b=>b.c).length,lamps:lamps.size,forms:forms.size,waiting:want.length,failed:[...failed],size:bunches?Object.fromEntries(Object.entries(bunches).map(([k,b])=>[k,b.size()])):null}),
     debug:()=>({root,list,lamps,bugs,mats,copy,act,once,place}),
     dispose(){drop();scene.remove(root);for(const k in mats)mats[k].dispose()}};
 }

@@ -1,12 +1,12 @@
 # The 40 abilities: plan
 
-Status: **steps 1 to 6 of 7 are built** (step 6 on 2026-12-31: Prodigy, Blood Reaper, Chrono Thief, Soul Stealer; step 5 on 2026-12-31: Gravity Mage, Gravity Weaver, Voidwalker, Ice Archmage, Demon Knight; step 4 on 2026-12-31: Illusionist, Deep Siren, Toxin Alchemist, Puppeteer, Mad Scientist; steps 1 to 3 on 2026-12-26: Detective, Shadow Monarch, Chronomancer, Sage, Ranger; then Beastmaster, Falcon EX, Necromancer, Mecha Tyrant, Cyborg; then Exorcist, Plague Doctor, Ash Shaman, Cyber Priest, Soul Forger). The owner changed one thing during step 3: the Exorcist's golden cross is a golden bell. After step 6 the owner changed another: the Chrono Thief stops time like the Chronomancer, with a longer wait and a longer cast. None of it is played yet. The owner accepted all 15 suggestions on 2026-12-26 ("OK to all, build it"). Each next step waits for the owner's OK. The numbers of finished kits are in `game/src/kits.js`. "How abilities work now" and the comparison below describe the game before step 1. Written 2026-12-26 from the owner's list `dayrim-40-abilities.md`. Task row: Z-329.
+Status: **all 7 steps are built** (step 7 on 2027-01-01: Phantom, Druid, Swarm Queen; step 6 on 2026-12-31: Prodigy, Blood Reaper, Chrono Thief, Soul Stealer; step 5 on 2026-12-31: Gravity Mage, Gravity Weaver, Voidwalker, Ice Archmage, Demon Knight; step 4 on 2026-12-31: Illusionist, Deep Siren, Toxin Alchemist, Puppeteer, Mad Scientist; steps 1 to 3 on 2026-12-26: Detective, Shadow Monarch, Chronomancer, Sage, Ranger; then Beastmaster, Falcon EX, Necromancer, Mecha Tyrant, Cyborg; then Exorcist, Plague Doctor, Ash Shaman, Cyber Priest, Soul Forger). The owner changed one thing during step 3: the Exorcist's golden cross is a golden bell. After step 6 the owner changed another: the Chrono Thief stops time like the Chronomancer, with a longer wait and a longer cast. None of it is played yet. The owner accepted all 15 suggestions on 2026-12-26 ("OK to all, build it"). All are on `dev` since 2027-01-01. The numbers of finished kits are in `game/src/kits.js`. "How abilities work now" and the comparison below describe the game before step 1. Written 2026-12-26 from the owner's list `dayrim-40-abilities.md`. Task row: Z-329.
 
 ## Where all 40 stand (2026-12-26)
 
-**29 updated, 3 not updated yet, 8 that need no update** (2026-12-31). Step 7 is next, after the owner's OK. Update this list with every step.
+**32 updated, 8 that need no update** (2027-01-01).
 
-### Updated: 29
+### Updated: 32
 
 | Character | Side | Step | What they have now |
 |---|---|---|---|
@@ -39,16 +39,9 @@ Status: **steps 1 to 6 of 7 are built** (step 6 on 2026-12-31: Prodigy, Blood Re
 | Blood Reaper (Vlad) | Villain | 6 | Blood Price (new). New attack and held attack, which makes enemies bleed |
 | Chrono Thief (Quinn) | Villain | 6 | Stolen Time (new; the owner's change of 2026-12-31, the list had Time Pickpocket): a time stop like Time Field, 11 m wide on each side, 6 s, cast 2 s, ready again after 90 s. New attack and held attack |
 | Soul Stealer (Lilith) | Villain | 6 | Soul Lantern (new). New attack and held attack |
-
-### Not updated yet: 3
-
-They still have their old attack, held attack and ability.
-
-| Character | Side | Step | Ability in the game now | Ability in the owner's list |
-|---|---|---|---|---|
-| Phantom (Wren) | Hero | 7 | Phase Run | Possession |
-| Druid (Willow) | Hero | 7 | Thorn Field | Great Tree |
-| Swarm Queen (Beatrix) | Villain | 7 | Swarm Mark | Body of Bees |
+| Phantom (Wren) | Hero | 7 | Possession (new). New attack and held attack |
+| Druid (Willow) | Hero | 7 | Great Tree (new), ready again after 90 s. New attack and held attack |
+| Swarm Queen (Beatrix) | Villain | 7 | Body of Bees (new). New attack and held attack |
 
 ### No update needed: 8
 

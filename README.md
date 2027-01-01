@@ -49,7 +49,8 @@ Open http://localhost:8080, choose a character and press **Play online**. To try
 | F | Talk to a quest giver (marked with !) |
 | M | Sound on or off |
 | L | Fullscreen. Esc leaves it. |
-| P | Use your perk, chosen on the champion screen or in Warzone's lobby. |
+| G | Use your perk, chosen on the champion screen or in Warzone's lobby. |
+| P | Team ability. |
 | Esc | Pause alone, room menu online. Both have Return to menu. In Relax mode P does this too. |
 
 In the third-person view some keys differ. Click the game to look around with the mouse; Esc frees the mouse.
