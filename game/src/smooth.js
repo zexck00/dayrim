@@ -3,10 +3,11 @@
    In a match (the second half of this file): for the heroes in SMOOTH_ART.match, in all three graphics styles (three/fighter.js).
    On the choosing screen: the finished picture at once, then the hero comes to life on a stage of its own (three/smooth.js) and goes through a round of moves without a
    sound. A button plays one move, with its sounds. If the model does not come, the picture stays. */
-const SMOOTH_BODIES={on:store.get('dayrim-smooth')!=='off',who:{Patriot:'falcon-ex','Mirror Jester':'mirror-jester',Ranger:'june-ranger'}};
+/* anim: whether the change into berserk and back is shown; off, the new look is there at once (also in Settings) */
+const SMOOTH_BODIES={on:store.get('dayrim-smooth')!=='off',anim:store.get('dayrim-smooth-anim')!=='off',who:{Patriot:'falcon-ex','Mirror Jester':'mirror-jester',Ranger:'june-ranger'}};
 const smHave=()=>!!SMOOTH_ART.model,smId=n=>SMOOTH_BODIES.on&&smHave()&&!SM.bad&&Object.hasOwn(SMOOTH_BODIES.who,n)?SMOOTH_BODIES.who[n]:null;
 /* wait: how long a hero is looked at before the model is fetched, so running down the list of names loads nothing */
-const SM={S:null,box:null,pic:null,id:null,at:0,last:0,open:false,turn:0,loud:false,snd:null,more:false,on:null,bad:false,seen:0,wait:.25};
+const SM={S:null,box:null,pic:null,id:null,at:0,last:0,open:false,turn:0,loud:false,snd:null,more:false,on:null,zerk:false,bad:false,seen:0,wait:.25};
 const SM_BLOB=new Map(),SM_PACK=new Map();
 /* the small face in the lists of characters (tools/smooth_faces.py), or null: the old picture */
 const smFace=n=>{const id=smId(n);return id?SMOOTH_ART.face[id]:null};
@@ -26,22 +27,22 @@ const smHush=()=>{if(SM.snd)SM.snd.hush()};
 let PV3_MOD=null;
 function smMake(){if(SM.S||SM.bad)return;PV3_MOD=FX3.mod;const light=phoneLow()||voxLvl()==='low'||voxLvl()==='light';
   try{const S=SM.S=FX3.mod.createSmoothShow({bytes:f=>fetch(SMOOTH_ART.model[f]).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}),lists:SMOOTH_ART.moves,buttons:SMOOTH_ART.buttons,light,still:reduced}),h=S.show;
-    const ok=()=>SM.loud&&!muted&&SM.snd;h.onSound=s=>{if(ok())SM.snd.play(s)};h.onBed=b=>{if(SM.snd&&(!b||ok()))SM.snd.bed(b)};h.onHush=smHush;
+    const ok=()=>SM.loud&&!muted&&SM.snd;h.onSound=s=>{if(ok()&&SM_BLOB.has(s.file)/* not fetched yet: silent */)SM.snd.play(s)};h.onBed=b=>{if(SM.snd&&(!b||ok()&&SM_BLOB.has(b.file)))SM.snd.bed(b)};h.onHush=smHush;h.onForm=f=>{if(f.hero===SM.id){SM.zerk=f.on;smForm()}};S.anim=SMOOTH_BODIES.anim;
     S.canvas.className='sm-cv';S.canvas.setAttribute('aria-hidden','true')}catch(e){SM.S=null;smFail('Smooth figures unavailable',e)}}
 function smBox(cv){if(!SM.box){const b=SM.box=document.createElement('div');b.className='sm-box';SM.pic=document.createElement('img');SM.pic.className='sm-pic';SM.pic.alt='';SM.pic.draggable=false;b.append(SM.pic)}
   if(SM.box.parentNode!==cv.parentNode)cv.after(SM.box);if(SM.S&&SM.S.canvas.parentNode!==SM.box)SM.box.prepend(SM.S.canvas)}
 /* true: the smooth figure is on the stage, so the block body is not drawn */
 function smDraw(n,now,cv){const id=smId(n);if(!id||splashOn()||modesOn()){smHide();return false}if(PV3.failed&&!FX3.mod)return smFail();
   const t=now/1000,dt=clamp(t-SM.last,0,.25);SM.last=t;SM.seen=now;if(FX3.mod)smMake();if(SM.bad)return false;
-  smBox(cv);if(SM.id!==id){if(SM.S)SM.S.close();smHush();SM.id=id;SM.at=t;SM.open=false;SM.loud=false;SM.turn=PVU.turn;SM.pic.src=SMOOTH_ART.pic[id];SM.pic.style.opacity=1;smLit(null)}
+  smBox(cv);if(SM.id!==id){if(SM.S)SM.S.close();smHush();SM.id=id;SM.at=t;SM.open=false;SM.loud=false;SM.turn=PVU.turn;SM.zerk=false;SM.pic.style.opacity=1;smForm();smLit(null)}
   SM.box.hidden=false;const S=SM.S;if(!S)return true;
-  if(!SM.open&&t-SM.at>=SM.wait){SM.open=true;S.open(id).then(ok=>{if(ok&&SM.id===id&&S.ready)smSounds(id)})}
+  if(!SM.open&&t-SM.at>=SM.wait){SM.open=true;S.open(id).then(ok=>{if(!ok||SM.id!==id||!S.ready)return;if(SM.zerk&&!S.form)S.berserk(true,{now:true});smSounds(id)})}
   if(PVU.turn!==SM.turn){S.turn(-(PVU.turn-SM.turn));SM.turn=PVU.turn}
   if(muted&&SM.loud){SM.loud=false;smHush()}
   const r=cv.getBoundingClientRect(),p=SM.panel&&!SM.panel.hidden&&SM.panel.parentNode===cv.parentNode?SM.panel.offsetWidth+8:0;
   let drawn=false;try{drawn=S.frame(dt,Math.max(64,r.width),Math.max(64,r.height),{left:0,right:p,top:0,bottom:Math.min(64,r.height*.18)})}catch(e){return smFail('Smooth figures off',e)}
   const o=drawn?S.picture:1;S.canvas.style.visibility=drawn?'':'hidden';SM.pic.style.opacity=o;smLit(S.failed?'!':S.playing);return true}
-function smHide(){if(!SM.id)return;SM.id=null;SM.open=false;SM.loud=false;if(SM.S)SM.S.close();smHush();if(SM.box)SM.box.hidden=true}
+function smHide(){if(!SM.id)return;SM.zerk=false;smForm();SM.id=null;SM.open=false;SM.loud=false;if(SM.S)SM.S.close();smHush();if(SM.box)SM.box.hidden=true}
 /* away from the screen: the memory goes back */
 function smStop(){smHide();if(SM.S){SM.S.canvas.remove();SM.S.dispose();SM.S=null}SM.snd=null}
 /* this device cannot draw them: the block bodies and their buttons again, until the page is loaded anew */
@@ -51,26 +52,36 @@ function smRest(){if(SM.S&&performance.now()-SM.seen>1000)smStop()}
 /* ---- the buttons ---- */
 function smPress(id,loud){if(!SM.S||SM.id!==id.split('.')[0]||SM.S.failed)return;if(loud){audioOn();smHush();SM.loud=true;if(!SM.snd)smSounds(SM.id)}else SM.loud=false;SM.S.press(id)}
 /* pointing at a skill shows it without a sound, a click with */
-function smSkill(n,k,loud){const id=smId(n),b=id&&{attack:'Hold',ability:'Ability',ult:'Ultimate'}[k];if(b)smPress(id+'.'+smCast(id).main[b],loud)}
+function smSkill(n,k,loud){const id=smId(n),b=id&&{attack:'Hold',ability:'Ability',ult:'Ultimate'}[k];if(b)smPress(id+'.'+smMain(id)[b],loud)}
 /* the button that is on */
 function smLit(id){if(SM.on===id)return;SM.on=id;const bad=id==='!';document.querySelectorAll('[data-sm]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.sm===id));b.disabled=bad});
-  const s=$('smsees');if(s){const [h,k]=(id||'').split('.'),c=k&&smCast(h),b=c&&c.groups.flatMap(g=>g.buttons).find(q=>q.id===k);s.textContent=b?b.sees:bad?'The figure did not load. Choose somebody else and come back to try again':''}}
-function smActs(box,n){const id=smId(n),st=$('csstage');if(!id){const m=$('smmoves');if(m)m.remove();smPanel(null);return false}if(box.dataset.for===id)return true;box.dataset.for=id;box.className='cs-acts sm';const c=smCast(id);
-  box.innerHTML=Object.entries(c.main).map(([t,k])=>'<button type="button" data-sm="'+id+'.'+k+'" aria-pressed="false">'+t+'</button>').join('')+'<button type="button" class="sm-more" aria-expanded="'+SM.more+'">More moves</button>';
+  const s=$('smsees');if(s){const [h,k]=(id||'').split('.'),c=k&&smCast(h),b=c&&c.groups.flatMap(g=>g.buttons).find(q=>q.id===k);s.textContent=b?b.sees:SM.zerk&&SM.id&&!bad?smCast(SM.id).berserk.line:bad?'The figure did not load. Choose somebody else and come back to try again':''}}
+function smActs(box,n){const id=smId(n),st=$('csstage');if(!id){const m=$('smmoves');if(m)m.remove();const z=$('smzerk');if(z)z.remove();smPanel(null);return false}if(box.dataset.for===id)return true;box.dataset.for=id;box.className='cs-acts sm';const c=smCast(id);
+  box.innerHTML=Object.entries(c.main).map(([t,k])=>'<button type="button" data-main="'+t+'" data-sm="'+id+'.'+k+'" aria-pressed="false">'+t+'</button>').join('')+'<button type="button" class="sm-more" aria-expanded="'+SM.more+'">More moves</button>';
   // a phone held sideways has no room under the stage: there one button in its corner opens them all
   if(st&&!$('smmoves'))st.insertAdjacentHTML('beforeend','<button type="button" class="sm-more sm-corner" id="smmoves" aria-expanded="'+SM.more+'">Moves</button>');
-  smPanel(id);[...box.querySelectorAll('[data-sm]')].forEach(smWire);for(const b of document.querySelectorAll('.sm-more'))b.onclick=()=>{SM.more=!SM.more;smPanel(id)};SM.on=undefined;smLit(null);return true}
+  if(st&&!$('smzerk')){st.insertAdjacentHTML('beforeend','<div class="sm-zerk" id="smzerk"><button type="button" role="switch" data-smz="form" aria-checked="false"><i></i>Berserk</button><button type="button" role="switch" data-smz="anim" aria-checked="true" title="Off: the new look is there at once"><i></i>Berserk animations</button></div>');
+    const z=$('smzerk');z.onpointerdown=ev=>ev.stopPropagation();z.querySelector('[data-smz=form]').onclick=()=>smBerserk();z.querySelector('[data-smz=anim]').onclick=()=>smAnim(!SMOOTH_BODIES.anim)}
+  smForm();smPanel(id);[...box.querySelectorAll('[data-sm]')].forEach(smWire);for(const b of document.querySelectorAll('.sm-more'))b.onclick=()=>{SM.more=!SM.more;smPanel(id)};SM.on=undefined;smLit(null);return true}
+/* ---- berserk on this screen (owner 2027-01-01): the switch, the finished picture and the four large buttons follow the form; choosing somebody else ends it ---- */
+const smMain=id=>SM.zerk&&SM.id===id?smCast(id).berserk.main:smCast(id).main;
+function smBerserk(){const S=SM.S,on=!SM.zerk;if(!SM.id)return;audioOn();if(S&&S.ready&&!S.failed){smHush();SM.loud=true;if(!SM.snd)smSounds(SM.id);S.berserk(on);return}/* only the picture so far: the figure comes in this form */SM.zerk=on;smForm()}
+function smAnim(on){SMOOTH_BODIES.anim=on;store.set('dayrim-smooth-anim',on?'on':'off');if(SM.S)SM.S.anim=on;smForm()}
+function smForm(){const id=SM.id,z=$('smzerk');if(z){z.querySelector('[data-smz=form]').setAttribute('aria-checked',String(SM.zerk));}for(const a of document.querySelectorAll('[data-smz=anim]'))a.setAttribute('aria-checked',String(SMOOTH_BODIES.anim));if(!id)return;
+  const c=smCast(id),u=SMOOTH_ART.pic[id+(SM.zerk?'-berserk':'')],st=$('csstage'),box=$('csacts');if(SM.pic&&SM.pic.dataset.u!==u){SM.pic.dataset.u=u;SM.pic.src=u}
+  for(const e of [st,box])if(e){if(SM.zerk)e.style.setProperty('--smz',c.berserk.accent);else e.style.removeProperty('--smz');e.classList.toggle('zerk',SM.zerk)}
+  if(box&&box.dataset.for===id){const m=smMain(id);box.querySelectorAll('[data-main]').forEach(b=>{b.dataset.sm=id+'.'+m[b.dataset.main]})}const on=SM.on;SM.on=undefined;smLit(on)}
 const smWire=b=>{b.onclick=()=>smPress(b.dataset.sm,true)};
 /* all the moves of one hero, over the right side of the stage */
 function smPanel(id){const st=$('csstage');let p=SM.panel;if(!id||!SM.more||!st){if(p)p.hidden=true}else{if(!p){p=SM.panel=document.createElement('div');p.className='sm-panel';p.setAttribute('role','group');p.setAttribute('aria-label','More moves');p.onpointerdown=ev=>ev.stopPropagation()}
-    if(p.parentNode!==st)st.append(p);p.hidden=false;if(p.dataset.for!==id){p.dataset.for=id;p.innerHTML='<div class="sm-list">'+smCast(id).groups.map(g=>'<h4>'+esc(g.title)+'</h4><div>'+g.buttons.map(b=>'<button type="button" data-sm="'+id+'.'+b.id+'" aria-pressed="false" title="'+esc(b.sees)+'">'+esc(b.label)+'</button>').join('')+'</div>').join('')+'</div><p id="smsees"></p>';p.querySelectorAll('[data-sm]').forEach(smWire)}const on=SM.on;SM.on=undefined;smLit(on)}
+    if(p.parentNode!==st)st.append(p);p.hidden=false;if(p.dataset.for!==id){p.dataset.for=id;p.innerHTML='<div class="sm-list">'+smCast(id).groups.map(g=>'<h4>'+esc(g.title)+'</h4><div>'+g.buttons.map(b=>'<button type="button" data-sm="'+id+'.'+b.id+'" aria-pressed="false" title="'+esc(b.sees)+'">'+esc(b.label)+'</button>').join('')+(g.title==='Berserk'/* on a phone there is no room for it on the stage */?'<button type="button" class="sm-anim" role="switch" data-smz="anim" aria-checked="'+SMOOTH_BODIES.anim+'">Berserk animations</button>':'')+'</div>').join('')+'</div><p id="smsees"></p>';p.querySelectorAll('[data-sm]').forEach(smWire);p.querySelector('.sm-anim').onclick=()=>smAnim(!SMOOTH_BODIES.anim)}const on=SM.on;SM.on=undefined;smLit(on)}
   document.querySelectorAll('.sm-more').forEach(b=>b.setAttribute('aria-expanded',String(!!id&&SM.more)))}
 /* ---------- In a match ----------
    The game goes on deciding everything. smRec says for one hero, each frame, what the game has it do (the words of three/smooth/smooth-fighter.js); nothing here changes a rule
    and nothing goes over the network. It is used by voxel (vxHeroNow and vxFoeOf in effects3d.js) and by the flat pictures (smFlat, from drawActor0 in render.js). */
 const SMM={mod:null,get:false,paint:null,bad:false,at:new Map(),foes:new WeakMap(),n:0,cards:new Map(),px:2,land:.14,fall:.18,keep:{blue:.7,green:.8,red:1.2,gold:1.2,dive:.42,lastdive:1.25},
   /* the same for Pixie, whose splinters come back, and June, who lowers the bow */own:{'Mirror Jester':{blue:1.2,green:1.2,red:1.2,gold:1.2},Ranger:{blue:.9,green:1.05,red:1.35,gold:1.35}},
-  /* moves longer than what the game does: [the second the game's part comes, how long the rest goes on]. Whoever walks, strikes or is hit drops the rest */tail:{ability:[.3,1.1],copied:[.12,.85],arrow:[.3,1.05],berserk:[.3,1.6],ultimate:[.7,2.1]}};
+  /* moves longer than what the game does: [the second the game's part comes, how long the rest goes on]. Whoever walks, strikes or is hit drops the rest */tail:{ability:[.3,1.1],copied:[.12,.85],arrow:[.3,1.05],ultimate:[.7,2.1]}};
 /* what kind of blow somebody else's weapon gives */
 const SM_KIND={swing:'swing',guardsword:'swing',punch:'swing',heavy:'heavy',bash:'heavy',shoot:'point',bow:'point',thrust:'point',throw:'cast',cast:'cast'};
 /* the smooth body of this character in a match, or null: off, no files, or not one of them */
@@ -88,7 +99,7 @@ const smLies=(n,k)=>{const id=smMatch(n);return id?{id,now:{stunned:true,hold:'o
 /* how far a blow is, in the body's terms (it lands at SMM.land): L is where in the attack the rules land it. The wind-up is the coiled start of the same blow */
 const smBlow=(q,L)=>q<L?Math.max(.055,q/L*SMM.land):SMM.land+(q-L)/(1-L)*.48;
 /* what a player's hero does now. p: the real player, never a copy made for drawing */
-function smNow(p){const k='p'+(p.id||1),t=G.t;let s=SMM.at.get(k);if(!s||t<s.t||s.c!==p.char||t-s.t>1){s={t,c:p.char,n:0,at:0,chg:0,tier:0,rel:'',relT:-9,relN:0,dv:null,dvT:-9,z:p.fz||0,vz:0,tail:null,tn:0,cop:p.cop||null,ab:!!(p.abil||p.abilCast),aq:-1,ar:p.arrow?p.arrow.t:0,ark:p.arrow&&p.arrow.k,bz:!!p.bzk,ul:false};SMM.at.set(k,s)}
+function smNow(p){const k='p'+(p.id||1),t=G.t;let s=SMM.at.get(k);if(!s||t<s.t||s.c!==p.char||t-s.t>1){s={t,c:p.char,n:0,at:0,chg:0,tier:0,rel:'',relT:-9,relN:0,dv:null,dvT:-9,z:p.fz||0,vz:0,tail:null,tn:0,cop:p.cop||null,ab:!!(p.abil||p.abilCast),aq:-1,ar:p.arrow?p.arrow.t:0,ark:p.arrow&&p.arrow.k,bz:!!p.bzk,ul:false,zu:null};SMM.at.set(k,s)}
   const dt=t-s.t;s.t=t;const own=!p.weapon||p.weapon===weaponOf(p.char),down=p.deadT>0,hs=holOf(p),ladder=!!p.cl&&p.fz>0&&p.fz<WATCH.h,jump=vxAir(p),hop=jumpOf(p),spring=pkUp(p)>0,away=!!(hs&&hs.a&&hs.k>=1)||p.weapon==='fists'&&!own;
   const o={moving:!!p.moving&&!ladder,hold:away||!own&&(ladder||p.carry||p.slp>0)?'none':own?'own':'other'};
   if(dt>0){s.vz+=(((p.fz||0)-s.z)/dt/40-s.vz)*Math.min(1,dt*12);s.z=p.fz||0}
@@ -104,9 +115,10 @@ function smNow(p){const k='p'+(p.id||1),t=G.t;let s=SMM.at.get(k);if(!s||t<s.t||
   if(p.rw>0)o.ride=true;else if(p.sit||p.rideWith&&vxOn()/* the flat truck is painted over a standing passenger */||riding(p))o.sit=true;else if(ladder)o.climb=s.vz;else if(swims(p))o.water=true;
   if(jump>=0||hop>=0||spring){o.air=true;if(hop>=0)o.jump=hop;else if(jump>=0&&p.lz<=JUMP.v*JUMP.v/(2*JUMP.g)*1.25)o.jump=jump}
   if(o.stunned&&!p.ult)return o;const go=(move,turn,x)=>Object.assign(o,{move,turn},x);
+  /* the ultimate of berserk goes by its own clock, because playing alone the world nearly stands still */if(s.zu){const B=smBigNow(p,s);if(B!==null)return go('maxultimate',0,{at:B})}
   if(p.ult&&p.char==='Patriot')return go('ultimate',0,{at:clamp(p.ult.t/ULT_LEN,0,1)});if(p.ult&&!s.tail)return go('ultimate',s.tn,{hitAt:SMM.tail.ultimate[0]});
   if((p.dive||dc&&s.dv)&&p.char!=='Patriot'){/* Falcon Dive, copied: Pixie has no dive of her own */if(s.dv)return go('heavy','v'+s.dv.k,{hitAt:SMM.fall});o.air=true;return o}
-  if(s.tail)return go(s.tail.w,s.tail.n,{hitAt:s.tail.h});
+  if(s.tail)return go(s.tail.w,s.tail.n,s.tail.w==='berserk'||s.tail.w==='calm'?{}/* at its own pace */:{hitAt:s.tail.h});
   if(dc||p.dive)return s.dv&&t-s.dvT<SMM.keep.dive?go(s.dv.w,s.dv.k,{hitAt:SMM.fall}):go('ability',0);
   if(s.dv){if(s.dv.w==='lastdive'&&t-s.dvT<SMM.keep.lastdive&&!p.moving&&!(at>0)&&!(p.chg>0)&&!(p.dashT>0))return go('lastdive',s.dv.k);s.dv=null}
   if(p===G.p&&POV_IDLE.on&&POV_IDLE.id&&POV_IDLE.sm)return go(POV_IDLE.sm.w,'w',{at:clamp(POV_IDLE.at/POV_IDLE.T,0,1)});
@@ -119,15 +131,51 @@ function smNow(p){const k='p'+(p.id||1),t=G.t;let s=SMM.at.get(k);if(!s||t<s.t||
   if(p.castT>0)return go('cast',0);
   if(hs&&own&&hs.k<1)return go(hs.a?'holster':'draw',0,{at:hs.k});
   return o}
-/* Pixie and June: the abilities and ultimates that go on after the game has done its part, June's lit arrowhead and red eyes, and Pixie's own splinters, which are gone while the game's fly */
+/* ---- the ultimate of berserk ----
+   How many seconds of it are over, or -1: your own by the rules' clock, somebody else's by this browser's from the moment it heard of it (p.bzu) */
+const BZU=new WeakMap();
+function bzUlt(p){if(p.ult&&p.ult.bz)return p.ult.t;if(!p.bzu||!p.bzk||!bzUltOf(p.char)){BZU.delete(p);return-1}let t=BZU.get(p);if(t===undefined||t>G.t)BZU.set(p,t=G.t);return G.t-t}
+/* the record of a big ultimate whose move still goes on, after the rules are done with it too */
+const bzBig=p=>{const s=SMM.at.get('p'+(p.id||1));return s&&s.c===p.char&&p.bzk?s.zu:null};
+/* safe, and blinking because of it; in the big ultimate there is too much to see for that */
+const bzBlink=p=>p.inv>0&&!p.dive&&p.dashT<=0&&!bzBig(p)&&Math.floor(G.t*22)%2===0;
+/* where the body's move is then, in its own seconds: it strikes when the rules do and goes on at its own pace */
+function bzMove(p,t){const M=SMOOTH_ART.match[SMOOTH_BODIES.who[p.char]],c=M.words.maxultimate,m=M.moves[c],h=bzUltOf(p.char).hits[0];return{t:t<h?t/h*m.hit:m.hit+t-h,T:m.seconds,beats:M.berserk.beats[c]}}
+/* 0..1 through the move; once the rules are done it ends by itself, unless they do something else */
+function smBigNow(p,s){const t=bzUlt(p),b=s.zu;if(t>=0)b.t=t;else{if(smBusy(p))return s.zu=null;b.t+=Math.max(0,G.t-b.g)}b.g=G.t;const m=bzMove(p,b.t);if(m.t>=m.T)return s.zu=null;return m.t/m.T}
+/* the change into berserk and back, as long as the body's own move is */
+function smTurn(p,s,w){const M=SMOOTH_ART.match[SMOOTH_BODIES.who[p.char]];s.tail={w,n:'t'+ ++s.tn,end:s.t+M.moves[M.berserk[w==='berserk'?'change':'back']].seconds}}
+/* what is drawn round the big ultimate of whoever is berserk (bzk). The same put and ring for all three, with their colours */
+function bzShow(p,put,ring){if(p.char==='Ranger')return echoHunt(p,put,ring);const b=bzBig(p),u=b?b.t:-1;if(u<0||!smHero(p)){HUNT.delete(p);return}const m=bzMove(p,u),t=m.t,E=m.beats,w=HUNT.get(p),was=w&&u>=w.u?w.t:t;HUNT.set(p,{u,t});
+  const at=(a,secs)=>{const k=(t-a)/secs;return k>=0&&k<1?k:-1},near=p===G.p||Math.hypot(p.x-G.p.x,p.y-G.p.y)<500,jolt=(a,v)=>{if(near&&!reduced&&was<a&&t>=a)shake(v)},dust=(k,r,n,c1,c2)=>{if(!reduced)for(let i=0;i<n;i++){const a=i*TAU/n+i*.7,d=r*(.35+.65*k);put(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d,6+(i%4)*9*k+k*18,5*(1-k)+.4,i%2?c1:c2)}};let k;
+  if(p.char==='Patriot'){const G1=0xffdf6b,G2=0xfff8dc;if((k=at(E.storm,1))>=0){for(const q of[0,.33,.66]){const v=(k+q)%1;ring(p.x,p.y,90-62*v,.55*Math.sin(Math.PI*k),G1,G2)}}
+    if((k=at(E.falcon,.7))>=0){ring(p.x,p.y,24+k*250,1-k,G1,G2);ring(p.x,p.y,12+k*160,(1-k)*.8,G2,G1);dust(k,150,18,G1,G2)}for(const a of E.wings){if((k=at(a,.55))>=0){ring(p.x,p.y,40+k*190,(1-k)*.8,G1,G2);dust(k,120,10,G2,G1)}jolt(a,4)}if((k=at(E.flies,.6))>=0)ring(p.x,p.y,70*(1-k)+20,(1-k)*.7,G2,G1)}
+  else{const W=0xf6f2ff,K=0x0c0911;if((k=at(E.tap,.5))>=0)ring(p.x,p.y,14+k*60,(1-k)*.8,W,K);if((k=at(E.open,.9))>=0){ring(p.x,p.y,30+k*130,(1-k)*.8,W,K);ring(p.x,p.y,24+k*104,(1-k)*.7,K,W)}if((k=at(E.call,1))>=0)ring(p.x,p.y,150-110*k,.25+.55*k,W,K);
+    if((k=at(E.strike,.75))>=0){ring(p.x,p.y,24+k*270,1-k,W,K);ring(p.x,p.y,14+k*180,(1-k)*.9,K,W);dust(k,170,20,W,K)}jolt(E.open,3);if((k=at(E.close,.5))>=0)ring(p.x,p.y,90*(1-k)+14,.7*(1-k),W,K);jolt(E.close,3)}}
+/* Echo hunt: a ring runs out from each tap, whoever it meets is marked, and nine arrows find them (owner 2027-01-01). put(x, y, height, size, colour) is a spark, ring(x, y, r, strength) lies on the ground */
+const HUNT=new WeakMap(),HUNT_COL={ring:0x34d661,light:0xc8ff9a};
+function huntPrey(p){const mine=q=>G.pvp?q.tm===p.tm:true,r=G.pvp?VERSUS.ultR:ULT_RADIUS;return(G.pvp?G.players.filter(q=>!mine(q)&&!(q.deadT>0||q.respawnT>0)&&!abilStealth(q)):G.enemies.filter(e=>!e.dead&&!e.fleshDown&&!e.scrapDown)).map(e=>({e,d:dist(e,p)})).filter(o=>o.d<r).sort((a,b)=>a.d-b.d).slice(0,3).map(o=>o.e)}
+function echoHunt(p,put,ring){const u=bzUlt(p);if(u<0||p.char!=='Ranger'||!smHero(p)||!SMM.mod||!SMM.mod.huntPath){HUNT.delete(p);return}const m=bzMove(p,u),t=m.t,E=m.beats;let h=HUNT.get(p);if(!h||u<h.u)HUNT.set(p,h={L:null});h.u=u;
+  for(const a of E.tap){const k=(t-a)/1.25;if(k>=0&&k<1){ring(p.x,p.y,20+k*300,1-k);ring(p.x,p.y,10+k*190,(1-k)*.7)}}
+  if(t<E.find[0])return;if(!h.L)h.L=huntPrey(p);const L=h.L.length?h.L:[{x:p.x+Math.cos(p.face||0)*170,y:p.y+Math.sin(p.face||0)*170,none:true}];
+  if(t<E.strike+.3)L.forEach((e,i)=>{const k=clamp((t-E.find[i])/.2,0,1);if(!k||e.none)return;const q=t>E.strike?1-(t-E.strike)/.3:1,z=(e.fz||0)+74+(1-k)*40;ring(e.x,e.y,26-8*k,.9*q);put(e.x,e.y,z,5*k*q,HUNT_COL.light);for(const s of[-1,1]){put(e.x+s*6,e.y,z+5,3.4*k*q,HUNT_COL.ring);put(e.x+s*11,e.y,z+10,2.6*k*q,HUNT_COL.ring)}});
+  if(t<E.loose)return;const k=(t-E.loose)/(E.strike-E.loose),from=[0,(p.fz||0)/40+2,0];
+  if(k<1)for(let i=0;i<E.arrows;i++){const e=L[i%L.length],to=[(e.x-p.x)/40,(e.fz||0)/40+.6,(e.y-p.y)/40];for(let j=0;j<(reduced?3:7);j++){const v=k-j*.03;if(v<0)break;const o=SMM.mod.huntPath(from,to,i,v);put(p.x+o[0]*40,p.y+o[2]*40,o[1]*40,j?5.4-j*.6:7,j?HUNT_COL.ring:HUNT_COL.light)}}
+  else{const w=(t-E.strike)/.5;if(w<1)for(const e of L){ring(e.x,e.y,12+w*70,1-w);if(!reduced)for(let i=0;i<8;i++){const a=i*TAU/8;put(e.x+Math.cos(a)*w*46,e.y+Math.sin(a)*w*46,24+w*30*(i%3),4*(1-w),i%2?HUNT_COL.ring:HUNT_COL.light)}}}}
+/* the sign of the normal ultimate, which would stand in front of them meanwhile */
+const huntSign=f=>!!bzUltOf(f.char)&&f.phase!=='impact'&&G.players.some(p=>HUNT.has(p)&&Math.hypot(p.x-f.x,p.y-30-f.y)<80);
+/* the same for the flat styles, over the picture */
+function huntFlat(){for(const p of G.players)if(p.bzk&&!(p.deadT>0)){let on=false;const css=c=>'#'+c.toString(16).padStart(6,'0'),open=()=>{if(!on){on=true;ctx.save();ctx.globalCompositeOperation='lighter'}};
+  /* black cannot shine */const dark=c=>{ctx.globalCompositeOperation=c<0x202020?'source-over':'lighter'};bzShow(p,(x,y,z,s,c)=>{if(!(s>0))return;open();dark(c);ctx.globalAlpha=1;ctx.fillStyle=css(c);ctx.fillRect(x-s/2,y-z-s/2,s,s)},(x,y,r,a,c=HUNT_COL.ring)=>{if(!(a>0))return;open();dark(c);ctx.globalAlpha=clamp(a,0,1);ctx.strokeStyle=css(c);ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,y,r,r*.62,0,0,TAU);ctx.stroke()});if(on)ctx.restore()}}
+/* Pixie and June: the abilities and ultimates that go on after the game has done its part, June's lit arrowhead and berserk form, and Pixie's own splinters, which are gone while the game's fly */
 function smTail(p,s,o){const t=s.t,jest=p.char==='Mirror Jester',set=(w,k,left)=>{const [h,l]=SMM.tail[k];s.tail={w,n:'t'+ ++s.tn,h:left||h,end:t+(left||h)+l}},ab=!!(p.abil||p.abilCast),aq=p.aq?p.aq.k:-1,ar=p.arrow&&p.arrow.t>0?p.arrow.t:0,ark=ar?p.arrow.k:undefined,bz=!!p.bzk,ul=!!p.ult;
-  if(p.char==='Patriot'){smJoy(p,s,o);return}
+  if(bzOf(p)){if(bz&&SMM.mod&&SMM.mod.besideSmooth)SMM.mod.besideSmooth(SMOOTH_BODIES.who[p.char]);if(bz!==s.bz&&SMOOTH_BODIES.anim!==false)smTurn(p,s,bz?'berserk':'calm');if(bz)o.rage=true}
   {const q=typeof ARM!=='undefined'&&ARM.talk&&ARM.talk.get(p);if(q&&q.L)o.talk=true}/* her mouth moves while her voice is heard (armBubbles) */
   if(jest){if(p.cop&&!s.cop)set('ability','ability');else if(ab&&!s.ab||aq>=0&&s.aq<0)set(p.cop?'copied':'ability',p.cop?'copied':'ability');
     if(s.rel||(G.shots||[]).some(q=>q.mir&&q.pid===(p.id||1)))o.bare=true}
-  else{/* while she chooses, the arrow gets ready for the moment the two seconds are over */if(aq>=0){if(aq!==s.aq)set(ARROW_KINDS[aq],'arrow',Math.max(.3,p.aq.t))}else if(ar&&(ar>s.ar+1||ark!==s.ark)&&s.aq<0)set(ark,'arrow');if(bz&&!s.bz)set('berserk','berserk');if(ar)o.trick=ark;if(bz)o.rage=true}
-  if(ul&&!s.ul)set('ultimate','ultimate');Object.assign(s,{cop:p.cop||null,ab,aq,ar,ark,bz,ul});
-  if(s.tail&&!s.tail.joy&&(t>=s.tail.end||!ul&&smBusy(p)))s.tail=null;smJoy(p,s,o)}
+  else if(p.char==='Ranger'){/* while she chooses, the arrow gets ready for the moment the two seconds are over */if(aq>=0){if(aq!==s.aq)set(ARROW_KINDS[aq],'arrow',Math.max(.3,p.aq.t))}else if(ar&&(ar>s.ar+1||ark!==s.ark)&&s.aq<0)set(ark,'arrow');if(ar)o.trick=ark}
+  {const big=bzUlt(p)>=0;if(big&&!s.zu){s.zu={t:0,g:t};s.tail=null}else if(ul&&!s.ul&&!big&&p.char!=='Patriot'/* his own goes by the rules' clock all the way */)set('ultimate','ultimate')}Object.assign(s,{cop:p.cop||null,ab,aq,ar,ark,bz,ul});
+  if(s.tail&&!s.tail.joy&&(t>=s.tail.end||!ul&&(smBusy(p)||p.char==='Patriot'&&!!(p.abilCast||p.dive))))s.tail=null;smJoy(p,s,o)}
 /* doing something of their own: whatever is only for show ends */
 const smBusy=p=>!!p.moving||p.atkT>0||p.chg>0||p.dashT>0||p.hitT>0||!!p.guard||p.stunT>0||p.deadT>0||p.lz>0||jumpOf(p)>=0;
 /* a cheer when a boss, a wave or a match is won, and Pixie's laugh when she knocks out somebody big. It is read from what everybody's game knows already, waits up to 4 seconds until the hero
@@ -167,33 +215,33 @@ function smFlatOn(n){const id=!vxOn()&&!SMM.bad&&smMatch(n);if(!id)return false;
 function smFlat(name,a,alpha,size,mo){if(W3.skip||!G||!smFlatOn(name))return false;const p=a.stats?G.players.find(q=>(q.id||1)===(a.id||1))||a:a,face=a.stats&&riding(p)?rideAng(p):mo&&mo.face!==undefined?mo.face:a.stats?a.face:a.ang||0;let id=SMM.foes.get(p);if(!a.stats&&!id)SMM.foes.set(p,id='e'+ ++SMM.n);
   const sm=smRec(name,p);if(a!==p&&a.stats)sm.now.moving=!!a.moving;const lad=a.stats&&sm.now.climb!==undefined;/* on a ladder he looks at it */return smPaint(a.stats?'p'+(a.id||1):id,sm,a,name,lad?-Math.PI/2:face||0,alpha,size,mo)}
 /* the picture of one body now, each on a canvas of its own. With more than two of them about, all but your own hero are painted again only every second frame: where they stand is still new each frame */
-function smPicture(key,h,cut){const t=G.t,B=SMM.mod.SMOOTH_BOX;let c=SMM.cards.get(key);if(!c){for(const [k,o] of SMM.cards)if(!(t-o.t<5&&t>=o.t))SMM.cards.delete(k);SMM.cards.set(key,c={cv:document.createElement('canvas'),t:-9,odd:false});c.cv.width=B.w*SMM.px;c.cv.height=B.h*SMM.px}
-  const old=t-c.t;c.t=t;if(SMM.cards.size>2&&key!=='p'+(G.p.id||1)&&old>=0&&old<.05&&(c.odd=!c.odd))return c.cv;
-  const cv=SMM.paint.draw(key,h,t,cut,blitSink),g=c.cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.drawImage(cv,0,0);if(cut>0)g.clearRect(0,(B.y-cut)*SMM.px,cv.width,cv.height);return c.cv}
-function smPaint(key,sm,a,name,face,alpha,size=1,mo,card){try{if(!SMM.paint)SMM.paint=SMM.mod.createSmoothPainter(SMM.px);const sp=SPECS[name]||{},w=a.stats?a.weapon:a.shade&&a.w||sp.w,wc=w===sp.w?sp.wc:undefined,wl=a.stats?a.wl||0:0,other=sm.now.hold==='other',B=SMM.mod.SMOOTH_BOX;
+function smPicture(key,h,cut){const t=G.t,B0=SMM.mod.SMOOTH_BOX;let c=SMM.cards.get(key);if(!c){for(const [k,o] of SMM.cards)if(!(t-o.t<5&&t>=o.t))SMM.cards.delete(k);SMM.cards.set(key,c={cv:null,cvs:new Map(),t:-9,odd:false,B:null})}
+  const old=t-c.t;c.t=t;if(SMM.cards.size>2&&key!=='p'+(G.p.id||1)&&old>=0&&old<.05&&(c.odd=!c.odd)&&c.B)return c;
+  const cv=SMM.paint.draw(key,h,t,cut,blitSink),B=SMM.paint.box?SMM.paint.box():B0;/* a canvas for each size: the one Pixel 3D has made a picture of must not grow */if(c.B!==B){c.B=B;c.cv=c.cvs.get(B);if(!c.cv){c.cvs.set(B,c.cv=document.createElement('canvas'));c.cv.width=B.w*SMM.px;c.cv.height=B.h*SMM.px}}const g=c.cv.getContext('2d');g.clearRect(0,0,c.cv.width,c.cv.height);g.drawImage(cv,0,0);if(cut>0)g.clearRect(0,(B.y-cut)*SMM.px,c.cv.width,c.cv.height);return c}
+function smPaint(key,sm,a,name,face,alpha,size=1,mo,card){try{if(!SMM.paint)SMM.paint=SMM.mod.createSmoothPainter(SMM.px);const sp=SPECS[name]||{},w=a.stats?a.weapon:a.shade&&a.w||sp.w,wc=w===sp.w?sp.wc:undefined,wl=a.stats?a.wl||0:0,other=sm.now.hold==='other';
     const h={sm,x:a.x,y:a.y,face,size:1.55*size,hit:a.stats?a.hitT||0:Math.min(.2,a.flash||0),shade:blitDark,wl,weapon:w,wc,wart:other?vxWeaponArt(w,wc,sp.s,wl):null,offArt:other&&w==='shield'?vxWeaponArt('glowsword','#d9a22a',sp.s,wl):null,mk:vxMotionKind(w)};
-    const wet=sm.now.water,legs=!!a.sit&&Math.sin(face)>-.5/* on a bench, seen from the front: his own legs hang down */,cut=wet?WADE-2:legs?0:blitSink,cv=smPicture(key,h,cut),H=cut>0?B.y-cut:B.h/* straight off at the water or the seat, like the pictures it stands in for */,x=a.x-B.x,y=a.y-B.y+(jumpOf(a)>=0&&mo?mo.dy||0:0),solid=alpha===undefined||alpha>=.99;
+    const wet=sm.now.water,legs=!!a.sit&&Math.sin(face)>-.5/* on a bench, seen from the front: his own legs hang down */,cut=wet?WADE-2:legs?0:blitSink,{cv,B}=smPicture(key,h,cut),H=cut>0?B.y-cut:B.h/* straight off at the water or the seat, like the pictures it stands in for */,x=a.x-B.x,y=a.y-B.y+(jumpOf(a)>=0&&mo?mo.dy||0:0),solid=alpha===undefined||alpha>=.99;
     if(!reduced&&sm.now.move==='dodge')for(let i=3;i>=1;i--){ctx.save();ctx.globalAlpha=.32/i;ctx.drawImage(cv,x-(a.dashX||0)*i*13,y-(a.dashY||0)*i*13,B.w,B.h);ctx.restore()}
-    if(W3.d3&&!W3.baking&&(card||solid&&ctx===W3.octx)){/* Pixel 3D stands bodies up as cards, which are drawn later: each has a picture of its own */      const m=W3.baseInv.multiply(ctx.getTransform()),q=[];for(const [px,py] of [[x,y],[x+B.w,y],[x+B.w,y+B.h],[x,y+B.h]]){const o=m.transformPoint(new DOMPoint(px,py));q.push(o.x,o.y)}W3.cards.push({canvas:cv,q,footY:m.transformPoint(new DOMPoint(a.x,a.y+(sm.now.down||sm.now.lies||/^(wait|cheer|laugh|dodge|blow)/.test(sm.now.move)?46:0)/* whatever of it lies nearer than its feet would be under the ground */)).y+(W3.lift||0),dynamic:true,body:true});return true}
+    if(W3.d3&&!W3.baking&&(card||solid&&ctx===W3.octx)){/* Pixel 3D stands bodies up as cards, which are drawn later: each has a picture of its own */      const m=W3.baseInv.multiply(ctx.getTransform()),q=[];for(const [px,py] of [[x,y],[x+B.w,y],[x+B.w,y+B.h],[x,y+B.h]]){const o=m.transformPoint(new DOMPoint(px,py));q.push(o.x,o.y)}W3.cards.push({canvas:cv,q,footY:m.transformPoint(new DOMPoint(a.x,a.y+(sm.now.down||sm.now.lies||/^(wait|cheer|laugh|dodge|blow|berserk|calm)/.test(sm.now.move)?46:sm.now.move==='maxultimate'?120:0)/* whatever of it lies nearer than its feet would be under the ground */)).y+(W3.lift||0),dynamic:true,body:true});return true}
     ctx.save();ctx.imageSmoothingEnabled=true;if(!solid)ctx.globalAlpha*=alpha;ctx.drawImage(cv,0,0,cv.width,H*SMM.px,x,y,B.w,H);ctx.restore();return true}
   catch(e){SMM.bad=true;console.warn('Smooth bodies off in the flat pictures',e);return false}}
 /* beaten, in the flat pictures: over on the back, fading. In Pixel 3D the ground would cover it, so there it is a card as well, which cannot fade and goes a little sooner */
 function smKo(f){if(!smFlatOn(f.name))return false;const k=clamp(f.t/f.m,0,1);let id=SMM.foes.get(f);if(!id)SMM.foes.set(f,id='k'+ ++SMM.n);if(W3.d3&&k<.2)return true;return smPaint(id,smLies(f.name,clamp((1-k)/.36,0,1)),{x:f.x,y:f.y,stats:0},f.name,f.a===undefined?0:f.a,Math.min(.98,k*2),1,undefined,W3.d3)}
 /* ---- the round face (owner 2026-12-31: "make it the current live face of the current player") ----
-   Yours, at the top left in the game and in the character menu: the head of the new body, painted SM_FC.fps times a second. It breathes, blinks, flinches, talks and has Berserk's red eyes.
+   Yours, at the top left in the game and in the character menu: the head of the new body, painted SM_FC.fps times a second. It breathes, blinks, flinches, talks and has Berserk's bandana and loose hair.
    On Low graphics, for somebody who asked for less motion, and until the body is there, it is the finished picture of the hero selection. Party members have that one too */
 const SM_FC={fps:12,cv:null,at:-9,id:'',bad:false,img:new Map(),look:{'falcon-ex':{up:.25,tall:1,tilt:-.1,turn:-.28,mid:'#8a1f30',far:'#3f0c18'},'mirror-jester':{up:.31,tall:1.1,tilt:.03,turn:.24,mid:'#7a3a86',far:'#331440'},'june-ranger':{up:.27,tall:1,tilt:.03,turn:.28,mid:'#3f7a50',far:'#16332a'}}};
 /* the finished picture once it has loaded, or null: the old one */
 function smStill(n){const u=smFace(n);if(!u)return null;let i=SM_FC.img.get(u);if(!i){i=new Image();i.src=u;SM_FC.img.set(u,i)}return i.complete&&i.naturalWidth?i:null}
 const smLively=()=>!SM_FC.bad&&!SMM.bad&&!reduced&&!phoneLow()&&!/^(low|light)$/.test(voxLvl())&&!VX_SPD.low&&(!VX_SPD.light||coarsePointer());/* voxel is always the light one on a touch screen: there Phone graphics says */
 /* what the head does: only what lasts or hurts, never a blow or a leap, so it stays in the picture. In the menu a flash would stand still with the game */
-function smFaceNow(p){const o={hold:'own',moving:false},q=typeof ARM!=='undefined'&&ARM.talk&&ARM.talk.get(p);if(q&&q.L)o.talk=true;if(p.bzk&&p.char==='Ranger')o.rage=true;if(p.arrow&&p.arrow.t>0&&p.char==='Ranger')o.trick=p.arrow.k;if(p.char==='Mirror Jester')o.bare=true;
+function smFaceNow(p){const o={hold:'own',moving:false},q=typeof ARM!=='undefined'&&ARM.talk&&ARM.talk.get(p);if(q&&q.L)o.talk=true;if(p.bzk&&bzOf(p))o.rage=true;if(p.arrow&&p.arrow.t>0&&p.char==='Ranger')o.trick=p.arrow.k;if(p.char==='Mirror Jester')o.bare=true;
   if(p.deadT>0||p.stunT>0||p.tiedT>0||p.webT>0||p.grabT>0)o.stunned=true;else if(p.frozenT>0)o.frozen=true;else if(p.scaredT>0)o.scared=true;return o}
 /* the round face of this player as a picture, or null: the old one (another character, the wolf, the truck, the bats, or New bodies off) */
 function smRound(p){if(!p||!smHero(p)||riding(p))return null;const id=smMatch(p.char),still=()=>smStill(p.char);if(!smLively()||!SMM.mod||!SMM.mod.needSmooth(id))return still();
   const now=performance.now()/1000,C=SM_FC;if(C.cv&&C.id===id&&now-C.at<1/C.fps&&now>=C.at)return C.cv;
   try{if(!SMM.paint)SMM.paint=SMM.mod.createSmoothPainter(SMM.px);const L=C.look[id],src=SMM.paint.face({sm:{id,now:smFaceNow(p)},x:0,y:0,face:Math.PI/2+L.turn,hit:G.mode==='play'?p.hitT||0:0,weapon:'none',wl:p.wl||0},now,L);
-    if(!C.cv){C.cv=document.createElement('canvas');C.cv.width=C.cv.height=256}const g=C.cv.getContext('2d'),b=g.createRadialGradient(128,115,0,128,115,192);b.addColorStop(0,L.mid);b.addColorStop(1,L.far);g.globalCompositeOperation='source-over';g.fillStyle=b;g.fillRect(0,0,256,256);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(src,0,0,256,256);
+    if(!C.cv){C.cv=document.createElement('canvas');C.cv.width=C.cv.height=256}const g=C.cv.getContext('2d'),b=g.createRadialGradient(128,115,0,128,115,192);b.addColorStop(0,L.mid);b.addColorStop(1,L.far);g.globalCompositeOperation='source-over';g.fillStyle=b;g.fillRect(0,0,256,256);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';{const B=SMM.mod.SMOOTH_BOX;/* the corner of a canvas that may have grown */if(B)g.drawImage(src,0,0,B.w*SMM.px,B.h*SMM.px,0,0,256,256);else g.drawImage(src,0,0,256,256)}
     if(p.deadT>0){g.globalCompositeOperation='saturation';g.fillStyle='#808080';g.fillRect(0,0,256,256)}C.id=id;C.at=now;return C.cv}
   catch(e){C.bad=true;console.warn('Live face off',e);return still()}}
 /* the character menu's: the same picture on a canvas of the page */

@@ -18,48 +18,194 @@
  "arrow": {
   "bone": "arrow",
   "length": 0.658,
-  "along": [0.5878, -0.809, 0]
+  "along": [
+   0.5878,
+   -0.809,
+   0
+  ]
  },
  "sounds": {
-  "step": ["june_ranger_step_1.mp3", "june_ranger_step_2.mp3", "june_ranger_step_3.mp3", "june_ranger_step_4.mp3"],
-  "land": ["june_ranger_land_1.mp3", "june_ranger_land_2.mp3"],
-  "slide": ["june_ranger_slide_1.mp3"],
-  "fire": ["june_ranger_fire_1.mp3"],
-  "breath": ["june_ranger_breath_1.mp3"],
-  "rain": ["june_ranger_rain_1.mp3"],
-  "heart": ["june_ranger_heart_1.mp3"],
-  "snap": ["june_ranger_snap_1.mp3"],
-  "wings": ["june_ranger_wings_1.mp3"],
-  "pebble": ["june_ranger_pebble_1.mp3"],
-  "far_crash": ["june_ranger_far_crash_1.mp3"],
-  "star": ["june_ranger_star_1.mp3"],
-  "release": ["longbow_release_1.mp3", "longbow_release_2.mp3", "longbow_release_3.mp3"],
-  "charged": ["longbow_charged_release_1.mp3", "longbow_charged_release_2.mp3", "longbow_charged_release_3.mp3"],
-  "whoosh": ["longbow_arrow_whoosh_1.mp3", "longbow_arrow_whoosh_2.mp3", "longbow_arrow_whoosh_3.mp3"],
-  "impact": ["longbow_arrow_impact_1.mp3", "longbow_arrow_impact_2.mp3", "longbow_arrow_impact_3.mp3"],
-  "pull": ["longbow_string_pull_1.mp3", "longbow_string_pull_2.mp3", "longbow_string_pull_3.mp3"],
-  "creak": ["longbow_string_creak_1.mp3", "longbow_string_creak_2.mp3", "longbow_string_creak_3.mp3"],
-  "quiver": ["longbow_quiver_draw_1.mp3", "longbow_quiver_draw_2.mp3", "longbow_quiver_draw_3.mp3"],
-  "draw": ["longbow_draw_1.mp3", "longbow_draw_2.mp3", "longbow_draw_3.mp3"],
-  "holster": ["longbow_holster_1.mp3", "longbow_holster_2.mp3", "longbow_holster_3.mp3"],
-  "ice": ["staff_frost_crack_1.mp3", "staff_frost_crack_2.mp3", "staff_frost_crack_3.mp3"],
-  "cork": ["potion_flask_cork_pop_1.mp3", "potion_flask_cork_pop_2.mp3", "potion_flask_cork_pop_3.mp3"],
-  "sizzle": ["potion_flask_acid_sizzle_1.mp3", "potion_flask_acid_sizzle_2.mp3", "potion_flask_acid_sizzle_3.mp3"],
-  "swish": ["fists_cloth_swish_1.mp3", "fists_cloth_swish_2.mp3", "fists_cloth_swish_3.mp3"],
-  "body": ["surfaces_flesh_1.mp3", "surfaces_flesh_2.mp3", "surfaces_flesh_3.mp3"],
-  "voice_attack": ["ranger_attack_1.mp3", "ranger_attack_2.mp3", "ranger_attack_3.mp3"],
-  "voice_ability": ["ranger_ability_1.mp3", "ranger_ability_2.mp3"],
-  "voice_hurt": ["ranger_hurt_1.mp3", "ranger_hurt_2.mp3", "ranger_hurt_3.mp3"],
-  "voice_downed": ["ranger_downed_1.mp3", "ranger_downed_2.mp3"],
-  "voice_laugh": ["ranger_laugh_1.mp3", "ranger_laugh_2.mp3"],
-  "voice_talk": ["ranger_talk_1.mp3", "ranger_talk_2.mp3", "ranger_talk_3.mp3"],
-  "voice_exclaim": ["ranger_exclaim_1.mp3", "ranger_exclaim_2.mp3"],
-  "voice_question": ["ranger_question_1.mp3", "ranger_question_2.mp3"],
-  "voice_revive": ["ranger_revive_me.mp3"],
-  "voice_thanks": ["ranger_thanks.mp3"],
-  "voice_go": ["ranger_go.mp3"],
-  "voice_wait": ["ranger_wait.mp3"],
-  "voice_ultimate": ["rain-of-arrows.mp3"]
+  "step": [
+   "june_ranger_step_1.mp3",
+   "june_ranger_step_2.mp3",
+   "june_ranger_step_3.mp3",
+   "june_ranger_step_4.mp3"
+  ],
+  "land": [
+   "june_ranger_land_1.mp3",
+   "june_ranger_land_2.mp3"
+  ],
+  "slide": [
+   "june_ranger_slide_1.mp3"
+  ],
+  "fire": [
+   "june_ranger_fire_1.mp3"
+  ],
+  "breath": [
+   "june_ranger_breath_1.mp3"
+  ],
+  "rain": [
+   "june_ranger_rain_1.mp3"
+  ],
+  "heart": [
+   "june_ranger_heart_1.mp3"
+  ],
+  "snap": [
+   "june_ranger_snap_1.mp3"
+  ],
+  "wings": [
+   "june_ranger_wings_1.mp3"
+  ],
+  "pebble": [
+   "june_ranger_pebble_1.mp3"
+  ],
+  "far_crash": [
+   "june_ranger_far_crash_1.mp3"
+  ],
+  "star": [
+   "june_ranger_star_1.mp3"
+  ],
+  "release": [
+   "longbow_release_1.mp3",
+   "longbow_release_2.mp3",
+   "longbow_release_3.mp3"
+  ],
+  "charged": [
+   "longbow_charged_release_1.mp3",
+   "longbow_charged_release_2.mp3",
+   "longbow_charged_release_3.mp3"
+  ],
+  "whoosh": [
+   "longbow_arrow_whoosh_1.mp3",
+   "longbow_arrow_whoosh_2.mp3",
+   "longbow_arrow_whoosh_3.mp3"
+  ],
+  "impact": [
+   "longbow_arrow_impact_1.mp3",
+   "longbow_arrow_impact_2.mp3",
+   "longbow_arrow_impact_3.mp3"
+  ],
+  "pull": [
+   "longbow_string_pull_1.mp3",
+   "longbow_string_pull_2.mp3",
+   "longbow_string_pull_3.mp3"
+  ],
+  "creak": [
+   "longbow_string_creak_1.mp3",
+   "longbow_string_creak_2.mp3",
+   "longbow_string_creak_3.mp3"
+  ],
+  "quiver": [
+   "longbow_quiver_draw_1.mp3",
+   "longbow_quiver_draw_2.mp3",
+   "longbow_quiver_draw_3.mp3"
+  ],
+  "draw": [
+   "longbow_draw_1.mp3",
+   "longbow_draw_2.mp3",
+   "longbow_draw_3.mp3"
+  ],
+  "holster": [
+   "longbow_holster_1.mp3",
+   "longbow_holster_2.mp3",
+   "longbow_holster_3.mp3"
+  ],
+  "ice": [
+   "staff_frost_crack_1.mp3",
+   "staff_frost_crack_2.mp3",
+   "staff_frost_crack_3.mp3"
+  ],
+  "cork": [
+   "potion_flask_cork_pop_1.mp3",
+   "potion_flask_cork_pop_2.mp3",
+   "potion_flask_cork_pop_3.mp3"
+  ],
+  "sizzle": [
+   "potion_flask_acid_sizzle_1.mp3",
+   "potion_flask_acid_sizzle_2.mp3",
+   "potion_flask_acid_sizzle_3.mp3"
+  ],
+  "swish": [
+   "fists_cloth_swish_1.mp3",
+   "fists_cloth_swish_2.mp3",
+   "fists_cloth_swish_3.mp3"
+  ],
+  "body": [
+   "surfaces_flesh_1.mp3",
+   "surfaces_flesh_2.mp3",
+   "surfaces_flesh_3.mp3"
+  ],
+  "voice_attack": [
+   "ranger_attack_1.mp3",
+   "ranger_attack_2.mp3",
+   "ranger_attack_3.mp3"
+  ],
+  "voice_ability": [
+   "ranger_ability_1.mp3",
+   "ranger_ability_2.mp3"
+  ],
+  "voice_hurt": [
+   "ranger_hurt_1.mp3",
+   "ranger_hurt_2.mp3",
+   "ranger_hurt_3.mp3"
+  ],
+  "voice_downed": [
+   "ranger_downed_1.mp3",
+   "ranger_downed_2.mp3"
+  ],
+  "voice_laugh": [
+   "ranger_laugh_1.mp3",
+   "ranger_laugh_2.mp3"
+  ],
+  "voice_talk": [
+   "ranger_talk_1.mp3",
+   "ranger_talk_2.mp3",
+   "ranger_talk_3.mp3"
+  ],
+  "voice_exclaim": [
+   "ranger_exclaim_1.mp3",
+   "ranger_exclaim_2.mp3"
+  ],
+  "voice_question": [
+   "ranger_question_1.mp3",
+   "ranger_question_2.mp3"
+  ],
+  "voice_revive": [
+   "ranger_revive_me.mp3"
+  ],
+  "voice_thanks": [
+   "ranger_thanks.mp3"
+  ],
+  "voice_go": [
+   "ranger_go.mp3"
+  ],
+  "voice_wait": [
+   "ranger_wait.mp3"
+  ],
+  "voice_ultimate": [
+   "rain-of-arrows.mp3"
+  ],
+  "berserk_turn": [
+   "june_berserk_turn.mp3"
+  ],
+  "echo_tap": [
+   "june_echo_tap.mp3"
+  ],
+  "echo_find_1": [
+   "june_echo_find_1.mp3"
+  ],
+  "echo_find_2": [
+   "june_echo_find_2.mp3"
+  ],
+  "echo_find_3": [
+   "june_echo_find_3.mp3"
+  ],
+  "echo_fly": [
+   "june_echo_fly.mp3"
+  ],
+  "echo_strike": [
+   "june_echo_strike.mp3"
+  ]
  },
  "moves": {
   "RangerStance": {
@@ -69,7 +215,11 @@
    "to": "RangerStance",
    "say": "Bow low, arrow on the string",
    "sounds": [
-    { "t": 1.1, "play": "creak", "gain": 0.12 }
+    {
+     "t": 1.1,
+     "play": "creak",
+     "gain": 0.12
+    }
    ]
   },
   "Idle": {
@@ -79,7 +229,11 @@
    "to": "Idle",
    "say": "Weight on one leg, a hand to the braid",
    "sounds": [
-    { "t": 2.3, "play": "swish", "gain": 0.2 }
+    {
+     "t": 2.3,
+     "play": "swish",
+     "gain": 0.2
+    }
    ]
   },
   "Walk": {
@@ -91,8 +245,16 @@
    "game": "her walk in moves.js",
    "speed": 0.47,
    "sounds": [
-    { "t": 0, "play": "step", "gain": 0.5 },
-    { "t": 0.48, "play": "step", "gain": 0.5 }
+    {
+     "t": 0,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 0.48,
+     "play": "step",
+     "gain": 0.5
+    }
    ]
   },
   "Run": {
@@ -103,12 +265,26 @@
    "say": "Runs with the bow at her side",
    "speed": 3,
    "boots": {
-    "left": [0, 0.14],
-    "right": [0.3, 0.44]
+    "left": [
+     0,
+     0.14
+    ],
+    "right": [
+     0.3,
+     0.44
+    ]
    },
    "sounds": [
-    { "t": 0, "play": "step", "gain": 0.65 },
-    { "t": 0.3, "play": "step", "gain": 0.65 }
+    {
+     "t": 0,
+     "play": "step",
+     "gain": 0.65
+    },
+    {
+     "t": 0.3,
+     "play": "step",
+     "gain": 0.65
+    }
    ]
   },
   "Jump": {
@@ -117,12 +293,28 @@
    "from": "RangerStance",
    "to": "RangerStance",
    "say": "Jumps like a deer, one knee high",
-   "air": [0.2, 0.7],
+   "air": [
+    0.2,
+    0.7
+   ],
    "rise": 0.6,
    "sounds": [
-    { "t": 0.16, "play": "swish", "gain": 0.7 },
-    { "t": 0.22, "play": "voice_exclaim", "gain": 0.5, "chance": 0.4 },
-    { "t": 0.7, "play": "land", "gain": 0.6 }
+    {
+     "t": 0.16,
+     "play": "swish",
+     "gain": 0.7
+    },
+    {
+     "t": 0.22,
+     "play": "voice_exclaim",
+     "gain": 0.5,
+     "chance": 0.4
+    },
+    {
+     "t": 0.7,
+     "play": "land",
+     "gain": 0.6
+    }
    ]
   },
   "Slide": {
@@ -131,11 +323,26 @@
    "from": "RangerStance",
    "to": "RangerStance",
    "say": "Slides under it on one knee",
-   "dash": [0.08, 0.56],
+   "dash": [
+    0.08,
+    0.56
+   ],
    "sounds": [
-    { "t": 0.06, "play": "swish", "gain": 0.8 },
-    { "t": 0.14, "play": "slide", "gain": 0.8 },
-    { "t": 0.66, "play": "step", "gain": 0.5 }
+    {
+     "t": 0.06,
+     "play": "swish",
+     "gain": 0.8
+    },
+    {
+     "t": 0.14,
+     "play": "slide",
+     "gain": 0.8
+    },
+    {
+     "t": 0.66,
+     "play": "step",
+     "gain": 0.5
+    }
    ]
   },
   "Nock": {
@@ -146,8 +353,16 @@
    "to": "RangerStance",
    "say": "An arrow onto the string",
    "sounds": [
-    { "t": 0.16, "play": "draw", "gain": 0.8 },
-    { "t": 0.4, "play": "creak", "gain": 0.3 }
+    {
+     "t": 0.16,
+     "play": "draw",
+     "gain": 0.8
+    },
+    {
+     "t": 0.4,
+     "play": "creak",
+     "gain": 0.3
+    }
    ]
   },
   "Lower": {
@@ -158,7 +373,11 @@
    "to": "Idle",
    "say": "Lets the string go",
    "sounds": [
-    { "t": 0.2, "play": "holster", "gain": 0.7 }
+    {
+     "t": 0.2,
+     "play": "holster",
+     "gain": 0.7
+    }
    ]
   },
   "Shot": {
@@ -168,15 +387,42 @@
    "to": "RangerStance",
    "say": "A quick shot",
    "hit": 0.14,
-   "shoots": [0.14],
+   "shoots": [
+    0.14
+   ],
    "game": "MOVES.Ranger in moves.js, first click",
    "sounds": [
-    { "t": 0, "play": "pull", "gain": 0.6 },
-    { "t": 0.11, "play": "voice_attack", "gain": 0.7, "chance": 0.5 },
-    { "t": 0.14, "play": "release", "gain": 1 },
-    { "t": 0.15, "play": "whoosh", "gain": 0.7 },
-    { "t": 0.5, "play": "quiver", "gain": 0.8 },
-    { "t": 0.84, "play": "draw", "gain": 0.45 }
+    {
+     "t": 0,
+     "play": "pull",
+     "gain": 0.6
+    },
+    {
+     "t": 0.11,
+     "play": "voice_attack",
+     "gain": 0.7,
+     "chance": 0.5
+    },
+    {
+     "t": 0.14,
+     "play": "release",
+     "gain": 1
+    },
+    {
+     "t": 0.15,
+     "play": "whoosh",
+     "gain": 0.7
+    },
+    {
+     "t": 0.5,
+     "play": "quiver",
+     "gain": 0.8
+    },
+    {
+     "t": 0.84,
+     "play": "draw",
+     "gain": 0.45
+    }
    ]
   },
   "LowShot": {
@@ -186,16 +432,47 @@
    "to": "RangerStance",
    "say": "Down on one knee",
    "hit": 0.14,
-   "shoots": [0.14],
+   "shoots": [
+    0.14
+   ],
    "game": "second click",
    "sounds": [
-    { "t": 0, "play": "pull", "gain": 0.6 },
-    { "t": 0.06, "play": "swish", "gain": 0.5 },
-    { "t": 0.12, "play": "voice_attack", "gain": 0.7, "chance": 0.5 },
-    { "t": 0.14, "play": "release", "gain": 1 },
-    { "t": 0.15, "play": "whoosh", "gain": 0.7 },
-    { "t": 0.56, "play": "quiver", "gain": 0.8 },
-    { "t": 0.9, "play": "draw", "gain": 0.45 }
+    {
+     "t": 0,
+     "play": "pull",
+     "gain": 0.6
+    },
+    {
+     "t": 0.06,
+     "play": "swish",
+     "gain": 0.5
+    },
+    {
+     "t": 0.12,
+     "play": "voice_attack",
+     "gain": 0.7,
+     "chance": 0.5
+    },
+    {
+     "t": 0.14,
+     "play": "release",
+     "gain": 1
+    },
+    {
+     "t": 0.15,
+     "play": "whoosh",
+     "gain": 0.7
+    },
+    {
+     "t": 0.56,
+     "play": "quiver",
+     "gain": 0.8
+    },
+    {
+     "t": 0.9,
+     "play": "draw",
+     "gain": 0.45
+    }
    ]
   },
   "LeapShot": {
@@ -205,19 +482,56 @@
    "to": "RangerStance",
    "say": "Out of a leap",
    "hit": 0.14,
-   "shoots": [0.14],
-   "air": [0.05, 0.5],
+   "shoots": [
+    0.14
+   ],
+   "air": [
+    0.05,
+    0.5
+   ],
    "rise": 0.45,
    "game": "third click",
    "sounds": [
-    { "t": 0, "play": "pull", "gain": 0.6 },
-    { "t": 0.05, "play": "swish", "gain": 0.6 },
-    { "t": 0.11, "play": "voice_attack", "gain": 0.9 },
-    { "t": 0.14, "play": "release", "gain": 1 },
-    { "t": 0.15, "play": "whoosh", "gain": 0.8 },
-    { "t": 0.5, "play": "land", "gain": 0.5 },
-    { "t": 0.7, "play": "quiver", "gain": 0.8 },
-    { "t": 1.04, "play": "draw", "gain": 0.45 }
+    {
+     "t": 0,
+     "play": "pull",
+     "gain": 0.6
+    },
+    {
+     "t": 0.05,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 0.11,
+     "play": "voice_attack",
+     "gain": 0.9
+    },
+    {
+     "t": 0.14,
+     "play": "release",
+     "gain": 1
+    },
+    {
+     "t": 0.15,
+     "play": "whoosh",
+     "gain": 0.8
+    },
+    {
+     "t": 0.5,
+     "play": "land",
+     "gain": 0.5
+    },
+    {
+     "t": 0.7,
+     "play": "quiver",
+     "gain": 0.8
+    },
+    {
+     "t": 1.04,
+     "play": "draw",
+     "gain": 0.45
+    }
    ]
   },
   "Aim": {
@@ -228,8 +542,16 @@
    "to": "AimHold",
    "say": "Draws the string to her cheek",
    "sounds": [
-    { "t": 0.12, "play": "pull", "gain": 0.9 },
-    { "t": 0.3, "play": "creak", "gain": 0.6 }
+    {
+     "t": 0.12,
+     "play": "pull",
+     "gain": 0.9
+    },
+    {
+     "t": 0.3,
+     "play": "creak",
+     "gain": 0.6
+    }
    ]
   },
   "AimHold": {
@@ -240,7 +562,11 @@
    "say": "Holds it",
    "game": "the wind-up of her held attack",
    "sounds": [
-    { "t": 0.6, "play": "creak", "gain": 0.22 }
+    {
+     "t": 0.6,
+     "play": "creak",
+     "gain": 0.22
+    }
    ]
   },
   "LooseBlue": {
@@ -251,15 +577,37 @@
    "to": "RangerStance",
    "say": "Lets go early",
    "hit": 0.05,
-   "shoots": [0.05],
+   "shoots": [
+    0.05
+   ],
    "colour": "blue",
    "game": "her held attack, blue",
    "sounds": [
-    { "t": 0.03, "play": "voice_attack", "gain": 0.7999999999999999 },
-    { "t": 0.05, "play": "charged", "gain": 0.75 },
-    { "t": 0.06, "play": "whoosh", "gain": 0.7 },
-    { "t": 0.46, "play": "quiver", "gain": 0.8 },
-    { "t": 0.84, "play": "draw", "gain": 0.5 }
+    {
+     "t": 0.03,
+     "play": "voice_attack",
+     "gain": 0.7999999999999999
+    },
+    {
+     "t": 0.05,
+     "play": "charged",
+     "gain": 0.75
+    },
+    {
+     "t": 0.06,
+     "play": "whoosh",
+     "gain": 0.7
+    },
+    {
+     "t": 0.46,
+     "play": "quiver",
+     "gain": 0.8
+    },
+    {
+     "t": 0.84,
+     "play": "draw",
+     "gain": 0.5
+    }
    ]
   },
   "LooseGreen": {
@@ -270,15 +618,37 @@
    "to": "RangerStance",
    "say": "Lets go in good time",
    "hit": 0.05,
-   "shoots": [0.05],
+   "shoots": [
+    0.05
+   ],
    "colour": "green",
    "game": "her held attack, green",
    "sounds": [
-    { "t": 0.03, "play": "voice_attack", "gain": 0.8999999999999999 },
-    { "t": 0.05, "play": "charged", "gain": 0.8999999999999999 },
-    { "t": 0.06, "play": "whoosh", "gain": 0.8 },
-    { "t": 0.59, "play": "quiver", "gain": 0.8 },
-    { "t": 0.97, "play": "draw", "gain": 0.5 }
+    {
+     "t": 0.03,
+     "play": "voice_attack",
+     "gain": 0.8999999999999999
+    },
+    {
+     "t": 0.05,
+     "play": "charged",
+     "gain": 0.8999999999999999
+    },
+    {
+     "t": 0.06,
+     "play": "whoosh",
+     "gain": 0.8
+    },
+    {
+     "t": 0.59,
+     "play": "quiver",
+     "gain": 0.8
+    },
+    {
+     "t": 0.97,
+     "play": "draw",
+     "gain": 0.5
+    }
    ]
   },
   "LooseRed": {
@@ -289,15 +659,37 @@
    "to": "RangerStance",
    "say": "Lets go at the very end",
    "hit": 0.05,
-   "shoots": [0.05],
+   "shoots": [
+    0.05
+   ],
    "colour": "red",
    "game": "her held attack, red",
    "sounds": [
-    { "t": 0.03, "play": "voice_attack", "gain": 1 },
-    { "t": 0.05, "play": "charged", "gain": 1.0499999999999998 },
-    { "t": 0.06, "play": "whoosh", "gain": 0.9 },
-    { "t": 0.82, "play": "quiver", "gain": 0.8 },
-    { "t": 1.2, "play": "draw", "gain": 0.5 }
+    {
+     "t": 0.03,
+     "play": "voice_attack",
+     "gain": 1
+    },
+    {
+     "t": 0.05,
+     "play": "charged",
+     "gain": 1.0499999999999998
+    },
+    {
+     "t": 0.06,
+     "play": "whoosh",
+     "gain": 0.9
+    },
+    {
+     "t": 0.82,
+     "play": "quiver",
+     "gain": 0.8
+    },
+    {
+     "t": 1.2,
+     "play": "draw",
+     "gain": 0.5
+    }
    ]
   },
   "TrickFire": {
@@ -311,11 +703,31 @@
    "lights": 1,
    "game": "Trick Arrows, her ability",
    "sounds": [
-    { "t": 0.14, "play": "draw", "gain": 0.4 },
-    { "t": 0.8, "play": "breath", "gain": 0.9 },
-    { "t": 1, "play": "fire", "gain": 1 },
-    { "t": 1.1, "play": "voice_ability", "gain": 0.8 },
-    { "t": 1.56, "play": "draw", "gain": 0.5 }
+    {
+     "t": 0.14,
+     "play": "draw",
+     "gain": 0.4
+    },
+    {
+     "t": 0.8,
+     "play": "breath",
+     "gain": 0.9
+    },
+    {
+     "t": 1,
+     "play": "fire",
+     "gain": 1
+    },
+    {
+     "t": 1.1,
+     "play": "voice_ability",
+     "gain": 0.8
+    },
+    {
+     "t": 1.56,
+     "play": "draw",
+     "gain": 0.5
+    }
    ]
   },
   "TrickIce": {
@@ -329,11 +741,31 @@
    "lights": 0.84,
    "game": "Trick Arrows, her ability",
    "sounds": [
-    { "t": 0.14, "play": "draw", "gain": 0.4 },
-    { "t": 0.66, "play": "swish", "gain": 0.6 },
-    { "t": 0.82, "play": "ice", "gain": 0.9 },
-    { "t": 1.1, "play": "voice_ability", "gain": 0.8 },
-    { "t": 1.56, "play": "draw", "gain": 0.5 }
+    {
+     "t": 0.14,
+     "play": "draw",
+     "gain": 0.4
+    },
+    {
+     "t": 0.66,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 0.82,
+     "play": "ice",
+     "gain": 0.9
+    },
+    {
+     "t": 1.1,
+     "play": "voice_ability",
+     "gain": 0.8
+    },
+    {
+     "t": 1.56,
+     "play": "draw",
+     "gain": 0.5
+    }
    ]
   },
   "TrickPoison": {
@@ -347,27 +779,31 @@
    "lights": 0.76,
    "game": "Trick Arrows, her ability",
    "sounds": [
-    { "t": 0.14, "play": "draw", "gain": 0.4 },
-    { "t": 0.52, "play": "cork", "gain": 0.6 },
-    { "t": 0.72, "play": "sizzle", "gain": 1.6 },
-    { "t": 1.1, "play": "voice_question", "gain": 0.7 },
-    { "t": 1.56, "play": "draw", "gain": 0.5 }
-   ]
-  },
-  "Berserk": {
-   "seconds": 2.1,
-   "loop": false,
-   "holdsLastPose": true,
-   "from": "RangerStance",
-   "to": "RangerStance",
-   "say": "Out of patience",
-   "rage": 0.76,
-   "game": "Berserk, after three trick arrows",
-   "sounds": [
-    { "t": 0.1, "play": "heart", "gain": 0.9 },
-    { "t": 0.78, "play": "swish", "gain": 0.9 },
-    { "t": 0.82, "play": "voice_ability", "gain": 1 },
-    { "t": 1.76, "play": "draw", "gain": 0.6 }
+    {
+     "t": 0.14,
+     "play": "draw",
+     "gain": 0.4
+    },
+    {
+     "t": 0.52,
+     "play": "cork",
+     "gain": 0.6
+    },
+    {
+     "t": 0.72,
+     "play": "sizzle",
+     "gain": 1.6
+    },
+    {
+     "t": 1.1,
+     "play": "voice_question",
+     "gain": 0.7
+    },
+    {
+     "t": 1.56,
+     "play": "draw",
+     "gain": 0.5
+    }
    ]
   },
   "RainOfArrows": {
@@ -377,20 +813,62 @@
    "to": "RangerStance",
    "say": "One arrow straight up, and she has already turned away",
    "hit": 1.7,
-   "shoots": [1.1],
+   "shoots": [
+    1.1
+   ],
    "up": true,
-   "rain": [1.7, 2.9],
+   "rain": [
+    1.7,
+    2.9
+   ],
    "game": "Rain of arrows, her ultimate",
    "sounds": [
-    { "t": 0.3, "play": "pull", "gain": 0.8 },
-    { "t": 0.66, "play": "creak", "gain": 0.6 },
-    { "t": 0.72, "play": "voice_ultimate", "gain": 1 },
-    { "t": 1.1, "play": "charged", "gain": 0.9 },
-    { "t": 1.12, "play": "whoosh", "gain": 0.8 },
-    { "t": 1.86, "play": "snap", "gain": 0.9 },
-    { "t": 1.88, "play": "rain", "gain": 1 },
-    { "t": 2.6, "play": "voice_laugh", "gain": 0.5, "chance": 0.5 },
-    { "t": 3.44, "play": "draw", "gain": 0.6 }
+    {
+     "t": 0.3,
+     "play": "pull",
+     "gain": 0.8
+    },
+    {
+     "t": 0.66,
+     "play": "creak",
+     "gain": 0.6
+    },
+    {
+     "t": 0.72,
+     "play": "voice_ultimate",
+     "gain": 1
+    },
+    {
+     "t": 1.1,
+     "play": "charged",
+     "gain": 0.9
+    },
+    {
+     "t": 1.12,
+     "play": "whoosh",
+     "gain": 0.8
+    },
+    {
+     "t": 1.86,
+     "play": "snap",
+     "gain": 0.9
+    },
+    {
+     "t": 1.88,
+     "play": "rain",
+     "gain": 1
+    },
+    {
+     "t": 2.6,
+     "play": "voice_laugh",
+     "gain": 0.5,
+     "chance": 0.5
+    },
+    {
+     "t": 3.44,
+     "play": "draw",
+     "gain": 0.6
+    }
    ]
   },
   "Hit": {
@@ -400,8 +878,16 @@
    "to": "RangerStance",
    "say": "Takes a hit",
    "sounds": [
-    { "t": 0, "play": "body", "gain": 0.8 },
-    { "t": 0.03, "play": "voice_hurt", "gain": 0.9 }
+    {
+     "t": 0,
+     "play": "body",
+     "gain": 0.8
+    },
+    {
+     "t": 0.03,
+     "play": "voice_hurt",
+     "gain": 0.9
+    }
    ]
   },
   "Downed": {
@@ -412,9 +898,21 @@
    "to": "DownedHold",
    "say": "Her knees give way, the bow catches her",
    "sounds": [
-    { "t": 0, "play": "body", "gain": 0.6 },
-    { "t": 0.12, "play": "voice_downed", "gain": 0.9 },
-    { "t": 0.7, "play": "land", "gain": 0.6 }
+    {
+     "t": 0,
+     "play": "body",
+     "gain": 0.6
+    },
+    {
+     "t": 0.12,
+     "play": "voice_downed",
+     "gain": 0.9
+    },
+    {
+     "t": 0.7,
+     "play": "land",
+     "gain": 0.6
+    }
    ]
   },
   "DownedHold": {
@@ -424,7 +922,12 @@
    "to": "DownedHold",
    "say": "Down on one knee, and still looking",
    "sounds": [
-    { "t": 2, "play": "voice_revive", "gain": 0.8, "once": true }
+    {
+     "t": 2,
+     "play": "voice_revive",
+     "gain": 0.8,
+     "once": true
+    }
    ]
   },
   "GetUp": {
@@ -435,11 +938,31 @@
    "to": "RangerStance",
    "say": "Up again, and straight to the quiver",
    "sounds": [
-    { "t": 0.24, "play": "swish", "gain": 0.5 },
-    { "t": 0.5, "play": "step", "gain": 0.6 },
-    { "t": 0.56, "play": "voice_thanks", "gain": 0.9 },
-    { "t": 0.72, "play": "quiver", "gain": 0.8 },
-    { "t": 1.128, "play": "draw", "gain": 0.45 }
+    {
+     "t": 0.24,
+     "play": "swish",
+     "gain": 0.5
+    },
+    {
+     "t": 0.5,
+     "play": "step",
+     "gain": 0.6
+    },
+    {
+     "t": 0.56,
+     "play": "voice_thanks",
+     "gain": 0.9
+    },
+    {
+     "t": 0.72,
+     "play": "quiver",
+     "gain": 0.8
+    },
+    {
+     "t": 1.128,
+     "play": "draw",
+     "gain": 0.45
+    }
    ]
   },
   "Salute": {
@@ -449,8 +972,16 @@
    "to": "Idle",
    "say": "A hand to the hood, and a wink",
    "sounds": [
-    { "t": 0.2, "play": "swish", "gain": 0.5 },
-    { "t": 0.7, "play": "voice_go", "gain": 0.8 }
+    {
+     "t": 0.2,
+     "play": "swish",
+     "gain": 0.5
+    },
+    {
+     "t": 0.7,
+     "play": "voice_go",
+     "gain": 0.8
+    }
    ]
   },
   "Butterfly": {
@@ -459,18 +990,57 @@
    "from": "Idle",
    "to": "Idle",
    "say": "A butterfly chooses her nose",
-   "butterfly": [0.15, 8.25],
+   "butterfly": [
+    0.15,
+    8.25
+   ],
    "game": "OWN.Ranger in idle.js",
    "sounds": [
-    { "t": 0.3, "play": "pull", "gain": 0.7 },
-    { "t": 1, "play": "voice_wait", "gain": 0.7 },
-    { "t": 1.7, "play": "creak", "gain": 0.4 },
-    { "t": 2.6, "play": "wings", "gain": 1 },
-    { "t": 3.1, "play": "holster", "gain": 0.5 },
-    { "t": 3.5, "play": "voice_exclaim", "gain": 0.7 },
-    { "t": 4.9, "play": "voice_talk", "gain": 0.7 },
-    { "t": 6.74, "play": "wings", "gain": 1 },
-    { "t": 7.3, "play": "voice_laugh", "gain": 0.5 }
+    {
+     "t": 0.3,
+     "play": "pull",
+     "gain": 0.7
+    },
+    {
+     "t": 1,
+     "play": "voice_wait",
+     "gain": 0.7
+    },
+    {
+     "t": 1.7,
+     "play": "creak",
+     "gain": 0.4
+    },
+    {
+     "t": 2.6,
+     "play": "wings",
+     "gain": 1
+    },
+    {
+     "t": 3.1,
+     "play": "holster",
+     "gain": 0.5
+    },
+    {
+     "t": 3.5,
+     "play": "voice_exclaim",
+     "gain": 0.7
+    },
+    {
+     "t": 4.9,
+     "play": "voice_talk",
+     "gain": 0.7
+    },
+    {
+     "t": 6.74,
+     "play": "wings",
+     "gain": 1
+    },
+    {
+     "t": 7.3,
+     "play": "voice_laugh",
+     "gain": 0.5
+    }
    ]
   },
   "Stars": {
@@ -482,10 +1052,26 @@
    "star": 3.62,
    "game": "BITS.stars in idle.js",
    "sounds": [
-    { "t": 1.75, "play": "swish", "gain": 0.3 },
-    { "t": 2, "play": "voice_talk", "gain": 0.7 },
-    { "t": 3.62, "play": "star", "gain": 1 },
-    { "t": 3.8, "play": "voice_exclaim", "gain": 0.6 }
+    {
+     "t": 1.75,
+     "play": "swish",
+     "gain": 0.3
+    },
+    {
+     "t": 2,
+     "play": "voice_talk",
+     "gain": 0.7
+    },
+    {
+     "t": 3.62,
+     "play": "star",
+     "gain": 1
+    },
+    {
+     "t": 3.8,
+     "play": "voice_exclaim",
+     "gain": 0.6
+    }
    ]
   },
   "Pebble": {
@@ -498,12 +1084,36 @@
    "crash": 2.68,
    "game": "BITS.pebble in idle.js",
    "sounds": [
-    { "t": 0.94, "play": "swish", "gain": 0.5 },
-    { "t": 0.98, "play": "pebble", "gain": 1 },
-    { "t": 1.36, "play": "step", "gain": 0.4 },
-    { "t": 2.68, "play": "far_crash", "gain": 0.9 },
-    { "t": 2.8, "play": "voice_question", "gain": 0.7 },
-    { "t": 4.2, "play": "voice_talk", "gain": 0.5 }
+    {
+     "t": 0.94,
+     "play": "swish",
+     "gain": 0.5
+    },
+    {
+     "t": 0.98,
+     "play": "pebble",
+     "gain": 1
+    },
+    {
+     "t": 1.36,
+     "play": "step",
+     "gain": 0.4
+    },
+    {
+     "t": 2.68,
+     "play": "far_crash",
+     "gain": 0.9
+    },
+    {
+     "t": 2.8,
+     "play": "voice_question",
+     "gain": 0.7
+    },
+    {
+     "t": 4.2,
+     "play": "voice_talk",
+     "gain": 0.5
+    }
    ]
   },
   "Stretch": {
@@ -514,12 +1124,235 @@
    "say": "Stretches after a long wait",
    "game": "BITS.stretch in idle.js",
    "sounds": [
-    { "t": 0.4, "play": "swish", "gain": 0.4 },
-    { "t": 0.8, "play": "voice_exclaim", "gain": 0.5 },
-    { "t": 1.7, "play": "creak", "gain": 0.25 },
-    { "t": 2.8, "play": "swish", "gain": 0.3 },
-    { "t": 3.9, "play": "swish", "gain": 0.4 },
-    { "t": 5.6, "play": "voice_laugh", "gain": 0.4 }
+    {
+     "t": 0.4,
+     "play": "swish",
+     "gain": 0.4
+    },
+    {
+     "t": 0.8,
+     "play": "voice_exclaim",
+     "gain": 0.5
+    },
+    {
+     "t": 1.7,
+     "play": "creak",
+     "gain": 0.25
+    },
+    {
+     "t": 2.8,
+     "play": "swish",
+     "gain": 0.3
+    },
+    {
+     "t": 3.9,
+     "play": "swish",
+     "gain": 0.4
+    },
+    {
+     "t": 5.6,
+     "play": "voice_laugh",
+     "gain": 0.4
+    }
+   ]
+  },
+  "ToBerserk": {
+   "seconds": 3.2,
+   "loop": false,
+   "from": "RangerStance",
+   "to": "RangerStance",
+   "say": "Covers her eyes",
+   "breaks": 1.95,
+   "sounds": [
+    {
+     "t": 0,
+     "hit": 1.95,
+     "lead": 1.95,
+     "play": "berserk_turn",
+     "gain": 1
+    },
+    {
+     "t": 0.62,
+     "play": "swish",
+     "gain": 0.8
+    },
+    {
+     "t": 1.4,
+     "play": "snap",
+     "gain": 0.5
+    },
+    {
+     "t": 1.72,
+     "play": "pull",
+     "gain": 0.6
+    },
+    {
+     "t": 1.98,
+     "play": "voice_attack",
+     "gain": 0.8
+    },
+    {
+     "t": 2.96,
+     "play": "draw",
+     "gain": 0.6
+    }
+   ]
+  },
+  "FromBerserk": {
+   "seconds": 2.6,
+   "loop": false,
+   "from": "RangerStance",
+   "to": "RangerStance",
+   "say": "Takes it off",
+   "sounds": [
+    {
+     "t": 0.3,
+     "play": "breath",
+     "gain": 0.7
+    },
+    {
+     "t": 0.72,
+     "play": "swish",
+     "gain": 0.7
+    },
+    {
+     "t": 1.5,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 1.6,
+     "play": "voice_thanks",
+     "gain": 0.5,
+     "chance": 0.5
+    },
+    {
+     "t": 2.3,
+     "play": "draw",
+     "gain": 0.6
+    }
+   ]
+  },
+  "RunFast": {
+   "seconds": 0.5,
+   "loop": true,
+   "from": "Run",
+   "to": "RunFast",
+   "say": "Runs blind, and faster",
+   "speed": 6,
+   "boots": {
+    "left": [
+     0,
+     0.08
+    ],
+    "right": [
+     0.25,
+     0.33
+    ]
+   },
+   "sounds": [
+    {
+     "t": 0,
+     "play": "step",
+     "gain": 0.65
+    },
+    {
+     "t": 0.25,
+     "play": "step",
+     "gain": 0.65
+    }
+   ]
+  },
+  "EchoHunt": {
+   "seconds": 5.0,
+   "loop": false,
+   "from": "RangerStance",
+   "to": "RangerStance",
+   "say": "Echo hunt",
+   "hit": 3.2,
+   "arrows": 9,
+   "sounds": [
+    {
+     "t": 0.3,
+     "play": "creak",
+     "gain": 0.4
+    },
+    {
+     "t": 0.62,
+     "play": "echo_tap",
+     "gain": 1
+    },
+    {
+     "t": 1.12,
+     "play": "echo_tap",
+     "gain": 0.8
+    },
+    {
+     "t": 0.98,
+     "play": "echo_find_1",
+     "gain": 0.7
+    },
+    {
+     "t": 1.26,
+     "play": "echo_find_2",
+     "gain": 0.7
+    },
+    {
+     "t": 1.5,
+     "play": "echo_find_3",
+     "gain": 0.7
+    },
+    {
+     "t": 1.72,
+     "play": "quiver",
+     "gain": 0.6
+    },
+    {
+     "t": 1.86,
+     "play": "voice_ability",
+     "gain": 0.9
+    },
+    {
+     "t": 1.9,
+     "play": "swish",
+     "gain": 0.8
+    },
+    {
+     "t": 2.2,
+     "play": "pull",
+     "gain": 0.8
+    },
+    {
+     "t": 2.42,
+     "play": "charged",
+     "gain": 0.9
+    },
+    {
+     "t": 2.42,
+     "play": "echo_fly",
+     "gain": 1
+    },
+    {
+     "t": 2.94,
+     "play": "land",
+     "gain": 0.8
+    },
+    {
+     "t": 3.2,
+     "play": "echo_strike",
+     "gain": 1
+    },
+    {
+     "t": 4.06,
+     "play": "voice_laugh",
+     "gain": 0.5,
+     "chance": 0.5
+    },
+    {
+     "t": 4.6,
+     "play": "draw",
+     "gain": 0.6
+    }
    ]
   }
  }

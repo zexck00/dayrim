@@ -1,6 +1,8 @@
 // smooth-wind.js: the wind that Falcon EX throws. Every effect is drawn from flat ribbons, lives for a moment and cleans up after itself.
 export function smoothWind(THREE) {
-const { sin, cos, PI, min, max } = Math, TAU = PI * 2, V3 = THREE.Vector3, col = c => new THREE.Color(c), ease = x => { x = min(1, max(0, x)); return x * x * (3 - 2 * x); }, out = x => 1 - (1 - min(1, x)) ** 3;
+const { sin, cos, PI, min, max } = Math, TAU = PI * 2, V3 = THREE.Vector3, col = c => new THREE.Color(gold.on ? GOLD[c] ?? c : c), ease = x => { x = min(1, max(0, x)); return x * x * (3 - 2 * x); }, out = x => 1 - (1 - min(1, x)) ** 3;
+// in berserk his wind is gold: every blue has a gold one in its place
+const gold = { on: false }; const GOLD = { '#dffcff': '#fff8dc', '#8df1ff': '#ffdf6b', '#5aa8ff': '#ffab2e', '#2f7dff': '#ff9a1c', '#d6ecff': '#fff1bd', '#1cafff': '#ffb52e' };
 const PALE = '#dffcff', CYAN = '#8df1ff', BLUE = '#5aa8ff', GREEN = '#86ffb4', RED = '#ff9584';
 const mat = (o = {}) => new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false, ...o });
 
@@ -70,10 +72,14 @@ class Wind {
     const parts = [0, 1, 2, 3].map(i => helix(.75, 1.25, 2.5, 1.7, .11, i * TAU / 4, { edge: i % 2 ? CYAN : BLUE })), f = Array.from({ length: 12 }, () => plume(.42, '#2f7dff'));
     return this.add(life, [...parts, ...f], (u, g, s) => { const k = out(u * 4); g.position.set(...at); g.scale.set(k, .4 + .6 * k, k); g.children.forEach((c, i) => { if (i < 4) c.rotation.y = -s * 9; else { const a = i * TAU / 12 - s * 7.5, r = .95 + .35 * (i % 3) / 2; c.position.set(cos(a) * r, .3 + (i * 7 % 12) / 5.6 + s * .35, sin(a) * r); c.rotation.set(-.3, -a + PI, .5); } }); }, { at, fade: u => 1 - ease((u - .7) / .3) });
   }
-  star(at, camera, size = .3, edge = '#ffd45e') {
+  bigStorm(life, size, h = 3) { // the storm at full power: size(seconds) says how wide it stands
+    const parts = [0, 1, 2, 3, 4].map(i => helix(.8, 1.5, h, 1.5, .1, i * TAU / 5, { edge: i % 2 ? CYAN : BLUE, n: 34 })), f = Array.from({ length: 16 }, () => plume(.46, '#2f7dff'));
+    return this.add(life, [...parts, ...f], (u, g, s) => { const k = max(.001, size(s)); g.scale.set(k, .55 + .45 * min(1, k), k); g.children.forEach((c, i) => { if (i < 5) c.rotation.y = -s * (6 + 1.5 * k); else { const a = i * TAU / 16 - s * 6.5, r = 1.15 + .5 * (i % 3) / 2; c.position.set(cos(a) * r, .15 + (i * 7 % 16) / 16 * h + .12 * sin(s * 3 + i), sin(a) * r); c.rotation.set(-.3, -a + PI, .5); } }); }, { fade: u => .8 * min(1, u * 12) * (1 - ease((u - .86) / .14)) });
+  }
+  star(at, camera, size = .3, edge = '#ffd45e', behind = false) { // behind: what stands before it hides it
     const P = [0, 0, 0], C = [1, 1, 1, 1], I = [], c = col(edge); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, r = i % 2 ? .32 : i % 4 ? .75 : 1; P.push(cos(a) * r, sin(a) * r, 0); C.push(c.r, c.g, c.b, 1); I.push(0, i + 1, (i + 1) % 16 + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(I);
-    return this.add(.2, [g], (u, q) => { q.position.set(...at); q.quaternion.copy(camera.quaternion); q.scale.setScalar(size * (.5 + .8 * out(u * 2))); }, { at, order: 5, depthTest: false });
+    return this.add(.2, [g], (u, q) => { q.position.set(...at); q.quaternion.copy(camera.quaternion); q.scale.setScalar(size * (.5 + .8 * out(u * 2))); }, { at, order: behind ? 1 : 5, depthTest: behind });
   }
   hearts(at) { // for the kisses
     const P = [0, 0, 0], C = [1, .86, .9, 1], I = [], c = col('#ff5d86'), n = 24; for (let i = 0; i < n; i++) { const t = i / n * TAU, x = 16 * sin(t) ** 3, y = 13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t); P.push(x / 17, y / 17, 0); C.push(c.r, c.g, c.b, 1); I.push(0, i + 1, (i + 1) % n + 1); }
@@ -82,5 +88,5 @@ class Wind {
   }
   mark(at, life) { return this.add(life, [circle(.24, .016, '#ffdf87'), circle(.1, .03, '#ffdf87')], (u, g, s) => { g.position.set(at[0], .02, at[2]); g.scale.setScalar(1 + .08 * sin(s * 10)); }, { at, fade: u => min(1, u * 8, (1 - u) * 12) }); } // a chosen place
 }
-return { Wind, BLUE, GREEN, RED };
+return { Wind, BLUE, GREEN, RED, gold };
 }

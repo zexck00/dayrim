@@ -148,15 +148,20 @@ data+='const PERK_ART='+J(perk_art())+';\n'
 # each. Their sounds are mostly the game's own, taken out of the .snd files above; the ones only they have (sounds/smooth) get a .snd file a hero. The inline page has none of it
 def smooth_art():
     if INLINE:return {}
-    d=root/'models'/'smooth';load=lambda f:json.loads((d/f).read_text());at=load('sounds.json');buttons=load('smooth-buttons.json');out={'buttons':buttons,'moves':{},'pic':{},'face':{},'model':{},'snd':{},'match':{}}
+    d=root/'models'/'smooth';load=lambda f:json.loads((d/f).read_text());at=load('sounds.json');buttons=load('smooth-buttons.json')
+    # Pixie's ultra run is for Relax mode only (owner 2027-01-01): no button for it here, and in berserk her Ability stays the Mirror Copy
+    for c in buttons['casts']:
+        for g in c['groups']:g['buttons']=[b for b in g['buttons'] if b['id']!='Ultra']
+        if c['berserk']['main']['Ability']=='Ultra':c['berserk']['main']['Ability']=c['main']['Ability']
+    out={'buttons':buttons,'moves':{},'pic':{},'face':{},'model':{},'snd':{},'match':{}}
     # the bodies for a match (three/fighter.js), for those whose small model is here
     for k,m in load('smooth-match.json').items():
         if k=='about' or not (d/m['small']).exists():continue
         for v in m['moves'].values():v.pop('say',None);v.pop('isNew',None)
         out['match'][k]=m;out['model'][m['small']]=asset(d/m['small'],m['small'][:-4])
     for k,f in (('falcon-ex','smooth-falcon-ex'),('mirror-jester','smooth-pixie'),('june-ranger','smooth-june')):
-        m=out['moves'][k]=load(f+'.moves.json');out['pic'][k]=asset(root/'sprites'/'smooth'/(k+'.jpg'),'smooth-'+k);out['face'][k]=asset(root/'sprites'/'smooth'/(k+'-face.webp'),'smooth-face-'+k);out['model'][f+'.glb']=asset(d/(f+'.glb'),f)
-        files=sorted({x for l in m['sounds'].values() for x in l if x in at});own=[x for x in files if at[x].startswith('sounds/smooth/')];body=b''
+        m=out['moves'][k]=load(f+'.moves.json');out['pic'][k]=asset(root/'sprites'/'smooth'/(k+'.jpg'),'smooth-'+k);out['pic'][k+'-berserk']=asset(root/'sprites'/'smooth'/(k+'-berserk.jpg'),'smooth-'+k+'-berserk');out['face'][k]=asset(root/'sprites'/'smooth'/(k+'-face.webp'),'smooth-face-'+k);out['model'][f+'.glb']=asset(d/(f+'.glb'),f)
+        files=sorted({x for l in m['sounds'].values() for x in l if x in at});own=[x for x in files if at[x].startswith(('sounds/smooth/','sounds/clay/'))];body=b''
         for x in own:b=(root/at[x]).read_bytes();out['snd'][x]=[k,len(body),len(b)];body+=b
         fn=f'snd-smooth-{k}.{hashlib.sha1(body).hexdigest()[:10]}.snd';used.add(fn);t=out_dir/fn
         if not t.exists():t.write_bytes((0).to_bytes(4,'little')+body)
@@ -167,6 +172,8 @@ def smooth_art():
             if p.startswith('sounds/') and p[7:] in WHERE:out['snd'][x]=WHERE[p[7:]]
             elif p.startswith('sprites/voice/'):out['snd'][x]=[asset(root/p,'voice-'+Path(p).stem)]
             else:sys.exit(f'models/smooth: the sound {x} is in {p}, and no .snd file has it')
+    # what comes with the big ultimates of berserk (2027-01-01): fetched when somebody first needs it
+    for f in ('smooth-golden-falcon','smooth-broken-sky'):out['model'][f+'.glb']=asset(d/(f+'.glb'),f)
     return out
 data+='const SMOOTH_ART='+J(smooth_art())+';\n'
 # Clay mode (owner 2027-01-01): the owner's clay Falcon EX, Pixie, C1, C2 and C3 (models/clay, sounds/clay, three/clay). Only the addresses are in the page: the scripts, the lists

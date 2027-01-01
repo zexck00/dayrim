@@ -1,5 +1,5 @@
 {
- "about": "Every button of the smooth heroes, in the order of the Dayrim Heroes page. The id for stage.press() is the hero's id + \".\" + the button's id, such as falcon-ex.Storm. loop = goes on until another button is pressed. seconds = from the press until the hero is back in their stance or idle, or the length of one round. clips = the clips in the model that it plays from rest. hello = the button that is the hero's own hello. game = the name that this hero has in the game's moves.js and idle.js. accent = the colour of the buttons on the page.",
+ "about": "Every button of the smooth heroes, in the order of the Dayrim Heroes page. The id for stage.press() is the hero's id + \".\" + the button's id, such as falcon-ex.Storm. loop = goes on until another button is pressed. seconds = from the press until the hero is back in their stance or idle, or the length of one round. clips = the clips in the model that it plays from rest. hello = the button that is the hero's own hello. game = the name that this hero has in the game's moves.js and idle.js. accent = the colour of the buttons on the page. only = a move of berserk: pressed in the normal form, the hero goes berserk first. berserk = the picture, the colour of the buttons, the line, what the form gives, and the four large buttons while it lasts.",
  "casts": [
   {
    "id": "falcon-ex",
@@ -156,6 +156,22 @@
      ]
     },
     {
+     "title": "Berserk",
+     "buttons": [
+      {
+       "id": "MaxStorm",
+       "label": "Storm at full power",
+       "loop": false,
+       "seconds": 6.42,
+       "sees": "His ultimate of berserk: a storm, and the golden falcon rises out of it and flies",
+       "clips": [
+        "MaxStorm"
+       ],
+       "only": true
+      }
+     ]
+    },
+    {
      "title": "React",
      "buttons": [
       {
@@ -264,6 +280,22 @@
     "Hold": "Tornado",
     "Ability": "Dive",
     "Ultimate": "Storm"
+   },
+   "berserk": {
+    "picture": "falcon-ex-berserk.jpg",
+    "accent": "#ffc53d",
+    "line": "Gold armour, gold wind, and a falcon that answers him.",
+    "gain": [
+     "Attack speed +2",
+     "Life +1",
+     "Movement speed +1"
+    ],
+    "main": {
+     "Attack": "Punch",
+     "Hold": "Tornado",
+     "Ability": "Dive",
+     "Ultimate": "MaxStorm"
+    }
    }
   },
   {
@@ -451,6 +483,35 @@
      ]
     },
     {
+     "title": "Berserk",
+     "buttons": [
+      {
+       "id": "Ultra",
+       "label": "Ultra run",
+       "loop": false,
+       "seconds": 4.97,
+       "sees": "Winds up, runs 9 metres a second for three seconds, and skids to a halt",
+       "clips": [
+        "UltraStart",
+        "UltraRun",
+        "UltraStop"
+       ],
+       "only": true
+      },
+      {
+       "id": "Dimension",
+       "label": "Shattered dimension",
+       "loop": false,
+       "seconds": 6.02,
+       "sees": "Her ultimate of berserk: a tap with the knife, and the sky itself breaks",
+       "clips": [
+        "ShatteredDimension"
+       ],
+       "only": true
+      }
+     ]
+    },
+    {
      "title": "React",
      "buttons": [
       {
@@ -565,6 +626,22 @@
     "Hold": "Red",
     "Ability": "Copy",
     "Ultimate": "Ultimate"
+   },
+   "berserk": {
+    "picture": "mirror-jester-berserk.jpg",
+    "accent": "#f1ecfb",
+    "line": "Pixie in black and white. The bells stay gold, the eyes stay red.",
+    "gain": [
+     "Attack speed +2",
+     "Life +1",
+     "Movement speed +2"
+    ],
+    "main": {
+     "Attack": "Three",
+     "Hold": "Red",
+     "Ability": "Ultra",
+     "Ultimate": "Dimension"
+    }
    }
   },
   {
@@ -763,16 +840,6 @@
        ]
       },
       {
-       "id": "Berserk",
-       "label": "Berserk",
-       "loop": false,
-       "seconds": 2.1,
-       "sees": "A slow breath in, and her eyes stay red until she falls or the stage ends",
-       "clips": [
-        "Berserk"
-       ]
-      },
-      {
        "id": "Rain",
        "label": "Rain of arrows",
        "loop": false,
@@ -781,6 +848,22 @@
        "clips": [
         "RainOfArrows"
        ]
+      }
+     ]
+    },
+    {
+     "title": "Berserk",
+     "buttons": [
+      {
+       "id": "Echo",
+       "label": "Echo hunt",
+       "loop": false,
+       "seconds": 5.02,
+       "sees": "Her ultimate of berserk: one tap on the ground tells her where they are, and nine arrows find them",
+       "clips": [
+        "EchoHunt"
+       ],
+       "only": true
       }
      ]
     },
@@ -888,6 +971,21 @@
     "Hold": "Red",
     "Ability": "Fire",
     "Ultimate": "Rain"
+   },
+   "berserk": {
+    "picture": "june-ranger-berserk.jpg",
+    "accent": "#4fe07a",
+    "line": "A dark green bandana tied over her eyes, her hair loose, all in black and green.",
+    "gain": [
+     "Attack speed +5",
+     "Movement speed +2"
+    ],
+    "main": {
+     "Attack": "Three",
+     "Hold": "Red",
+     "Ability": "Fire",
+     "Ultimate": "Echo"
+    }
    }
   }
  ]

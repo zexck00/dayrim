@@ -5,8 +5,8 @@ import {AdditiveBlending,AnimationClip,AnimationMixer,BackSide,Bone,Box3,BoxGeom
   Float32BufferAttribute,Fog,Group,HemisphereLight,IcosahedronGeometry,InstancedMesh,InterpolateDiscrete,InterpolateLinear,LinearFilter,LinearMipmapLinearFilter,LoopOnce,LoopRepeat,MathUtils,Matrix4,Mesh,
   MeshBasicMaterial,MeshLambertMaterial,MeshStandardMaterial,MeshToonMaterial,NearestFilter,NoToneMapping,Object3D,PCFShadowMap,PerspectiveCamera,PlaneGeometry,PointLight,Points,PointsMaterial,Quaternion,
   QuaternionKeyframeTrack,RedFormat,RepeatWrapping,RingGeometry,SRGBColorSpace,Scene,Shape,ShapeGeometry,Skeleton,SkinnedMesh,Sphere,SphereGeometry,Sprite,SpriteMaterial,TetrahedronGeometry,Vector3,
-  VectorKeyframeTrack,ColorManagement,WebGLRenderer,Euler,Vector2,Texture,FrontSide,NeutralToneMapping,LinearSRGBColorSpace,TorusGeometry} from '../vendor/three.module.js';
-import {SmoothShow} from './smooth/smooth-show.js';
+  VectorKeyframeTrack,LatheGeometry,CatmullRomCurve3,ColorManagement,WebGLRenderer,Euler,Vector2,Texture,FrontSide,NeutralToneMapping,LinearSRGBColorSpace,TorusGeometry} from '../vendor/three.module.js';
+import {SmoothShow,RAGE} from './smooth/smooth-show.js';
 import {smoothModel} from './smooth/smooth-model.js';
 export {SmoothSounds} from './smooth/smooth-sounds.js';
 export {smoothModel};
@@ -14,9 +14,11 @@ export {smoothModel};
 export const SMOOTH_THREE={AdditiveBlending,AnimationClip,AnimationMixer,BackSide,Bone,Box3,BoxGeometry,BufferAttribute,BufferGeometry,CircleGeometry,Color,ConeGeometry,CylinderGeometry,DataTexture,DirectionalLight,DoubleSide,
   Float32BufferAttribute,Fog,Group,HemisphereLight,IcosahedronGeometry,InstancedMesh,InterpolateDiscrete,InterpolateLinear,LinearFilter,LinearMipmapLinearFilter,LoopOnce,LoopRepeat,MathUtils,Matrix4,Mesh,
   MeshBasicMaterial,MeshLambertMaterial,MeshStandardMaterial,MeshToonMaterial,NearestFilter,NoToneMapping,Object3D,PCFShadowMap,PerspectiveCamera,PlaneGeometry,PointLight,Points,PointsMaterial,Quaternion,
-  QuaternionKeyframeTrack,RedFormat,RepeatWrapping,RingGeometry,SRGBColorSpace,Scene,Shape,ShapeGeometry,Skeleton,SkinnedMesh,Sphere,SphereGeometry,Sprite,SpriteMaterial,TetrahedronGeometry,Vector3,VectorKeyframeTrack};
+  QuaternionKeyframeTrack,RedFormat,RepeatWrapping,RingGeometry,SRGBColorSpace,Scene,Shape,ShapeGeometry,Skeleton,SkinnedMesh,Sphere,SphereGeometry,Sprite,SpriteMaterial,TetrahedronGeometry,Vector3,VectorKeyframeTrack,LatheGeometry,CatmullRomCurve3,Vector2};
 /* the same and a few more for clay mode, whose own file (three/clay.js) carries no Three.js */
 export const CLAY_THREE={...SMOOTH_THREE,ColorManagement,WebGLRenderer,Euler,Vector2,Texture,FrontSide,NeutralToneMapping,LinearSRGBColorSpace,TorusGeometry};
+/* the ultra run belongs to Relax mode only (owner 2027-01-01), so the round of berserk leaves it out */
+RAGE['mirror-jester']=RAGE['mirror-jester'].filter(s=>s.press!=='Ultra');
 /* counted, because two models can come at the same moment */
 let deep=0,base=false;const coloursOn=()=>{if(!deep++)base=ColorManagement.enabled;ColorManagement.enabled=true},coloursOff=()=>{if(!--deep)ColorManagement.enabled=base},colours=fn=>{coloursOn();try{return fn()}finally{coloursOff()}};
 /* bytes(file): a promise of the model's bytes. renderer: only the tests hand one in */
@@ -30,6 +32,9 @@ export function createSmoothShow({bytes,lists,buttons,light=false,still=false,re
     open(hero){want=null;return show.open(hero)},
     /* a button: at once, or as soon as the hero is there */
     press(id){want=id},
+    /* berserk on or off; false: not now, the change is playing or nobody is there. anim: whether the change is shown */
+    berserk(on,o){want=null;return colours(()=>show.berserk(on,o))},
+    get form(){return show.form},set anim(on){show.stage.animations=on&&!still},
     /* a drag, in radians */
     turn(dx){show.stage.turn(dx)},
     /* one picture, w by h points on the screen; free: how much of each side is covered. true: there is something to see */

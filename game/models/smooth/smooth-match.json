@@ -1,5 +1,5 @@
 {
- "about": "What smooth-fighter.js needs to know about each hero. Made by build/match-list.mjs from the moves of the heroes. seconds, hit, air and dash are in seconds from the start of the move; speeds are metres a second for a body of 1.8 m.",
+ "about": "What smooth-fighter.js needs to know about each hero. Made by build/match-list.mjs from the moves of the heroes. seconds, hit, air and dash are in seconds from the start of the move; speeds are metres a second for a body of 1.8 m. berserk: what the second form of each hero needs; its colours and parts are in the models.",
  "falcon-ex": {
   "game": "Patriot",
   "model": "smooth-falcon-ex.glb",
@@ -13,7 +13,7 @@
   "hurt": "Hit",
   "down": "Downed",
   "getUp": "GetUp",
-  "words": { "swing": "Swing", "heavy": "Heavy", "point": "Point", "cast": "Cast", "blow1": ["Attack", "AttackLeft"], "blow2": "AttackKick", "blow3": "AttackClap", "wind": "Attack", "charge": "Charge", "blue": "HeldBlue", "green": "HeldGreen", "red": "HeldRed", "gold": "HeldRed", "ability": "DiveUp", "choose": "DiveHover", "dive": "Dive", "lastdive": "DiveLast", "ultimate": "Ultimate", "dodge": "Dodge", "draw": "Draw", "holster": "Holster", "cheer": "Cheer", "wait": "IdleShow", "wait1": "IdleMarch", "wait2": "IdleJacks", "wait3": "IdleBox", "wait4": "IdleGauntlets" },
+  "words": { "swing": "Swing", "heavy": "Heavy", "point": "Point", "cast": "Cast", "blow1": ["Attack", "AttackLeft"], "blow2": "AttackKick", "blow3": "AttackClap", "wind": "Attack", "charge": "Charge", "blue": "HeldBlue", "green": "HeldGreen", "red": "HeldRed", "gold": "HeldRed", "ability": "DiveUp", "choose": "DiveHover", "dive": "Dive", "lastdive": "DiveLast", "ultimate": "Ultimate", "dodge": "Dodge", "draw": "Draw", "holster": "Holster", "cheer": "Cheer", "wait": "IdleShow", "wait1": "IdleMarch", "wait2": "IdleJacks", "wait3": "IdleBox", "wait4": "IdleGauntlets", "berserk": "ToBerserk", "calm": "FromBerserk", "maxultimate": "MaxStorm" },
   "others": { "blow1": "Swing", "blow2": "Swing", "blow3": "Heavy", "wind": "Swing", "charge": "Armed", "blue": "Swing", "green": "Swing", "red": "Heavy", "gold": "Heavy" },
   "closed": ["Armed", "Swing", "Heavy", "Point", "Cast"],
   "own": ["windL", "windR"],
@@ -81,9 +81,27 @@
    "Swing": { "seconds": 0.85, "say": "Swings it", "hit": 0.14, "isNew": true },
    "Heavy": { "seconds": 1.05, "say": "Brings it down with both hands", "hit": 0.14, "isNew": true },
    "Point": { "seconds": 0.7, "say": "Fires it", "hit": 0.14, "isNew": true },
-   "Cast": { "seconds": 1, "say": "Throws or casts with it", "hit": 0.14, "isNew": true }
+   "Cast": { "seconds": 1, "say": "Throws or casts with it", "hit": 0.14, "isNew": true },
+   "ToBerserk": { "seconds": 3.2, "say": "Turns gold", "whole": true },
+   "FromBerserk": { "seconds": 2.7, "say": "Turns back", "whole": true },
+   "MaxStorm": { "seconds": 6.4, "say": "Falcon storm, full power", "hit": 2.1, "whole": true },
+   "RunFast": { "seconds": 0.56, "say": "Runs at high speed", "loop": true, "speed": 5.25 }
   },
-  "barrel": { "bone": "handR", "at": [-0.03, -0.105, 0], "turn": [0.69631, -0.12311, -0.12311, 0.69631] }
+  "barrel": { "bone": "handR", "at": [-0.03, -0.105, 0], "turn": [0.69631, -0.12311, -0.12311, 0.69631] },
+  "berserk": {
+   "change": "ToBerserk",
+   "back": "FromBerserk",
+   "turn": { "ToBerserk": [[0.475, 0], [0.738, 0.05], [1.107, 0.13], [1.4, 0.16], [1.45, 0.34], [1.768, 1]], "FromBerserk": [[0.345, 1], [0.582, 0.9], [1.079, 0.12], [1.225, 0.05], [1.5, 0]] },
+   "run": { "clip": "RunFast", "seconds": 0.56, "speed": 5.25 },
+   "film": [[0, 0], [5, 3.2]],
+   "hot": "#ffcf5a",
+   "flames": ["#ffa51f", "#fff3b0"],
+   "beside": { "file": "smooth-golden-falcon.glb", "with": "MaxStorm", "lit": "#8a5200" },
+   "beats": {
+    "MaxStorm": { "storm": 0.7, "falcon": 2.1, "wings": [2.85, 3.56], "flies": 4.27 }
+   },
+   "reach": { "ToBerserk": [2.9, 2.9], "MaxStorm": [5.2, 5.2] }
+  }
  },
  "mirror-jester": {
   "game": "Mirror Jester",
@@ -98,7 +116,7 @@
   "hurt": "Hit",
   "down": "Downed",
   "getUp": "GetUp",
-  "words": { "swing": "Swing", "heavy": "Heavy", "point": "Point", "cast": "Cast", "blow1": "KnifeSpin", "blow2": "Cartwheel", "blow3": "HeelKick", "wind": "KnifeSpin", "charge": "MirrorCall", "blue": "BrokenMirror3", "green": "BrokenMirror5", "red": "BrokenMirror7", "gold": "BrokenMirror7", "ability": "MirrorCopy", "copied": "Cast", "ultimate": "ShatteredReflection", "dodge": "Dodge", "draw": "Draw", "holster": "Sheathe", "cheer": "Bow", "laugh": "Laugh", "wait": "FallFlat", "wait1": "Hopscotch", "wait2": "Pirouette", "wait3": "Guitar" },
+  "words": { "swing": "Swing", "heavy": "Heavy", "point": "Point", "cast": "Cast", "blow1": "KnifeSpin", "blow2": "Cartwheel", "blow3": "HeelKick", "wind": "KnifeSpin", "charge": "MirrorCall", "blue": "BrokenMirror3", "green": "BrokenMirror5", "red": "BrokenMirror7", "gold": "BrokenMirror7", "ability": "MirrorCopy", "copied": "Cast", "ultimate": "ShatteredReflection", "dodge": "Dodge", "draw": "Draw", "holster": "Sheathe", "cheer": "Bow", "laugh": "Laugh", "wait": "FallFlat", "wait1": "Hopscotch", "wait2": "Pirouette", "wait3": "Guitar", "berserk": "ToBerserk", "calm": "FromBerserk", "maxultimate": "ShatteredDimension", "ultrastart": "UltraStart", "ultrastop": "UltraStop" },
   "others": { "blow1": "Swing", "blow2": "Swing", "blow3": "Heavy", "wind": "Swing", "charge": "Armed", "blue": "Swing", "green": "Swing", "red": "Heavy", "gold": "Heavy" },
   "closed": ["Armed", "Swing", "Heavy", "Point", "Cast"],
   "own": ["knife"],
@@ -164,9 +182,31 @@
    "Swing": { "seconds": 0.85, "say": "Swings it", "hit": 0.14, "whole": true, "isNew": true },
    "Heavy": { "seconds": 1.05, "say": "Brings it down with both hands", "hit": 0.14, "isNew": true },
    "Point": { "seconds": 0.7, "say": "Fires it", "hit": 0.14, "isNew": true },
-   "Cast": { "seconds": 1, "say": "Throws or casts with it", "hit": 0.14, "isNew": true }
+   "Cast": { "seconds": 1, "say": "Throws or casts with it", "hit": 0.14, "isNew": true },
+   "ToBerserk": { "seconds": 2.6, "say": "Goes berserk", "whole": true },
+   "FromBerserk": { "seconds": 2.1, "say": "Calms down", "whole": true },
+   "RunFast": { "seconds": 0.4583, "say": "Runs fast", "loop": true, "speed": 5.4 },
+   "UltraRun": { "seconds": 0.36, "say": "Ultra run", "loop": true, "speed": 9 },
+   "UltraStart": { "seconds": 0.75, "say": "Winds up", "whole": true },
+   "UltraStop": { "seconds": 1, "say": "Skids", "whole": true },
+   "ShatteredDimension": { "seconds": 6, "say": "Shattered dimension", "hit": 3.65, "whole": true }
   },
-  "barrel": { "bone": "handR", "at": [-0.0536, -0.0738, 0.006], "turn": [0.6725, -0.21851, -0.21851, 0.6725] }
+  "barrel": { "bone": "handR", "at": [-0.0536, -0.0738, 0.006], "turn": [0.6725, -0.21851, -0.21851, 0.6725] },
+  "berserk": {
+   "change": "ToBerserk",
+   "back": "FromBerserk",
+   "turn": { "ToBerserk": [[0.95, 0], [1.4, 1]], "FromBerserk": [[0.75, 1], [1.15, 0]] },
+   "run": { "clip": "RunFast", "seconds": 0.4583, "speed": 5.4 },
+   "ultra": { "clip": "UltraRun", "seconds": 0.36, "speed": 9 },
+   "film": [[0, 0], [1.5, 0.26], [1.55, 0.74], [3.1, 1.55], [5, 2.6]],
+   "hot": "#ffffff",
+   "flames": ["#f6f2ff", "#0c0911"],
+   "beside": { "file": "smooth-broken-sky.glb", "with": "ShatteredDimension" },
+   "beats": {
+    "ShatteredDimension": { "tap": 1.15, "open": 1.5, "gaze": 2.25, "call": 2.6, "strike": 3.65, "close": 4.7 }
+   },
+   "reach": { "ToBerserk": [2.9, 2.9], "ShatteredDimension": [5, 4.3] }
+  }
  },
  "june-ranger": {
   "game": "Ranger",
@@ -181,7 +221,7 @@
   "hurt": "Hit",
   "down": "Downed",
   "getUp": "GetUp",
-  "words": { "swing": "Swing", "heavy": "Heavy", "point": "Point", "cast": "Cast", "blow1": "Shot", "blow2": "LowShot", "blow3": "LeapShot", "wind": "Shot", "charge": "Aim", "blue": "LooseBlue", "green": "LooseGreen", "red": "LooseRed", "gold": "LooseRed", "ability": "TrickFire", "fire": "TrickFire", "ice": "TrickIce", "poison": "TrickPoison", "berserk": "Berserk", "ultimate": "RainOfArrows", "dodge": "Slide", "draw": "Nock", "holster": "Lower", "cheer": "Salute", "wait": "Butterfly", "wait1": "Stars", "wait2": "Pebble", "wait3": "Stretch" },
+  "words": { "swing": "Swing", "heavy": "Heavy", "point": "Point", "cast": "Cast", "blow1": "Shot", "blow2": "LowShot", "blow3": "LeapShot", "wind": "Shot", "charge": "Aim", "blue": "LooseBlue", "green": "LooseGreen", "red": "LooseRed", "gold": "LooseRed", "ability": "TrickFire", "fire": "TrickFire", "ice": "TrickIce", "poison": "TrickPoison", "berserk": "ToBerserk", "ultimate": "RainOfArrows", "dodge": "Slide", "draw": "Nock", "holster": "Lower", "cheer": "Salute", "wait": "Butterfly", "wait1": "Stars", "wait2": "Pebble", "wait3": "Stretch", "Berserk": "ToBerserk", "calm": "FromBerserk", "maxultimate": "EchoHunt" },
   "others": { "blow1": "Swing", "blow2": "Swing", "blow3": "Heavy", "wind": "Swing", "charge": "Armed", "blue": "Swing", "green": "Swing", "red": "Heavy", "gold": "Heavy" },
   "closed": ["Armed", "Swing", "Heavy", "Point", "Cast"],
   "own": ["bow", "arrow"],
@@ -197,7 +237,7 @@
   "seats": { "Ride": 0.5, "Sit": 0.3 },
   "mouths": ["calm", "smile", "open", "grit"],
   "says": "open",
-  "rage": ["rageL", "rageR"],
+  "rage": [],
   "tricks": { "fire": "tipFire", "ice": "tipIce", "poison": "tipPoison" },
   "moves": {
    "RangerStance": { "seconds": 3.2, "say": "Bow low, arrow on the string", "loop": true, "shows": true },
@@ -219,7 +259,6 @@
    "TrickFire": { "seconds": 1.8, "say": "Blows on it until it burns", "hit": 1, "shows": true },
    "TrickIce": { "seconds": 1.8, "say": "One turn through cold air", "hit": 0.84, "shows": true },
    "TrickPoison": { "seconds": 1.8, "say": "Dips it in the pouch and holds it well away", "hit": 0.76, "shows": true },
-   "Berserk": { "seconds": 2.1, "say": "Out of patience", "hit": 0.76, "whole": true, "shows": true },
    "RainOfArrows": { "seconds": 3.7, "say": "One arrow straight up, and she has already turned away", "hit": 1.7, "up": true, "whole": true, "shows": true },
    "Hit": { "seconds": 0.5, "say": "Takes a hit", "shows": true },
    "Downed": { "seconds": 1.4, "say": "Her knees give way, the bow catches her", "then": "DownedHold", "whole": true, "shows": true },
@@ -245,8 +284,25 @@
    "Swing": { "seconds": 0.85, "say": "Swings it", "hit": 0.14, "shows": true, "isNew": true },
    "Heavy": { "seconds": 1.05, "say": "Brings it down with both hands", "hit": 0.14, "shows": true, "isNew": true },
    "Point": { "seconds": 0.7, "say": "Fires it", "hit": 0.14, "shows": true, "isNew": true },
-   "Cast": { "seconds": 1, "say": "Throws or casts with it", "hit": 0.14, "shows": true, "isNew": true }
+   "Cast": { "seconds": 1, "say": "Throws or casts with it", "hit": 0.14, "shows": true, "isNew": true },
+   "ToBerserk": { "seconds": 3.2, "say": "Covers her eyes", "whole": true, "shows": true },
+   "FromBerserk": { "seconds": 2.6, "say": "Takes it off", "whole": true, "shows": true },
+   "RunFast": { "seconds": 0.5, "say": "Runs blind, and faster", "loop": true, "speed": 6 },
+   "EchoHunt": { "seconds": 5, "say": "Echo hunt", "hit": 3.2, "whole": true, "shows": true }
   },
-  "barrel": { "bone": "handR", "at": [-0.0536, -0.0738, 0.006], "turn": [0.6725, -0.21851, -0.21851, 0.6725] }
+  "barrel": { "bone": "handR", "at": [-0.0536, -0.0738, 0.006], "turn": [0.6725, -0.21851, -0.21851, 0.6725] },
+  "berserk": {
+   "change": "ToBerserk",
+   "back": "FromBerserk",
+   "turn": { "ToBerserk": [[0.58, 0], [0.66, 0.06], [0.78, 0.13], [1.06, 0.32], [1.4, 0.44], [1.6, 0.58], [1.74, 0.68], [1.86, 0.72], [2.25, 1]], "FromBerserk": [[0.18, 1], [0.55, 0.74], [0.7, 0.58], [0.88, 0.44], [1.12, 0.44], [1.42, 0.2], [1.56, 0.06], [1.62, 0]] },
+   "run": { "clip": "RunFast", "seconds": 0.5, "speed": 6 },
+   "film": [[0, 0], [5, 3.2]],
+   "hot": "#37ff6e",
+   "flames": ["#0a5a29", "#34c261"],
+   "beats": {
+    "EchoHunt": { "tap": [0.62, 1.12], "find": [0.98, 1.26, 1.5], "loose": 2.42, "strike": 3.2, "arrows": 9 }
+   },
+   "reach": { "ToBerserk": [2.9, 2.9], "EchoHunt": [3.2, 3.3] }
+  }
  }
 }

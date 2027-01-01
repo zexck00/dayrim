@@ -6,6 +6,15 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ### 1 January 2027
 
+- June looks new in her Berserk: a dark green bandana over her eyes, loose hair, black and green clothes, also in the round picture at the top left.
+- June in Berserk: you see the whole change and the way back. Once in each Berserk she gets another life instead of falling, in Warzone too. Her ultimate in Berserk is Echo hunt: a ring finds the enemies, marks them, and nine arrows strike them.
+- Falcon EX and Pixie go Berserk in Quick Game and Warzone too, until they fall or the stage ends. In Warzone it lasts 20 seconds, for June too, and then three uses count again. Use your Ability three times, and the next press starts it. For Pixie only real copies count, not her mirror image. Once in each Berserk they get another life instead of falling.
+  - Falcon EX: +2 attack speed, +1 speed, gold armour and gold wind. His ultimate is Storm at full power, with a golden falcon.
+  - Pixie: +2 attack speed, +2 speed, all in white and black. Her ultimate is Shattered dimension: the sky breaks open behind her.
+- Nobody blinks any more during an ultimate in Berserk, so you can see it.
+- Choosing a character: Falcon EX, Pixie and June have a Berserk switch. You see them change, and their moves and ultimates in berserk: the golden falcon, the sky that breaks, the nine arrows. With Berserk animations off (also in Settings) the new look is there at once.
+- Seen from far away, Falcon EX's and June's capes, June's braid and Pixie's ponytails have their full length.
+- Choosing a perk now names the right key, G.
 - Your perk is on G now. The team ability, which was on G, moved to P. On a phone the buttons are as they were.
 - The last three characters have new attacks and a new ability, so all 40 are done:
   - Druid, Great Tree: she grows into a great tree for 8 seconds. She can't walk and takes half damage. Press attack to swing her branches all around; friends under her leaves get life back every second. Her thorns poison, and her held attacks are a thorn whip, roots that hold one enemy, and flowers all around that heal friends. Ready again after 90 seconds.

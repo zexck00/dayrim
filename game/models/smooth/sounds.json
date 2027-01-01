@@ -200,5 +200,21 @@
  "staff_frost_crack_3.mp3": "sounds/staff/staff_frost_crack_3.mp3",
  "surfaces_flesh_1.mp3": "sounds/surfaces/surfaces_flesh_1.mp3",
  "surfaces_flesh_2.mp3": "sounds/surfaces/surfaces_flesh_2.mp3",
- "surfaces_flesh_3.mp3": "sounds/surfaces/surfaces_flesh_3.mp3"
+ "surfaces_flesh_3.mp3": "sounds/surfaces/surfaces_flesh_3.mp3",
+ "berserk_falcon_storm.mp3": "sounds/clay/berserk_falcon_storm.mp3",
+ "berserk_turn.mp3": "sounds/clay/berserk_turn.mp3",
+ "dimension_crack.mp3": "sounds/clay/dimension_crack.mp3",
+ "dimension_fall.mp3": "sounds/clay/dimension_fall.mp3",
+ "dimension_voice.mp3": "sounds/clay/dimension_voice.mp3",
+ "june_berserk_turn.mp3": "sounds/smooth/june_berserk_turn.mp3",
+ "june_echo_find_1.mp3": "sounds/smooth/june_echo_find_1.mp3",
+ "june_echo_find_2.mp3": "sounds/smooth/june_echo_find_2.mp3",
+ "june_echo_find_3.mp3": "sounds/smooth/june_echo_find_3.mp3",
+ "june_echo_fly.mp3": "sounds/smooth/june_echo_fly.mp3",
+ "june_echo_strike.mp3": "sounds/smooth/june_echo_strike.mp3",
+ "june_echo_tap.mp3": "sounds/smooth/june_echo_tap.mp3",
+ "pixie_berserk_turn.mp3": "sounds/clay/pixie_berserk_turn.mp3",
+ "pixie_calm.mp3": "sounds/clay/pixie_calm.mp3",
+ "pixie_ultra.mp3": "sounds/clay/pixie_ultra.mp3",
+ "falcon_ex_go.mp3": "sounds/voices/falcon_ex/falcon_ex_go.mp3"
 }

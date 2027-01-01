@@ -16,8 +16,8 @@ export class SmoothSounds {
     if (round) { s.loop = true; [s.loopStart, s.loopEnd] = part ?? [0, b.duration]; } this.on.add(q); s.onended = () => { this.on.delete(q); g.disconnect(); }; return q;
   }
   #end(q, after, fade) { const t = this.ac.currentTime + after, g = q.g.gain; g.setValueAtTime(q.gain, t); g.linearRampToValueAtTime(0, t + fade); q.s.stop(t + fade + .02); }
-  /** One sound, now. seconds = goes round for so long. voice = one word at a time. */
-  play(s) { const q = this.#start(s, !!s.seconds); if (!q) return; if (s.voice) { if (this.word && this.on.has(this.word)) this.word.s.stop(); this.word = q; } q.s.start(); if (s.seconds) this.#end(q, s.seconds / this.pace, .25); }
+  /** One sound, now. seconds = goes round for so long. skip = seconds to leave out at its beginning. voice = one word at a time. */
+  play(s) { const q = this.#start(s, !!s.seconds); if (!q) return; if (s.voice) { if (this.word && this.on.has(this.word)) this.word.s.stop(); this.word = q; } q.s.start(0, s.skip ?? 0); if (s.seconds) this.#end(q, s.seconds / this.pace, .25); }
   /** The sound under a move. null = silence. */
   bed(b) {
     const u = this.under, t = this.ac.currentTime; if (u && b?.file === u.file) { u.gain = b.gain; u.g.gain.setTargetAtTime(b.gain, t, .06); return; } if (u) this.#end(u, 0, .15); this.under = null; if (!b) return;

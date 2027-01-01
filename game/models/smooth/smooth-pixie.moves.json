@@ -16,34 +16,149 @@
   "red": "BrokenMirror7"
  },
  "sounds": {
-  "step": ["mirror_jester_step_1.mp3", "mirror_jester_step_2.mp3", "mirror_jester_step_3.mp3", "mirror_jester_step_4.mp3"],
-  "land": ["mirror_jester_land_1.mp3", "mirror_jester_land_2.mp3"],
-  "bells": ["mirror_jester_bells_soft_1.mp3", "mirror_jester_bells_soft_2.mp3", "mirror_jester_bells_soft_3.mp3", "mirror_jester_bells_soft_4.mp3"],
-  "shake": ["mirror_jester_bells_shake_1.mp3", "mirror_jester_bells_shake_2.mp3", "mirror_jester_bells_shake_3.mp3"],
-  "gather": ["mirror_jester_shards_1.mp3", "mirror_jester_shards_2.mp3", "mirror_jester_shards_3.mp3"],
-  "fly": ["mirror_jester_shards_fly_1.mp3", "mirror_jester_shards_fly_2.mp3", "mirror_jester_shards_fly_3.mp3"],
-  "mirror": ["mirror_jester_mirror_1.mp3"],
-  "confetti": ["mirror_jester_confetti_1.mp3", "mirror_jester_confetti_2.mp3"],
-  "flop": ["mirror_jester_flop_1.mp3"],
-  "slash": ["knife_slash_1.mp3", "knife_slash_2.mp3", "knife_slash_3.mp3"],
-  "stab": ["knife_stab_1.mp3", "knife_stab_2.mp3", "knife_stab_3.mp3"],
-  "flick": ["knife_flick_1.mp3", "knife_flick_2.mp3", "knife_flick_3.mp3"],
-  "unsheathe": ["knife_unsheathe_1.mp3", "knife_unsheathe_2.mp3", "knife_unsheathe_3.mp3"],
-  "sheathe": ["knife_sheathe_1.mp3", "knife_sheathe_2.mp3", "knife_sheathe_3.mp3"],
-  "swish": ["fists_cloth_swish_1.mp3", "fists_cloth_swish_2.mp3", "fists_cloth_swish_3.mp3"],
-  "body": ["surfaces_flesh_1.mp3", "surfaces_flesh_2.mp3", "surfaces_flesh_3.mp3"],
-  "shatter": ["potion_flask_glass_shatter_1.mp3", "potion_flask_glass_shatter_2.mp3", "potion_flask_glass_shatter_3.mp3"],
-  "voice_attack": ["mirror_jester_attack_1.mp3", "mirror_jester_attack_2.mp3", "mirror_jester_attack_3.mp3"],
-  "voice_ability": ["mirror_jester_ability_1.mp3", "mirror_jester_ability_2.mp3"],
-  "voice_hurt": ["mirror_jester_hurt_1.mp3", "mirror_jester_hurt_2.mp3", "mirror_jester_hurt_3.mp3"],
-  "voice_downed": ["mirror_jester_downed_1.mp3", "mirror_jester_downed_2.mp3"],
-  "voice_laugh": ["mirror_jester_laugh_1.mp3", "mirror_jester_laugh_2.mp3"],
-  "voice_talk": ["mirror_jester_talk_1.mp3", "mirror_jester_talk_2.mp3", "mirror_jester_talk_3.mp3"],
-  "voice_exclaim": ["mirror_jester_exclaim_1.mp3", "mirror_jester_exclaim_2.mp3"],
-  "voice_question": ["mirror_jester_question_1.mp3", "mirror_jester_question_2.mp3"],
-  "voice_revive": ["mirror_jester_revive_me.mp3"],
-  "voice_thanks": ["mirror_jester_thanks.mp3"],
-  "voice_ultimate": ["shattered-reflection.mp3"]
+  "step": [
+   "mirror_jester_step_1.mp3",
+   "mirror_jester_step_2.mp3",
+   "mirror_jester_step_3.mp3",
+   "mirror_jester_step_4.mp3"
+  ],
+  "land": [
+   "mirror_jester_land_1.mp3",
+   "mirror_jester_land_2.mp3"
+  ],
+  "bells": [
+   "mirror_jester_bells_soft_1.mp3",
+   "mirror_jester_bells_soft_2.mp3",
+   "mirror_jester_bells_soft_3.mp3",
+   "mirror_jester_bells_soft_4.mp3"
+  ],
+  "shake": [
+   "mirror_jester_bells_shake_1.mp3",
+   "mirror_jester_bells_shake_2.mp3",
+   "mirror_jester_bells_shake_3.mp3"
+  ],
+  "gather": [
+   "mirror_jester_shards_1.mp3",
+   "mirror_jester_shards_2.mp3",
+   "mirror_jester_shards_3.mp3"
+  ],
+  "fly": [
+   "mirror_jester_shards_fly_1.mp3",
+   "mirror_jester_shards_fly_2.mp3",
+   "mirror_jester_shards_fly_3.mp3"
+  ],
+  "mirror": [
+   "mirror_jester_mirror_1.mp3"
+  ],
+  "confetti": [
+   "mirror_jester_confetti_1.mp3",
+   "mirror_jester_confetti_2.mp3"
+  ],
+  "flop": [
+   "mirror_jester_flop_1.mp3"
+  ],
+  "slash": [
+   "knife_slash_1.mp3",
+   "knife_slash_2.mp3",
+   "knife_slash_3.mp3"
+  ],
+  "stab": [
+   "knife_stab_1.mp3",
+   "knife_stab_2.mp3",
+   "knife_stab_3.mp3"
+  ],
+  "flick": [
+   "knife_flick_1.mp3",
+   "knife_flick_2.mp3",
+   "knife_flick_3.mp3"
+  ],
+  "unsheathe": [
+   "knife_unsheathe_1.mp3",
+   "knife_unsheathe_2.mp3",
+   "knife_unsheathe_3.mp3"
+  ],
+  "sheathe": [
+   "knife_sheathe_1.mp3",
+   "knife_sheathe_2.mp3",
+   "knife_sheathe_3.mp3"
+  ],
+  "swish": [
+   "fists_cloth_swish_1.mp3",
+   "fists_cloth_swish_2.mp3",
+   "fists_cloth_swish_3.mp3"
+  ],
+  "body": [
+   "surfaces_flesh_1.mp3",
+   "surfaces_flesh_2.mp3",
+   "surfaces_flesh_3.mp3"
+  ],
+  "shatter": [
+   "potion_flask_glass_shatter_1.mp3",
+   "potion_flask_glass_shatter_2.mp3",
+   "potion_flask_glass_shatter_3.mp3"
+  ],
+  "voice_attack": [
+   "mirror_jester_attack_1.mp3",
+   "mirror_jester_attack_2.mp3",
+   "mirror_jester_attack_3.mp3"
+  ],
+  "voice_ability": [
+   "mirror_jester_ability_1.mp3",
+   "mirror_jester_ability_2.mp3"
+  ],
+  "voice_hurt": [
+   "mirror_jester_hurt_1.mp3",
+   "mirror_jester_hurt_2.mp3",
+   "mirror_jester_hurt_3.mp3"
+  ],
+  "voice_downed": [
+   "mirror_jester_downed_1.mp3",
+   "mirror_jester_downed_2.mp3"
+  ],
+  "voice_laugh": [
+   "mirror_jester_laugh_1.mp3",
+   "mirror_jester_laugh_2.mp3"
+  ],
+  "voice_talk": [
+   "mirror_jester_talk_1.mp3",
+   "mirror_jester_talk_2.mp3",
+   "mirror_jester_talk_3.mp3"
+  ],
+  "voice_exclaim": [
+   "mirror_jester_exclaim_1.mp3",
+   "mirror_jester_exclaim_2.mp3"
+  ],
+  "voice_question": [
+   "mirror_jester_question_1.mp3",
+   "mirror_jester_question_2.mp3"
+  ],
+  "voice_revive": [
+   "mirror_jester_revive_me.mp3"
+  ],
+  "voice_thanks": [
+   "mirror_jester_thanks.mp3"
+  ],
+  "voice_ultimate": [
+   "shattered-reflection.mp3"
+  ],
+  "berserk_turn": [
+   "pixie_berserk_turn.mp3"
+  ],
+  "calm": [
+   "pixie_calm.mp3"
+  ],
+  "ultra": [
+   "pixie_ultra.mp3"
+  ],
+  "dimension_crack": [
+   "dimension_crack.mp3"
+  ],
+  "dimension_fall": [
+   "dimension_fall.mp3"
+  ],
+  "dimension_voice": [
+   "dimension_voice.mp3"
+  ]
  },
  "moves": {
   "JesterStance": {
@@ -53,8 +168,16 @@
    "to": "JesterStance",
    "say": "One hand offers, the other hides the knife",
    "sounds": [
-    { "t": 0.7, "play": "bells", "gain": 0.35 },
-    { "t": 1.12, "play": "bells", "gain": 0.3 }
+    {
+     "t": 0.7,
+     "play": "bells",
+     "gain": 0.35
+    },
+    {
+     "t": 1.12,
+     "play": "bells",
+     "gain": 0.3
+    }
    ]
   },
   "Idle": {
@@ -64,8 +187,16 @@
    "to": "Idle",
    "say": "Hands behind her back, heel to toe",
    "sounds": [
-    { "t": 1.2, "play": "bells", "gain": 0.35 },
-    { "t": 3.4, "play": "bells", "gain": 0.35 }
+    {
+     "t": 1.2,
+     "play": "bells",
+     "gain": 0.35
+    },
+    {
+     "t": 3.4,
+     "play": "bells",
+     "gain": 0.35
+    }
    ]
   },
   "Skip": {
@@ -77,12 +208,36 @@
    "game": "skip in moves.js",
    "speed": 1.02,
    "sounds": [
-    { "t": 0, "play": "step", "gain": 0.55 },
-    { "t": 0.156, "play": "bells", "gain": 0.35 },
-    { "t": 0.331, "play": "step", "gain": 0.45 },
-    { "t": 0.46, "play": "step", "gain": 0.55 },
-    { "t": 0.616, "play": "bells", "gain": 0.35 },
-    { "t": 0.791, "play": "step", "gain": 0.45 }
+    {
+     "t": 0,
+     "play": "step",
+     "gain": 0.55
+    },
+    {
+     "t": 0.156,
+     "play": "bells",
+     "gain": 0.35
+    },
+    {
+     "t": 0.331,
+     "play": "step",
+     "gain": 0.45
+    },
+    {
+     "t": 0.46,
+     "play": "step",
+     "gain": 0.55
+    },
+    {
+     "t": 0.616,
+     "play": "bells",
+     "gain": 0.35
+    },
+    {
+     "t": 0.791,
+     "play": "step",
+     "gain": 0.45
+    }
    ]
   },
   "Run": {
@@ -93,12 +248,26 @@
    "say": "Runs like on a tightrope",
    "speed": 2.7,
    "boots": {
-    "left": [0, 0.125],
-    "right": [0.31, 0.435]
+    "left": [
+     0,
+     0.125
+    ],
+    "right": [
+     0.31,
+     0.435
+    ]
    },
    "sounds": [
-    { "t": 0, "play": "step", "gain": 0.6 },
-    { "t": 0.31, "play": "step", "gain": 0.6 }
+    {
+     "t": 0,
+     "play": "step",
+     "gain": 0.6
+    },
+    {
+     "t": 0.31,
+     "play": "step",
+     "gain": 0.6
+    }
    ]
   },
   "Jump": {
@@ -107,13 +276,33 @@
    "from": "JesterStance",
    "to": "JesterStance",
    "say": "Jumps into a star, one turn round",
-   "air": [0.2, 0.76],
+   "air": [
+    0.2,
+    0.76
+   ],
    "rise": 0.7,
    "sounds": [
-    { "t": 0.14, "play": "swish", "gain": 0.7 },
-    { "t": 0.2, "play": "shake", "gain": 0.5 },
-    { "t": 0.24, "play": "voice_exclaim", "gain": 0.7, "chance": 0.5 },
-    { "t": 0.76, "play": "land", "gain": 0.7 }
+    {
+     "t": 0.14,
+     "play": "swish",
+     "gain": 0.7
+    },
+    {
+     "t": 0.2,
+     "play": "shake",
+     "gain": 0.5
+    },
+    {
+     "t": 0.24,
+     "play": "voice_exclaim",
+     "gain": 0.7,
+     "chance": 0.5
+    },
+    {
+     "t": 0.76,
+     "play": "land",
+     "gain": 0.7
+    }
    ]
   },
   "Dodge": {
@@ -122,14 +311,32 @@
    "from": "JesterStance",
    "to": "JesterStance",
    "say": "Flips over backwards",
-   "air": [0.14, 0.58],
+   "air": [
+    0.14,
+    0.58
+   ],
    "rise": 0.42,
-   "dash": [0.1, 0.58],
+   "dash": [
+    0.1,
+    0.58
+   ],
    "dashBack": true,
    "sounds": [
-    { "t": 0.08, "play": "swish", "gain": 0.8 },
-    { "t": 0.12, "play": "shake", "gain": 0.5 },
-    { "t": 0.57, "play": "land", "gain": 0.6 }
+    {
+     "t": 0.08,
+     "play": "swish",
+     "gain": 0.8
+    },
+    {
+     "t": 0.12,
+     "play": "shake",
+     "gain": 0.5
+    },
+    {
+     "t": 0.57,
+     "play": "land",
+     "gain": 0.6
+    }
    ]
   },
   "KnifeSpin": {
@@ -141,11 +348,32 @@
    "hit": 0.14,
    "game": "MOVES['Mirror Jester'] in moves.js, first click",
    "sounds": [
-    { "t": 0.03, "play": "voice_attack", "gain": 0.8, "chance": 0.5 },
-    { "t": 0.06, "play": "slash", "gain": 1 },
-    { "t": 0.1, "play": "shake", "gain": 0.4 },
-    { "t": 0.26, "play": "swish", "gain": 0.5 },
-    { "t": 0.42, "play": "step", "gain": 0.4 }
+    {
+     "t": 0.03,
+     "play": "voice_attack",
+     "gain": 0.8,
+     "chance": 0.5
+    },
+    {
+     "t": 0.06,
+     "play": "slash",
+     "gain": 1
+    },
+    {
+     "t": 0.1,
+     "play": "shake",
+     "gain": 0.4
+    },
+    {
+     "t": 0.26,
+     "play": "swish",
+     "gain": 0.5
+    },
+    {
+     "t": 0.42,
+     "play": "step",
+     "gain": 0.4
+    }
    ]
   },
   "Cartwheel": {
@@ -155,14 +383,34 @@
    "to": "JesterStance",
    "say": "A cartwheel in the air",
    "hit": 0.14,
-   "air": [0.04, 0.44],
+   "air": [
+    0.04,
+    0.44
+   ],
    "rise": 0.36,
    "game": "COMBO_MOVES.cart in moves.js, second click",
    "sounds": [
-    { "t": 0.02, "play": "swish", "gain": 0.9 },
-    { "t": 0.04, "play": "voice_attack", "gain": 0.8, "chance": 0.5 },
-    { "t": 0.08, "play": "shake", "gain": 0.5 },
-    { "t": 0.43, "play": "land", "gain": 0.6 }
+    {
+     "t": 0.02,
+     "play": "swish",
+     "gain": 0.9
+    },
+    {
+     "t": 0.04,
+     "play": "voice_attack",
+     "gain": 0.8,
+     "chance": 0.5
+    },
+    {
+     "t": 0.08,
+     "play": "shake",
+     "gain": 0.5
+    },
+    {
+     "t": 0.43,
+     "play": "land",
+     "gain": 0.6
+    }
    ]
   },
   "HeelKick": {
@@ -174,10 +422,26 @@
    "hit": 0.14,
    "game": "COMBO_MOVES.heel in moves.js, third click",
    "sounds": [
-    { "t": 0.03, "play": "swish", "gain": 1 },
-    { "t": 0.05, "play": "voice_attack", "gain": 0.9 },
-    { "t": 0.12, "play": "shake", "gain": 0.6 },
-    { "t": 0.44, "play": "step", "gain": 0.5 }
+    {
+     "t": 0.03,
+     "play": "swish",
+     "gain": 1
+    },
+    {
+     "t": 0.05,
+     "play": "voice_attack",
+     "gain": 0.9
+    },
+    {
+     "t": 0.12,
+     "play": "shake",
+     "gain": 0.6
+    },
+    {
+     "t": 0.44,
+     "play": "step",
+     "gain": 0.5
+    }
    ]
   },
   "MirrorCall": {
@@ -188,8 +452,16 @@
    "to": "MirrorHold",
    "say": "Calls the splinters together",
    "sounds": [
-    { "t": 0.04, "play": "gather", "gain": 0.8 },
-    { "t": 0.1, "play": "bells", "gain": 0.4 }
+    {
+     "t": 0.04,
+     "play": "gather",
+     "gain": 0.8
+    },
+    {
+     "t": 0.1,
+     "play": "bells",
+     "gain": 0.4
+    }
    ]
   },
   "MirrorHold": {
@@ -200,7 +472,11 @@
    "say": "The splinters turn in front of her hand",
    "game": "the wind-up of her held attack",
    "sounds": [
-    { "t": 0.1, "play": "fly", "gain": 0.22 }
+    {
+     "t": 0.1,
+     "play": "fly",
+     "gain": 0.22
+    }
    ]
   },
   "BrokenMirror3": {
@@ -211,17 +487,44 @@
    "to": "JesterStance",
    "say": "Three splinters out and back",
    "hit": 0.34,
-   "hits": [0.34, 0.95],
+   "hits": [
+    0.34,
+    0.95
+   ],
    "back": 1.12,
    "shards": 3,
    "game": "Broken Mirror, her held attack",
    "sounds": [
-    { "t": 0.06, "play": "swish", "gain": 0.7 },
-    { "t": 0.1, "play": "voice_attack", "gain": 0.8 },
-    { "t": 0.14, "play": "fly", "gain": 0.71 },
-    { "t": 0.62, "play": "fly", "gain": 0.55 },
-    { "t": 1.02, "play": "gather", "gain": 0.35 },
-    { "t": 1.08, "play": "shake", "gain": 0.4 }
+    {
+     "t": 0.06,
+     "play": "swish",
+     "gain": 0.7
+    },
+    {
+     "t": 0.1,
+     "play": "voice_attack",
+     "gain": 0.8
+    },
+    {
+     "t": 0.14,
+     "play": "fly",
+     "gain": 0.71
+    },
+    {
+     "t": 0.62,
+     "play": "fly",
+     "gain": 0.55
+    },
+    {
+     "t": 1.02,
+     "play": "gather",
+     "gain": 0.35
+    },
+    {
+     "t": 1.08,
+     "play": "shake",
+     "gain": 0.4
+    }
    ]
   },
   "BrokenMirror5": {
@@ -232,17 +535,44 @@
    "to": "JesterStance",
    "say": "Five splinters out and back",
    "hit": 0.34,
-   "hits": [0.34, 0.95],
+   "hits": [
+    0.34,
+    0.95
+   ],
    "back": 1.12,
    "shards": 5,
    "game": "Broken Mirror, her held attack",
    "sounds": [
-    { "t": 0.06, "play": "swish", "gain": 0.7 },
-    { "t": 0.1, "play": "voice_attack", "gain": 0.8 },
-    { "t": 0.14, "play": "fly", "gain": 0.8500000000000001 },
-    { "t": 0.62, "play": "fly", "gain": 0.65 },
-    { "t": 1.02, "play": "gather", "gain": 0.35 },
-    { "t": 1.08, "play": "shake", "gain": 0.4 }
+    {
+     "t": 0.06,
+     "play": "swish",
+     "gain": 0.7
+    },
+    {
+     "t": 0.1,
+     "play": "voice_attack",
+     "gain": 0.8
+    },
+    {
+     "t": 0.14,
+     "play": "fly",
+     "gain": 0.8500000000000001
+    },
+    {
+     "t": 0.62,
+     "play": "fly",
+     "gain": 0.65
+    },
+    {
+     "t": 1.02,
+     "play": "gather",
+     "gain": 0.35
+    },
+    {
+     "t": 1.08,
+     "play": "shake",
+     "gain": 0.4
+    }
    ]
   },
   "BrokenMirror7": {
@@ -253,17 +583,44 @@
    "to": "JesterStance",
    "say": "All seven splinters out and back",
    "hit": 0.34,
-   "hits": [0.34, 0.95],
+   "hits": [
+    0.34,
+    0.95
+   ],
    "back": 1.12,
    "shards": 7,
    "game": "Broken Mirror, her held attack",
    "sounds": [
-    { "t": 0.06, "play": "swish", "gain": 0.7 },
-    { "t": 0.1, "play": "voice_attack", "gain": 0.8 },
-    { "t": 0.14, "play": "fly", "gain": 0.99 },
-    { "t": 0.62, "play": "fly", "gain": 0.75 },
-    { "t": 1.02, "play": "gather", "gain": 0.35 },
-    { "t": 1.08, "play": "shake", "gain": 0.4 }
+    {
+     "t": 0.06,
+     "play": "swish",
+     "gain": 0.7
+    },
+    {
+     "t": 0.1,
+     "play": "voice_attack",
+     "gain": 0.8
+    },
+    {
+     "t": 0.14,
+     "play": "fly",
+     "gain": 0.99
+    },
+    {
+     "t": 0.62,
+     "play": "fly",
+     "gain": 0.75
+    },
+    {
+     "t": 1.02,
+     "play": "gather",
+     "gain": 0.35
+    },
+    {
+     "t": 1.08,
+     "play": "shake",
+     "gain": 0.4
+    }
    ]
   },
   "MirrorCopy": {
@@ -275,12 +632,36 @@
    "hit": 1.27,
    "game": "Mirror Copy, her ability",
    "sounds": [
-    { "t": 0.1, "play": "gather", "gain": 0.8 },
-    { "t": 0.6, "play": "voice_question", "gain": 0.8 },
-    { "t": 1, "play": "mirror", "gain": 0.9 },
-    { "t": 1.26, "play": "flick", "gain": 0.9 },
-    { "t": 1.3, "play": "voice_ability", "gain": 0.9 },
-    { "t": 1.5, "play": "shake", "gain": 0.4 }
+    {
+     "t": 0.1,
+     "play": "gather",
+     "gain": 0.8
+    },
+    {
+     "t": 0.6,
+     "play": "voice_question",
+     "gain": 0.8
+    },
+    {
+     "t": 1,
+     "play": "mirror",
+     "gain": 0.9
+    },
+    {
+     "t": 1.26,
+     "play": "flick",
+     "gain": 0.9
+    },
+    {
+     "t": 1.3,
+     "play": "voice_ability",
+     "gain": 0.9
+    },
+    {
+     "t": 1.5,
+     "play": "shake",
+     "gain": 0.4
+    }
    ]
   },
   "ShatteredReflection": {
@@ -292,16 +673,56 @@
    "hit": 1.6,
    "game": "her ultimate",
    "sounds": [
-    { "t": 0.1, "play": "gather", "gain": 0.7 },
-    { "t": 0.32, "play": "voice_ultimate", "gain": 1 },
-    { "t": 0.6, "play": "shake", "gain": 0.5 },
-    { "t": 0.95, "play": "shake", "gain": 0.6 },
-    { "t": 1, "play": "mirror", "gain": 0.7 },
-    { "t": 1.55, "play": "stab", "gain": 0.9 },
-    { "t": 1.58, "play": "shatter", "gain": 1 },
-    { "t": 1.6, "play": "land", "gain": 0.7 },
-    { "t": 2.35, "play": "gather", "gain": 0.5 },
-    { "t": 2.42, "play": "voice_laugh", "gain": 0.8 }
+    {
+     "t": 0.1,
+     "play": "gather",
+     "gain": 0.7
+    },
+    {
+     "t": 0.32,
+     "play": "voice_ultimate",
+     "gain": 1
+    },
+    {
+     "t": 0.6,
+     "play": "shake",
+     "gain": 0.5
+    },
+    {
+     "t": 0.95,
+     "play": "shake",
+     "gain": 0.6
+    },
+    {
+     "t": 1,
+     "play": "mirror",
+     "gain": 0.7
+    },
+    {
+     "t": 1.55,
+     "play": "stab",
+     "gain": 0.9
+    },
+    {
+     "t": 1.58,
+     "play": "shatter",
+     "gain": 1
+    },
+    {
+     "t": 1.6,
+     "play": "land",
+     "gain": 0.7
+    },
+    {
+     "t": 2.35,
+     "play": "gather",
+     "gain": 0.5
+    },
+    {
+     "t": 2.42,
+     "play": "voice_laugh",
+     "gain": 0.8
+    }
    ]
   },
   "Draw": {
@@ -312,9 +733,21 @@
    "to": "JesterStance",
    "say": "A knife out of nowhere",
    "sounds": [
-    { "t": 0.14, "play": "bells", "gain": 0.5 },
-    { "t": 0.25, "play": "unsheathe", "gain": 1 },
-    { "t": 0.36, "play": "flick", "gain": 0.5 }
+    {
+     "t": 0.14,
+     "play": "bells",
+     "gain": 0.5
+    },
+    {
+     "t": 0.25,
+     "play": "unsheathe",
+     "gain": 1
+    },
+    {
+     "t": 0.36,
+     "play": "flick",
+     "gain": 0.5
+    }
    ]
   },
   "Sheathe": {
@@ -325,8 +758,16 @@
    "to": "Idle",
    "say": "And it is gone",
    "sounds": [
-    { "t": 0.16, "play": "flick", "gain": 0.5 },
-    { "t": 0.42, "play": "sheathe", "gain": 1 }
+    {
+     "t": 0.16,
+     "play": "flick",
+     "gain": 0.5
+    },
+    {
+     "t": 0.42,
+     "play": "sheathe",
+     "gain": 1
+    }
    ]
   },
   "Hit": {
@@ -336,9 +777,21 @@
    "to": "JesterStance",
    "say": "Takes a hit",
    "sounds": [
-    { "t": 0, "play": "body", "gain": 0.8 },
-    { "t": 0.02, "play": "shake", "gain": 0.6 },
-    { "t": 0.04, "play": "voice_hurt", "gain": 0.9 }
+    {
+     "t": 0,
+     "play": "body",
+     "gain": 0.8
+    },
+    {
+     "t": 0.02,
+     "play": "shake",
+     "gain": 0.6
+    },
+    {
+     "t": 0.04,
+     "play": "voice_hurt",
+     "gain": 0.9
+    }
    ]
   },
   "Downed": {
@@ -349,9 +802,21 @@
    "to": "DownedHold",
    "say": "Swoons and drops like a bad actor",
    "sounds": [
-    { "t": 0, "play": "body", "gain": 0.5 },
-    { "t": 0.2, "play": "voice_downed", "gain": 0.9 },
-    { "t": 1.08, "play": "flop", "gain": 0.8 }
+    {
+     "t": 0,
+     "play": "body",
+     "gain": 0.5
+    },
+    {
+     "t": 0.2,
+     "play": "voice_downed",
+     "gain": 0.9
+    },
+    {
+     "t": 1.08,
+     "play": "flop",
+     "gain": 0.8
+    }
    ]
   },
   "DownedHold": {
@@ -361,7 +826,12 @@
    "to": "DownedHold",
    "say": "Plays dead, one eye open",
    "sounds": [
-    { "t": 1.7, "play": "voice_revive", "gain": 0.8, "once": true }
+    {
+     "t": 1.7,
+     "play": "voice_revive",
+     "gain": 0.8,
+     "once": true
+    }
    ]
   },
   "GetUp": {
@@ -370,13 +840,32 @@
    "from": "DownedHold",
    "to": "JesterStance",
    "say": "Kicks herself up",
-   "air": [0.26, 0.5],
+   "air": [
+    0.26,
+    0.5
+   ],
    "rise": 0.3,
    "sounds": [
-    { "t": 0.12, "play": "swish", "gain": 0.7 },
-    { "t": 0.5, "play": "land", "gain": 0.6 },
-    { "t": 0.66, "play": "voice_thanks", "gain": 0.9 },
-    { "t": 0.7, "play": "unsheathe", "gain": 0.6 }
+    {
+     "t": 0.12,
+     "play": "swish",
+     "gain": 0.7
+    },
+    {
+     "t": 0.5,
+     "play": "land",
+     "gain": 0.6
+    },
+    {
+     "t": 0.66,
+     "play": "voice_thanks",
+     "gain": 0.9
+    },
+    {
+     "t": 0.7,
+     "play": "unsheathe",
+     "gain": 0.6
+    }
    ]
   },
   "Bow": {
@@ -386,10 +875,26 @@
    "to": "Idle",
    "say": "A deep bow",
    "sounds": [
-    { "t": 0.1, "play": "swish", "gain": 0.5 },
-    { "t": 0.66, "play": "shake", "gain": 0.6 },
-    { "t": 1.45, "play": "bells", "gain": 0.6 },
-    { "t": 1.5, "play": "voice_thanks", "gain": 0.9 }
+    {
+     "t": 0.1,
+     "play": "swish",
+     "gain": 0.5
+    },
+    {
+     "t": 0.66,
+     "play": "shake",
+     "gain": 0.6
+    },
+    {
+     "t": 1.45,
+     "play": "bells",
+     "gain": 0.6
+    },
+    {
+     "t": 1.5,
+     "play": "voice_thanks",
+     "gain": 0.9
+    }
    ]
   },
   "Laugh": {
@@ -399,12 +904,36 @@
    "to": "Idle",
    "say": "Laughs at you",
    "sounds": [
-    { "t": 0.18, "play": "voice_laugh", "gain": 1 },
-    { "t": 0.42, "play": "bells", "gain": 0.6 },
-    { "t": 0.7, "play": "bells", "gain": 0.6 },
-    { "t": 0.98, "play": "bells", "gain": 0.6 },
-    { "t": 1.1, "play": "voice_laugh", "gain": 0.9 },
-    { "t": 1.26, "play": "bells", "gain": 0.6 }
+    {
+     "t": 0.18,
+     "play": "voice_laugh",
+     "gain": 1
+    },
+    {
+     "t": 0.42,
+     "play": "bells",
+     "gain": 0.6
+    },
+    {
+     "t": 0.7,
+     "play": "bells",
+     "gain": 0.6
+    },
+    {
+     "t": 0.98,
+     "play": "bells",
+     "gain": 0.6
+    },
+    {
+     "t": 1.1,
+     "play": "voice_laugh",
+     "gain": 0.9
+    },
+    {
+     "t": 1.26,
+     "play": "bells",
+     "gain": 0.6
+    }
    ]
   },
   "FallFlat": {
@@ -414,23 +943,78 @@
    "to": "Idle",
    "say": "Silly steps, flat on her face, and up again",
    "game": "OWN['Mirror Jester'] in idle.js",
-   "air": [3.88, 4.42],
+   "air": [
+    3.88,
+    4.42
+   ],
    "rise": 0.5,
    "confetti": 4.6,
    "sounds": [
-    { "t": 0.3, "play": "bells", "gain": 0.7 },
-    { "t": 0.46, "play": "step", "gain": 0.6 },
-    { "t": 0.7, "play": "bells", "gain": 0.7 },
-    { "t": 0.86, "play": "step", "gain": 0.6 },
-    { "t": 1, "play": "voice_exclaim", "gain": 0.8 },
-    { "t": 1.2, "play": "flop", "gain": 1 },
-    { "t": 2.8, "play": "voice_talk", "gain": 0.8 },
-    { "t": 3.9, "play": "swish", "gain": 0.8 },
-    { "t": 4, "play": "shake", "gain": 0.5 },
-    { "t": 4.42, "play": "land", "gain": 0.7 },
-    { "t": 4.6, "play": "confetti", "gain": 0.9 },
-    { "t": 4.66, "play": "voice_laugh", "gain": 0.8 },
-    { "t": 4.8, "play": "shake", "gain": 0.4 }
+    {
+     "t": 0.3,
+     "play": "bells",
+     "gain": 0.7
+    },
+    {
+     "t": 0.46,
+     "play": "step",
+     "gain": 0.6
+    },
+    {
+     "t": 0.7,
+     "play": "bells",
+     "gain": 0.7
+    },
+    {
+     "t": 0.86,
+     "play": "step",
+     "gain": 0.6
+    },
+    {
+     "t": 1,
+     "play": "voice_exclaim",
+     "gain": 0.8
+    },
+    {
+     "t": 1.2,
+     "play": "flop",
+     "gain": 1
+    },
+    {
+     "t": 2.8,
+     "play": "voice_talk",
+     "gain": 0.8
+    },
+    {
+     "t": 3.9,
+     "play": "swish",
+     "gain": 0.8
+    },
+    {
+     "t": 4,
+     "play": "shake",
+     "gain": 0.5
+    },
+    {
+     "t": 4.42,
+     "play": "land",
+     "gain": 0.7
+    },
+    {
+     "t": 4.6,
+     "play": "confetti",
+     "gain": 0.9
+    },
+    {
+     "t": 4.66,
+     "play": "voice_laugh",
+     "gain": 0.8
+    },
+    {
+     "t": 4.8,
+     "play": "shake",
+     "gain": 0.4
+    }
    ]
   },
   "Hopscotch": {
@@ -441,20 +1025,76 @@
    "say": "Hopscotch",
    "game": "BITS.hopscotch in idle.js",
    "sounds": [
-    { "t": 0.16, "play": "step", "gain": 0.5 },
-    { "t": 0.5, "play": "step", "gain": 0.5 },
-    { "t": 0.55, "play": "voice_talk", "gain": 0.8 },
-    { "t": 0.84, "play": "step", "gain": 0.5 },
-    { "t": 1.18, "play": "step", "gain": 0.6 },
-    { "t": 1.3, "play": "bells", "gain": 0.7 },
-    { "t": 1.52, "play": "land", "gain": 0.4 },
-    { "t": 2.01, "play": "step", "gain": 0.5 },
-    { "t": 2.35, "play": "step", "gain": 0.5 },
-    { "t": 2.69, "play": "step", "gain": 0.5 },
-    { "t": 3.03, "play": "step", "gain": 0.6 },
-    { "t": 3.15, "play": "bells", "gain": 0.7 },
-    { "t": 3.37, "play": "land", "gain": 0.4 },
-    { "t": 3.5, "play": "voice_exclaim", "gain": 0.7 }
+    {
+     "t": 0.16,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 0.5,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 0.55,
+     "play": "voice_talk",
+     "gain": 0.8
+    },
+    {
+     "t": 0.84,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 1.18,
+     "play": "step",
+     "gain": 0.6
+    },
+    {
+     "t": 1.3,
+     "play": "bells",
+     "gain": 0.7
+    },
+    {
+     "t": 1.52,
+     "play": "land",
+     "gain": 0.4
+    },
+    {
+     "t": 2.01,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 2.35,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 2.69,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 3.03,
+     "play": "step",
+     "gain": 0.6
+    },
+    {
+     "t": 3.15,
+     "play": "bells",
+     "gain": 0.7
+    },
+    {
+     "t": 3.37,
+     "play": "land",
+     "gain": 0.4
+    },
+    {
+     "t": 3.5,
+     "play": "voice_exclaim",
+     "gain": 0.7
+    }
    ]
   },
   "Pirouette": {
@@ -465,16 +1105,56 @@
    "say": "Three turns, and then the world goes on turning",
    "game": "BITS.pirouette in idle.js",
    "sounds": [
-    { "t": 0.45, "play": "swish", "gain": 0.7 },
-    { "t": 0.6, "play": "shake", "gain": 0.5 },
-    { "t": 1, "play": "shake", "gain": 0.5 },
-    { "t": 1.5, "play": "step", "gain": 0.5 },
-    { "t": 1.52, "play": "voice_exclaim", "gain": 0.8 },
-    { "t": 2.1, "play": "bells", "gain": 0.6 },
-    { "t": 2.48, "play": "bells", "gain": 0.6 },
-    { "t": 2.6, "play": "voice_question", "gain": 0.7 },
-    { "t": 2.84, "play": "bells", "gain": 0.5 },
-    { "t": 3.2, "play": "bells", "gain": 0.5 }
+    {
+     "t": 0.45,
+     "play": "swish",
+     "gain": 0.7
+    },
+    {
+     "t": 0.6,
+     "play": "shake",
+     "gain": 0.5
+    },
+    {
+     "t": 1,
+     "play": "shake",
+     "gain": 0.5
+    },
+    {
+     "t": 1.5,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 1.52,
+     "play": "voice_exclaim",
+     "gain": 0.8
+    },
+    {
+     "t": 2.1,
+     "play": "bells",
+     "gain": 0.6
+    },
+    {
+     "t": 2.48,
+     "play": "bells",
+     "gain": 0.6
+    },
+    {
+     "t": 2.6,
+     "play": "voice_question",
+     "gain": 0.7
+    },
+    {
+     "t": 2.84,
+     "play": "bells",
+     "gain": 0.5
+    },
+    {
+     "t": 3.2,
+     "play": "bells",
+     "gain": 0.5
+    }
    ]
   },
   "Guitar": {
@@ -485,18 +1165,310 @@
    "say": "A solo on a guitar that nobody can see",
    "game": "BITS.guitar in idle.js",
    "sounds": [
-    { "t": 0.5, "play": "voice_talk", "gain": 0.8 },
-    { "t": 0.74, "play": "bells", "gain": 0.5 },
-    { "t": 1.22, "play": "bells", "gain": 0.5 },
-    { "t": 1.7, "play": "bells", "gain": 0.5 },
-    { "t": 2.38, "play": "shake", "gain": 0.5 },
-    { "t": 3.3, "play": "land", "gain": 0.4 },
-    { "t": 3.5, "play": "bells", "gain": 0.5 },
-    { "t": 3.6, "play": "voice_talk", "gain": 0.8 },
-    { "t": 4.05, "play": "bells", "gain": 0.5 },
-    { "t": 4.7, "play": "swish", "gain": 0.6 },
-    { "t": 4.92, "play": "land", "gain": 0.5 },
-    { "t": 4.95, "play": "voice_laugh", "gain": 0.8 }
+    {
+     "t": 0.5,
+     "play": "voice_talk",
+     "gain": 0.8
+    },
+    {
+     "t": 0.74,
+     "play": "bells",
+     "gain": 0.5
+    },
+    {
+     "t": 1.22,
+     "play": "bells",
+     "gain": 0.5
+    },
+    {
+     "t": 1.7,
+     "play": "bells",
+     "gain": 0.5
+    },
+    {
+     "t": 2.38,
+     "play": "shake",
+     "gain": 0.5
+    },
+    {
+     "t": 3.3,
+     "play": "land",
+     "gain": 0.4
+    },
+    {
+     "t": 3.5,
+     "play": "bells",
+     "gain": 0.5
+    },
+    {
+     "t": 3.6,
+     "play": "voice_talk",
+     "gain": 0.8
+    },
+    {
+     "t": 4.05,
+     "play": "bells",
+     "gain": 0.5
+    },
+    {
+     "t": 4.7,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 4.92,
+     "play": "land",
+     "gain": 0.5
+    },
+    {
+     "t": 4.95,
+     "play": "voice_laugh",
+     "gain": 0.8
+    }
+   ]
+  },
+  "ToBerserk": {
+   "seconds": 2.6,
+   "loop": false,
+   "from": "JesterStance",
+   "to": "JesterStance",
+   "say": "Goes berserk",
+   "white": 0.95,
+   "sounds": [
+    {
+     "t": 0,
+     "hit": 0.95,
+     "lead": 0.95,
+     "play": "berserk_turn",
+     "gain": 1
+    },
+    {
+     "t": 0.3,
+     "play": "bells",
+     "gain": 0.4
+    },
+    {
+     "t": 0.97,
+     "play": "shatter",
+     "gain": 0.6
+    },
+    {
+     "t": 2.02,
+     "play": "land",
+     "gain": 0.6
+    }
+   ]
+  },
+  "FromBerserk": {
+   "seconds": 2.1,
+   "loop": false,
+   "from": "JesterStance",
+   "to": "JesterStance",
+   "say": "Calms down",
+   "sounds": [
+    {
+     "t": 0.68,
+     "play": "calm",
+     "gain": 0.9
+    },
+    {
+     "t": 1.2,
+     "play": "shake",
+     "gain": 0.5
+    },
+    {
+     "t": 1.55,
+     "play": "voice_thanks",
+     "gain": 0.6
+    }
+   ]
+  },
+  "RunFast": {
+   "seconds": 0.4583,
+   "loop": true,
+   "from": "Run",
+   "to": "RunFast",
+   "say": "Runs fast",
+   "speed": 5.4,
+   "boots": {
+    "left": [
+     0,
+     0.083
+    ],
+    "right": [
+     0.229,
+     0.312
+    ]
+   },
+   "sounds": [
+    {
+     "t": 0,
+     "play": "step",
+     "gain": 0.6
+    },
+    {
+     "t": 0.229,
+     "play": "step",
+     "gain": 0.6
+    }
+   ]
+  },
+  "UltraStart": {
+   "seconds": 0.75,
+   "loop": false,
+   "from": "JesterStance",
+   "to": "UltraRun",
+   "say": "Winds up",
+   "sounds": [
+    {
+     "t": 0.1,
+     "play": "shake",
+     "gain": 0.5
+    },
+    {
+     "t": 0.42,
+     "play": "swish",
+     "gain": 0.9
+    },
+    {
+     "t": 0.44,
+     "play": "voice_attack",
+     "gain": 0.8
+    }
+   ]
+  },
+  "UltraRun": {
+   "seconds": 0.36,
+   "loop": true,
+   "from": "UltraRun",
+   "to": "UltraRun",
+   "say": "Ultra run",
+   "speed": 9,
+   "boots": {
+    "left": [
+     0,
+     0.045
+    ],
+    "right": [
+     0.18,
+     0.225
+    ]
+   },
+   "bed": {
+    "play": "ultra",
+    "gain": 0.7
+   },
+   "sounds": [
+    {
+     "t": 0,
+     "play": "step",
+     "gain": 0.4
+    },
+    {
+     "t": 0.18,
+     "play": "step",
+     "gain": 0.4
+    }
+   ]
+  },
+  "UltraStop": {
+   "seconds": 1.0,
+   "loop": false,
+   "from": "UltraRun",
+   "to": "JesterStance",
+   "say": "Skids",
+   "slows": [
+    0,
+    0.5
+   ],
+   "sounds": [
+    {
+     "t": 0.06,
+     "play": "swish",
+     "gain": 0.8
+    },
+    {
+     "t": 0.12,
+     "play": "body",
+     "gain": 0.5
+    },
+    {
+     "t": 0.5,
+     "play": "shake",
+     "gain": 0.7
+    },
+    {
+     "t": 0.66,
+     "play": "step",
+     "gain": 0.5
+    }
+   ]
+  },
+  "ShatteredDimension": {
+   "seconds": 6,
+   "loop": false,
+   "from": "JesterStance",
+   "to": "JesterStance",
+   "say": "Shattered dimension",
+   "beats": {
+    "tap": 1.15,
+    "open": 1.5,
+    "gaze": 2.25,
+    "call": 2.6,
+    "strike": 3.65,
+    "close": 4.7
+   },
+   "sounds": [
+    {
+     "t": 0.36,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 0.9,
+     "play": "gather",
+     "gain": 0.6
+    },
+    {
+     "t": 1.15,
+     "play": "dimension_crack",
+     "gain": 1
+    },
+    {
+     "t": 2.62,
+     "play": "dimension_voice",
+     "gain": 1
+    },
+    {
+     "t": 3.5,
+     "play": "swish",
+     "gain": 0.8
+    },
+    {
+     "t": 3.6,
+     "play": "dimension_fall",
+     "gain": 1
+    },
+    {
+     "t": 4.62,
+     "play": "gather",
+     "gain": 0.8
+    },
+    {
+     "t": 4.72,
+     "play": "confetti",
+     "gain": 0.7
+    },
+    {
+     "t": 5.1,
+     "play": "voice_laugh",
+     "gain": 0.8
+    },
+    {
+     "t": 5.46,
+     "play": "land",
+     "gain": 0.8
+    }
    ]
   }
  }

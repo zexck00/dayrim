@@ -91,7 +91,7 @@ function pvpHold(p,e){const q=e.pl,a=p.abil;if(!a||a.armed>VERSUS.grab||q.inv>0|
 /* a pull moves an opponent at most 120 toward the place */
 function pvpPull(e,x,y,k){const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy);if(d<30||e.pl.inv>0||titanOn(e.pl)||treeOn(e.pl)||perkStops(e.pl,true))return;const v=Math.min(d-24,120*k)*5.5;e.kx=dx/d*v;e.ky=dy/d*v}
 /* somebody falls: the point, the flag they carried, and a few seconds until they are back */
-function pvpDown(q,by){if(q.deadT>0||q.respawnT>0||!G.pvp)return;if(q.summon){q.hp=0;q.summonT=0;return}if(ashSave(q)){pvpDrop(q);return}/* marked with ash: they stand up again, and it is no knockout */const V=G.pvp,o=pvpOwner(by),own=o&&o!==q&&o.tm!==q.tm?o:null,e=pvpFoe(q),me=G.p;
+function pvpDown(q,by){if(q.deadT>0||q.respawnT>0||!G.pvp)return;if(q.summon){q.hp=0;q.summonT=0;return}if(ashSave(q)){pvpDrop(q);return}/* marked with ash: they stand up again, and it is no knockout */if(bzRise(q)){pvpDrop(q);return}/* so it is with the other life of berserk */const V=G.pvp,o=pvpOwner(by),own=o&&o!==q&&o.tm!==q.tm?o:null,e=pvpFoe(q),me=G.p;
   q.hp=0;downClear(q);clearEncounterStatus(q);q.ccRest=0;q.slowT=0;PVP_BURST.delete(q);pvpDrop(q);G.fx.push({k:'ko',name:q.char,x:q.x,y:q.y,a:Math.round((q.face||0)*100)/100,t:.7,m:.7},{k:'ring',x:q.x,y:q.y-20,r:8,to:58,t:.3,m:.3,c:'#fff2d0'});burst(q.x,q.y-20,'#f0805c',20,200);sfxBy(q,'downed');cue(q,'downed');
   for(const k of PVP_FX)e[k]=0;(G.graves||(G.graves=[])).push({x:Math.round(q.x),y:Math.round(q.y),n:'Skeleton',s:0,t:G.t,st:G.stage});if(G.graves.length>12)G.graves.shift();q.respawnT=VERSUS.back;q.falls=(q.falls||0)+1;
   if(own){own.kos=(own.kos||0)+1;addRage(VERSUS.rage.ko,own);text(q.x,q.y-96,'KO','#ffd860',true);if(V.m==='tdm')V.sc[own.tm-1]++}

@@ -19,6 +19,68 @@ The split below assumes these strengths. I don't know each person's skills, so s
 - Follow the rules in [AGENTS.md](../AGENTS.md). Rules go in `game/src/game.js`, and anything a player does online must be checked on the server.
 - Sizes are rough effort: **S** is up to a day, **M** is 2 to 4 days, **L** is a week or more. Dates depend on how many hours each person has.
 
+## Progress snapshot — 2027-01-01 (newest), berserk for the smooth heroes, step 5 of 5
+
+- **Z-353, step 5, Warzone, is built, on `dev` since 2027-01-01** ([picture](heroes-berserk-step5.jpg)). `pvp:1` for all three in `BERSERK.who`. **It ends after 20 seconds there** (`BERSERK.len`, `bzStep`; owner 2027-01-01, after seeing the table), for June too, and three uses count again; the big ultimate is always finished first. In quick game it lasts until they fall or the stage ends, as before. Otherwise the rules are the same: one other life in each Berserk, which is no knockout. No hero's normal numbers (`VERSUS.even`, `life`) were changed.
+- **Measured with AI players, 2027-01-01:** whole Team Deathmatches one against one, 5 minutes or 10 knockouts, 312 for each hero and setting (8 against each of the other 39; about 5 points of chance either way). Share of matches won:
+
+| Hero | No berserk | 20 seconds (as built) | Until they fall | Until they fall, no other life |
+|---|---|---|---|---|
+| Falcon EX | 72% | **75%** | 80% | 70% |
+| Pixie | 30% | **38%** | 39% | 33% |
+| June | 53% | **67%** | 79% | 63% |
+
+- Knockouts a match, no berserk and as built: Falcon EX 9.0 to 7.8, then 9.0 to 7.5; Pixie 7.6 to 9.4, then 7.8 to 9.2; June 8.0 to 7.8, then 8.6 to 7.2. AI players first go berserk after about 2:50 (Falcon EX, Pixie) and 3:15 (June); Falcon EX and June get there in nearly every match, Pixie in 4 of 10.
+- **Cheating:** no action, control, snapshot or save from a browser can start berserk, and pressing the Ability hundreds of times in a second counts once. Checked in the rules and over a real connection.
+- Tests, 2027-01-01: 2728 rule (25 new), 1014 story, 573 3D and 111 networking checks (1 new) pass. Two browsers played a Warzone match by script with Falcon EX and with Pixie: both screens show the change, the big ultimate, the other life, the knockout, and the change back after 20 seconds. **Not played by anybody, not tried on a real phone.**
+
+**Warnings:** June still wins two of three AI matches in Warzone, and Falcon EX won more than that before he had berserk. No normal numbers were lowered, on the owner's word. His 72% here doesn't contradict `VERSUS.even`, which was set by single fights and not by whole matches.
+
+**Next work:** the owner plays berserk in quick game and Warzone.
+
+## Progress snapshot — 2027-01-01, berserk for the smooth heroes, step 4 of 5
+
+- **Z-353, step 4, Falcon EX and Pixie in quick game, is built, on `dev` since 2027-01-01** ([picture](heroes-berserk-step4.jpg)). One table for all three, `BERSERK.who` in `game.js`: attack speed, movement speed, other life, colours, and the big ultimate. Falcon EX +2, +1; Pixie +2, +2; June +5, +2. In the game's notes +1 is half as much again, +2 is twice as much.
+- It starts on the press after three uses (`bzCount`, `bzStart`). For Falcon EX a used Falcon Dive counts, for Pixie a successful copy. Their Abilities go on working while it lasts.
+- Storm at full power strikes first at 1.2 s, Shattered dimension at 1.8 s, as often and as hard as the normal ones. The golden falcon and the broken sky are fetched when that hero first goes berserk, and have a larger picture in Classic 2D and Pixel 3D (`WIDE` in `three/fighter.js`).
+- **Not in Warzone yet:** `pvp:0` for both in the table. Step 5 switches it on and measures it. June keeps hers there.
+- With "New bodies" off the two only get their flames; the rules are the same.
+- Tests, 2027-01-01: 2703 rule (21 new), 1014 story, 573 3D (4 new) and 110 networking checks pass. "Blitz metronome: all 40 hit at least twice as hard" failed by chance in 2 of 4 rule runs, always on Deep Siren (1.9 and 2.0 times); it is older than this work. Seen by script in a test browser: both heroes in each style, from a second player's screen, with New bodies off, and June, the Warzone lobby and Relax as before. Six berserk heroes, four of them in their big ultimates: 60 pictures a second in every style on a computer and at phone size. **Not tried on a real phone, not played by anybody.**
+
+**Next work:** the owner plays step 4; then, on their yes, step 5: both in Warzone, AI duels before and after (June's other life too), and whether anybody can send themselves into berserk.
+
+## Progress snapshot — 2027-01-01, berserk for the smooth heroes, step 3 of 5
+
+- **Z-353, step 3, June in matches, is built, on `dev` since 2027-01-01** ([picture](heroes-berserk-step3.jpg)): the whole change (3.2 s) and the way back (2.6 s), another life once in each Berserk (`bzRise`), and Echo hunt as her ultimate with its rings, marks and nine arrows, in all three graphics styles, in quick game, online and in Warzone.
+- New over the network: `p.bzu`, 1 while the ultimate of berserk runs, so that others see it. `p.bzk` is 2 once the other life is used up.
+- Nobody has recorded a voice line "Echo hunt", so she says nothing there. The step's sounds stay on the character screen; no sound in matches was changed.
+- With "New bodies" off June looks as before, but her ultimate in Berserk has the new name and the later strike, because the rules are the same for everybody.
+- Tests, 2027-01-01: 2682 rule (9 new), 1014 story, 569 3D (3 new) and 110 networking checks pass. Seen by script in a test browser: each style, a second player's screen, and a Warzone match against a computer player. Six berserk heroes: 60 pictures a second in every style on a computer and at phone size. **Not tried on a real phone, not played by anybody.** How strong the other life makes her in Warzone is not measured; AI duels come with step 5.
+
+**Next work:** on the owner's yes, step 4: Falcon EX and Pixie in quick game.
+
+## Progress snapshot — 2027-01-01 (newest), berserk for the smooth heroes, step 2 of 5
+
+- **Z-353, step 2 is built, on `dev` since 2027-01-01** ([picture](heroes-berserk-step2.jpg)): on the character screen a switch "Berserk" and one "Berserk animations" (also in Settings, `dayrim-smooth-anim`; in matches June's change follows it already). The finished picture, the four large buttons and their colour follow the form. New buttons: Storm at full power, Shattered dimension, Echo hunt. On a phone the animations switch is among the moves.
+- On the owner's word: no film here, and no button for Pixie's ultra run (taken out in `build.py` and, for her round, in `three/smooth.js`); in berserk her Ability stays the Mirror Copy.
+- Not shown yet: what berserk gives (`gain` in `smooth-buttons.json`), because Falcon EX's and Pixie's numbers come with step 4.
+- Tests, 2027-01-01: 2673 rule, 1014 story, 566 3D (8 new) and 110 networking checks pass; 780 character pairs react. Tried by script in a test browser on a computer and at phone size: on, off, without the change, before the figure has come, another hero chosen in between, Settings. **Not tried on a real phone; nobody has listened to the sounds.**
+- Small thing seen: opening "More moves" in the middle of a big ultimate brings the camera close until the move is over.
+
+**Next work:** on the owner's yes, step 3: June in matches (the full change, Echo hunt, another life).
+
+## Progress snapshot — 2027-01-01 (latest), berserk for the smooth heroes, step 1 of 5
+
+- **Z-353, step 1 is built, on `dev` since 2027-01-01** ([picture](heroes-berserk-step1.jpg)): the new models, scripts, lists, pictures and sounds are in the old places. "The smooth bodies of Falcon EX, Pixie and June hold two forms in one file. `rage: true` is the whole second form, not red eyes. June's old Berserk start and her red eyes are gone on purpose. The smooth berserk has nothing to do with the clay one in explore mode, apart from the film."
+- Checked in a test browser: up close the normal forms are the same to the last pixel (0.00% differ). From far away only capes, braid and ponytails are longer, on purpose.
+- June's Berserk has the new look in all three styles, and in the round face. The change takes the 2.1 seconds it always had; the full 3.2 come with step 3.
+- Two things had to be added in our code: `ready` in `three/fighter.js` also prepares the second colours, and `SMOOTH_THREE` has three more parts of Three.js.
+- Tests, 2027-01-01: 2673 rule, 1014 story, 558 3D (3 new) and 110 networking checks pass; 780 character pairs react.
+- Six heroes in berserk, before and after: 60 frames a second in all three styles, on this Mac and with a phone-sized picture. Work per frame 4.8, 5.1, 5.0 ms before and 4.9, 4.9, 4.6 after (Voxel, Pixel 3D, Classic 2D); phone size 3.7, 3.7, 3.7 and 4.0, 3.7, 4.0. **Not tried on a real phone, and nobody has listened to the new sounds.**
+- The owner's answers (2027-01-01): berserk starts on the press after three uses; for Pixie only a successful copy counts. It lasts until they fall or the stage ends, in Warzone too. "+1 life" is another life when the first is used up, for June too. The +5 movement limit stays. The film stays in Relax mode only. The ultimate of berserk is on the same button. Pixie's ultra run stays in Relax mode only.
+
+**Next work:** the owner looks at step 1, then step 2 (character screen: the switch, the animations switch, the pictures, the new buttons; the group "Berserk" in `smPanel` is hidden until then).
+
 ## Progress snapshot — 2027-01-01 (last of the day), step 7 of the 40 abilities
 
 On `dev` since 2027-01-01, on the owner's word. **Not played by a person.**
@@ -1847,6 +1909,7 @@ Work that was built before it had a task row. Owners are who built it; Z approve
 | Z-349 | Z | S | **Pixie's numbers**: how long her mirror copy and her stun last in clay mode | Decided 2027-01-01 by the owner: 10 s and 2.5 s. The stun is in; the 10 s is for when clay Pixie can keep a copied trick. Matches keep 20 s |  |
 | Z-350 | Z | M | **18 fixes (owner 2027-01-01)**: growing hit words in Warzone; explore mode: steering by the cursor, landings, four boosts and ultra boost, slow-motion doors, berserk on the ground with a film, blur, crosshairs, instructions, size, weight, higher jumps and ceiling, no getting stuck; C1 and C2 moving in flight on phones; Clay off the first page | Implemented 2027-01-01, on `dev`, tried by script; a real phone is still to be tried |  |
 | Z-351 | Z | S | **The perk on G instead of P** (owner 2027-01-01). | Implemented (2027-01-01), on `dev` since 2027-01-01: G uses the perk and P the team ability, which had G. P still ends a pause. The labels on the screen, the key list and the character menu follow. Both keys pressed by script in a test browser. | The owner's word on P for the team ability | |
+| Z-353 | Z | L | **Berserk for the smooth Falcon EX, Pixie and June** (owner 2027-01-01, `incoming/heroes-berserk`), five steps: files, character screen, June in matches, Falcon EX and Pixie in quick game, Warzone. | Prototype (2027-01-01): all 5 steps are built, on `dev` since 2027-01-01. In Warzone it lasts 20 seconds. Left: the owner plays it. |
 | Z-352 | Z | M | **Warzone balance of all 40** (owner 2027-01-01). | Implemented (2027-01-01), on `dev` since 2027-01-01: `VERSUS.even`, `VERSUS.life`, `VERSUS.ally` and a shorter Void Field in matches. 5 new rule checks. Measured with computer players only. | Real matches; the Prodigy and the Beastmaster first | Z-329 |
 | Z-118 | Z | M | **Voxel character preview on the select screen** (owner request 2026-11-30, with a reference video of a figure turning on a round stand): show the chosen character as their voxel self, in a medieval setting, turning, with normal, attack and ability poses. | Prototype (2026-11-30). Broken from 2026-12-02 (`da8565c`) to 2026-12-03, when it showed the flat animation; fixed in Z-135, with a test that builds the hall. Villains now show their new block bodies. `createPreview` in `three/voxel.js` (exported by `world.js`) has its own renderer on an offscreen canvas with a low camera (`pvMatrix`, 17°, same handedness as the iso view the block geometry is wound for) and a block hall (`pvHall`: flagstones, red runner, stone wall, pillars with torches and point lights, two banners in the role colour, a two-tier dais with a gold rim, embers, an ability ring). `ui.js` `pv3State` builds the hero record for each moment of a 17.6 s loop (stand and turn, walk and turn, sprint, three attacks, ability charge and release with its colour, dodge flip); `drawPreview` copies the frame into `#pv`, falling back to the sprite loop. Agent browser check of three characters in the real select screen; the pose name sits on a plate under the scene. Changed 2026-12-01 (owner request): no labels; a hold-attack part (tier colours at the hand, then the release); the ability part shows the real form or effect per hero (`pv3Ability`: werewolf, fire truck, Aegis dome, Titan size, see-through Vanish, leaps, afterimages, decoy, Cyborg ally; others cast with their glow). All 20 heroes stepped through in the browser with no errors. | Z-100 |
 | Z-119 | Z | M | **Haven house: wider door, solid walls, bigger room** (owner request 2026-11-30): widen the door so a character goes in and out easily; nobody, the player included, passes through the walls; a bigger house with the gym, shop, save and other stations and the bed clearly apart. | Prototype (2026-11-30). Rules: `HAVEN` (210×170, walls 7 thick, door 56) and `havenWall` in `game.js` join `blocked`, so movement, unstuck, spawns, shots and vehicles all respect them, online too; `havenInside` makes anyone inside count as `nearSafe`. The escort starts outside the door. Drawing: `HOUSE` in `voxel.js` matches (test-three checks), with stations spread along the walls and the hearth moved; Classic 2D draws the walls as a log outline. 7 rule checks and 2 Pixel 3D checks. Agent browser play-through of the house, walls, door, stations and respawn (2026-11-30); the Gym tile moved off the spawn spot (`HOUSE.spawn`, checked by test-three). | Z-111 |

@@ -15,8 +15,14 @@
   "rest": 0.62
  },
  "loopParts": {
-  "charge": [1.4, 2.4],
-  "whoosh": [0.1, 2.1]
+  "charge": [
+   1.4,
+   2.4
+  ],
+  "whoosh": [
+   0.1,
+   2.1
+  ]
  },
  "soundsFrom": {
   "gale_gauntlets": "sounds/gale_gauntlets/",
@@ -27,32 +33,125 @@
   "falcon_ex_step, falcon_ex_land and falcon_ex_kiss": "new, made with these moves"
  },
  "sounds": {
-  "draw": ["gale_gauntlets_draw_1.mp3", "gale_gauntlets_draw_2.mp3", "gale_gauntlets_draw_3.mp3"],
-  "holster": ["gale_gauntlets_holster_1.mp3", "gale_gauntlets_holster_2.mp3", "gale_gauntlets_holster_3.mp3"],
-  "gust": ["gale_gauntlets_wind_gust_1.mp3", "gale_gauntlets_wind_gust_2.mp3", "gale_gauntlets_wind_gust_3.mp3"],
-  "blast": ["gale_gauntlets_wind_blast_1.mp3", "gale_gauntlets_wind_blast_2.mp3", "gale_gauntlets_wind_blast_3.mp3"],
-  "clank": ["gale_gauntlets_hit_1.mp3", "gale_gauntlets_hit_2.mp3", "gale_gauntlets_hit_3.mp3"],
-  "charge": ["gale_gauntlets_wind_charge.mp3"],
-  "whoosh": ["gale_gauntlets_whoosh_loop.mp3"],
-  "swish": ["fists_cloth_swish_1.mp3", "fists_cloth_swish_2.mp3", "fists_cloth_swish_3.mp3"],
-  "slam": ["fists_ground_slam_1.mp3", "fists_ground_slam_2.mp3", "fists_ground_slam_3.mp3"],
-  "knuckles": ["fists_knuckle_crack_1.mp3", "fists_knuckle_crack_2.mp3", "fists_knuckle_crack_3.mp3"],
-  "body_hit": ["rival_normal_hit_1.mp3", "rival_normal_hit_2.mp3", "rival_normal_hit_3.mp3"],
-  "body_fall": ["rival_normal_down_1.mp3", "rival_normal_down_2.mp3", "rival_normal_down_3.mp3"],
-  "step": ["falcon_ex_step_1.mp3", "falcon_ex_step_2.mp3", "falcon_ex_step_3.mp3", "falcon_ex_step_4.mp3"],
-  "land": ["falcon_ex_land_1.mp3", "falcon_ex_land_2.mp3"],
-  "kiss": ["falcon_ex_kiss_1.mp3", "falcon_ex_kiss_2.mp3"],
-  "voice_attack": ["falcon_ex_attack_1.mp3", "falcon_ex_attack_2.mp3", "falcon_ex_attack_3.mp3"],
-  "voice_ability": ["falcon_ex_ability_1.mp3", "falcon_ex_ability_2.mp3"],
-  "voice_hurt": ["falcon_ex_hurt_1.mp3", "falcon_ex_hurt_2.mp3", "falcon_ex_hurt_3.mp3"],
-  "voice_downed": ["falcon_ex_downed_1.mp3", "falcon_ex_downed_2.mp3"],
-  "voice_laugh": ["falcon_ex_laugh_1.mp3", "falcon_ex_laugh_2.mp3"],
-  "voice_exclaim": ["falcon_ex_exclaim_1.mp3", "falcon_ex_exclaim_2.mp3"],
-  "voice_talk": ["falcon_ex_talk_1.mp3", "falcon_ex_talk_2.mp3", "falcon_ex_talk_3.mp3"],
-  "voice_go": ["falcon_ex_go.mp3"],
-  "voice_thanks": ["falcon_ex_thanks.mp3"],
-  "voice_revive": ["falcon_ex_revive_me.mp3"],
-  "voice_storm": ["falcon-storm.mp3"]
+  "draw": [
+   "gale_gauntlets_draw_1.mp3",
+   "gale_gauntlets_draw_2.mp3",
+   "gale_gauntlets_draw_3.mp3"
+  ],
+  "holster": [
+   "gale_gauntlets_holster_1.mp3",
+   "gale_gauntlets_holster_2.mp3",
+   "gale_gauntlets_holster_3.mp3"
+  ],
+  "gust": [
+   "gale_gauntlets_wind_gust_1.mp3",
+   "gale_gauntlets_wind_gust_2.mp3",
+   "gale_gauntlets_wind_gust_3.mp3"
+  ],
+  "blast": [
+   "gale_gauntlets_wind_blast_1.mp3",
+   "gale_gauntlets_wind_blast_2.mp3",
+   "gale_gauntlets_wind_blast_3.mp3"
+  ],
+  "clank": [
+   "gale_gauntlets_hit_1.mp3",
+   "gale_gauntlets_hit_2.mp3",
+   "gale_gauntlets_hit_3.mp3"
+  ],
+  "charge": [
+   "gale_gauntlets_wind_charge.mp3"
+  ],
+  "whoosh": [
+   "gale_gauntlets_whoosh_loop.mp3"
+  ],
+  "swish": [
+   "fists_cloth_swish_1.mp3",
+   "fists_cloth_swish_2.mp3",
+   "fists_cloth_swish_3.mp3"
+  ],
+  "slam": [
+   "fists_ground_slam_1.mp3",
+   "fists_ground_slam_2.mp3",
+   "fists_ground_slam_3.mp3"
+  ],
+  "knuckles": [
+   "fists_knuckle_crack_1.mp3",
+   "fists_knuckle_crack_2.mp3",
+   "fists_knuckle_crack_3.mp3"
+  ],
+  "body_hit": [
+   "rival_normal_hit_1.mp3",
+   "rival_normal_hit_2.mp3",
+   "rival_normal_hit_3.mp3"
+  ],
+  "body_fall": [
+   "rival_normal_down_1.mp3",
+   "rival_normal_down_2.mp3",
+   "rival_normal_down_3.mp3"
+  ],
+  "step": [
+   "falcon_ex_step_1.mp3",
+   "falcon_ex_step_2.mp3",
+   "falcon_ex_step_3.mp3",
+   "falcon_ex_step_4.mp3"
+  ],
+  "land": [
+   "falcon_ex_land_1.mp3",
+   "falcon_ex_land_2.mp3"
+  ],
+  "kiss": [
+   "falcon_ex_kiss_1.mp3",
+   "falcon_ex_kiss_2.mp3"
+  ],
+  "voice_attack": [
+   "falcon_ex_attack_1.mp3",
+   "falcon_ex_attack_2.mp3",
+   "falcon_ex_attack_3.mp3"
+  ],
+  "voice_ability": [
+   "falcon_ex_ability_1.mp3",
+   "falcon_ex_ability_2.mp3"
+  ],
+  "voice_hurt": [
+   "falcon_ex_hurt_1.mp3",
+   "falcon_ex_hurt_2.mp3",
+   "falcon_ex_hurt_3.mp3"
+  ],
+  "voice_downed": [
+   "falcon_ex_downed_1.mp3",
+   "falcon_ex_downed_2.mp3"
+  ],
+  "voice_laugh": [
+   "falcon_ex_laugh_1.mp3",
+   "falcon_ex_laugh_2.mp3"
+  ],
+  "voice_exclaim": [
+   "falcon_ex_exclaim_1.mp3",
+   "falcon_ex_exclaim_2.mp3"
+  ],
+  "voice_talk": [
+   "falcon_ex_talk_1.mp3",
+   "falcon_ex_talk_2.mp3",
+   "falcon_ex_talk_3.mp3"
+  ],
+  "voice_go": [
+   "falcon_ex_go.mp3"
+  ],
+  "voice_thanks": [
+   "falcon_ex_thanks.mp3"
+  ],
+  "voice_revive": [
+   "falcon_ex_revive_me.mp3"
+  ],
+  "voice_storm": [
+   "falcon-storm.mp3"
+  ],
+  "turn_gold": [
+   "berserk_turn.mp3"
+  ],
+  "voice_storm_deep": [
+   "berserk_falcon_storm.mp3"
+  ]
  },
  "moves": {
   "FightStance": {
@@ -83,15 +182,52 @@
    "say": "Flexes, kisses both arms, salutes",
    "game": "OWN.Patriot in idle.js",
    "sounds": [
-    { "t": 0.25, "play": "swish", "gain": 0.6 },
-    { "t": 0.5, "play": "knuckles", "gain": 0.5 },
-    { "t": 1.4, "play": "voice_talk", "gain": 0.8 },
-    { "t": 2.05, "play": "kiss", "gain": 0.7 },
-    { "t": 2.7, "play": "swish", "gain": 0.6 },
-    { "t": 3.3, "play": "kiss", "gain": 0.7 },
-    { "t": 3.95, "play": "swish", "gain": 0.6 },
-    { "t": 4.3, "play": "whoosh", "gain": 1.1, "for": 0.9 },
-    { "t": 5.5, "play": "step", "gain": 0.35 }
+    {
+     "t": 0.25,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 0.5,
+     "play": "knuckles",
+     "gain": 0.5
+    },
+    {
+     "t": 1.4,
+     "play": "voice_talk",
+     "gain": 0.8
+    },
+    {
+     "t": 2.05,
+     "play": "kiss",
+     "gain": 0.7
+    },
+    {
+     "t": 2.7,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 3.3,
+     "play": "kiss",
+     "gain": 0.7
+    },
+    {
+     "t": 3.95,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 4.3,
+     "play": "whoosh",
+     "gain": 1.1,
+     "for": 0.9
+    },
+    {
+     "t": 5.5,
+     "play": "step",
+     "gain": 0.35
+    }
    ]
   },
   "IdleMarch": {
@@ -102,14 +238,46 @@
    "say": "Marches round and salutes",
    "game": "BITS.march in idle.js",
    "sounds": [
-    { "t": 0.3, "play": "step", "gain": 0.38 },
-    { "t": 0.6, "play": "step", "gain": 0.38 },
-    { "t": 0.6, "play": "voice_talk", "gain": 0.8 },
-    { "t": 0.9, "play": "step", "gain": 0.38 },
-    { "t": 1.2, "play": "step", "gain": 0.38 },
-    { "t": 1.5, "play": "step", "gain": 0.38 },
-    { "t": 1.8, "play": "step", "gain": 0.38 },
-    { "t": 3.38, "play": "step", "gain": 0.35 }
+    {
+     "t": 0.3,
+     "play": "step",
+     "gain": 0.38
+    },
+    {
+     "t": 0.6,
+     "play": "step",
+     "gain": 0.38
+    },
+    {
+     "t": 0.6,
+     "play": "voice_talk",
+     "gain": 0.8
+    },
+    {
+     "t": 0.9,
+     "play": "step",
+     "gain": 0.38
+    },
+    {
+     "t": 1.2,
+     "play": "step",
+     "gain": 0.38
+    },
+    {
+     "t": 1.5,
+     "play": "step",
+     "gain": 0.38
+    },
+    {
+     "t": 1.8,
+     "play": "step",
+     "gain": 0.38
+    },
+    {
+     "t": 3.38,
+     "play": "step",
+     "gain": 0.35
+    }
    ]
   },
   "IdleJacks": {
@@ -120,18 +288,66 @@
    "say": "Five star jumps, then out of breath",
    "game": "BITS.jacks in idle.js",
    "sounds": [
-    { "t": 0.26, "play": "step", "gain": 0.42 },
-    { "t": 0.52, "play": "step", "gain": 0.42 },
-    { "t": 0.52, "play": "voice_talk", "gain": 0.75 },
-    { "t": 0.78, "play": "step", "gain": 0.42 },
-    { "t": 1.04, "play": "step", "gain": 0.42 },
-    { "t": 1.3, "play": "step", "gain": 0.42 },
-    { "t": 1.56, "play": "step", "gain": 0.42 },
-    { "t": 1.82, "play": "step", "gain": 0.42 },
-    { "t": 2.08, "play": "step", "gain": 0.42 },
-    { "t": 2.34, "play": "step", "gain": 0.42 },
-    { "t": 2.6, "play": "step", "gain": 0.42 },
-    { "t": 2.8, "play": "swish", "gain": 0.5 }
+    {
+     "t": 0.26,
+     "play": "step",
+     "gain": 0.42
+    },
+    {
+     "t": 0.52,
+     "play": "step",
+     "gain": 0.42
+    },
+    {
+     "t": 0.52,
+     "play": "voice_talk",
+     "gain": 0.75
+    },
+    {
+     "t": 0.78,
+     "play": "step",
+     "gain": 0.42
+    },
+    {
+     "t": 1.04,
+     "play": "step",
+     "gain": 0.42
+    },
+    {
+     "t": 1.3,
+     "play": "step",
+     "gain": 0.42
+    },
+    {
+     "t": 1.56,
+     "play": "step",
+     "gain": 0.42
+    },
+    {
+     "t": 1.82,
+     "play": "step",
+     "gain": 0.42
+    },
+    {
+     "t": 2.08,
+     "play": "step",
+     "gain": 0.42
+    },
+    {
+     "t": 2.34,
+     "play": "step",
+     "gain": 0.42
+    },
+    {
+     "t": 2.6,
+     "play": "step",
+     "gain": 0.42
+    },
+    {
+     "t": 2.8,
+     "play": "swish",
+     "gain": 0.5
+    }
    ]
   },
   "IdleBox": {
@@ -142,16 +358,56 @@
    "say": "Boxes with the air and wins",
    "game": "BITS.box in idle.js",
    "sounds": [
-    { "t": 0.3, "play": "gust", "gain": 0.5 },
-    { "t": 0.6, "play": "gust", "gain": 0.5 },
-    { "t": 0.92, "play": "gust", "gain": 0.8 },
-    { "t": 0.97, "play": "voice_attack", "gain": 0.8 },
-    { "t": 1.35, "play": "swish", "gain": 0.6 },
-    { "t": 1.65, "play": "swish", "gain": 0.6 },
-    { "t": 1.97, "play": "blast", "gain": 0.5 },
-    { "t": 2.01, "play": "clank", "gain": 0.5 },
-    { "t": 2.18, "play": "step", "gain": 0.5 },
-    { "t": 2.75, "play": "voice_laugh", "gain": 0.8 }
+    {
+     "t": 0.3,
+     "play": "gust",
+     "gain": 0.5
+    },
+    {
+     "t": 0.6,
+     "play": "gust",
+     "gain": 0.5
+    },
+    {
+     "t": 0.92,
+     "play": "gust",
+     "gain": 0.8
+    },
+    {
+     "t": 0.97,
+     "play": "voice_attack",
+     "gain": 0.8
+    },
+    {
+     "t": 1.35,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 1.65,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 1.97,
+     "play": "blast",
+     "gain": 0.5
+    },
+    {
+     "t": 2.01,
+     "play": "clank",
+     "gain": 0.5
+    },
+    {
+     "t": 2.18,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 2.75,
+     "play": "voice_laugh",
+     "gain": 0.8
+    }
    ]
   },
   "IdleGauntlets": {
@@ -161,12 +417,36 @@
    "to": "Idle",
    "say": "Checks his gauntlets",
    "sounds": [
-    { "t": 0.8, "play": "knuckles", "gain": 0.5 },
-    { "t": 1.2, "play": "draw", "gain": 0.8 },
-    { "t": 2.4, "play": "clank", "gain": 0.5 },
-    { "t": 2.76, "play": "clank", "gain": 0.75 },
-    { "t": 3, "play": "voice_exclaim", "gain": 0.8 },
-    { "t": 3.1, "play": "holster", "gain": 0.6 }
+    {
+     "t": 0.8,
+     "play": "knuckles",
+     "gain": 0.5
+    },
+    {
+     "t": 1.2,
+     "play": "draw",
+     "gain": 0.8
+    },
+    {
+     "t": 2.4,
+     "play": "clank",
+     "gain": 0.5
+    },
+    {
+     "t": 2.76,
+     "play": "clank",
+     "gain": 0.75
+    },
+    {
+     "t": 3,
+     "play": "voice_exclaim",
+     "gain": 0.8
+    },
+    {
+     "t": 3.1,
+     "play": "holster",
+     "gain": 0.6
+    }
    ]
   },
   "Walk": {
@@ -178,8 +458,16 @@
    "game": "stride in moves.js",
    "speed": 0.61,
    "sounds": [
-    { "t": 0, "play": "step", "gain": 0.35 },
-    { "t": 0.48, "play": "step", "gain": 0.35 }
+    {
+     "t": 0,
+     "play": "step",
+     "gain": 0.35
+    },
+    {
+     "t": 0.48,
+     "play": "step",
+     "gain": 0.35
+    }
    ]
   },
   "Run": {
@@ -190,16 +478,30 @@
    "say": "Runs with all his power",
    "speed": 3.5,
    "boots": {
-    "left": [0, 0.133],
-    "right": [0.325, 0.458]
+    "left": [
+     0,
+     0.133
+    ],
+    "right": [
+     0.325,
+     0.458
+    ]
    },
    "bed": {
     "play": "whoosh",
     "gain": 0.22
    },
    "sounds": [
-    { "t": 0, "play": "step", "gain": 0.55 },
-    { "t": 0.325, "play": "step", "gain": 0.55 }
+    {
+     "t": 0,
+     "play": "step",
+     "gain": 0.55
+    },
+    {
+     "t": 0.325,
+     "play": "step",
+     "gain": 0.55
+    }
    ]
   },
   "Dodge": {
@@ -208,11 +510,26 @@
    "from": "FightStance",
    "to": "FightStance",
    "say": "Wind dash",
-   "dash": [0.1, 0.4],
+   "dash": [
+    0.1,
+    0.4
+   ],
    "sounds": [
-    { "t": 0.02, "play": "swish", "gain": 0.8 },
-    { "t": 0.03, "play": "gust", "gain": 0.8 },
-    { "t": 0.42, "play": "step", "gain": 0.5 }
+    {
+     "t": 0.02,
+     "play": "swish",
+     "gain": 0.8
+    },
+    {
+     "t": 0.03,
+     "play": "gust",
+     "gain": 0.8
+    },
+    {
+     "t": 0.42,
+     "play": "step",
+     "gain": 0.5
+    }
    ]
   },
   "Jump": {
@@ -221,12 +538,27 @@
    "from": "FightStance",
    "to": "FightStance",
    "say": "Jumps",
-   "air": [0.24, 0.89],
+   "air": [
+    0.24,
+    0.89
+   ],
    "rise": 0.55,
    "sounds": [
-    { "t": 0.16, "play": "swish", "gain": 0.8 },
-    { "t": 0.2, "play": "gust", "gain": 0.4 },
-    { "t": 0.89, "play": "land", "gain": 0.6 }
+    {
+     "t": 0.16,
+     "play": "swish",
+     "gain": 0.8
+    },
+    {
+     "t": 0.2,
+     "play": "gust",
+     "gain": 0.4
+    },
+    {
+     "t": 0.89,
+     "play": "land",
+     "gain": 0.6
+    }
    ]
   },
   "Attack": {
@@ -238,8 +570,17 @@
    "hit": 0.14,
    "game": "HERO_MOVES.Patriot in moves.js, first click",
    "sounds": [
-    { "t": 0.03, "play": "gust", "gain": 1 },
-    { "t": 0.04, "play": "voice_attack", "gain": 0.7, "chance": 0.34 }
+    {
+     "t": 0.03,
+     "play": "gust",
+     "gain": 1
+    },
+    {
+     "t": 0.04,
+     "play": "voice_attack",
+     "gain": 0.7,
+     "chance": 0.34
+    }
    ]
   },
   "AttackLeft": {
@@ -251,8 +592,17 @@
    "hit": 0.14,
    "game": "HERO_MOVES.Patriot in moves.js, first click, the other hand",
    "sounds": [
-    { "t": 0.03, "play": "gust", "gain": 1 },
-    { "t": 0.04, "play": "voice_attack", "gain": 0.7, "chance": 0.34 }
+    {
+     "t": 0.03,
+     "play": "gust",
+     "gain": 1
+    },
+    {
+     "t": 0.04,
+     "play": "voice_attack",
+     "gain": 0.7,
+     "chance": 0.34
+    }
    ]
   },
   "AttackKick": {
@@ -264,9 +614,21 @@
    "hit": 0.14,
    "game": "COMBO_MOVES.gust in moves.js, second click",
    "sounds": [
-    { "t": 0.02, "play": "swish", "gain": 0.8 },
-    { "t": 0.03, "play": "gust", "gain": 1 },
-    { "t": 0.55, "play": "step", "gain": 0.4 }
+    {
+     "t": 0.02,
+     "play": "swish",
+     "gain": 0.8
+    },
+    {
+     "t": 0.03,
+     "play": "gust",
+     "gain": 1
+    },
+    {
+     "t": 0.55,
+     "play": "step",
+     "gain": 0.4
+    }
    ]
   },
   "AttackClap": {
@@ -278,10 +640,27 @@
    "hit": 0.14,
    "game": "COMBO_MOVES.clap in moves.js, third click",
    "sounds": [
-    { "t": 0, "play": "swish", "gain": 0.8 },
-    { "t": 0.04, "play": "voice_attack", "gain": 0.8, "chance": 0.34 },
-    { "t": 0.13, "play": "blast", "gain": 0.8 },
-    { "t": 0.14, "play": "clank", "gain": 0.5 }
+    {
+     "t": 0,
+     "play": "swish",
+     "gain": 0.8
+    },
+    {
+     "t": 0.04,
+     "play": "voice_attack",
+     "gain": 0.8,
+     "chance": 0.34
+    },
+    {
+     "t": 0.13,
+     "play": "blast",
+     "gain": 0.8
+    },
+    {
+     "t": 0.14,
+     "play": "clank",
+     "gain": 0.5
+    }
    ]
   },
   "Charge": {
@@ -297,7 +676,11 @@
     "gain": 0.9
    },
    "sounds": [
-    { "t": 0.05, "play": "swish", "gain": 0.5 }
+    {
+     "t": 0.05,
+     "play": "swish",
+     "gain": 0.5
+    }
    ]
   },
   "ChargeHold": {
@@ -320,11 +703,26 @@
    "to": "FightStance",
    "say": "Two wind feathers",
    "hit": 0.12,
-   "hits": [0.12, 0.28],
+   "hits": [
+    0.12,
+    0.28
+   ],
    "sounds": [
-    { "t": 0.01, "play": "gust", "gain": 1 },
-    { "t": 0.08, "play": "voice_ability", "gain": 0.7 },
-    { "t": 0.17, "play": "gust", "gain": 1 }
+    {
+     "t": 0.01,
+     "play": "gust",
+     "gain": 1
+    },
+    {
+     "t": 0.08,
+     "play": "voice_ability",
+     "gain": 0.7
+    },
+    {
+     "t": 0.17,
+     "play": "gust",
+     "gain": 1
+    }
    ]
   },
   "HeldGreen": {
@@ -335,9 +733,21 @@
    "say": "Flat wind blade",
    "hit": 0.24,
    "sounds": [
-    { "t": 0.1, "play": "swish", "gain": 0.9 },
-    { "t": 0.1, "play": "voice_ability", "gain": 0.7 },
-    { "t": 0.23, "play": "blast", "gain": 0.8 }
+    {
+     "t": 0.1,
+     "play": "swish",
+     "gain": 0.9
+    },
+    {
+     "t": 0.1,
+     "play": "voice_ability",
+     "gain": 0.7
+    },
+    {
+     "t": 0.23,
+     "play": "blast",
+     "gain": 0.8
+    }
    ]
   },
   "HeldRed": {
@@ -348,10 +758,27 @@
    "say": "Small tornado",
    "hit": 0.56,
    "sounds": [
-    { "t": 0.24, "play": "swish", "gain": 0.8 },
-    { "t": 0.3, "play": "voice_ability", "gain": 0.75 },
-    { "t": 0.55, "play": "blast", "gain": 1 },
-    { "t": 0.58, "play": "whoosh", "gain": 1.3, "for": 1.1 }
+    {
+     "t": 0.24,
+     "play": "swish",
+     "gain": 0.8
+    },
+    {
+     "t": 0.3,
+     "play": "voice_ability",
+     "gain": 0.75
+    },
+    {
+     "t": 0.55,
+     "play": "blast",
+     "gain": 1
+    },
+    {
+     "t": 0.58,
+     "play": "whoosh",
+     "gain": 1.3,
+     "for": 1.1
+    }
    ]
   },
   "DiveUp": {
@@ -362,11 +789,26 @@
    "to": "DiveHover",
    "say": "Falcon Dive: up",
    "game": "the cast pose of HERO_MOVES.Patriot",
-   "air": [0.3, 0.7],
+   "air": [
+    0.3,
+    0.7
+   ],
    "sounds": [
-    { "t": 0.06, "play": "voice_ability", "gain": 0.8 },
-    { "t": 0.2, "play": "gust", "gain": 1 },
-    { "t": 0.2, "play": "swish", "gain": 0.8 }
+    {
+     "t": 0.06,
+     "play": "voice_ability",
+     "gain": 0.8
+    },
+    {
+     "t": 0.2,
+     "play": "gust",
+     "gain": 1
+    },
+    {
+     "t": 0.2,
+     "play": "swish",
+     "gain": 0.8
+    }
    ]
   },
   "DiveHover": {
@@ -388,13 +830,35 @@
    "to": "DiveHover",
    "say": "Falcon Dive",
    "hit": 0.36,
-   "down": [0.08, 0.36],
-   "up": [0.52, 0.8],
+   "down": [
+    0.08,
+    0.36
+   ],
+   "up": [
+    0.52,
+    0.8
+   ],
    "sounds": [
-    { "t": 0.08, "play": "gust", "gain": 1 },
-    { "t": 0.35, "play": "slam", "gain": 0.85 },
-    { "t": 0.36, "play": "clank", "gain": 0.5 },
-    { "t": 0.5, "play": "swish", "gain": 0.7 }
+    {
+     "t": 0.08,
+     "play": "gust",
+     "gain": 1
+    },
+    {
+     "t": 0.35,
+     "play": "slam",
+     "gain": 0.85
+    },
+    {
+     "t": 0.36,
+     "play": "clank",
+     "gain": 0.5
+    },
+    {
+     "t": 0.5,
+     "play": "swish",
+     "gain": 0.7
+    }
    ]
   },
   "DiveLast": {
@@ -404,13 +868,36 @@
    "to": "FightStance",
    "say": "Falcon Dive: last dive, ring of wind",
    "hit": 0.4,
-   "down": [0.1, 0.4],
+   "down": [
+    0.1,
+    0.4
+   ],
    "sounds": [
-    { "t": 0.1, "play": "gust", "gain": 1 },
-    { "t": 0.16, "play": "voice_attack", "gain": 0.8 },
-    { "t": 0.39, "play": "slam", "gain": 1 },
-    { "t": 0.41, "play": "blast", "gain": 0.9 },
-    { "t": 0.95, "play": "swish", "gain": 0.5 }
+    {
+     "t": 0.1,
+     "play": "gust",
+     "gain": 1
+    },
+    {
+     "t": 0.16,
+     "play": "voice_attack",
+     "gain": 0.8
+    },
+    {
+     "t": 0.39,
+     "play": "slam",
+     "gain": 1
+    },
+    {
+     "t": 0.41,
+     "play": "blast",
+     "gain": 0.9
+    },
+    {
+     "t": 0.95,
+     "play": "swish",
+     "gain": 0.5
+    }
    ]
   },
   "Ultimate": {
@@ -421,10 +908,28 @@
    "say": "Falcon storm",
    "hit": 0.74,
    "sounds": [
-    { "t": 0, "play": "voice_storm", "gain": 1 },
-    { "t": 0.05, "play": "charge", "gain": 0.8, "for": 0.7 },
-    { "t": 0.73, "play": "blast", "gain": 1 },
-    { "t": 0.76, "play": "whoosh", "gain": 1.6, "for": 1 }
+    {
+     "t": 0,
+     "play": "voice_storm",
+     "gain": 1
+    },
+    {
+     "t": 0.05,
+     "play": "charge",
+     "gain": 0.8,
+     "for": 0.7
+    },
+    {
+     "t": 0.73,
+     "play": "blast",
+     "gain": 1
+    },
+    {
+     "t": 0.76,
+     "play": "whoosh",
+     "gain": 1.6,
+     "for": 1
+    }
    ]
   },
   "Hit": {
@@ -434,8 +939,16 @@
    "to": "FightStance",
    "say": "Takes a hit",
    "sounds": [
-    { "t": 0, "play": "body_hit", "gain": 0.7 },
-    { "t": 0.04, "play": "voice_hurt", "gain": 0.8 }
+    {
+     "t": 0,
+     "play": "body_hit",
+     "gain": 0.7
+    },
+    {
+     "t": 0.04,
+     "play": "voice_hurt",
+     "gain": 0.8
+    }
    ]
   },
   "Downed": {
@@ -446,9 +959,21 @@
    "to": "DownedHold",
    "say": "Goes down",
    "sounds": [
-    { "t": 0, "play": "body_hit", "gain": 0.5 },
-    { "t": 0.04, "play": "voice_downed", "gain": 0.8 },
-    { "t": 0.14, "play": "body_fall", "gain": 0.6 }
+    {
+     "t": 0,
+     "play": "body_hit",
+     "gain": 0.5
+    },
+    {
+     "t": 0.04,
+     "play": "voice_downed",
+     "gain": 0.8
+    },
+    {
+     "t": 0.14,
+     "play": "body_fall",
+     "gain": 0.6
+    }
    ]
   },
   "DownedHold": {
@@ -458,7 +983,12 @@
    "to": "DownedHold",
    "say": "Down, waits for help",
    "sounds": [
-    { "t": 0.8, "play": "voice_revive", "gain": 0.8, "once": true }
+    {
+     "t": 0.8,
+     "play": "voice_revive",
+     "gain": 0.8,
+     "once": true
+    }
    ]
   },
   "GetUp": {
@@ -468,10 +998,26 @@
    "to": "FightStance",
    "say": "Gets up",
    "sounds": [
-    { "t": 0.2, "play": "swish", "gain": 0.6 },
-    { "t": 0.3, "play": "voice_thanks", "gain": 0.9 },
-    { "t": 0.6, "play": "step", "gain": 0.4 },
-    { "t": 0.75, "play": "draw", "gain": 0.5 }
+    {
+     "t": 0.2,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 0.3,
+     "play": "voice_thanks",
+     "gain": 0.9
+    },
+    {
+     "t": 0.6,
+     "play": "step",
+     "gain": 0.4
+    },
+    {
+     "t": 0.75,
+     "play": "draw",
+     "gain": 0.5
+    }
    ]
   },
   "Cheer": {
@@ -481,10 +1027,26 @@
    "to": "Idle",
    "say": "Cheers",
    "sounds": [
-    { "t": 0.15, "play": "gust", "gain": 0.5 },
-    { "t": 0.25, "play": "voice_laugh", "gain": 0.9 },
-    { "t": 0.6, "play": "step", "gain": 0.3 },
-    { "t": 1.05, "play": "step", "gain": 0.3 }
+    {
+     "t": 0.15,
+     "play": "gust",
+     "gain": 0.5
+    },
+    {
+     "t": 0.25,
+     "play": "voice_laugh",
+     "gain": 0.9
+    },
+    {
+     "t": 0.6,
+     "play": "step",
+     "gain": 0.3
+    },
+    {
+     "t": 1.05,
+     "play": "step",
+     "gain": 0.3
+    }
    ]
   },
   "Draw": {
@@ -495,8 +1057,16 @@
    "to": "FightStance",
    "say": "Gauntlets on",
    "sounds": [
-    { "t": 0.12, "play": "draw", "gain": 1 },
-    { "t": 0.3, "play": "swish", "gain": 0.4 }
+    {
+     "t": 0.12,
+     "play": "draw",
+     "gain": 1
+    },
+    {
+     "t": 0.3,
+     "play": "swish",
+     "gain": 0.4
+    }
    ]
   },
   "Holster": {
@@ -507,7 +1077,231 @@
    "to": "Idle",
    "say": "Gauntlets off",
    "sounds": [
-    { "t": 0, "play": "holster", "gain": 1 }
+    {
+     "t": 0,
+     "play": "holster",
+     "gain": 1
+    }
+   ]
+  },
+  "ToBerserk": {
+   "seconds": 3.2,
+   "loop": false,
+   "from": "FightStance",
+   "to": "FightStance",
+   "say": "Turns gold",
+   "gold": 1.45,
+   "sounds": [
+    {
+     "t": 0.15,
+     "play": "knuckles",
+     "gain": 0.6
+    },
+    {
+     "t": 0,
+     "hit": 1.45,
+     "lead": 1.85,
+     "play": "turn_gold",
+     "gain": 1
+    },
+    {
+     "t": 1.47,
+     "play": "blast",
+     "gain": 0.7
+    },
+    {
+     "t": 1.5,
+     "play": "whoosh",
+     "gain": 1.0,
+     "for": 1.1
+    },
+    {
+     "t": 2.75,
+     "play": "land",
+     "gain": 0.5
+    }
+   ]
+  },
+  "FromBerserk": {
+   "seconds": 2.7,
+   "loop": false,
+   "from": "FightStance",
+   "to": "FightStance",
+   "say": "Turns back",
+   "sounds": [
+    {
+     "t": 0.12,
+     "play": "gust",
+     "gain": 0.35
+    },
+    {
+     "t": 0.24,
+     "play": "gust",
+     "gain": 0.3
+    },
+    {
+     "t": 0.66,
+     "play": "swish",
+     "gain": 0.7
+    },
+    {
+     "t": 0.82,
+     "play": "swish",
+     "gain": 0.7
+    },
+    {
+     "t": 0.98,
+     "play": "swish",
+     "gain": 0.6
+    },
+    {
+     "t": 1.39,
+     "play": "voice_talk",
+     "gain": 0.5
+    },
+    {
+     "t": 2.3,
+     "play": "clank",
+     "gain": 0.3
+    }
+   ]
+  },
+  "RunFast": {
+   "seconds": 0.56,
+   "loop": true,
+   "from": "Run",
+   "to": "RunFast",
+   "say": "Runs at high speed",
+   "speed": 5.25,
+   "boots": {
+    "left": [
+     0,
+     0.115
+    ],
+    "right": [
+     0.28,
+     0.395
+    ]
+   },
+   "bed": {
+    "play": "whoosh",
+    "gain": 0.4
+   },
+   "sounds": [
+    {
+     "t": 0,
+     "play": "step",
+     "gain": 0.6
+    },
+    {
+     "t": 0.28,
+     "play": "step",
+     "gain": 0.6
+    }
+   ]
+  },
+  "MaxStorm": {
+   "seconds": 6.4,
+   "loop": false,
+   "from": "FightStance",
+   "to": "FightStance",
+   "say": "Falcon storm, full power",
+   "falcon": 2.1,
+   "wings": [
+    2.85,
+    3.56
+   ],
+   "flies": 4.27,
+   "sounds": [
+    {
+     "t": 0.23,
+     "play": "knuckles",
+     "gain": 0.6
+    },
+    {
+     "t": 0.42,
+     "play": "charge",
+     "gain": 0.8
+    },
+    {
+     "t": 0.63,
+     "play": "whoosh",
+     "gain": 0.9,
+     "for": 1.4
+    },
+    {
+     "t": 0.7,
+     "play": "gust",
+     "gain": 0.7
+    },
+    {
+     "t": 1.1,
+     "hit": 2.1,
+     "lead": 1.0,
+     "play": "voice_storm_deep",
+     "gain": 1
+    },
+    {
+     "t": 2.1,
+     "play": "blast",
+     "gain": 1
+    },
+    {
+     "t": 2.1,
+     "play": "slam",
+     "gain": 0.9
+    },
+    {
+     "t": 2.16,
+     "play": "whoosh",
+     "gain": 1.5,
+     "for": 2.8
+    },
+    {
+     "t": 2.85,
+     "play": "gust",
+     "gain": 1
+    },
+    {
+     "t": 2.85,
+     "play": "slam",
+     "gain": 0.5
+    },
+    {
+     "t": 3.56,
+     "play": "gust",
+     "gain": 1
+    },
+    {
+     "t": 3.56,
+     "play": "slam",
+     "gain": 0.5
+    },
+    {
+     "t": 4.2,
+     "play": "voice_attack",
+     "gain": 1
+    },
+    {
+     "t": 4.27,
+     "play": "blast",
+     "gain": 1
+    },
+    {
+     "t": 4.27,
+     "play": "slam",
+     "gain": 0.8
+    },
+    {
+     "t": 5.17,
+     "play": "swish",
+     "gain": 0.4
+    },
+    {
+     "t": 5.58,
+     "play": "land",
+     "gain": 0.8
+    }
    ]
   }
  }
