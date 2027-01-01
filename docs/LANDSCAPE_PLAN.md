@@ -95,6 +95,18 @@ The owner said yes on 2027-01-01 ([pictures](landscape-step5.jpg)). Room did not
 
 Six pictures in a row without waiting for the screen, on a rested M3. Phone settings: 60 pictures a second on all three, at most 269 calls.
 
+### After step 6 (Stages 3, 4 and 8), 2027-01-02
+
+The owner said yes on 2027-01-02 ([pictures](landscape-step6.jpg)). First the new land was made cheaper: the sky no longer works out mountains that stand behind nearer ones.
+
+| Stage | Most calls in six views, before | After | Extra time at the bridge, cool M3 |
+|---|---|---|---|
+| 3 | 363 | 394 | 2.1 to 3.2 ms |
+| 4 | 353 | 373 | 2.1 to 2.5 ms |
+| 8 | 394 | 406 | 2.5 ms |
+
+Without animals and people. Phone settings: 60 pictures a second on all three. The natural sky was agreed for Stages 1, 2, 6 and 7 only, so these three keep their own.
+
 ## What the code has already
 
 Simple versions of slope rock, damp banks, foam, nets of light, depth colour, sky in the water, fog in the sky's colour, and plants that fade before the hero. They are improved in place (`groundPicture`, `landMaterial`, `water.js`, `sky.js`, `post.js`, `vegetation.js`, `edge.js`), so there is no second system beside the first. Missing altogether: gullies, rock blocks, splatting, a middle storey, river mist, natural sky, light from the whole sky, brighter than white, slow change, threads, diamonds, the uphill jump.

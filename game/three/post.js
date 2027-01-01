@@ -144,10 +144,10 @@ void main(){
   // (in third person it ends in the sky's own colour that way; off: how much, for what must not darken or tint it again further down)
   float off=0.,ms=0.;
   // the new land: blue goes first in far things, and mist lies low over the river. What stands in it, friend or enemy, shows through it more than the land does
-  if(vlHaze>0.&&!card){float who=step(abs(s.a-.815),.135);vec3 V=-wview(vUv);
+  if(vlHaze>0.&&!card){float who=step(abs(s.a-.815),.135)*(1.-murk)/* but not in the dark of Stage 8 */;vec3 V=-wview(vUv);
     if(!sky){float m=max(rd,0.)/40.;col=mix(col,vlyFar(col,m,lowAir(normalize(V.xy+vec2(1e-5)))*.92,vlHaze),1.-.5*who);}
     if(mist.x>0.){vec4 e=invM*vec4(vUv*2.-1.,-1.,1.);vec3 E=e.xyz/e.w,P=sky?E+V*2600.:wpos(vUv);ms=min(mistAt(E,P),mist.z)*(1.-.6*who);
-      float to=pow(max(dot(V,skSun),0.),8.)*skK.y;col=mix(col,vCol+skCol*to*.35,ms);off=.75*ms;}}
+      float to=pow(max(dot(V,skSun),0.),8.)*skK.y;col=mix(col,vCol+skCol*to*.35,ms);off=.75*ms*(1.-murk);/* in the dark of Stage 8 mist is no light: nobody shows against it */}}
   if(fog.x>0.&&!sky){float f=fog.x*smoothstep(fog.y,fog.z,rd);vec3 fc=fogCol;
     if(skK.z>0.){off=max(off,f*skK.z);vec3 lo=min(lowAir(normalize(vec2(1e-5)-wview(vUv).xy)),1.);lo*=1.+4.*bloom*max(0.,dot(lo,vec3(.299,.587,.114))-.8);/* what stands over the horizon keeps some of the hills' colour, or far trees are pale cut-outs before them */lo=mix(lo,skRdg,.42*smoothstep(-.005,.03,-normalize(wview(vUv)).z));fc=mix(fc,lo,off);}col=mix(col,fc,f);}// lo: with the glow a bright sky gets above
   // light shafts: soft slanting beams by day on forest and ruin stages, drifting slowly

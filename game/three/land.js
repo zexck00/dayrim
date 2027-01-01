@@ -116,14 +116,14 @@ function groundPicture(st,th,light,shape){
   const VL=shape.V||shape.paint,VM=shape.vm,VK=shape.paint?.45:1,VC=VL?[C(shape.paint?'#a8946a':VL.scree),C(VL.needle),C(shape.paint?'#9a8256':VL.gravel),C(VL.moss)]:null;// Pixel 3D's 64 colours turn grey stones into flat blue-grey patches, so there they are warm and thin
   // Z-354: the new river on phones and in Pixel 3D, where its depth is not worked out per point: turquoise at the edge and blue in the middle are painted on the bed, by how much water lies round a tile
   const VD=VL&&(light||shape.paint)?new Float32Array(MW*MH):null,VS=VD&&C(VL.river.shoal),VB=VD&&C(VL.river.deep);if(VD)for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(cls[y*MW+x]!==3)continue;let n=0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const X=x+i,Y=y+j;n+=X<0||Y<0||X>=MW||Y>=MH||cls[Y*MW+X]===3?1:0}VD[y*MW+x]=n/25}
-  const w=new Float32Array(8);
+  const w=new Float32Array(8),TF=VL&&VL.turf?C(VL.turf[0]):null;
   for(let py=0;py<ch;py++){const Y=(py+.5)/P-.5,yi=Math.floor(Y),fy=Y-yi,y0=Math.max(0,yi),y1=Math.min(MH-1,yi+1),wy=(py+.5)/P*T;
     for(let px=0;px<cw;px++){const X=(px+.5)/P-.5,xi=Math.floor(X),fx=X-xi,x0=Math.max(0,xi),x1=Math.min(MW-1,xi+1),wx=(px+.5)/P*T;
       const i00=y0*MW+x0,i10=y0*MW+x1,i01=y1*MW+x0,i11=y1*MW+x1,a=cls[i00],b=cls[i10],c=cls[i01],e=cls[i11];let k=a,edge=1,wet=a===3?1:0;
       hot=0;const n1=noise(wx*.045,wy*.045),n2=noise(wx*.13+31,wy*.13+9);
       if(a!==b||a!==c||a!==e){w.fill(0);w[a]+=(1-fx)*(1-fy);w[b]+=fx*(1-fy);w[c]+=(1-fx)*fy;w[e]+=fx*fy;wet=w[3];let m=-9,s=-9;for(let q=0;q<8;q++){if(!w[q])continue;const z=w[q]+(q===3?0:(noise(wx*.07+q*37,wy*.07)-.5)*.3);if(z>m){s=m;m=z;k=q}else if(z>s)s=z}edge=m-s}
       let r;
-      if(k===0){const big=noise(wx*.011+5,wy*.011);r=mix(G0,G1,smooth(.35,.8,n1));r=mix(r,G3,smooth(.52,.85,big)*.6);r=mix(r,G2,smooth(.62,.9,n2)*.7);const f=.95+.1*n2;r=[r[0]*f,r[1]*f,r[2]*f];
+      if(k===0){const big=noise(wx*.011+5,wy*.011);r=mix(G0,G1,smooth(.35,.8,n1));r=mix(r,G3,smooth(.52,.85,big)*.6);r=mix(r,G2,smooth(.62,.9,n2)*.7);const f=.95+.1*n2;r=[r[0]*f,r[1]*f,r[2]*f];if(TF)r=mix(r,TF.map(v=>v*(.78+.4*n2)),VL.turf[1]);
         // Phase 5: the grass thins to bare earth on the tops of the hills, the hollows are damp and muddy, and here and there rock shows through
         if(gf){const up=gf.lift?gf.lift(wx,wy):0,zf=gf.z(wx,wy)-up;
           // a hill: earth and rock show through where it is steep
@@ -240,7 +240,7 @@ function landMass(st,th,light,shape,mat){
   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=i*S,y=j*S,m=mass(x,y),k=j*(nx+1)+i;if(Z&&Z.in(x,y)){M[k]=1;H[k]=height(x,y,1);R[k]=1}else{M[k]=m;H[k]=height(x,y,m)}}
   // a piece between the roof and open ground in front of the mouth would close it: waterfall.js draws that front instead
   const mouth=k=>{if(!R)return false;const ks=[k,k+1,k+nx+1,k+nx+2],r=ks.filter(q=>R[q]).length;return r>0&&r<4&&Z.skip((k%(nx+1)+.5)*S)&&ks.some(q=>!R[q]&&M[q]<.5)};
-  const V=shape.V,VC=V?[C(V.rock),C(V.needle),C(V.moss),C(V.rock2)]:null;
+  const V=shape.V,VC=V?[C(V.rock),C(V.needle),C(V.moss),C(V.rock2)]:null,TF=V&&V.turf?C(V.turf[0]):null;
   const side=L.side.map(C),leaf=th.canopy.map(C),rock=(L.top||L.side).map(C),moss=mix(C(th.grass[0]),C(th.shrub[0]),.5),n=CHUNK/S|0,grass=shape.grass||null,GB=greenBank(st,th,noise),GC=GB?GB.look.col.map(C):null,
     OUT=shape.land&&shape.land.out||0,OR=L.leaf?mix(side[1],C('#8a887e'),.6):rock[0],FACE=[mix(side[0],C('#5a5850'),.6),mix(rock[1]||side[1],C('#8a877c'),.5)];
   for(let cj=0;cj<ny;cj+=n)for(let ci=0;ci<nx;ci+=n){const pos=[],nor=[],col=[],idx=[],id=new Map();
@@ -258,7 +258,7 @@ function landMass(st,th,light,shape,mat){
       let cfx=0;if(shape.cliff){const cf=cfx=shape.cliff(x,y)*smooth(.2,.5,steep);if(cf>0){const bd=.5+.5*Math.sin(h/shape.k3*.21+q*4),fc=mix(FACE[0],FACE[1],bd*.7+q2*.3).map(v=>v*(.78+.34*cr));
         c=mix(c,mix(fc,moss,smooth(.55,.8,q2*.6+q*.4+(1-steep)*.3)*.7),cf)}}
       // Z-354: in the new land the colour is the turf only (needles and moss under the trees, grass where it is open); rock comes in the shader by the slope. Phones get it here, once a corner
-      if(V){const wd=smooth(.38,.56,noise(x/210+17,y/210+43)*.75+noise(x/80+5,y/80+9)*.25),gg=grass||leaf[0];c=mix(gg.map(v=>v*(.78+.3*q2)),mix(VC[1],VC[2],smooth(.35,.7,q2)),(.25+.55*wd)*smooth(.25,.6,q+(q2-.5)*.4));
+      if(V){const wd=smooth(.38,.56,noise(x/210+17,y/210+43)*.75+noise(x/80+5,y/80+9)*.25),gg=TF?mix(grass||leaf[0],TF,V.turf[1]):grass||leaf[0];c=mix(gg.map(v=>v*(.78+.3*q2)),mix(VC[1],VC[2],smooth(.35,.7,q2)),(.25+.55*wd)*smooth(.25,.6,q+(q2-.5)*.4));
         if(light){const rk=smooth(.1,.3,steep+(q2-.5)*.1)*(V.bare<1?Math.max(smooth(0,.2,V.bare-q*.7-q2*.3),shape.cliff?shape.cliff(x,y):0):1);c=mix(c,mix(VC[3],VC[0],.5+.5*Math.sin(h*.42+q*6)).map(v=>v*(.78+.34*q2)),rk);c=mix(c,VC[2],rk*smooth(.55,.8,q2)*.6)}}
       // corner shading, baked: creases between lumps and the foot of banks are darker, crests a touch lighter (A4)
       const H2=(a,b)=>H[Math.max(0,Math.min(ny,j+b))*(nx+1)+Math.max(0,Math.min(nx,i+a))],av=(H2(-2,0)+H2(2,0)+H2(0,-2)+H2(0,2)+H2(-2,-2)+H2(2,2)+H2(-2,2)+H2(2,-2))/8,cv=Math.max(-1,Math.min(1,(av-h)/(5*shape.k3)));
@@ -271,7 +271,7 @@ function landMass(st,th,light,shape,mat){
   g.userData.quads=quads;g.userData.grid={S,nx,ny,H,M,GK,CK};g.userData.dispose=()=>g.children.forEach(m=>m.geometry.dispose());return g}
 
 /* High tide (stages with islands): clear shallow water over everything but the islands, paving and bridges */
-function tidePlane(st){const {map,ground,isle,MW,MH,T}=st;if(!isle)return null;const cv=document.createElement('canvas');cv.width=MW;cv.height=MH;const g=cv.getContext('2d'),d=g.createImageData(MW,MH);for(let i=0;i<MW*MH;i++){const on=!isle[i]&&ground[i]!==2&&ground[i]!==4&&ground[i]!==3;d.data[i*4]=78;d.data[i*4+1]=142;d.data[i*4+2]=172;d.data[i*4+3]=on||map[i]?255:0}g.putImageData(d,0,0);
+function tidePlane(st,V){const {map,ground,isle,MW,MH,T}=st;if(!isle)return null;const TC=V?[88,140,120]/* the new land: the colour of the fen's own water */:[78,142,172];const cv=document.createElement('canvas');cv.width=MW;cv.height=MH;const g=cv.getContext('2d'),d=g.createImageData(MW,MH);for(let i=0;i<MW*MH;i++){const on=!isle[i]&&ground[i]!==2&&ground[i]!==4&&ground[i]!==3;d.data[i*4]=TC[0];d.data[i*4+1]=TC[1];d.data[i*4+2]=TC[2];d.data[i*4+3]=on||map[i]?255:0}g.putImageData(d,0,0);
   const tex=new CanvasTexture(cv);tex.magFilter=tex.minFilter=LinearFilter;tex.generateMipmaps=false;tex.colorSpace=NoColorSpace;const mat=new MeshLambertMaterial({map:tex,transparent:true,opacity:0,depthWrite:false}),geo=new PlaneGeometry(MW*T,MH*T).scale(1,-1,1),m=new Mesh(geo,mat);m.position.set(MW*T/2,MH*T/2,1.4);m.visible=false;m.receiveShadow=true;
   m.userData.set=k=>{m.visible=k>.02;mat.opacity=.62*k;m.position.z=.8+1.2*k};m.userData.dispose=()=>{tex.dispose();mat.dispose();geo.dispose()};return m}
 
@@ -352,12 +352,12 @@ export function lone(items,light){const T=items.filter(p=>p.t==='tree'&&!p.out),
    under the thick of a crown and off bushes and rocks. Drawing only: the rules never read these, but nobody walks through the map's own
    trees (own; src/pieces.js treesApart has already set them apart), so those are always here. r: the footprint radius. */
 /* Phase 10: the share of each kind of tree that shows its roots */
-const VLY_OLD=new Set(['vfir','vleaf','vcyp']);// their oldest ones stand only where nobody walks
-const ROOTY={vfir:.3,vleaf:.75,oak:.75,maple:.7,willow:.7,dead:.6,twist:.8,bloom:.5,pine:.35,fir:.3,ashen:.45,thorn:.5};
-const TREE_R={vfir:15,vleaf:22,vcyp:11,oak:22,pine:18,willow:24,dead:17,shroom:24,cypress:12,maple:22,root:22,thorn:16,spire:15,birch:14,bloom:20,poplar:11,sapling:10,fir:14,twist:20,mangrove:21,stalk:13,crystal:15,ashen:15};
-const FOOT={vboulder:15,vlog:13,bigleaf:9,shrub:11,bush:12,thicket:15,crag:12,rock:7,thornbush:10,stone:8,stump:8,mound:12,flowerbed:9,fernbed:12,leafpile:10,column:9,rubble:9,ivy:8,
+const VLY_OLD=new Set(['vfir','vleaf','vcyp','vwil','vsnag','vroot']);// their oldest ones stand only where nobody walks
+const ROOTY={vwil:.6,vsnag:.5,vfir:.3,vleaf:.75,oak:.75,maple:.7,willow:.7,dead:.6,twist:.8,bloom:.5,pine:.35,fir:.3,ashen:.45,thorn:.5};
+const TREE_R={vfir:15,vleaf:22,vcyp:11,vwil:22,vsnag:14,vroot:22,oak:22,pine:18,willow:24,dead:17,shroom:24,cypress:12,maple:22,root:22,thorn:16,spire:15,birch:14,bloom:20,poplar:11,sapling:10,fir:14,twist:20,mangrove:21,stalk:13,crystal:15,ashen:15};
+const FOOT={varch:15,vboulder:15,vlog:13,bigleaf:9,shrub:11,bush:12,thicket:15,crag:12,rock:7,thornbush:10,stone:8,stump:8,mound:12,flowerbed:9,fernbed:12,leafpile:10,column:9,rubble:9,ivy:8,
   glowshroom:6,crystal:7,burrow:10,voidpool:13,lava:13,spike:7,bones:7,web:9,gear:7,mush:5,fern:6,flower:5,grass:4,bankgrass:4,bankfern:6,bankflower:5,bankmoss:7,rootarch:15,ruin:12};
-const KEEP=new Set(['vscree','deck','rail','shore','cobble','log','reed','lily','bedstone','weed','roots']),SMALLP=new Set(['bankgrass','bankfern','bankflower','bankmoss','grass','fern','flower','mush']);
+const KEEP=new Set(['vsedge','vscree','deck','rail','shore','cobble','log','reed','lily','bedstone','weed','roots']),SMALLP=new Set(['bankgrass','bankfern','bankflower','bankmoss','grass','fern','flower','mush']);
 export const LAND_ROOM={tree:.8,bush:.85,small:.9,under:.6};
 export function declutter(items,th){const CELL=48,grid=new Map(),out=[],rad=p=>p.rr?p.rr*(p.sc||1):p.t==='tree'?(TREE_R[p.k]||TREE_R[th.tree]||20)*(p.sc||1):(FOOT[p.t]||7)*(p.sc&&p.t!=='grass'?Math.max(.6,p.sc):1);
   const rank=p=>p.t==='tree'?0:SMALLP.has(p.t)?2:1,list=items.filter(p=>!KEEP.has(p.t)).map(p=>({p,r:rad(p),k:rank(p)})).sort((a,b)=>a.k-b.k||(b.p.own||0)-(a.p.own||0)||b.r-a.r);
@@ -393,7 +393,7 @@ export function buildLand(st,th,light=false,pixel=false){
   const solid=landMaterial(new MeshLambertMaterial({vertexColors:true}),{sway:true,fade:true,rich:rich('plant'),thin:V?PLANT_THIN:undefined}),glow=landMaterial(new MeshBasicMaterial({vertexColors:true}),{sway:true,fade:true,lit:false}),still=landMaterial(new MeshLambertMaterial({vertexColors:true}),{fade:true,rich:rich('plant'),thin:V?PLANT_THIN:undefined});// still: plants so far off that their swaying does not show
   // Phase 6: the river's bridges, each built whole in its stage's kind (bridges.js)
   const L=shape.L,bridges=buildBridges(st,th,shape.field,{still,glow},[...(L.top||['#a29d90','#8a867a']),L.side[1]]);root.add(bridges);
-  const its=landItems(st,th,light,shape),items=createScatter(Object.assign({},th,{crag:shape.L.top||shape.L.side,bed:riverLook(th)}),light||pixel?its:its.concat(edgeItems(st,th,shape,{noise,smooth})),{solid,glow,still},{small:new Set(['bankgrass','bankflower','bankfern','bankmoss','grass','flower','lily','cobble','deck','bedstone','weed','roots','vscree']),crowns:!!V});root.add(items);root.userData.crowns=items.userData.crowns;root.userData.vm=shape.vm;setKitDetail(false);
+  const its=landItems(st,th,light,shape),items=createScatter(Object.assign({},th,{crag:shape.L.top||shape.L.side,bed:riverLook(th)}),light||pixel?its:its.concat(edgeItems(st,th,shape,{noise,smooth})),{solid,glow,still},{small:new Set(['bankgrass','bankflower','bankfern','bankmoss','grass','flower','lily','cobble','deck','bedstone','weed','roots','vscree','vsedge']),crowns:!!V});root.add(items);root.userData.crowns=items.userData.crowns;root.userData.vm=shape.vm;setKitDetail(false);
   // Phase 9: the grass and flowers that go with the third-person camera (grass.js); world.js moves it every frame
   const grass=light||pixel?null:buildGrass(st,th,shape,land.userData.grid,pic,{noise,maskSmooth,smooth,meadowPatch});if(grass)root.add(grass);root.userData.grass=grass?grass.userData.update:null;root.userData.grassInfo=grass?grass.userData.info:null;
   // Phase 7: the fish in the clear water (fish.js); world.js moves them every frame
@@ -408,6 +408,6 @@ export function buildLand(st,th,light=false,pixel=false){
       if(water)for(const r of E.rivers){const w=r.x1-r.x0+6*T,geo=new PlaneGeometry(w,EDGE.D).scale(1,-1,1).translate((r.x0+r.x1)/2,MH*T+EDGE.D/2,0),c=new Mesh(geo,water.material);
         c.frustumCulled=false;c.renderOrder=water.renderOrder;c.userData.river=1;past.add(c)}}
     past.visible=true;for(const c of past.children)if(c.userData.river)c.position.z=water.position.z};
-  const tide=tidePlane(st);if(tide)root.add(tide);root.userData.tide=k=>{if(tide)tide.userData.set(k)};root.userData.pixel=!!pixel;root.userData.light=!!light;root.userData.blocks=items.userData.count+land.userData.quads;root.userData.glows=items.userData.glows;root.userData.info=items.userData.info;root.userData.update=items.userData.update;
+  const tide=tidePlane(st,V);if(tide)root.add(tide);root.userData.tide=k=>{if(tide)tide.userData.set(k)};root.userData.pixel=!!pixel;root.userData.light=!!light;root.userData.blocks=items.userData.count+land.userData.quads;root.userData.glows=items.userData.glows;root.userData.info=items.userData.info;root.userData.update=items.userData.update;
   root.userData.ground=shape.field;root.userData.dispose=()=>{if(GROUND.z===mine.z)Object.assign(GROUND,{z:()=>0,stand:()=>0,top:()=>0,water:0,wet:()=>false,ceil:null});land.userData.dispose();if(shape.vm)shape.vm.dispose();if(VU)VU.uVNear.value.dispose();items.userData.dispose();bridges.userData.dispose();if(fish)fish.userData.dispose();if(fall)fall.userData.dispose();if(grass)grass.userData.dispose();if(tide)tide.userData.dispose();for(const o of [gg,gm,tex,eg,em,wm,solid,glow,still])o.dispose();if(past){past.userData.dispose();for(const c of past.children)if(c.userData.river)c.geometry.dispose()}};
   return root}
