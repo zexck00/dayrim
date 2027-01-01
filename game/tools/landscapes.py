@@ -14,7 +14,7 @@ H,FOV,STEP,LAP=1080,52,10,2.5# height, the lens (degrees up and down), degrees a
 F=H/2/math.tan(math.radians(FOV/2))
 # stage: the hour, then two views (what it stands by, to the east and south of it, where the middle looks in radians (0 east, -1.57 north), how far round in degrees)
 VIEWS={1:(9,('fall',60,520,-1.45,230),('home',-420,420,-.55,230)),2:(10,('fall',60,520,-1.4,230),('safe',520,640,-1.9,215)),3:(17,('fall',430,1180,-1.8,220),('safe',-700,420,-.6,220)),
- 4:(18.9,('safe',-700,420,-.2,215),('home',-420,420,-.5,215)),5:(6,('fall',60,520,-1.1,230),('safe',-700,420,-.6,220)),6:(11,('fall',60,520,-1.2,230),('home',-250,480,-1.0,230)),
+ 4:(18.9,('safe',-560,500,-.35,215),('home',-420,420,-.5,215)),5:(6,('fall',60,520,-1.1,230),('safe',-700,420,-.6,220)),6:(11,('fall',60,520,-1.2,230),('home',-250,480,-1.0,230)),
  7:(17.4,('fall',60,520,-1.3,230),('home',-420,420,-.7,230)),8:(17.7,('fall',60,520,-1.4,220),('safe',-700,420,-.8,215)),9:(19.2,('home',-420,420,-.9,220),('safe',-700,420,-.7,215)),10:(17.5,('fall',60,520,-1.1,230),('safe',520,640,-1.8,220))}
 class Page:
     """a hidden Chrome over its devtools socket"""
@@ -41,7 +41,7 @@ class Page:
 # nobody in the world, nothing over the picture, and the third-person camera standing where the hidden hero stands
 SETUP="""(()=>{const D=__dayrim;window.DAYRIM_GFX=Object.assign(window.DAYRIM_GFX||{},{vxRes:1,noBugs:1});const sp=document.getElementById('splash');if(sp)sp.classList.add('gone');document.querySelectorAll('#modes,#ov').forEach(e=>e.hidden=true);D.newRun('Detective');if(%d>1)D.enterStage(%d);D.setMode('play');
 document.querySelectorAll('.screen>*').forEach(e=>{if(e.id!=='fx3')e.style.visibility='hidden'});const K=D.tpK;K.zL.fill(3);K.zPz.fill(110);K.zTop.fill(0);K.duck=0;K.zFov.fill(%f);window.SP=null;
-const f=()=>{const g=D.state;if(g.p){g.enemies.length=0;g.npcs=[];g.side=[];g.fauna=[];g.spawnT=g.villT=1e9;g.p.inv=9;g.p.hp=g.p.s.maxHp;g.p.respawnT=9;g.banner=null;g.texts.length=0;g.drops&&(g.drops.length=0);g.hour=%f;if(g.wx)g.wx.k='sun';if(window.SP){g.p.x=SP[0];g.p.y=SP[1];D.tp.yaw=SP[2];D.tp.pitch=D.tp.el=0}}requestAnimationFrame(f)};f();return 0})()"""
+const f=()=>{const g=D.state;if(g.p){g.enemies=[];g.enemies.push=()=>0;/* one who comes in the very frame would be in the picture */g.npcs=[];g.side=[];g.fauna=[];g.spawnT=g.villT=1e9;g.p.inv=9;g.p.hp=g.p.s.maxHp;g.p.respawnT=9;g.banner=null;g.texts.length=0;g.drops&&(g.drops.length=0);g.hour=%f;if(g.wx)g.wx.k='sun';if(window.SP){g.p.x=SP[0];g.p.y=SP[1];D.tp.yaw=SP[2];D.tp.pitch=D.tp.el=0}}requestAnimationFrame(f)};f();return 0})()"""
 AT="JSON.stringify((()=>{const g=__dayrim.state,f=g.w.fall;return{fall:f?[(f.x+.5)*40,(f.face+.5)*40]:[g.safe.x,g.safe.y],safe:[g.safe.x,g.safe.y],home:[g.bk.x,g.bk.y]}})())"
 # one picture into the strip: every column of the strip looks one way, so it takes the column of the flat picture that looks there, stretched by 1/cos
 ADD="""new Promise(ok=>requestAnimationFrame(()=>{/* in the frame it was drawn in: the canvas is empty afterwards */const c=document.getElementById('fx3'),S=window.STRIP,F=%f,H=%d,lap=%f,at=%f,wide=%f,first=%d,k=c.height/H,t=document.createElement('canvas'),n=Math.round((wide+lap)*F),X=Math.round((at-(wide+lap)/2)*F);t.width=n;t.height=H;const g=t.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,n,H);

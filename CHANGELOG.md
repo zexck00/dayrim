@@ -7,6 +7,7 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 ### 2 January 2027
 
 - Stages 3, 4 and 8 have their own new land and water in Voxel. Stage 3: wet mud, old willows, sedge and lilies along still tea-green water, wide mist and a teal evening. Stage 4: split dark slate with lichen, dead trees, pale thin grass, cold dark water and low haze. Stage 8: giant roots, blue-green moss and dark water, as dark as before. Pixel 3D and Classic 2D have new ground colours there. "New land" in Settings switches them off too.
+- The pictures of Stages 3, 4 and 8 behind the title screen show the new land.
 - The new land runs faster on every stage that has it.
 
 ### 1 January 2027
