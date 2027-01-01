@@ -19,7 +19,25 @@ The split below assumes these strengths. I don't know each person's skills, so s
 - Follow the rules in [AGENTS.md](../AGENTS.md). Rules go in `game/src/game.js`, and anything a player does online must be checked on the server.
 - Sizes are rough effort: **S** is up to a day, **M** is 2 to 4 days, **L** is a week or more. Dates depend on how many hours each person has.
 
-## Progress snapshot — 2027-01-02 (newest), smooth Ivy and Selene, step 4 of 5: Berserk in quick game
+## Progress snapshot — 2027-01-02 (newest), smooth Ivy and Selene, step 5 of 5: Warzone
+
+- **Z-357 step 5 is built on the branch `heroes-ivy-selene`** ([picture](heroes-ivy-selene-step5.jpg), seen by the other player). `pvp:1` for both in `BERSERK.who`, on the owner's word. It is as for the other three there: 20 seconds, then three uses count again; one other life, which is no knockout; the big ultimate is always finished first. Toxic Tide and Sudden Death reach 320 and never hurt a friend. The poison stays its 4 seconds also when Berserk ends before. No hero's normal numbers were changed.
+- **Measured with AI players, 2027-01-02:** whole Team Deathmatches one against one, 5 minutes or 10 knockouts, 312 for each hero and setting (8 against each of the other 39; about 5 points of chance either way).
+
+| Hero | Won without Berserk | Won with it | Knockouts a match, without | With | Matches in which she went Berserk |
+|---|---|---|---|---|---|
+| Ivy | 60% | **65%** | 9.0 to 8.3 | 9.0 to 8.2 | 61%, first after about 3:30 |
+| Selene | 61% | **70%** | 8.7 to 6.9 | 8.9 to 6.6 | 94%, first after about 2:50 |
+
+- **Cheating:** neither can ask the server for Berserk, and pressing the Ability hundreds of times in a second counts once at most (rules; the check over a real connection is the one for all heroes).
+- Two browsers played a match by script with Ivy and with Selene, in Voxel: the other side sees the change, the pool and the flood, and the change back after 20 seconds. In one run on a very busy computer the whole match ran slowly, the 20 seconds too; run again, it was right.
+- Tests, 2027-01-02: 2798 rule (20 new), 1014 story, 712 3D, 112 networking, 780 reaction pairs. **Not played by a person, no real phone, sounds not listened to.**
+
+**Warnings:** Selene wins about 7 of 10 AI matches, between June (67%) and Falcon EX (75%). She won 6 of 10 before. Nothing was lowered.
+
+**Next work:** the owner plays Ivy and Selene. Later, on their word: Relax mode, a soft light round Selene's ghost, new bodies for the two as enemies, longer skills in Berserk.
+
+## Progress snapshot — 2027-01-02 (earlier), smooth Ivy and Selene, step 4 of 5: Berserk in quick game
 
 - **Z-358, built on the same branch, committed 2027-01-02, not pushed:** the changelog is a file of its own in `game/assets/`, loaded when its screen is opened. The compressed page went from 1023 KB to 970 KB; its limit is 1024. Tried in a browser: from a server, opened as a file without one, a second opening (not loaded again), and with the file blocked (a short message, and the next opening tries again). One new networking check.
 - **Z-357 step 4 is built on the branch `heroes-ivy-selene`, committed 2027-01-02, not pushed** ([picture](heroes-ivy-selene-step4.jpg): Voxel, Classic 2D, Pixel 3D). The press after three uses of Laughing Gas or Void Field starts Berserk, until they fall or the stage ends. Ivy: +2 attack speed, +2 speed, one other life. Selene: +2, +1, one other life. Both are two lines in `BERSERK.who`, without `pvp`, so **Warzone has no Berserk for them until step 5**.
@@ -31,8 +49,6 @@ The split below assumes these strengths. I don't know each person's skills, so s
   - Tried by script in a browser: both ultimates in all three styles; flask, red attack, gas and field in Berserk, animations off, New bodies off, a fall, the next stage and Selene's missing models in Voxel, the switches also in Classic 2D. **Not played by a person, no real phone, not tried with a second player in a browser, sounds not listened to.**
   - Tests, 2027-01-02: 2778 rule, 1014 story, 712 3D, 112 networking (one of them Z-358's), 780 reaction pairs.
   - Where the code asks for a hero by name, new in this step: `gas` and `voidfield` (they count only for their own hero), `bzOwn`, `redPool`, `VX_POOLS`/`vxPool`, `bzPours`. The list of step 3 still holds.
-
-**Next work:** on the owner's word, step 5: Warzone. First ask whether the two should go Berserk there.
 
 ## Progress snapshot — 2027-01-02 (earlier), smooth Ivy and Selene, step 3 of 5: matches
 
@@ -2032,7 +2048,7 @@ Work that was built before it had a task row. Owners are who built it; Z approve
 | Z-354 | Z | L | **A richer land, water and sky** (owner 2027-01-01, `incoming/dayrim-landscape-prompt.md`), in steps with Stage 2 as the sample. | Prototype: step 1 of 7 (Stage 2's land and plants, [LANDSCAPE_PLAN.md](LANDSCAPE_PLAN.md)) is on the branch `rich-landscape`; so are step 2 (its water, air and light) and Stage 2's two title pictures. So is step 3 (threads of air, shock diamonds). So is step 4 (the uphill jump). So is step 5 (Stages 1, 6 and 7), with their six title pictures (2027-01-01). So is step 6 (Stages 3, 4 and 8; 2027-01-02). Their six title pictures are there too. Step 7 (Stages 5, 9 and 10) is there too (2027-01-02), and so are their six title pictures. Left: the way to `dev`, a person playing it, a real phone. | - | Z-207 |
 | Z-355 | Z | M | **Jump or slide over low land (owner 2027-01-01)**: land about as high as the character can be crossed, by a jump or a slide above it; nobody stands on it; too high stays blocked | Implemented on `rich-landscape`: `OVER` in `game.js`. Remains: the owner plays it. Enemies and AI teammates still walk round | - | - |
 | Z-356 | Z | S | **One red boost in explore mode (owner 2027-01-01)**: red only in normal flight, gold for the ultra boost in Berserk, no words on the screen | Implemented on `rich-landscape` | - | Z-350 |
-| Z-357 | Z | L | **Smooth Ivy and Selene with Berserk** (owner 2027-01-02, `incoming/heroes-ivy-selene`), five steps: files, character screen, matches, Berserk in quick game, Warzone | Prototype: steps 1 to 4 of 5 on `heroes-ivy-selene`, committed 2027-01-02, not pushed | Step 5 (Warzone), on the owner's word | Z-353, Z-354 |
+| Z-357 | Z | L | **Smooth Ivy and Selene with Berserk** (owner 2027-01-02, `incoming/heroes-ivy-selene`), five steps: files, character screen, matches, Berserk in quick game, Warzone | Prototype: all 5 steps on `heroes-ivy-selene`, committed 2027-01-02 | The owner plays them | Z-353, Z-354 |
 | Z-358 | Z | S | **Load the changelog only when it is opened** (owner 2027-01-02, after the page reached its 1 MB limit) | Implemented on `heroes-ivy-selene`, committed 2027-01-02, not pushed | The owner's word to push | Z-357 |
 | Z-352 | Z | M | **Warzone balance of all 40** (owner 2027-01-01). | Implemented (2027-01-01), on `dev` since 2027-01-01: `VERSUS.even`, `VERSUS.life`, `VERSUS.ally` and a shorter Void Field in matches. 5 new rule checks. Measured with computer players only. | Real matches; the Prodigy and the Beastmaster first | Z-329 |
 | Z-118 | Z | M | **Voxel character preview on the select screen** (owner request 2026-11-30, with a reference video of a figure turning on a round stand): show the chosen character as their voxel self, in a medieval setting, turning, with normal, attack and ability poses. | Prototype (2026-11-30). Broken from 2026-12-02 (`da8565c`) to 2026-12-03, when it showed the flat animation; fixed in Z-135, with a test that builds the hall. Villains now show their new block bodies. `createPreview` in `three/voxel.js` (exported by `world.js`) has its own renderer on an offscreen canvas with a low camera (`pvMatrix`, 17°, same handedness as the iso view the block geometry is wound for) and a block hall (`pvHall`: flagstones, red runner, stone wall, pillars with torches and point lights, two banners in the role colour, a two-tier dais with a gold rim, embers, an ability ring). `ui.js` `pv3State` builds the hero record for each moment of a 17.6 s loop (stand and turn, walk and turn, sprint, three attacks, ability charge and release with its colour, dodge flip); `drawPreview` copies the frame into `#pv`, falling back to the sprite loop. Agent browser check of three characters in the real select screen; the pose name sits on a plate under the scene. Changed 2026-12-01 (owner request): no labels; a hold-attack part (tier colours at the hand, then the release); the ability part shows the real form or effect per hero (`pv3Ability`: werewolf, fire truck, Aegis dome, Titan size, see-through Vanish, leaps, afterimages, decoy, Cyborg ally; others cast with their glow). All 20 heroes stepped through in the browser with no errors. | Z-100 |

@@ -965,7 +965,7 @@ for(const ch of ['Patriot','Mirror Jester']){const B=T.BERSERK.who[ch],nm=ch==='
  {free();near();p.cop=null;p.bzk=0;p.abilN=3;press();const on=p.bzk;G().enemies=[];run(30*25);ok(on===1&&p.bzk===1&&!p.bzT,nm+': in quick game it has no time limit')}
  p.bzk=1;T.enterStage(G().stage||1);ok(!p.bzk,nm+': Berserk ends at the next stage');
  p.abilN=3;G().pvp=G().pvp||null;{const was=G().pvp;G().pvp={st:'x'};const no=T.berserkDue(p);G().pvp=was;ok(no&&T.berserkDue(p),nm+': in Warzone as in quick game')}}
-/* Ivy and Selene (owner 2027-01-02): the same table, in quick game only so far */
+/* Ivy and Selene (owner 2027-01-02): the same table */
 for(const ch of ['Toxin Alchemist','Void Empress']){const ivy=ch==='Toxin Alchemist',B=T.BERSERK.who[ch],nm=ivy?'Ivy':'Selene',r=mk(),p=s.createRoom(r,ch,null,'Bz');T.enter(r);const g=G();g.enemies=[];g.npcs=[];g.spawnT=g.villT=1e9;g.p=p;p.inv=1e9;
  const run=k=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0;T.enter(r);G().npcs=[]}},press=()=>{p.actions.push({n:'ability'});run(1)},foe=(x,y)=>{const e=T.spawnMob(0,{x:p.x+x,y:p.y+y},false);e.x=p.x+x;e.y=p.y+y;e.hp=e.maxHp=1e7;e.sp=0;e.stunT=1e9;return e},near=()=>{G().enemies=[];const e=foe(60,0);p.input.ax=e.x;p.input.ay=e.y;return e},free=()=>{p.abilT=0;p.abil=p.abilCast=null;p.voidF=null;p.stunT=0;G().p=p};
  const use=()=>{free();const e=near();press();if(!ivy){p.actions.push({n:'use'});run(30)}run(10);return e};
@@ -985,7 +985,7 @@ for(const ch of ['Toxin Alchemist','Void Empress']){const ivy=ch==='Toxin Alchem
   else ok(!G().hazards.length,'Sudden Death leaves nothing on the ground')}
  {run(15);free();near();p.bzk=0;p.abilN=3;press();const on=p.bzk;G().enemies=[];run(30*22);ok(on===1&&p.bzk===1&&!p.bzT,nm+': in quick game it has no time limit')}
  p.bzk=1;T.enterStage(G().stage||1);ok(!p.bzk,nm+': Berserk ends at the next stage');
- p.abilN=3;{const was=G().pvp;G().pvp={st:'x'};const no=T.berserkDue(p);G().pvp=was;ok(!no&&T.berserkDue(p),nm+': not in Warzone yet')}}
+ p.abilN=3;{const was=G().pvp;G().pvp={st:'x'};const no=T.berserkDue(p);G().pvp=was;ok(no&&T.berserkDue(p),nm+': in Warzone as in quick game')}}
 /* Pixie with June's arrows: they stay June's choice and do not count twice */
 {const r=mk(),p=s.createRoom(r,'Mirror Jester',null,'Bz');T.enter(r);const g=G();g.enemies=[];g.npcs=[];g.spawnT=g.villT=1e9;g.p=p;p.inv=1e9;p.bzk=1;p.cop='Ranger';p.copT=20;p.actions.push({n:'ability'});for(let i=0;i<70;i++){s.step(r,1/30);r.ev.length=0;T.enter(r)}ok(!!p.arrow&&!p.abilN&&p.bzk===1,'a berserk Pixie can use copied trick arrows, and they do not count as her own use')}
 
@@ -2271,7 +2271,7 @@ T.FAUNA.kinds={};
  const hit=()=>{a.inv=0;T.enter(room);T.pvpDown(a,b)},k0=b.kos||0;hit();ok(a.bzk===2&&a.hp===a.s.maxHp&&!(a.respawnT>0)&&(b.kos||0)===k0,'versus: her other life is no knockout');hit();ok(a.respawnT>0&&!a.bzk&&b.kos===k0+1,'versus: the next one is');
  const sync=require('./sync');a.respawnT=0;a.hp=a.s.maxHp;a.bzk=1;a.rage=100;a.actions.push({n:'ult'});st();const seen=JSON.stringify(sync.snapshot(room,b,sync.newClient(),1));ok(/"bzu":1/.test(seen)&&/"bzk":1/.test(seen),'versus: the other side is told that she is berserk and that Echo hunt runs')}
 /* berserk, step 5 (owner 2027-01-01): Falcon EX and Pixie in a match, by the rules of quick game, and nobody gets there by pressing fast or by sending it */
-for(const ch of ['Patriot','Mirror Jester','Ranger']){const nm={Patriot:'Falcon EX','Mirror Jester':'Pixie',Ranger:'June'}[ch],room={},foe=ch==='Mirror Jester'?'Sage':'Demon Knight';s.versusRoom(room,{mode:'tdm',size:1,stage:1,fac:['Heroes','Villains'],players:[{char:ch,name:'A',tm:1},{char:foe,name:'B',tm:2}]});T.enter(room);const g=G(),[a,b]=g.players;g.pvp.st='play';g.pvp.t=300;
+for(const ch of ['Patriot','Mirror Jester','Ranger','Toxin Alchemist','Void Empress']){const nm={Patriot:'Falcon EX','Mirror Jester':'Pixie',Ranger:'June','Toxin Alchemist':'Ivy','Void Empress':'Selene'}[ch],room={},foe=ch==='Mirror Jester'?'Sage':'Demon Knight';s.versusRoom(room,{mode:'tdm',size:1,stage:1,fac:['Heroes','Villains'],players:[{char:ch,name:'A',tm:1},{char:foe,name:'B',tm:2}]});T.enter(room);const g=G(),[a,b]=g.players;g.pvp.st='play';g.pvp.t=300;
  const st=k=>{for(let i=0;i<k;i++){b.x=a.x+60;b.y=a.y;b.stunT=9;a.input.ax=b.x;a.input.ay=b.y;a.hp=a.s.maxHp;b.hp=b.s.maxHp;b.inv=a.inv=0;s.step(room,1/30);room.ev.length=0;T.enter(room)}};st(8);
  const E0=JSON.stringify(T.VERSUS.even),S0=JSON.stringify([a.s.maxHp,a.s.speed,a.s.dmg]);
  if(ch!=='Mirror Jester'){a.abilT=0;for(let i=0;i<40;i++){for(let j=0;j<8;j++)a.actions.push({n:'ability',v:{bzk:1,abilN:3}});st(1)}st(90);ok((a.abilN||0)<=1&&!a.bzk,'versus: '+nm+' pressing her Ability hundreds of times in a second is one use'.replace('her','the'));a.abilN=0}
@@ -2283,6 +2283,11 @@ for(const ch of ['Patriot','Mirror Jester','Ranger']){const nm={Patriot:'Falcon 
   a.abilN=3;a.abilT=0;a.cop=null;a.arrow=null;a.abil=a.abilCast=a.dive=null;a.actions.push({n:'ability'});st(2);const again=a.bzk===1;a.bzT=.5;a.rage=100;a.castT=a.stunT=0;a.actions.push({n:'ult'});st(3);let bad=0,k=0;while(a.bzu&&k++<200){if(!a.bzk)bad++;st(1)}st(2);ok(again&&k>30&&!bad&&!a.bzk,'versus: '+nm+' can go Berserk again, and the time does not run out in the middle of the big ultimate');
   a.bzk=1;a.bzT=0;a.stunT=0}
  const hit=()=>{a.inv=0;T.enter(room);T.pvpDown(a,b)},k0=b.kos||0;hit();const one=a.bzk===2&&a.hp===a.s.maxHp&&(b.kos||0)===k0;hit();ok(one&&a.respawnT>0&&!a.bzk&&!a.abilN&&b.kos===k0+1,'versus: '+nm+' has one other life, no knockout, and counts from nothing after the fall')}
+/* step 5 of Ivy and Selene (owner 2027-01-02): their big ultimates in a match reach as far as anybody's there, and strike the other side only */
+for(const ch of ['Toxin Alchemist','Void Empress']){const ivy=ch==='Toxin Alchemist',nm=ivy?'Toxic Tide':'Sudden Death',room={},R=T.VERSUS.ultR;s.versusRoom(room,{mode:'tdm',size:4,stage:1,fac:['Heroes','Villains'],players:[ch,'Demon Knight','Detective','Demon Knight','Detective','Demon Knight','Detective','Demon Knight'].map((c,i)=>({char:c,name:'T'+i,tm:i%2+1}))});T.enter(room);const g=G(),P=g.players,a=P[0];g.pvp.st='play';g.pvp.t=300;
+ const at={1:[200,0],3:[R+120,0],5:[60,150],7:[-150,0],2:[150,20]},hurt={};let on=1;const st=k=>{for(let i=0;i<k;i++){P.forEach((q,j)=>{q.ai=0;q.input.l=false;q.stunT=j?9:0;q.inv=j?0:9;if(j){const o=at[j]||[-900,500];q.x=a.x+o[0];q.y=a.y+o[1]}q.hp=q.s.maxHp});a.input.ax=a.x+300;a.input.ay=a.y;s.step(room,1/30);room.ev.length=0;T.enter(room);P.forEach((q,j)=>{if(on&&q.s.maxHp-q.hp>.01)hurt[j]=(hurt[j]||0)+q.s.maxHp-q.hp})}};st(8);
+ a.bzk=1;a.bzT=20;a.rage=100;for(const k in hurt)delete hurt[k];a.actions.push({n:'ult'});st(112);const k=Object.keys(hurt).join();ok(k===(ivy?'1,5':'1,5,7'),'versus: '+nm+' reaches '+R+' there, '+(ivy?'ahead of her only':'all round')+', and no friend ('+k+')');
+ const h=g.hazards.find(h=>h.fan);if(ivy){for(const k in hurt)delete hurt[k];a.bzT=.1;st(60);const some=hurt[1]>0&&!hurt[2]&&!hurt[3]&&!hurt[7];a.bzk=0;st(75);ok(h&&h.r===R&&some&&!g.hazards.some(h=>h.fan),'versus: the flood stays 4 seconds as poison for the other side, also when Berserk ends before it')}else ok(!h,'versus: Sudden Death leaves nothing on the ground')}
 
 /* Warzone, 2026-12-25: no hill stands in an arena, and the night is light enough to fight in (Z-303, Z-304) */
 {const room=(mode,n,stage)=>{const r={};s.versusRoom(r,{mode,size:n,stage,players:Array.from({length:mode==='ffa'?n:n*2},(_,i)=>({char:i%2?'Demon Knight':'Ranger',name:'H'+i,tm:i%2+1})),fac:['Heroes','Villains']});T.enter(r);return r};
