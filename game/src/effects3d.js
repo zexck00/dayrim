@@ -112,7 +112,7 @@ function w3Begin(cam,sx,sy){
   let D=iso?2*(FX3.mod.camSpan(C)+40):0;if(iso&&W3.rise>(G.relax?60:1))D=Math.min(D,2400);
   if(iso&&C.tp>0){const e=C.tp,p=G.p,hx=p?p.x:C.cx,hy=p?p.y:C.cy;D=Math.min(D,2*(TP_K.under+40));cam={x:C.cx+(hx+C.FU[0]*TP_K.ahead-C.cx)*e,y:C.cy+(hy+C.FU[1]*TP_K.ahead-C.cy)*e}}
   const s=iso?C.s:0,vw=iso?D:W/zoom,vh=iso?D:H/zoom,iw=Math.max(16,Math.round(vw/PS)),ih=Math.max(16,Math.round(vh/PS));
-  const rk=iso?vxRes():1;W3.f={iw,ih,vw,vh,cx:cam.x+sx,cy:cam.y+sy,iso,s,cam:C,rw:Math.round(W*rk),rh:Math.round(H*rk)};W3.heroes=[];W3.blocks=[];W3.flames=[];W3.rings=[];W3.tags=[];W3.forms=[];{const q=clamp(TP.zm||0,0,1);VXE=C&&C.tp>.5?[C.E[0],C.E[1],C.E[2],60-32*q,95-50*q]:null}
+  const rk=iso?vxRes():1;W3.f={iw,ih,vw,vh,cx:cam.x+sx,cy:cam.y+sy,iso,s,cam:C,rw:Math.round(W*rk),rh:Math.round(H*rk)};W3.heroes=[];W3.blocks=[];W3.flames=[];W3.rings=[];W3.air={t:[],j:[]};W3.tags=[];W3.forms=[];{const q=clamp(TP.zm||0,0,1);VXE=C&&C.tp>.5?[C.E[0],C.E[1],C.E[2],60-32*q,95-50*q]:null}
   // voxel preview: everything 2D goes on the ground layer; the screen overlay stays empty (the post pass sizes it)
   for(const cv of iso?[L.underCanvas]:[L.underCanvas,L.overCanvas])if(cv.width!==iw||cv.height!==ih){cv.width=iw;cv.height=ih}
   if(iso){L.overCtx.setTransform(1,0,0,1,0,0);L.overCtx.clearRect(0,0,L.overCanvas.width,L.overCanvas.height)}
@@ -218,8 +218,8 @@ function w3End(lt){
   // back to the screen with the usual world transform, for damage numbers and callouts
   ctx.setTransform(zoom*dpr,0,0,zoom*dpr,(W/2-W3.f.cx*zoom)*dpr,(H/2-W3.f.cy*zoom)*dpr);
   if(W3.f.iso){vxShrink();vxDust();vxBlobs()}
-  vxHills();const pcs=W3.f.iso&&pcOn()&&!(W3.opts.look>1);
-  W3.frame=Object.assign({W,H,dpr,pc:pcs?pcShown():null,lamps:pcs?pcLamps():null,fac:pcs&&havenEvil()?'villain':'hero',low:picVeg(),cards:W3.cards,opts:W3.f.iso?{pal:false,ink:false,dither:false}:W3.opts,heroes:W3.heroes,forms:W3.forms,blocks:W3.blocks,flames:W3.flames,rings:W3.rings,hero:W3.f.iso&&G.p&&!(G.p.deadT>0)?{x:G.p.x,y:G.p.y,z:G.p.fz||0}:null,fade:W3.opts.wallFade!==false&&!(G.p&&G.p.fz>150)&&!(tpWant()&&(tpRoom()||byFall(G.p)))&&!relaxPov()&&!fpOn(),pfade:W3.opts.wallFade!==false&&!(G.p&&G.p.fz>150)&&!(tpWant()&&tpRoom())&&!relaxPov()&&!fpOn(),rfade:tpWant()&&!fpOn()&&(tpRoom()||{}).k==='bunk'/* the barracks' furniture (ROOM_THIN) */,tide:G.tide||0,riders:G.relax&&W3.f.iso?relaxRiders3D():null,perks:W3.f.iso?pkScene():null,bodyK:vxBodyK()*benchK(),benchAt:benchMid,fall:wxAir(),wx:{snow:WV.snow,wet:WV.wet,rain:WV.rain,wind:WV.wind,dir:WV.dir,gloom:Math.min(1,WV.gloom)*(1-(W3.rf||0)),storm:(WV.storm||0)*(1-(W3.rf||0)),flash:WV.flash||0}},W3.f,lt,W3.f.iso?{fx:vxFx(),fxDbg:W3.opts.fxDebug||0,dark:lt.night*(1-.65*(W3.rf||0)),lamp:vxLamp(),oth:lampOthers(),outline:W3.opts.outline!==false,xray:W3.opts.xray!==false&&!fpOn(),fg:vxFgKind(),still:camCalm()||reduced,fgSeed:G.stage||1,hour:G.stage===8&&!G.story&&W3.f.cam&&W3.f.cam.tp>.5?0:skyHour(),murk:vxMurk(),stage:G.stage,cut:vxCuts(),push:vxPushers(),tp:W3.f.cam&&W3.f.cam.tp||0,zb:vxBlur(),hd:tpHd()}:{lamp:pxLamp(),oth:lampOthers()});
+  if(W3.f.iso)vlyRelax();vxHills();const pcs=W3.f.iso&&pcOn()&&!(W3.opts.look>1);
+  W3.frame=Object.assign({W,H,dpr,pc:pcs?pcShown():null,lamps:pcs?pcLamps():null,fac:pcs&&havenEvil()?'villain':'hero',low:picVeg(),cards:W3.cards,opts:W3.f.iso?{pal:false,ink:false,dither:false}:W3.opts,heroes:W3.heroes,forms:W3.forms,blocks:W3.blocks,flames:W3.flames,rings:W3.rings,air:W3.air,hero:W3.f.iso&&G.p&&!(G.p.deadT>0)?{x:G.p.x,y:G.p.y,z:G.p.fz||0}:null,fade:W3.opts.wallFade!==false&&!(G.p&&G.p.fz>150)&&!(tpWant()&&(tpRoom()||byFall(G.p)))&&!relaxPov()&&!fpOn(),pfade:W3.opts.wallFade!==false&&!(G.p&&G.p.fz>150)&&!(tpWant()&&tpRoom())&&!relaxPov()&&!fpOn(),rfade:tpWant()&&!fpOn()&&(tpRoom()||{}).k==='bunk'/* the barracks' furniture (ROOM_THIN) */,tide:G.tide||0,riders:G.relax&&W3.f.iso?relaxRiders3D():null,perks:W3.f.iso?pkScene():null,bodyK:vxBodyK()*benchK(),benchAt:benchMid,fall:wxAir(),wx:{snow:WV.snow,wet:WV.wet,rain:WV.rain,wind:WV.wind,dir:WV.dir,gloom:Math.min(1,WV.gloom)*(1-(W3.rf||0)),storm:(WV.storm||0)*(1-(W3.rf||0)),flash:WV.flash||0}},W3.f,lt,W3.f.iso?{fx:vxFx(),fxDbg:W3.opts.fxDebug||0,dark:lt.night*(1-.65*(W3.rf||0)),lamp:vxLamp(),oth:lampOthers(),outline:W3.opts.outline!==false,xray:W3.opts.xray!==false&&!fpOn(),fg:vxFgKind(),still:camCalm()||reduced,fgSeed:G.stage||1,hour:G.stage===8&&!G.story&&W3.f.cam&&W3.f.cam.tp>.5?0:skyHour(),murk:vxMurk(),stage:G.stage,cut:vxCuts(),push:vxPushers(),tp:W3.f.cam&&W3.f.cam.tp||0,zb:vxBlur(),hd:tpHd()}:{lamp:pxLamp(),oth:lampOthers()});
   // text held back from the pixel layer is drawn here at full screen resolution
   const o=FX3.layer.overCtx,S=ctx.getTransform(),list=W3.f.iso?(FX3.layer.underCtx.__txt||[]):(o.__txt||[]);ctx.save();
   let far=1;for(const t of list){if(W3.f.iso){const m=W3.baseInv.multiply(t.m),p=m.transformPoint(new DOMPoint(t.x,t.y)),a=vxAnchor(p.x,p.y),P=vxScreen(a.x,a.y,a.z+(a.f||0)),pv=W3.f.cam&&W3.f.cam.tp>.5&&G.p,k=pv?clamp(.4+P.k*.22,.7,1.25):W3.f.s;far=pv?clamp((720-Math.hypot(a.x-G.p.x,a.y-G.p.y))/160,0,1):1;if(far<=0||pv&&P.w<CAM_NEAR_TP)continue;
@@ -674,7 +674,27 @@ function vxMoveDust(p){const m=!!p.moving,a=p.moveA||0,j=typeof jumpOf==='functi
   else if(m&&o.m){let d=Math.abs(a-o.a)%(2*Math.PI);if(d>Math.PI)d=2*Math.PI-d;if(d>1.9)vxPuff(p.x,p.y,o.a,6,1)}
   if(o.j>=0&&j<0)vxPuff(p.x,p.y,Math.random()*6.283,9,1.25)}
 function vxPushHero(p){vxHigh(p.fz,()=>vxPushHero1(p))}
-function vxPushHero1(p){const h=povActor(p,vxHeroOf(p));W3.heroes.push(h);smWaitDraw(p);if(!p.cl)vxMoveDust(p);if(!(p.fz>0))vxFootMark(p);
+/* ---- threads of air and shock diamonds (Z-354 step 3; drawn by three/flight.js). How hard somebody flies comes from the way the body really goes: speed in metres a second and how
+   fast it changes direction. Straight and slow leaves nothing. Only who is drawn and can be seen gets here ---- */
+const VLYF={w:null,m:new Map(),/* white with a touch of Falcon EX's sky blue */ex:0xcfeeff,heel:0xffffff},vlyUnit=()=>41*vxBodyK(),vlyForce=(speed,turn)=>clamp((speed-5)/7,0,1)*(.25+.75*Math.min(1,turn/2.2));
+/* id, and where the body is: speed in metres a second, turn in radians a second. cut: it came through a door, or jumped */
+function vlyWay(id,x,y,z,u){if(VLYF.w!==G.w){VLYF.w=G.w;VLYF.m.clear()}const now=performance.now()/1000,o=VLYF.m.get(id),dt=o?now-o.at:9;if(dt<.004&&o)return o;const n={x,y,z,at:now,v:0,turn:0,d:null,cut:true};VLYF.m.set(id,n);if(dt>.25)return n;
+  const X=x-o.x,Y=y-o.y,Z=z-o.z,l=Math.hypot(X,Y,Z);if(l>3*u*Math.max(1,dt*60))return n;n.cut=false;const e=1-Math.exp(-dt*12),q=o.d||[0,0,0],V=[X/dt,Y/dt,Z/dt].map((v,i)=>o.d?q[i]+(v-q[i])*e:v),a=Math.hypot(...V),b=Math.hypot(...q);
+  n.d=V;n.v=a/u;const c=a>u&&b>u?Math.acos(clamp((V[0]*q[0]+V[1]*q[1]+V[2]*q[2])/(a*b),-1,1))/dt:0;n.turn=o.turn+(c-o.turn)*(1-Math.exp(-dt*9));return n}
+/* two threads, s metres to each side of (x,y,z), f metres ahead and h above */
+const vlyTips=(id,x,y,z,a,f,s,h,force,u)=>{const c=Math.cos(a),q=Math.sin(a);for(const k of[-1,1])W3.air.t.push(id+(k<0?'L':'R'),x+(c*f-q*s*k)*u,y+(q*f+c*s*k)*u,z+h*u,force,u)},vlyJet=(id,x,y,z,dx,dy,dz,power,col,u)=>W3.air.j.push(id,x,y,z,dx,dy,dz,power,col,u);
+function vlyFly(p,h){if(h.fp||abilStealth(p)||p.deadT>0||p.respawnT>0||h.ghost)return;const u=vlyUnit()*abilSize(p),id='p'+(p.id||1);
+  if(p.dive&&p.char==='Patriot'){/* Falcon Dive: threads from both gauntlets, and on the way down a jet behind each of them */const z=h.z||0,w=vlyWay(id,p.x,p.y,z,u),a=h.face||0,down=p.dive.t<ABILITY_FX.dive.gap*.5,c=Math.cos(a),q=Math.sin(a);
+    vlyTips(id,p.x,p.y,z,a,.15,.33,down?.25:.5,w.cut?0:clamp((w.v-1.5)/5,0,1),u);if(down)for(const k of[-1,1])vlyJet(id+k,p.x+(c*.1-q*.33*k)*u,p.y+(q*.1+c*.33*k)*u,z+.45*u,-c*.45,-q*.45,1,.75,VLYF.ex,u*.8)}
+  if(perkOn(p,'ZoomWheel')&&p.moving&&!h.sink&&!(p.cl||p.rideWith||p.sit||p.slp>0)){const a=p.moveA===undefined?p.face:p.moveA,c=Math.cos(a),q=Math.sin(a);vlyJet(id+'z',p.x-c*.25*u,p.y-q*.25*u,(h.z||0)+.16*u,-c,-q,.06,.6,VLYF.heel,u*.75)}}
+/* Relax: clay Falcon EX and Pixie in explore mode, and the flying bicycle */
+function vlyRelax(){const R=G.relax,p=G.p;if(!R||!p||G.mode!=='play')return;const H=exHero(),u=vlyUnit();
+  if(H){if(H.z<8||H.self||H.lift||EX.film||!EX.cast)return;/* the way comes from the rules, the place from the body as it is drawn: one step behind, and as high as the land lifts it */const w=vlyWay('ex',p.x,p.y,H.z,u),o=EX.cast.hips(H.k);if(w.cut)return;o.a=H.a;
+    if(H.k==='falcon'){const tight=clamp((w.turn-.7)/1,0,1);vlyTips('ex',o.x,o.y,o.z,o.a,-.1,.5,.3,vlyForce(w.v,w.turn)*tight,u);
+      const c=Math.cos(o.a),q=Math.sin(o.a),on=H.turbo?1.5:H.bs>=0&&H.v>EX_K.falcon.fly*1.2?.7+.1*H.bs:0;vlyJet('ex',o.x-c*.35*u,o.y-q*.35*u,o.z-.2*u,-c,-q,-clamp(H.vz/Math.max(80,H.v),-.6,.6),on,VLYF.ex,u)}
+    else vlyTips('ex',o.x,o.y,o.z,o.a,0,.7,.55,vlyForce(w.v,w.turn)*.6,u);return}
+  const b=R.bike;if(b&&b.z>20){const w=vlyWay('bike',b.x,b.y,b.z,u),tilt=clamp((Math.abs(b.bank)-.1)/.3,0,1);if(w.cut)return;const P=bikeTo(b,b.x,b.y,b.z+bikeBob(b)),s=VLYF.wing||[-10,26,26];for(const k of[-1,1]){const[x,y,z]=P(s[0],s[1]*k,s[2]);W3.air.t.push('bike'+k,x,y,z,clamp((w.v-3)/5,0,1)*tilt,u)}}}
+function vxPushHero1(p){const h=povActor(p,vxHeroOf(p));W3.heroes.push(h);vlyFly(p,h);smWaitDraw(p);if(!p.cl)vxMoveDust(p);if(!(p.fz>0))vxFootMark(p);
   // a dodge leaves three fading copies behind it and kicks up dust where it starts and lands
   {const on=p.dashT>0,was=VX_DASHED.get(p);if(on!==!!was){VX_DASHED.set(p,on);const a=Math.atan2(p.dashY||0,p.dashX||0)+Math.PI;if(on||was)vxPuff(p.x,p.y,a,on?9:6,on?1.3:1)}
    if(on&&!reduced&&!h.fp&&!wolfForm(p)){const u=1-p.dashT/DASH.t;for(let i=1;i<=3;i++){const ds=i*20*(1-u*.6);W3.heroes.push(vxCopy(h,'ghost'+i,{x:p.x-p.dashX*ds,y:p.y-p.dashY*ds,dash:Math.max(0,u-i*.1),ghost:.42/i}))}
@@ -727,7 +747,9 @@ function vxSitShift(p){if(Math.abs(p.sit)>1000)return{x:0,y:0};const n=Math.abs(
 const VX_BENCH={k:{}};
 function vxBenchHint(){const n=benchAt(G.p);if(!n||G.mode!=='play'||pieceNow())return;const m=benchMid(benches()[(n-1)>>1],vxBodyK()*benchK());VX_BENCH.k.x=m.x;VX_BENCH.k.y=m.y;vxGlowName(VX_BENCH.k,'Sit'+(touchMode?'':' (E)'),40,0xffd98a,true)}
 /* in the ice of the Frost Globe a body keeps the pose and the way it had (three/voxel.js leaves it as it is) */
-function vxHeroOf(p){const h=vxHeroNow(p);if(p.px&&p.px.FrostGlobe){h.ice=1;const f=pkIced(p);if(f!==undefined&&!h.fp)h.face=f}return h}
+/* over low land (OVER in game.js) the body rides on the land as it is drawn, which stands a little higher here and there than the rules' one height */
+const vxOver=(p,z)=>{const M=FX3.mod&&FX3.mod.GROUND;if(!(p.lz>OVER.from)||p.fz>0||!M||!M.top||!wall(p.x/T|0,p.y/T|0))return 0;return clamp(M.top(p.x,p.y)+2-M.stand(p.x,p.y)-z,0,30)*clamp((p.lz-OVER.from)/(OVER.h-OVER.from),0,1)};
+function vxHeroOf(p){const h=vxHeroNow(p);if(p.lz>0)h.z+=vxOver(p,h.z||0);if(p.px&&p.px.FrostGlobe){h.ice=1;const f=pkIced(p);if(f!==undefined&&!h.fp)h.face=f}return h}
 function vxHeroNow(p){if(p.pet==='wolf')return vxWolfOf(p);const lad=vxOnLadder(p),walking=!lad&&p.moving&&p.moveA!==undefined,dodge=p.dashT>0,busy=vxAiming(p),sit=wolfForm(p)?0:vxSitOf(p),seat=!p.sit?null:Math.abs(p.sit)>1000?sitAt(p):benches()[(Math.abs(p.sit)-1)>>1],aim=!lad&&!dodge&&!seat&&(busy||!walking&&!p.pov),raw=seat?seat.a:lad?twAt(p).a+Math.PI:dodge?Math.atan2(p.dashY,p.dashX):aim?p.face:walking?p.moveA:p.face;// on the ladder: to the tower
   // a dodge snaps the body to the dodge direction, so the front flip always rolls the way you dodge
   const near=lad?false:p.pov?!dodge&&!aim&&!walking:aim&&p===G.p&&!touchAuto()&&Math.hypot(mouse.x-p.x,mouse.y-p.y)<VX_DEAD,fp=p===G.p&&fpOn(),face=fp&&!seat?TP.yaw:vxFacing(p,raw,near,dodge),look=p.pov&&!fp&&!dodge&&!(p.deadT>0)?povHead(p,face):null;

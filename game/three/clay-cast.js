@@ -28,7 +28,7 @@ export function createClayCast(T,{bytes,lists,scale=54,ground=()=>0}){
   let got=null;
   async function load(){if(got)return got;got=(async()=>{const M=f=>bytes(f).then(b=>clayModel(T,b,{srgb:true})),[f,p,q,fs,ps]=await Promise.all(['clay-falcon-ex-play.glb','clay-mirror-jester-play.glb','clay-pixie-props.glb','falcon-scenes.glb','pixie-scenes.glb'].map(M));
     const over=new Set();for(const g of [f,p,q])g.scene.traverse(o=>{if(o.isMesh){if(o.geometry.index&&!over.has(o.geometry)){over.add(o.geometry);turnOver(o.geometry.index.array)}o.castShadow=true;o.receiveShadow=false;if(o.material.normalMap)o.material.normalScale.multiplyScalar(1.5/Math.max(.001,Math.abs(o.material.normalScale.x)))}});props=q;lists=Object.assign({},lists,{pixie:heroLanding(T,f,p,lists.pixie,lists.falcon)});
-    const fh=new ClayFalconEX(T,f,lists.falcon,{boil:false}),ph=new ClayPixie(T,p,lists.pixie,{props:q,boil:false,ground:(X,Z)=>ground(-X*S,-Z*S)/S});fh.trail='green';
+    const fh=new ClayFalconEX(T,f,lists.falcon,{boil:false}),ph=new ClayPixie(T,p,lists.pixie,{props:q,boil:false,ground:(X,Z)=>ground(-X*S,-Z*S)/S});fh.trail='red';
     // more doors than the script makes: one pair is still shutting while the next is laid
     const th=ph.things=new ClayThings(T,q,{doors:CLAY_CAST.doors});H.falcon=figure(fh,'falcon');H.pixie=figure(ph,'pixie');wire('falcon',lists.falcon);wire('pixie',lists.pixie);
     const pd=(play,gain,secs)=>say(lists.pixie,{play,gain,for:secs});th.onShut=()=>pd('door_shut',.6);ph.onDoor=w=>{const v={open:['door_open',.8],in:['door_in',.9],out:['door_out',.8]}[w];if(v)pd(...v);if(api.onDoor)api.onDoor(w)};ph.onBlade=w=>{if(w==='hit'){pd('blade_hit',1);pd('stars',.5,2.2);if(api.onHit)api.onHit()}if(w==='there')dummyT=2.6};
@@ -81,6 +81,8 @@ export function createClayCast(T,{bytes,lists,scale=54,ground=()=>0}){
     endScenes(){if(!duo)return;root.matrix.copy(I);root.updateMatrixWorld(true);if(duo.now)duo.stop();for(const k in H)if(H[k])H[k].stage=false;H.pixie.h.things.hide();place()},
     /* where one of them stands now, in the land */
     /* where a body is now, also in the middle of a scene, where they stand on a stage of their own */
+    /* where the middle of the body is drawn, in the world: the threads of air and the jet start from it (Z-354) */
+    hips(k){const f=H[k],b=f.hipB||=f.h.root.getObjectByName('hips'),p=b.getWorldPosition(f.hipV||=new T.Vector3());return{x:p.x,y:p.y,z:p.z}},
     at(k){return api.apart(()=>{const o=H[k].h.root,p=o.getWorldPosition(new T.Vector3()),q=new T.Vector3(0,0,1).applyQuaternion(o.getWorldQuaternion(new T.Quaternion())),x=-p.x*S,y=-p.z*S;return{x,y,z:Math.max(0,p.y*S-ground(x,y)),a:clayFace(Math.atan2(q.x,q.z))}},true)},
     /* ---- one frame. cs: what the rules want of each body: {k,x,y,z,gz,a,v,air,turbo,glide,ultra,steer}. Returns for each where it is, when the script has it */
     frame(dt,cs=[]){return api.ready?api.apart(()=>step(dt,cs)):null},

@@ -1431,4 +1431,19 @@ ok(['dawncamp','falcon','falconFly'].every(k=>PROP_SHAPES[k]&&PROP_SHAPES[k].len
    const rd=readFileSync(at('src/render.js'),'utf8'),ui2=readFileSync(at('src/ui.js'),'utf8');ok(/const smParty=\(q,form\)=>form==='base'\|\|form==='titan'\?smStill\(q\.char\):null;/.test(rd)&&/id="gmface"/.test(ui2)&&/if\(G\.mode==='menu'\)smMenuFace\(\);/.test(ui2),'party members have the finished face, and the character menu the live one')}
  ColorManagement.enabled=was}
 
+/* ---------- Threads of air and shock diamonds (Z-354 step 3) ---------- */
+{const {createFlight,VLY_FLIGHT}=await import('../three/flight.js');const list=[],scene={add:m=>list.push(m),remove:m=>list.splice(list.indexOf(m),1)},F=createFlight(scene),eye=[0,-400,300];let t=10;
+ const fly=(s,o={},force=.8)=>{for(let i=0;i<s*60;i++){t+=1/60;const x=i*5;F.update({t:['aL',x,0,100,force,20,'aR',x,10,100,force,20],j:o.jet?['a',x,5,100,-1,0,0,o.jet,0xcfeeff,20]:[]},t,eye,o)}return F.info()};
+ ok(list.length===2&&list.every(m=>!m.visible&&!m.material.depthWrite&&m.material.transparent&&m.userData.nomark&&m.material.blendDstAlpha===201),'flight: one mesh for all threads and one for all jets, hidden, and the picture\'s marks stay as they are');
+ ok(F.info().calls===0,'flight: no drawing calls while nobody flies');
+ let q=fly(1,{},0);ok(q.calls===0,'flight: no force leaves no thread');
+ q=fly(1.2);ok(q.threads===2&&q.calls===1&&q.points.every(n=>n>10&&n<=VLY_FLIGHT.long),'flight: two wing tips, two threads, one call ('+q.points+' points)');
+ const P=list[0].geometry.attributes.position.array;ok(P.every(Number.isFinite)&&list[0].geometry.attributes.way.array.every(Number.isFinite),'flight: every point is a number');
+ q=fly(.5,{jet:1});ok(q.calls===2&&q.jets===1,'flight: a boost adds one call');for(let i=0;i<90;i++){t+=1/60;F.update({t:[],j:[]},t,eye,{})}q=F.info();ok(q.calls===0&&q.threads===0&&q.jets===0,'flight: both are gone a moment after the flight ends');
+ q=fly(.6,{threads:false,jet:1});ok(q.calls===1&&q.jets===1,'flight: on a phone the jet stays and the threads go');q=fly(.2,{on:false,jet:1});ok(q.calls===0,'flight: nothing in the other looks');
+ for(let i=0;i<40;i++){t+=1/60;const T=[],J=[];for(let k=0;k<30;k++){T.push('p'+k,i*5,k*9,80,1,20);J.push('p'+k,i*5,k*9,80,-1,0,0,1,0xffffff,20)}F.update({t:T,j:J},t,eye,{})}q=F.info();ok(q.threads<=VLY_FLIGHT.threads&&q.jets<=VLY_FLIGHT.jets&&q.calls===2,'flight: a crowd keeps to two calls ('+q.threads+' threads, '+q.jets+' jets)');
+ F.clear();for(let i=0;i<30;i++){t+=1/60;F.update({t:['d',i<15?i*5:5000+i*5,0,50,1,20],j:[]},t,eye,{})}ok(F.info().points[0]<=12,'flight: a door does not draw a line across the land');F.dispose();ok(!list.length,'flight: it cleans up');
+ const e=readFileSync(new URL('../src/effects3d.js',import.meta.url),'utf8');ok(/function vlyFly\(p,h\)\{if\(h\.fp\|\|abilStealth\(p\)\|\|p\.deadT>0\|\|p\.respawnT>0\|\|h\.ghost\)return;/.test(e),'flight: whoever is invisible, down or a copy leaves no trace');
+ const f=new Function('clamp','return '+e.match(/vlyForce=(\(speed,turn\)=>[^;]*);/)[1])((v,a,b)=>Math.max(a,Math.min(b,v)));ok(f(4,0)===0&&f(14,0)<.3&&f(14,2.5)>.95,'flight: slow leaves nothing, straight little, a fast bend a full thread')}
+
 console.log('\n'+n+' checks passed');

@@ -801,12 +801,34 @@ const swims=p=>!(p.fz>0)&&!(p.lz>0)&&!(p.jumpT>0)&&!batForm(p)&&!p.dive&&deepAt(
 const PACE={up:.09,down:.06,turn:.05};
 function paceStep(p,tx,ty,dt){const vx=p.gvx||0,vy=p.gvy||0,want=Math.hypot(tx,ty),now=Math.hypot(vx,vy),turn=want>0&&now>0&&(tx*vx+ty*vy)/(want*now)<.5;
   const k=1-Math.exp(-dt/(turn?PACE.turn:want>=now?PACE.up:PACE.down));let x=vx+(tx-vx)*k,y=vy+(ty-vy)*k;if(!want&&Math.hypot(x,y)<4)x=y=0;p.gvx=x;p.gvy=y;return{x,y}}
+/* Over low land (owner 2027-01-01: "for small terrain, almost same level with character, make it jumpable, or slide above it to pass it
+   through; if it's too high, do nothing"). Solid land one tile deep is about as high as a body (30 to 45 on every stage, measured); two and
+   more deep it is mostly 45 to 145, and the waterfall's cliff 160 and more. So: a jump into low land carries you over, and when the jump alone is too short you slide on above it at
+   height h to the other side. Nobody stands on it. It starts only if there is open ground straight behind (or a little to the side, turn)
+   within max; else the land stops you as ever. In the views without a jump you push into it for push seconds. One copy for both sides,
+   so it is felt at once online. ovX, ovY: the speed across; ovT: how long it still takes */
+const OVER={h:44,from:14,rise:300,max:170,v:[165,250],push:.3,near:10,turn:[0,.3,-.3,.6,-.6]};
+const LOW_OF=new WeakMap();
+/* is this solid tile low: open ground at one of its eight sides, and no edge of the map, waterfall, house or locked river */
+function lowTile(tx,ty){const W=G.w;if(tx<2||ty<2||tx>=MW-2||ty>=MH-2)return false;let L=LOW_OF.get(W.map);if(!L||L.length!==MW*MH){L=new Int8Array(MW*MH);LOW_OF.set(W.map,L)}const i=idx(tx,ty);if(L[i])return L[i]>0;
+  const F=W.fall,bad=!W.map[i]||W.lock&&W.lock[i]||W.bld&&W.bld[i]||F&&Math.abs(tx-F.x)<=F.cliff+3&&ty<=F.face+4;let low=false;if(!bad)for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)if(!W.map[idx(tx+a,ty+b)])low=true;L[i]=low?1:-1;return low}
+/* how far it is to open ground behind the low land that way, or 0 */
+function lowWay(p,ux,uy){const r=p.r||13,a=r*.8;let solid=false;for(let d=4;d<=OVER.max;d+=6){const x=p.x+ux*d,y=p.y+uy*d;if(havenWall(x,y,a)||G.pvp&&pvpOut(x,y)||hardOver(x,y,r*.5,OVER.h))return 0;
+    if(!blocked(x,y,r)){if(solid&&!hardIn(x,y,r*.7)&&!blocked(x+ux*5,y+uy*5,r))return d+5;if(!solid&&d>OVER.near+8)return 0;continue}solid=true;
+    for(const s of[-a,a])for(const q of[-a,a]){const tx=(x+s)/T|0,ty=(y+q)/T|0;if(wall(tx,ty)&&!lowTile(tx,ty))return 0}}return 0}
+function overGo(p,dx,dy){const l=Math.hypot(dx,dy);if(!l)return null;const a0=Math.atan2(dy,dx);if(!blocked(p.x+dx/l*OVER.near,p.y+dy/l*OVER.near,p.r||13))return null;for(const t of OVER.turn){const ux=Math.cos(a0+t),uy=Math.sin(a0+t),d=lowWay(p,ux,uy);if(d)return{ux,uy,d}}return null}
+/* one step of the slide. Whoever is moved away in the middle of it (a teleport) is out of it */
+function overStep(p,dt){const s=Math.min(dt,p.ovT),x=p.x,y=p.y;p.ovT-=s;if(Math.hypot(x-p.ovAx,y-p.ovAy)>60){p.ovT=0;return}p.x+=p.ovX*s;p.y+=p.ovY*s;if(duelKeep(p,x,y))p.ovT=0;p.ovAx=p.x;p.ovAy=p.y;if(p.ovT<1e-6)p.ovT=0;if(!p.ovT)overOut(p)}
+/* never left inside the land, whatever ended it */
+function overOut(p){p.ovT=0;if(blocked(p.x,p.y,p.r||13)){const o=freeSpot(p.x,p.y,p.r||13);p.x=o.x;p.y=o.y}}
 function walkStep(p,dx,dy,dt){
   if(p.fz>0){p.jumpT=0;p.jumpP=0;if(dx||dy)move(p,dx,dy);return}
-  if(p.lz>0||p.lv>0){p.jumpT=0;p.jumpP=0;if(dx||dy)move(p,dx*JUMP.air,dy*JUMP.air);return}// a third-person jump: steered, over borders
+  if(p.ovT>0)return;// jumpStep carries it across
+  if(p.lz>0||p.lv>0){p.jumpT=0;p.jumpP=0;if(!(dx||dy))return;const o=p.lz>=OVER.from&&!p.ovN?overGo(p,dx,dy):null;if(o){p.ovN=1;/* one slide for each jump */const v=clamp(Math.hypot(dx,dy)/Math.max(dt,1e-3),OVER.v[0],OVER.v[1]);p.ovX=o.ux*v;p.ovY=o.uy*v;p.ovT=o.d/v;p.ovAx=p.x;p.ovAy=p.y;return}move(p,dx*JUMP.air,dy*JUMP.air);return}// a third-person jump: steered, over borders
   if(p.jumpT>0){const s=Math.min(dt,p.jumpT);p.jumpT=Math.max(0,p.jumpT-dt);p.jumpP=0;move(p,(p.jumpX||0)*s,(p.jumpY||0)*s);return}
-  if(!(dx||dy)){p.jumpP=0;return}
+  if(!(dx||dy)){p.jumpP=p.ovP=0;return}
   if(batForm(p)){move(p,dx,dy);return}
+  if(!p.pov&&!G.relax&&p.stats&&!p.ai&&!p.pet&&!p.summon&&!(p.landT>0)){const l=Math.hypot(dx,dy);if(blocked(p.x+dx/l*4,p.y+dy/l*4,p.r||13)){p.ovP=(p.ovP||0)+dt;if(p.ovP>=OVER.push){p.ovP=0;if(!wolfForm(p)&&overGo(p,dx,dy)){jumpOff(p);if(airborne(p)){p.jumpP=0;return}}}}else p.ovP=0}
   const w=wetAt(p.x,p.y),sx=Math.sign(dx),sy=Math.sign(dy),bx=!!sx&&rimAt(p.x+dx+sx*RIM.pad,p.y,w);let by=!!sy&&rimAt(p.x,p.y+dy+sy*RIM.pad,w);
   if(!bx&&!by){const nx=p.x+dx;if(sy&&rimAt(nx,p.y+dy+sy*RIM.pad,wetAt(nx,p.y)))by=true;else{p.jumpP=0;move(p,dx,dy);return}}
   /* a light touch along the border only slides; pushing into it for a moment, or running at it, jumps */
@@ -3634,9 +3656,10 @@ function doJump(){const p=G.p;if(p&&p.cl&&p.fz>0&&!(p.deadT>0)){
   if(!p||!(p.pov||p.fz>0)||p.cl||p.deadT>0||p.respawnT>0||p.rideWith||riding(p)||p.grabT>0||p.webT>0||p.stunT>0||p.beam||perkOn(p,'LaneSpring')||batForm(p)||p.dive||p.rw>0||airborne(p)||p.jcT>0||p.jumpT>0||p.landT>.06)return false;
   p.jcT=JUMP.crouch;p.slam=0;p.jumpP=0;p.stam=Math.max(0,(p.stam===undefined?stamMax(p):p.stam)-JUMP.stam);p.stamRest=0;return true}
 /* the crouch is over: up you go */
-function jumpOff(p){p.jcT=0;if(p.deadT>0||p.cl||p.grabT>0||p.rideWith||riding(p)||p.stunT>0||p.webT>0||batForm(p)||treeOn(p)||beesOn(p)||p.dive||p.rw>0)return;p.lz=.01;p.lv=JUMP.v*(inZero(p)?Math.sqrt(KITNUM['Gravity Mage'].zero.jump):1)*(!(p.fz>0)&&wetAt(p.x,p.y)?JUMP.wet:1);sfx('jump')}
+function jumpOff(p){p.jcT=0;if(p.deadT>0||p.cl||p.grabT>0||p.rideWith||riding(p)||p.stunT>0||p.webT>0||batForm(p)||treeOn(p)||beesOn(p)||p.dive||p.rw>0)return;p.ovN=0;p.lz=.01;p.lv=JUMP.v*(inZero(p)?Math.sqrt(KITNUM['Gravity Mage'].zero.jump):1)*(!(p.fz>0)&&wetAt(p.x,p.y)?JUMP.wet:1);sfx('jump')}
 /* one step of a jump; sim is false in the browser's own prediction, which must not deal damage */
-function jumpStep(p,dt,sim=true){p.landT=Math.max(0,(p.landT||0)-dt);if(p.jcT>0){p.jcT-=dt;if(p.jcT<=0)jumpOff(p);return}if(!airborne(p))return;if(p.grabT>0||p.rideWith||riding(p)||batForm(p)||p.dive){p.lz=p.lv=p.slam=p.pk=0;return}
+function jumpStep(p,dt,sim=true){p.landT=Math.max(0,(p.landT||0)-dt);if(p.jcT>0){p.jcT-=dt;if(p.jcT<=0)jumpOff(p);return}if(!airborne(p))return;if(p.grabT>0||p.rideWith||riding(p)||batForm(p)||p.dive){if(p.ovT>0)overOut(p);p.lz=p.lv=p.slam=p.pk=0;return}
+  if(p.ovT>0){/* over low land: up to its height, and along it */overStep(p,dt);p.lz+=p.lv*dt-JUMP.g*dt*dt/2;p.lv-=JUMP.g*dt;if(p.lz<OVER.h){p.lz=Math.min(OVER.h,p.lz+Math.max(0,-p.lv)*dt+OVER.rise*dt);if(p.lv<0)p.lv=0}p.pk=Math.max(p.pk||0,p.lz);return}
   const w0=!G.relax&&!(p.fz>0)&&twAt(p);if(w0){/* coming down beside the tower: off its shaft (inside it you fall to its floor) */const x=p.x-w0.x,y=p.y-w0.y,d=Math.hypot(x,y),R=WATCH.r+(p.r||13);if(d<R&&d>(WATCH.r+WATCH.in)/2){const m=Math.min(R-d,DROP.push*dt),a=d>.5?Math.atan2(y,x):Math.PI/2;p.x+=Math.cos(a)*m;p.y+=Math.sin(a)*m}}
   if(p.hop>0){const ha=p.hopA===undefined?Math.PI/2:p.hopA;move(p,Math.cos(ha)*p.hop*dt,Math.sin(ha)*p.hop*dt);p.hop=Math.max(0,p.hop-DROP.drag*dt)}p.lz+=p.lv*dt-JUMP.g*dt*dt/2;p.lv-=JUMP.g*dt;p.pk=Math.max(p.pk||0,p.lz);if(p.lz>0||p.lv>0)return;const pk=p.pk;p.lz=p.lv=p.pk=p.hop=0;p.landT=JUMP.land;const n=p.slam||0,wet=!(p.fz>0)&&wetAt(p.x,p.y);p.slam=0;if(!sim)return;sfx(wet?'splash':'land');if(!(p.fz>0))fallHurt(p,pk);if(!n||p.deadT>0||p.fz>0)return;
   const S=JUMP.slam,R=S.r[n-1];for(const e of G.enemies.slice()){if(!foeAlive(e)||dist(e,p)>R+(e.r||14))continue;hitEnemy(e,basicHit(p)*S.mul[n-1],Math.atan2(e.y-p.y,e.x-p.x),S.kb[n-1],n>1);if(n>1&&!e.dead)throwFoe(e,COMBO3.toss)}

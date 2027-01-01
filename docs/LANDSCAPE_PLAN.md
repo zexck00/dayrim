@@ -1,6 +1,6 @@
 # Landscape plan: a richer land, water and sky (Z-354)
 
-Written 2027-01-01 from the owner's prompt, after reading the code and measuring. Rewritten the same day: the first version said too much was "already there" and too little about what changes on the screen. **The owner agreed to all nine suggestions on 2027-01-01. Step 1 is on the branch `rich-landscape` ([pictures](landscape-step1-a.jpg)), step 2 too** ([pictures](landscape-step2-a.jpg)).
+Written 2027-01-01 from the owner's prompt, after reading the code and measuring. Rewritten the same day: the first version said too much was "already there" and too little about what changes on the screen. **The owner agreed to all nine suggestions on 2027-01-01. Step 1 is on the branch `rich-landscape` ([pictures](landscape-step1-a.jpg)), step 2 too** ([pictures](landscape-step2-a.jpg)). **Step 3 too** ([pictures](landscape-step3.jpg)).
 
 ## The goal
 
@@ -123,7 +123,7 @@ No clash found with: the map shapes, online play, the clay screen, the live face
 8. **The light on the land keeps its fixed side?** I suggest yes (clash 4).
 9. **How much may it cost?** The prompt suggests at most 1 ms a picture. That holds the look back most. I suggest up to 3 ms on computers in Voxel, as long as it stays at 60 pictures a second on the M3; nothing more on phones.
 
-Questions about the threads and diamonds (who gets them) and the jump (how much higher and farther) come with their steps.
+The threads and diamonds went to those this plan suggested (step 3). Questions about the jump (how much higher and farther) come with its step.
 
 ## Notes for the uphill jump
 

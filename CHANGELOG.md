@@ -6,6 +6,9 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 
 ### 1 January 2027
 
+- Low land no longer stops you. Jump into it (Space in third and first person) and you go over it, sliding on above it when the jump alone is too short. In the views from above, keep pushing into it for a moment. High land, cliffs, houses and the map's edge stop you as before.
+- Flying leaves traces in Voxel: thin threads of air behind Falcon EX's gauntlets in Falcon Dive, behind Falcon EX, Pixie and the flying bicycle in Relax when they turn, and a chain of bright diamonds behind Falcon EX's boosts and the Zoom Wheel. On phones only the diamonds.
+- Explore mode: Falcon EX's Shift is now one red boost, and gold only in Berserk. The words on the screen for it are gone.
 - Stage 2 has a new land in Voxel: cliffs of grey rock in layers, loose stones and boulders at their foot, pine needles and moss on the ground, and woods with old and young firs, ferns and fallen logs. Pixel 3D and Classic 2D have new ground colours there. "New land" in Settings brings the old look back.
 - Stage 2 has a new river, air and light in Voxel: turquoise at the edge and deep blue in the middle, with foam, ripples, the sky in the water and glitter under the sun. Mist lies on the river in the morning and evening. Behind it stand far mountains of cut rock and snow that glow in the evening. On phones and in Pixel 3D the river has the new colours.
 - After you sleep, the sun, the sky and the light glide to the new hour in about five seconds, on every stage.
@@ -33,7 +36,7 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 - Falcon EX and Pixie in explore mode, after your first tries:
   - They go where the cursor points. In third person look up to climb with Falcon EX, look down to come to the ground. Pixie only glides down, never up. Seen from above, W goes to the cursor.
   - Nobody needs a land button: they land by themselves, softly from a low flight and like a hero from high up. They can also fly much higher.
-  - Falcon EX's Shift boosts four times: green, blue, red, gold. Berserk has the ultra boost, and everything rushes past in a blur, for Pixie's ultra run too.
+  - Falcon EX's Shift boosts, faster the longer you hold it. Berserk has the ultra boost, and everything rushes past in a blur, for Pixie's ultra run too.
   - Pixie's doors: press C and time slows down. One door is where she is, the other stands where you look. C again and she goes through, and both are gone. Doors that open by themselves are simply there.
   - Turning berserk and calming down happen on the ground. The first time shows a five-second film with thunder.
   - They are smaller, near the size of C1 and C2, walk and run with more weight, and jump higher. Each has a crosshair, and the keys stay on the screen while you play. The whirlwinds and rushing air of berserk are gone.

@@ -33,6 +33,7 @@ import {camForeground} from './camera.js';
 import {LITE} from './joined.js';
 import {createRiders} from './riders.js';
 import {createFires,FLU,standMove} from './fires.js';
+import {createFlight} from './flight.js';
 import {createPieces} from './pieces.js';
 import {createPerks} from './perks.js';
 import {setArsenal,arsenal} from './weapons.js';
@@ -81,7 +82,7 @@ export function createWorld(canvas){
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=BasicShadowMap;
   const scene=new Scene(),cam=new Camera();cam.matrixAutoUpdate=false;cam.matrixWorldAutoUpdate=false;
   const cardMk=createCardMaker(renderer);CARD.make=(b,n)=>cardMk.make(b,n);const drawn={calls:0,tris:0};
-  const fires=createFires(scene),pieces=createPieces(scene),perks=createPerks(scene),post=createPost(renderer),bake=createBake(renderer),light=createLighting(scene),cards=createCards(scene),vfx=createVfx(scene),combat=createCombat(scene,vfx),sky=createSky(scene);let lastT=null,lowN=0;
+  const fires=createFires(scene),flight=createFlight(scene),pieces=createPieces(scene),perks=createPerks(scene),post=createPost(renderer),bake=createBake(renderer),light=createLighting(scene),cards=createCards(scene),vfx=createVfx(scene),combat=createCombat(scene,vfx),sky=createSky(scene);let lastT=null,lowN=0;
   // ground decals (the 2D layer drawn under actors): a plane over the view, just above the ground
   const underCanvas=document.createElement('canvas');underCanvas.width=underCanvas.height=4;
   const underTex=new CanvasTexture(underCanvas);underTex.minFilter=underTex.magFilter=NearestFilter;underTex.colorSpace=NoColorSpace;underTex.flipY=false;underTex.generateMipmaps=false;
@@ -152,7 +153,7 @@ export function createWorld(canvas){
       clear.set(st.edge);
       water=buildWater(st,theme,1.2);if(water)scene.add(water);else water=null;
       NV=vlyOf(st,theme);if(near){near.dispose();near=null}if(NV){near=vlyNear(st);post.uniforms.mistT.value=near;post.uniforms.mistS.value.set(near.userData.w,near.userData.h);const g=new Color(theme.gnd).lerp(new Color(NV.moss),.55);NV.greenL=[g.r,g.g,g.b]}else post.uniforms.mistT.value=null;
-      vfx.setWeather(theme.weather);fires.set(st);pieces.set(st);
+      vfx.setWeather(theme.weather);flight.clear();fires.set(st);pieces.set(st);
       const u=post.uniforms;u.grade.value.set(...theme.grade);u.lift.value.set(...theme.lift);u.sat.value=theme.sat;u.ink.value.set(...tc.set(theme.ink).toArray());
       post.setLut(themeWeights(theme));fgTint(theme);showVox();
       return theme;
@@ -170,7 +171,7 @@ export function createWorld(canvas){
     /* the clay cast of explore mode (three/clay-cast.js) stands among the bodies; null takes it away */
     cast:o=>{if(o)heroRoot.add(o);else for(const c of heroRoot.children.filter(c=>c.name==='clay-cast'))heroRoot.remove(c)},
     /* the owner's flames and lamp posts (fires.js): where their files are; told once per layer */
-    fires:a=>fires.load(a),fireInfo:()=>fires.info(),
+    fires:a=>fires.load(a),fireInfo:()=>fires.info(),flightInfo:()=>flight.info(),
     /* the owner's furniture, plants, rocks and insects (pieces.js): where their files are, told once per layer; roomReady: those of the house are all there */
     /* the owner's weapons (weapons.js): where their files are and whose they are; tip: where a point of somebody's weapon was in the last picture */
     arsenal:a=>setArsenal(a),arsenalInfo:()=>arsenal(),tip:(uid,name)=>heroes.tip(uid,name),body:uid=>heroes.body(uid),dropSmooth:()=>heroes.dropSmooth(),
@@ -243,6 +244,8 @@ export function createWorld(canvas){
       riders.update(iso?f.riders:null);const own=pieces.update(f,{on:iso,light:voxLight,land:vox,ground:(x,y)=>GROUND.stand(x,y),tone:GROUND.tone,top:!(C&&C.tp>.5),see:C&&C.tp>.5?null:C?(x,y)=>camInView(C,x,y,240*f.s):(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,240)});
       perks.update(f,{on:iso,stand:(x,y)=>GROUND.stand(x,y),R:C?C.R0:ISO_R});
       fires.update(f,{on:iso,light:voxLight,own,see:C?(x,y)=>camInView(C,x,y,150*f.s):(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,150),R:C?C.R0:ISO_R,U:C?C.V:BILL_V,eye:C&&C.tp>.5?C.E:null});
+      /* threads of air and jets (flight.js). From above, where the picture has no eye, the side it looks from is enough */
+      {const R=C?C.R0:ISO_R,U=C?C.V:BILL_V;flight.update(f.air,f.time||0,C&&C.E?C.E:[f.cx+(R[1]*U[2])*-1e5,f.cy+R[0]*U[2]*1e5,(R[0]*U[1]-R[1]*U[0])*1e5],{on:iso,threads:!voxLight&&!(f.cut||{}).vmid,night:f.night||0,still:!!f.reduced})}
       if(iso){LIFE.off=!!f.still;heroes.update(f.heroes||[],f.time||0,C&&C.tp>.5?{x:C.E[0],y:C.E[1],r:LOD_HEAD*zk,far:LOD_BODY*zk}:null);heroes.xray(f.xray!==false);fires.rings(f.rings||[],f.time||0,!!f.reduced);dyn.update(f.blocks||[]);VX_FADE.on.value=f.fade===false?0:1;PLANT_THIN.on.value=f.pfade?1:0;if(C){VX_FADE.se.value=Math.sin(C.th);VX_FADE.ce.value=Math.cos(C.th);VX_FADE.fr.value.set(C.R0[0],C.R0[1]);VX_FADE.fu.value.set(C.FU[0],C.FU[1]);VX_FADE.back.value=C.back||1e5;ROOM_THIN.on.value=f.rfade?1:0;ROOM_THIN.back.value=VX_FADE.back.value+ROOM_THIN.near;ROOM_THIN.hz.value=ROOM_THIN.low;ROOM_THIN.cut.value.set(...(C.cut||NO_CUT));VX_FADE.tp.value=C.tp>.5?1:0;VX_FADE.cone.value=C.fx?C.W/2/C.fx*.36:.3;if(C.persp&&C.E)VX_FADE.eye.value.set(C.E[0],C.E[1],C.E[2],1);else VX_FADE.eye.value.set(0,.55,.83,0)}else VX_FADE.eye.value.set(0,.55,.83,0);if(f.hero){VX_FADE.hero.value.set(f.hero.x,f.hero.y);VX_FADE.hz.value=Math.max(0,GROUND.stand(f.hero.x,f.hero.y))}else VX_FADE.hero.value.set(-1e6,-1e6);
         // the cave behind the waterfall (waterfall.js): in the views from above its roof opens while the hero is inside (weather.js FADE)
         {const R=vox&&vox.userData.caveRect,h=f.hero,O=VX_FADE.caveOn;if(R){VX_FADE.cave.value.set(R[0],R[1],R[2],R[3]);const want=h&&!(C&&C.tp>.5)&&h.x>R[0]&&h.x<R[2]&&h.y>R[1]&&h.y<R[3]+12?1:0;O.value+=(want-O.value)*Math.min(1,dt*5);if(Math.abs(want-O.value)<.01)O.value=want}else{VX_FADE.cave.value.set(0,0,-1,-1);O.value=0}}}
@@ -268,6 +271,6 @@ export function createWorld(canvas){
     },
     air:()=>vfx.air(),
     stats:()=>Object.assign(vfx.counts(),{far:heroes.farInfo(),draw:{calls:drawn.calls,tris:drawn.tris,budget:BUDGET}}),
-    dispose(){fires.dispose();pieces.dispose();perks.dispose();CARD.make=null;cardMk.dispose();bake.dispose();sky.dispose();fgBox.dispose();fgLeaf.dispose();fgLeaf2.dispose();fgLeaf3.dispose();fgGrass.dispose();fgGrass2.dispose();fgStem.dispose();for(const o of [water,vox])if(o)o.userData.dispose();heroes.dispose();dyn.dispose();riders.dispose();vfx.dispose();combat.dispose();post.dispose();light.dispose();cards.dispose();underGeo.dispose();underMat.dispose();underTex.dispose();renderer.dispose()}
+    dispose(){fires.dispose();flight.dispose();pieces.dispose();perks.dispose();CARD.make=null;cardMk.dispose();bake.dispose();sky.dispose();fgBox.dispose();fgLeaf.dispose();fgLeaf2.dispose();fgLeaf3.dispose();fgGrass.dispose();fgGrass2.dispose();fgStem.dispose();for(const o of [water,vox])if(o)o.userData.dispose();heroes.dispose();dyn.dispose();riders.dispose();vfx.dispose();combat.dispose();post.dispose();light.dispose();cards.dispose();underGeo.dispose();underMat.dispose();underTex.dispose();renderer.dispose()}
   };
 }

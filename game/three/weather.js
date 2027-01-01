@@ -38,7 +38,7 @@ vec2 gustAt(vec2 p){float n=texture2D(uGustT,(p-uGust.xy)/${GUST.big.toFixed(1)}
 /* The height of the land (three/land.js sets it when the landscape is built; flat until then). z: the ground itself;
    stand: where a body's feet go (a bridge's deck, the water's surface, else the ground); water: the water's surface;
    wet: a water tile (where the rules make you wade). */
-export const GROUND={z:()=>0,stand:()=>0,tone:null,water:0,wet:()=>false,ceil:null};
+export const GROUND={z:()=>0,stand:()=>0,top:()=>0,tone:null,water:0,wet:()=>false,ceil:null};
 /* Voxel view: whatever stands between the camera and the hero thins out, so the hero is never hidden.
    hero: the local player's feet; on: 0 turns it off (DAYRIM_GFX.wallFade=false) */
 /* fr, fu: the camera's right and forward along the ground (third person turns them); back: how far behind the hero the camera

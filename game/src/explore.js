@@ -5,11 +5,10 @@
    How it works: while a hero is played, G.p is the hero's place and R.ex.c1 is C1's; exAs lends G.p to C1 for everything that is about him. The rules below (exRules) say where the hero
    is and how fast; three/clay-cast.js shows him, and tells where he is while a move of his own lifts him or a door takes her (exTick). All lengths in units, 54 a metre. ---- */
 const EX_K={near:170,see:520,/* quick taps of C: seconds between two, and how many make a berserk */gap:.5,taps:10,ceil:1200,floor:78,/* the bodies against the owner's models: near C1's own height (owner 2027-01-01) */size:.78,/* from this high a landing is a hero's; softer below */hero:260,/* the picture slows to this while Pixie chooses where her second door stands, for so many seconds at most */slow:.16,aim:7,edge:48,edgeAir:230,
-  falcon:{run:189,fast:378,fly:300,/* the four boosts of Shift, one after another, and the ultra boost of a berserk */boost:[620,740,860,980],every:1.25,turbo:1350,glide:240,up:230,down:250,sink:26,/* how high a take-off goes by itself */first:300,turn:3.4,acc:1.7},
+  falcon:{run:189,fast:378,fly:300,/* Shift: one red boost that grows in four steps for as long as it is held, and the ultra boost of a berserk */boost:[620,740,860,980],every:1.25,turbo:1350,glide:240,up:230,down:250,sink:26,/* how high a take-off goes by itself */first:300,turn:3.4,acc:1.7},
   pixie:{run:150,fast:300,zrun:300,ultra:660,glide:225,drift:120,sink:46,down:150,turn:4.2,acc:3.1,/* doors that open by themselves: seconds between two, how far ahead, how much higher */auto:2.3,ahead:330,rise:324,utime:1.7,uahead:470,/* the one she chooses a place for: nearest, farthest, and high up */near:130,far:900,high:330},
   /* how much the picture shakes at each move; hold: as long as it lasts */
   shake:{TakeOff:3,Boost:3,TurboStart:5,HeroLanding:5,Land:2,WindPunch:4,ToBerserk:7,MaxStorm:6,FromBerserk:3,Splat:4,KnifeSpin:2,HeelKick:3,BrokenMirror:4,MirrorCopy:3,ShatteredReflection:5,ShatteredDimension:6,BladeThrow:4,BladeAppear:4,UltraStart:4,DoorIn:2,DoorHop:2,DoorGlide:2,OutJump:2.5,OutGlide:2},hold:{MaxStorm:1,ShatteredDimension:1,ToBerserk:1},rest:2.5,again:9};
-const EX_BOOST=[['green','Green boost','#6fe08a'],['blue','Blue boost','#6fb4ff'],['red','Red boost','#ff6f61'],['gold','Gold boost','#ffd257']];
 const EX_N={falcon:'Falcon EX',pixie:'Pixie'},EX_DUO=['FightFist','FightHeads','FightDoors','Friends','DoorTrip','Envy'];
 const EX={cast:null,wait:null,layer:null,z:0,wind:null,win:null,bar:'',hint:0,cheer:-9,out:{},bad:false};
 const exOf=()=>G&&G.relax&&G.relax.ex||null,exHero=()=>{const x=exOf();return x&&EX_N[x.k]?x:null},exPlays=()=>{const x=exOf();return!!x&&x.k==='duo'};
@@ -155,8 +154,8 @@ function exTop(x,vz){x.top=x.vz>=0&&vz>=0?x.z:Math.max(x.top,x.z)}
 function exFalcon(x,p,dt,I,on,still,K,c){let want;x.turbo=false;x.glide=false;if(x.goAt&&exNow()>x.goAt){x.goAt=0;if(!x.air&&!still&&!x.want)exOff2(x,c)}
   if(!x.air){want=on&&!still?(I.fast?K.fast:K.run)*(wetAt(p.x,p.y)?.6:1):0;if(I.up&&!x.upWas&&!still&&!x.want)exOff2(x,c);x.upWas=!!I.up;/* he gathers speed and brakes with his weight */x.v+=(want-x.v)*(1-Math.exp(-dt*(want>x.v?2.9:on?4:5.5)));if(x.v<3&&!want)x.v=0;if(!x.lift){x.z=0;x.vz=0}x.bt=0;x.bs=-1;return}
   x.upWas=!!I.up;const back=on&&Math.abs(wrapA(x.wish-x.a))>2.4,zoom=on&&I.fast;x.turbo=zoom&&x.zerk;
-  if(zoom&&!x.zerk){/* green, blue, red, gold: one boost after another for as long as he holds it */x.bt+=dt;const n=Math.min(3,Math.floor(x.bt/K.every));if(n!==x.bs&&x.v>K.fly*.6){x.bs=n;c.trail(EX_BOOST[n][0]);if(n)c.act('falcon','Boost',true);exWord(EX_BOOST[n][1],EX_BOOST[n][2])}}else if(!zoom){x.bt=0;x.bs=-1}
-  if(x.turbo&&!x.was)exWord('Ultra boost','#ffd257');x.was=x.turbo;
+  if(zoom&&!x.zerk){/* one red boost; its speed still grows while he holds it. Gold is for the ultra boost; no words on the screen for either (owner 2027-01-01) */x.bt+=dt;const n=Math.min(3,Math.floor(x.bt/K.every));if(n!==x.bs&&x.v>K.fly*.6){if(x.bs<0){c.trail('red');c.act('falcon','Boost',true)}x.bs=n}}else if(!zoom){x.bt=0;x.bs=-1}
+  x.was=x.turbo;
   want=still||x.want?0:x.turbo?K.turbo:zoom?K.boost[Math.max(0,x.bs)]:on?K.fly*(back?.5:1):x.v>90?K.glide:0;x.glide=!on&&!x.want&&x.v>90;
   // let go and he glides on, sinking a little and slowing down until he hangs in the air
   if(x.glide){x.hold+=dt;want=K.glide*Math.max(0,1-x.hold/9)}else x.hold=0;x.v+=(want-x.v)*(1-Math.exp(-dt*(want>x.v?K.acc:x.want?2.6:1.1)));if(x.v<4)x.v=0;if(x.want&&x.goal>12&&x.v<160)x.v=160;
@@ -213,7 +212,7 @@ function exHud(dt){if(G.mode==='title')return;const H1=exHero();if(H1)exSmear();
   if(EX.film)exFilmDraw()}
 /* what the keys do, for as long as somebody plays one of them (owner 2027-01-01): [key, what] */
 function exHelp(){const e=$('exhelp');if(!e)return;const x=exHero(),on=x&&G.mode==='play'&&!EX.film&&!exWinOn()&&!RXV.open&&!relaxCine(),q=touchMode,f=x&&x.k==='falcon',up=x&&(x.air||!f&&x.z>8);let L=[];if(on)L=x.aim?[[q?'Drag':'Mouse',q&&!tpWant()?'':'Where the door stands'],[q?'Jump':'Space','Higher'],[q?'Door':'C','Go through']]:
-  f?up?[[q?'Stick':'W',tpWant()?'Fly where you look':q?'Fly':'Fly to the cursor'],[q?'Fast':'Shift',x.zerk?'Ultra boost':'Boost: green, blue, red, gold'],[q?'Up':'Space','Higher'],[q?'Down':'X','Lower. He lands by himself'],[q?'Punch':'Click','Wind punch'],[q?(x.zerk?'Storm':'Spin'):'Right click',x.zerk?'Falcon storm':'Spin']]:
+  f?up?[[q?'Stick':'W',tpWant()?'Fly where you look':q?'Fly':'Fly to the cursor'],[q?'Fast':'Shift',x.zerk?'Ultra boost':'Boost'],[q?'Up':'Space','Higher'],[q?'Down':'X','Lower. He lands by himself'],[q?'Punch':'Click','Wind punch'],[q?(x.zerk?'Storm':'Spin'):'Right click',x.zerk?'Falcon storm':'Spin']]:
       [[q?'Stick':'W A S D','Walk'],[q?'Fast':'Shift','Run'],[q?'Up, Fly':'Space, C','Take off'],[q?'Punch':'Click','Wind punch'],[q?(x.zerk?'Storm':'Spin'):'Right click',x.zerk?'Falcon storm':'Spin']]:
     up?[[q?'Stick':'W',tpWant()?'Glide where you look. Doors open by themselves':'Glide. Doors open by themselves'],[q?'Drag down':'X',q?'To the land':'Lower'],[q?'Door':'C','Two doors, where you choose']]:
       [[q?'Stick':'W A S D','Walk'],[q?'Fast':'Shift',x.zerk?'Ultra run':'Run'],[q?'Jump':'Space','Jump'],[q?'Door':'C','Two doors, where you choose'],[q?(x.zerk?'Blade':'Attack'):'Click',x.zerk?'Throw her blade':'Attack'],[q?(x.zerk?'Shatter':'Mirror'):'Right click',x.zerk?'Shattered dimension':'Broken mirror']];
