@@ -105,7 +105,7 @@ See [Combat depth review](docs/COMBAT_DEPTH_REVIEW.md) for C-01–C-16 findings 
 
 Nothing here is promised, and the owner sets priorities.
 
-- **Landscape** (Z-354, [docs/LANDSCAPE_PLAN.md](docs/LANDSCAPE_PLAN.md)): step 1 of 7, Stage 2's land and plants, is on the branch `rich-landscape`. Step 2, water, air and light on Stage 2, is built and waits for the owner's yes; then Stage 2's two title pictures and steps 3 to 7.
+- **Landscape** (Z-354, [docs/LANDSCAPE_PLAN.md](docs/LANDSCAPE_PLAN.md)): step 1 of 7, Stage 2's land and plants, is on the branch `rich-landscape`. Step 2, water, air and light on Stage 2, and Stage 2's two title pictures are there too. Left: steps 3 to 7.
 - **Explore mode's 18 fixes** (Z-350): on `dev` since 2027-01-01. Left: a real phone, a listen to the sounds, and the owner's word on the choices listed in the newest snapshot of docs/TASKS.md.
 - **Clay mode** (Z-345 to Z-349): on `dev` since 2027-01-01, on the owner's word. Left: a real phone, a listen to the sounds. Pixie's numbers in clay are 10 s for a copied trick (nothing uses it yet) and 2.5 s for the stun; matches keep 20 s (`JESTER.keep`).
 - **Z-344, fix later** ([docs/FIX_LATER.md](docs/FIX_LATER.md)): all 3 steps are built: attack blocks and Falcon EX's older rules, new faces on the hero selection, and the live round face in the game and the T menu. All are on `dev` since 2027-01-01, on the owner's word. The live face is `smRound(p)` in `game/src/smooth.js`, painted by `face()` of `createSmoothPainter` in `game/three/fighter.js`; `smStill(n)` is the finished picture it falls back to, and `null` means the old one.
