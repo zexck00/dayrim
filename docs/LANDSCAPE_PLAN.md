@@ -1,6 +1,6 @@
 # Landscape plan: a richer land, water and sky (Z-354)
 
-Written 2027-01-01 from the owner's prompt, after reading the code and measuring. Rewritten the same day: the first version said too much was "already there" and too little about what changes on the screen. **The owner agreed to all nine suggestions on 2027-01-01. Step 1 is on the branch `rich-landscape` ([pictures](landscape-step1-a.jpg)), step 2 too** ([pictures](landscape-step2-a.jpg)). **Step 3 too** ([pictures](landscape-step3.jpg)).
+Written 2027-01-01 from the owner's prompt, after reading the code and measuring. Rewritten the same day: the first version said too much was "already there" and too little about what changes on the screen. **The owner agreed to all nine suggestions on 2027-01-01. All seven steps are on `dev` since 2027-01-02. Step 1 is there ([pictures](landscape-step1-a.jpg)), step 2 too** ([pictures](landscape-step2-a.jpg)). **Step 3 too** ([pictures](landscape-step3.jpg)).
 
 ## The goal
 
