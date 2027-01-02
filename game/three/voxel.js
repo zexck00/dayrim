@@ -3,6 +3,7 @@
    World axes as everywhere: x east, y south, z up, one unit = one 2D pixel. */
 import {FLU,RF,flameMesh,flameBunch} from './fires.js';
 import {createRealFires,bodyFires,farEye} from './realfires.js';
+import {smoothFires} from './smoothfires.js';
 import {Euler,Quaternion,BoxGeometry,Group,Box3,InstancedMesh,BufferGeometry,BufferAttribute,IcosahedronGeometry,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Mesh,PlaneGeometry,CanvasTexture,NearestFilter,NoColorSpace,Vector2,Vector3,Matrix4,
   WebGLRenderer,Scene,Camera,DirectionalLight,HemisphereLight,PointLight,ColorManagement,LinearSRGBColorSpace,BasicShadowMap,
   GreaterDepth,CustomBlending,AddEquation,SrcAlphaFactor,OneMinusSrcAlphaFactor,ZeroFactor,OneFactor} from '../vendor/three.module.js';
@@ -865,7 +866,7 @@ export function createPreview(){
         if(fx.core&&list[0]){const f=list[0].face||0,hx=Math.cos(f)*22,hy=Math.sin(f)*22,hz=PV_DAIS+38,R=3+9*fx.core.k+Math.sin(t*18)*1.2,cc=fx.core.col;
           L.push(hx,hy,hz-R*.3,R*.6,0xffffff,1);L.push(hx,hy,hz-R*.5,R,cc,1);
           for(let j=0;j<8;j++){const v=(t*3+j/8)%1,a=j*2.1+t,d=34*(1-v)+5;L.push(hx+Math.cos(a)*d,hy+Math.sin(a)*d,hz+(1-v)*8*Math.sin(j),1.4+v,cc,1)}}}
-      dyn.update(L);{const on=!!o.real&&!pl&&realUrls&&real.ok('medium',true);real.update(on?torches.map((p,i)=>({id:'t'+i,kind:'medium',x:p.position.x,y:PV_WALL+23,up:PV_TZ+3,high:24,near:.2})).concat(bodyFires(heroes.shown(),t,null,!!o.still)):null,t,PV_EYE,{lite:true});if(on)fires.forEach(f=>{f.visible=false})}
+      dyn.update(L);{const em=o.real&&realUrls?smoothFires(heroes.shown(),t,null,true):[],on=!!o.real&&(!pl||em.length>0)&&realUrls&&real.ok('medium',true);/* in the line-up only what burns on Ember, who has no other flames */real.update(on&&pl?em:on?torches.map((p,i)=>({id:'t'+i,kind:'medium',x:p.position.x,y:PV_WALL+23,up:PV_TZ+3,high:24,near:.2})).concat(bodyFires(heroes.shown(),t,null,!!o.still)):null,t,PV_EYE,{lite:true});if(on)fires.forEach(f=>{f.visible=false})}
       renderer.setRenderTarget(null);renderer.setClearColor(pl?o.back===undefined?0xb8c4d0:o.back:0x120c08,o.clear?0:1);renderer.clear();
       const off=[];if(o.face)for(const M of heroes.shown())for(const a of [M.armL,M.armR])if(a)a.traverse(q=>{if(q.userData.flame&&q.visible){q.visible=false;off.push(q)}});
       renderer.render(scene,cam);for(const q of off)q.visible=true;

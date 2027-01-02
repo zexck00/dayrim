@@ -10,6 +10,7 @@ import {markChar,setFoe,LITE} from './joined.js';
 import {LEVELS,dress} from './levels.js';
 import {arm} from './weapons.js';
 import {BAKE_LIGHT} from './cards.js';
+import {burnsOf} from './smoothfires.js';
 import {setWeapon,setOff,setAlpha,darken,footZ,jumpZ,poseDomeFlash,XRAY_MAT} from './voxel.js';
 
 /* U: units a metre at full size. FULL: the size of a hero. LIT: its own light. HIP: how high a block body's seat is over its feet, for which the game's seats are made */
@@ -42,7 +43,7 @@ const GUNS=new Set(['shoot','bow']);
 /* one body. flat: for the pictures of Classic 2D and Pixel 3D */
 export function smoothBody(id,flat){const f=SET.make(id,{small:true,mirror:true,hide:flat?/^shard/:undefined}),root=new Group(),tip=new Group(),turn=new Group(),up=new Group();turn.rotation.z=Math.PI/2;up.rotation.x=Math.PI/2;f.root.scale.setScalar(1/K1);
   up.add(f.root);turn.add(up);tip.add(turn);root.add(tip);const M={root,tip,f,smooth:id,flat:!!flat,chr:!flat,xrs:[],mats:new Map(),vmats:[],now:{},hn:0,hitWas:0,armR:mount('blade'),gun:mount('gun'),armL:mount('left')};
-  M.blade=M.armR;f.hand.add(M.blade);f.barrel.add(M.gun);if(f.arms[0])f.arms[0].add(M.armL);M.dispose=()=>{setWeapon(M,'none',undefined,null);setOff(M,null);if(M.gleam)M.gleam.material.dispose();f.free()};sized(M);return M}
+  M.blade=M.armR;f.hand.add(M.blade);f.barrel.add(M.gun);if(f.arms[0])f.arms[0].add(M.armL);M.dispose=()=>{if(M.burning){M.burning.burn.dispose();M.burning=null}setWeapon(M,'none',undefined,null);setOff(M,null);if(M.gleam)M.gleam.material.dispose();f.free()};sized(M);return M}
 /* after a change of size: shadow, drawing order and the gold copy that shows through scenery */
 function sized(M){for(const k in M.f.bodies){const m=M.f.bodies[k].mesh;if(m.userData.done)continue;m.userData.done=1;m.castShadow=true;m.renderOrder=10;m.frustumCulled=!M.flat;M.foe=undefined;if(M.flat)m.material.userData.mark={value:1};
     else{const x=new SkinnedMesh(m.geometry,XRAY_MAT);x.bind(m.skeleton,new Matrix4());x.boundingSphere=m.boundingSphere;x.renderOrder=5;x.userData.xr=1;x.visible=false;m.add(x);M.xrs.push(x);M.xron=undefined}}}
@@ -60,8 +61,8 @@ function looks(M,h,fade){const l=M.now.hold==='own'&&h.wl>0&&LEVELS[h.wl],f=h.hi
 /* lying: the game's own tipping over (0 to 1), on the back, its middle where it stood */
 const lay=(M,h)=>{const k=h.sm.now.lies||0;M.tip.rotation.y=-k*Math.PI/2;M.tip.position.set(k*24,0,k*7)};
 
-/* how high a leap inside a move goes, in metres: a cartwheel, a flip, the shot in the air. The jump of the game itself is lifted by the game */
-export function leap(f){const a=f.act&&!f.act.over?f.act:f.rising?{clip:f.info.getUp,t:f.rising.t}:null,m=a&&f.info.moves[a.clip];if(!m||!m.rise||!m.air||m.air[1]<=a.t||a.t<=m.air[0])return 0;const k=(a.t-m.air[0])/(m.air[1]-m.air[0]);return 4*m.rise*k*(1-k)}
+/* how high a leap inside a move goes, in metres: a cartwheel, a flip, the shot in the air. The jump of the game itself is lifted by the game. Ember hangs over the ground while Inferno burns: only the picture does */
+export function leap(f){const H=f.act&&!f.act.over&&f.info.berserk?.beats?.[f.act.clip];if(H&&H.hover){const s=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},t=f.act.t;return H.hover*s((t-H.burns[0]+.16)/.24)*(1-s((t-H.burns[1]+.1)/.24))}const a=f.act&&!f.act.over?f.act:f.rising?{clip:f.info.getUp,t:f.rising.t}:null,m=a&&f.info.moves[a.clip];if(!m||!m.rise||!m.air||m.air[1]<=a.t||a.t<=m.air[0])return 0;const k=(a.t-m.air[0])/(m.air[1]-m.air[0]);return 4*m.rise*k*(1-k)}
 /* the soft light round Selene's ghost in berserk, in Voxel only (owner 2027-01-02): a ball that adds its colour, full where the eye looks through its middle and nothing at its rim, and only its far half, so it stands behind the ghost and never over its face. The eye is
    worked out from the camera's own matrices, so it is right from above and in third person. It comes and goes with the ghost's size */
 const GLEAM={col:[.48,.17,1],k:.62,r:1.3,beat:.05};let ball=null;
@@ -72,7 +73,7 @@ function gleam(M,t,fade){const g=M.f.info.berserk?.ghost,b=g&&M.f.body.bones,on=
   M.root.updateMatrixWorld(true);const w=new Vector3().setFromMatrixColumn(b[g.size].matrixWorld,0).length(),k=Math.min(1,w/(U*M.root.scale.x/FULL));if(!M.gleam){const m=M.gleam=new Mesh(ball=ball||new SphereGeometry(1,20,14),gleamMat());m.renderOrder=11;m.castShadow=false;m.userData.nomark=1;M.root.add(m)}
   const m=M.gleam;m.visible=k>.06;m.position.setFromMatrixPosition(b[g.size].matrixWorld);M.root.worldToLocal(m.position);m.scale.setScalar(GLEAM.r*k*U/FULL*(1+GLEAM.beat*Math.sin(t*4)));m.material.uniforms.uK.value=GLEAM.k*k*M.f.form}
 /* the voxel world. from: the body whose afterimage this is; far: draw the small one */
-export function poseSmooth(M,h,t,from,far){const fade=h.ghost||((h.blink?.5:1)*(h.stealth?.3:1));small(M,!!(far||from||LITE.on||h.sm.small));
+export function poseSmooth(M,h,t,from,far){M.echo=!!from||!!h.of;const fade=h.ghost||((h.blink?.5:1)*(h.stealth?.3:1));small(M,!!(far||from||LITE.on||h.sm.small));
   if(from){M.f.form=from.f.form;M.f.pose.set(from.f.pose);M.f.write();M.now.hold=from.now.hold}else driveSmooth(M,h,t);
   const N=h.sm.now,sz=h.size||FULL,k=sz/FULL,I=M.f.info,seat=N.ride?I.seats.Ride:N.sit?I.seats.Sit:null,water=N.water?(N.moving?I.moves.Swim:I.moves.Tread).water*U*k:12;M.wet=M.wet===undefined||!N.water?water:M.wet+(water-M.wet)*.12;
   M.up=from?from.up||0:leap(M.f)*U*k;M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+M.up+footZ(h,M,t,N.water?M.wet:12)+jumpZ(h)-(h.rise!==undefined&&h.rise<1?(1-h.rise)*60:0)+(seat===null?0:(HIP-seat*U)*k*(N.sit?h.sit>0?h.sit:1:1)));
@@ -99,6 +100,8 @@ export function createSmoothPainter(px=2){ColorManagement.enabled=false;let wide
       if(M.wpnG&&M.foeW!==M.wpnG){M.foeW=M.wpnG;M.root.traverse(o=>{if(o.isMesh)(o.material.userData.mark||(o.material.userData.mark={})).value=1})}
       plane.constant=cut>0?-cut:1e4;for(const q of pool.values())q.root.visible=q===M;if(!M.root.parent)scene.add(M.root);M.seen=t;frame(M.f.reach[0]>4?WIDE:BOX);r.render(scene,cam);
       if(t<swept||t-swept>5){swept=t;for(const [n,q] of pool)if(!(t-q.seen<5)){free(q);pool.delete(n)}}return canvas},
+    /* what burns on the body of that key (Ember), in the last picture of it: {x,y: the foot in the picture, h, power, back: behind the body, rage}. few: that many wisps in the hair */
+    fires(key,t,few=26){const M=pool.get(key);return M&&M.f.fires?burnsOf(M,t,few).map(q=>({x:B.x+q.x,y:B.y+q.y-q.up,h:q.high,power:q.power,back:q.y<-2,rage:M.f.form>.22,n:q.n})):[]},
     /* the head from the front, for the round picture (src/smooth.js): v.up how high over its bone the middle is and v.tall how much is seen, in metres, v.tilt from how far above.
        The picture follows the head slowly, so breathing and flinching show. It uses the whole canvas and a body of its own */
     face(h,t,v){if(F&&F.smooth!==h.sm.id){free(F);F=null}if(!F){F=smoothBody(h.sm.id,true);small(F,false)}const dt=Math.max(0,Math.min(.1,t-(F.lt??t))),first=F.lt===undefined;driveSmooth(F,h,t);frame(BOX);
