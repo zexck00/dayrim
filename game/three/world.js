@@ -179,7 +179,7 @@ export function createWorld(canvas){
     /* the clay cast of explore mode (three/clay-cast.js) stands among the bodies; null takes it away */
     cast:o=>{if(o)heroRoot.add(o);else for(const c of heroRoot.children.filter(c=>c.name==='clay-cast'))heroRoot.remove(c)},
     /* the owner's flames and lamp posts (fires.js): where their files are; told once per layer */
-    fires:a=>{fires.load(a);real.load(a.real)},realWant:(k,l)=>real.want(k,l),realInfo:()=>real.info(),realLook:()=>REAL,fireInfo:()=>fires.info(),flightInfo:()=>flight.info(),
+    fires:a=>{fires.load(a);real.load(a.real)},realWant:(k,l)=>real.want(k,l),realOk:k=>real.ok(k),realInfo:()=>real.info(),realLook:()=>REAL,fireInfo:()=>fires.info(),flightInfo:()=>flight.info(),
     /* the owner's furniture, plants, rocks and insects (pieces.js): where their files are, told once per layer; roomReady: those of the house are all there */
     /* the owner's weapons (weapons.js): where their files are and whose they are; tip: where a point of somebody's weapon was in the last picture */
     arsenal:a=>setArsenal(a),arsenalInfo:()=>arsenal(),tip:(uid,name)=>heroes.tip(uid,name),body:uid=>heroes.body(uid),dropSmooth:()=>heroes.dropSmooth(),

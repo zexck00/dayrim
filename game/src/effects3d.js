@@ -32,12 +32,12 @@ let voxFxSaved=store.get('dayrim-voxfx')==='enhanced';
 const voxFx=()=>voxFxSaved&&!coarsePointer()?'enhanced':'standard';
 /* Z-354: the new rock, ground and woods of Voxel (three/rich.js; all ten stages since step 7: VLY_ST), on unless it is switched off in Settings. DAYRIM_GFX.vly={...} tries other values */
 const VLY_ST=new Set([1,2,3,4,5,6,7,8,9,10]);let newLand=store.get('dayrim-newland')!=='0';
-/* the owner's real fire (three/realfires.js, 2027-01-02). Step 1 of 5: only the test fire, with ?fire in the address; everything else burns as before */
+/* the owner's real fire (three/realfires.js, 2027-01-02). The places hand over their flames in three/; from here come the auras (vxAura) and the test fire, with ?fire in the address */
 let realFire=store.get('dayrim-realfire')!=='0';function setRealFire(on){realFire=!!on;store.set('dayrim-realfire',on?'1':'0')}
 const REAL_TEST={on:/[?&]fire\b/.test(location.search),w:null,at:null,high:40};
 /* one fire of a metre beside where the player is when the map begins, on open ground */
-function realFires(){if(!realFire)return null;if(!REAL_TEST.on||!G||!G.p||G.mode==='title')return[];const q=REAL_TEST,p=G.p;if(q.w!==G.w){if(W3.w!==G.w||!FX3.mod.GROUND)return [];const up=FX3.mod.GROUND.stand;q.w=G.w;q.at=null;let low=1e9;for(let i=0;i<64;i++){const a=i*.7854+.4,d=110+40*(i>>3),x=p.x+Math.cos(a)*d,y=p.y+Math.sin(a)*d;if(blocked(x,y,30)||wetAt(x,y))continue;/* the flattest of them */let k=d*.01;for(let j=0;j<8;j++)k+=Math.abs(up(x+Math.cos(j*.7854)*60,y+Math.sin(j*.7854)*60)-up(x,y));if(k<low){low=k;q.at={x,y}}}if(!q.at)q.at={x:p.x+60,y:p.y}}
-  return[{id:'test',kind:'medium',x:q.at.x,y:q.at.y,high:q.high,near:.2,colour:q.colour||'inferno'}]}
+function realFires(){if(!realFire)return null;if(!G||!G.p||G.mode==='title')return[];const A=vxAuras();if(!REAL_TEST.on)return A;const q=REAL_TEST,p=G.p;if(q.w!==G.w){if(W3.w!==G.w||!FX3.mod.GROUND)return A;const up=FX3.mod.GROUND.stand;q.w=G.w;q.at=null;let low=1e9;for(let i=0;i<64;i++){const a=i*.7854+.4,d=110+40*(i>>3),x=p.x+Math.cos(a)*d,y=p.y+Math.sin(a)*d;if(blocked(x,y,30)||wetAt(x,y))continue;/* the flattest of them */let k=d*.01;for(let j=0;j<8;j++)k+=Math.abs(up(x+Math.cos(j*.7854)*60,y+Math.sin(j*.7854)*60)-up(x,y));if(k<low){low=k;q.at={x,y}}}if(!q.at)q.at={x:p.x+60,y:p.y}}
+  return A.concat({id:'test',kind:'medium',x:q.at.x,y:q.at.y,high:q.high,near:.2,colour:q.colour||'inferno'})}
 function setNewLand(on){newLand=!!on;store.set('dayrim-newland',on?'1':'0');W3.w=null;W3.mk=0}
 function setVoxFx(v){voxFxSaved=v==='enhanced';store.set('dayrim-voxfx',voxFxSaved?'enhanced':'')}
 const hybridRays=()=>W3.opts.ray!==undefined?!!W3.opts.ray:voxFx()==='enhanced'&&!(VSV.on&&VX_SPD.noRay);
@@ -70,7 +70,7 @@ function vxFx(){if(!hybridRays())return null;const o=W3.opts.fx,key=voxQSaved+(o
 async function setFx3(on){
   FX3.enabled=on;fx3Button.textContent=gfxLabel();fx3Button.setAttribute('aria-pressed',String(on));
   if(!on){fx3Canvas.hidden=true;return}if(FX3.layer||FX3.loading)return;FX3.loading=true;
-  try{const mod=await import(new URL(THREE_WORLD_URL,document.baseURI).href);FX3.mod=mod;/* the owner's animal looks (tools/animal-editor.html) */mod.setBeastLooks(BEAST_LOOKS);FX3.layer=mod.createWorld(fx3Canvas);FX3.layer.setHD(tpHd());FX3.layer.setVoxel(false,vxLight());if(FX3.layer.fires){const u=f=>new URL(f,document.baseURI).href,q={};for(const k in FIRE_ART.posts)q[k]=u(FIRE_ART.posts[k]);FX3.layer.fires({sheet:u(FIRE_ART.flames),solid:u(FIRE_ART.solid),lamps:q,real:Object.fromEntries(Object.entries(FIRE_ART.real||{}).map(([k,f])=>[k,u(f)]))});if(realFire&&VX.on&&FX3.layer.realWant){FX3.layer.realWant('medium',vxLight());FX3.layer.realWant('small',vxLight())};if(FX3.layer.pieces){const p={};for(const k in PIECE_ART)p[k]=u(PIECE_ART[k]);FX3.layer.pieces(p)}if(FX3.layer.arsenal){const w={};for(const k in ARMORY.weapons||{})w[k]=u(ARMORY.weapons[k]);FX3.layer.arsenal({files:w,hold:ARMORY.hold||{},pick:ARMORY.pick||{}})}if(FX3.layer.perks){const k={};for(const id in PERK_ART){const a=PERK_ART[id];if(a.fx)k[id]={item:u(a.item),fx:u(a.fx),sec:PERKS.list[id].t}}FX3.layer.perks(k)}}FX3.failed=false;W3.w=null;W3.mk=0;/* a new layer has no scenery yet */W3.slow=W3.slowT=0}
+  try{const mod=await import(new URL(THREE_WORLD_URL,document.baseURI).href);FX3.mod=mod;/* the owner's animal looks (tools/animal-editor.html) */mod.setBeastLooks(BEAST_LOOKS);FX3.layer=mod.createWorld(fx3Canvas);FX3.layer.setHD(tpHd());FX3.layer.setVoxel(false,vxLight());if(FX3.layer.fires){const u=f=>new URL(f,document.baseURI).href,q={};for(const k in FIRE_ART.posts)q[k]=u(FIRE_ART.posts[k]);FX3.layer.fires({sheet:u(FIRE_ART.flames),solid:u(FIRE_ART.solid),lamps:q,real:Object.fromEntries(Object.entries(FIRE_ART.real||{}).map(([k,f])=>[k,u(f)]))});if(realFire&&VX.on&&FX3.layer.realWant){FX3.layer.realWant('medium',vxLight());FX3.layer.realWant('small',vxLight());FX3.layer.realWant('aura',vxLight())};if(FX3.layer.pieces){const p={};for(const k in PIECE_ART)p[k]=u(PIECE_ART[k]);FX3.layer.pieces(p)}if(FX3.layer.arsenal){const w={};for(const k in ARMORY.weapons||{})w[k]=u(ARMORY.weapons[k]);FX3.layer.arsenal({files:w,hold:ARMORY.hold||{},pick:ARMORY.pick||{}})}if(FX3.layer.perks){const k={};for(const id in PERK_ART){const a=PERK_ART[id];if(a.fx)k[id]={item:u(a.item),fx:u(a.fx),sec:PERKS.list[id].t}}FX3.layer.perks(k)}}FX3.failed=false;W3.w=null;W3.mk=0;/* a new layer has no scenery yet */W3.slow=W3.slowT=0}
   catch(e){console.warn('Pixel 3D unavailable',e);FX3.failed=true;FX3.enabled=false;fx3Button.textContent=gfxLabel();fx3Button.setAttribute('aria-pressed','false');fx3Canvas.hidden=true}
   finally{FX3.loading=false}
 }
@@ -176,7 +176,7 @@ function w3Light(n,tint,inView){
   if(G.stage===8)lanternLights().forEach(o=>lights.push({x:o.x,y:o.y,z:32,col:'#ffe09a',r:WARREN.light,i:1.1}));
   if(G.stage===8&&!overheat)G.props.forEach(o=>{if(o.kind==='terminal'&&inView(o))lights.push({x:o.x,y:o.y,z:28,col:o.done?'#b8f4ff':'#ff6078',r:95,i:o.done?.7:1})});
   G.shots.forEach(s=>{if(inView(s))lights.push({x:s.x,y:s.y,z:20+(s.zd?Math.max(0,povZ(s)-20):vxDrop(s)),col:'rgb('+(s.col||'255,200,120')+')',r:110,i:.3+.5*n})});
-  if(n>.2&&G.p)lights.push({x:G.p.x,y:G.p.y,z:40+(G.p.fz||0)+(G.p.lz||0)/* it rises with a jump: he jumped into it and his legs glowed */,col:'#aabce6',r:170,i:.4*n*(iso0?1-rf:1)});
+  if(n>.2&&G.p&&!exHero()/* clay Falcon EX and Pixie have none: it was a green circle on the grass round them (owner 2027-01-02) */)lights.push({x:G.p.x,y:G.p.y,z:40+(G.p.fz||0)+(G.p.lz||0)/* it rises with a jump: he jumped into it and his legs glowed */,col:'#aabce6',r:170,i:.4*n*(iso0?1-rf:1)});
   if(W3.f&&W3.f.iso)for(const p of G.players)if(p.bzk&&!(p.deadT>0)&&!(p.respawnT>0)&&inView(p))lights.push({x:p.x,y:p.y,z:7+(p.fz||0),col:bzOf(p)?bzOf(p).hue.light:'#58e070',r:120,i:(.3+.7*n)*(.5+.6*vxBeatOf(p))});// berserk (vxBerserk)
   {/* the torches in the shaft you are in */const p=G.p,w=!G.relax&&p&&p.fz<WATCH.h-20||p&&!p.fz?inTower(p):null;if(w){const z=(p.fz||0)+52,c=havenEvil()?'#ff8a4a':'#ffb060';lights.push({x:w.x,y:w.y,z,col:c,r:190,i:1.15,hall:1},{x:w.x,y:w.y,z:z+90,col:c,r:170,i:.6,hall:1})}}
   if(G.relax)relaxLights(lights);else if(n>.2&&G.safe){const S=G.safe,w=HAVEN.w/2,d=HAVEN.d/2,evil=havenEvil();
@@ -1274,8 +1274,20 @@ function vxChargeFx(p,face,c,sn){let m=VX_CHG.get(p);if(!m){m={chg:0,tier:0,burs
    It flares up with a strike, a charge, a cast or an ultimate and dies away in half a second; nothing shows while you only stand or walk. It grows a little with the
    charge and takes the tier's colour (blue, green, red, gold) once that is ready. */
 const VX_AURA=new WeakMap(),VX_AUR={up:9,down:2.4,r:21,h:9};// r, h: how wide the ring is and how tall its flames, in the views from above (a body stands 78)
+/* The real fire's aura (Z-364, step 4; the owner's prompt, 2027-01-02): it takes the place of the ring, never both. Up to the knee, during an ultimate round the whole body;
+   only behind the middle of the body, so never in front of it; none for yourself in first person. It comes in a quarter of a second and goes in .4. Until its film is there, and with
+   the switch off, the ring burns (vxFeet). want: what the last picture asked for; the strongest counts */
+const VX_REAL=new Map(),RAURA={knee:.3,/* to the knee it is so much wider and stronger, or the body and its cape hide it from behind */wide:1.4,more:1.4,/* and from above, where the body hides more of it */over:2.1,up:4,down:2.5,near:.1,tall:80,max:24};
+function vxAura(p,top,on,col){if(!realFire||!W3.f||!W3.f.iso||G.mode==='title'||!FX3.layer||!FX3.layer.realOk||!FX3.layer.realOk('aura'))return false;if(p===G.p&&fpOn())return true;
+  let a=VX_REAL.get(p);if(!a)VX_REAL.set(p,a={pw:0,top:RAURA.knee,want:null});if(!a.want||top>a.want.top)a.want={top,on,col,high:RAURA.tall*VXS*abilSize(p)};return true}
+/* the auras of this picture, for realFires */
+let vxAuraAt=0;
+function vxAuras(){const now=performance.now()/1000,dt=Math.min(.1,Math.max(0,now-vxAuraAt)),L=[];vxAuraAt=now;
+  for(const [p,a] of VX_REAL){const w=a.want;a.want=null;if(!G.players.includes(p)){VX_REAL.delete(p);continue}if(w){a.col=w.col;a.high=w.high;a.top+=clamp(w.top-a.top,-dt*6,dt*6)}const to=w?Math.min(1.3,w.on):0;a.pw+=clamp(to-a.pw,-dt*RAURA.down,dt*RAURA.up);if(a.pw<=.01||p===G.p&&fpOn()){if(!w)VX_REAL.delete(p);a.pw=Math.max(0,a.pw);if(!w||a.pw<=.01||fpOn())continue}
+    const c=a.col,low=1-clamp((a.top-RAURA.knee)/(1.9-RAURA.knee),0,1);L.push({id:'aura'+(p.id||1),kind:'aura',x:p.x,y:p.y,z:p.fz||0,high:a.high,half:1,near:RAURA.near,top:a.top>1.9?undefined:a.top,power:a.pw*(1+(RAURA.more-1)*low),wide:1+((tpWant()?RAURA.wide:RAURA.over)-1)*low,colour:Math.max(c>>16,c>>8&255,c&255)<48?'shadow':'#'+(c&0xffffff).toString(16).padStart(6,'0')})}
+  if(L.length>RAURA.max){const d=o=>Math.hypot(o.x-G.p.x,o.y-G.p.y);L.sort((m,n)=>d(m)-d(n));L.length=RAURA.max}return L}
 /* one ring of fire (k: its size, on: how strongly it burns). It stays on the floor while the body jumps, and is as small as the bodies are in third person */
-const vxFeet=(p,k,on,col)=>{const s=k*VXS*abilSize(p);W3.rings.push(p.x,p.y,p.fz||0,VX_AUR.r*s,VX_AUR.h*s,on,col,(p.id||1)%17)};
+const vxFeet=(p,k,on,col,top=RAURA.knee)=>{if(vxAura(p,top,on,col))return;const s=k*VXS*abilSize(p);W3.rings.push(p.x,p.y,p.fz||0,VX_AUR.r*s,VX_AUR.h*s,on,col,(p.id||1)%17)};
 /* its light on the ground */
 function vxFeetLit(p,R,col,a){if(p.fz>0)return;R*=(.35+.65*VXS)*abilSize(p);const c=(col>>16)+','+(col>>8&255)+','+(col&255);ctx.save();const g=ctx.createRadialGradient(p.x,p.y,2,p.x,p.y,R);g.addColorStop(0,'rgba('+c+','+a.toFixed(2)+')');g.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,R,0,TAU);ctx.fill();ctx.restore()}
 /* a ripple that runs out over the ground from the feet (u: 0 to 1): a second ring, wider and lower all the time */
@@ -1442,7 +1454,7 @@ function vxCombat(inView){const tm=G.t;
   for(const q of G.players)if(q.bzk&&!(q.deadT>0)&&inView(q))bzShow(q,(x,y,z,s,c)=>{if(s>0)vxB(x,y,z,s,c,1)},(x,y,r,a,c1=HUNT_COL.ring,c2=HUNT_COL.light)=>{if(!(a>0))return;const n=Math.round(clamp(r*.45,14,reduced?36:72));for(let i=0;i<n;i++){const an=i*TAU/n;vxB(x+Math.cos(an)*r,y+Math.sin(an)*r,1,4.4*a+.6,i%4?c1:c2,(i%4?c1:c2)<0x202020?0:1)}});
   for(const q of G.players){if(q.deadT>0||q.respawnT>0||!inView(q))continue;
     if(q.ult){const u=q.ult,up0=VXU;VXU=q.fz||0;const col=VXC(u.col||'255,220,120'),k=clamp(u.t/ultLen(u),0,1),fade=k<.85?1:(1-k)/.15;
-      vxSmall(q,()=>{vxFeet(q,1.6,1.4*fade,col);vxFeetLit(q,70,col,.5*fade)});
+      vxSmall(q,()=>{vxFeet(q,1.6,1.4*fade,col,2);vxFeetLit(q,70,col,.5*fade)});
       VXU=up0;for(const h of ultHits(u)){const w=(u.t-h)/.45;if(w<0||w>=1)continue;const R=40+w*Math.min(ULT_RADIUS,520),n=48;for(let i=0;i<n;i++){const an=i*TAU/n;vxB(q.x+Math.cos(an)*R,q.y+Math.sin(an)*R,0,5*(1-w)+1.2,i%3?col:0xffffff,1)}}}
     if(q.tankPool>0&&q.abil&&q.abil.fx==='aegis'){const col=0xffe178;
       for(const o of G.players)if(o!==q&&!(o.deadT>0)&&dist(o,q)<TANK.r){vxDots(q.x,q.y,30,o.x,o.y,30,9,1.6,col);for(let j=0;j<10;j++){const an=j*TAU/10+tm*2;vxB(o.x+Math.cos(an)*16,o.y+Math.sin(an)*16,8+Math.sin(an*2+tm*4)*6,1.8,col,1)}}}}

@@ -1503,7 +1503,7 @@ ok(['dawncamp','falcon','falconFly'].every(k=>PROP_SHAPES[k]&&PROP_SHAPES[k].len
  const [a,b]=meshes.map(o=>o.material);ok(a.blendSrcAlpha===T3.ZeroFactor&&a.blendDstAlpha===T3.OneFactor&&b.blendSrc===T3.ZeroFactor&&b.blendDst===T3.OneFactor&&/\.976\)/.test(b.fragmentShader)&&b.uniforms===a.uniforms,'real fire: the picture\'s marks stay, and the fire writes a flame\'s own');
  F.update([one('b',{x:90})],3,eye,{lite:true});const left=F.info().fires;F.update(null,4,eye,{lite:true});ok(left===1&&F.info().fires===0&&!root.visible,'real fire: a fire that is gone is given back, and so are all with the switch off');
  F.update([one('a')],5,eye,{lite:true});ok(F.info().fires===1&&root.visible,'real fire: the switch works both ways while playing');F.dispose();ok(!sc.children.length,'real fire: nothing stays behind');globalThis.fetch=real;console.warn=say;
- const e=readFileSync(new URL('../src/effects3d.js',import.meta.url),'utf8');ok(/if\(!realFire\)return null;if\(!REAL_TEST\.on\|\|[^;]*return\[\];/.test(e)&&/on:\/\[\?&\]fire\\b\/\.test\(location\.search\)/.test(e),'real fire: the test fire only shows with ?fire in the address')}
+ const e=readFileSync(new URL('../src/effects3d.js',import.meta.url),'utf8');ok(/if\(!realFire\)return null;[^\n]*const A=vxAuras\(\);if\(!REAL_TEST\.on\)return A;/.test(e)&&/on:\/\[\?&\]fire\\b\/\.test\(location\.search\)/.test(e),'real fire: the test fire only shows with ?fire in the address')}
 
 /* the owner's real fire, step 2 (2027-01-02): castles, towers, barracks, open fires and shrines hand their flames over, and take them back */
 {const {RF,flameBunch,createFires}=await import('../three/fires.js'),{houseModel,poseHouse,towerModel,poseTower,barracksModel,poseBarracks}=await import('../three/castle.js'),{createRealFires,REAL}=await import('../three/realfires.js'),T3=await import('../vendor/three.module.js');
@@ -1543,5 +1543,20 @@ ok(['dawncamp','falcon','falconFly'].every(k=>PROP_SHAPES[k]&&PROP_SHAPES[k].len
  on([0,0],0);ok(RF.near('q',REAL.small[0]-5,0)&&RF.near('q',REAL.small[0]+40,0)&&!RF.near('q',REAL.small[0]+80,0)&&!RF.near('q',REAL.small[0]+40,0),'real fire: a lamp at the edge does not change to and fro');
  const M=houseModel('hero',620),H={x:0,y:0,door:0,back:0},small=M.flames.filter(f=>f.userData.real===false);on([0,100],0);poseHouse(M,H,1);ok(small.length>0&&small.every(f=>!f.visible&&RF.B.includes(f)),'real fire: near the castle its candles burn with it');
  on([5000,0],0);poseHouse(M,H,2);ok(small.every(f=>!RF.B.includes(f)),'real fire: from far off they have their own flame again');M.dispose();RF.begin(false)}
+
+/* the owner's real fire, step 4a (2027-01-02): auras. The rules of who has one are in effects3d.js, which needs a page: this takes that part out of it */
+{const {readFileSync}=await import('node:fs'),src=readFileSync(new URL('../src/effects3d.js',import.meta.url),'utf8'),a=src.indexOf('const VX_REAL='),b=src.indexOf('/* one ring of fire (k:');ok(a>0&&b>a,'aura: its part of effects3d.js is found');
+ const S={realFire:true,W3:{f:{iso:true}},G:{mode:'play',p:null,players:[]},FX3:{layer:{realOk:()=>S.there}},there:true,fp:false,now:0,tp:true};
+ const {vxAura,vxAuras,RAURA}=new Function('S','const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),VXS=1,abilSize=()=>1,fpOn=()=>S.fp,tpWant=()=>S.tp,G=S.G,W3=S.W3,FX3=S.FX3,performance={now:()=>S.now*1000};'+src.slice(a,b).replace('if(!realFire||','if(!S.realFire||')+';return{vxAura,vxAuras,RAURA}')(S);
+ const P=S.G.p={id:1,x:10,y:20,fz:0},Q={id:2,x:50,y:20,fz:0};S.G.players.push(P,Q);const run=(s,f)=>{let L=[];for(let i=0;i<Math.round(s*50);i++){S.now+=.02;f&&f();L=vxAuras()}return L};run(.1);
+ let L=run(.3,()=>vxAura(P,RAURA.knee,1,0x34c261));ok(L.length===1&&L[0].kind==='aura'&&L[0].top===.3&&L[0].half===1&&L[0].near>0&&L[0].colour==='#34c261'&&L[0].x===10,'aura: charging and Berserk burn to the knee, behind the middle of the body, in the hero\'s colour');
+ P.x=90;L=run(.02,()=>vxAura(P,RAURA.knee,1,0x34c261));ok(L[0].x===90,'aura: it follows the body');
+ L=run(.5,()=>{vxAura(P,RAURA.knee,1,0x34c261);vxAura(P,2,1,0xffd660)});ok(L.length===1&&L[0].top===undefined&&L[0].colour==='#ffd660','aura: an ultimate burns round the whole body, and nobody has two');
+ ok(run(.1).length===1&&run(.9).length===0,'aura: it dies down in a moment and is gone');
+ S.fp=true;ok(vxAura(P,.3,1,1)===true&&vxAura(Q,.3,1,0xffffff)===true,'aura: in first person neither has the old ring');L=run(.3,()=>{vxAura(P,.3,1,0xffffff);vxAura(Q,.3,1,0xffffff)});ok(L.length===1&&L[0].id==='aura2','aura: in first person there is none for yourself, and the others have theirs');S.fp=false;run(1);
+ S.there=false;ok(vxAura(P,.3,1,1)===false,'aura: without its film the ring at the feet burns');S.there=true;S.realFire=false;ok(vxAura(P,.3,1,1)===false,'aura: with the switch off as well');S.realFire=true;
+ L=run(.3,()=>vxAura(P,.3,1,0x0c0911));ok(L[0].colour==='shadow','aura: a black one is the shadow fire');for(let i=3;i<40;i++)S.G.players.push({id:i,x:i*10,y:20,fz:0});L=run(.3,()=>S.G.players.forEach(q=>vxAura(q,.3,1,0xffffff)));ok(L.length===RAURA.max&&!L.some(o=>o.id==='aura39'),'aura: of very many the nearest are drawn');
+ ok(!/n>\.2&&G\.p\)lights/.test(src)&&/n>\.2&&G\.p&&!exHero\(\)/.test(src),'clay Falcon EX and Pixie have no light of their own on the grass');
+ const post=readFileSync(new URL('../three/post.js',import.meta.url),'utf8'),rf=readFileSync(new URL('../three/realfires.js',import.meta.url),'utf8'),k=Math.round(+rf.match(/vec4\(0\.,0\.,0\.,(\.98\d*)\)/)[1]*255)/255,edge=+post.match(/s\.a<(\.97\d+)\?\.9/)[1];ok(k>edge&&k<.982&&Math.round(.976*255)/255<edge,'aura: its mark and a flame\'s are told apart in the picture')}
 
 console.log('\n'+n+' checks passed');
