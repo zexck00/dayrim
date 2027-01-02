@@ -26,7 +26,7 @@ function setRows(part){const pc=!coarsePointer(),on=FX3.enabled&&!FX3.failed?gfx
     ...(pc?[['Extra effects','Voxel only: finer shade, sun shadows and reflections',[['fxq:','Off',!qualFx()],...VXFX_Q.map(k=>['fxq:'+k,setUp(k),qualFx()===k])]]]:[]),
     ...(smHave()?[['New bodies','Falcon EX, Pixie, June, Ivy and Selene as smooth 3D figures where you choose a character and in matches',[['smooth:1','On',SMOOTH_BODIES.on],['smooth:','Off',!SMOOTH_BODIES.on]]],...(SMOOTH_BODIES.on?[['Berserk animations','Off: the new look is there at once',[['smanim:1','On',SMOOTH_BODIES.anim],['smanim:','Off',!SMOOTH_BODIES.anim]]]]:[])]:[]),
     ['New land','In Voxel: cliffs of layered rock, mixed woods, a new river, mist and far mountains. In the other styles: new ground colours. Off is the land as it was',[['land:1','On',newLand],['land:','Off',!newLand]]],
-    ['Real fire','Fire that looks real, in Voxel and Pixel 3D. Off is the flames as they were',[['fire:1','On',realFire],['fire:','Off',!realFire]]],
+    ['Real fire','Fire that looks real, in every graphics style. Off is the flames as they were',[['fire:1','On',realFire],['fire:','Off',!realFire]]],
     ['Third person','HD is smooth, with soft shadows. Voxel keeps the block look and runs faster',[['hd:1','HD',tpHd()],['hd:','Voxel',!tpHd()]]]];
   if(part==='sound')return[['Sound',touchMode?'Music, voices and effects':'Music, voices and effects. M does the same while you play',[['sound:1','On',!muted],['sound:','Off',muted]]]];
   if(part==='screen')return[...(canFullscreen?[['Fullscreen','',[['full:1','On',!!fsEl()],['full:','Off',!fsEl()]]]]:[]),...(pc?[['Picture','Widescreen has black above and below on a taller screen',[['shape:1','16:9',wideOn],['shape:','Fill the screen',!wideOn]]]]:[]),

@@ -148,7 +148,7 @@ function w3Prop(o){
   if(W3.veg&&W3.veg.has(o.t)||o.t==='ruin')return;// drawn as real 3D scenery
   // voxel view: ruins are part of the block stage; the lamp posts and the open fires are drawn by three/fires.js
   if(W3.f&&W3.f.iso){if(o.t==='ruin')return;if(o.t==='lamp'||o.t==='post')return}
-  const lit=o.t==='lamp'||o.t==='post',R=lit&&realPic(o.t==='post'?postKind(fireLook().lamp):'medium',o.t==='post'?fireLook().fl:fireLook().op)&&(o.t!=='post'||fireIm('lamps')),bn=o.t==='bench',FT=bn||o.t==='piece'?150:PROP_FOOT/* a bench seen from its side reaches further down, and so does a big rock */,k=o.t+'|'+(o.v||0)+'|'+(o.k||'')+(o.t==='bench'?o.q+'b':'')+(lit?'|'+(R?'r':fireFrame(o))+(o.a!==undefined&&Math.cos(o.a)<0?'m':''):'');let cv=W3.props.get(k);
+  const lit=o.t==='lamp'||o.t==='post',R=lit&&realLit(o),bn=o.t==='bench',FT=bn||o.t==='piece'?150:PROP_FOOT/* a bench seen from its side reaches further down, and so does a big rock */,k=o.t+'|'+(o.v||0)+'|'+(o.k||'')+(o.t==='bench'?o.q+'b':'')+(lit?'|'+(R?'r':fireFrame(o))+(o.a!==undefined&&Math.cos(o.a)<0?'m':''):'');let cv=W3.props.get(k);
   if(!cv){cv=document.createElement('canvas');cv.width=PROP_W;cv.height=PROP_H;const g=cv.getContext('2d'),keep=ctx,b=W3.baking,sh=shadowTo;ctx=g;W3.baking=true;shadowTo=null;g.imageSmoothingEnabled=false;
     try{drawProp(Object.assign({},o,{x:PROP_W/2,y:FT,bare:R}))}catch(e){}finally{ctx=keep;W3.baking=b;shadowTo=sh}W3.props.set(k,cv)}
   const l=o.x-PROP_W/2,t=o.y-FT;
@@ -156,7 +156,7 @@ function w3Prop(o){
   if(bn&&!(o.k&1)){if(!cv.rows){cv.rows=[];for(let y=36;y<PROP_H;y+=16){const c=document.createElement('canvas');c.width=PROP_W;c.height=16;c.getContext('2d').drawImage(cv,0,-y);cv.rows.push([y,c])}}
     for(const [y,c] of cv.rows)W3.cards.push({canvas:c,q:[l,t+y,l+PROP_W,t+y,l+PROP_W,t+y+16,l,t+y+16],footY:t+y+16});return}
   W3.cards.push({canvas:cv,q:[l,t,l+PROP_W,t,l+PROP_W,t+PROP_H,l,t+PROP_H],footY:o.y-(bn&&o.k===1?14:0)/* whoever sits on it is in front of it */});
-  /* the real fire on it is a card of its own */if(R){if(o.t==='post')realPost(o);else realCard(o.x,o.y-27,34,'medium',fireLook().op,o.x*.13+o.y*.07,o.y+1,1.05)}
+  /* the real fire on it is a card of its own */if(R){if(o.t==='post')realPost(o);else realOpen(o)}
 }
 /* Bosses are painted fresh each frame onto their own picture */
 function w3Boss(e,draw){
