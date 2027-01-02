@@ -12,10 +12,11 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 - A soft purple light stands round Selene's ghost in Voxel.
 - Ember the Pyromancer is a smooth 3D figure where you choose a character, with real fire on her hands, hair and cape, 24 moves, a Berserk form in blue fire and a new small face. In matches she has the same body in all three graphics styles, with fire on her hands and hair, a live round face and her own moves for every attack, Meteor Storm and Inferno. Her strength is the same as before.
 - Ember goes Berserk in Quick Game and in Warzone (there for 20 seconds, with the normal number of meteors), with the press after three uses of Meteor Storm: +2 attack speed, +1 speed, another life, 9 to 18 meteors instead of 6 to 12, and all her fire burns blue. Her ultimate is then Blue Hour: a star falls from her hand, the floor lights up, and a second later everybody around her is hit once, as hard as by all of Inferno.
+- An ultimate no longer covers the screen: the dark veil, the pattern, the white flashes and the banner with the name are gone, so you see what happens.
 - AI players in Warzone use their ultimate now. Before, they never did.
 - Flames in front of the sky no longer have a thin dark line round them.
 - In Voxel, glow and shots start at the hand again when a hero stands on a hill.
-- Falcon EX, Pixie, June, Ivy and Selene stand in the Warzone lobby with their new bodies, and the banner of their ultimate shows their new faces.
+- Falcon EX, Pixie, June, Ivy and Selene stand in the Warzone lobby with their new bodies.
 - Flames look like real fire in Voxel: in the castles, the watchtowers, the barracks, the open fires of the stages and the shrines, and on the lamp posts and candles near you. "Real fire" in Settings brings the old flames back.
 - In Voxel the ring of flames at a hero's feet is now a glow of real fire behind them: up to the knee while charging, attacking and in Berserk, and round the whole body during an ultimate.
 - In Voxel the flames on heroes, villains, minions and bosses are real fire too, also on the character screen and round Falcon EX and Pixie in Berserk in explore mode. Pyromancer's orb, Necromancer's staff, the cursed candle and Demon Knight's blade burn now.
