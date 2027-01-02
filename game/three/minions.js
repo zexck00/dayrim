@@ -271,7 +271,7 @@ export const MINIONS={
       j.jaw.rotation.y=down?.4:.04+.5*act*(1-cl(((M.qs||0)-.6)*2.5))+.05*(1+sin(T*.9+p));
       for(const [q,s] of [['L',1],['R',-1]])j['pad'+q].rotation.set(s*.05*(1+sin(T*1.45+p))*.5,-.16*act,0);
       j.ragF.rotation.set(st*.05,Math.min(-.02,Math.min(M.legL.rotation.y,M.legR.rotation.y)*.8)+f*.08,0);j.ragB.rotation.set(st*.05,Math.max(.05,Math.max(M.legL.rotation.y,M.legR.rotation.y)*.65)+f*.34+sin(T*1.7+p)*.03,0);j.sideL.rotation.set(.06+.05*sin(T*1.5+p),f*.2,0);j.sideR.rotation.set(-.06-.05*sin(T*1.5+p+1),f*.2,0);
-      flicker(j,['fH','fHx','fL','fLx','fR','fRx'],T,p,f*.6,down?.35:1);flicker(j,['fS','fSx'],T,p+2,0,down?.35:1);const g=down?.2:1+.12*sin(T*4.3+p)+.25*act;j.heart.scale.set(g,g,g*(1+.1*sin(T*7.7+p)));
+      if(!M.burns)M.burns=[['fH',21],['fL',15.5],['fR',15.5],['fS',8]].map(([n,h])=>({at:j[n],bones:[j[n],j[n+'x']],h,colour:'venom',k:1}));M.burns.forEach(b=>{b.flare=act>.3&&!down});flicker(j,['fH','fHx','fL','fLx','fR','fRx'],T,p,f*.6,down?.35:1);flicker(j,['fS','fSx'],T,p+2,0,down?.35:1);const g=down?.2:1+.12*sin(T*4.3+p)+.25*act;j.heart.scale.set(g,g,g*(1+.1*sin(T*7.7+p)));
       if(!down&&act>.01){const q=M.qs||0,y=lp(-.5,.62,soft((q-.12)/.55));M.inner.rotation.z+=y*act;M.head.rotation.z-=y*.75*act}},
     late(M,h,t,e,down){if(armed(M))held(M,h,t,e,M.j.scythe,HAM,q=>chop(q,.12),9,6.5,down);else held(M,h,t,e,M.j.scythe,SCY,reap,undefined,-6.5,down)}},
   'Toxin Grunt':{make:toxinGrunt,arm:'flask',cut:['flask'],own:['flask'],mk:'thrust',leg:2.9,calm:.6,bend:[-.6,-.5],hunch:.2,plant:1.25,low:.5,top:49,

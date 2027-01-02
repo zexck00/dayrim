@@ -26,17 +26,18 @@ function dresser(bones, { off, on }) {
 // ---- the aura: small flames on the ground, beside and behind the feet, never in front of the hero, with a soft light under them and a few sparks
 class Flames {
   power = 0; lean = 0;
-  constructor(scene, { outer, inner, spark = inner, light = outer, n = 15, size = 1 }) {
+  constructor(scene, { outer, inner, spark = inner, light = outer, n = 15, size = 1, aura = inner }) {
+    this.real = THREE.realAura ? THREE.realAura(scene, aura) : null; // the owner's real fire in place of the small flames (smooth.js)
     const s = new THREE.Shape(); s.moveTo(0, 0); s.bezierCurveTo(.62, .02, .56, .46, .2, .66); s.bezierCurveTo(.1, .76, .12, .88, .02, 1); s.bezierCurveTo(-.06, .8, -.24, .72, -.34, .54); s.bezierCurveTo(-.58, .2, -.42, .0, 0, 0);
     const geo = new THREE.ShapeGeometry(s, 9), flat = (color, o) => new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, fog: false, toneMapped: false, ...o }), make = (c, m, order) => { const q = new THREE.InstancedMesh(geo, flat(c), m); q.frustumCulled = false; q.renderOrder = order; scene.add(q); return q; };
     const d = new Uint8Array(64 * 64 * 4); for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) d.set([255, 255, 255, 255 * (1 - Math.min(1, Math.hypot(x - 31.5, y - 31.5) / 31.5)) ** 1.7], (y * 64 + x) * 4); const t = new THREE.DataTexture(d, 64, 64); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
     this.disc = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), flat(light, { map: t, transparent: true, depthWrite: false })); this.disc.position.y = .008; this.disc.renderOrder = 1; scene.add(this.disc);
     this.size = size; this.back = make(outer, n, 1); this.core = make(inner, n, 1); this.sparks = make(spark, 10, 1); this.n = n; this.clock = 0; this.o = new THREE.Object3D(); this.show(0);
   }
-  show(p) { for (const m of [this.disc, this.back, this.core, this.sparks]) m.visible = p > .01; }
+  show(p) { const real = !!this.real && this.real.on; for (const m of [this.disc, this.back, this.core, this.sparks]) m.visible = p > .01 && (m === this.disc || !real); }
   // feet: the middle between them on the ground; camera: the flames turn to it and keep to the far side
   update(dt, feet, camera) {
-    this.clock += dt; const p = this.power; this.show(p); if (p <= .01) return; const { o } = this, t = this.clock, yaw = Math.atan2(camera.position.x - feet.x, camera.position.z - feet.z), up = clamp(camera.position.y / 9);
+    this.clock += dt; const p = this.power; if (this.real) this.real.update(this.clock, p, this.lean, feet, camera); this.show(p); if (p <= .01) return; const { o } = this, t = this.clock, yaw = Math.atan2(camera.position.x - feet.x, camera.position.z - feet.z), up = clamp(camera.position.y / 9);
     for (let i = 0; i < this.n; i++) { const q = (i + .5) / this.n * 2 - 1, a = yaw + Math.PI + q * 1.72, beat = .78 + .22 * Math.sin(t * (9 + i % 4 * 1.7) + i * 2.1), age = (t * (.9 + .13 * (i % 5)) + i * .382) % 1, h = (.17 + .13 * (i * 7 % 5) / 4) * (1 - .25 * Math.abs(q)) * beat * Math.sin(Math.PI * Math.min(1, .25 + age * .75)) ** .6 * p * this.size, r = .34 + .07 * (i % 3) + .04 * Math.sin(t * 2 + i);
       o.position.set(feet.x + Math.sin(a) * r, .004, feet.z + Math.cos(a) * r - this.lean * (.12 + age * .3)); o.rotation.set(0, yaw, (i % 2 ? .1 : -.1) * Math.sin(t * 7 + i)); o.scale.set(h * (i % 2 ? .5 : -.5) * (1 + .25 * (1 - beat)), h, 1); o.updateMatrix(); this.back.setMatrixAt(i, o.matrix);
       o.position.x += Math.sin(yaw) * .012; o.position.z += Math.cos(yaw) * .012; o.scale.multiplyScalar(.56); o.updateMatrix(); this.core.setMatrixAt(i, o.matrix); }

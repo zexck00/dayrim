@@ -639,7 +639,7 @@ const PV=[['walk',WALK_N,18,2,'Walking'],['run',WALK_N,26,2,'Sprinting'],['attac
    WebGL, the sprite loop above plays instead. */
 const PV3={pv:null,loading:false,failed:false},PV3_SEQ=[['idle',3.6],['walk',3.4],['run',2.2],['attack',2.6],['hold',3.6],['ability',3.6],['dodge',1.6]],PV3_LEN=PV3_SEQ.reduce((a,s)=>a+s[1],0);
 function pv3Load(){if(PV3.pv||PV3.loading||PV3.failed)return;PV3.loading=true;
-  const done=m=>{try{PV3.pv=m.createPreview()}catch(e){PV3.failed=true;console.warn('Voxel preview unavailable',e)}PV3.loading=false};
+  const done=m=>{try{PV3.pv=m.createPreview();PV3.pv.fires(realUrls())}catch(e){PV3.failed=true;console.warn('Voxel preview unavailable',e)}PV3.loading=false};
   if(FX3.mod)done(FX3.mod);else import(new URL(THREE_WORLD_URL,document.baseURI).href).then(m=>{if(!FX3.mod)FX3.mod=m;done(m)},e=>{PV3.failed=true;PV3.loading=false;console.warn('Voxel preview unavailable',e)})}
 /* the ability in the preview: the body record changed into its form, plus extra records (truck, decoy, ally, ghosts) */
 function pv3Ability(h,name,ab,u,front){const fx=ab?ab.fx:'',extra=[],face=h.face,stand=Object.assign({},h);
@@ -678,7 +678,7 @@ function pv3State(name,T){let u=T%PV3_LEN,i=0;while(i<PV3_SEQ.length-1&&u>=PV3_S
 function drawPreview(now){const cv=$('pv');if(!cv||vsOpenNow())return;pv3Load();if(PV3.warm&&(splashOn()||modesOn()))return;/* drawn once behind them, so it is ready */
   if(smDraw(PVU.hero||chosen,now,cv))return;
   const who=PVU.hero||chosen;if(PV3.pv&&!PV3.failed&&SPECS[who]){try{const r=cv.getBoundingClientRect(),pd=Math.min(1.5,Math.max(1,dpr)),Wp=Math.max(64,Math.round(r.width*pd)),Hp=Math.max(64,Math.round(r.height*pd));if(cv.width!==Wp||cv.height!==Hp){cv.width=Wp;cv.height=Hp}
-      const s=pv3State(who,pvClock(now));if(PVU.turn)for(const v of s.h)v.face+=PVU.turn;const src=PV3.pv.render(s.h,{W:Wp,H:Hp,t:now/1000,banner:s.banner,fx:s.fx}),g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.drawImage(src,0,0,Wp,Hp);PV3.warm=true;
+      const s=pv3State(who,pvClock(now));if(PVU.turn)for(const v of s.h)v.face+=PVU.turn;const src=PV3.pv.render(s.h,{W:Wp,H:Hp,t:now/1000,banner:s.banner,fx:s.fx,real:realFire,still:reduced}),g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.drawImage(src,0,0,Wp,Hp);PV3.warm=true;
       return}
     catch(e){PV3.failed=true;console.warn('Voxel preview off',e)}}
   if(cv.width!==96||cv.height!==96){cv.width=cv.height=96}

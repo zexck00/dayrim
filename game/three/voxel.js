@@ -2,6 +2,7 @@
    block trees and a block-built Detective. Drawing only: the map, collisions and rules are the game's own.
    World axes as everywhere: x east, y south, z up, one unit = one 2D pixel. */
 import {FLU,RF,flameMesh,flameBunch} from './fires.js';
+import {createRealFires,bodyFires,farEye} from './realfires.js';
 import {Euler,Quaternion,BoxGeometry,Group,Box3,InstancedMesh,BufferGeometry,BufferAttribute,IcosahedronGeometry,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Mesh,PlaneGeometry,CanvasTexture,NearestFilter,NoColorSpace,Vector2,Vector3,Matrix4,
   WebGLRenderer,Scene,Camera,DirectionalLight,HemisphereLight,PointLight,ColorManagement,LinearSRGBColorSpace,BasicShadowMap,
   GreaterDepth,CustomBlending,AddEquation,SrcAlphaFactor,OneMinusSrcAlphaFactor,ZeroFactor,OneFactor} from '../vendor/three.module.js';
@@ -810,6 +811,7 @@ export function createPreview(){
   sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.002;sun.shadow.normalBias=.6;Object.assign(sun.shadow.camera,{left:-170,right:170,top:170,bottom:-170,near:1,far:900});scene.add(sun);
   const torches=[-PV_PIL,PV_PIL].map(x=>{const p=new PointLight(0xff9a48,0,260,1.2);p.position.set(x,PV_WALL+40,PV_TZ+10);scene.add(p);return p});
   const fires=[-PV_PIL,PV_PIL].map((x,i)=>flameMesh(scene,x,PV_WALL+23,PV_TZ+3,24,'inferno','idle',i*.6));
+  /* the real fire in the hall, from the light film; only in the whole picture of it, not for faces, weapons and the line-up */const real=createRealFires(scene,{renderer,camera:()=>cam,target:()=>null}),PV_EYE=farEye(0,0,[1,0,0],[0,-PV_SE,PV_CE]);let realUrls=false;
   const hall=pvHall();scene.add(hall.lit);if(hall.glow)scene.add(hall.glow);
   // banners: cloth in the character's colour with a darker border, a gold crest and a swallowtail, hung from rods
   const cloth=new MeshLambertMaterial({color:0x7a2a2a}),edge=new MeshLambertMaterial({color:0x3a1414}),gold=new MeshLambertMaterial({color:0xd6dbe4}),rod=new MeshLambertMaterial({color:0x6a6e78}),geos=[];
@@ -821,10 +823,10 @@ export function createPreview(){
   /* one weapon by itself (weapon below): it is taken out of the hand for the picture and put back. Across the picture x, up z, y towards you */
   const stand=new Group(),SV=new Vector3(),SM=new Matrix4(),TILT=new Matrix4();stand.matrixAutoUpdate=false;scene.add(stand);
   const bare=pl=>{if(hall.lit.visible===pl){hall.lit.visible=!pl;if(hall.glow)hall.glow.visible=!pl;deco.forEach(q=>{q.visible=!pl})}},solid=()=>{const gl=renderer.getContext(),cc=gl.getParameter(gl.COLOR_CLEAR_VALUE);gl.colorMask(false,false,false,true);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.colorMask(true,true,true,true);gl.clearColor(cc[0],cc[1],cc[2],cc[3])};
-  return{canvas,
+  return{canvas,/* the films of the real fire (effects3d.js) */fires(u){if(u&&!realUrls){realUrls=true;real.load(u)}},
     /* what h holds, alone and as large as fits, on the colour back, S pixels square (the Weapons tab, ui.js). h.wl: its level; h.own false: not their own weapon.
        undefined: its file is on the way, ask again; null: there is nothing to draw */
-    weapon(h,S,back){readNext();if(!armedNow(h))return undefined;if(canvas.width!==S||canvas.height!==S)renderer.setSize(S,S,false);bare(true);torches.forEach((p,i)=>{p.intensity=0;fires[i].visible=false});dyn.update([]);
+    weapon(h,S,back){readNext();if(!armedNow(h))return undefined;if(canvas.width!==S||canvas.height!==S)renderer.setSize(S,S,false);real.update(null,0,PV_EYE);bare(true);torches.forEach((p,i)=>{p.intensity=0;fires[i].visible=false});dyn.update([]);
       let M,L;OWNLIT.now=.2;SHOP.on=true;try{heroes.update([{...h,x:0,y:0,z:PV_DAIS,face:0,still:true}],1,null,true);M=heroes.shown()[0];L=M?inHand(M):[]}finally{OWNLIT.now=1;SHOP.on=false}
       const seen=new Set(),of=G=>M.arms&&(M.arms.pk&&M.arms.pk.G===G?M.arms.pk.u[0]:M.arms.u.find(u=>u.G===G)),sh=L.filter(q=>{let n=0;q.G.traverseVisible(o=>{if(o.isMesh)n++});q.u=of(q.G);if(!n||q.u&&seen.has(q.u.id))return false;if(q.u)seen.add(q.u.id);return true});
       // bare fists have only the glove of their level (GLOVE in levels.js), which is drawn along the hand already
@@ -863,7 +865,7 @@ export function createPreview(){
         if(fx.core&&list[0]){const f=list[0].face||0,hx=Math.cos(f)*22,hy=Math.sin(f)*22,hz=PV_DAIS+38,R=3+9*fx.core.k+Math.sin(t*18)*1.2,cc=fx.core.col;
           L.push(hx,hy,hz-R*.3,R*.6,0xffffff,1);L.push(hx,hy,hz-R*.5,R,cc,1);
           for(let j=0;j<8;j++){const v=(t*3+j/8)%1,a=j*2.1+t,d=34*(1-v)+5;L.push(hx+Math.cos(a)*d,hy+Math.sin(a)*d,hz+(1-v)*8*Math.sin(j),1.4+v,cc,1)}}}
-      dyn.update(L);
+      dyn.update(L);{const on=!!o.real&&!pl&&realUrls&&real.ok('medium',true);real.update(on?torches.map((p,i)=>({id:'t'+i,kind:'medium',x:p.position.x,y:PV_WALL+23,up:PV_TZ+3,high:24,near:.2})).concat(bodyFires(heroes.shown(),t,null,!!o.still)):null,t,PV_EYE,{lite:true});if(on)fires.forEach(f=>{f.visible=false})}
       renderer.setRenderTarget(null);renderer.setClearColor(pl?o.back===undefined?0xb8c4d0:o.back:0x120c08,o.clear?0:1);renderer.clear();
       const off=[];if(o.face)for(const M of heroes.shown())for(const a of [M.armL,M.armR])if(a)a.traverse(q=>{if(q.userData.flame&&q.visible){q.visible=false;off.push(q)}});
       renderer.render(scene,cam);for(const q of off)q.visible=true;
@@ -871,7 +873,7 @@ export function createPreview(){
       if(o.face){solid();
         const M=heroes.shown()[0],e=M&&M.head&&M.head.matrixWorld.elements;canvas.head=e?[W/2+s*e[12],H/2+s*(PV_SE*e[13]-PV_CE*(e[14]-(o.cz===undefined?62:o.cz)))]:null}/* where its neck is in the picture, for cutting out the face */
       return canvas},
-    dispose(){fires.forEach(f=>f.dispose());heroes.dispose();dyn.dispose();hall.lit.userData.dispose();if(hall.glow)hall.glow.userData.dispose();geos.forEach(g=>g.dispose());[cloth,edge,gold,rod].forEach(m=>m.dispose());renderer.dispose()}};
+    dispose(){real.dispose();fires.forEach(f=>f.dispose());heroes.dispose();dyn.dispose();hall.lit.userData.dispose();if(hall.glow)hall.glow.userData.dispose();geos.forEach(g=>g.dispose());[cloth,edge,gold,rod].forEach(m=>m.dispose());renderer.dispose()}};
 }
 /* for test-three.mjs: build a model and pose it without a scene */
 export const VX_POSE_TEST={poseHero,detectiveModel,rigModel,weaponModel,wolfModel,ghostWolfModel,pvHall};

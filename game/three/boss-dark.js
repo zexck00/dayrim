@@ -170,7 +170,7 @@ export function ghoul(M){const {piece,motes}=M.J,I=M.inner,few=LITE.now;M.H=136;
   motes(M.root,22,(i,t,r,h)=>{if(h.still||h.act==='die')return;const q=fr(t*.6+i*.29),a=i*2.4,R=14+rnd(i)*12;r.x=cos(a)*R*.6-4;r.y=sin(a)*R;r.z=72+rnd(i+3)*52+q*34;r.s=(i%4?4.4:2.2)*(1-q)+.4;r.c=i%4?0x1c0c16:0xff5a20});
   motes(M.root,8,(i,t,r,h)=>{if(h.still||!M.tip||S0.wk<.3||h.act==='die')return;const q=fr(t*3+i*.13);r.x=M.tip.x-q*6;r.y=M.tip.y+(rnd(i)-.5)*6*q;r.z=1+q*6-q*q*6;r.s=1.6*(1-q)+.3;r.c=i%2?0xffd070:0xff8030});
   M.pose=(h,S)=>{const {t,tel,act,die}=S,ev=M.ev,fw=S.fin===0?S.fq:0,ft=S.fin===1?S.fq:0,ph=h.phase||0,tt=h.still?0:t;S0.wk=S.wk;
-    if(M.ce===undefined)M.ce=ev.ghoulCleave;if(ev.ghoulCleave!==M.ce){M.ce=ev.ghoulCleave;M.cn=(M.cn||0)+1}if(act==='ghoulHook'&&h.reach>0)M.rd=h.reach;
+    if(M.ce===undefined){M.ce=ev.ghoulCleave;/* the crown of flames as one real fire (bodyFires in realfires.js) */M.burns=[{at:flames.map(R=>R[0]),bones:flames.map(R=>R[0]),h:25,wide:1.5,colour:'inferno',k:1}]}M.burns[0].flare=fw>0||ft>0;if(ev.ghoulCleave!==M.ce){M.ce=ev.ghoulCleave;M.cn=(M.cn||0)+1}if(act==='ghoulHook'&&h.reach>0)M.rd=h.reach;
     // cleaves swing from alternate sides: a wind-up is on the side its swing starts from (dW), a swing keeps its wind-up's side (dS)
     const dW=((M.cn||0)+1)%2?1:-1,dS=(M.cn||0)%2?1:-1,cl=act==='ghoulCleave'?tel:0,ck=t-ev.ghoulCleave,sw=ck>=0&&ck<.55?clamp(ck/.2):-1,hk=act==='ghoulHook'?tel:0,hg=t-ev.ghoulHook,
       thr=hg>=0&&hg<.75?(hg<.15?hg/.15:hg<.3?1:1-(hg-.3)/.45):0,stk=ev.finEnd>0?clamp(1-(t-ev.finEnd)/1.1):0,fall=die>0?clamp(die/.7):0;

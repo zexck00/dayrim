@@ -14,6 +14,7 @@ import {GLTFLoader} from '../vendor/GLTFLoader.js';
 import {clone as cloneRig} from '../vendor/SkeletonUtils.js';
 import {toPiece,PIECE_M} from './pieces.js';
 import {joinMat,LITE} from './joined.js';
+import {flameOf} from './fires.js';
 import {unsize} from './holster.js';
 
 /* how each lies in a grip (AXES), how long a metre of it is in a body's units (k: as long as the weapon it takes over from, so a blow looks as far as it reaches), and
@@ -24,9 +25,9 @@ import {unsize} from './holster.js';
 const orb=(o={})=>({as:'palm',k:34,at:[-3.2,0,-1.6],own:{x:2,z:-16.4,strike:'keep'},...o}),worn=(k,o={})=>({as:'gun',k,pair:1,swap:1,own:{x:0,z:-13.4,strike:'keep'},...o});
 export const FIT={
   SnubRevolver:{as:'gun',k:48},Crowbar:{as:'blade',k:28},HolySword:{as:'blade',k:23,tilt:1},HolyShield:{as:'up',k:25,at:[3,-2.4,-1],arm:'L'},CoilBlaster:{as:'gun',k:31},Longbow:{as:'up',k:26,bow:1},FireAxe:{as:'blade',k:30,tilt:.8},SawedOffShotgun:{as:'gun',k:45,pair:1},
-  BaseballBat:{as:'up',k:26,tilt:.7},SpellBook:{as:'over',k:32},GaleGauntlets:worn(42,{fp:.8}),GhostOrb:orb(),EmberOrb:orb(),ClockOrb:orb(),FangSpear:{as:'up',k:22,at:[0,0,4],tilt:.7},RiftOrb:orb(),HolyCenser:{as:'up',k:30,own:{hang:1,strike:'blade',x:1.2,z:-14,flail:1}},GravityOrb:orb(),
+  BaseballBat:{as:'up',k:26,tilt:.7},SpellBook:{as:'over',k:32},GaleGauntlets:worn(42,{fp:.8}),GhostOrb:orb(),EmberOrb:orb({fire:2.4}),ClockOrb:orb(),FangSpear:{as:'up',k:22,at:[0,0,4],tilt:.7},RiftOrb:orb(),HolyCenser:{as:'up',k:30,own:{hang:1,strike:'blade',x:1.2,z:-14,flail:1}},GravityOrb:orb(),
   LivingHerb:{as:'up',k:44,own:{up:1,x:1.6,z:-14.2,carry:[.2,.2,0]}},ServoFists:worn(44,{fp:.8}),TrickCards:{as:'up',k:46},
-  BoneStaff:{as:'up',k:19.5,at:[0,0,5],tilt:.8},BloodScythe:{as:'reap',k:23},VenomFlask:{as:'up',k:44},CursedCandle:{as:'up',k:34},ShadowBlade:{as:'blade',k:29},TeslaBlaster:{as:'gun',k:40},HellBlade:{as:'blade',k:24.3},WeaveOrb:orb(),RocketFists:worn(46,{fp:.66}),
+  BoneStaff:{as:'up',fire:2.2,k:19.5,at:[0,0,5],tilt:.8},BloodScythe:{as:'reap',k:23},VenomFlask:{as:'up',k:44},CursedCandle:{as:'up',fire:1.8,k:34},ShadowBlade:{as:'blade',k:29},TeslaBlaster:{as:'gun',k:40},HellBlade:{as:'blade',fire:1.5,k:24.3},WeaveOrb:orb(),RocketFists:worn(46,{fp:.66}),
   ClockworkPistol:{as:'gun',k:42,own:{strike:'blade',x:2,z:-14.6,carry:[0,.15,0]}},HiveOrb:orb(),FrostStaff:{as:'up',k:23.6,at:[0,0,6],tilt:.8},TideTrident:{as:'up',k:24.9,at:[0,0,3]},SoulHammer:{as:'up',k:34},MirrorKnife:{as:'up',k:43,tilt:.8},
   RustyBlade:{as:'blade',k:25},BoneHammer:{as:'edge',k:25},ShardKnife:{as:'blade',k:52},StoneFists:worn(46),SludgeFlask:{as:'up',k:40},ToxicCleaver:{as:'edge',k:50},
   Knife:{as:'blade',k:36},Cane:{as:'up',k:24},Baton:{as:'blade',k:30},RollingPin:{as:'blade',k:26},Wrench:{as:'blade',k:42},Flashlight:{as:'blade',k:42},MoneyBag:{as:'up',k:36},Gavel:{as:'blade',k:46},Shovel:{as:'blade',k:26},Cleaver:{as:'blade',k:44},TommyGun:{as:'gun',k:36},FlashCamera:{as:'gun',k:36},HellfireGun:{as:'gun',k:32},
@@ -72,7 +73,11 @@ function oneOf(id,gltf,side=''){const P=toPiece(gltf),top=gltf.scene,F=FIT[id]||
   if(F.bow)for(const k in P.parts)thicken(P.parts[k],P.proto,id);
   // the corners stand as at rest, so whatever measures the weapon (levels.js, holster.js, far.js) reads them like any other
   P.proto.updateMatrixWorld(true);let sk=null;P.proto.traverse(o=>{if(o.isSkinnedMesh)sk=o.skeleton});const rest=sk.bones.map(b=>b.matrixWorld.clone()),nm=rest.map(m=>new Matrix3().getNormalMatrix(m)),inv=rest.map(m=>m.clone().invert());
-  const W={id,F,P,at,frame:B,grip:own,inv,geo:{solid:[],clear:[]},clips:{},still:{},tris:P.tris,bones:sk.bones.length,shape(kind,q){const L=W.geo[kind];return L[q]||(L[q]=shape(P.parts[kind],GRID[q],rest,nm,kind==='clear',cord))}};
+  /* the fire some have (Ember Orb, Bone Staff, Cursed Candle, Hell Blade) is drawn by the real fire only (bodyFires in realfires.js): where it stands on its bone, and how high. A long one, along a blade, is three */
+  const fires=[];{const m=P.proto.getObjectByName('p_flame');if(m){const c=m.geometry.attributes.color,J=m.geometry.attributes.skinIndex,pts=[],n=c.count,C=[0,0,0];for(let i=0;i<n;i++){m.getVertexPosition(i,V).applyMatrix4(m.matrixWorld);pts.push([V.x,V.y,V.z]);C[0]+=c.getX(i)/n;C[1]+=c.getY(i)/n;C[2]+=c.getZ(i)/n}
+    const lo=[0,1,2].map(d=>Math.min(...pts.map(q=>q[d]))),hi=[0,1,2].map(d=>Math.max(...pts.map(q=>q[d]))),H=hi[2]-lo[2],parts=F.as==='blade'?3:1,b=J.getX(0),hex=C.reduce((s,v)=>s<<8|Math.round(v*255),0);
+    for(let k=0;k<parts;k++){const z=lo[2]+H*k/parts,near=pts.filter(q=>q[2]>=z&&q[2]<=z+H/parts),mid=d=>near.reduce((s,q)=>s+q[d],0)/Math.max(1,near.length);fires.push({bone:b,p:new Vector3(mid(0),mid(1),z).applyMatrix4(inv[b]).toArray(),h:H/parts*(F.fire||1),colour:flameOf(hex)})}}}
+  const W={id,fires,F,P,at,frame:B,grip:own,inv,geo:{solid:[],clear:[]},clips:{},still:{},tris:P.tris,bones:sk.bones.length,shape(kind,q){const L=W.geo[kind];return L[q]||(L[q]=shape(P.parts[kind],GRID[q],rest,nm,kind==='clear',cord))}};
   // the shot a weapon throws in its own clips stays out: the game draws its own, and it flies where the rules say
   for(const n in P.clips){const c=P.clips[n];c.tracks=c.tracks.filter(t=>!t.name.startsWith(id+'_bolt'));W.clips[n]=c;W.still[n]=new AnimationClip(n,c.duration,c.tracks.filter(t=>!t.name.startsWith(id+'_move')))}
   W.side=side;W.shape('solid',0).computeBoundingBox();{const b=W.shape('solid',0).boundingBox;W.lo=b.min.z/PIECE_M;W.tall=b.max.z/PIECE_M}W.flash=flashAt(W.clips.Attack);W.sphere=W.shape('solid',0).boundingSphere;return W}
@@ -119,6 +124,7 @@ function hang(M,W,G,xray,F=W.F,B=W.frame){const S=M.arms||(M.arms={u:[],mat:null
   const u={id:W.id,W,F,G,root,sk,parts:[],xr:null,q:-1,mx:new AnimationMixer(root),acts:new Map(),on:null,idle:null,cue:0,k:0,t:0,name:'',own:G};
   for(const m of parts){const kind=m.name.slice(2);if(kind==='flame'){m.visible=false;continue}m.skeleton=sk;m.material=kind==='solid'?S.mat:S.veil;m.castShadow=kind==='solid';m.renderOrder=kind==='solid'?10:11;m.boundingSphere=new Sphere(W.sphere.center.clone(),W.sphere.radius*1.6);m.frustumCulled=!M.fpS;if(kind!=='solid')m.userData.lv=1;u.parts.push([m,kind]);
     if(kind==='solid'&&M.xrs&&xray){const x=u.xr=new SkinnedMesh(W.shape('solid',1),xray);x.bind(sk,new Matrix4());x.renderOrder=5;x.userData.xr=x.userData.lv=1;x.visible=false;x.boundingSphere=m.boundingSphere;root.add(x);M.xrs.push(x);M.xron=undefined}}
+  if(W.fires.length){M.burns=(M.burns||[]).filter(b=>!F.pick||!b.pick);for(const q of W.fires)M.burns.push({at:sk.bones[q.bone],p:q.p,h:q.h,colour:q.colour,k:1,on:true,flare:false,held:true,pick:!!F.pick})}
   // the drawn weapon goes: its boxes, and what floats round them. A person's is part of the body's one shape
   u.turn=root.quaternion.clone();u.size=root.scale.clone();if(M.person)M.bare(true);else for(const c of G.children.slice()){G.remove(c);if(F.pick)c.traverse(o=>{if(o.isInstancedMesh){o.material.dispose();o.dispose()}})}
   G.add(root);if(F.bow){strung(u,G);if(M.fig&&M.fig.bow===G&&M.fig.arrow)M.fig.arrow.clear()}if(!F.pick)S.u.push(u);weigh(u,0);M.foe=M.alpha=undefined;M.flash=undefined;M.lvK=M.lvK?'new':M.lvK;M.smokeW=u;unsize(G);if(M.holS)for(const it of M.holS.values())it.s=null;return u}
@@ -161,7 +167,7 @@ function drive(M,h,t,u){if(u.F.bow){strum(M,h,t,u);return}const dt=u.t===undefin
 export function arm(M,h,t,xray){const L=weaponsOf(M.person||h.name);if(h.anim==='climb'||h.kind==='wolf')return;const S=M.arms;if(!M.person&&!M.mine){picked(M,h,t);if(!L.length)return}else if(!L.length)return;
   if(!S||S.u.length<L.length)for(const id of L){if(S&&S.u.some(u=>u.id===id))continue;const W=READY.get(id);if(!W){need(id);continue}if(!M.person&&!M.mine)continue;for(const [w,F] of W.L?[[W,W.F],[W.L,{...W.F,arm:'L'}]]:[[W,W.F]]){const G=gripFor(M,F);if(G)hang(M,w,G,xray,F)}M.worn=!!(W.F.own&&W.F.pair)}
   if(!M.arms||!M.mine&&!M.person)return;move(M,h,t,M.arms.u)}
-function move(M,h,t,U){const q=h.fp?0:h.wq===undefined?LITE.on?2:1:h.wq;
+function move(M,h,t,U){if(M.burns)for(const b of M.burns)if(b.held)b.flare=!h.still&&!!(h.atk||h.chg>0);const q=h.fp?0:h.wq===undefined?LITE.on?2:1:h.wq;
   for(const u of U){if(weigh(u,q)&&M.lvK)M.lvK='new';if(h.fp&&u.parts[0][0].frustumCulled)for(const [m] of u.parts)m.frustumCulled=false;drive(M,h,t,u)}}
 /* a weapon that isn't their own: picked up, or a villager's. It lies along the arm, as the drawn ones do */
 const LIE={over:'palm',reap:'blade',edge:'blade',palm:'palm',gun:'gun',blade:'blade'},frames=new Map();

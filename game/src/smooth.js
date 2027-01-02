@@ -27,7 +27,7 @@ const smHush=()=>{if(SM.snd)SM.snd.hush()};
 /* ---- the stage ---- */
 let PV3_MOD=null;
 function smMake(){if(SM.S||SM.bad)return;PV3_MOD=FX3.mod;const light=phoneLow()||voxLvl()==='low'||voxLvl()==='light';
-  try{const S=SM.S=FX3.mod.createSmoothShow({bytes:f=>fetch(SMOOTH_ART.model[f]).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}),lists:SMOOTH_ART.moves,buttons:SMOOTH_ART.buttons,light,still:reduced}),h=S.show;
+  try{const S=SM.S=FX3.mod.createSmoothShow({bytes:f=>fetch(SMOOTH_ART.model[f]).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}),lists:SMOOTH_ART.moves,buttons:SMOOTH_ART.buttons,light,still:reduced,real:{urls:realUrls(),on:()=>realFire}}),h=S.show;
     const ok=()=>SM.loud&&!muted&&SM.snd;h.onSound=s=>{if(ok()&&SM_BLOB.has(s.file)/* not fetched yet: silent */)SM.snd.play(s)};h.onBed=b=>{if(SM.snd&&(!b||ok()&&SM_BLOB.has(b.file)))SM.snd.bed(b)};h.onHush=smHush;h.onForm=f=>{if(f.hero===SM.id){SM.zerk=f.on;smForm()}};S.anim=SMOOTH_BODIES.anim;
     S.canvas.className='sm-cv';S.canvas.setAttribute('aria-hidden','true')}catch(e){SM.S=null;smFail('Smooth figures unavailable',e)}}
 function smBox(cv){if(!SM.box){const b=SM.box=document.createElement('div');b.className='sm-box';SM.pic=document.createElement('img');SM.pic.className='sm-pic';SM.pic.alt='';SM.pic.draggable=false;b.append(SM.pic)}

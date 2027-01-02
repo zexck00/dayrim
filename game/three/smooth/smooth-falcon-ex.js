@@ -22,7 +22,7 @@ return function room({ more, gltf, bones, moves: list, sound, camera, still, kee
 
   // ---- him
   const root = new THREE.Group(), wind = new Wind(scene), act = {}, mixer = new THREE.AnimationMixer(gltf.scene); let windMat = null; scene.add(root); root.add(gltf.scene);
-  const form = { value: 0 }, coatOf = [], flames = new Flames(scene, { outer: '#ffa51f', inner: '#fff3b0', spark: '#ffe27a', light: '#ffc14a' }); let raging = false, bump = 0, pace1 = 1;
+  const form = { value: 0 }, coatOf = [], flames = new Flames(scene, { outer: '#ffa51f', inner: '#fff3b0', spark: '#ffe27a', light: '#ffc14a', aura: '#ffa51f' }); let raging = false, bump = 0, pace1 = 1;
   const parts = []; gltf.scene.traverse(o => { if (o.isSkinnedMesh) parts.push(o); }); for (const p of parts) { coatOf.push(p); if (p.material.name === 'armour') { toon(p, { keep, fog: false }); coats(p.material, form, '#ffcf5a'); continue; } p.material.toneMapped = p.material.fog = false; coats(p.material, form, '#ffcf5a'); if (p.material.name === 'wind') { p.renderOrder = 2; p.material.side = THREE.DoubleSide; windMat = p.material; } }
   for (const c of gltf.animations) act[c.name] = mixer.clipAction(c);
   const glows = [glowAt(bones.handL, .07, -.1, 0, .66, .66, .8), glowAt(bones.handR, -.07, -.1, 0, .66, .66, .8), glowAt(bones.head, 0, .16, .34, .8, .42, .5)];
