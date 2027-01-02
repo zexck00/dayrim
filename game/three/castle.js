@@ -17,13 +17,16 @@ import {joinMat,veilMat,PVW,LITE} from './joined.js';
 import {rigBase,CHAR_GLOW} from './voxel.js';
 import {weld} from './animals.js';
 import {GROUND,thinMaterial} from './weather.js';
-import {FLU} from './fires.js';
+import {FLU,RF} from './fires.js';
 import {F3,solidBunch} from './flame3d.js';
 import {potGeo} from './potions.js';
+import {LITF,fireU,flamesOf,setFires,fireLit} from './flamelight.js';
 /* A fire on something that holds it (a wall iron, a bowl, a candle): the owner's inferno flame in both castles (his request, 2026-12-22), since
    2026-12-25 the sculpted 3D one of his package (flame3d.js); the old blocks until his pictures have loaded. A candle and a phone get the thinner one. s: the size of the old block, whose foot is where the flame stands. */
-const inferno=(M,g,x,y,z,s)=>{const B=M.bunch||(M.bunch=new Map());const thin=LITE.now||s<4.5;let q=B.get(g);if(!q)B.set(g,q=[]);let f=q[thin?1:0];if(!f){f=q[thin?1:0]=solidBunch(g,48,thin);M.flames.push(f);const d=M.dispose;M.dispose=()=>{d();f.dispose()}}f.userData.add(x,y,z-s*.6,s*(s>12?2.5:s>4.5?2.9:2.3),'inferno',s>12?'dance':'idle',M.flames.length*.37%3)};
+const inferno=(M,g,x,y,z,s)=>{const B=M.bunch||(M.bunch=new Map());const thin=LITE.now||s<4.5;let q=B.get(g);if(!q)B.set(g,q=[]);let f=q[thin?1:0];if(!f){f=q[thin?1:0]=solidBunch(g,48,thin);f.userData.real=s>=4.5;M.flames.push(f);const d=M.dispose;M.dispose=()=>{d();f.dispose()}}f.userData.add(x,y,z-s*.6,s*(s>12?2.5:s>4.5?2.9:2.3),'inferno',s>12?'dance':'idle',M.flames.length*.37%3)};
 
+/* a building is lit by its own flames (flamelight.js): lit(M,shape) before its materials are made, mats(U,n) for them, burns(M) once it is built, shine(M,h) at every pose */
+const lit=(M,shape)=>M.U=fireU(M.fac,shape),mats=(U,n=3)=>Array.from({length:n},()=>fireLit(joinMat(),U)),burns=M=>{flamesOf(M,M.U);M.farMat=()=>fireLit(joinMat(),M.U)},shine=(M,h)=>{M.U.uFat.value.set(h.x,h.y,0);LITF.now.push(M.U)};
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hash=(a,b)=>{const q=Math.sin(a*12.9898+b*78.233)*43758.5453;return q-Math.floor(q)};
 /* The layout for a castle of w by d: stage maps have the large one, the hand-laid story maps the small one (HAVEN_SIZE in game.js; test-three
@@ -230,7 +233,7 @@ export function houseModel(fac,w0){
   const px=doorW/2+14,wd=hx-px-A.cor-16;
   for(let k=0;k<(big?6:4);k++)part(grounds,doorW-6-k%2*8,17,evil?1.8:2.6,evil?[0x2e3036,0x3a3d44][k%2]:st[k%4],0,hy+11+k*18,1.2);
   if(!evil){for(const s of [-1,1]){const cx=s*(px+wd/2+10);part(grounds,wd,14,5,L.dark,cx,hy+20,2.5);for(let k=0;k<wd/11;k++){part(grounds,8,9,7,0x3a7a38,cx-wd/2+6+k*11,hy+20,7);part(grounds,5,5,5,[0xf06a8a,0xf0d04a,0xe8e8f0,0x9a6af0][k%4],cx-wd/2+6+k*11,hy+20+(k%2?2:-2),12)}
-      part(grounds,4,4,52,0x2a2a30,s*(doorW/2+14),hy+58,26);part(grounds,11,11,3,0x2a2a30,s*(doorW/2+14),hy+58,64);part(grounds,9,9,11,L.glass,s*(doorW/2+14),hy+58,57,1);for(let k=0;k<(big?7:4);k++){const y=(k-(big?3:1.5))*d*.125;if(s>0&&Math.abs(y-ty)<tw.r+d*.05+6)continue;part(grounds,16,d*.1,13,0x3a7a38,s*(hx+24),y,6.5);part(grounds,10,d*.06,6,0x4a9a44,s*(hx+24),y,15)}}}
+      part(grounds,4,4,52,0x2a2a30,s*(doorW/2+14),hy+58,26);/* an iron bowl with a fire in it (owner 2027-01-02: only flames light the castle); until then a white lamp */part(grounds,12,12,3,0x2a2a30,s*(doorW/2+14),hy+58,52);part(grounds,9,9,4,0x3a3a42,s*(doorW/2+14),hy+58,54.5);flame(grounds,s*(doorW/2+14),hy+58,60,7);for(let k=0;k<(big?7:4);k++){const y=(k-(big?3:1.5))*d*.125;if(s>0&&Math.abs(y-ty)<tw.r+d*.05+6)continue;part(grounds,16,d*.1,13,0x3a7a38,s*(hx+24),y,6.5);part(grounds,10,d*.06,6,0x4a9a44,s*(hx+24),y,15)}}}
   else{// a moat of embers, broken where the path meets the gate, and bones of the beast that lie outside: its claws, on both sides of the path
     const m=26,c=0xff3a14,c2=0x3a0806;for(const s of [-1,1]){const y0=s>0?ty+tw.r+10:-hy+A.cor,y1=hy-A.cor;part(grounds,12,y1-y0,1,c2,s*(hx+m),(y0+y1)/2,.5);part(grounds,5,y1-y0-6,.8,c,s*(hx+m),(y0+y1)/2,1.1,1);part(grounds,wd,12,1,c2,s*(px+wd/2+10),hy+m,.5);part(grounds,wd-6,5,.8,c,s*(px+wd/2+10),hy+m,1.1,1);
       for(let k=0;k<4;k++){const x=s*(doorW/2+26+k*20),y=hy+62-k*3;beam(grounds,[x+s*14,y-10,0],[x+s*4,y,30-k*4],10-k,10-k,L.bone[k%3]);beam(grounds,[x+s*4,y,30-k*4],[x-s*10,y+14,14],6,6,L.bone[2])}part(grounds,14,14,12,0x2a2830,s*(doorW/2+14),hy+40,6);flame(grounds,s*(doorW/2+14),hy+40,19,11)}
@@ -243,9 +246,9 @@ export function houseModel(fac,w0){
   {const x0=big?96:60,x1=eX+T;part(inner,x1-x0,34,.6,L.carpet2,(x0+x1)/2,ty,1.8);part(inner,x1-x0,27,.8,L.carpet,(x0+x1)/2,ty,2);for(let x=x0+14;x<x1-10;x+=34)part(inner,7,7,.5,L.trim,x,ty,2.6).rotation.z=Math.PI/4;
     for(const s of [-1,1]){part(gE,T+7,8,tw.doorH-10,L.lit,hx-T/2,ty+s*(tw.door+4),(tw.doorH-10)/2);part(gE,1.6,16,52,evil?L.banner:L.banner,eX-4,ty+s*(tw.door+17),112);part(gE,2.2,9,9,L.emblem,eX-5,ty+s*(tw.door+17),120);part(gE,8,5,4,L.metal,eX-6,ty+s*(tw.door+7),74);flame(gE,eX-10,ty+s*(tw.door+7),81,5.6)}part(gE,T+8,tw.door*2+18,8,L.lit,hx-T/2,ty,tw.doorH+4);part(gE,T+10,12,12,evil?L.bone[1]:L.trim,hx-T/2,ty,tw.doorH+5)}
   // join everything that never moves; the flames stay apart. The clear panes have a see-through material of their own
-  const keep=new Set(M.flames),own=[joinMat(),joinMat(),joinMat()],G0=veilMat(.2);M.tint=own;M.veil=G0;
+  const keep=new Set(M.flames),U=lit(M,{hx:hx-T/2,hy:hy-T/2,top:wall,rise:A.ridge-wall,along:evil?'':'y'}),own=mats(U),G0=veilMat(.2);M.tint=own;M.veil=G0;
   const made=[].concat(...[gN,gW,gS,gE,cN,cS,roof,inner,grounds,out,doorL,doorR,...M.back,...M.icons.map(q=>q.g)].map(g=>mergeParts(g,own,L.floor,keep)),...glass.map(g=>mergeParts(g,[G0,G0,G0]))),d0=M.dispose;
-  glass.forEach(g=>g.children.forEach(m=>{m.castShadow=false}));M.dispose=()=>{d0();made.forEach(g=>g.dispose());own.concat(G0).forEach(m=>m.dispose())};
+  glass.forEach(g=>g.children.forEach(m=>{m.castShadow=false}));M.dispose=()=>{d0();made.forEach(g=>g.dispose());own.concat(G0).forEach(m=>m.dispose())};burns(M);
   return M}
 /* in the third-person view the light stone fills the picture, and in full sun it burned out to white: darker there (floor, the rest). From above the castle's floor
    did the same around noon (Z-270) */
@@ -260,9 +263,9 @@ export function poseHouse(M,h,t){M.root.position.set(h.x,h.y,0);M.root.rotation.
   const cut=!!h.inside&&!h.shut;M.roof.visible=!cut;for(const g of M.front)g.visible=!cut;
   // the clear panes: nearly nothing from inside, a warm shine from outside, more of it in the dark
   M.veil.opacity+=((h.inside?.1:.34+.4*(h.dark||0))-M.veil.opacity)*ease(4);
-  poseFlames(M,t);
+  poseFlames(M,t);shine(M,h);
   for(const {g,s} of M.icons){const on=h.station===s.k,sc=on?1.9:1.4;g.visible=!!h.inside;g.position.z=(h.shut?62:48)+Math.sin(t*2.2+s.x)*2.5;g.rotation.z=t*(on?2.4:1.1);g.scale.setScalar(g.scale.x+(sc-g.scale.x)*ease(8))}}
-const poseFlames=(M,t)=>{for(let i=0;i<M.flames.length;i++){const f=M.flames[i];f.visible=!!f.userData.flame===(FLU.ready||F3.ready);if(f.userData.turn)f.userData.turn();if(!f.userData.flame&&f.visible)f.scale.set(1,1,.75+.4*Math.abs(Math.sin(t*(9+i%3)+i*1.7)))}};
+const poseFlames=(M,t)=>{for(let i=0;i<M.flames.length;i++){const f=M.flames[i];f.visible=!!f.userData.flame===(FLU.ready||F3.ready);if(f.userData.turn)f.userData.turn();/* the real fire burns there instead; the candles keep the old one for now */if(f.userData.real){if(RF.on){f.visible=false;RF.B.push(f)}continue}if(!f.userData.flame&&f.visible)f.scale.set(1,1,.75+.4*Math.abs(Math.sin(t*(9+i%3)+i*1.7)))}};
 /* ---- The watchtowers (owner requests 2026-12-13 and 2026-12-22): a round, hollow stone shaft with a doorway at its foot. Inside, a ladder on the
    wall across from the door climbs past slit windows and torches, through a hatch, to a platform in the open air with a parapet, fire
    baskets, a flag and a lookout's glass (villains: a raven). There is no ladder outside any more. lone: it stands by itself in a corner of
@@ -311,10 +314,10 @@ export function towerModel(fac,lone=true){const M=rigBase(),{part}=M,evil=fac===
     for(const a of [.6,2.55,3.75,5.7]){const px=Math.cos(a)*(R+44),py=Math.sin(a)*(R+44);part(B,9,9,8,L.base,px,py,4);part(B,4,4,44,evil?dark:L.wood,px,py,26);part(B,11,11,3,L.metal,px,py,48);flame(B,px,py,54,6)}
     for(const [a,s,h] of [[3.05,14,14],[3.4,11,11],[2.72,10,9]]){put(B,a,R+18,s,s,h,L.wood,h/2+2);put(B,a,R+18,s+1,s+1,2,L.metal,h+1)}}
   const ic=new Group();ic.position.set(hx,hy,58);M.inner.add(ic);for(const b of HOUSE_ICONS.tower)part(ic,b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7]);M.icon=ic;
-  const keep=new Set(M.flames),own=[joinMat(),joinMat(),joinMat()];M.tint=own;const made=[].concat(...[B,F,top,D,M.lid,ic,...(evil?M.flag.children:[])].map(q=>mergeParts(q,own,[],keep))),d0=M.dispose;M.dispose=()=>{d0();made.forEach(q=>q.dispose());own.forEach(m=>m.dispose())};
+  const keep=new Set(M.flames),own=mats(lit(M,{r:(R+I)/2,top:H-2}));M.tint=own;const made=[].concat(...[B,F,top,D,M.lid,ic,...(evil?M.flag.children:[])].map(q=>mergeParts(q,own,[],keep))),d0=M.dispose;M.dispose=()=>{d0();made.forEach(q=>q.dispose());own.forEach(m=>m.dispose())};burns(M);
   return M}
 export function poseTower(M,h,t){M.root.position.set(h.x,h.y,0);M.root.rotation.z=0;M.root.scale.setScalar(1);M.root.visible=true;
-  if(M.pvT!==PVW.on){M.pvT=PVW.on;M.tint[1].color.setScalar(PVW.on?HOUSE_PV[M.fac][1]:1)}poseFlames(M,t);const dt=M.lastT===null?1:Math.min(.1,Math.max(0,t-M.lastT));M.lastT=t;
+  if(M.pvT!==PVW.on){M.pvT=PVW.on;M.tint[1].color.setScalar(PVW.on?HOUSE_PV[M.fac][1]:1)}poseFlames(M,t);shine(M,h);const dt=M.lastT===null?1:Math.min(.1,Math.max(0,t-M.lastT));M.lastT=t;
   M.front.visible=M.top.visible=!h.inside;M.lidA=(M.lidA||0)+((h.up?1:0)-(M.lidA||0))*Math.min(1,dt*7);M.lid.rotation.y=M.lidA*1.75;
   if(M.flag)M.flag.children.forEach((c,i)=>{const k=c.userData.k??Math.min(4,i===5?1:i);c.position.y=Math.sin(t*4.2-k*.9)*(.4+k*.9)});
   M.icon.visible=!!h.near;M.icon.position.z=62+Math.sin(t*2.2)*2.5;M.icon.rotation.z=t*1.3}
@@ -363,11 +366,11 @@ export function barracksModel(fac,fur=false){const M=rigBase(),{part}=M,evil=fac
   if(!fur)part(inner,62,24,4,C.wood,0,14,25);if(!fur)for(const s of [-1,1]){part(inner,5,20,23,C.dark,s*25,14,12);part(inner,56,9,3,C.wood,0,14+s*22,14);for(const q of [-1,1])part(inner,4,8,13,C.dark,q*22,14+s*22,7)}
   const top=fur?28.1:27;for(let k=0;k<4;k++)pot(gear,'mug',-21+k*14,14+(k%2?6:-6),top,1.05,k*2.3+.6,10,k%2?C.wood:undefined);pot(gear,'candle',2,14,top,1,0,10);flame(inner,2,14,top+9.4,3.2);
   if(!fur)for(const [x,y,s] of [[92,-70,18],[70,-72,13],[-52,72,14]]){part(inner,s,s,s*1.3,C.wood,x,y,s*.65);part(inner,s+1.2,s+1.2,2,C.stone[1],x,y,s*.35);part(inner,s+1.2,s+1.2,2,C.stone[1],x,y,s)}
-  const keep=new Set(M.flames),own=[0,1,2].map(()=>thinMaterial(joinMat(),false)),thin=thinMaterial(joinMat()),made=[].concat(...[inner,front,roof,leaf,...M.covers.flat()].map(q=>mergeParts(q,own,C.floor,keep)),mergeParts(gear,[thin,thin,thin],[],keep)),d0=M.dispose;M.tint=[own[0],own[1],thin];M.dispose=()=>{d0();made.forEach(q=>q.dispose());[...own,thin].forEach(m=>m.dispose())};
+  const keep=new Set(M.flames),U=lit(M,{hx:hx-t/2,hy:hy-t/2,top:H-2,rise:rise+6,along:'x'}),own=[0,1,2].map(()=>fireLit(thinMaterial(joinMat(),false),U)),thin=fireLit(thinMaterial(joinMat()),U),made=[].concat(...[inner,front,roof,leaf,...M.covers.flat()].map(q=>mergeParts(q,own,C.floor,keep)),mergeParts(gear,[thin,thin,thin],[],keep)),d0=M.dispose;M.tint=[own[0],own[1],thin];M.dispose=()=>{d0();made.forEach(q=>q.dispose());[...own,thin].forEach(m=>m.dispose())};burns(M);
   return M}
 export function poseBarracks(M,h,t){M.root.position.set(h.x,h.y,0);M.root.rotation.z=0;M.root.scale.setScalar(1);M.root.visible=true;
   if(M.pvT!==PVW.on){M.pvT=PVW.on;const [f,o]=PVW.on?HOUSE_PV[M.fac]:[1,1];M.tint[0].color.setScalar(f);M.tint[1].color.setScalar(o);M.tint[2].color.setScalar(o)}
-  const cut=!!h.inside&&!h.shut;M.roof.visible=M.front.visible=!cut;poseFlames(M,t);
+  const cut=!!h.inside&&!h.shut;M.roof.visible=M.front.visible=!cut;poseFlames(M,t);setFires(M.U,LITF.candles);shine(M,h);{const R=LITF.room;if(R)for(const k in R)if(k[0]==='u')R[k].value=M.U[k].value}
   // the door: 1 shut, 0 open (about 110 degrees, outward); it swings in a third of a second and shuts with a knock
   const to=h.door?1:0,dt=M.doorT===undefined?9:Math.max(0,Math.min(.1,t-M.doorT));M.doorT=t;M.doorK=M.doorK===undefined||h.still?to:M.doorK+Math.max(-dt*3.2,Math.min(dt*3.2,to-M.doorK));{const k=M.doorK,e=k*k*(3-2*k);M.leaf.rotation.z=1.92*(1-e)}
   M.covers.forEach(([a,b],i)=>{b.visible=!!(h.beds&&h.beds[i]);a.visible=!b.visible})}

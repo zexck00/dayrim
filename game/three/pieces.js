@@ -7,6 +7,7 @@
      createPieces(scene)  a stage's pieces (st.pieces). Those that stand still are drawn together (BatchedMesh: one draw for the land's, one for the plants that
                           sway, one for a room's); a piece that plays a clip is a copy of its own while the clip lasts, then goes back among the others.
    Which pieces stand where, what E does with them and what state they are in: src/pieces.js and the frame (f.pc). Nothing here touches the rules. */
+import {LITF,fireU,fireLit} from './flamelight.js';
 import {Group,Object3D,SkinnedMesh,Skeleton,BatchedMesh,BufferGeometry,BufferAttribute,Matrix3,Matrix4,Vector3,Quaternion,Euler,AnimationMixer,AnimationClip,LoopOnce,LoopRepeat,
   NumberKeyframeTrack,MeshLambertMaterial,MeshBasicMaterial,DoubleSide,CustomBlending,AddEquation,SrcAlphaFactor,OneMinusSrcAlphaFactor,ZeroFactor,OneFactor} from '../vendor/three.module.js';
 import {GLTFLoader} from '../vendor/GLTFLoader.js';
@@ -125,7 +126,7 @@ export const PIECE_FAR={room:460,fine:150/* nearer than this in third person the
 export const SOIL=.62;// how much of its own colour a hill has at its top
 export const ROOM_GLOW=.28,ROOM_DIM=.82;// the walls' own light (CHAR_GLOW in voxel.js), so the furniture is as bright as they are; and how much darker it is in the villains' dark house
 export function createPieces(scene){
-  const root=new Group();scene.add(root);const own={value:ROOM_GLOW},still={value:1},mats={land:pieceMat({land:true}),sway:pieceMat({land:true,sway:true,still}),hill:pieceMat({land:true,hill:true,sway:true,still}),room:pieceMat({own}),clear:clearMat(),flame:flameMat()};
+  const root=new Group();scene.add(root);const own={value:ROOM_GLOW},still={value:1},mats={land:pieceMat({land:true}),sway:pieceMat({land:true,sway:true,still}),hill:pieceMat({land:true,hill:true,sway:true,still}),room:fireLit(pieceMat({own}),LITF.room||(LITF.room=fireU('hero',{hx:0,hy:0,top:0})),{windows:false,glow:'clamp(vGlow*3.,0.,1.)'}),clear:clearMat(),flame:flameMat()};
   let urls=null,list=[],bugs=[],posts=[],forms=new Map(),litId='',bunches=null,want=[],busy=0,lastT=null,making=false,roomy=false,box=null,landIs=null,G0=()=>0,tone=null;const fresh=[],pool=new Map(),failed=new Set(),lamps=new Map(),M=new Matrix4(),Q=new Quaternion(),E=new Euler(),V3=new Vector3(),X=new Vector3(),Y=new Vector3(),Q2=new Quaternion(),UP=new Vector3(0,0,1);
   // a copy that can play: from the pool, or a new one (SkeletonUtils.clone), with one skeleton for all its parts
   function copy(id,land){const l=pool.get(id);let c=l&&l.pop();if(!c){const P=PIECE.get(id);if(!P)return null;const o=cloneRig(P.proto),parts=o.children.filter(m=>m.isSkinnedMesh);for(const m of parts){m.skeleton=parts[0].skeleton;m.frustumCulled=false}c={id,o,P,parts,mx:new AnimationMixer(o),left:0}}
@@ -170,10 +171,10 @@ export function createPieces(scene){
        read (room()); until then the house has its own (castle.js). Returns the posts that have the owner's flame now, so that fires.js draws none there */
     update(f,{on,light,ground,land,tone:tn,top,see:inView}){const near=new Set();root.visible=!!on;if(!on||!urls&&!PIECE.size)return near;if(ground)G0=ground;tone=tn;if(land!==landIs){landIs=land;for(const r of list)if(r.b){seat(r);if(r.c)put(r.c.o,r.p)}}const t=f.time||0,dt=lastT===null?0:Math.min(.1,Math.max(0,t-lastT));lastT=t;make();
       const h=f.hero,cx=h?h.x:f.cx,cy=h?h.y:f.cy,F=PIECE_FAR,q=light?F.ph:1,pc=f.pc||[],cap=light?F.liveLight:F.live;let live=0;still.value=f.reduced?.25:1;{const bad=f.fac==='villain';mats.room.color.setScalar((PVW.on?HOUSE_PV[bad?'villain':'hero'][1]:1)*(bad?ROOM_DIM:1))}
-      let all=true;for(const r of list){if(r.c)live++;if(r.p.room&&!r.P)all=false}roomy=all&&list.length>0;const roof=!!top&&!!box&&Math.hypot(Math.max(box[0]-cx,0,cx-box[2]),Math.max(box[1]-cy,0,cy-box[3]))>F.door;
+      LITF.candles.length=0;let all=true;for(const r of list){if(r.c)live++;if(r.p.room&&!r.P)all=false}roomy=all&&list.length>0;const roof=!!top&&!!box&&Math.hypot(Math.max(box[0]-cx,0,cx-box[2]),Math.max(box[1]-cy,0,cy-box[3]))>F.door;
       for(const r of list){const p=r.p,id=p.id,d=Math.hypot(p.x-cx,p.y-cy),skip=light&&p.pc,seen=!skip&&(!p.room||roomy&&!roof)&&d<(p.room?F.room:(p.big?F.big:F.small)*q)&&(!inView||inView(p.x,p.y)),n=pc[r.i]||0;
         if(!r.P){if(skip||d>(p.room?900:p.big?F.big:F.small+400))continue;if(!PIECE.has(id)){need(id,d);continue}born(r)}
-        const lit=p.k==='light',burns=lit&&n&1,flame=lit&&PIECE.has(id+'_lit');if(lit&&d<F.lit)need(id+'_lit',d+40);
+        const lit=p.k==='light',burns=lit&&n&1;if(burns&&p.room)LITF.candles.push([p.x,p.y,(p.z||0)+14,.75]);const flame=lit&&PIECE.has(id+'_lit');if(lit&&d<F.lit)need(id+'_lit',d+40);
         if(r.n===null||!seen){const was=r.n;r.n=n;if(r.c&&!seen)free(r);else if(was!==n)rest(r)}
         if(!seen){see(r,false);continue}
         if(p.room){const lite=!!top||light||d>F.fine+(r.lite?0:20);if(lite!==!!r.lite){r.lite=lite;if(!r.c)rest(r)}}

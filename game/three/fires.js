@@ -26,6 +26,9 @@ export const LAMP_M=36;
 
 const srgb=v=>v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055;
 export const FLU={ready:false,map:{value:null},time:{value:0},R:{value:new Vector3(1,0,0)},U:{value:new Vector3(0,0,1)}};
+/* The real fire (realfires.js) this frame: on, its film can be drawn and the switch is on; then whoever holds a flame of a place hands it over here and draws none:
+   L: fires standing in the world, B: bunches on parts of a building (flameBunch), whose parts may move or be hidden. world.js empties it before every frame */
+export const RF={on:false,L:[],B:[],begin(on){this.on=on;this.L.length=this.B.length=0}};
 const VERT=`uniform float uT;uniform vec3 uR,uU,uMv[5];attribute vec4 aA;attribute vec3 aB;varying vec2 vUv;
 void main(){vec3 m=uMv[int(aB.y+.5)];float fr=m.x+mod(floor(max(0.,uT-aB.z)*m.z+.001),m.y);
   vUv=vec2((fr+.004+position.x*.992)/${FRAMES}.,(aB.x+.004+position.y*.992)/${FLAMES.length}.);
@@ -46,8 +49,8 @@ export function flameMesh(pa,x,y,z,h,kind,move='idle',ph=0){const g=quads(1),m=n
   m.userData.set=(mv,t)=>{if(m.userData.move===mv)return;m.userData.move=mv;B.setY(0,moveNo(mv));B.setZ(0,t);B.needsUpdate=true};
   m.dispose=()=>g.dispose();pa.add(m);return m}
 /* many flames on one part (a castle's wall with its torches), drawn in one go: add(x,y,z,h,kind,move,phase) */
-export function flameBunch(pa,max=48){const m=flameMesh(pa,0,0,0,1,'inferno'),g=quads(max);m.dispose();m.geometry=g;g.instanceCount=0;m.dispose=()=>g.dispose();
-  m.userData.add=(x,y,z,h,kind,move='idle',ph=0)=>{const i=g.instanceCount;if(i>=max)return false;g.attributes.aA.setXYZW(i,x,y,z,h);g.attributes.aB.setXYZ(i,flameNo(kind),moveNo(move),-ph);g.instanceCount=i+1;return true};return m}
+export function flameBunch(pa,max=48){const m=flameMesh(pa,0,0,0,1,'inferno'),g=quads(max);m.dispose();m.geometry=g;g.instanceCount=0;const L=m.userData.list=[];m.dispose=()=>g.dispose();
+  m.userData.add=(x,y,z,h,kind,move='idle',ph=0)=>{const i=g.instanceCount;if(i>=max)return false;g.attributes.aA.setXYZW(i,x,y,z,h);g.attributes.aB.setXYZ(i,flameNo(kind),moveNo(move),-ph);g.instanceCount=i+1;L.push([x,y,z,h,kind,ph]);return true};return m}
 /* the nearest of the eight to a colour, for flames that were drawn in blocks of it */
 export function flameOf(hex){const r=hex>>16&255,g=hex>>8&255,b=hex&255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(d<28)return mx>110?'spirit':'shadow';
   const H=(mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4)*60;return H<65||H>=345?'inferno':H<158?'venom':H<196?'tide':H<243?'frost':H<300?'arcane':'blossom'}
@@ -220,7 +223,7 @@ export function createFires(scene){
         for(const m of [solid,glass])if(m){m.count=k;m.instanceMatrix.needsUpdate=true}}
       /* a bench is as small as the bodies are (third person), and stands that much nearer its post: f.benchAt */
       if(bench){let k=0;const q=f.bodyK||1;for(const o of seats){if(!ok(o))continue;const m=f.benchAt?f.benchAt(o,q):o;O.position.set(m.x,m.y,GROUND.stand(m.x,m.y));O.rotation.set(0,0,o.a);O.scale.setScalar(q);O.updateMatrix();bench.setMatrixAt(k++,O.matrix)}O.scale.setScalar(1);bench.count=k;bench.instanceMatrix.needsUpdate=true}
-      if(hold){let k=0;const e=env(true);fires.forEach((p,i)=>{if(!ok(p))return;const z=GROUND.stand(p.x,p.y);O.position.set(p.x,p.y,z);O.rotation.set(0,0,i*1.3);O.updateMatrix();hold.setMatrixAt(k++,O.matrix);e.near=near(p);const [m,st]=standMove(i+200,t,e);add(p.x,p.y,z+holder.top,holder.h,kop,moveNo(m),st)});hold.count=k;hold.instanceMatrix.needsUpdate=true}
+      if(hold){let k=0;const e=env(true);fires.forEach((p,i)=>{if(!ok(p))return;const z=GROUND.stand(p.x,p.y);O.position.set(p.x,p.y,z);O.rotation.set(0,0,i*1.3);O.updateMatrix();hold.setMatrixAt(k++,O.matrix);e.near=near(p);if(RF.on){RF.L.push({id:'o'+i,x:p.x,y:p.y,z:z+holder.top,high:holder.h,colour:look.op,wind:1});return}const [m,st]=standMove(i+200,t,e);add(p.x,p.y,z+holder.top,holder.h,kop,moveNo(m),st)});hold.count=k;hold.instanceMatrix.needsUpdate=true}
       const L=f.flames||[];for(let i=0;i+6<L.length;i+=7)add(L[i],L[i+1],L[i+2],L[i+3],L[i+4],L[i+5],L[i+6]);
       if(soft)soft.end();fl.instanceCount=n;flames.visible=FLU.ready&&n>0;fl.attributes.aA.needsUpdate=fl.attributes.aB.needsUpdate=true},
     /* L: RING_N numbers a hero (RING_N above); calm: reduced motion */

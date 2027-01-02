@@ -32,7 +32,8 @@ export {setLooks as setBeastLooks} from './animals.js';
 import {camForeground} from './camera.js';
 import {LITE} from './joined.js';
 import {createRiders} from './riders.js';
-import {createFires,FLU,standMove} from './fires.js';
+import {createFires,FLU,RF,standMove} from './fires.js';
+import {LITF,litAt} from './flamelight.js';
 import {createRealFires,REAL} from './realfires.js';
 import {createFlight} from './flight.js';
 import {createPieces} from './pieces.js';
@@ -83,7 +84,7 @@ export function createWorld(canvas){
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=BasicShadowMap;
   const scene=new Scene(),cam=new Camera();cam.matrixAutoUpdate=false;cam.matrixWorldAutoUpdate=false;
   const cardMk=createCardMaker(renderer);CARD.make=(b,n)=>cardMk.make(b,n);const drawn={calls:0,tris:0};
-  const fires=createFires(scene),real=createRealFires(scene),flight=createFlight(scene),pieces=createPieces(scene),perks=createPerks(scene),post=createPost(renderer),bake=createBake(renderer),light=createLighting(scene),cards=createCards(scene),vfx=createVfx(scene),combat=createCombat(scene,vfx),sky=createSky(scene);let lastT=null,lowN=0;
+  const fires=createFires(scene),real=createRealFires(scene,{renderer,camera:()=>cam,target:()=>post.rt}),flight=createFlight(scene),pieces=createPieces(scene),perks=createPerks(scene),post=createPost(renderer),bake=createBake(renderer),light=createLighting(scene),cards=createCards(scene),vfx=createVfx(scene),combat=createCombat(scene,vfx),sky=createSky(scene);let lastT=null,lowN=0;
   // ground decals (the 2D layer drawn under actors): a plane over the view, just above the ground
   const underCanvas=document.createElement('canvas');underCanvas.width=underCanvas.height=4;
   const underTex=new CanvasTexture(underCanvas);underTex.minFilter=underTex.magFilter=NearestFilter;underTex.colorSpace=NoColorSpace;underTex.flipY=false;underTex.generateMipmaps=false;
@@ -145,6 +146,12 @@ export function createWorld(canvas){
       tc.set(theme.sun);u.sunCol.value.set(tc.r,tc.g,tc.b);u.wetAmt.value=Math.min(1,wx.wet===undefined?rain:wx.wet);u.fxTime.value=f.time||0;u.fxDbg.value=f.fxDbg||0;
       if(f.hero)u.heroW.value.set(f.hero.x,f.hero.y,GROUND.z(f.hero.x,f.hero.y)+34+(f.hero.z||0));else u.heroW.value.set(-1e6,-1e6,0)}
     if(fx&&f.sun){const R=C?C.R:ISO_R,U=C?C.U:ISO_U,d=f.sun.dir,x=d[0]*R[0]+d[1]*R[1]+d[2]*(R[2]||0),y=d[0]*U[0]+d[1]*U[1]+d[2]*(U[2]||0),l=Math.hypot(x,y)||1;u.raySun.value.set(x/l,y/l,Math.max(0,1-night));}}
+  /* the owner's real fires (realfires.js): f.real (null: the switch is off) and the fires of the places (RF in fires.js), once the buildings stand as they do in this picture.
+     The eye from above: far away on the side the picture looks from */
+  let hall=0;const RV=new Vector3(),burn=(f,C)=>{/* in a lit room with pale walls a flame is drawn as by day */const inn=(f.heroes||[]).some(h=>h.inside&&(h.kind==='house'||h.kind==='tower'||h.kind==='bunk'));hall+=((inn?1:0)-hall)*.12;const tp=C&&C.tp>.5,R=C?C.R0:ISO_R,U=C?C.V:BILL_V,q=2e4,L=(f.real||[]).slice(),lean=f.reduced?0:Math.min(.22,((f.wx||{}).wind||0)*.22),W=WXU.wdir.value;
+    for(const o of RF.L)L.push({id:o.id,kind:'medium',x:o.x,y:o.y,up:o.z,high:o.high,colour:o.colour,near:.2,leanX:W.x*lean,leanY:W.y*lean});
+    for(const m of RF.B){let on=true;for(let o=m.parent;o;o=o.parent)if(!o.visible){on=false;break}if(!on)continue;m.updateWorldMatrix(true,false);m.userData.list.forEach(([x,y,z,h,c],i)=>{RV.set(x,y,z).applyMatrix4(m.matrixWorld);L.push({id:m.id+':'+i,kind:h>REAL.bowl.over&&real.ok(REAL.bowl.kind,!!f.low||voxLight)?REAL.bowl.kind:'medium',x:RV.x,y:RV.y,up:RV.z,high:h,colour:c,near:.2})})}
+    RF.on=false;real.update(f.real?L:null,f.time||0,C&&C.E?C.E:[f.cx-R[1]*U[2]*q,f.cy+R[0]*U[2]*q,(R[0]*U[1]-R[1]*U[0])*q],{lite:!!f.low||voxLight,night:(f.night||0)*(1-.8*hall),near:tp?C.E:null})};
   return{
     underCanvas,underCtx:underCanvas.getContext('2d'),overCanvas:post.overCanvas,overCtx:post.overCtx,post,vegKinds:VEG_KINDS,
     /* stage: {map,ground,isle,bld,deckEW,MW,MH,T,chunks (the 2D ground art),edge,stage,story,ci,props,avoid} */
@@ -172,7 +179,7 @@ export function createWorld(canvas){
     /* the clay cast of explore mode (three/clay-cast.js) stands among the bodies; null takes it away */
     cast:o=>{if(o)heroRoot.add(o);else for(const c of heroRoot.children.filter(c=>c.name==='clay-cast'))heroRoot.remove(c)},
     /* the owner's flames and lamp posts (fires.js): where their files are; told once per layer */
-    fires:a=>{fires.load(a);real.load(a.real)},realInfo:()=>real.info(),realLook:()=>REAL,fireInfo:()=>fires.info(),flightInfo:()=>flight.info(),
+    fires:a=>{fires.load(a);real.load(a.real)},realWant:(k,l)=>real.want(k,l),realInfo:()=>real.info(),realLook:()=>REAL,fireInfo:()=>fires.info(),flightInfo:()=>flight.info(),
     /* the owner's furniture, plants, rocks and insects (pieces.js): where their files are, told once per layer; roomReady: those of the house are all there */
     /* the owner's weapons (weapons.js): where their files are and whose they are; tip: where a point of somebody's weapon was in the last picture */
     arsenal:a=>setArsenal(a),arsenalInfo:()=>arsenal(),tip:(uid,name)=>heroes.tip(uid,name),body:uid=>heroes.body(uid),dropSmooth:()=>heroes.dropSmooth(),
@@ -201,7 +208,9 @@ export function createWorld(canvas){
       const glows=(vox&&vox.userData.glows||[]).filter(g=>Math.abs(g.x-f.cx)<f.vw*.7&&Math.abs(g.y-f.cy)<f.vh*.7).map(g=>({x:g.x,y:g.y,z:g.z,col:g.col,r:120,i:.25+.5*(f.night||0)}));
       /* the new land (Z-354): what it draws now. The phones' light picture takes only the light from the sky */
       const cut=f.cut||{},NL=iso&&NV?NV:null,rich=NL&&!voxLight&&C&&C.persp&&C.tp>0?NL:null;sky0=null;VLY_CUT.value.set(cut.vnets?0:Math.max(0,1-(f.night||0))*(1-((f.wx||{}).gloom||0)*.8),cut.vgrain?0:1);post.bright(!!(rich&&rich.air.glow&&!cut.vmist));
-      const lsAll=light.update({round:NL?{S:sayS(f),green:NL.greenL,grey:NL.air.grey,sun:NL.air.sun}:null,cx:f.cx,cy:f.cy,vw:f.vw,vh:f.vh,half:C&&C.tp>.5?LOD_SHADE:0,sun:{dir:f.sun.dir,col:mixHex(f.sun.col,theme.sun,.35),i:f.sun.i},amb:{sky:mixHex(f.amb.sky,theme.sky,.25),ground:mixHex(f.amb.ground,theme.gnd,.5),i:f.amb.i},lights:f.lights.concat(glows,fight)});
+      /* whoever is in a castle, a tower or the barracks is lit by its flames too (flamelight.js): one lamp that stands for them, in place of the even ones (hall) */
+      LITF.still.value=f.reduced?0:1;LITF.dark.value=f.night||0;let hallL=f.lights;if(iso&&f.hero){let L=null;for(const u of LITF.now)if(!L)L=litAt(u,f.hero.x,f.hero.y,f.hero.z+30);if(L)hallL=f.lights.filter(l=>!l.hall).concat({x:L.x,y:L.y,z:L.z,col:L.col,r:300,soft:1,i:Math.min(.6,L.s*.3)})}LITF.now.length=0;
+      const lsAll=light.update({round:NL?{S:sayS(f),green:NL.greenL,grey:NL.air.grey,sun:NL.air.sun}:null,cx:f.cx,cy:f.cy,vw:f.vw,vh:f.vh,half:C&&C.tp>.5?LOD_SHADE:0,sun:{dir:f.sun.dir,col:mixHex(f.sun.col,theme.sun,.35),i:f.sun.i},amb:{sky:mixHex(f.amb.sky,theme.sky,.25),ground:mixHex(f.amb.ground,theme.gnd,.5),i:f.amb.i},lights:hallL.concat(glows,fight)});
       // far cards: where the camera stands, and the light now against the light their pictures were made in
       {if(C&&C.tp>.5)CARD_U.eye.value.set(C.E[0],C.E[1],C.E[2]);const H={color:light.amb,intensity:1},Sn=light.sun,k=1/(BAKE_LIGHT.hemi*.8+BAKE_LIGHT.sun*.45),q=(a,b)=>(a*H.intensity*.8+b*Sn.intensity*.45)*k;
         CARD_U.light.value.set(q(H.color.r,Sn.color.r),q(H.color.g,Sn.color.g),q(H.color.b,Sn.color.b))}
@@ -244,12 +253,10 @@ export function createWorld(canvas){
         if(w&&n<8){if(was===false)splashAt.set(k,tm);const s=splashAt.get(k),q=s===undefined?0:Math.max(0,1-(tm-s)/.8);U[n++].set(h.x,h.y,h.moving?1:.55,q)}}for(;n<8;n++)U[n].z=0}
       riders.update(iso?f.riders:null);const own=pieces.update(f,{on:iso,light:voxLight,land:vox,ground:(x,y)=>GROUND.stand(x,y),tone:GROUND.tone,top:!(C&&C.tp>.5),see:C&&C.tp>.5?null:C?(x,y)=>camInView(C,x,y,240*f.s):(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,240)});
       perks.update(f,{on:iso,stand:(x,y)=>GROUND.stand(x,y),R:C?C.R0:ISO_R});
-      fires.update(f,{on:iso,light:voxLight,own,see:C?(x,y)=>camInView(C,x,y,150*f.s):(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,150),R:C?C.R0:ISO_R,U:C?C.V:BILL_V,eye:C&&C.tp>.5?C.E:null});
-      /* the owner's real fires (realfires.js), f.real. The eye from above: far away on the side the picture looks from */
-      {const R=C?C.R0:ISO_R,U=C?C.V:BILL_V,q=2e4;real.update(f.real,f.time||0,C&&C.E?C.E:[f.cx-R[1]*U[2]*q,f.cy+R[0]*U[2]*q,(R[0]*U[1]-R[1]*U[0])*q],{on:iso,lite:!!f.low||voxLight,night:f.night||0})}
+      RF.begin(iso&&!!f.real&&real.ok('medium',!!f.low||voxLight));fires.update(f,{on:iso,light:voxLight,own,see:C?(x,y)=>camInView(C,x,y,150*f.s):(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,150),R:C?C.R0:ISO_R,U:C?C.V:BILL_V,eye:C&&C.tp>.5?C.E:null});
       /* threads of air and jets (flight.js). From above, where the picture has no eye, the side it looks from is enough */
       {const R=C?C.R0:ISO_R,U=C?C.V:BILL_V;flight.update(f.air,f.time||0,C&&C.E?C.E:[f.cx+(R[1]*U[2])*-1e5,f.cy+R[0]*U[2]*1e5,(R[0]*U[1]-R[1]*U[0])*1e5],{on:iso,threads:!voxLight&&!(f.cut||{}).vmid,night:f.night||0,still:!!f.reduced})}
-      if(iso){LIFE.off=!!f.still;heroes.update(f.heroes||[],f.time||0,C&&C.tp>.5?{x:C.E[0],y:C.E[1],r:LOD_HEAD*zk,far:LOD_BODY*zk}:null);heroes.xray(f.xray!==false);fires.rings(f.rings||[],f.time||0,!!f.reduced);dyn.update(f.blocks||[]);VX_FADE.on.value=f.fade===false?0:1;PLANT_THIN.on.value=f.pfade?1:0;if(C){VX_FADE.se.value=Math.sin(C.th);VX_FADE.ce.value=Math.cos(C.th);VX_FADE.fr.value.set(C.R0[0],C.R0[1]);VX_FADE.fu.value.set(C.FU[0],C.FU[1]);VX_FADE.back.value=C.back||1e5;ROOM_THIN.on.value=f.rfade?1:0;ROOM_THIN.back.value=VX_FADE.back.value+ROOM_THIN.near;ROOM_THIN.hz.value=ROOM_THIN.low;ROOM_THIN.cut.value.set(...(C.cut||NO_CUT));VX_FADE.tp.value=C.tp>.5?1:0;VX_FADE.cone.value=C.fx?C.W/2/C.fx*.36:.3;if(C.persp&&C.E)VX_FADE.eye.value.set(C.E[0],C.E[1],C.E[2],1);else VX_FADE.eye.value.set(0,.55,.83,0)}else VX_FADE.eye.value.set(0,.55,.83,0);if(f.hero){VX_FADE.hero.value.set(f.hero.x,f.hero.y);VX_FADE.hz.value=Math.max(0,GROUND.stand(f.hero.x,f.hero.y))}else VX_FADE.hero.value.set(-1e6,-1e6);
+      if(!iso)real.update(null,0,[0,0,0]);if(iso){LIFE.off=!!f.still;heroes.update(f.heroes||[],f.time||0,C&&C.tp>.5?{x:C.E[0],y:C.E[1],r:LOD_HEAD*zk,far:LOD_BODY*zk}:null);burn(f,C);heroes.xray(f.xray!==false);fires.rings(f.rings||[],f.time||0,!!f.reduced);dyn.update(f.blocks||[]);VX_FADE.on.value=f.fade===false?0:1;PLANT_THIN.on.value=f.pfade?1:0;if(C){VX_FADE.se.value=Math.sin(C.th);VX_FADE.ce.value=Math.cos(C.th);VX_FADE.fr.value.set(C.R0[0],C.R0[1]);VX_FADE.fu.value.set(C.FU[0],C.FU[1]);VX_FADE.back.value=C.back||1e5;ROOM_THIN.on.value=f.rfade?1:0;ROOM_THIN.back.value=VX_FADE.back.value+ROOM_THIN.near;ROOM_THIN.hz.value=ROOM_THIN.low;ROOM_THIN.cut.value.set(...(C.cut||NO_CUT));VX_FADE.tp.value=C.tp>.5?1:0;VX_FADE.cone.value=C.fx?C.W/2/C.fx*.36:.3;if(C.persp&&C.E)VX_FADE.eye.value.set(C.E[0],C.E[1],C.E[2],1);else VX_FADE.eye.value.set(0,.55,.83,0)}else VX_FADE.eye.value.set(0,.55,.83,0);if(f.hero){VX_FADE.hero.value.set(f.hero.x,f.hero.y);VX_FADE.hz.value=Math.max(0,GROUND.stand(f.hero.x,f.hero.y))}else VX_FADE.hero.value.set(-1e6,-1e6);
         // the cave behind the waterfall (waterfall.js): in the views from above its roof opens while the hero is inside (weather.js FADE)
         {const R=vox&&vox.userData.caveRect,h=f.hero,O=VX_FADE.caveOn;if(R){VX_FADE.cave.value.set(R[0],R[1],R[2],R[3]);const want=h&&!(C&&C.tp>.5)&&h.x>R[0]&&h.x<R[2]&&h.y>R[1]&&h.y<R[3]+12?1:0;O.value+=(want-O.value)*Math.min(1,dt*5);if(Math.abs(want-O.value)<.01)O.value=want}else{VX_FADE.cave.value.set(0,0,-1,-1);O.value=0}}}
       // the follow camera: cards face it and take a perspective depth from their feet (pz: on, A, B, distance)

@@ -36,7 +36,7 @@ const VLY_ST=new Set([1,2,3,4,5,6,7,8,9,10]);let newLand=store.get('dayrim-newla
 let realFire=store.get('dayrim-realfire')!=='0';function setRealFire(on){realFire=!!on;store.set('dayrim-realfire',on?'1':'0')}
 const REAL_TEST={on:/[?&]fire\b/.test(location.search),w:null,at:null,high:40};
 /* one fire of a metre beside where the player is when the map begins, on open ground */
-function realFires(){if(!realFire||!REAL_TEST.on||!G||!G.p||G.mode==='title')return null;const q=REAL_TEST,p=G.p;if(q.w!==G.w){if(W3.w!==G.w||!FX3.mod.GROUND)return null;const up=FX3.mod.GROUND.stand;q.w=G.w;q.at=null;let low=1e9;for(let i=0;i<64;i++){const a=i*.7854+.4,d=110+40*(i>>3),x=p.x+Math.cos(a)*d,y=p.y+Math.sin(a)*d;if(blocked(x,y,30)||wetAt(x,y))continue;/* the flattest of them */let k=d*.01;for(let j=0;j<8;j++)k+=Math.abs(up(x+Math.cos(j*.7854)*60,y+Math.sin(j*.7854)*60)-up(x,y));if(k<low){low=k;q.at={x,y}}}if(!q.at)q.at={x:p.x+60,y:p.y}}
+function realFires(){if(!realFire)return null;if(!REAL_TEST.on||!G||!G.p||G.mode==='title')return[];const q=REAL_TEST,p=G.p;if(q.w!==G.w){if(W3.w!==G.w||!FX3.mod.GROUND)return [];const up=FX3.mod.GROUND.stand;q.w=G.w;q.at=null;let low=1e9;for(let i=0;i<64;i++){const a=i*.7854+.4,d=110+40*(i>>3),x=p.x+Math.cos(a)*d,y=p.y+Math.sin(a)*d;if(blocked(x,y,30)||wetAt(x,y))continue;/* the flattest of them */let k=d*.01;for(let j=0;j<8;j++)k+=Math.abs(up(x+Math.cos(j*.7854)*60,y+Math.sin(j*.7854)*60)-up(x,y));if(k<low){low=k;q.at={x,y}}}if(!q.at)q.at={x:p.x+60,y:p.y}}
   return[{id:'test',kind:'medium',x:q.at.x,y:q.at.y,high:q.high,near:.2,colour:q.colour||'inferno'}]}
 function setNewLand(on){newLand=!!on;store.set('dayrim-newland',on?'1':'0');W3.w=null;W3.mk=0}
 function setVoxFx(v){voxFxSaved=v==='enhanced';store.set('dayrim-voxfx',voxFxSaved?'enhanced':'')}
@@ -70,7 +70,7 @@ function vxFx(){if(!hybridRays())return null;const o=W3.opts.fx,key=voxQSaved+(o
 async function setFx3(on){
   FX3.enabled=on;fx3Button.textContent=gfxLabel();fx3Button.setAttribute('aria-pressed',String(on));
   if(!on){fx3Canvas.hidden=true;return}if(FX3.layer||FX3.loading)return;FX3.loading=true;
-  try{const mod=await import(new URL(THREE_WORLD_URL,document.baseURI).href);FX3.mod=mod;/* the owner's animal looks (tools/animal-editor.html) */mod.setBeastLooks(BEAST_LOOKS);FX3.layer=mod.createWorld(fx3Canvas);FX3.layer.setHD(tpHd());FX3.layer.setVoxel(false,vxLight());if(FX3.layer.fires){const u=f=>new URL(f,document.baseURI).href,q={};for(const k in FIRE_ART.posts)q[k]=u(FIRE_ART.posts[k]);FX3.layer.fires({sheet:u(FIRE_ART.flames),solid:u(FIRE_ART.solid),lamps:q,real:Object.fromEntries(Object.entries(FIRE_ART.real||{}).map(([k,f])=>[k,u(f)]))});if(FX3.layer.pieces){const p={};for(const k in PIECE_ART)p[k]=u(PIECE_ART[k]);FX3.layer.pieces(p)}if(FX3.layer.arsenal){const w={};for(const k in ARMORY.weapons||{})w[k]=u(ARMORY.weapons[k]);FX3.layer.arsenal({files:w,hold:ARMORY.hold||{},pick:ARMORY.pick||{}})}if(FX3.layer.perks){const k={};for(const id in PERK_ART){const a=PERK_ART[id];if(a.fx)k[id]={item:u(a.item),fx:u(a.fx),sec:PERKS.list[id].t}}FX3.layer.perks(k)}}FX3.failed=false;W3.w=null;W3.mk=0;/* a new layer has no scenery yet */W3.slow=W3.slowT=0}
+  try{const mod=await import(new URL(THREE_WORLD_URL,document.baseURI).href);FX3.mod=mod;/* the owner's animal looks (tools/animal-editor.html) */mod.setBeastLooks(BEAST_LOOKS);FX3.layer=mod.createWorld(fx3Canvas);FX3.layer.setHD(tpHd());FX3.layer.setVoxel(false,vxLight());if(FX3.layer.fires){const u=f=>new URL(f,document.baseURI).href,q={};for(const k in FIRE_ART.posts)q[k]=u(FIRE_ART.posts[k]);FX3.layer.fires({sheet:u(FIRE_ART.flames),solid:u(FIRE_ART.solid),lamps:q,real:Object.fromEntries(Object.entries(FIRE_ART.real||{}).map(([k,f])=>[k,u(f)]))});if(realFire&&VX.on&&FX3.layer.realWant)FX3.layer.realWant('medium',vxLight());if(FX3.layer.pieces){const p={};for(const k in PIECE_ART)p[k]=u(PIECE_ART[k]);FX3.layer.pieces(p)}if(FX3.layer.arsenal){const w={};for(const k in ARMORY.weapons||{})w[k]=u(ARMORY.weapons[k]);FX3.layer.arsenal({files:w,hold:ARMORY.hold||{},pick:ARMORY.pick||{}})}if(FX3.layer.perks){const k={};for(const id in PERK_ART){const a=PERK_ART[id];if(a.fx)k[id]={item:u(a.item),fx:u(a.fx),sec:PERKS.list[id].t}}FX3.layer.perks(k)}}FX3.failed=false;W3.w=null;W3.mk=0;/* a new layer has no scenery yet */W3.slow=W3.slowT=0}
   catch(e){console.warn('Pixel 3D unavailable',e);FX3.failed=true;FX3.enabled=false;fx3Button.textContent=gfxLabel();fx3Button.setAttribute('aria-pressed','false');fx3Canvas.hidden=true}
   finally{FX3.loading=false}
 }
@@ -168,7 +168,7 @@ function w3Light(n,tint,inView){
   const h=((skyHour()%24)+24)%24,day=1-n,warm=(h>=5&&h<8)||(h>=16&&h<20);
   /* rf: how far you are inside the hall. There the night is outside: its blue sheet over the picture lifts and the room takes the fires' colour */
   const now=performance.now()/1000,roofed=!G.relax&&G.p&&G.safe&&!(G.p.fz>0)&&(havenInside(G.p)||bunkIn(G.p)||inTower(G.p))||!G.relax&&G.p&&G.p.fz>0&&G.p.fz<WATCH.h-40?1:0,rf=W3.rf=W3.rfW!==G.w||W3.rf===undefined?roofed:W3.rf+(roofed-W3.rf)*(1-Math.exp(-Math.min(.1,now-(W3.rfT||now))*4)),hallEvil=rf>.01&&havenEvil(),ta=tint.a*(1-.92*rf);W3.rfT=now;W3.rfW=G.w;
-  const lights=[];
+  const iso0=!!(W3.f&&W3.f.iso),lights=[];
   const overheat=G.stage===8&&G.boss&&G.boss.overheat;
   if(!overheat)G.w.lamps.forEach(o=>{if(inView(o))lights.push({x:o.x,y:o.y,z:56,col:FLAME_LIGHT[fireLook().op],r:230,soft:1,i:(.12+.9*n)*(reduced?1:.93+.07*Math.sin(G.t*9+o.x))})});
   // the lamp posts, each in the colour of the flame in it (where E turns them on and off, those that burn)
@@ -176,14 +176,14 @@ function w3Light(n,tint,inView){
   if(G.stage===8)lanternLights().forEach(o=>lights.push({x:o.x,y:o.y,z:32,col:'#ffe09a',r:WARREN.light,i:1.1}));
   if(G.stage===8&&!overheat)G.props.forEach(o=>{if(o.kind==='terminal'&&inView(o))lights.push({x:o.x,y:o.y,z:28,col:o.done?'#b8f4ff':'#ff6078',r:95,i:o.done?.7:1})});
   G.shots.forEach(s=>{if(inView(s))lights.push({x:s.x,y:s.y,z:20+(s.zd?Math.max(0,povZ(s)-20):vxDrop(s)),col:'rgb('+(s.col||'255,200,120')+')',r:110,i:.3+.5*n})});
-  if(n>.2&&G.p)lights.push({x:G.p.x,y:G.p.y,z:40+(G.p.fz||0)+(G.p.lz||0)/* it rises with a jump: he jumped into it and his legs glowed */,col:'#aabce6',r:170,i:.4*n});
+  if(n>.2&&G.p)lights.push({x:G.p.x,y:G.p.y,z:40+(G.p.fz||0)+(G.p.lz||0)/* it rises with a jump: he jumped into it and his legs glowed */,col:'#aabce6',r:170,i:.4*n*(iso0?1-rf:1)});
   if(W3.f&&W3.f.iso)for(const p of G.players)if(p.bzk&&!(p.deadT>0)&&!(p.respawnT>0)&&inView(p))lights.push({x:p.x,y:p.y,z:7+(p.fz||0),col:bzOf(p)?bzOf(p).hue.light:'#58e070',r:120,i:(.3+.7*n)*(.5+.6*vxBeatOf(p))});// berserk (vxBerserk)
-  {/* the torches in the shaft you are in */const p=G.p,w=!G.relax&&p&&p.fz<WATCH.h-20||p&&!p.fz?inTower(p):null;if(w){const z=(p.fz||0)+52,c=havenEvil()?'#ff8a4a':'#ffb060';lights.push({x:w.x,y:w.y,z,col:c,r:190,i:1.15},{x:w.x,y:w.y,z:z+90,col:c,r:170,i:.6})}}
+  {/* the torches in the shaft you are in */const p=G.p,w=!G.relax&&p&&p.fz<WATCH.h-20||p&&!p.fz?inTower(p):null;if(w){const z=(p.fz||0)+52,c=havenEvil()?'#ff8a4a':'#ffb060';lights.push({x:w.x,y:w.y,z,col:c,r:190,i:1.15,hall:1},{x:w.x,y:w.y,z:z+90,col:c,r:170,i:.6,hall:1})}}
   if(G.relax)relaxLights(lights);else if(n>.2&&G.safe){const S=G.safe,w=HAVEN.w/2,d=HAVEN.d/2,evil=havenEvil();
     // at night the hall is lit from its fires and candles, warm for the heroes and blood-red for the villains (their fire was green until 2026-12-22); outside, the gate's lamps
-    if(G.p&&havenInside(G.p)&&!(G.p.fz>0))for(const [a,b,z,k] of [[0,-.72,70,1.5],[-.55,.1,120,1.15],[.55,.1,120,1.15],[0,.62,110,1]])lights.push({x:S.x+w*a,y:S.y+d*b,z,col:evil?(k>1.2?'#ff7038':'#ff8a5a'):'#ffc27a',r:430,i:k*1.5*n});
+    if(G.p&&havenInside(G.p)&&!(G.p.fz>0))for(const [a,b,z,k] of [[0,-.72,70,1.5],[-.55,.1,120,1.15],[.55,.1,120,1.15],[0,.62,110,1]])lights.push({x:S.x+w*a,y:S.y+d*b,z,col:evil?(k>1.2?'#ff7038':'#ff8a5a'):'#ffc27a',r:430,i:k*1.5*n,hall:1});
     else lights.push({x:S.x,y:S.y+d+30,z:46,col:evil?'#ff7a4a':'#ffc27a',r:240,i:.8*n});
-    const K=bunkHere();if(K){const h=evil?'#ff8a5a':'#ffc27a';if(G.p&&bunkIn(G.p))lights.push({x:K.x-40,y:K.y-60,z:36,col:evil?'#ff7038':'#ff9a4a',r:260,i:1.3*n},{x:K.x,y:K.y+14,z:56,col:h,r:240,i:1.1*n});else lights.push({x:K.x+46,y:K.y+BUNK.d/2+16,z:50,col:h,r:190,i:.75*n})}}
+    const K=bunkHere();if(K){const h=evil?'#ff8a5a':'#ffc27a';if(G.p&&bunkIn(G.p))lights.push({x:K.x-40,y:K.y-60,z:36,col:evil?'#ff7038':'#ff9a4a',r:260,i:1.3*n,hall:1},{x:K.x,y:K.y+14,z:56,col:h,r:240,i:1.1*n,hall:1});else lights.push({x:K.x+46,y:K.y+BUNK.d/2+16,z:50,col:h,r:190,i:.75*n})}}
   // combat for the 3D layer: shot glows, beams (same start and growth as the 2D beam) and new hits
   const iso=W3.f&&W3.f.iso,tp=iso&&tpWant(),shots=G.shots.filter(inView).map(s=>({x:s.x,y:s.y+(iso?VX_CHEST:0),z:s.zd?Math.max(2,povZ(s)):(iso?tp?POVK.hand:VX_HAND:18)+(thrownLift(s)||0)+vxDrop(s),col:s.col,big:!!s.big}));
   const beams=G.players.filter(q=>q.beam&&!(q.deadT>0)).map(q=>{const b=q.beam,ca=Math.cos(b.a),sa=Math.sin(b.a);return{x:q.x+ca*18,y:q.y+sa*18,z:iso?VX_HAND:22,a:b.a,len:b.len*(b.ext||0),col:b.col,full:!!b.full}});
@@ -194,7 +194,7 @@ function w3Light(n,tint,inView){
     else if(f.k==='muz')hits.push({k:'muz',x:f.x,y:f.y+22,z:22+up,col:'255,230,170',power:.4})}
   // Three.js divides diffuse light by pi; these keep a lit face at about its 2D brightness at noon
   const px=!iso;/* Pixel 3D has a brighter moon */
-  const fit=G.pvp?1+VERSUS.lift*nightness0(skyHour()):1;/* a night match: the dark ground of the Warrens too is light enough to fight on */
+  const fit=(G.pvp?1+VERSUS.lift*nightness0(skyHour()):1)*(iso0?1-.6*rf:1/* in Voxel the flames light the rooms (three/flamelight.js) */);/* a night match: the dark ground of the Warrens too is light enough to fight on */
   return{sun:{dir:[-.45,.55,1],col:skyHex('sun',warm?'#ffd8a8':n>.6?rf>.5?hallEvil?'#ff9a80':'#ffc890':px?'#b8c4f4':'#8090d0':'#fff6e4'),i:Math.PI*(.35+.15*day)*fit},
     amb:{sky:skyHex('amb',n>.6?rf>.5?hallEvil?'#b08488':'#d8b894':px?'#a8b6e2':'#7080b0':'#f0f4ff'),ground:'#b0a080',i:Math.PI*.55*fit},lights,
     tint:ta>.01?[tint.c[0]/255,tint.c[1]/255,tint.c[2]/255,ta*.75]:[0,0,0,0],cardLight:[1,1,1],time:G.t,night:n,dayLight:1-.35*n,shots,beams,hits,reduced};

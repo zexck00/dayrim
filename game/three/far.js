@@ -61,7 +61,7 @@ export function createFar(root,pose,own){const kinds=new Map(),slots=[];let n=0,
 /* A building or a chest far away in one piece (Z-354): the castle is 34 meshes, a chest 20, and all of them were drawn at any distance. Its parts are joined once, as they
    stand, and put aside (no layer) while it is far; what has no normals, like a flame, goes on by itself */
 export const WHOLE={house:1500,tower:1300,bunk:900,prop:520};
-export function whole(M,far,own){let W=M.whole;if(!W){if(!far)return;const took=[];M.root.updateMatrixWorld(true);const g=oneBody(M.root,Object.assign({took},own)),mat=joinMat(),m=new Mesh(g,mat);mat.userData.mark={value:0};m.castShadow=true;m.userData.xr=0;
+export function whole(M,far,own){let W=M.whole;if(!W){if(!far)return;const took=[];M.root.updateMatrixWorld(true);const g=oneBody(M.root,Object.assign({took},own)),mat=M.farMat?M.farMat():joinMat(),m=new Mesh(g,mat);mat.userData.mark={value:0};m.castShadow=true;m.userData.xr=0;
     W=M.whole={m,took,on:false};M.root.add(m);const d=M.dispose;M.dispose=()=>{g.dispose();mat.dispose();if(d)d.call(M)}}
   if(W.on===far)return;W.on=far;W.m.visible=far;for(const o of W.took)o.layers.mask=far?0:1}
 /* The panels of fence that stand, all drawn at once (Z-354): one that is hit, falls or lies is a body of its own (castle.js poseFence). make(h): a fence's own model, at rest */

@@ -1,7 +1,7 @@
 /* Voxel preview (proof of concept, Stage 1 with the Detective): an isometric camera, block ground and walls,
    block trees and a block-built Detective. Drawing only: the map, collisions and rules are the game's own.
    World axes as everywhere: x east, y south, z up, one unit = one 2D pixel. */
-import {FLU,flameMesh} from './fires.js';
+import {FLU,RF,flameMesh,flameBunch} from './fires.js';
 import {Euler,Quaternion,BoxGeometry,Group,Box3,InstancedMesh,BufferGeometry,BufferAttribute,IcosahedronGeometry,MeshLambertMaterial,MeshBasicMaterial,Object3D,Color,Mesh,PlaneGeometry,CanvasTexture,NearestFilter,NoColorSpace,Vector2,Vector3,Matrix4,
   WebGLRenderer,Scene,Camera,DirectionalLight,HemisphereLight,PointLight,ColorManagement,LinearSRGBColorSpace,BasicShadowMap,
   GreaterDepth,CustomBlending,AddEquation,SrcAlphaFactor,OneMinusSrcAlphaFactor,ZeroFactor,OneFactor} from '../vendor/three.module.js';
@@ -514,11 +514,11 @@ function propModel(name,cols){if(name==='sheep')return sheepModel();const M=rigB
   // a potion or a pill: one turned shape; a thrown flask tumbles about its middle
   if(POT_LOOT[name]){const own=joinMat(),m=new Mesh(potGeo(POT_LOOT[name],LITE.on?9:16,cols&&cols.drink),own),d=M.dispose;m.castShadow=true;M.inner.add(m);anims.push([m,name==='thrown'?'tumble':'bob',2.6,0]);M.dispose=()=>{d();own.dispose()}}
   // the fire of a shrine is one of the owner's flames (fires.js)
-  if(name==='shrine'){const f=M.fire=flameMesh(M.inner,0,0,32,24,'inferno','idle'),d=M.dispose;M.dispose=()=>{d();f.dispose()}}
+  if(name==='shrine'){const f=M.fire=flameBunch(M.inner,1),d=M.dispose;f.userData.add(0,0,32,24,'inferno');M.dispose=()=>{d();f.dispose()}}
   M.anims=anims;return M}
 function poseProp(M,h,t){if(M.sheep){poseSheep(M,h,t);return}M.root.position.set(h.x,h.y,(h.z||0)+footZ(h,M,t));M.root.rotation.z=h.face||0;M.root.scale.setScalar(h.size||1);
   if(M.swing)M.swing.rotation.y=h.swing||0;if(M.lid)M.lid.rotation.y=h.lid||0;
-  for(const [m,a,z0] of M.anims){if(a==='bob'){m.position.z=z0+Math.sin(t*3+h.x)*2.5;m.rotation.z=t*1.6}else if(a==='tumble'){const q=h.turn||0;m.rotation.y=q;m.position.set(-Math.sin(q)*7,0,-Math.cos(q)*7)}else if(a==='flame'){if(M.fire){M.fire.visible=FLU.ready;m.visible=!FLU.ready}m.scale.set(1,1,.8+.35*Math.abs(Math.sin(t*14+h.x)))}else if(a==='glow'){const k=.85+.15*Math.sin(t*4);m.scale.set(k,k,k)}
+  for(const [m,a,z0] of M.anims){if(a==='bob'){m.position.z=z0+Math.sin(t*3+h.x)*2.5;m.rotation.z=t*1.6}else if(a==='tumble'){const q=h.turn||0;m.rotation.y=q;m.position.set(-Math.sin(q)*7,0,-Math.cos(q)*7)}else if(a==='flame'){if(M.fire){M.fire.visible=FLU.ready&&!RF.on;m.visible=!FLU.ready&&!RF.on;if(RF.on)RF.B.push(M.fire)}m.scale.set(1,1,.8+.35*Math.abs(Math.sin(t*14+h.x)))}else if(a==='glow'){const k=.85+.15*Math.sin(t*4);m.scale.set(k,k,k)}
     // a bird's wings turn at the shoulder: a few beats, then a glide
     else if(a==='flapL'||a==='flapR'){const s=a==='flapL'?1:-1,k=.12+.5*Math.sin(t*11)*Math.max(0,Math.sin(t*.8)+.25),y=m.userData.y0===undefined?(m.userData.y0=m.position.y):m.userData.y0;m.rotation.x=s*k;m.position.y=y*Math.cos(k);m.position.z=z0+Math.abs(y)*Math.sin(k)}
     else if(a==='walk'||a==='walk2'){m.rotation.y=h.moving?Math.sin(t*12)*(a==='walk'?.6:-.6):0}}}
