@@ -34,7 +34,7 @@ import {LITE} from './joined.js';
 import {createRiders} from './riders.js';
 import {createFires,FLU,RF,standMove} from './fires.js';
 import {LITF,litAt} from './flamelight.js';
-import {createRealFires,bodyFires,REAL,farEye} from './realfires.js';
+import {createRealFires,bodyFires,looseFires,REAL,farEye} from './realfires.js';
 import {createFlight} from './flight.js';
 import {createPieces} from './pieces.js';
 import {createPerks} from './perks.js';
@@ -148,10 +148,10 @@ export function createWorld(canvas){
     if(fx&&f.sun){const R=C?C.R:ISO_R,U=C?C.U:ISO_U,d=f.sun.dir,x=d[0]*R[0]+d[1]*R[1]+d[2]*(R[2]||0),y=d[0]*U[0]+d[1]*U[1]+d[2]*(U[2]||0),l=Math.hypot(x,y)||1;u.raySun.value.set(x/l,y/l,Math.max(0,1-night));}}
   /* the owner's real fires (realfires.js): f.real (null: the switch is off) and the fires of the places (RF in fires.js), once the buildings stand as they do in this picture.
      The eye from above: far away on the side the picture looks from */
-  let hall=0;const RV=new Vector3(),burn=(f,C)=>{/* in a lit room with pale walls a flame is drawn as by day */const inn=(f.heroes||[]).some(h=>h.inside&&(h.kind==='house'||h.kind==='tower'||h.kind==='bunk'));hall+=((inn?1:0)-hall)*.12;const tp=C&&C.tp>.5,R=C?C.R0:ISO_R,U=C?C.V:BILL_V,L=(f.real||[]).slice(),lean=f.reduced?0:Math.min(.22,((f.wx||{}).wind||0)*.22),W=WXU.wdir.value;
+  let hall=0,loose=[];const RV=new Vector3(),burn=(f,C)=>{/* in a lit room with pale walls a flame is drawn as by day */const inn=(f.heroes||[]).some(h=>h.inside&&(h.kind==='house'||h.kind==='tower'||h.kind==='bunk'));hall+=((inn?1:0)-hall)*.12;const tp=C&&C.tp>.5,R=C?C.R0:ISO_R,U=C?C.V:BILL_V,L=(f.real||[]).slice(),lean=f.reduced?0:Math.min(.22,((f.wx||{}).wind||0)*.22),W=WXU.wdir.value;
     for(const o of RF.L){const lamp=o.kind==='lamp',kind=lamp?'small':o.kind||'medium';L.push({id:o.id,kind,x:o.x,y:o.y,up:o.z,high:o.high*(lamp?REAL.low:1),colour:lamp&&o.colour==='shadow'?REAL.grey:o.colour,power:o.power,wide:kind==='small'?REAL.stout[lamp?(f.low||voxLight?'phone':'lamp'):'candle']:1,near:.2,leanX:o.wind?W.x*lean:0,leanY:o.wind?W.y*lean:0})}
     for(const m of RF.B){let on=true;for(let o=m.parent;o;o=o.parent)if(!o.visible){on=false;break}if(!on)continue;m.updateWorldMatrix(true,false);m.userData.list.forEach(([x,y,z,h,c],i)=>{RV.set(x,y,z).applyMatrix4(m.matrixWorld);L.push({id:m.id+':'+i,kind:m.userData.real===false?'small':h>REAL.bowl.over&&real.ok(REAL.bowl.kind,!!f.low||voxLight)?REAL.bowl.kind:'medium',x:RV.x,y:RV.y,up:RV.z,high:h,colour:c,wide:m.userData.real===false?REAL.stout.candle:1,near:.2})})}
-    if(RF.on)L.unshift(...bodyFires(heroes.shown(),f.time||0,f.hero?[f.hero.x,f.hero.y]:null,!!f.reduced));{const c=heroRoot.children.find(c=>c.name==='clay-cast');if(c&&c.userData.fires)L.unshift(...c.userData.fires(f.time||0,!!f.real&&real.ok('aura',!!f.low||voxLight)))}RF.on=RF.small=false;real.update(f.real?L:null,f.time||0,C&&C.E?C.E:farEye(f.cx,f.cy,R,U),{lite:!!f.low||voxLight,night:(f.night||0)*(1-.8*hall),near:tp?C.E:null})};
+    if(RF.on)L.unshift(...bodyFires(heroes.shown(),f.time||0,f.hero?[f.hero.x,f.hero.y]:null,!!f.reduced));{const c=heroRoot.children.find(c=>c.name==='clay-cast');if(c&&c.userData.fires)L.unshift(...c.userData.fires(f.time||0,!!f.real&&real.ok('aura',!!f.low||voxLight)))}L.unshift(...loose);RF.on=RF.small=false;real.update(f.real?L:null,f.time||0,C&&C.E?C.E:farEye(f.cx,f.cy,R,U),{lite:!!f.low||voxLight,night:(f.night||0)*(1-.8*hall),near:tp?C.E:null})};
   return{
     underCanvas,underCtx:underCanvas.getContext('2d'),overCanvas:post.overCanvas,overCtx:post.overCtx,post,vegKinds:VEG_KINDS,
     /* stage: {map,ground,isle,bld,deckEW,MW,MH,T,chunks (the 2D ground art),edge,stage,story,ci,props,avoid} */
@@ -254,7 +254,8 @@ export function createWorld(canvas){
       {const l=!!f.low||voxLight,h=f.hero;RF.begin(iso&&!!f.real&&real.ok('medium',l),iso&&!!f.real&&real.ok('small',l),h?[h.x,h.y]:[f.cx,f.cy],REAL.small[l?1:0],f.time||0)}
       riders.update(iso?f.riders:null);const own=pieces.update(f,{on:iso,light:voxLight,land:vox,ground:(x,y)=>GROUND.stand(x,y),tone:GROUND.tone,top:!(C&&C.tp>.5),see:C&&C.tp>.5?null:C?(x,y)=>camInView(C,x,y,240*f.s):(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,240)});
       perks.update(f,{on:iso,stand:(x,y)=>GROUND.stand(x,y),R:C?C.R0:ISO_R});
-      fires.update(f,{on:iso,light:voxLight,own,see:C?(x,y)=>camInView(C,x,y,150*f.s):(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,150),R:C?C.R0:ISO_R,U:C?C.V:BILL_V,eye:C&&C.tp>.5?C.E:null});
+      const lo=iso&&f.real&&f.more&&real.ok('medium',!!f.low||voxLight)?looseFires(f.flames||[],f.more,f.hero?[f.hero.x,f.hero.y]:[f.cx,f.cy],!!f.low||voxLight):null;loose=lo?lo.L:[];
+      fires.update(lo?{...f,flames:lo.left}:f,{on:iso,light:voxLight,own,see:C?(x,y)=>camInView(C,x,y,150*f.s):(x,y)=>isoInView(x,y,f.cx,f.cy,f.W,f.H,f.s,150),R:C?C.R0:ISO_R,U:C?C.V:BILL_V,eye:C&&C.tp>.5?C.E:null});
       /* threads of air and jets (flight.js). From above, where the picture has no eye, the side it looks from is enough */
       {const R=C?C.R0:ISO_R,U=C?C.V:BILL_V;flight.update(f.air,f.time||0,C&&C.E?C.E:[f.cx+(R[1]*U[2])*-1e5,f.cy+R[0]*U[2]*1e5,(R[0]*U[1]-R[1]*U[0])*1e5],{on:iso,threads:!voxLight&&!(f.cut||{}).vmid,night:f.night||0,still:!!f.reduced})}
       if(!iso)real.update(null,0,[0,0,0]);if(iso){LIFE.off=!!f.still;heroes.update(f.heroes||[],f.time||0,C&&C.tp>.5?{x:C.E[0],y:C.E[1],r:LOD_HEAD*zk,far:LOD_BODY*zk}:null);burn(f,C);heroes.xray(f.xray!==false);fires.rings(f.rings||[],f.time||0,!!f.reduced);dyn.update(f.blocks||[]);VX_FADE.on.value=f.fade===false?0:1;PLANT_THIN.on.value=f.pfade?1:0;if(C){VX_FADE.se.value=Math.sin(C.th);VX_FADE.ce.value=Math.cos(C.th);VX_FADE.fr.value.set(C.R0[0],C.R0[1]);VX_FADE.fu.value.set(C.FU[0],C.FU[1]);VX_FADE.back.value=C.back||1e5;ROOM_THIN.on.value=f.rfade?1:0;ROOM_THIN.back.value=VX_FADE.back.value+ROOM_THIN.near;ROOM_THIN.hz.value=ROOM_THIN.low;ROOM_THIN.cut.value.set(...(C.cut||NO_CUT));VX_FADE.tp.value=C.tp>.5?1:0;VX_FADE.cone.value=C.fx?C.W/2/C.fx*.36:.3;if(C.persp&&C.E)VX_FADE.eye.value.set(C.E[0],C.E[1],C.E[2],1);else VX_FADE.eye.value.set(0,.55,.83,0)}else VX_FADE.eye.value.set(0,.55,.83,0);if(f.hero){VX_FADE.hero.value.set(f.hero.x,f.hero.y);VX_FADE.hz.value=Math.max(0,GROUND.stand(f.hero.x,f.hero.y))}else VX_FADE.hero.value.set(-1e6,-1e6);

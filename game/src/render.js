@@ -1234,7 +1234,7 @@ function render(){
   for(const q of G.players)if(q.sing&&inView(q.sing))drawSing(q.sing);
   {const me=G.p;if(me&&me.char==='Toxin Alchemist'&&!(me.deadT>0)&&!(me.fz>0)&&!reduced){ctx.save();ctx.strokeStyle='rgba(140,240,70,'+(.18+.08*Math.sin(G.t*3)).toFixed(3)+')';ctx.lineWidth=2;ctx.setLineDash([4,6]);ctx.beginPath();ctx.ellipse(me.x,me.y,TOXIC_AURA.r,TOXIC_AURA.r*(VX?1:.6),0,0,TAU);ctx.stroke();ctx.restore();if(VX)vxToxicAura(me)}}
   {const me=povTagAt(G.p);if(me&&me.stats&&!G.relax&&!(me.deadT>0)&&!(me.respawnT>0)&&inView(me)){if(VX)W3.tags.push({o:me,kind:'me',up:74+tagLift(me),draw:()=>drawMyTag(me,2)});else drawMyTag(me,me.fz>0?hpUp(me):0)}}
-  if(VX)G.shots.forEach(s=>{if(inView(s))vxSmall(null,()=>vxShot(s))});else G.shots.forEach(drawShot);
+  if(VX)G.shots.forEach(s=>{if(inView(s)){vxId('s',s.id===undefined?s:s.id+'');vxSmall(null,()=>vxShot(s))}});else G.shots.forEach(drawShot);
   drawFxTop();
   /* Single-player props carry kind and done; the network shape is k and d. Draw both the same way. */
   (G.props||[]).forEach(o=>{if(!inView(o))return;RICH.on=0;const q=o.k?o:Object.assign({},o,{k:o.kind,d:o.done?1:0});if(VX&&(((q.k==='sq_giver'||q.k==='sq_lost')&&vxQuestPerson(q))||vxProp(q,o)))return;drawProp2(q)});

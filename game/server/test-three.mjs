@@ -1573,4 +1573,15 @@ ok(['dawncamp','falcon','falconFly'].every(k=>PROP_SHAPES[k]&&PROP_SHAPES[k].len
  const ck=rd('three/clay-cast.js');ok(/h\.aura\.material\.visible=!on/.test(ck)&&/f\.h\.aura\.material\.visible=true/.test(ck),'clay Berserk: the real fire or the clay one, never both');
  const S=await import('../three/smooth.js');ok(!S.SMOOTH_THREE.realAura&&/this\.real = THREE\.realAura \? /.test(rd('three/smooth/smooth-berserk.js')),'character screen: without the films the small flames at the feet stay')}
 
+/* the owner's real fire, step 4c (2027-01-02): the flames of attacks */
+{const {looseFires,REAL}=await import('../three/realfires.js'),B=REAL.loose,mk=L=>[L.flatMap(q=>[q.x||0,q.y||0,q.z||0,q.h||20,q.k||0,1,0]),L.map(q=>[q.n,q.lx||0,0,q.w||0,q.rest||0])],go=(L,at,l)=>looseFires(...mk(L),at,l);
+ {const r=go([{n:'s1#0',x:50,z:30,k:1,lx:-1.7},{n:'s1#1',x:41,rest:1},{n:'s1#2',x:32,rest:1}]),f=r.L[0];ok(r.L.length===1&&f.x===50&&f.up===30&&f.colour==='frost'&&f.leanX===-1.7&&Math.abs(f.high-20*B.high)<1e-9,'attack fire: a shot has one, in its colour and swept back, where its tail of flames was');ok(r.left.length===0,'attack fire: and none of the old flames beside it')}
+ {const L=Array.from({length:B.max+10},(_,i)=>({n:'h'+i+'#0',x:(B.max+10-i)*5})),r=go(L,[0,0]);ok(r.L.length===B.max&&Math.max(...r.L.map(f=>f.x))===B.max*5&&r.left.length===70,'attack fire: with too many the nearest burn and the others keep the old flame');ok(go(L,[0,0],true).L.length===B.lite,'attack fire: fewer on a phone')}
+ {const L=[{n:'h1#0',x:B.out+50},{n:'h1#1',x:B.out+50,rest:1}],r=go(L,[0,0]);ok(!r.L.length&&r.left.length===14,'attack fire: far away all the old flames of a patch are back')}
+ {const r=go([{n:'a#0'},{n:'a#0'}]);ok(new Set(r.L.map(f=>f.id)).size===2,'attack fire: two with the same name are still two')}
+ {const many=go(Array.from({length:6},(_,i)=>({n:'z#'+i})));ok(many.L.every(f=>f.power===B.many)&&go([{n:'z#0'}]).L[0].power===1,'attack fire: many close together burn lower, or they are one yellow patch')}
+ {const F=[1,2,3,4,0,0,0],r=looseFires(F,null);ok(!r.L.length&&r.left===F,'attack fire: without names all stays as it was')}
+ const e3=readFileSync(new URL('../src/effects3d.js',import.meta.url),'utf8'),ks=readFileSync(new URL('../src/kitshow.js',import.meta.url),'utf8');ok((e3.match(/W3\.flames\.push\(/g)||[]).length===1&&!/W3\.flames\.push\(/.test(ks)&&/W3\.more\.push\(/.test(e3),'attack fire: every flame is asked for in one place, with its name');
+ ok(/const vxReal=\(\)=>realFire&&/.test(e3)&&/vxPyre=\([^)]*\)=>\{if\(!vxReal\(\)\)return false/.test(e3)&&/'meteorhit'\)&&f\.r&&vxReal\(\)/.test(e3),'attack fire: with the switch off fire built of blocks stays as it was')}
+
 console.log('\n'+n+' checks passed');

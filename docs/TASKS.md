@@ -19,9 +19,28 @@ The split below assumes these strengths. I don't know each person's skills, so s
 - Follow the rules in [AGENTS.md](../AGENTS.md). Rules go in `game/src/game.js`, and anything a player does online must be checked on the server.
 - Sizes are rough effort: **S** is up to a day, **M** is 2 to 4 days, **L** is a week or more. Dates depend on how many hours each person has.
 
-## Progress snapshot — 2027-01-02 (newest), real fire, step 4b: heroes and villains
+## Progress snapshot — 2027-01-02 (newest), real fire, step 4c: attacks and spells
 
-On branch `fixable-playable`, **not played by a person, no real phone**. Seen by script in a test browser.
+On branch `fixable-playable`, **not played by a person, no real phone**. Seen by script in a test browser. With it step 4 is built.
+
+- **Z-364, step 4c** ([picture](real-fire-step4c.jpg)). In Voxel the real fire burns:
+  - on shots: fireballs, the burning skull, hot rock, the soul hammer, rockets, the flying fist and the Hellfire gun's shots. A shot has one fire, swept back, in place of its tail of up to four flames;
+  - on burning ground and burning enemies, in the flame pillar and where the wolf is called (blue), and round the Hellfire gun on the ground;
+  - where fire was built of small blocks until now: Ash Shaman's circle, Demon Knight's fire cut, leap and the ring of his duel, falling meteors and the beams of fire. The first burning cut keeps its arc of blocks, with real flames in it.
+- **New to see:** standing flames in the flame wave and where a meteor lands. They were in the code, but in a place the game never reached, so nobody had seen them. With the switch off it stays as before.
+- At most 64 attack fires at once, 28 on a phone, the nearest ones; the others keep the old flame.
+- To judge by eye: many flames close together at night still look rather yellow. In first person a meteor beside you covers about half of the picture for a moment; its flames are half as high there.
+- A burning enemy is hidden more by the real fire than by the old flames.
+- Loose sparks and embers stay small blocks.
+- Seen by drawing code only, not in a picture of its own: the Hellfire gun on the ground, and the leap in a boss's ability.
+- Speed, 2027-01-02, headless Chrome on the owner's Mac, a screen full of fire (three burning patches, pillar, wave, leap, eight fireballs), old then real: computer size 44 to 45 and 44 to 45 pictures a second, phone size 60 and 60; about 10 fewer draws.
+- Tests, 2027-01-02: 2810 rule, 1014 story, 807 3D (10 new), 112 networking checks and 780 pairs, all passed.
+
+**Next work:** step 5: phones (the light films), Pixel 3D, then Classic 2D once the owner has seen Pixel 3D. Still open: the owner plays Pixie's doors and the walking, Ivy and Selene, and rides in Relax.
+
+## Progress snapshot — 2027-01-02 (earlier), real fire, step 4b: heroes and villains
+
+Committed 48eeda4 on branch `fixable-playable`, **not played by a person, no real phone**. Seen by script in a test browser.
 
 - **Z-364, step 4b** ([picture](real-fire-step4b.jpg)). In Voxel the real fire burns:
   - on Demon Knight's shoulders, Ash Shaman's staff, the Bone Goliath (head, shoulders, scythe) and Rusted Ghoul's head. It flares up in an attack and lies back on the run;
@@ -2156,7 +2175,7 @@ Work that was built before it had a task row. Owners are who built it; Z approve
 | Z-361 | Z | S | **Pixie's portal door mode in Relax** (owner 2027-01-02) | Implemented on `fixable-playable`, 2027-01-02, not on `dev` yet | The owner plays it, a real phone | Z-350 |
 | Z-362 | Z | S | **Weight on foot for clay Falcon EX and Pixie, like C1** (owner 2027-01-02) | Implemented on `fixable-playable`, 2027-01-02, not on `dev` yet | The owner plays it | Z-350 |
 | Z-363 | Z | S | **In quick game Pixie's mirror image counts toward Berserk too** (owner 2027-01-02) | Implemented on `fixable-playable`, 2027-01-02, not on `dev` yet | The owner plays it | Z-353 |
-| Z-364 | Z | L | **Real fire everywhere a flame burns** (owner 2027-01-02, `incoming/real-fire`), five steps | Prototype: steps 1 to 3 of 5 (files and switch; castles, towers, barracks, open fires, shrines; lamp posts and candles near the player), 4a (auras) and 4b (heroes and villains) on `fixable-playable`, 2027-01-02 | Steps 4c (attacks) and 5, each on the owner's yes | Z-318 |
+| Z-364 | Z | L | **Real fire everywhere a flame burns** (owner 2027-01-02, `incoming/real-fire`), five steps | Prototype: steps 1 to 3 of 5 (files and switch; castles, towers, barracks, open fires, shrines; lamp posts and candles near the player), 4a (auras), 4b (heroes and villains) and 4c (attacks) on `fixable-playable`, 2027-01-02 | Step 5 (phones, Pixel 3D, Classic 2D), on the owner's yes | Z-318 |
 | Z-365 | Z | L | **Second world in Relax** (owner 2027-01-02): a 1 km river road from the end of Stage 1's river to an empty Webbed Barrow, for clay Falcon EX and clay Pixie only | Open: planned, nothing built | The owner's answers and word to start | Z-363 |
 | Z-366 | Z | M | **Castles, towers and barracks lit only by their flames and candles, dim elsewhere** (owner 2027-01-02) | Implemented on `fixable-playable`, 2027-01-02, Voxel only, not on `dev` yet | The owner looks at it | Z-364 |
 | Z-367 | Z | S | **No green circle round clay Falcon EX and Pixie in Relax** (owner 2027-01-02) | Implemented on `fixable-playable`, 2027-01-02, not on `dev` yet | The owner looks at it | Z-361 |
