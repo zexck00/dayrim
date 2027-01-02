@@ -14,6 +14,14 @@ export function glbParts(buf){const dv=new DataView(buf);if(dv.getUint32(0,true)
   return{J,read,bytes:i=>{const v=J.bufferViews[i],s=at+(v.byteOffset||0);return buf.slice(s,s+v.byteLength)}}}
 /* the numbers of a turn may be packed into whole ones */
 export const turnOver=ix=>{for(let i=0;i+2<ix.length;i+=3){const a=ix[i+1];ix[i+1]=ix[i+2];ix[i+2]=a}return ix};
+/* the same body with fewer triangles: points that lie close together, hang on the same joint and have about the same colour become one. The points stay in the same lists,
+   only the list of triangles is new. n: how many such places along the longest side */
+export function thin(T,g,n){const P=g.attributes.position,C=g.attributes.color,J=g.attributes.skinIndex,W=g.attributes.skinWeight,ix=g.index;if(!ix)return g;const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9],c=P.count,v=new Float32Array(c*3);
+  for(let i=0;i<c;i++){const q=[P.getX(i),P.getY(i),P.getZ(i)];for(let k=0;k<3;k++){v[i*3+k]=q[k];lo[k]=Math.min(lo[k],q[k]);hi[k]=Math.max(hi[k],q[k])}}
+  const s=Math.max(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/n||1,at=new Map(),to=new Uint32Array(c);for(let i=0;i<c;i++){let j=0;if(J&&W){const w=[W.getX(i),W.getY(i),W.getZ(i),W.getW(i)],k=w.indexOf(Math.max(...w));j=[J.getX(i),J.getY(i),J.getZ(i),J.getW(i)][k]}
+    const h=C?[C.getX(i),C.getY(i),C.getZ(i)].map(q=>Math.round(q*2)).join(''):'',k=[0,1,2].map(k=>Math.floor((v[i*3+k]-lo[k])/s)).join()+'|'+h+'|'+j;if(!at.has(k))at.set(k,i);to[i]=at.get(k)}
+  const out=[],had=new Set();for(let i=0;i+2<ix.count;i+=3){const a=to[ix.getX(i)],b=to[ix.getX(i+1)],d=to[ix.getX(i+2)];if(a===b||b===d||a===d)continue;const k=[a,b,d].sort((x,y)=>x-y).join();if(had.has(k))continue;had.add(k);out.push(a,b,d)}
+  const o=new T.BufferGeometry();for(const k in g.attributes)o.setAttribute(k,g.attributes[k]);for(const k in g.morphAttributes)o.morphAttributes[k]=g.morphAttributes[k];o.morphTargetsRelative=g.morphTargetsRelative;o.setIndex(new T.BufferAttribute(new Uint32Array(out),1));o.boundingBox=g.boundingBox;o.boundingSphere=g.boundingSphere;return o}
 export const unpack=v=>v instanceof Int16Array?Float32Array.from(v,x=>Math.max(-1,x/32767)):v instanceof Int8Array?Float32Array.from(v,x=>Math.max(-1,x/127)):v;
 /* a picture out of the file. Without a page (the tests) there is none, and the clay is smooth there */
 async function image(blob){if(typeof createImageBitmap!=='function'||typeof document==='undefined')return null;try{return await createImageBitmap(blob,{premultiplyAlpha:'none',colorSpaceConversion:'none'})}catch(e){return createImageBitmap(blob)}}

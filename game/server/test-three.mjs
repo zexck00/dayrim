@@ -1484,4 +1484,9 @@ ok(['dawncamp','falcon','falconFly'].every(k=>PROP_SHAPES[k]&&PROP_SHAPES[k].len
  const e=readFileSync(new URL('../src/effects3d.js',import.meta.url),'utf8');ok(/function vlyFly\(p,h\)\{if\(h\.fp\|\|abilStealth\(p\)\|\|p\.deadT>0\|\|p\.respawnT>0\|\|h\.ghost\)return;/.test(e),'flight: whoever is invisible, down or a copy leaves no trace');
  const f=new Function('clamp','return '+e.match(/vlyForce=(\(speed,turn\)=>[^;]*);/)[1])((v,a,b)=>Math.max(a,Math.min(b,v)));ok(f(4,0)===0&&f(14,0)<.3&&f(14,2.5)>.95,'flight: slow leaves nothing, straight little, a fast bend a full thread')}
 
+/* the lighter Pixie of portal door mode */
+{const {thin}=await import('../three/clay-model.js'),T3=await import('../vendor/three.module.js'),N=40,pos=[],col=[],si=[],sw=[],ix=[];for(let y=0;y<=N;y++)for(let x=0;x<=N;x++){pos.push(x/N,y/N,0);col.push(.5,.5,.5);si.push(x<N/2?0:1,0,0,0);sw.push(1,0,0,0)}for(let y=0;y<N;y++)for(let x=0;x<N;x++){const a=y*(N+1)+x;ix.push(a,a+1,a+N+1,a+1,a+N+2,a+N+1)}
+ const g=new T3.BufferGeometry(),F=(n,l,k)=>g.setAttribute(n,new T3.BufferAttribute(n==='skinIndex'?new Uint16Array(l):new Float32Array(l),k));F('position',pos,3);F('color',col,3);F('skinIndex',si,4);F('skinWeight',sw,4);g.setIndex(ix);const t=thin(T3,g,10);
+ ok(t.index.count<g.index.count*.4&&t.index.count>0&&t.attributes.position===g.attributes.position,'lighter Pixie: far fewer triangles from the same points ('+t.index.count/3+' of '+g.index.count/3+')')}
+
 console.log('\n'+n+' checks passed');

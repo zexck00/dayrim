@@ -952,7 +952,7 @@ for(const ch of ['Patriot','Mirror Jester']){const B=T.BERSERK.who[ch],nm=ch==='
  const run=k=>{for(let i=0;i<k;i++){s.step(r,1/30);r.ev.length=0;T.enter(r)}},press=()=>{p.actions.push({n:'ability'});run(1)},near=()=>{G().enemies=[];const e=T.spawnMob(0,{x:p.x+60,y:p.y},false);e.hp=e.maxHp=1e7;e.sp=0;e.stunT=1e9;p.input.ax=e.x;p.input.ay=e.y;return e},free=()=>{p.abilT=0;p.cop=null;p.abil=p.abilCast=null;p.dive=null;p.stunT=0};
  const friend=ch==='Mirror Jester'?s.createRoom?s.addPlayer(r,'Sage',null,'Fr'):null:null;T.enter(r);G().p=p;
  const use=()=>{free();const e=near();if(friend){friend.x=p.x+50;friend.y=p.y;friend.inv=1e9;press()}else{press();p.actions.push({n:'use'});run(150)}return e};
- if(friend){/* nobody near: her own image, which is no copy */friend.x=p.x+3000;free();near();press();ok(!p.cop&&!p.abilN,'Pixie: her own mirror image does not count toward Berserk')}
+ if(friend){/* nobody near: her own image, which is no copy */friend.x=p.x+3000;free();near();press();ok(!p.cop&&p.abilN===1,'Pixie: in quick game her own mirror image counts toward Berserk too');const was=p.abilN;press();run(2);ok(p.abilN===was,'Pixie: swapping back to it is no second use');p.abilN=0;free()}
  const n=[];for(let i=0;i<3;i++){use();n.push(p.abilN)}ok(n.join()==='1,2,3'&&!p.bzk,nm+': each '+(friend?'copy':'Falcon Dive')+' counts, and the third is still a normal one');
  const w0=T.sigSpeed(p),h0=T.hasteOf?T.hasteOf(p):0;if(friend){press();ok(!p.bzk,'Pixie: what she holds is used first')}
  free();near();press();ok(p.bzk===1&&p.abilN===0&&!p.cop&&!p.abil&&!p.dive&&p.abilT>0,nm+': the press after three uses starts Berserk and nothing else');
@@ -2208,6 +2208,7 @@ T.FAUNA.kinds={};
 {const V_=T.VERSUS,DT=1/30,match=(mode,size,chars,stage=2)=>{const r={},ffa=mode==='ffa';s.versusRoom(r,{mode,size,stage,players:chars.map((c,i)=>({char:c,name:'V'+i,tm:ffa?i+1:i%2+1})),fac:ffa?null:['Heroes','Villains']});T.enter(r);return r},
   run=(r,sec)=>{for(let i=0;i<sec*30;i++){s.step(r,DT);r.ev.length=0}},put=(p,o)=>{p.x=o.x;p.y=o.y;p.kx=p.ky=0},live=r=>{run(r,V_.count+.2);for(const p of r.G.players)p.inv=0};
  /* every stage, every mode: a place to fight in, with everybody inside it and standing on open ground */
+ {const r=match('tdm',1,['Mirror Jester','Demon Knight']),p=r.G.players?[...r.G.players.values?r.G.players.values():r.G.players].find(q=>q.char==='Mirror Jester'):null;ok(!!p,'versus: Pixie is in the match');for(let i=0;i<200;i++){s.step(r,1/30);r.ev.length=0}T.enter(r);const o=[...r.G.players].find(q=>q!==p);o.x=p.x+5000;p.abilT=0;p.stunT=0;p.abil=p.abilCast=p.cop=null;const was=p.abilN||0;p.actions.push({n:'ability'});for(let i=0;i<20;i++){s.step(r,1/30);r.ev.length=0;T.enter(r)}ok(p.abilT>0&&!p.cop&&(p.abilN||0)===was,'versus: in Warzone her own mirror image does not count toward Berserk ('+p.abilT.toFixed(1)+')')}
  {let bad='';for(let st=1;st<=10;st++)for(const [m,k] of [['ctf',1],['ctf',2],['tdm',1],['tdm',4],['ffa',8]]){const r=match(m,k,Array.from({length:m==='ffa'?8:k*2},(_,i)=>i%2&&m!=='ffa'?'Demon Knight':'Ranger'),st),g=r.G,A=g.arena;
    if(!A||g.players.some(p=>Math.hypot(p.x-A.x,p.y-A.y)>A.r||T.blocked(p.x,p.y,10))||g.enemies.length||m==='ctf'&&(g.pvp.f.length!==2||Math.hypot(g.pvp.bases[0].x-g.pvp.bases[1].x,g.pvp.bases[0].y-g.pvp.bases[1].y)<A.r))bad+=' '+m+k+'@'+st}
   ok(!bad,'versus: all 10 stages have an arena for every mode, with everybody on open ground and the flags far apart'+bad)}
@@ -2966,4 +2967,9 @@ for(const ch of ['Void Empress','Voidwalker'])for(const pv of [false,true]){cons
  ok(/CS_SIDE=\{hero:\['Heroes'/.test(sel)&&/class="cs-t /.test(sel),'choosing a character: the switch between heroes and villains is the large one');
  ok(R.clear.length===2&&R.clear.every(k=>k>=0&&k<=1)&&R.clear[0]<1&&/nv=G\.relax&&!VX\?n\*RELAX\.clear\[D3\?1:0\]:n/.test(rd),'night rides: Classic 2D shows less of the night, and Voxel all of it as before')}
 
+/* Pixie's portal doors in Relax (owner 2027-01-02): where a look puts the door, and that none opens by itself */
+{const src=require('fs').readFileSync(require('path').join(__dirname,'..','src','explore.js'),'utf8'),arc=new Function(src.match(/function exArc[^\n]*/)[0]+';return exArc')(),K={near:95,far:900,top:620},d=(t,l)=>arc(t,K,l).d,h=(t,l)=>arc(t,K,l).h;
+ ok(/pixie:\{[^\n]*near:95,far:900,top:620,high:330,/.test(src)&&d(0)===900&&h(0)===0&&d(-1)===95&&Math.abs(d(1)-95)<1e-6&&h(1)===620,'portal doors: straight ahead is furthest, down is just in front of her, straight up is highest');
+ let down=true,up=true;for(let i=0;i<20;i++){if(d(-i/20)<=d(-(i+1)/20))down=false;if(h(i/20)>=h((i+1)/20))up=false}ok(down&&up,'portal doors: nearer with every step down, higher with every step up');
+ ok(!/function exAhead|function exThrough|utime/.test(src)&&/if\(x\.aim\)/.test(src),'portal doors: none opens by itself')}
 console.log('\n'+n+' checks passed');

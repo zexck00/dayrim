@@ -7,9 +7,9 @@ import {ClayFalconEX} from './clay/clay-falcon-ex.js';
 import {ClayPixie,ClayThings,DOOR} from './clay/clay-mirror-jester.js';
 import {ClayScenes} from './clay/clay-scenes.js';
 import {ClaySmooth} from './clay-smooth.js';
-import {clayModel,turnOver} from './clay-model.js';
+import {clayModel,turnOver,thin} from './clay-model.js';
 /* jump: how much higher Pixie jumps than in the owner's clip; lean, bank, dip: how he leans into speed and turns, and sinks at each step (owner 2027-01-01: "make some weight like C1") */
-export const CLAY_CAST={doors:10,jump:2.6,lean:[.1,.05],bank:.16,dip:.045,turns:2.9};
+export const CLAY_CAST={doors:10,/* how many points are kept along the longest side in the light bodies */thin:{body:24,door:20},jump:2.6,lean:[.09,.085],bank:.16,/* on foot nobody leans into a turn like a rider */step:.045,dip:.06,turns:3.5,easy:.65};
 /* Pixie lands like a hero too ("same with pixie"): Falcon EX's own clip on her joints, which have the same names; what only she has keeps the place of her stance */
 const BODY=/^(clay|lean|hips|spine|chest|neck|head|arm[LR]|fore[LR]|hand[LR]|leg[LR]|shin[LR]|foot[LR])$/;
 function heroLanding(T,f,p,L,FL){const a=f.animations.find(c=>c.name==='HeroLanding'),b=p.animations.find(c=>c.name==='JesterStance'),m=FL.moves.HeroLanding;if(!a||!b||!m)return L;const part=t=>t.name.split('.')[0],tr=[...b.tracks.filter(t=>!BODY.test(part(t))),...a.tracks.filter(t=>BODY.test(part(t))&&(/quaternion$/.test(t.name)||/^(clay|lean|hips)\./.test(t.name)))].map(t=>t.clone());
@@ -22,7 +22,7 @@ export function createClayCast(T,{bytes,lists,scale=54,ground=()=>0}){
   const root=new T.Group();root.name='clay-cast';root.matrixAutoUpdate=false;const A=new T.Matrix4(),I=new T.Matrix4();let S=scale;
   const place=()=>{A.makeRotationX(Math.PI/2).multiply(new T.Matrix4().makeScale(-S,S,S));root.matrix.copy(A);root.matrixWorldNeedsUpdate=true};place();
   const last={},say=(L,s)=>{const f=L.sounds[s.play];if(!f||!api.onSound)return;const i=f.length>1?((last[s.play]??-1)+1+Math.floor(Math.random()*(f.length-1)))%f.length:0;last[s.play]=i;api.onSound({file:f[i],gain:s.gain??1,seconds:s.for??null,part:s.for?L.loopParts?.[s.play]??null:null,voice:s.play.startsWith('voice')})};
-  const H={falcon:null,pixie:null};let duo=null,props=null,dummy=null,waiting=null,dummyT=0,laid=null;
+  const H={falcon:null,pixie:null};let duo=null,props=null,dummy=null,waiting=null,dummyT=0,laid=null,pale=null,thins=null,isLite=false;
   const wire=(k,L)=>{const h=H[k].h;h.onSound=s=>say(L,s);h.onBed=b=>{if(api.lead===k&&api.onBed)api.onBed(b&&{file:L.sounds[b.play][0],gain:b.gain,part:L.loopParts?.[b.play]??null})};h.onMove=(n,m)=>{if(api.onMove)api.onMove(k,n,m)}};
   const figure=(h,k)=>({k,h,on:false,sm:new ClaySmooth(T),rs:new ClaySmooth(T),x:0,y:0,z:0,a:0,own:null,float:false,vel:0,was:false,lean:0,bank:0,v0:0,a0:0});
   let got=null;
@@ -33,7 +33,14 @@ export function createClayCast(T,{bytes,lists,scale=54,ground=()=>0}){
     const th=ph.things=new ClayThings(T,q,{doors:CLAY_CAST.doors});H.falcon=figure(fh,'falcon');H.pixie=figure(ph,'pixie');wire('falcon',lists.falcon);wire('pixie',lists.pixie);
     const pd=(play,gain,secs)=>say(lists.pixie,{play,gain,for:secs});th.onShut=()=>pd('door_shut',.6);ph.onDoor=w=>{const v={open:['door_open',.8],in:['door_in',.9],out:['door_out',.8]}[w];if(v)pd(...v);if(api.onDoor)api.onDoor(w)};ph.onBlade=w=>{if(w==='hit'){pd('blade_hit',1);pd('stars',.5,2.2);if(api.onHit)api.onHit()}if(w==='there')dummyT=2.6};
     duo=new ClayScenes(T,{falcon:fh,pixie:ph,info:lists.scenes,falconClips:fs.animations,pixieClips:ps.animations,things:th});duo.onSound=s=>say(lists.scenes,s);
-    dummy=new T.Group();const d=q.scene.getObjectByName('Dummy').clone(),c=q.scene.getObjectByName('CloudA').clone();d.position.set(0,0,0);c.position.set(0,-.62,0);c.scale.set(1.1,.8,1.1);dummy.spot=new T.Object3D();dummy.spot.position.y=.82;dummy.cloud=c;dummy.add(d,c,dummy.spot);dummy.visible=false;root.add(dummy,th.root,duo.root);api.ready=true;return api})();got.catch(()=>{got=null});return got}
+    dummy=new T.Group();const d=q.scene.getObjectByName('Dummy').clone(),c=q.scene.getObjectByName('CloudA').clone();d.position.set(0,0,0);c.position.set(0,-.62,0);c.scale.set(1.1,.8,1.1);dummy.spot=new T.Object3D();dummy.spot.position.y=.82;dummy.cloud=c;dummy.add(d,c,dummy.spot);dummy.visible=false;
+    /* the pale door at the cursor in portal door mode: outside what ClaySmooth watches, so it keeps up with the cursor */
+    pale=new ClayThings(T,q,{doors:1});for(const o of pale.all){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.5;/* drawn as if it stood in front of trees and rocks, so it never hides behind one */o.material.polygonOffset=true;o.material.polygonOffsetFactor=0;o.material.polygonOffsetUnits=-4e6;o.castShadow=false}pale.at=pale.doors[0];pale.at.pitch=0;pale.at.on={from:0,shut:1e9,gulps:[]};
+    /* Pixie and her doors with about a third of the triangles, for that mode */
+    thins=[];{const had=new Map();for(const [o,n] of [...[ph.body,ph.air]/* the glow is a shell that grows over her: it stays whole */.map(o=>[o,CLAY_CAST.thin.body]),...[th,pale].flatMap(t=>t.doors).flatMap(d=>{const L=[];d.o.traverse(o=>{if(o.isMesh)L.push([o,CLAY_CAST.thin.door])});return L})]){if(!had.has(o.geometry))had.set(o.geometry,thin(T,o.geometry,n));thins.push([o,o.geometry,had.get(o.geometry)])}}
+    root.add(dummy,th.root,duo.root,pale.root);api.ready=true;return api})();got.catch(()=>{got=null});return got}
+  /* a place in the land, on the stage */
+  const stageAt=q=>({x:-q.x/S,y:(ground(q.x,q.y)+q.z)/S,z:-q.y/S});
   const busy=f=>!!(f.h.trip||f.h.shot||f.h.now==='BladeAppear');
   const throwIt=()=>{const f=H.pixie,p=f.h;if(busy(f)||p.move.white)return false;if(p.form!=='berserk')p.setForm('berserk',.4);f.own=null;const r=p.root.position,h=r.y+p.y,high=f.z/S>2.2,q=p.root.rotation.y,X=r.x+Math.sin(q)*4.4,Z=r.z+Math.cos(q)*4.4,g=ground(-X*S,-Z*S)/S;p.things.dizzy=[];dummy.position.set(X,high?h:g,Z);dummy.rotation.y=q+Math.PI;dummy.cloud.visible=high;dummy.visible=true;dummyT=1e9;p.queue=[];return p.throwBlade(dummy.spot,{up:.78,stun:2.5})};
   function step(dt,cs){dt=Math.min(dt,.1);const out={};if(dummyT>0&&(dummyT-=dt)<=0)dummy.visible=false;
@@ -55,12 +62,18 @@ export function createClayCast(T,{bytes,lists,scale=54,ground=()=>0}){
     form(k,form,s=.6){H[k].h.setForm(form,s)},trail(c){H.falcon.h.trail=c},
     /* Pixie, by herself through a door of the owner's script, which she points at first: only to say goodbye */
     door(to,done){const p=H.pixie.h,g=ground(to.x,to.y);H.pixie.own=null;return p.door({x:-to.x/S,y:(g+to.z)/S,z:-to.y/S,yaw:clayTurn(to.a)},{done})},
-    /* her two doors: a is where she goes in, b where she comes out ({x,y,z: over the ground,a: the way she goes}). They stand open at once, without a move of hers. Called again, they move there */
-    doorsAt(a,b){const t=H.pixie.h.things,put=(d,q,turn)=>{const g=ground(q.x,q.y),at={x:-q.x/S,y:(g+q.z)/S,z:-q.y/S},y=clayTurn(q.a+turn);if(!d){d=t.door(at,y,0,true);d.on.from-=.8;say(lists.pixie,{play:'door_open',gain:.7})}d.at=at;d.yaw=y;t.set(d,t.time-d.on.from);return d};
-      if(laid&&!(laid.a.on&&laid.b.on))laid=null;laid={a:put(laid&&laid.a,a,Math.PI),b:put(laid&&laid.b,b,0)}},
-    dropDoors(){if(!laid)return;for(const d of [laid.a,laid.b])H.pixie.h.things.close(d);laid=null},get laid(){return!!laid},
+    /* her two doors: a is where she goes in, b where she comes out ({x,y,z: over the ground,a: the way she goes}). One stands open at once, without a move of hers. Called again, it moves there */
+    lay(w,q){const t=H.pixie.h.things,at=stageAt(q),y=clayTurn(q.a+(w==='a'?Math.PI:0));laid||={a:null,b:null};let d=laid[w];if(!d||d.on!==laid[w+'on']){d=laid[w]=t.door(at,y,0,true);d.on.from-=.8;laid[w+'on']=d.on;say(lists.pixie,{play:'door_open',gain:.7})}d.at=at;d.yaw=y;t.set(d,t.time-d.on.from)},
+    doorsAt(a,b){api.lay('a',a);api.lay('b',b)},
+    /* the pale door at the cursor; null: none. enter: it is the one she goes in by, so it looks at her */
+    ghost(q,enter){if(!pale)return;if(!q){pale.at.o.visible=false;return}pale.at.at=stageAt(q);pale.at.yaw=clayTurn(q.a+(enter?Math.PI:0));pale.at.other=true;if(pale.enter!==enter){pale.enter=enter;for(const o of pale.all){const c=enter?[1,.72,.9]:[.68,.86,1];o.material.color.setRGB(...c);/* it glows a little, so it is seen at night */o.material.emissive.setRGB(...c.map(v=>v*.3))}}pale.set(pale.at,2+performance.now()/1000)},
+    /* Pixie and her doors with fewer triangles, or as they are */
+    lite(on){if(!thins||on===isLite)return;isLite=on;for(const [o,a,b] of thins)o.geometry=on?b:a},get isLite(){return isLite},
+    /* everything portal door mode draws, shown once under the ground when she comes, so that the first C doesn't stop the picture while the graphics card gets it ready */
+    warm(on){if(!pale)return;const d=H.pixie.h.things.doors.at(-1);api.lite(on);if(on){const q={x:H.pixie.x,y:H.pixie.y,z:-9*S,a:0};api.ghost(q,false);d.pitch=0;d.at=stageAt(q);d.yaw=0;H.pixie.h.things.set(d,1,{from:0,shut:1e9,gulps:[]})}else{api.ghost(null);if(!d.on)d.o.visible=false}},
+    dropDoors(){api.ghost(null);api.lite(false);if(!laid)return;for(const w of 'ab')if(laid[w]&&laid[w].on===laid[w+'on'])H.pixie.h.things.close(laid[w]);laid=null},get laid(){return!!laid},
     /* in at the one, out of the other, and both are gone behind her */
-    pass(v){const f=H.pixie,p=f.h;if(!laid||busy(f)||p.move.white)return false;const {a:d,b:e}=laid,air=f.z>8;laid=null;const nx=Math.sin(d.yaw),nz=Math.cos(d.yaw),X=-f.x/S,Z=-f.y/S,n=Math.max(.9,(X-d.at.x)*nx+(Z-d.at.z)*nz),F=new T.Vector3(-nx,0,-nz),mv=air?'DoorGlide':'DoorIn',own=p.moves[mv].travel.at(-1)[1];
+    pass(v){const f=H.pixie,p=f.h;if(!laid||!laid.a||!laid.b||busy(f)||p.move.white)return false;const {a:d,b:e}=laid,air=f.z>8;laid=null;const nx=Math.sin(d.yaw),nz=Math.cos(d.yaw),X=-f.x/S,Z=-f.y/S,n=Math.max(.9,(X-d.at.x)*nx+(Z-d.at.z)*nz),F=new T.Vector3(-nx,0,-nz),mv=air?'DoorGlide':'DoorIn',own=p.moves[mv].travel.at(-1)[1];
       f.own=null;f.float=false;p.root.rotation.set(0,Math.atan2(F.x,F.z),0);p.root.position.set(d.at.x+nx*n,d.at.y-(air?f.z/S:0),d.at.z+nz*n);p.height=air?f.z/S:0;p.queue=[];p.speed=v/S;
       p.trip={to:{x:e.at.x,y:e.at.y,z:e.at.z,yaw:e.yaw},bring:null,done:null,air,runs:!air,stage:'go',l:air?'Glide':'Run',f:F,a:d,b:e,own};p.play(mv,{between:0});if(api.onDoor)api.onDoor('open');return true},
     /* whatever she or he was in the middle of is over, and they stand here: when something went wrong on the way */
@@ -70,7 +83,7 @@ export function createClayCast(T,{bytes,lists,scale=54,ground=()=>0}){
     /* one picture of the film of a first berserk: P the painter of the flat views, cam: eye and look in metres from the feet, or from the joint on, to the left, up and ahead */
     film(P,k,cam,w,h){return api.apart(()=>{const o=H[k].h.root,b=cam.on&&o.getObjectByName(cam.on),c=b?b.getWorldPosition(new T.Vector3()):o.position,at=v=>new T.Vector3(...v).applyAxisAngle(new T.Vector3(0,1,0),o.rotation.y).add(c);return P.film(root,at(cam.eye),at(cam.look),cam.fov,w,h)},true)},
     /* the doors that stand open now, for the flat views */
-    doors(){return H.pixie?H.pixie.h.things.doors.filter(d=>d.o.visible).map(d=>({d,x:-d.at.x*S,y:-d.at.z*S,z:d.at.y*S})):[]},
+    doors(){return H.pixie?H.pixie.h.things.doors.filter(d=>d.o.visible).concat(pale.at.o.visible?[pale.at]:[]).map(d=>({d,x:-d.at.x*S,y:-d.at.z*S,z:d.at.y*S})):[]},
     /* her blade, at a dummy of clay that stands there for it */
     blade(){return api.apart(()=>throwIt(),true)},
     /* the scripts measure in the world: for that long the cast stands by itself, in metres */
@@ -89,13 +102,14 @@ export function createClayCast(T,{bytes,lists,scale=54,ground=()=>0}){
     dispose(){root.removeFromParent();root.traverse(o=>{if(!o.isMesh)return;o.geometry.dispose();for(const v of Object.values(o.material))if(v&&v.isTexture)v.dispose();o.material.dispose()})}};
   /* weight: forward as he gains speed and back as he brakes, into his turns, and down a little where a foot comes down */
   function weigh(f,c,dt){const h=f.h,m=h.move,K=CLAY_CAST,v=c&&c.gv||0,own=f.own&&!m.loop,e=r=>1-Math.exp(-dt*r),acc=dt>0?(v-f.v0)/dt:0,turn=dt>0?wrap(f.a-f.a0)/dt:0;f.v0=v;f.a0=f.a;const on=!own&&c&&!m.air,k=Math.min(1,v/360);
-    f.lean+=((on?K.lean[0]*k+Math.max(-.16,Math.min(.16,acc*K.lean[1]/100)):0)-f.lean)*e(7);f.bank+=((own?0:Math.max(-.42,Math.min(.42,turn*K.bank*(m.air?1.1:k))))-f.bank)*e(6);
+    f.lean+=((on?K.lean[0]*k+Math.max(-.16,Math.min(.16,acc*K.lean[1]/100)):0)-f.lean)*e(7);f.bank+=((own?0:Math.max(-.42,Math.min(.42,turn*(m.air?K.bank*1.1:K.step*k))))-f.bank)*e(6);
     const s=on&&m.loop&&m.sounds.find(s=>s.play==='step'||s.play==='pat');if(!s)return 0;const u=(h.picture+h.time*m.pictures_a_second)/m.pictures-s.t/m.seconds;return K.dip*Math.min(1,v/150)*(.5+.5*Math.cos(4*Math.PI*u-.7))}
   function drive(f,dt,c){const h=f.h,self=busy(f);f.sm.watch(h.root.children);f.sm.before();if(f.was)f.rs.before();
+    /* her jump: a short crouch, off the ground, and a quick landing, like C1's */if(h.now==='Jump'&&!self)h.rate=(h.picture<5?2.6:h.picture>18?1.5:1.05)/(h.form==='berserk'?2:1);
     if(c&&!self){f.x=c.x;f.y=c.y;f.z=c.z;f.a=c.a;f.gz=c.gz}const gz=(f.gz===undefined?ground(f.x,f.y):f.gz)/S,m0=h.move;
     if(!self){h.root.position.set(-f.x/S,gz+(f.float?f.z/S:0)-weigh(f,c,dt),-f.y/S);h.root.rotation.set(f.lean,clayTurn(f.a),f.bank,'YXZ');if(!f.float&&m0.air&&(m0.loop||!m0.lift))h.height=f.z/S;
       if(f.own){f.t+=dt;const m=h.move;if(!h.queue.length&&f.t>.1&&h.now!==f.own&&m.loop||f.own&&c&&c.cancel&&(m.loop||f.t>(f.own==='HeroLanding'?1.5:.5)&&!m.form&&!(m.lift&&h.y>.06))){f.own=null;h.goal=null;if(f.float){f.float=false;h.queue=[];h.height=f.z/S;h.play(f.k==='falcon'?'Hover':'Glide',{between:3})}else if(!m.loop&&/^(Land|HeroLanding|GlideDown|Jump)$/.test(h.now)){/* down again, and he runs on */h.queue=[];h.play('Run',{between:3})}}}
-      else if(c&&c.steer!==false){h.steer({speed:c.v/S,air:c.air,turbo:c.turbo,glide:c.glide,ultra:c.ultra});/* the feet keep up with the ground, without whirring */const m=h.move,k=f.k==='pixie'&&h.form==='berserk'?2:1;if(h.now==='TakeOff'||h.now==='GlideStart')h.rate=1.8;else if(!c.air&&m.loop&&m.suits&&c.gv)h.rate=Math.min(CLAY_CAST.turns*m.seconds/k,Math.max(.5,c.gv/S/k/m.suits))}}
+      else if(c&&c.steer!==false){h.steer({/* on foot by the ground he really covers; the fast run only for Shift, because in it both feet are off the ground most of the time and he seems to float */speed:c.air||c.ultra?c.v/S:(c.gv??c.v)/S*CLAY_CAST.easy,air:c.air,turbo:c.turbo,glide:c.glide,ultra:c.ultra});/* the feet keep up with the ground, without whirring */const m=h.move,k=f.k==='pixie'&&h.form==='berserk'?2:1;if(h.now==='TakeOff'||h.now==='GlideStart')h.rate=1.8;else if(!c.air&&m.loop&&m.suits&&c.gv)h.rate=Math.min(CLAY_CAST.turns*m.seconds/k,Math.max(.5,c.gv/S/k/m.suits))}}
     else if(!f.was){h.root.rotation.x=h.root.rotation.z=0;f.rs.watch([h.root],false);f.rs.cut();f.rs.gap=.05}
     const news=h.update(dt),now=busy(f);if(news){const d=h.stride(c?(self||now?c.gv??c.v:c.v)/S:0);if(self||now)h.root.translateZ(d);else f.vel=h.move.travel?d/Math.max(.03,h.gone)*S:0}
     f.sm.after(dt);const my=h.model.position.y;
