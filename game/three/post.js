@@ -189,7 +189,7 @@ void main(){
       float a=texture2D(tScene,vUv+d).a;if(WHO(a)){bool foe=FOE(a);if(foe)f=1.;n=max(n,1.-haze(vUv+d)*(foe?.75:1.));}}
       col=mix(col,f>.5?vec3(.36,.02,.05):ink*.45,.86*n*(hd>0.?.45:1.));}}
   vec3 base=col;
-  if(s.a>.971&&s.a<.982)off=max(off,.9);// a flame (fires.js) is its own light: the night does not dim it
+  if(s.a>.971&&s.a<.982)off=max(off,s.a<.9785?.9:/* an aura (realfires.js), softly */.9*smoothstep(.3,.85,max(base.r,max(base.g,base.b))));// a flame (fires.js) is its own light: the night does not dim it
   if(!sky)col=mix(col,tint.rgb,tint.a*(1.-off)*(1.-.5*pix));// Pixel 3D: a night you can see in
   // night is darker; the flashlight gives the real colours back inside its cone, and everything outside it goes a little darker still
   float torch=0.;
