@@ -8,7 +8,7 @@ import {AdditiveBlending,AnimationClip,AnimationMixer,BackSide,Bone,Box3,BoxGeom
   VectorKeyframeTrack,LatheGeometry,CatmullRomCurve3,ColorManagement,WebGLRenderer,Euler,Vector2,Texture,FrontSide,NeutralToneMapping,LinearSRGBColorSpace,TorusGeometry,TubeGeometry,Path,OctahedronGeometry,ShaderMaterial,NoColorSpace,Data3DTexture,UnsignedByteType,RGBAFormat,FloatType,InstancedBufferGeometry,InstancedBufferAttribute,DynamicDrawUsage,GLSL3,CustomBlending,OneFactor,OneMinusSrcAlphaFactor,AddEquation,Vector4} from '../vendor/three.module.js';
 import {SmoothShow,RAGE} from './smooth/smooth-show.js';
 import {smoothModel} from './smooth/smooth-model.js';
-import {createRealFires} from './realfires.js';
+import {createRealFires,readFilm} from './realfires.js';
 export {SmoothSounds} from './smooth/smooth-sounds.js';
 export {smoothModel};
 /* everything three/smooth/ asks for by name (the tests look whether something is missing) */
@@ -32,7 +32,9 @@ export function createSmoothShow({bytes,lists,buttons,light=false,still=false,re
   let fire=null;const hold=new Group();hold.rotation.x=-Math.PI/2;/* the fires' world has z up */const realAura=!real||renderer?null:(scene,colour)=>{if(!fire){fire=createRealFires(hold,{renderer:r,camera:()=>show.stage.camera,target:()=>null});fire.load(real.urls)}scene.add(hold);
     return{on:false,update(t,p,lean,feet,cam){if(hold.parent!==scene)scene.add(hold);this.on=real.on()&&fire.ok('aura',light);const top=.3+1.2*Math.min(1,Math.max(0,p-1)),c=cam.position;
       fire.update(this.on&&p>.01?[{id:'a',kind:'aura',x:feet.x,y:-feet.z,up:0,high:1.75,half:1,near:.1,top:top>1.3?undefined:top,power:Math.min(1.3,p)*1.7,wide:2.1,leanY:lean,colour}]:null,t,[c.x,-c.z,c.y],{lite:light,night:.6})}}};
-  const show=colours(()=>new SmoothShow(realAura?{...SMOOTH_THREE,realAura}:SMOOTH_THREE,{load,lists,buttons,light,still}));let at='',want=null;
+  /* Ember's fires: the films as readFilm unpacks them (the script's own way never ends on one that is cut short). size tells smooth-burn.js that it is unpacked. Without them she is there and nothing burns */
+  const films=!real?null:async name=>{const u=real.on()&&real.urls[name+(light?'-light':'')];if(!u)throw new Error('no film');const q=await fetch(u);if(!q.ok)throw new Error(String(q.status));return Object.assign(await readFilm(await q.arrayBuffer()),{size:1})};
+  const show=colours(()=>new SmoothShow(realAura?{...SMOOTH_THREE,realAura}:SMOOTH_THREE,{load,lists,buttons,light,still,films}));let at='',want=null;
   return{canvas,show,get ready(){return show.stage.ready},get failed(){return show.failed},get picture(){return show.picture},get playing(){return show.playing},
     open(hero){want=null;return show.open(hero)},
     /* a button: at once, or as soon as the hero is there */

@@ -24,7 +24,7 @@ const ATLAS=new Image();
 /* every boss has a picture of its 3D body (BOSS_PICS, from build.py) for Classic 2D and Pixel 3D; until it has loaded, its old place in the atlas is shown */
 const BOSS_IMG={};if(typeof Image==='function'&&typeof BOSS_PICS==='object')for(const n in BOSS_PICS){const i=new Image();i.src=BOSS_PICS[n];BOSS_IMG[n]=i}
 const bossArt=n=>{const i=BOSS_IMG[n];return i&&i.complete&&i.naturalWidth?{img:i,x:0,y:0,w:i.naturalWidth,h:i.naturalHeight}:Object.assign({img:ATLAS},CAST[n])};
-const artStyle=(n,bw,bh)=>{if(CARD_ART[n]){const w=Math.min(bw,bh*.75);return 'width:'+Math.round(w)+'px;height:'+Math.round(w/.75)+'px;background:url('+CARD_ART[n]+') center/100% 100% no-repeat'}const a=CAST[n],k=Math.min(bw/a.w,bh/a.h);return 'width:'+Math.round(a.w*k)+'px;height:'+Math.round(a.h*k)+'px;background-size:'+AW*k+'px '+AH*k+'px;background-position:'+(-a.x*k)+'px '+(-a.y*k)+'px'};
+const artStyle=(n,bw,bh)=>{const sf=smFace(n);if(sf){const w=Math.min(bw,bh);return 'width:'+w+'px;height:'+w+'px;background:url('+sf+') center/100% 100% no-repeat;image-rendering:auto'}if(CARD_ART[n]){const w=Math.min(bw,bh*.75);return 'width:'+Math.round(w)+'px;height:'+Math.round(w/.75)+'px;background:url('+CARD_ART[n]+') center/100% 100% no-repeat'}const a=CAST[n],k=Math.min(bw/a.w,bh/a.h);return 'width:'+Math.round(a.w*k)+'px;height:'+Math.round(a.h*k)+'px;background-size:'+AW*k+'px '+AH*k+'px;background-position:'+(-a.x*k)+'px '+(-a.y*k)+'px'};
 
 /* ---------- Data ---------- */
 const ARCH={

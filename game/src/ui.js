@@ -66,7 +66,7 @@ function setMode(m){
     $('go').onclick=()=>{if(!last)enterStage(n+1);setMode('play')};const st=$('stay');if(st)st.onclick=()=>{G.gate.open=true;setMode('play')}}
 }
 /* Scales with its column through CSS alone, so it never depends on measuring the page */
-const cardStyle=n=>{if(CARD_ART[n])return 'width:100%;aspect-ratio:222/296;background:url('+CARD_ART[n]+') center/100% 100% no-repeat';const a=CAST[n];return 'width:100%;aspect-ratio:'+a.w+'/'+a.h+';background-size:'+(AW/a.w*100)+'% '+(AH/a.h*100)+'%;background-position:'+(a.x/(AW-a.w)*100)+'% '+(a.y/(AH-a.h)*100)+'%'};
+const cardStyle=n=>{const sf=smFace(n);if(sf)return 'width:100%;aspect-ratio:222/296;background:url('+sf+') center/cover no-repeat;image-rendering:auto';if(CARD_ART[n])return 'width:100%;aspect-ratio:222/296;background:url('+CARD_ART[n]+') center/100% 100% no-repeat';const a=CAST[n];return 'width:100%;aspect-ratio:'+a.w+'/'+a.h+';background-size:'+(AW/a.w*100)+'% '+(AH/a.h*100)+'%;background-position:'+(a.x/(AW-a.w)*100)+'% '+(a.y/(AH-a.h)*100)+'%'};
 /* The Swarm picker: any stage this character has reached. */
 function swarmPanel(sv){const top=sv&&sv.char===chosen?Math.max(sv.stage||1,sv.maxStage||1):1;let best=0;try{best=JSON.parse(localStorage.getItem('dayrim-swarm-best')||'{}')[chosen]||0}catch(e){}
   return '<div class="cont"><span>The Swarm: endless waves on a stage map. Nothing carries over to your saved game.'+(best?' Best: wave '+best+'.':'')+'</span>'+Array.from({length:Math.min(10,top)},(_,i)=>'<button class="buy" type="button" data-swarm="'+(i+1)+'">Stage '+(i+1)+'</button>').join('')+(netAvailable()?'<button class="ghost" type="button" id="swarmnet" style="margin-left:8px">Swarm online</button>':'')+'</div>'}

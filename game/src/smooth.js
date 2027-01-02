@@ -1,10 +1,10 @@
-/* ---------- The smooth bodies of Falcon EX, Pixie and June (owner 2026-12-31), Ivy and Selene (owner 2027-01-02) ----------
+/* ---------- The smooth bodies of Falcon EX, Pixie and June (owner 2026-12-31), Ivy, Selene and Ember (owner 2027-01-02) ----------
    SMOOTH_BODIES is the one switch, also in Settings. Off, or where their files are missing (the single-file page), everything is as before.
    In a match (the second half of this file): for the heroes in SMOOTH_ART.match, in all three graphics styles (three/fighter.js).
    On the choosing screen: the finished picture at once, then the hero comes to life on a stage of its own (three/smooth.js) and goes through a round of moves without a
    sound. A button plays one move, with its sounds. If the model does not come, the picture stays. */
 /* anim: whether the change into berserk and back is shown; off, the new look is there at once (also in Settings) */
-const SMOOTH_BODIES={on:store.get('dayrim-smooth')!=='off',anim:store.get('dayrim-smooth-anim')!=='off',who:{Patriot:'falcon-ex','Mirror Jester':'mirror-jester',Ranger:'june-ranger','Toxin Alchemist':'ivy','Void Empress':'selene'},
+const SMOOTH_BODIES={on:store.get('dayrim-smooth')!=='off',anim:store.get('dayrim-smooth-anim')!=='off',who:{Patriot:'falcon-ex','Mirror Jester':'mirror-jester',Ranger:'june-ranger','Toxin Alchemist':'ivy','Void Empress':'selene',Pyromancer:'ember'},
   /* these two are common enemies too: as enemies they have the small one of their two models, because several may stand there at once (owner 2027-01-02) */many:new Set(['Toxin Alchemist','Void Empress'])};
 const smHave=()=>!!SMOOTH_ART.model,smId=n=>SMOOTH_BODIES.on&&smHave()&&!SM.bad&&Object.hasOwn(SMOOTH_BODIES.who,n)?SMOOTH_BODIES.who[n]:null;
 /* wait: how long a hero is looked at before the model is fetched, so running down the list of names loads nothing */
@@ -50,6 +50,8 @@ function smStop(){smHide();if(SM.S){SM.S.canvas.remove();SM.S.dispose();SM.S=nul
 function smFail(why,e){if(e)console.warn(why,e);SM.bad=true;smStop();smFaces();if($('csacts')&&PVU.hero)csActs(PVU.hero);return false}
 /* every frame, also in a match: nobody looked at the figures for a second */
 function smRest(){if(SM.S&&performance.now()-SM.seen>1000)smStop()}
+/* the switch of the real fire: Ember's fires and the aura are made anew, or go */
+function smFire(){if(SM.S)smStop()}
 /* ---- the buttons ---- */
 function smPress(id,loud){if(!SM.S||SM.id!==id.split('.')[0]||SM.S.failed)return;if(loud){audioOn();smHush();SM.loud=true;if(!SM.snd)smSounds(SM.id)}else SM.loud=false;SM.S.press(id)}
 /* pointing at a skill shows it without a sound, a click with */
@@ -90,6 +92,8 @@ const SM_KIND={swing:'swing',guardsword:'swing',punch:'swing',heavy:'heavy',bash
 function smMatch(n){if(!SMOOTH_BODIES.on||!SMOOTH_ART.match||!Object.hasOwn(SMOOTH_BODIES.who,n))return null;const id=SMOOTH_BODIES.who[n];if(!SMOOTH_ART.match[id])return null;
   const mod=FX3.mod;if(mod&&SMM.mod!==mod){SMM.mod=mod;mod.smoothBodies({match:SMOOTH_ART.match,bytes:f=>fetch(SMOOTH_ART.model[f]).then(r=>{if(!r.ok)throw new Error(f+': '+r.status);return r.arrayBuffer()})})}return id}
 const smFew=n=>SMOOTH_BODIES.many.has(n),smRec=(n,o)=>{const id=smMatch(n);return id?o.stats?{id,now:smNow(o)}:{id,now:smFoeNow(o),small:smFew(n)}:undefined};
+/* in the lobby of a Warzone (owner 2027-01-02): three blows when somebody is chosen, as the block bodies do, then it stands there breathing. u: seconds since then */
+function smLobby(n,u){const id=smMatch(n);if(!id)return;const d=.7,i=Math.floor(u/d),o={moving:false,hold:'own'};if(i>=0&&i<3&&!reduced)Object.assign(o,{move:'blow'+(1+i),turn:'l'+i,at:smBlow(u/d-i,.38)});return{id,now:o,small:phoneLow(),show:true}}
 /* how much higher a name stands over somebody taller than the old bodies: Pixie's hat */
 const smTall=p=>{const id=smMatch(p.char),h=id&&!batForm(p)&&!wolfForm(p)?SMOOTH_ART.match[id].top*40-69:0;return h>8?h+(vxOn()?0:16):Math.max(0,h)};
 /* the smooth hero this player shows now: what the older effects drew for bigger bodies is left out or drawn at the hand (owner 2026-12-31: "there is whitish block whenever she attack") */
@@ -293,4 +297,4 @@ function smRound(p){if(!p||!smHero(p)||riding(p))return null;const id=smMatch(p.
 /* the character menu's: the same picture on a canvas of the page */
 function smMenuFace(){const c=$('gmface');if(!c)return;const s=smRound(G.p),k=s===SM_FC.cv&&s?SM_FC.at:s?1:0;if(!s||c._k===k)return;c._k=k;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s,0,0,c.width,c.height)}
 /* switched off: what they took goes back */
-function smFree(){SM_FC.cv=null;if(SMM.paint){SMM.paint.dispose();SMM.paint=null}SMM.cards.clear();SMM.at.clear();if(FX3.layer&&FX3.layer.dropSmooth)FX3.layer.dropSmooth()}
+function smFree(){SM_FC.cv=null;if(SMM.paint){SMM.paint.dispose();SMM.paint=null}SMM.cards.clear();SMM.at.clear();if(FX3.layer&&FX3.layer.dropSmooth)FX3.layer.dropSmooth();if(PV3.pv&&PV3.pv.dropSmooth)PV3.pv.dropSmooth()}

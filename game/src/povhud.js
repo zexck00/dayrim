@@ -113,7 +113,7 @@ const PV_HEAD=[172,166,158,1.75];// where the head is in that picture (512 by 60
 /* the face of whoever speaks in the talk box (owner 2026-12-25: "proper face of talking"): the same block head as in the world, close up, in three moods:
    '' at rest, 'talk' with the mouth open, 'blink' with the eyes shut. Kept once drawn; null until the 3D bodies have loaded (then the old picture stands in) */
 const TALK_PIC=new Map(),TALK_CUT=[-79,-101,158,1.4];// from the neck in that picture (512 by 600): left, up, and how wide; and how much larger it is drawn
-function talkPic(name,mood=''){const key=name+'|'+mood;let c=TALK_PIC.get(key);if(c)return c;if(!PV3.pv||PV3.failed||!SPECS[name])return null;
+function talkPic(name,mood=''){const st=smStill(name);if(st)return mood?null:st;/* a smooth body: its own picture, which has no other moods */const key=name+'|'+mood;let c=TALK_PIC.get(key);if(c)return c;if(!PV3.pv||PV3.failed||!SPECS[name])return null;
   try{const v=pvRgb((ROSTER.hero[name]||ROSTER.villain[name])&&ROLE_COL[archKey(name)]||'#5a6472'),m=.36,k=TALK_CUT[3],h=pv3State(name,.01).h[0];
     Object.assign(h,{uid:'talk'+mood,key:'talk:'+name+mood,face:Math.PI/2-.3,still:true,moving:false,talk:mood==='talk'?1:0,art:{head:vxHeadArt(name,mood)}});
     const src=PV3.pv.render([h],{W:512*k,H:600*k,t:1,plain:true,face:true,back:((v[0]*m+14)<<16)|((v[1]*m+14)<<8)|(v[2]*m+14)}),at=src.head||[251*k,267*k];

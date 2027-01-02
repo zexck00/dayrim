@@ -823,7 +823,7 @@ export function createPreview(){
   /* one weapon by itself (weapon below): it is taken out of the hand for the picture and put back. Across the picture x, up z, y towards you */
   const stand=new Group(),SV=new Vector3(),SM=new Matrix4(),TILT=new Matrix4();stand.matrixAutoUpdate=false;scene.add(stand);
   const bare=pl=>{if(hall.lit.visible===pl){hall.lit.visible=!pl;if(hall.glow)hall.glow.visible=!pl;deco.forEach(q=>{q.visible=!pl})}},solid=()=>{const gl=renderer.getContext(),cc=gl.getParameter(gl.COLOR_CLEAR_VALUE);gl.colorMask(false,false,false,true);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.colorMask(true,true,true,true);gl.clearColor(cc[0],cc[1],cc[2],cc[3])};
-  return{canvas,/* the films of the real fire (effects3d.js) */fires(u){if(u&&!realUrls){realUrls=true;real.load(u)}},
+  return{canvas,dropSmooth:()=>heroes.dropSmooth(),/* the films of the real fire (effects3d.js) */fires(u){if(u&&!realUrls){realUrls=true;real.load(u)}},
     /* what h holds, alone and as large as fits, on the colour back, S pixels square (the Weapons tab, ui.js). h.wl: its level; h.own false: not their own weapon.
        undefined: its file is on the way, ask again; null: there is nothing to draw */
     weapon(h,S,back){readNext();if(!armedNow(h))return undefined;if(canvas.width!==S||canvas.height!==S)renderer.setSize(S,S,false);real.update(null,0,PV_EYE);bare(true);torches.forEach((p,i)=>{p.intensity=0;fires[i].visible=false});dyn.update([]);
@@ -878,9 +878,9 @@ export function createPreview(){
 /* for test-three.mjs: build a model and pose it without a scene */
 export const VX_POSE_TEST={poseHero,detectiveModel,rigModel,weaponModel,wolfModel,ghostWolfModel,pvHall};
 /* Models are kept per kind (detective, wolf, or a rig name) and reused from frame to frame */
-/* own: the bodies of the world itself, where the smooth ones (fighter.js) take the place of those three; every other picture keeps the block bodies */
+/* own: the bodies of the world itself, where the smooth ones (fighter.js) take the place of those heroes; every other picture keeps the block bodies, except for a record that says sm.show (the Warzone lobby) */
 export function createHeroes(root,own=false){
-  const pool=new Map(),smTop=new Map(),smooth=h=>own&&!!h.sm&&!h.fp&&needSmooth(h.sm.id),owner=new Map(),tops=new Map();let n=0,fr=0;
+  const pool=new Map(),smTop=new Map(),smooth=h=>!!h.sm&&(own||!!h.sm.show)&&!h.fp&&needSmooth(h.sm.id),owner=new Map(),tops=new Map();let n=0,fr=0;
   /* bodies (not weapons, houses or props) are built light in the light voxel view (LITE in joined.js), under a key of their own */
   const isBody=h=>h.kind!=='beast'&&h.kind!=='fence'&&h.kind!=='wpn'&&h.kind!=='house'&&h.kind!=='tower'&&h.kind!=='bunk'&&h.kind!=='prop',keyOf=h=>smooth(h)?'smooth:'+h.sm.id+(h.of?'~g':''):h.kind==='beast'?beastKey(h):(h.key||h.kind||'det')+(LITE.on&&isBody(h)?'~lite':'');
   const build=h=>{LITE.now=LITE.on&&isBody(h);try{return make(h)}finally{LITE.now=false}};
