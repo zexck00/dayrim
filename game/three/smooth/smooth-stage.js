@@ -1,11 +1,12 @@
-// smooth-stage.js: shows the smooth Falcon EX, Pixie, June, Ivy and Selene one at a time, each on the stage they have on the Dayrim Heroes page, and does what a button says.
+// smooth-stage.js: shows the smooth Falcon EX, Pixie, June, Ivy, Selene and Ember one at a time, each on the stage they have on the Dayrim Heroes page, and does what a button says.
 //
 //   import * as THREE from 'three';  import { SmoothStage } from './smooth-stage.js';
-//   const stage = new SmoothStage(THREE, { load, lists, buttons, light, still });
+//   const stage = new SmoothStage(THREE, { load, lists, buttons, light, still, films });
 //     load(file)  gives a fresh model each time: smoothModel(THREE, bytes).gltf() from smooth-model.js, or what GLTFLoader gives. The stage takes the model apart when the hero leaves, so never hand it one that somebody else uses
-//     lists       { 'falcon-ex': …, 'mirror-jester': …, 'june-ranger': …, ivy: …, selene: … }, the five .moves.json, already parsed.   buttons = smooth-buttons.json, already parsed
+//     lists       { 'falcon-ex': …, 'mirror-jester': …, 'june-ranger': …, ivy: …, selene: …, ember: … }, the six .moves.json, already parsed.   buttons = smooth-buttons.json, already parsed
+//     films       films(name) gives the bytes of a film of real fire: 'medium', 'large' or 'aura' (on a weak phone give the -light file). Only Ember asks. Without it she is there, but nothing burns
 //     light       true for a weak phone: no ink line and no shadows.   still = true for somebody who asked their device for less motion
-//   await stage.open('falcon-ex');                      // or 'mirror-jester', 'june-ranger', 'ivy', 'selene'. false = another hero was asked for meanwhile. It throws when the model doesn't come: show the block body then
+//   await stage.open('falcon-ex');                      // or 'mirror-jester', 'june-ranger', 'ivy', 'selene', 'ember'. false = another hero was asked for meanwhile. It throws when the model doesn't come: show the block body then
 //   await stage.press('falcon-ex.Storm');               // hero + '.' + id, both from smooth-buttons.json. It opens the right hero first if need be. hero + '.Berserk' turns berserk on or off
 //   stage.size(width, height, { left, right, top, bottom });   // the canvas, and how much of each side is covered by words and buttons, in pixels: the hero stands in the middle of what is left
 //   stage.update(dt);  stage.draw(renderer);            // every frame. draw() leaves the renderer's own settings as they were, so a renderer can be shared
@@ -32,13 +33,14 @@ import { smoothPixie } from './smooth-pixie.js';
 import { smoothJune } from './smooth-june.js';
 import { smoothIvy } from './smooth-ivy.js';
 import { smoothSelene } from './smooth-selene.js';
+import { smoothEmber } from './smooth-ember.js';
 
-export const SMOOTH_MODELS = { 'falcon-ex': 'smooth-falcon-ex.glb', 'mirror-jester': 'smooth-pixie.glb', 'june-ranger': 'smooth-june.glb', ivy: 'smooth-ivy.glb', selene: 'smooth-selene.glb' }; // what load() is asked for: the light models, the same files that the matches use. And once in berserk smooth-golden-falcon.glb or smooth-broken-sky.glb
-const MAKE = { 'falcon-ex': smoothFalconEX, 'mirror-jester': smoothPixie, 'june-ranger': smoothJune, ivy: smoothIvy, selene: smoothSelene }, WHOLE = { at: [0, .9, 0], h: 2.1, w: 1.74 }, used = new WeakSet();
+export const SMOOTH_MODELS = { 'falcon-ex': 'smooth-falcon-ex.glb', 'mirror-jester': 'smooth-pixie.glb', 'june-ranger': 'smooth-june.glb', ivy: 'smooth-ivy.glb', selene: 'smooth-selene.glb', ember: 'smooth-ember.glb' }; // what load() is asked for: the light models, the same files that the matches use. And once in berserk smooth-golden-falcon.glb or smooth-broken-sky.glb
+const MAKE = { 'falcon-ex': smoothFalconEX, 'mirror-jester': smoothPixie, 'june-ranger': smoothJune, ivy: smoothIvy, selene: smoothSelene, ember: smoothEmber }, WHOLE = { at: [0, .9, 0], h: 2.1, w: 1.74 }, used = new WeakSet();
 
 export class SmoothStage {
-  constructor(THREE, { load, lists, buttons, light = false, still = false }) {
-    this.T = THREE; this.load = load; this.lists = lists; this.info = buttons; this.light = light; this.still = still; this.kit = smoothKit(THREE, { light });
+  constructor(THREE, { load, lists, buttons, light = false, still = false, films = null }) {
+    this.T = THREE; this.load = load; this.lists = lists; this.info = buttons; this.light = light; this.still = still; this.kit = smoothKit(THREE, { light }); this.kit.films = films; this.kit.light = light;
     this.buttons = new Set(buttons.casts.flatMap(c => c.groups.flatMap(g => g.buttons.map(b => `${c.id}.${b.id}`)))); this.camera = new THREE.PerspectiveCamera(26, 1, .05, 60);
     this.hero = null; this.room = null; this.coming = null; this.turns = 0; this.keep = {}; this.clock = 0; this.speed = 1; this.again = false; this.lastKey = null; this.rested = 0; this.pressed = null; this.free = { w: 1, h: 1 }; this.last = {}; this.bed = null;
     this.eye = { t: new THREE.Vector3(0, .9, 0), yaw: 0, up: 0, far: 6 }; this.goal = this.wide = this.lit = this.now = null; this.push = new THREE.Vector3(); this.onSound = this.onBed = this.onHush = this.onChange = this.onWords = this.onForm = null;
@@ -70,7 +72,8 @@ export class SmoothStage {
     try {
       const gltf = await this.load(SMOOTH_MODELS[hero]); if (used.has(gltf.scene)) throw new Error('load() gave the same model a second time. It has to be a fresh one each time'); used.add(gltf.scene); if (mine !== this.turns) { this.kit.clean(gltf.scene); return false; }
       const T = this.T, list = this.lists[hero], bones = {}, near = []; gltf.scene.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isSkinnedMesh) o.frustumCulled = false; });
-      const room = MAKE[hero](T, this.kit)({ gltf, bones, moves: list, sound: this.#sound(list), camera: this.camera, still: this.still, keep: this.keep[hero] ??= new Map(), more: f => this.load(f), look: n => this.look(n), widen: on => this.#widen(on), tell: (title, text) => this.onWords?.({ title, text: text ?? '' }), changed: () => this.#tell() });
+      const make = MAKE[hero](T, this.kit); if (make.first) { await make.first(this.keep[hero] ??= new Map()).catch(() => {}); if (mine !== this.turns) { this.kit.clean(gltf.scene); return false; } } // Ember isn't shown before her fire is here
+      const room = make({ gltf, bones, moves: list, sound: this.#sound(list), camera: this.camera, still: this.still, keep: this.keep[hero] ??= new Map(), more: f => this.load(f), look: n => this.look(n), widen: on => this.#widen(on), tell: (title, text) => this.onWords?.({ title, text: text ?? '' }), changed: () => this.#tell() });
       this.room = { near, bones, ...room }; this.hero = hero; this.coming = null; this.now = this.views[0]; this.room.step(1e-4, 0, 0); this.look(this.now, true); this.room.start?.(); if (this.rages.has(hero)) { this.room.turn(true, { now: true }); if (this.room.views[this.now]?.rage) this.look(this.now, true); } this.#tell(); return true;
     } catch (e) { if (mine === this.turns) { this.coming = null; this.#leave(); } throw e; }
   }

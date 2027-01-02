@@ -1,0 +1,1877 @@
+{
+ "hero": "Ember, the Pyromancer",
+ "name": "Ember",
+ "file": "smooth-ember.glb",
+ "height": 1.8,
+ "facing": "+z",
+ "about": "Times are seconds from the start of the clip. gain 1 is the file as it is, chance = how often, once = only the first time round. hit = the moment the blow counts. blow = the parts of a click attack, as HIT in the moves.js of the game, with one second for the whole blow. game = the move in the files of the game that this clip follows. A clip never moves her over the ground: speed is metres a second for walking, running and gliding, dash says when a dodge covers ground (dashSide 1 = to her left, -1 = to her right), air and rise say when and how high (metres) the game should lift her. The fires are not in the model: the bones fireL, fireR and fireC say where they are (their place is the foot of the flame, their size its height in metres, nothing below .03), and the bone blaze says how far the fire in her hair is blown up (1 = at rest). wisps lists the five tongues of hair that carry a wisp of fire. bed = the sound that goes on under a move. shoots = when a fire leaves her hand or her boot, flies = how long it is in the air on the page. jets = when the fire under her palms pushes her up. wave, wall, pillar = from when to when that fire burns on the page. call = when the sky answers, falls = when each meteor lands, fallsBerserk = the five more that come down in berserk, fallSeconds = how long it is in sight before that. gathers = from when the air goes into her, burns = how long her ultimate burns, hover = how high (metres) the game should lift her while it does. goesOut, catchesFire, blows, bites, sneeze = for the small effects. turns = how far the change to berserk is (0 to 1) at which second. blue = when the fire on her hand turns blue, breaks = when the rest of her does; lights = when her own fire comes back. BlueHour: gathers = from when all her fire goes into the star (bone fireC), falls = from when to when the star falls, runs = from when to when the light runs out over the floor, hit = the snap of her fingers, burns = how long the floor burns, radius = how far, in metres. The marshmallow and its stick are in the model (bones stick, mallow0, mallow1, mallow2).",
+ "blow": {
+  "land": 0.14,
+  "end": 0.42,
+  "rest": 0.62
+ },
+ "held": {
+  "blue": "FlameWave",
+  "green": "FireWall",
+  "red": "FlamePillar"
+ },
+ "stance": "FlameStance",
+ "loopParts": {
+  "burning": [
+   0.4,
+   4.4
+  ]
+ },
+ "sounds": {
+  "step": [
+   "ember_step_1.mp3",
+   "ember_step_2.mp3",
+   "ember_step_3.mp3",
+   "ember_step_4.mp3"
+  ],
+  "land": [
+   "ember_land_1.mp3",
+   "ember_land_2.mp3"
+  ],
+  "ignite": [
+   "ember_ignite_1.mp3",
+   "ember_ignite_2.mp3",
+   "ember_ignite_3.mp3"
+  ],
+  "bolt": [
+   "ember_bolt_1.mp3",
+   "ember_bolt_2.mp3",
+   "ember_bolt_3.mp3"
+  ],
+  "burst": [
+   "ember_burst_1.mp3",
+   "ember_burst_2.mp3",
+   "ember_burst_3.mp3"
+  ],
+  "wave": [
+   "ember_wave_1.mp3"
+  ],
+  "wall": [
+   "ember_wall_1.mp3"
+  ],
+  "pillar": [
+   "ember_pillar_1.mp3"
+  ],
+  "rise": [
+   "ember_rise_1.mp3"
+  ],
+  "meteor": [
+   "ember_meteor_1.mp3",
+   "ember_meteor_2.mp3",
+   "ember_meteor_3.mp3"
+  ],
+  "inferno": [
+   "ember_inferno_1.mp3"
+  ],
+  "sizzle": [
+   "ember_sizzle_1.mp3"
+  ],
+  "puff": [
+   "ember_puff_1.mp3",
+   "ember_puff_2.mp3"
+  ],
+  "bite": [
+   "ember_bite_1.mp3",
+   "ember_bite_2.mp3",
+   "ember_bite_3.mp3"
+  ],
+  "flip": [
+   "ember_flip_1.mp3",
+   "ember_flip_2.mp3",
+   "ember_flip_3.mp3",
+   "ember_flip_4.mp3"
+  ],
+  "spark": [
+   "ember_spark_1.mp3"
+  ],
+  "out": [
+   "ember_out_1.mp3"
+  ],
+  "burning": [
+   "ember_burning.mp3"
+  ],
+  "berserk_turn": [
+   "ember_berserk_turn.mp3"
+  ],
+  "blue": [
+   "ember_blue_1.mp3"
+  ],
+  "star": [
+   "ember_star_1.mp3"
+  ],
+  "drop": [
+   "ember_drop_1.mp3"
+  ],
+  "fingers": [
+   "ember_snap_1.mp3"
+  ],
+  "hour": [
+   "ember_hour_1.mp3"
+  ],
+  "snap": [
+   "fists_knuckle_crack_1.mp3",
+   "fists_knuckle_crack_2.mp3",
+   "fists_knuckle_crack_3.mp3"
+  ],
+  "swish": [
+   "fists_cloth_swish_1.mp3",
+   "fists_cloth_swish_2.mp3",
+   "fists_cloth_swish_3.mp3"
+  ],
+  "body": [
+   "surfaces_flesh_1.mp3",
+   "surfaces_flesh_2.mp3",
+   "surfaces_flesh_3.mp3"
+  ],
+  "voice_attack": [
+   "pyromancer_attack_1.mp3",
+   "pyromancer_attack_2.mp3",
+   "pyromancer_attack_3.mp3"
+  ],
+  "voice_ability": [
+   "pyromancer_ability_1.mp3",
+   "pyromancer_ability_2.mp3"
+  ],
+  "voice_hurt": [
+   "pyromancer_hurt_1.mp3",
+   "pyromancer_hurt_2.mp3",
+   "pyromancer_hurt_3.mp3"
+  ],
+  "voice_downed": [
+   "pyromancer_downed_1.mp3",
+   "pyromancer_downed_2.mp3"
+  ],
+  "voice_laugh": [
+   "pyromancer_laugh_1.mp3",
+   "pyromancer_laugh_2.mp3"
+  ],
+  "voice_talk": [
+   "pyromancer_talk_1.mp3",
+   "pyromancer_talk_2.mp3",
+   "pyromancer_talk_3.mp3"
+  ],
+  "voice_exclaim": [
+   "pyromancer_exclaim_1.mp3",
+   "pyromancer_exclaim_2.mp3"
+  ],
+  "voice_question": [
+   "pyromancer_question_1.mp3",
+   "pyromancer_question_2.mp3"
+  ],
+  "voice_revive": [
+   "pyromancer_revive_me.mp3"
+  ],
+  "voice_thanks": [
+   "pyromancer_thanks.mp3"
+  ],
+  "voice_ultimate": [
+   "inferno.mp3"
+  ]
+ },
+ "moves": {
+  "FlameStance": {
+   "seconds": 2.8,
+   "loop": true,
+   "from": "FlameStance",
+   "to": "FlameStance",
+   "say": "One fire low in front, one high behind, and a slow smile",
+   "bed": {
+    "play": "burning",
+    "gain": 0.34
+   },
+   "sounds": []
+  },
+  "Idle": {
+   "seconds": 5.6,
+   "loop": true,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "A fire on each hand, and she likes them both",
+   "bed": {
+    "play": "burning",
+    "gain": 0.34
+   },
+   "sounds": [
+    {
+     "t": 1.5,
+     "play": "flip",
+     "gain": 0.35
+    },
+    {
+     "t": 3.7,
+     "play": "flip",
+     "gain": 0.35
+    }
+   ]
+  },
+  "Walk": {
+   "seconds": 0.94,
+   "loop": true,
+   "from": "Walk",
+   "to": "Walk",
+   "say": "Walks as if the floor were already burning",
+   "bed": {
+    "play": "burning",
+    "gain": 0.34
+   },
+   "game": "'walk' in moves.js",
+   "speed": 0.51,
+   "sounds": [
+    {
+     "t": 0,
+     "play": "step",
+     "gain": 0.55
+    },
+    {
+     "t": 0.47,
+     "play": "step",
+     "gain": 0.55
+    }
+   ]
+  },
+  "Run": {
+   "seconds": 0.58,
+   "loop": true,
+   "from": "Run",
+   "to": "Run",
+   "say": "Runs with both hands behind her, and the fire pushes",
+   "bed": {
+    "play": "burning",
+    "gain": 0.75
+   },
+   "speed": 3.3,
+   "boots": {
+    "left": [
+     0,
+     0.13
+    ],
+    "right": [
+     0.29,
+     0.42
+    ]
+   },
+   "sounds": [
+    {
+     "t": 0,
+     "play": "step",
+     "gain": 0.65
+    },
+    {
+     "t": 0.29,
+     "play": "step",
+     "gain": 0.65
+    }
+   ]
+  },
+  "Jump": {
+   "seconds": 1.05,
+   "loop": false,
+   "from": "FlameStance",
+   "to": "FlameStance",
+   "say": "Both palms down, and the fire does the jumping",
+   "bed": {
+    "play": "burning",
+    "gain": 0.34
+   },
+   "air": [
+    0.17,
+    0.74
+   ],
+   "rise": 0.55,
+   "jets": [
+    0.16,
+    0.7
+   ],
+   "sounds": [
+    {
+     "t": 0.15,
+     "play": "bolt",
+     "gain": 0.9
+    },
+    {
+     "t": 0.2,
+     "play": "voice_exclaim",
+     "gain": 0.55,
+     "chance": 0.4
+    },
+    {
+     "t": 0.74,
+     "play": "land",
+     "gain": 0.8
+    }
+   ]
+  },
+  "Slide": {
+   "seconds": 0.82,
+   "loop": false,
+   "from": "FlameStance",
+   "to": "FlameStance",
+   "say": "One long slide, and the floor burns where she was",
+   "bed": {
+    "play": "burning",
+    "gain": 0.34
+   },
+   "dash": [
+    0.07,
+    0.5
+   ],
+   "dashSide": 1,
+   "sounds": [
+    {
+     "t": 0.05,
+     "play": "swish",
+     "gain": 0.9
+    },
+    {
+     "t": 0.08,
+     "play": "wave",
+     "gain": 0.45
+    },
+    {
+     "t": 0.6,
+     "play": "step",
+     "gain": 0.5
+    }
+   ]
+  },
+  "Ignite": {
+   "seconds": 0.8,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "Idle",
+   "to": "FlameStance",
+   "say": "One clap, and both hands burn",
+   "clap": 0.31,
+   "bed": {
+    "play": "burning",
+    "gain": 0.2
+   },
+   "sounds": [
+    {
+     "t": 0.14,
+     "play": "out",
+     "gain": 0.35
+    },
+    {
+     "t": 0.3,
+     "play": "snap",
+     "gain": 0.5
+    },
+    {
+     "t": 0.37,
+     "play": "ignite",
+     "gain": 1
+    }
+   ]
+  },
+  "Cool": {
+   "seconds": 0.7,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "FlameStance",
+   "to": "Idle",
+   "say": "Down a little. Only a little",
+   "bed": {
+    "play": "burning",
+    "gain": 0.34
+   },
+   "sounds": [
+    {
+     "t": 0.16,
+     "play": "flip",
+     "gain": 0.6
+    }
+   ]
+  },
+  "FireBolt": {
+   "seconds": 0.9,
+   "loop": false,
+   "from": "FlameStance",
+   "to": "FlameStance",
+   "say": "Overarm, straight out of the burning hand",
+   "hit": 0.14,
+   "shoots": [
+    0.14
+   ],
+   "flies": 0.3,
+   "bed": {
+    "play": "burning",
+    "gain": 0.34
+   },
+   "game": "MOVES['Pyromancer'] in moves.js, first click. It burns for 3 seconds",
+   "sounds": [
+    {
+     "t": 0.02,
+     "play": "voice_attack",
+     "gain": 0.7,
+     "chance": 0.5
+    },
+    {
+     "t": 0.1,
+     "play": "bolt",
+     "gain": 0.9
+    },
+    {
+     "t": 0.44,
+     "play": "burst",
+     "gain": 0.7
+    },
+    {
+     "t": 0.5,
+     "play": "ignite",
+     "gain": 0.4
+    }
+   ]
+  },
+  "KickCast": {
+   "seconds": 1,
+   "loop": false,
+   "from": "FlameStance",
+   "to": "FlameStance",
+   "say": "A high kick, and the fire goes off the tip of her boot",
+   "hit": 0.14,
+   "shoots": [
+    0.14
+   ],
+   "flies": 0.34,
+   "bed": {
+    "play": "burning",
+    "gain": 0.34
+   },
+   "game": "COMBO_MOVES.kickcast in moves.js, second click",
+   "sounds": [
+    {
+     "t": 0.02,
+     "play": "voice_attack",
+     "gain": 0.8,
+     "chance": 0.5
+    },
+    {
+     "t": 0.06,
+     "play": "swish",
+     "gain": 0.8
+    },
+    {
+     "t": 0.1,
+     "play": "bolt",
+     "gain": 1
+    },
+    {
+     "t": 0.46,
+     "play": "step",
+     "gain": 0.4
+    },
+    {
+     "t": 0.48,
+     "play": "burst",
+     "gain": 0.8
+    }
+   ]
+  },
+  "Slam": {
+   "seconds": 1.15,
+   "loop": false,
+   "from": "FlameStance",
+   "to": "FlameStance",
+   "say": "Up with both hands, down with everything",
+   "hit": 0.14,
+   "bed": {
+    "play": "burning",
+    "gain": 0.34
+   },
+   "game": "COMBO_MOVES.slam in moves.js, third click",
+   "sounds": [
+    {
+     "t": 0.02,
+     "play": "voice_attack",
+     "gain": 1
+    },
+    {
+     "t": 0.06,
+     "play": "swish",
+     "gain": 0.8
+    },
+    {
+     "t": 0.14,
+     "play": "burst",
+     "gain": 1
+    },
+    {
+     "t": 0.17,
+     "play": "wave",
+     "gain": 0.6
+    },
+    {
+     "t": 0.64,
+     "play": "ignite",
+     "gain": 0.5
+    }
+   ]
+  },
+  "Kindle": {
+   "seconds": 0.5,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "FlameStance",
+   "to": "KindleHold",
+   "say": "Two fires into one",
+   "bed": {
+    "play": "burning",
+    "gain": 0.5
+   },
+   "sounds": [
+    {
+     "t": 0.28,
+     "play": "ignite",
+     "gain": 0.8
+    }
+   ]
+  },
+  "KindleHold": {
+   "seconds": 1.2,
+   "loop": true,
+   "from": "KindleHold",
+   "to": "KindleHold",
+   "say": "Turns it between her hands until it is angry",
+   "bed": {
+    "play": "burning",
+    "gain": 0.9
+   },
+   "game": "the wind-up of her held attack",
+   "sounds": [
+    {
+     "t": 0.3,
+     "play": "flip",
+     "gain": 0.5
+    },
+    {
+     "t": 0.9,
+     "play": "flip",
+     "gain": 0.45
+    }
+   ]
+  },
+  "FlameWave": {
+   "seconds": 1.05,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "KindleHold",
+   "to": "FlameStance",
+   "say": "Like throwing out a bucket of fire",
+   "hit": 0.24,
+   "colour": "blue",
+   "game": "her held attack, blue",
+   "bed": {
+    "play": "burning",
+    "gain": 0.3
+   },
+   "wave": [
+    0.24,
+    0.62
+   ],
+   "turnsFrom": "her right to her left",
+   "sounds": [
+    {
+     "t": 0.06,
+     "play": "voice_attack",
+     "gain": 1
+    },
+    {
+     "t": 0.16,
+     "play": "wave",
+     "gain": 1
+    },
+    {
+     "t": 0.18,
+     "play": "swish",
+     "gain": 0.8
+    },
+    {
+     "t": 0.3,
+     "play": "burst",
+     "gain": 0.5
+    },
+    {
+     "t": 0.66,
+     "play": "ignite",
+     "gain": 0.5
+    }
+   ]
+  },
+  "FireWall": {
+   "seconds": 1.25,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "KindleHold",
+   "to": "FlameStance",
+   "say": "A stamp, and both palms lift the wall out of the floor",
+   "hit": 0.34,
+   "colour": "green",
+   "game": "her held attack, green",
+   "bed": {
+    "play": "burning",
+    "gain": 0.3
+   },
+   "wall": [
+    0.34,
+    3.34
+   ],
+   "sounds": [
+    {
+     "t": 0.06,
+     "play": "voice_attack",
+     "gain": 0.9
+    },
+    {
+     "t": 0.2,
+     "play": "land",
+     "gain": 1
+    },
+    {
+     "t": 0.3,
+     "play": "wall",
+     "gain": 1
+    },
+    {
+     "t": 0.84,
+     "play": "ignite",
+     "gain": 0.5
+    }
+   ]
+  },
+  "FlamePillar": {
+   "seconds": 1.5,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "KindleHold",
+   "to": "FlameStance",
+   "say": "Her fist goes into the floor and comes back with a pillar",
+   "hit": 0.36,
+   "colour": "red",
+   "game": "her held attack, red",
+   "bed": {
+    "play": "burning",
+    "gain": 0.3
+   },
+   "fist": 0.2,
+   "pillar": [
+    0.36,
+    1.6600000000000001
+   ],
+   "sounds": [
+    {
+     "t": 0.06,
+     "play": "voice_attack",
+     "gain": 1
+    },
+    {
+     "t": 0.18,
+     "play": "land",
+     "gain": 1
+    },
+    {
+     "t": 0.2,
+     "play": "burst",
+     "gain": 0.5
+    },
+    {
+     "t": 0.35,
+     "play": "pillar",
+     "gain": 1
+    },
+    {
+     "t": 0.8,
+     "play": "voice_laugh",
+     "gain": 0.5,
+     "chance": 0.5
+    },
+    {
+     "t": 1.08,
+     "play": "ignite",
+     "gain": 0.5
+    }
+   ]
+  },
+  "MeteorStorm": {
+   "seconds": 3.3,
+   "loop": false,
+   "from": "FlameStance",
+   "to": "FlameStance",
+   "say": "Both fires go up. Then the sky comes down",
+   "hit": 1.8,
+   "call": 1.05,
+   "falls": [
+    1.8,
+    2,
+    2.2,
+    2.4,
+    2.6,
+    2.8,
+    3,
+    3.2,
+    3.4,
+    3.6
+   ],
+   "fallsBerserk": [
+    1.9,
+    2.3,
+    2.7,
+    3.1,
+    3.5
+   ],
+   "fallSeconds": 0.5,
+   "bed": {
+    "play": "burning",
+    "gain": 0.5
+   },
+   "game": "Meteor Storm, her ability: 6 to 12 meteors on one place",
+   "sounds": [
+    {
+     "t": 0.3,
+     "play": "ignite",
+     "gain": 0.6
+    },
+    {
+     "t": 0.62,
+     "play": "rise",
+     "gain": 0.9
+    },
+    {
+     "t": 1.1,
+     "play": "voice_ability",
+     "gain": 0.9
+    },
+    {
+     "t": 1.3,
+     "play": "swish",
+     "gain": 0.8
+    },
+    {
+     "t": 1.38,
+     "play": "meteor",
+     "gain": 0.62
+    },
+    {
+     "t": 1.48,
+     "play": "meteor",
+     "gain": 0.58,
+     "rage": true
+    },
+    {
+     "t": 1.58,
+     "play": "meteor",
+     "gain": 0.69
+    },
+    {
+     "t": 1.78,
+     "play": "meteor",
+     "gain": 0.76
+    },
+    {
+     "t": 1.88,
+     "play": "meteor",
+     "gain": 0.6399999999999999,
+     "rage": true
+    },
+    {
+     "t": 1.98,
+     "play": "meteor",
+     "gain": 0.62
+    },
+    {
+     "t": 2.18,
+     "play": "meteor",
+     "gain": 0.69
+    },
+    {
+     "t": 2.28,
+     "play": "meteor",
+     "gain": 0.7,
+     "rage": true
+    },
+    {
+     "t": 2.38,
+     "play": "meteor",
+     "gain": 0.76
+    },
+    {
+     "t": 2.58,
+     "play": "meteor",
+     "gain": 0.62
+    },
+    {
+     "t": 2.68,
+     "play": "meteor",
+     "gain": 0.58,
+     "rage": true
+    },
+    {
+     "t": 2.78,
+     "play": "meteor",
+     "gain": 0.69
+    },
+    {
+     "t": 2.94,
+     "play": "ignite",
+     "gain": 0.4
+    },
+    {
+     "t": 2.98,
+     "play": "meteor",
+     "gain": 0.76
+    },
+    {
+     "t": 3.08,
+     "play": "meteor",
+     "gain": 0.6399999999999999,
+     "rage": true
+    },
+    {
+     "t": 3.18,
+     "play": "meteor",
+     "gain": 0.62
+    }
+   ]
+  },
+  "Inferno": {
+   "seconds": 4.3,
+   "loop": false,
+   "from": "FlameStance",
+   "to": "FlameStance",
+   "say": "Everything that burns on her goes inside. Then it comes out",
+   "hit": 1.72,
+   "gathers": 0.9,
+   "burns": [
+    1.72,
+    3
+   ],
+   "hover": 0.3,
+   "air": [
+    1.64,
+    3.14
+   ],
+   "bed": {
+    "play": "burning",
+    "gain": 0.3
+   },
+   "game": "Inferno, her ultimate",
+   "sounds": [
+    {
+     "t": 0.2,
+     "play": "ignite",
+     "gain": 0.6
+    },
+    {
+     "t": 0.62,
+     "play": "flip",
+     "gain": 0.8
+    },
+    {
+     "t": 0.88,
+     "play": "inferno",
+     "gain": 1
+    },
+    {
+     "t": 1.1,
+     "play": "voice_ultimate",
+     "gain": 1
+    },
+    {
+     "t": 3.1,
+     "play": "land",
+     "gain": 0.8
+    },
+    {
+     "t": 3.56,
+     "play": "puff",
+     "gain": 0.8
+    },
+    {
+     "t": 3.7,
+     "play": "voice_laugh",
+     "gain": 0.7
+    },
+    {
+     "t": 3.92,
+     "play": "ignite",
+     "gain": 0.5
+    }
+   ]
+  },
+  "Hit": {
+   "seconds": 0.5,
+   "loop": false,
+   "from": "FlameStance",
+   "to": "FlameStance",
+   "say": "Takes a hit, and the fire takes it badly",
+   "bed": {
+    "play": "burning",
+    "gain": 0.34
+   },
+   "sounds": [
+    {
+     "t": 0,
+     "play": "body",
+     "gain": 0.8
+    },
+    {
+     "t": 0.03,
+     "play": "voice_hurt",
+     "gain": 0.9
+    },
+    {
+     "t": 0.34,
+     "play": "ignite",
+     "gain": 0.5
+    }
+   ]
+  },
+  "Downed": {
+   "seconds": 1.35,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "FlameStance",
+   "to": "DownedHold",
+   "say": "Down on one knee, and her fires go out",
+   "goesOut": 0.5,
+   "sounds": [
+    {
+     "t": 0,
+     "play": "body",
+     "gain": 0.6
+    },
+    {
+     "t": 0.12,
+     "play": "voice_downed",
+     "gain": 0.9
+    },
+    {
+     "t": 0.44,
+     "play": "out",
+     "gain": 1
+    },
+    {
+     "t": 0.72,
+     "play": "land",
+     "gain": 0.7
+    }
+   ]
+  },
+  "DownedHold": {
+   "seconds": 3.4,
+   "loop": true,
+   "from": "DownedHold",
+   "to": "DownedHold",
+   "say": "Tries for a spark. One more. No",
+   "sounds": [
+    {
+     "t": 0.7,
+     "play": "voice_revive",
+     "gain": 0.8,
+     "once": true
+    },
+    {
+     "t": 1.85,
+     "play": "spark",
+     "gain": 1
+    },
+    {
+     "t": 2.3,
+     "play": "spark",
+     "gain": 0.8
+    }
+   ]
+  },
+  "GetUp": {
+   "seconds": 1.45,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "DownedHold",
+   "to": "FlameStance",
+   "say": "Up again, and everything lights at once",
+   "bed": {
+    "play": "burning",
+    "gain": 0.3
+   },
+   "sounds": [
+    {
+     "t": 0.26,
+     "play": "swish",
+     "gain": 0.5
+    },
+    {
+     "t": 0.52,
+     "play": "step",
+     "gain": 0.6
+    },
+    {
+     "t": 0.84,
+     "play": "ignite",
+     "gain": 1
+    },
+    {
+     "t": 0.9,
+     "play": "voice_thanks",
+     "gain": 0.9
+    }
+   ]
+  },
+  "Laugh": {
+   "seconds": 2.2,
+   "loop": false,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "Her fires laugh with her",
+   "bed": {
+    "play": "burning",
+    "gain": 0.45
+   },
+   "sounds": [
+    {
+     "t": 0.42,
+     "play": "voice_laugh",
+     "gain": 1
+    },
+    {
+     "t": 1.14,
+     "play": "voice_laugh",
+     "gain": 0.9
+    }
+   ]
+  },
+  "Toast": {
+   "seconds": 8.6,
+   "loop": false,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "A marshmallow over her own hand. Golden. Golden. Black",
+   "bed": {
+    "play": "burning",
+    "gain": 0.34
+   },
+   "catchesFire": 3.58,
+   "blows": 4.94,
+   "bites": 6.7,
+   "game": "OWN['Pyromancer'] in idle.js",
+   "sounds": [
+    {
+     "t": 0.28,
+     "play": "out",
+     "gain": 0.3
+    },
+    {
+     "t": 0.5,
+     "play": "swish",
+     "gain": 0.4
+    },
+    {
+     "t": 1,
+     "play": "sizzle",
+     "gain": 0.9
+    },
+    {
+     "t": 1.5,
+     "play": "voice_talk",
+     "gain": 0.45
+    },
+    {
+     "t": 3.56,
+     "play": "ignite",
+     "gain": 0.9
+    },
+    {
+     "t": 3.68,
+     "play": "voice_exclaim",
+     "gain": 1
+    },
+    {
+     "t": 4.92,
+     "play": "puff",
+     "gain": 1
+    },
+    {
+     "t": 5.02,
+     "play": "out",
+     "gain": 0.6
+    },
+    {
+     "t": 5.7,
+     "play": "voice_question",
+     "gain": 0.6
+    },
+    {
+     "t": 6.68,
+     "play": "bite",
+     "gain": 1
+    },
+    {
+     "t": 7.12,
+     "play": "bite",
+     "gain": 0.5
+    },
+    {
+     "t": 7.52,
+     "play": "bite",
+     "gain": 0.5
+    },
+    {
+     "t": 7.8,
+     "play": "voice_laugh",
+     "gain": 0.6
+    },
+    {
+     "t": 8.06,
+     "play": "ignite",
+     "gain": 0.7
+    }
+   ]
+  },
+  "Sneeze": {
+   "seconds": 2.9,
+   "loop": false,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "Stand back",
+   "bed": {
+    "play": "burning",
+    "gain": 0.34
+   },
+   "sneeze": 1.2,
+   "game": "BITS.sneeze in idle.js",
+   "sounds": [
+    {
+     "t": 0.5,
+     "play": "voice_question",
+     "gain": 0.5
+    },
+    {
+     "t": 1.12,
+     "play": "voice_exclaim",
+     "gain": 1
+    },
+    {
+     "t": 1.19,
+     "play": "burst",
+     "gain": 0.8
+    },
+    {
+     "t": 2.1,
+     "play": "voice_talk",
+     "gain": 0.45
+    }
+   ]
+  },
+  "Groove": {
+   "seconds": 5.2,
+   "loop": false,
+   "holdsLastPose": true,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "A dance with two partners, and both are on fire",
+   "bed": {
+    "play": "burning",
+    "gain": 0.5
+   },
+   "game": "BITS.groove in idle.js",
+   "sounds": [
+    {
+     "t": 0.3,
+     "play": "snap",
+     "gain": 0.22
+    },
+    {
+     "t": 0.36,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 0.66,
+     "play": "snap",
+     "gain": 0.22
+    },
+    {
+     "t": 0.72,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 1.02,
+     "play": "snap",
+     "gain": 0.22
+    },
+    {
+     "t": 1.08,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 1.38,
+     "play": "snap",
+     "gain": 0.22
+    },
+    {
+     "t": 1.44,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 1.9,
+     "play": "flip",
+     "gain": 0.7
+    },
+    {
+     "t": 2.124,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 2.6,
+     "play": "flip",
+     "gain": 0.8
+    },
+    {
+     "t": 2.844,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 3.18,
+     "play": "snap",
+     "gain": 0.22
+    },
+    {
+     "t": 3.24,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 3.54,
+     "play": "snap",
+     "gain": 0.22
+    },
+    {
+     "t": 3.6,
+     "play": "step",
+     "gain": 0.5
+    },
+    {
+     "t": 3.7,
+     "play": "swish",
+     "gain": 0.7
+    },
+    {
+     "t": 4.3,
+     "play": "ignite",
+     "gain": 0.6
+    },
+    {
+     "t": 4.44,
+     "play": "voice_laugh",
+     "gain": 0.6
+    }
+   ]
+  },
+  "Juggle": {
+   "seconds": 8.486,
+   "loop": false,
+   "from": "Idle",
+   "to": "Idle",
+   "say": "Three flames, two hands, and she isn’t even looking",
+   "bed": {
+    "play": "burning",
+    "gain": 0.5
+   },
+   "flames": 3,
+   "beat": 0.46,
+   "sounds": [
+    {
+     "t": 0.5,
+     "play": "ignite",
+     "gain": 0.6
+    },
+    {
+     "t": 1.1,
+     "play": "flip",
+     "gain": 0.5
+    },
+    {
+     "t": 1.56,
+     "play": "flip",
+     "gain": 0.5
+    },
+    {
+     "t": 2.02,
+     "play": "flip",
+     "gain": 0.5
+    },
+    {
+     "t": 2.48,
+     "play": "flip",
+     "gain": 0.5
+    },
+    {
+     "t": 2.94,
+     "play": "flip",
+     "gain": 0.5
+    },
+    {
+     "t": 3.4,
+     "play": "flip",
+     "gain": 0.5
+    },
+    {
+     "t": 3.6,
+     "play": "voice_talk",
+     "gain": 0.4
+    },
+    {
+     "t": 3.86,
+     "play": "flip",
+     "gain": 0.5
+    },
+    {
+     "t": 4.32,
+     "play": "flip",
+     "gain": 0.5
+    },
+    {
+     "t": 4.78,
+     "play": "flip",
+     "gain": 0.5
+    },
+    {
+     "t": 5.24,
+     "play": "flip",
+     "gain": 0.5
+    },
+    {
+     "t": 5.7,
+     "play": "flip",
+     "gain": 0.5
+    },
+    {
+     "t": 6.16,
+     "play": "flip",
+     "gain": 0.5
+    },
+    {
+     "t": 7.836,
+     "play": "voice_laugh",
+     "gain": 0.7
+    }
+   ]
+  },
+  "ToBerserk": {
+   "seconds": 3,
+   "loop": false,
+   "from": "FlameStance",
+   "to": "FlameStance",
+   "say": "She blows on her own fire until it is blue, and then all of her catches it",
+   "turns": [
+    [
+     1.02,
+     0
+    ],
+    [
+     1.2,
+     0.18
+    ],
+    [
+     1.42,
+     0.42
+    ],
+    [
+     1.78,
+     0.44
+    ],
+    [
+     2.14,
+     1
+    ]
+   ],
+   "blue": 0.72,
+   "breaks": 1.78,
+   "game": "the change to berserk",
+   "bed": {
+    "play": "burning",
+    "gain": 0.3
+   },
+   "sounds": [
+    {
+     "t": 0.12,
+     "play": "swish",
+     "gain": 0.4
+    },
+    {
+     "t": 0.6,
+     "play": "puff",
+     "gain": 0.8
+    },
+    {
+     "t": 0.72,
+     "play": "blue",
+     "gain": 0.9
+    },
+    {
+     "t": 0.72,
+     "hit": 1.78,
+     "lead": 1.06,
+     "play": "berserk_turn",
+     "gain": 1
+    },
+    {
+     "t": 2.3,
+     "play": "land",
+     "gain": 0.7
+    },
+    {
+     "t": 2.5,
+     "play": "voice_laugh",
+     "gain": 0.9
+    }
+   ]
+  },
+  "FromBerserk": {
+   "seconds": 2.1,
+   "loop": false,
+   "from": "FlameStance",
+   "to": "FlameStance",
+   "say": "Blows herself out, like the last candle on a cake",
+   "turns": [
+    [
+     0.62,
+     1
+    ],
+    [
+     0.86,
+     0.46
+    ],
+    [
+     1.06,
+     0.42
+    ],
+    [
+     1.36,
+     0
+    ]
+   ],
+   "goesOut": 0.62,
+   "lights": 1.42,
+   "game": "the way back",
+   "sounds": [
+    {
+     "t": 0.16,
+     "play": "swish",
+     "gain": 0.4
+    },
+    {
+     "t": 0.57,
+     "play": "puff",
+     "gain": 1
+    },
+    {
+     "t": 0.66,
+     "play": "out",
+     "gain": 0.9
+    },
+    {
+     "t": 1.08,
+     "play": "voice_question",
+     "gain": 0.5
+    },
+    {
+     "t": 1.42,
+     "play": "ignite",
+     "gain": 0.9
+    }
+   ]
+  },
+  "RunFast": {
+   "seconds": 0.52,
+   "loop": true,
+   "from": "RunFast",
+   "to": "RunFast",
+   "say": "Both fires behind her, like two exhausts",
+   "bed": {
+    "play": "burning",
+    "gain": 1
+   },
+   "speed": 4.3,
+   "boots": {
+    "left": [
+     0,
+     0.06
+    ],
+    "right": [
+     0.26,
+     0.32
+    ]
+   },
+   "sounds": [
+    {
+     "t": 0,
+     "play": "step",
+     "gain": 0.7
+    },
+    {
+     "t": 0.26,
+     "play": "step",
+     "gain": 0.7
+    }
+   ]
+  },
+  "BlueHour": {
+   "seconds": 4.9,
+   "loop": false,
+   "from": "FlameStance",
+   "to": "FlameStance",
+   "say": "All her fire goes into one small star. It falls. She snaps her fingers",
+   "hit": 2.5,
+   "gathers": 0.3,
+   "falls": [
+    1.34,
+    1.5
+   ],
+   "runs": [
+    1.5,
+    2.5
+   ],
+   "burns": [
+    2.5,
+    4.1
+   ],
+   "radius": 6,
+   "game": "her ultimate in berserk",
+   "sounds": [
+    {
+     "t": 0.3,
+     "play": "star",
+     "gain": 0.9
+    },
+    {
+     "t": 1.5,
+     "play": "drop",
+     "gain": 1
+    },
+    {
+     "t": 1.72,
+     "play": "voice_talk",
+     "gain": 0.6
+    },
+    {
+     "t": 2.5,
+     "play": "fingers",
+     "gain": 1
+    },
+    {
+     "t": 2.55,
+     "play": "hour",
+     "gain": 1
+    },
+    {
+     "t": 3.1,
+     "play": "voice_laugh",
+     "gain": 0.8
+    },
+    {
+     "t": 4.34,
+     "play": "ignite",
+     "gain": 0.5
+    }
+   ]
+  }
+ },
+ "wisps": [
+  {
+   "bone": "top0_1",
+   "at": [
+    -0.0144,
+    0.1752,
+    -0.0348
+   ]
+  },
+  {
+   "bone": "top1_1",
+   "at": [
+    -0.0336,
+    0.1584,
+    -0.0348
+   ]
+  },
+  {
+   "bone": "top2_1",
+   "at": [
+    0.0384,
+    0.1536,
+    -0.0348
+   ]
+  },
+  {
+   "bone": "sideR_1",
+   "at": [
+    -0.048,
+    0.192,
+    -0.0336
+   ]
+  },
+  {
+   "bone": "sideL_1",
+   "at": [
+    0.0528,
+    0.1896,
+    -0.0336
+   ]
+  }
+ ],
+ "hotWisps": [
+  {
+   "bone": "top0_1",
+   "at": [
+    -0.0144,
+    0.1752,
+    -0.0348
+   ],
+   "high": 0.34,
+   "most": 1.8
+  },
+  {
+   "bone": "top1_1",
+   "at": [
+    -0.0336,
+    0.1584,
+    -0.0348
+   ],
+   "high": 0.34,
+   "most": 1.8
+  },
+  {
+   "bone": "top2_1",
+   "at": [
+    0.0384,
+    0.1536,
+    -0.0348
+   ],
+   "high": 0.34,
+   "most": 1.8
+  },
+  {
+   "bone": "sideR_1",
+   "at": [
+    -0.048,
+    0.192,
+    -0.0336
+   ],
+   "high": 0.34,
+   "most": 1.8
+  },
+  {
+   "bone": "sideL_1",
+   "at": [
+    0.0528,
+    0.1896,
+    -0.0336
+   ],
+   "high": 0.34,
+   "most": 1.8
+  },
+  {
+   "bone": "back0_1",
+   "at": [
+    0.0432,
+    0.1728,
+    -0.0432
+   ],
+   "high": 0.34,
+   "most": 1.8
+  },
+  {
+   "bone": "back1_1",
+   "at": [
+    -0.0456,
+    0.1656,
+    -0.0408
+   ],
+   "high": 0.34,
+   "most": 1.8
+  },
+  {
+   "bone": "back2_1",
+   "at": [
+    0.0528,
+    0.1608,
+    -0.0408
+   ],
+   "high": 0.34,
+   "most": 1.8
+  },
+  {
+   "bone": "mid0_1",
+   "at": [
+    -0.0408,
+    0.1656,
+    -0.0456
+   ],
+   "high": 0.34,
+   "most": 1.8
+  },
+  {
+   "bone": "mid1_1",
+   "at": [
+    0.0432,
+    0.1728,
+    -0.0456
+   ],
+   "high": 0.34,
+   "most": 1.8
+  },
+  {
+   "bone": "head",
+   "at": [
+    0,
+    0.62,
+    -0.15
+   ],
+   "high": 0.66,
+   "deep": 0.1,
+   "wide": 1.1,
+   "most": 1.6
+  },
+  {
+   "bone": "head",
+   "at": [
+    0.15,
+    0.56,
+    -0.13
+   ],
+   "high": 0.52,
+   "deep": 0.1,
+   "wide": 1.1,
+   "most": 1.6
+  },
+  {
+   "bone": "head",
+   "at": [
+    -0.15,
+    0.56,
+    -0.13
+   ],
+   "high": 0.52,
+   "deep": 0.1,
+   "wide": 1.1,
+   "most": 1.6
+  },
+  {
+   "bone": "head",
+   "at": [
+    0.24,
+    0.36,
+    -0.2
+   ],
+   "high": 0.44,
+   "deep": 0.1,
+   "wide": 1.1,
+   "most": 1.6
+  },
+  {
+   "bone": "head",
+   "at": [
+    -0.24,
+    0.36,
+    -0.2
+   ],
+   "high": 0.44,
+   "deep": 0.1,
+   "wide": 1.1,
+   "most": 1.6
+  },
+  {
+   "bone": "tail1_3",
+   "at": [
+    0.0226,
+    -0.2209,
+    -0.0855
+   ],
+   "high": 0.3,
+   "deep": 0.01,
+   "wide": 0.9,
+   "heart": 0.034,
+   "most": 1.5,
+   "hem": 1
+  },
+  {
+   "bone": "tail5_3",
+   "at": [
+    -0.0232,
+    -0.2431,
+    -0.0861
+   ],
+   "high": 0.3,
+   "deep": 0.01,
+   "wide": 0.9,
+   "heart": 0.034,
+   "most": 1.5,
+   "hem": 1
+  },
+  {
+   "bone": "tail2_3",
+   "at": [
+    -0.0276,
+    0.0397,
+    -0.0101
+   ],
+   "high": 0.3,
+   "deep": 0.01,
+   "wide": 0.9,
+   "heart": 0.034,
+   "most": 1.5,
+   "hem": 1
+  },
+  {
+   "bone": "tail4_3",
+   "at": [
+    0.0269,
+    0.0341,
+    -0.0118
+   ],
+   "high": 0.3,
+   "deep": 0.01,
+   "wide": 0.9,
+   "heart": 0.034,
+   "most": 1.5,
+   "hem": 1
+  },
+  {
+   "bone": "tail1_3",
+   "at": [
+    0.0505,
+    -0.0814,
+    0.059
+   ],
+   "high": 0.3,
+   "deep": 0.01,
+   "wide": 0.9,
+   "heart": 0.034,
+   "most": 1.5,
+   "hem": 1
+  },
+  {
+   "bone": "tail5_3",
+   "at": [
+    -0.0412,
+    -0.0568,
+    0.0641
+   ],
+   "high": 0.3,
+   "deep": 0.01,
+   "wide": 0.9,
+   "heart": 0.034,
+   "most": 1.5,
+   "hem": 1
+  }
+ ]
+}

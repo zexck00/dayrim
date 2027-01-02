@@ -147,7 +147,7 @@ def perk_art():
         if s.exists():a|={'sheet':asset(s.with_suffix('.png'),'perk-sheet-'+i),'fx2':json.loads(s.read_text())}
     return out
 data+='const PERK_ART='+J(perk_art())+';\n'
-# The smooth Falcon EX, Pixie, June, Ivy and Selene (2026-12-31 and 2027-01-02, models/smooth, sprites/smooth, three/smooth and src/smooth.js): a picture, a model, the list of moves and the buttons of
+# The smooth Falcon EX, Pixie, June, Ivy, Selene and Ember (2026-12-31 and 2027-01-02, models/smooth, sprites/smooth, three/smooth and src/smooth.js): a picture, a model, the list of moves and the buttons of
 # each. Their sounds are mostly the game's own, taken out of the .snd files above; the ones only they have (sounds/smooth) get a .snd file a hero. The inline page has none of it
 def smooth_art():
     if INLINE:return {}
@@ -163,7 +163,7 @@ def smooth_art():
         if k=='about' or not (d/m['small']).exists():continue
         for v in m['moves'].values():v.pop('say',None);v.pop('isNew',None)
         out['match'][k]=m;out['model'][m['small']]=asset(d/m['small'],m['small'][:-4])
-    for k,f in (('falcon-ex','smooth-falcon-ex'),('mirror-jester','smooth-pixie'),('june-ranger','smooth-june'),('ivy','smooth-ivy'),('selene','smooth-selene')):
+    for k,f in (('falcon-ex','smooth-falcon-ex'),('mirror-jester','smooth-pixie'),('june-ranger','smooth-june'),('ivy','smooth-ivy'),('selene','smooth-selene'),('ember','smooth-ember')):
         m=out['moves'][k]=load(f+'.moves.json');out['pic'][k]=asset(root/'sprites'/'smooth'/(k+'.jpg'),'smooth-'+k);out['pic'][k+'-berserk']=asset(root/'sprites'/'smooth'/(k+'-berserk.jpg'),'smooth-'+k+'-berserk');face=root/'sprites'/'smooth'/(k+'-face.webp');out['face'].update({k:asset(face,'smooth-face-'+k)} if face.exists() else {});out['model'][f+'.glb']=asset(d/(f+'.glb'),f)
         # notes from whoever made the figures, which nothing in the game reads: left out, or the page grows past a megabyte
         for x in ('about','soundsFrom','facing','hero','name','file'):m.pop(x,None)

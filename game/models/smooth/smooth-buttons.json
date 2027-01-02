@@ -1621,6 +1621,325 @@
      "Ultimate": "Death"
     }
    }
+  },
+  {
+   "id": "ember",
+   "name": "Ember",
+   "hello": "Ultimate",
+   "game": "Pyromancer",
+   "accent": "#ff8b3d",
+   "picture": "ember.jpg",
+   "groups": [
+    {
+     "title": "Move",
+     "buttons": [
+      {
+       "id": "Stance",
+       "label": "Stance",
+       "loop": true,
+       "seconds": 2.8,
+       "sees": "One small fire held low towards the enemy, the other back beside her shoulder",
+       "clips": [
+        "FlameStance"
+       ]
+      },
+      {
+       "id": "Idle",
+       "label": "Idle",
+       "loop": true,
+       "seconds": 5.6,
+       "sees": "A fire over each hand, and she likes them both",
+       "clips": [
+        "Cool",
+        "Idle"
+       ]
+      },
+      {
+       "id": "Walk",
+       "label": "Walk",
+       "loop": true,
+       "seconds": 0.94,
+       "sees": "Walks as if the floor were already burning, 0.51 m/s",
+       "clips": [
+        "Cool",
+        "Walk"
+       ]
+      },
+      {
+       "id": "Run",
+       "label": "Run",
+       "loop": true,
+       "seconds": 0.58,
+       "sees": "Both hands point back, and the fire pushes, 3.3 m/s. In berserk 4.3 m/s",
+       "clips": [
+        "Cool",
+        "Run"
+       ]
+      },
+      {
+       "id": "Jump",
+       "label": "Jump",
+       "loop": false,
+       "seconds": 1.05,
+       "sees": "Both palms down: the fire does the jumping",
+       "clips": [
+        "Jump"
+       ]
+      },
+      {
+       "id": "Slide",
+       "label": "Slide",
+       "loop": false,
+       "seconds": 0.83,
+       "sees": "Out of the way in one long slide, and the floor burns where she was",
+       "clips": [
+        "Slide"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Fight",
+     "buttons": [
+      {
+       "id": "Bolt",
+       "label": "Fire bolt",
+       "loop": false,
+       "seconds": 0.9,
+       "sees": "Her first blow: a fire bolt, overarm",
+       "clips": [
+        "FireBolt"
+       ]
+      },
+      {
+       "id": "Kick",
+       "label": "Kick",
+       "loop": false,
+       "seconds": 1,
+       "sees": "Her second blow: the fire goes off the tip of her boot",
+       "clips": [
+        "KickCast"
+       ]
+      },
+      {
+       "id": "Slam",
+       "label": "Slam",
+       "loop": false,
+       "seconds": 1.15,
+       "sees": "Her third blow: up with both hands, down with everything, and a ring of fire",
+       "clips": [
+        "Slam"
+       ]
+      },
+      {
+       "id": "Three",
+       "label": "All three",
+       "loop": false,
+       "seconds": 3.05,
+       "sees": "The arm, the boot and the floor, one after the other",
+       "clips": [
+        "FireBolt",
+        "KickCast",
+        "Slam"
+       ]
+      },
+      {
+       "id": "Blue",
+       "label": "Hold blue",
+       "loop": false,
+       "seconds": 2.27,
+       "sees": "Kindles a ball of fire a moment, then Flame Wave, from her right to her left",
+       "clips": [
+        "Kindle",
+        "KindleHold",
+        "FlameWave"
+       ]
+      },
+      {
+       "id": "Green",
+       "label": "Hold green",
+       "loop": false,
+       "seconds": 3.28,
+       "sees": "Kindles longer, then Fire Wall: a stamp, and it stands for 3 seconds",
+       "clips": [
+        "Kindle",
+        "KindleHold",
+        "FireWall"
+       ]
+      },
+      {
+       "id": "Red",
+       "label": "Hold red",
+       "loop": false,
+       "seconds": 5.55,
+       "sees": "Kindles to the end, then Flame Pillar",
+       "clips": [
+        "Kindle",
+        "KindleHold",
+        "FlamePillar"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Ability",
+     "buttons": [
+      {
+       "id": "Meteors",
+       "label": "Meteor Storm",
+       "loop": false,
+       "seconds": 3.32,
+       "sees": "Meteor Storm: both fires go up, ten stones come down. In berserk fifteen",
+       "clips": [
+        "MeteorStorm"
+       ]
+      },
+      {
+       "id": "Ultimate",
+       "label": "Inferno",
+       "loop": false,
+       "seconds": 4.32,
+       "sees": "Inferno, her ultimate: everything that burns on her goes inside, and then it comes out all round",
+       "clips": [
+        "Inferno"
+       ]
+      },
+      {
+       "id": "Hour",
+       "label": "Blue Hour",
+       "loop": false,
+       "seconds": 7.93,
+       "sees": "Her ultimate of berserk: all her fire goes into one small star, the star falls, the light runs out through the joints of the floor, 6 m in every direction, she snaps her fingers, and it all burns",
+       "clips": [
+        "ToBerserk",
+        "FlameStance",
+        "BlueHour"
+       ],
+       "only": true
+      }
+     ]
+    },
+    {
+     "title": "React",
+     "buttons": [
+      {
+       "id": "Hit",
+       "label": "Take a hit",
+       "loop": false,
+       "seconds": 0.52,
+       "sees": "Takes a hit, and the fire takes it badly",
+       "clips": [
+        "Hit"
+       ]
+      },
+      {
+       "id": "Down",
+       "label": "Go down",
+       "loop": true,
+       "seconds": 3.4,
+       "sees": "Down on one knee, her fires go out, and she tries for a spark, until another button is pressed",
+       "clips": [
+        "Downed",
+        "DownedHold"
+       ]
+      },
+      {
+       "id": "Up",
+       "label": "Get up",
+       "loop": false,
+       "seconds": 4.02,
+       "sees": "Up again, and everything lights at once. If she is standing, she goes down first",
+       "clips": [
+        "Downed",
+        "DownedHold",
+        "GetUp"
+       ]
+      },
+      {
+       "id": "Laugh",
+       "label": "Laugh",
+       "loop": false,
+       "seconds": 2.92,
+       "sees": "Laughs, and her fires laugh with her",
+       "clips": [
+        "Cool",
+        "Laugh"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Waiting",
+     "buttons": [
+      {
+       "id": "Toast",
+       "label": "Marshmallow",
+       "loop": false,
+       "seconds": 9.3,
+       "sees": "Toasts a marshmallow over her own hand until it is black",
+       "clips": [
+        "Cool",
+        "Toast"
+       ]
+      },
+      {
+       "id": "Sneeze",
+       "label": "Sneeze",
+       "loop": false,
+       "seconds": 3.62,
+       "sees": "A sneeze. Stand back",
+       "clips": [
+        "Cool",
+        "Sneeze"
+       ]
+      },
+      {
+       "id": "Groove",
+       "label": "Dance",
+       "loop": false,
+       "seconds": 5.92,
+       "sees": "Dances with two partners, and both are on fire",
+       "clips": [
+        "Cool",
+        "Groove"
+       ]
+      },
+      {
+       "id": "Juggle",
+       "label": "Juggle",
+       "loop": false,
+       "seconds": 9.2,
+       "sees": "Juggles three flames",
+       "clips": [
+        "Cool",
+        "Juggle"
+       ]
+      }
+     ]
+    }
+   ],
+   "main": {
+    "Attack": "Three",
+    "Hold": "Red",
+    "Ability": "Meteors",
+    "Ultimate": "Ultimate"
+   },
+   "berserk": {
+    "picture": "ember-berserk.jpg",
+    "accent": "#4fb0ff",
+    "line": "Blue fire on all of her: a black battle dress, a mask, a flame for a crown, and the same slow smile.",
+    "gain": [
+     "Attack speed +2",
+     "Life +1",
+     "Movement speed +1"
+    ],
+    "main": {
+     "Attack": "Three",
+     "Hold": "Red",
+     "Ability": "Meteors",
+     "Ultimate": "Hour"
+    }
+   }
   }
  ]
 }

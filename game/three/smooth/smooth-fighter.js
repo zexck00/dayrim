@@ -1,4 +1,4 @@
-// smooth-fighter.js: the bodies of Falcon EX, Pixie, June, Ivy and Selene in a match. The game says what happens, this moves the body. It plays no sounds and draws no shots, light or numbers: the game does those already.
+// smooth-fighter.js: the bodies of Falcon EX, Pixie, June, Ivy, Selene and Ember in a match. The game says what happens, this moves the body. It plays no sounds and draws no shots, light or numbers: the game does those already.
 //
 //   const heroes = new SmoothFighters(THREE, { match });            // match = smooth-match.json, already parsed
 //   await heroes.load('june-ranger', file => fetch(...).then(r => r.arrayBuffer()));   // both sizes of one hero, once
@@ -16,12 +16,13 @@
 // Berserk. The models hold both forms of each hero, and `rage` says which one it is:
 //   june.step(dt, { move: 'berserk', rage: true });                 // the change, once. After it (or when it is cut short) just { rage: true } for as long as it lasts
 //   june.step(dt, { move: 'calm' });                                // the way back, with rage off. Without this move the form fades back by itself in a third of a second, and the other way too
-//   june.step(dt, { rage: true, move: 'maxultimate', hitAt });      // the ultimate of berserk: Storm at full power, Shattered dimension, Echo hunt, Toxic Tide, Sudden Death
+//   june.step(dt, { rage: true, move: 'maxultimate', hitAt });      // the ultimate of berserk: Storm at full power, Shattered dimension, Echo hunt, Toxic Tide, Sudden Death, Blue Hour
 //   june.step(dt, { rage: true, speed, ultra: true });              // Pixie's ultra run; 'ultrastart' and 'ultrastop' are the moves before and after it
 //   await heroes.beside('falcon-ex', get);                          // once, when Falcon EX or Pixie first goes berserk: the golden falcon, the broken sky. They come and go with the ultimate by themselves. Without them the ultimate plays alone
 //   june.withOthers = false                                         // leaves them out for this body, for a weak phone
 //   june.form                                                       // 0 = as always, 1 = berserk, between the two during the change
 //   june.reach                                                      // [width, height] in metres of what has to fit in a picture now, for the flat styles: more during a big ultimate
+//   ember.fires                                                     // where her fires are, for the body that is shown now: new Burn(…) in smooth-burn.js takes it. null for everybody else. body.bones[name] gives the bones
 //   selene.floats                                                   // how many metres Selene is off the ground now: in berserk she doesn't walk. The body does it by itself, root stays on the ground. 0 for everybody else
 //   filmAt(june, seconds)                                           // for the game's five-second film: how far the change is at that second. Give it as `at` with move: 'berserk'
 //   huntPath(from, to, i, u)                                        // Echo hunt: where arrow i (0 to 8) is at u = 0..1 on its way. from and to are [x, y, z], and so is the answer
@@ -43,7 +44,7 @@
 //   trick           'fire', 'ice' or 'poison': June's arrowhead stays lit
 // }
 import { smoothModel } from './smooth-model.js';
-const LEGS = /^(hips|leg|shin|knee|foot|toe|hem|gown|wisp|on_wisps|off_feet)/, HANDFUL = /^(fingers|tips|thumb)R$/, WORLDLY = /^(arrow|fly|shard\d|hole\d|gun|ghost)$/, { min, max, abs, sin, cos, PI } = Math, soft = x => (x = min(1, max(0, x)), x * x * (3 - 2 * x)), mix = (a, b, t) => a + (b - a) * t, Z = 10; // ten numbers for each bone: place, turn, size
+const LEGS = /^(hips|leg|shin|knee|foot|toe|hem|gown|wisp|on_wisps|off_feet|coat\d|pan\d|off_skirt|off_belt_hips|on_dress|on_bodice_hips|on_greaves)/, HANDFUL = /^(fingers|tips|thumb)R$/, WORLDLY = /^(arrow|fly|shard\d|hole\d|gun|ghost|fire[LRC]|stick)$/, { min, max, abs, sin, cos, PI } = Math, soft = x => (x = min(1, max(0, x)), x * x * (3 - 2 * x)), mix = (a, b, t) => a + (b - a) * t, Z = 10; // ten numbers for each bone: place, turn, size
 const along = (keys, t) => { if (t <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) { const [a, p] = keys[i - 1], [b, q] = keys[i]; return p + (q - p) * (t - a) / (b - a || 1); } return keys[keys.length - 1][1]; };   // a value over time, in straight lines
 /** How far the change into berserk is at this second of the game's film, 0..1. */
 export const filmAt = (body, seconds) => { const b = body.info.berserk; return along(b.film, seconds) / body.info.moves[b.change].seconds; };
@@ -83,6 +84,8 @@ class SmoothFighter {
   set small(on) { on = !!on; if (this.isSmall === on) return; this.isSmall = on; const key = on ? 'small' : 'big', model = this.M[key]; if (!this.bodies[key]) { const m = this.dress(this.set.material(this.hero), model), b = model.body(m); this.bodies[key] = { ...b, model, from: on ? this.M.toBig : model.names.map((_, i) => i), via: on ? this.between(model) : null }; this.inner.add(b.root); } for (const k in this.bodies) this.bodies[k].root.visible = k === key; this.body = this.bodies[key];
     for (const k of ['hand', 'barrel']) { const g = this.info[k], h = this[k]; this.body.bones[g.bone].add(h); h.position.fromArray(g.at); h.quaternion.fromArray(g.turn); } this.info.arms.forEach((g, i) => { this.body.bones[g.bone].add(this.arms[i]); this.arms[i].position.fromArray(g.at); }); if (this.pose) this.write(); }
   get mesh() { return this.body.mesh; }
+  get fires() { return this.info.fires?.[this.isSmall ? 'small' : 'big'] ?? null; }
+  get bones() { return this.body.bones; }
   // the small body has fewer bones: where one in the middle of a cape or a braid is missing, the next one also makes that one's turn
   between(model) { const P = this.M.big.parent; return model.names.map((n, i) => { const up = model.parent[i] < 0 ? -1 : this.M.toBig[model.parent[i]], row = []; for (let p = P[this.M.toBig[i]]; p !== up && p >= 0; p = P[p]) row.unshift(p); return row.length ? [...row, this.M.toBig[i]] : null; }); }
   // the weapon, the parts that shine and the rest are told apart by a number in every point; colour, flash and shadow are then a matter of a few numbers
