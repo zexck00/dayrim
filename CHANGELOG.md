@@ -14,6 +14,9 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 - In Voxel the ring of flames at a hero's feet is now a glow of real fire behind them: up to the knee while charging, attacking and in Berserk, and round the whole body during an ultimate.
 - In Voxel the flames on heroes, villains, minions and bosses are real fire too, also on the character screen and round Falcon EX and Pixie in Berserk in explore mode. Pyromancer's orb, Necromancer's staff, the cursed candle and Demon Knight's blade burn now.
 - In Voxel the fire of attacks is real fire too: fireballs, rockets, burning ground and enemies, the flame wave and pillar, meteors, Ash Shaman's circle and Demon Knight's cuts, leap and duel.
+- Pixel 3D has the real fire too: in the buildings and lamps, behind heroes who charge, go Berserk or use their ultimate, and in attacks. "Real fire" in Settings turns it off.
+- Burning ground shows its flames in Pixel 3D again.
+- Phones always use the lighter real fire, also with High graphics.
 - Falcon EX and Pixie in explore mode no longer have a green circle of light round them at night.
 - In Voxel the castles, the watchtowers and the barracks are lit by their own flames and candles. It is bright and warm near a fire and dim away from it, indoors by day too. The heroes' castle has two bowls of fire at its gate.
 - Pixie's portal doors in Relax, made new. Press C: for a moment time slows down, and a pale door follows your cursor. The first click sets the exit, the second the entrance, and she goes there and through by herself. Look straight ahead and the door is far away, lower and it comes nearer, up and it stands in the sky. It works in Berserk too. She cannot attack meanwhile. C again ends it. No door opens by itself any more.

@@ -19,9 +19,30 @@ The split below assumes these strengths. I don't know each person's skills, so s
 - Follow the rules in [AGENTS.md](../AGENTS.md). Rules go in `game/src/game.js`, and anything a player does online must be checked on the server.
 - Sizes are rough effort: **S** is up to a day, **M** is 2 to 4 days, **L** is a week or more. Dates depend on how many hours each person has.
 
-## Progress snapshot — 2027-01-02 (newest), real fire, step 4c: attacks and spells
+## Progress snapshot — 2027-01-02 (newest), real fire, step 5: phones and Pixel 3D
 
-On branch `fixable-playable`, **not played by a person, no real phone**. Seen by script in a test browser. With it step 4 is built.
+On branch `fixable-playable`, **not played by a person, no real phone**. Seen by script in a test browser. Classic 2D is left as it was until the owner has seen Pixel 3D.
+
+- **Z-364, step 5, phones.** In Voxel a phone uses the light films only, now also with High graphics. On a computer the game's own speed check goes to the light films when it steps down; the sparks go with them.
+- **Z-364, step 5, Pixel 3D** ([picture](real-fire-step5.jpg), old and new side by side). 25 flat films (small, medium and aura in eight colours, and the large one) burn:
+  - in castles, towers, barracks, hearths, open fires and lamp posts, on both sides;
+  - behind a hero who charges, strikes or is Berserk, up to the knee, and round the whole body during an ultimate. They take the place of the ring at the feet;
+  - on burning ground and enemies, in the flame wave and pillar, meteors, fireballs, hot rock, Ash Shaman's circle and Demon Knight's fire.
+- **Found on the way:** burning ground had no flames in Pixel 3D, only a glow. They are back, with the switch off too.
+- The seven other large films stay out of Git: nothing burns large in another colour.
+- To judge by eye: fire in a lamp post is a small orange patch, as its head is only some ten dots wide. A burning enemy is hidden more than before. An aura lies on the ground's picture, so a bush right behind the hero covers part of it in an ultimate.
+- Still as before in Pixel 3D: fire painted into the heroes' own pictures, the tails of rockets and Hellfire shots, and the Hellfire gun on the ground.
+- Looked at: lamp posts and open fires in the colours of all ten stages, and Relax.
+- Speed in Pixel 3D, 2027-01-02, headless Chrome on the owner's Mac, a screen full of fire, old then real: computer size 56 to 59 and 58 to 59 pictures a second, phone size 60 and 60; one or two more draws. A phone-sized window is not a phone.
+- A film that is missing or broken: asked for once, and the old flames stay (tried both).
+- Git grows by about 2.4 MB of films.
+- Tests, 2027-01-02: 2810 rule, 1014 story, 826 3D (19 new), 112 networking checks and 780 pairs, all passed.
+
+**Next work:** the owner looks at it on the phone and in Pixel 3D, then Classic 2D on the owner's word. Still open: the owner plays Pixie's doors and the walking, Ivy and Selene, and rides in Relax.
+
+## Progress snapshot — 2027-01-02 (earlier), real fire, step 4c: attacks and spells
+
+Committed cb5f048 on branch `fixable-playable`, **not played by a person, no real phone**. Seen by script in a test browser. With it step 4 is built.
 
 - **Z-364, step 4c** ([picture](real-fire-step4c.jpg)). In Voxel the real fire burns:
   - on shots: fireballs, the burning skull, hot rock, the soul hammer, rockets, the flying fist and the Hellfire gun's shots. A shot has one fire, swept back, in place of its tail of up to four flames;
@@ -2175,7 +2196,7 @@ Work that was built before it had a task row. Owners are who built it; Z approve
 | Z-361 | Z | S | **Pixie's portal door mode in Relax** (owner 2027-01-02) | Implemented on `fixable-playable`, 2027-01-02, not on `dev` yet | The owner plays it, a real phone | Z-350 |
 | Z-362 | Z | S | **Weight on foot for clay Falcon EX and Pixie, like C1** (owner 2027-01-02) | Implemented on `fixable-playable`, 2027-01-02, not on `dev` yet | The owner plays it | Z-350 |
 | Z-363 | Z | S | **In quick game Pixie's mirror image counts toward Berserk too** (owner 2027-01-02) | Implemented on `fixable-playable`, 2027-01-02, not on `dev` yet | The owner plays it | Z-353 |
-| Z-364 | Z | L | **Real fire everywhere a flame burns** (owner 2027-01-02, `incoming/real-fire`), five steps | Prototype: steps 1 to 3 of 5 (files and switch; castles, towers, barracks, open fires, shrines; lamp posts and candles near the player), 4a (auras), 4b (heroes and villains) and 4c (attacks) on `fixable-playable`, 2027-01-02 | Step 5 (phones, Pixel 3D, Classic 2D), on the owner's yes | Z-318 |
+| Z-364 | Z | L | **Real fire everywhere a flame burns** (owner 2027-01-02, `incoming/real-fire`), five steps | Prototype: steps 1 to 3 of 5 (files and switch; castles, towers, barracks, open fires, shrines; lamp posts and candles near the player), 4a (auras), 4b (heroes and villains), 4c (attacks) and 5 for phones and Pixel 3D on `fixable-playable`, 2027-01-02 | The owner looks on a real phone and at Pixel 3D; then Classic 2D on the owner's word | Z-318 |
 | Z-365 | Z | L | **Second world in Relax** (owner 2027-01-02): a 1 km river road from the end of Stage 1's river to an empty Webbed Barrow, for clay Falcon EX and clay Pixie only | Open: planned, nothing built | The owner's answers and word to start | Z-363 |
 | Z-366 | Z | M | **Castles, towers and barracks lit only by their flames and candles, dim elsewhere** (owner 2027-01-02) | Implemented on `fixable-playable`, 2027-01-02, Voxel only, not on `dev` yet | The owner looks at it | Z-364 |
 | Z-367 | Z | S | **No green circle round clay Falcon EX and Pixie in Relax** (owner 2027-01-02) | Implemented on `fixable-playable`, 2027-01-02, not on `dev` yet | The owner looks at it | Z-361 |
