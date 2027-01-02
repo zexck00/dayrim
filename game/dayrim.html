@@ -1188,7 +1188,7 @@ const BEAST_LOOKS={};
 const THREE_WORLD_URL="assets/three-world.8ab98aa157.js";
 const GAME_VERSION="0.1.0";
 const PACK_URL="assets/pack.cfd0468875.json";
-const CHANGELOG_URL="assets/changelog.8a49aad311.js";
+const CHANGELOG_URL="assets/changelog.6d53f9b737.js";
 /* Dayrim gibberish: lets any voice babble along with a written line, in time with it. No other files or libraries needed.
    const v = (await (await fetch('sounds/voices.json')).json()).detective;
    const bank = await ctx.decodeAudioData(await (await fetch('sounds/' + v.syllables.file)).arrayBuffer());
@@ -4949,7 +4949,7 @@ function aiThink(p,dt){if(G.pvp){pvpBot(p,dt);return}const i=p.aiIn||(p.aiIn={x:
 function aiTurn(p,dt){G.p=p;aiThink(p,dt);const i=p.aiIn,s={jo:joy.on,jx:joy.dx,jy:joy.dy,mx:mouse.x,my:mouse.y,ml:mouse.left,mr:mouse.right,sp:sprintKey,ts:touchHold.slash,tg:touchHold.guard,tm:touchMode,ta:touchAim};
   if(p.input)Object.assign(p.input,{x:i.x,y:i.y,ax:i.ax,ay:i.ay,l:!!i.l,r:false,sp:false});
   joy.on=true;joy.dx=i.x;joy.dy=i.y;mouse.x=i.ax;mouse.y=i.ay;mouse.left=!!i.l;mouse.right=false;sprintKey=false;touchHold.slash=false;touchHold.guard=false;touchMode=false;touchAim=null;
-  try{const a=p.aiDo;p.aiDo=null;if(a==='ability')doAbility();else if(a==='potion')usePotion();else if(a==='dash')doDash();else if(a==='perk')doPerk();updatePlayer(p,dt)}
+  try{const a=p.aiDo;p.aiDo=null;if(a==='ability')doAbility();else if(a==='potion')usePotion();else if(a==='dash')doDash();else if(a==='perk')doPerk();else if(a==='ult')doUlt();updatePlayer(p,dt)}
   finally{joy.on=s.jo;joy.dx=s.jx;joy.dy=s.jy;mouse.x=s.mx;mouse.y=s.my;mouse.left=s.ml;mouse.right=s.mr;sprintKey=s.sp;touchHold.slash=s.ts;touchHold.guard=s.tg;touchMode=s.tm;touchAim=s.ta}}
 {const base=enterStage;enterStage=function(...a){const r=base.apply(this,a);if(G.players&&G.players.some(q=>q.ai))aiSync();return r}}
 /* Fire Truck passenger: one other player near a riding Firefighter can hop in (H). They sit behind the driver, move with
@@ -6952,7 +6952,7 @@ function pvpBot(p,dt){const i=p.aiIn||(p.aiIn={x:0,y:0,ax:p.x,ay:p.y-22,l:false,
   if(near){const d=dist(foe,p),a=Math.atan2(foe.y-p.y,foe.x-p.x),side=((G.t*.6+p.id*3.1)|0)%2?1:-1;i.ax=foe.x+(foe.pl.vx||0)*d/900;i.ay=foe.y-22+(foe.pl.vy||0)*d/900;
     if(d>want+30){const o=pvpWay(p,foe);tx=o.x;ty=o.y}else if(ranged&&d<want-70){tx=p.x-Math.cos(a)*80;ty=p.y-Math.sin(a)*80}else{tx=p.x+Math.cos(a+side*Math.PI/2)*50;ty=p.y+Math.sin(a+side*Math.PI/2)*50}
     if(perkOn(p,'BlitzMetronome'))p.aiHold=0;const reach=treeOn(p)?d<KITNUM.Druid.tree.r:d<=(ranged?want+160:(W.reach||50)+(foe.r||14)+8);if(p.abil&&!keepsAttack(p))i.l=!i.l;else if(reach&&perkOn(p,'BlitzMetronome'))i.l=true;else if(reach){if(p.aiHold>0){p.aiHold-=B.think;i.l=true}else if(Math.random()<(titanOn(p)||rideReady(p)||abilBuff(p,'price')?.35:.07)){p.aiHold=1.1;i.l=true}else i.l=!i.l}else i.l=false;
-    if(p.rage>=100&&d<240&&Math.random()<.3)p.aiDo='ult';else if(aiFinish(p,d)||!(p.abilT>0)&&!p.abil&&!p.abilCast&&d<300&&Math.random()<.12&&aiWants(p,d))p.aiDo='ability';else if(low&&p.potions>0&&Math.random()<.25)p.aiDo='potion';else if(!(p.cd.dash>0)&&(low||run)&&Math.random()<.12)p.aiDo='dash';else if(perkBot(p,foe,d,low,run))p.aiDo='perk'}
+    if(p.rage>=100&&d<240&&!p.ult&&!p.summon&&!p.carry&&!(p.hushT>0||p.stunT>0)&&!foe.pl.ult/* whoever is in the middle of one cannot be hurt */&&Math.random()<.3)p.aiDo='ult';else if(aiFinish(p,d)||!(p.abilT>0)&&!p.abil&&!p.abilCast&&d<300&&Math.random()<.12&&aiWants(p,d))p.aiDo='ability';else if(low&&p.potions>0&&Math.random()<.25)p.aiDo='potion';else if(!(p.cd.dash>0)&&(low||run)&&Math.random()<.12)p.aiDo='dash';else if(perkBot(p,foe,d,low,run))p.aiDo='perk'}
   else{i.l=false;p.aiHold=0}
   if(goal&&(!near||V.m==='ctf'&&(run||!goal.pl&&dist(p,goal)<420))){const o=pvpWay(p,goal);tx=o.x;ty=o.y;if(!near){i.ax=tx;i.ay=ty-22}}
   {const a=!run&&aiAnvil(p);if(a){tx=a.x;ty=a.y}}

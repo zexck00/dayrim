@@ -12,6 +12,7 @@ Versions follow [Semantic Versioning](https://semver.org). The version lives in 
 - A soft purple light stands round Selene's ghost in Voxel.
 - Ember the Pyromancer is a smooth 3D figure where you choose a character, with real fire on her hands, hair and cape, 24 moves, a Berserk form in blue fire and a new small face. In matches she has the same body in all three graphics styles, with fire on her hands and hair, a live round face and her own moves for every attack, Meteor Storm and Inferno. Her strength is the same as before.
 - Ember goes Berserk in Quick Game and in Warzone (there for 20 seconds, with the normal number of meteors), with the press after three uses of Meteor Storm: +2 attack speed, +1 speed, another life, 9 to 18 meteors instead of 6 to 12, and all her fire burns blue. Her ultimate is then Blue Hour: a star falls from her hand, the floor lights up, and a second later everybody around her is hit once, as hard as by all of Inferno.
+- AI players in Warzone use their ultimate now. Before, they never did.
 - Flames in front of the sky no longer have a thin dark line round them.
 - In Voxel, glow and shots start at the hand again when a hero stands on a hill.
 - Falcon EX, Pixie, June, Ivy and Selene stand in the Warzone lobby with their new bodies, and the banner of their ultimate shows their new faces.
