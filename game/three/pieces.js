@@ -7,6 +7,7 @@
      createPieces(scene)  a stage's pieces (st.pieces). Those that stand still are drawn together (BatchedMesh: one draw for the land's, one for the plants that
                           sway, one for a room's); a piece that plays a clip is a copy of its own while the clip lasts, then goes back among the others.
    Which pieces stand where, what E does with them and what state they are in: src/pieces.js and the frame (f.pc). Nothing here touches the rules. */
+import {RF} from './fires.js';
 import {LITF,fireU,fireLit} from './flamelight.js';
 import {Group,Object3D,SkinnedMesh,Skeleton,BatchedMesh,BufferGeometry,BufferAttribute,Matrix3,Matrix4,Vector3,Quaternion,Euler,AnimationMixer,AnimationClip,LoopOnce,LoopRepeat,
   NumberKeyframeTrack,MeshLambertMaterial,MeshBasicMaterial,DoubleSide,CustomBlending,AddEquation,SrcAlphaFactor,OneMinusSrcAlphaFactor,ZeroFactor,OneFactor} from '../vendor/three.module.js';
@@ -30,6 +31,8 @@ export function keyAt(T,n,t,k){const q=T.times,v=T.values;let i=0;while(i<q.leng
 export function toPiece(gltf){
   const top=gltf.scene,by=new Map(),moves=new Set(),meshes=[];
   top.traverse(o=>{if(o!==top){by.set(o.name,o);const p=o.position,q=o.quaternion,s=o.scale;p.set(p.x*K,p.z*K,p.y*K);q.set(-q.x,-q.z,-q.y,q.w);s.set(s.x,s.z,s.y)}if(o.isMesh)meshes.push(o)});
+  // where its flames stand, for the real fire: [x,y,z,height]
+  const sockets=[];top.updateMatrixWorld(true);top.traverse(o=>{if(/^flame_socket/.test(o.name||'')){const e=o.matrixWorld.elements;sockets.push([e[12],e[13],e[14],((o.userData||{}).flameHeight||.12)*K])}});
   // the clips: nodes turn, slide and grow (T); morph targets are told apart by mesh (W)
   const clips=gltf.animations.map(c=>{const T=[],W=new Map();for(const t of c.tracks){const i=t.name.lastIndexOf('.'),n=t.name.slice(0,i),k=t.name.slice(i+1),v=t.values;if(k==='morphTargetInfluences'){W.set(n,t);continue}
       const o=by.get(n);if(!o)continue;moves.add(o);const w=new Float32Array(v.length);if(k==='quaternion')for(let j=0;j<v.length;j+=4){w[j]=-v[j];w[j+1]=-v[j+2];w[j+2]=-v[j+1];w[j+3]=v[j+3]}
@@ -41,7 +44,7 @@ export function toPiece(gltf){
   const proto=new Group(),made=new Map(),node=o=>{if(!o)return proto;let n=made.get(o);if(n)return n;const [p,M]=owner(o.parent);let pa=node(p);
     if(!same(M)){const h=new Object3D();M.decompose(h.position,h.quaternion,h.scale);pa.add(h);pa=h}n=new Object3D();n.name=o.name;n.position.copy(o.position);n.quaternion.copy(o.quaternion);n.scale.copy(o.scale);pa.add(n);made.set(o,n);return n};
   const bones=[],inv=[],at=new Map(),bone=(o,I)=>{const k=(o?o.uuid:'')+(I?'s':'');let i=at.get(k);if(i===undefined){i=bones.length;bones.push(node(o));inv.push(I||new Matrix4());at.set(k,i)}return i};bone(null);
-  const P={clips:{},parts:{},proto,tris:0},V=new Vector3(),N=new Vector3(),nm=new Matrix3(),weights=new Map();
+  const P={clips:{},parts:{},proto,tris:0,sockets},V=new Vector3(),N=new Vector3(),nm=new Matrix3(),weights=new Map();
   for(const kind of KINDS){const L=meshes.filter(m=>kindOf(m.material)===kind&&m.geometry.index);if(!L.length)continue;let nv=0,ni=0;
     // parts whose morph targets always move alike share them
     const slots=new Map();let ns=0;const slot=m=>{const D=m.geometry.morphAttributes.position;if(!D)return null;const s=D.length+':'+clips.map(c=>{const t=c.W.get(m.name);return t?Array.from(t.times,v=>v.toFixed(3))+'/'+Array.from(t.values,v=>v.toFixed(4)):''}).join('|');
@@ -187,14 +190,16 @@ export function createPieces(scene){
         // clips that never end play near the hero, and a burning candle has its flame there
         else if(!r.c&&live<cap&&(p.loop&&!f.reduced&&d<F.loop*q||burns&&flame&&d<F.lit*q)){if((r.c=copy(burns?id+'_lit':id,!p.room))){live++;put(r.c.o,p);if(p.loop)act(r.c,p.loop,true,t+r.i*.37);if(burns)act(r.c,'idle',true,r.i*.7);r.c.mx.update(0)}}
         else if(r.c&&!(r.c.left>0)&&(p.loop&&(d>F.loop*q*1.15||f.reduced)||lit&&!burns))free(r);
-        see(r,!r.c)}
+        see(r,!r.c);
+        /* near the player the real fire burns on it (realfires.js), and the lit copy's own flame is hidden */
+        if(lit&&flame){const real=RF.near('c'+r.i,p.x,p.y);if(r.c)for(const m of r.c.parts)if(m.name==='p_flame')m.visible=!real;if(real){const g=RF.glow('c'+r.i,!!burns);if(g>.02){stand(p);PIECE.get(id+'_lit').sockets.forEach(([x,y,z,h],j)=>{V3.set(x,y,z).multiply(Y).applyQuaternion(Q).add(X);RF.L.push({id:'c'+r.i+'.'+j,kind:'small',x:V3.x,y:V3.y,z:V3.z,high:h*(p.s||1),colour:litId.split('_')[1]||'inferno',wind:0,power:g})})}}}}
       // insects: a few near the hero, flying or walking round a spot of their own
       for(const b of bugs){const B=b.b,d=Math.hypot(B.x-cx,B.y-cy),dark=(f.night||0)>.45;if(d>F.bug*q||light&&b.i%2||B.night!==undefined&&dark!==!!B.night){if(b.c){back(b.c);b.c=null}continue}if(!PIECE.has(B.id)){need(B.id,d);continue}
         if(!b.c){if(live>=cap+4||!(b.c=copy(B.id,true)))continue;live++;act(b.c,B.fly?'Fly':b.c.P.clips.Crawl?'Crawl':'Walk',true,b.i*.17);if(b.c.P.clips.Blink)act(b.c,'Blink',true,b.i)}
         const o=b.c.o,k=(f.reduced?0:t*(B.fly?.55:.1))+b.i*2.1,way=v=>[B.x+B.r*(Math.sin(v)+.42*Math.sin(v*2.3+b.i))*.7,B.y+B.r*(.8*Math.cos(v*.83+b.i)+.36*Math.sin(v*1.9))*.8],[x,y]=way(k),[x1,y1]=way(k+.02);
         o.position.set(x,y,(ground?ground(x,y):0)+(B.fly?B.z+7*Math.sin(k*2.7+b.i)+3*Math.sin(k*7.1):0));o.rotation.set(0,0,Math.atan2(y1-y,x1-x)-Math.PI/2);o.scale.setScalar(B.s||1);b.c.mx.update(dt)}
       // the lamp posts nearest the hero burn with the owner's own flame (the lit copy's; the post itself is drawn with the others in fires.js), and light and die down with its clips
-      if(posts.length){const L=posts.map((p,i)=>({p,i,d:Math.hypot(p.x-cx,p.y-cy)})).filter(o=>o.d<F.lit*q).sort((a,b)=>a.d-b.d).slice(0,light?F.lampsLight:F.lamps);if(L.length)need(litId,L[0].d);
+      if(posts.length&&RF.small){/* they burn with the real fire (fires.js) */for(const [i,c] of lamps){for(const m of c.parts)m.visible=true;back(c);lamps.delete(i)}}else if(posts.length){const L=posts.map((p,i)=>({p,i,d:Math.hypot(p.x-cx,p.y-cy)})).filter(o=>o.d<F.lit*q).sort((a,b)=>a.d-b.d).slice(0,light?F.lampsLight:F.lamps);if(L.length)need(litId,L[0].d);
         if(PIECE.has(litId)){for(const [i,c] of lamps)if(!L.some(o=>o.i===i)){back(c);lamps.delete(i)}
           for(const {p,i} of L){const burns=!f.lamps||!!f.lamps[i];let c=lamps.get(i);if(!c){if(!burns||!(c=copy(litId,true)))continue;for(const m of c.parts)m.visible=m.name==='p_flame';act(c,'idle',true,i*.61);c.lit=true;lamps.set(i,c)}
             if(c.lit!==burns){c.lit=burns;once(c,burns?'TurnOn':'TurnOff')}place(c.o,p,ground?ground(p.x,p.y):0);c.mx.update(f.reduced?0:dt);if(c.left>0)c.left-=dt;if(!burns&&!(c.left>0)){back(c);lamps.delete(i);continue}near.add(i)}}}

@@ -27,8 +27,13 @@ export const LAMP_M=36;
 const srgb=v=>v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055;
 export const FLU={ready:false,map:{value:null},time:{value:0},R:{value:new Vector3(1,0,0)},U:{value:new Vector3(0,0,1)}};
 /* The real fire (realfires.js) this frame: on, its film can be drawn and the switch is on; then whoever holds a flame of a place hands it over here and draws none:
-   L: fires standing in the world, B: bunches on parts of a building (flameBunch), whose parts may move or be hidden. world.js empties it before every frame */
-export const RF={on:false,L:[],B:[],begin(on){this.on=on;this.L.length=this.B.length=0}};
+   L: fires standing in the world, B: bunches on parts of a building (flameBunch), whose parts may move or be hidden. world.js empties it before every frame.
+   small: the small film is there too, for lamps and candles near the player (at); farther ones keep today's flame. near: is that lamp near enough (a little farther out than in, so it does not
+   change to and fro); glow: how high it burns, for what people switch on and off: it comes up and dies down in a moment */
+export const RF={on:false,small:false,L:[],B:[],at:[0,0],reach:0,dt:0,t:null,in:new Set(),up:new Map(),
+  begin(on,small=false,at=null,reach=0,t=0){this.on=on;this.small=on&&small;this.L.length=this.B.length=0;this.dt=this.t===null?0:Math.min(.1,Math.max(0,t-this.t));this.t=t;this.reach=reach;if(at)this.at=at;if(!this.small){this.in.clear();this.up.clear()}},
+  near(id,x,y,more=0){if(!this.small)return false;const d=Math.hypot(x-this.at[0],y-this.at[1]),on=d<this.reach+more+(this.in.has(id)?60:0);if(on)this.in.add(id);else this.in.delete(id);return on},
+  glow(id,burns){let k=this.up.get(id);k=k===undefined?+burns:burns?Math.min(1,k+this.dt*2.5):Math.max(0,k-this.dt*3.5);this.up.set(id,k);return k}};
 const VERT=`uniform float uT;uniform vec3 uR,uU,uMv[5];attribute vec4 aA;attribute vec3 aB;varying vec2 vUv;
 void main(){vec3 m=uMv[int(aB.y+.5)];float fr=m.x+mod(floor(max(0.,uT-aB.z)*m.z+.001),m.y);
   vUv=vec2((fr+.004+position.x*.992)/${FRAMES}.,(aB.x+.004+position.y*.992)/${FLAMES.length}.);
@@ -218,7 +223,9 @@ export function createFires(scene){
       const far=light?FAR_LIGHT:FAR,ok=o=>see(o.x,o.y)&&!(eye&&Math.hypot(o.x-eye[0],o.y-eye[1])>far),hero=f.hero,near=o=>!!hero&&Math.hypot(o.x-hero.x,o.y-hero.y)<95;
       const add=(x,y,z,h,k,m,s)=>{if(n>=POOL)return;A[n*4]=x;A[n*4+1]=y;A[n*4+2]=z;A[n*4+3]=h;B[n*3]=k;B[n*3+1]=m;B[n*3+2]=s;n++},kind=look?flameNo(look.fl):0,kop=look?flameNo(look.op):0;
       const env=open=>({open,mv:look.mv,wind:wx.wind||0,rain:wx.rain||0,still:!!f.reduced});
-      if(soft)soft.start(FLU.R.value,FLU.U.value);if(solid||glass){let k=0;const e=env(!lamp.closed);for(let i=0;i<posts.length;i++){const p=posts[i];if(!ok(p))continue;const z=GROUND.stand(p.x,p.y);O.position.set(p.x,p.y,z);O.rotation.set(0,0,p.a||0);O.updateMatrix();if(solid)solid.setMatrixAt(k,O.matrix);if(glass)glass.setMatrixAt(k,O.matrix);k++;if(f.lamps&&!f.lamps[i]||own&&own.has(i))continue;
+      if(soft)soft.start(FLU.R.value,FLU.U.value);if(glass)glass.renderOrder=RF.small?13/* after the fire in it (realfires.js) */:5;if(solid||glass){let k=0;const e=env(!lamp.closed);for(let i=0;i<posts.length;i++){const p=posts[i];if(!ok(p))continue;const z=GROUND.stand(p.x,p.y);O.position.set(p.x,p.y,z);O.rotation.set(0,0,p.a||0);O.updateMatrix();if(solid)solid.setMatrixAt(k,O.matrix);if(glass)glass.setMatrixAt(k,O.matrix);k++;
+          if(RF.near('p'+i,p.x,p.y)){const g=RF.glow('p'+i,!f.lamps||!!f.lamps[i]),c=Math.cos(p.a||0),s=Math.sin(p.a||0);if(g>.02)lamp.fire.forEach((q,j)=>RF.L.push({id:'p'+i+'.'+j,/* an open bowl is a brazier */kind:q.h<18?'lamp':'medium',x:p.x+q.x*c-q.y*s,y:p.y+q.x*s+q.y*c,z:z+q.z,high:q.h*(look.size||1),colour:look.fl,wind:lamp.closed?0:1,power:g}));continue}
+          if(f.lamps&&!f.lamps[i]||own&&own.has(i))continue;
           const c=Math.cos(p.a||0),s=Math.sin(p.a||0);lamp.fire.forEach((q,j)=>{const [m,st]=standMove(p.i*3+j,t,e),fx=p.x+q.x*c-q.y*s,fy=p.y+q.x*s+q.y*c;if(soft)soft.add(fx,fy,z+q.z,q.h*(look.size||1),smoothMove(m,f.reduced?0:t,st,p.i*.37),p.i+1);else add(fx,fy,z+q.z,q.h,kind,moveNo(m),st)})}
         for(const m of [solid,glass])if(m){m.count=k;m.instanceMatrix.needsUpdate=true}}
       /* a bench is as small as the bodies are (third person), and stands that much nearer its post: f.benchAt */

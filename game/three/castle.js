@@ -265,7 +265,7 @@ export function poseHouse(M,h,t){M.root.position.set(h.x,h.y,0);M.root.rotation.
   M.veil.opacity+=((h.inside?.1:.34+.4*(h.dark||0))-M.veil.opacity)*ease(4);
   poseFlames(M,t);shine(M,h);
   for(const {g,s} of M.icons){const on=h.station===s.k,sc=on?1.9:1.4;g.visible=!!h.inside;g.position.z=(h.shut?62:48)+Math.sin(t*2.2+s.x)*2.5;g.rotation.z=t*(on?2.4:1.1);g.scale.setScalar(g.scale.x+(sc-g.scale.x)*ease(8))}}
-const poseFlames=(M,t)=>{for(let i=0;i<M.flames.length;i++){const f=M.flames[i];f.visible=!!f.userData.flame===(FLU.ready||F3.ready);if(f.userData.turn)f.userData.turn();/* the real fire burns there instead; the candles keep the old one for now */if(f.userData.real){if(RF.on){f.visible=false;RF.B.push(f)}continue}if(!f.userData.flame&&f.visible)f.scale.set(1,1,.75+.4*Math.abs(Math.sin(t*(9+i%3)+i*1.7)))}};
+const poseFlames=(M,t)=>{for(let i=0;i<M.flames.length;i++){const f=M.flames[i];f.visible=!!f.userData.flame===(FLU.ready||F3.ready);if(f.userData.turn)f.userData.turn();/* the real fire burns there instead; the candles only while the player is near */if(f.userData.real?RF.on:f.userData.list&&RF.near('b'+M.root.id,M.root.position.x,M.root.position.y,250)){f.visible=false;RF.B.push(f);continue}if(f.userData.real)continue;if(!f.userData.flame&&f.visible)f.scale.set(1,1,.75+.4*Math.abs(Math.sin(t*(9+i%3)+i*1.7)))}};
 /* ---- The watchtowers (owner requests 2026-12-13 and 2026-12-22): a round, hollow stone shaft with a doorway at its foot. Inside, a ladder on the
    wall across from the door climbs past slit windows and torches, through a hatch, to a platform in the open air with a parapet, fire
    baskets, a flag and a lookout's glass (villains: a raven). There is no ladder outside any more. lone: it stands by itself in a corner of

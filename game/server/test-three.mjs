@@ -1529,4 +1529,19 @@ ok(['dawncamp','falcon','falconFly'].every(k=>PROP_SHAPES[k]&&PROP_SHAPES[k].len
   LITF.candles.push([1000,2010,40,.75]);const n0=b.U.list.length;poseBarracks(b,at,2);ok(b.U.uFn.value===n0+1,'flame light, '+fac+': a candle lit by hand in the barracks lights the room');LITF.candles.length=0;poseBarracks(b,at,3);ok(b.U.uFn.value===n0,'flame light, '+fac+': and it is dim again when it is out');for(const M of [H,t,b])M.dispose()}
  LITF.now.length=0;const sh={uniforms:{},vertexShader:T3.ShaderLib.lambert.vertexShader,fragmentShader:T3.ShaderLib.lambert.fragmentShader},m=fireLit(joinMat(),fireU('hero',{hx:10,hy:10,top:10}));m.onBeforeCompile(sh);ok(/fireLight\(fP,fN,fI\)/.test(sh.fragmentShader)&&/vFw=/.test(sh.vertexShader)&&/bool fW=/.test(sh.fragmentShader),'flame light: its lines fit the shader of this Three.js')}
 
+/* the owner's real fire, step 3 (2027-01-02): lamps and candles near the player */
+{const {RF,createFires}=await import('../three/fires.js'),{houseModel,poseHouse}=await import('../three/castle.js'),{farEye,REAL}=await import('../three/realfires.js'),{camFit,BILL_V}=await import('../three/voxel.js'),T3=await import('../vendor/three.module.js');
+ const c=camFit({th:Math.asin(BILL_V[2])>0?Math.acos(BILL_V[2]):.6,W:800,H:600,s:1,cx:0,cy:0,persp:1,fov:.5}),e=farEye(0,0,c.R0,c.V),l=Math.hypot(...c.E),k=Math.hypot(...e);ok(e[2]>0&&e.every((v,i)=>Math.abs(v/k-c.E[i]/l)<1e-6),'real fire: from above without a perspective the eye is over the ground, where the other views have it');
+ const on=(at=[0,0],t=0)=>RF.begin(true,true,at,REAL.small[0],t);
+ const sc=new T3.Group(),F=createFires(sc),box=()=>new T3.BoxGeometry(1,1,1);F.model('T',{solid:box(),glass:box(),fire:[{x:5,y:0,z:90,h:11},{x:-5,y:0,z:90,h:20}],closed:true,tris:12});
+ const posts=[{i:0,x:100,y:0,a:0},{i:1,x:REAL.small[0]+200,y:0,a:0}];F.set({fire:{lamp:'T',fl:'venom',hold:'basket',op:'inferno',mv:'idle',size:1.35},posts});
+ const go=(t,o={},lit=[1,1],near=true)=>{near?on([0,0],t):RF.begin(true,false);F.update({time:t,lamps:lit,wx:{},hero:{x:0,y:0},...o},{on:true,see:()=>true,R:[1,0,0],U:[0,0,1],eye:null});return RF.L.filter(f=>f.id[0]==='p')};
+ let L=go(1);ok(L.length===2&&L.every(f=>f.id.startsWith('p0.')&&f.colour==='venom'&&f.wind===0&&f.power===1)&&L[0].kind==='lamp'&&L[1].kind==='medium'&&Math.abs(L[0].x-105)<1e-6&&Math.abs(L[0].high-11*1.35)<1e-6,'real fire: a near lamp burns with it, in its colour, without wind behind glass, and an open bowl as a brazier; the far lamp keeps its flame');
+ ok(sc.children[0].children.some(m=>m.isInstancedMesh&&m.renderOrder===13),'real fire: the glass is drawn after the flame in it');
+ const a=go(1.1,{},[0,1])[0].power;for(let t=1.2;t<2;t+=.1)L=go(t,{},[0,1]);ok(a<1&&a>0&&L.length===0,'real fire: a lamp that is put out dies down and is gone');ok(go(2.1,{},[1,1])[0].power<1,'real fire: and comes up again');
+ ok(go(3,{},[1,1],false).length===0,'real fire: without the small film every lamp keeps its flame');F.dispose();
+ on([0,0],0);ok(RF.near('q',REAL.small[0]-5,0)&&RF.near('q',REAL.small[0]+40,0)&&!RF.near('q',REAL.small[0]+80,0)&&!RF.near('q',REAL.small[0]+40,0),'real fire: a lamp at the edge does not change to and fro');
+ const M=houseModel('hero',620),H={x:0,y:0,door:0,back:0},small=M.flames.filter(f=>f.userData.real===false);on([0,100],0);poseHouse(M,H,1);ok(small.length>0&&small.every(f=>!f.visible&&RF.B.includes(f)),'real fire: near the castle its candles burn with it');
+ on([5000,0],0);poseHouse(M,H,2);ok(small.every(f=>!RF.B.includes(f)),'real fire: from far off they have their own flame again');M.dispose();RF.begin(false)}
+
 console.log('\n'+n+' checks passed');

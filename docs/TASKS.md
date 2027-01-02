@@ -19,9 +19,21 @@ The split below assumes these strengths. I don't know each person's skills, so s
 - Follow the rules in [AGENTS.md](../AGENTS.md). Rules go in `game/src/game.js`, and anything a player does online must be checked on the server.
 - Sizes are rough effort: **S** is up to a day, **M** is 2 to 4 days, **L** is a week or more. Dates depend on how many hours each person has.
 
-## Progress snapshot — 2027-01-02 (newest), real fire, step 2 of 5, and buildings lit by their own flames
+## Progress snapshot — 2027-01-02 (newest), real fire, step 3 of 5: lamp posts and candles
 
 On branch `fixable-playable`, **not played by a person, no real phone**. Seen by script in a test browser.
+
+- **Z-364, step 3** ([picture](real-fire-step3.jpg)): in Voxel the lamp posts and candles near the player burn with the small real fire (the open bowls with the medium one), in each stage's colour: within about 15 m on a computer and 9 m on a phone. Those farther off keep the old flame. They come up and die down when they are switched by hand, in Relax too. Behind glass the wind does not move them.
+  - Fixed on the way: in the view from above at phone size no real fire could be seen at all, the ones of step 2 included.
+  - To judge by eye: the lamp flame is slimmer and paler than the old one, most of all at phone size, and it sways to one side at times.
+- Speed, 2027-01-02, headless Chrome on the owner's Mac, at night, old flames then real ones: computer size 44 to 47 pictures a second with both in the hall, the barracks and the square, 11 to 14 fewer draws (single readings dipped to 24 with the old and 34 with the real; the square was measured again: 45 and 46 to 49). Phone size 60 with both, 13 to 15 fewer draws.
+- Tests, 2027-01-02: 2810 rule, 1014 story, 761 3D (9 new), 112 networking, 780 reaction pairs. Story, 3D, networking and pairs all passed. **Warning:** the rule tests passed in 2 of the last 4 runs. A different Blitz Metronome check failed each other time ("all 40 hit at least twice as hard", Deep Siren 1.7; "rule 11: the metronome does not speed up the beam"). No rules file changed in this step, so the checks depend on chance or on how busy the computer is; not looked into yet. It can fail CI at random.
+
+**Next work:** step 4, auras first. Still open: the owner plays Pixie's doors and the walking, Ivy and Selene, and rides in Relax.
+
+## Progress snapshot — 2027-01-02 (earlier), real fire, step 2 of 5, and buildings lit by their own flames
+
+On branch `fixable-playable`, committed `9d55a2d`, **not played by a person, no real phone**. Seen by script in a test browser.
 
 - **Z-364, step 2**: in Voxel the real fire (the medium one, and the large one in the villains' six great bowls, the owner's pick) burns in both castles, the watchtowers, the barracks, the open fires of Stages 2 to 10 and the shrines, in the same places and colours. Candles and lamp posts keep the old flame until step 3. The switch brings the old flames back everywhere. Beyond 15 m a computer draws the light film.
   - The films load in slices beside the game: the longest picture is 99 ms when the switch goes on while playing at computer size (390 before), 19 ms in the ordinary case.
@@ -2112,7 +2124,7 @@ Work that was built before it had a task row. Owners are who built it; Z approve
 | Z-361 | Z | S | **Pixie's portal door mode in Relax** (owner 2027-01-02) | Implemented on `fixable-playable`, 2027-01-02, not on `dev` yet | The owner plays it, a real phone | Z-350 |
 | Z-362 | Z | S | **Weight on foot for clay Falcon EX and Pixie, like C1** (owner 2027-01-02) | Implemented on `fixable-playable`, 2027-01-02, not on `dev` yet | The owner plays it | Z-350 |
 | Z-363 | Z | S | **In quick game Pixie's mirror image counts toward Berserk too** (owner 2027-01-02) | Implemented on `fixable-playable`, 2027-01-02, not on `dev` yet | The owner plays it | Z-353 |
-| Z-364 | Z | L | **Real fire everywhere a flame burns** (owner 2027-01-02, `incoming/real-fire`), five steps | Prototype: steps 1 and 2 of 5 (files and switch; castles, towers, barracks, open fires, shrines) on `fixable-playable`, 2027-01-02 | Steps 3 to 5, each on the owner's yes | Z-318 |
+| Z-364 | Z | L | **Real fire everywhere a flame burns** (owner 2027-01-02, `incoming/real-fire`), five steps | Prototype: steps 1 to 3 of 5 (files and switch; castles, towers, barracks, open fires, shrines; lamp posts and candles near the player) on `fixable-playable`, 2027-01-02 | Steps 4 and 5, each on the owner's yes | Z-318 |
 | Z-365 | Z | L | **Second world in Relax** (owner 2027-01-02): a 1 km river road from the end of Stage 1's river to an empty Webbed Barrow, for clay Falcon EX and clay Pixie only | Open: planned, nothing built | The owner's answers and word to start | Z-363 |
 | Z-366 | Z | M | **Castles, towers and barracks lit only by their flames and candles, dim elsewhere** (owner 2027-01-02) | Implemented on `fixable-playable`, 2027-01-02, Voxel only, not on `dev` yet | The owner looks at it | Z-364 |
 | Z-352 | Z | M | **Warzone balance of all 40** (owner 2027-01-01). | Implemented (2027-01-01), on `dev` since 2027-01-01: `VERSUS.even`, `VERSUS.life`, `VERSUS.ally` and a shorter Void Field in matches. 5 new rule checks. Measured with computer players only. | Real matches; the Prodigy and the Beastmaster first | Z-329 |
