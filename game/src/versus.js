@@ -72,7 +72,7 @@ function pvpHit(e,base,ang,kb,heavy){const q=e.pl,p=G.p,own=pvpOwner(p),V=G.pvp;
   if(perkStops(q)){if(!(e.missT>G.t)){e.missT=G.t+.5;text(q.x,q.y-84,'Blocked','#8fc4ff')}return}
   if(p.breakReady>0){p.breakReady=0;base*=1.3;e.stunT=Math.max(e.stunT||0,1.6);text(q.x,q.y-92,'BROKEN','#ffd860',true)}
   base*=foeTakes(e)*weakK(own);const crit=Math.random()<p.s.crit+(auraHas(p,'striker')?.04:0),raw=base*(crit?1.6:1)*rnd(.9,1.1)*(e.markT>0?VERSUS.mark:1)*(e.exposedT>0?VERSUS.mark:1),full=q.s.maxHp,ab=q.abil&&abilityOf(q);
-  let d=Math.max(0,pvpCut(q,raw*VERSUS.k*(VERSUS.even[own.char]||1)*(ab&&(ab.fx==='vanish'||ab.fx==='shade')?VERSUS.hidden:1)));d=Math.min(d,full*(own.ult?VERSUS.ult:VERSUS.hit))*perkCut(q);
+  let d=Math.max(0,pvpCut(q,raw*VERSUS.k*(VERSUS.even[own.char]||1)*(ab&&(ab.fx==='vanish'||ab.fx==='shade')?VERSUS.hidden:1)));/* Blue Hour is one strike for three, so the limit of one is that of three; burst still holds */d=Math.min(d,full*(own.ult?VERSUS.ult*((bzUltOf(own.ult.bz)||{}).whole||1):VERSUS.hit))*perkCut(q);
   {const B=PVP_BURST.get(q)||{};PVP_BURST.set(q,B);const b=B[own.id]&&G.t-B[own.id].t<1?B[own.id]:(B[own.id]={t:G.t,n:0});d=Math.min(d,Math.max(0,full*VERSUS.burst-b.n));b.n+=d}
   e.lastD=d;e.lastA=ang;e.flash=.11;if(q.guard)kb*=.5;e.kx+=Math.cos(ang)*kb*VERSUS.kb;e.ky+=Math.sin(ang)*kb*VERSUS.kb;q.slp=0;if(q.sit)q.sit=0;
   G.fx.push({k:'spark',x:q.x,y:q.y-24,a:ang,t:crit?.26:.18,m:crit?.26:.18,crit:crit?1:0,c:q.guard?'150,210,255':heavy||crit?'255,220,120':'255,250,235'});

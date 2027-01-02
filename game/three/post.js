@@ -80,6 +80,9 @@ float relDepth(vec2 uv);
 vec2 beam(vec2 uv){vec2 d=(uv-lamp.xy)*lampS;float L=length(d),ca=dot(d/max(L,1.),lamp.zw);return vec2(smoothstep(.8,.93,ca)*(1.-smoothstep(300.,560.,L)),.6*(1.-smoothstep(30.,120.,L)));}
 float haze(vec2 uv){return skyOn>0.&&fog.x>0.?fog.x*smoothstep(fog.y,fog.z,relDepth(uv)):0.;}
 float relDepth(vec2 uv){float z=texture2D(tDepth,uv).x*2.-1.;if(cam.x>.5){float n=cam.y,f=cam.z;return 2.*f*n/((f+n)-z*(f-n))-cam.w;}return z*depthR;}
+/* Where a flame (.976) meets the sky, a smooth read mixes the two into the mark of a character, and the flame got a thin dark line round it (2027-01-02):
+   asks the four points that were mixed. A flame and nobody among them: no character */
+bool notFire(vec2 uv){vec2 q=uv*vec2(textureSize(tScene,0))-.5;ivec2 i=ivec2(floor(q));bool f=false;for(int k=0;k<4;k++){float a=texelFetch(tScene,i+ivec2(k&1,k>>1),0).a;if(abs(a-.815)<.135)return true;if(abs(a-.9765)<.0055)f=true;}return !f;}
 float h1(float x){return fract(sin(x*127.1)*43758.5453);}
 float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
 ${RAY_LIB}${LOW_SKY}${VLY_AIR}
@@ -180,13 +183,13 @@ void main(){
   // An enemy's outline is deep crimson and its rim red, so it is never taken for a hero, also at the widest camera
   #define WHO(a) (abs(a-.815)<.135)
   #define FOE(a) (a>.82)
-  bool me=charInk>0.&&WHO(s.a);
+  bool me=charInk>0.&&WHO(s.a)&&notFire(vUv);
   if(charInk>0.){vec2 px=charInk/res;
     if(me&&ray>0.&&fxB.z>0.){float sa=textureLod(tScene,vUv+raySun.xy*px*1.5,0.).a;if(!WHO(sa))col+=sunCol*.2*raySun.z;}
     if(me){vec3 was=col;float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,1.16);col=(col-.5)*1.08+.515;float up=texture2D(tScene,vUv+vec2(0.,px.y)).a;if(!WHO(up))col=FOE(s.a)?mix(col*1.15,vec3(1.,.3,.22),.5):col*1.2+.05;col=mix(col,was,haze(vUv)*(FOE(s.a)?.75:1.));}
     else if(s.a<.95||s.a>.982){float n=0.,f=0.;// not over sparks and strings (.965)
       for(int k=0;k<8;k++){vec2 d=k<4?(k==0?vec2(px.x,0.):k==1?vec2(-px.x,0.):k==2?vec2(0.,px.y):vec2(0.,-px.y)):.7*(k==4?px:k==5?-px:k==6?vec2(px.x,-px.y):vec2(-px.x,px.y));
-      float a=texture2D(tScene,vUv+d).a;if(WHO(a)){bool foe=FOE(a);if(foe)f=1.;n=max(n,1.-haze(vUv+d)*(foe?.75:1.));}}
+      float a=texture2D(tScene,vUv+d).a;if(WHO(a)&&notFire(vUv+d)){bool foe=FOE(a);if(foe)f=1.;n=max(n,1.-haze(vUv+d)*(foe?.75:1.));}}
       col=mix(col,f>.5?vec3(.36,.02,.05):ink*.45,.86*n*(hd>0.?.45:1.));}}
   vec3 base=col;
   if(s.a>.971&&s.a<.982)off=max(off,s.a<.9785?.9:/* an aura (realfires.js), softly */.9*smoothstep(.3,.85,max(base.r,max(base.g,base.b))));// a flame (fires.js) is its own light: the night does not dim it
