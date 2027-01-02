@@ -3,7 +3,7 @@
    A record has sm: {id, now} only when src/smooth.js wants the new body (smNow there turns the game's fields into now). Here: how fast it goes and which way, where it stands,
    what it holds, its level's colour, the flash, the shadow double and the outline.
    Until its files are read, and if anything goes wrong, needSmooth says no and the body of before is drawn. */
-import {Camera,ColorManagement,DirectionalLight,Group,HemisphereLight,LinearSRGBColorSpace,Matrix4,MeshLambertMaterial,Plane,Scene,SkinnedMesh,Vector3,WebGLRenderer} from '../vendor/three.module.js';
+import {AddEquation,Camera,ColorManagement,CustomBlending,DirectionalLight,DoubleSide,Group,HemisphereLight,LinearSRGBColorSpace,Matrix4,Mesh,MeshLambertMaterial,OneFactor,Plane,Scene,ShaderMaterial,SkinnedMesh,SphereGeometry,SrcAlphaFactor,Vector3,WebGLRenderer,ZeroFactor} from '../vendor/three.module.js';
 import {SMOOTH_THREE} from './smooth.js';
 import {SmoothFighters} from './smooth/smooth-fighter.js';
 import {markChar,setFoe,LITE} from './joined.js';
@@ -42,7 +42,7 @@ const GUNS=new Set(['shoot','bow']);
 /* one body. flat: for the pictures of Classic 2D and Pixel 3D */
 export function smoothBody(id,flat){const f=SET.make(id,{small:true,mirror:true,hide:flat?/^shard/:undefined}),root=new Group(),tip=new Group(),turn=new Group(),up=new Group();turn.rotation.z=Math.PI/2;up.rotation.x=Math.PI/2;f.root.scale.setScalar(1/K1);
   up.add(f.root);turn.add(up);tip.add(turn);root.add(tip);const M={root,tip,f,smooth:id,flat:!!flat,chr:!flat,xrs:[],mats:new Map(),vmats:[],now:{},hn:0,hitWas:0,armR:mount('blade'),gun:mount('gun'),armL:mount('left')};
-  M.blade=M.armR;f.hand.add(M.blade);f.barrel.add(M.gun);if(f.arms[0])f.arms[0].add(M.armL);M.dispose=()=>{setWeapon(M,'none',undefined,null);setOff(M,null);f.free()};sized(M);return M}
+  M.blade=M.armR;f.hand.add(M.blade);f.barrel.add(M.gun);if(f.arms[0])f.arms[0].add(M.armL);M.dispose=()=>{setWeapon(M,'none',undefined,null);setOff(M,null);if(M.gleam)M.gleam.material.dispose();f.free()};sized(M);return M}
 /* after a change of size: shadow, drawing order and the gold copy that shows through scenery */
 function sized(M){for(const k in M.f.bodies){const m=M.f.bodies[k].mesh;if(m.userData.done)continue;m.userData.done=1;m.castShadow=true;m.renderOrder=10;m.frustumCulled=!M.flat;M.foe=undefined;if(M.flat)m.material.userData.mark={value:1};
     else{const x=new SkinnedMesh(m.geometry,XRAY_MAT);x.bind(m.skeleton,new Matrix4());x.boundingSphere=m.boundingSphere;x.renderOrder=5;x.userData.xr=1;x.visible=false;m.add(x);M.xrs.push(x);M.xron=undefined}}}
@@ -62,15 +62,24 @@ const lay=(M,h)=>{const k=h.sm.now.lies||0;M.tip.rotation.y=-k*Math.PI/2;M.tip.p
 
 /* how high a leap inside a move goes, in metres: a cartwheel, a flip, the shot in the air. The jump of the game itself is lifted by the game */
 export function leap(f){const a=f.act&&!f.act.over?f.act:f.rising?{clip:f.info.getUp,t:f.rising.t}:null,m=a&&f.info.moves[a.clip];if(!m||!m.rise||!m.air||m.air[1]<=a.t||a.t<=m.air[0])return 0;const k=(a.t-m.air[0])/(m.air[1]-m.air[0]);return 4*m.rise*k*(1-k)}
+/* the soft light round Selene's ghost in berserk, in Voxel only (owner 2027-01-02): a ball that adds its colour, full where the eye looks through its middle and nothing at its rim, and only its far half, so it stands behind the ghost and never over its face. The eye is
+   worked out from the camera's own matrices, so it is right from above and in third person. It comes and goes with the ghost's size */
+const GLEAM={col:[.48,.17,1],k:.62,r:1.3,beat:.05};let ball=null;
+function gleamMat(){return new ShaderMaterial({uniforms:{uK:{value:0},uS:{value:1}},vertexShader:'varying vec3 vN,vP;varying vec4 vE;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=w.xyz-(modelMatrix*vec4(0.,0.,0.,1.)).xyz;vE=inverse(projectionMatrix*viewMatrix)*vec4(0.,0.,1.,0.);gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:'uniform float uK,uS;varying vec3 vN,vP;varying vec4 vE;void main(){vec3 d=abs(vE.w)<1e-6?vE.xyz*uS:vE.xyz/vE.w-vP;float a=-dot(normalize(vN),normalize(d));if(a<=0.)discard;gl_FragColor=vec4('+GLEAM.col.join(',')+',a*a*a*uK);}',
+  transparent:true,depthWrite:false,side:DoubleSide,blending:CustomBlending,blendEquation:AddEquation,blendSrc:SrcAlphaFactor,blendDst:OneFactor,blendSrcAlpha:ZeroFactor,blendDstAlpha:OneFactor})}
+function gleam(M,t,fade){const g=M.f.info.berserk?.ghost,b=g&&M.f.body.bones,on=!!g&&M.f.form>0&&fade===1&&!!b[g.size];if(!on){if(M.gleam)M.gleam.visible=false;return}
+  M.root.updateMatrixWorld(true);const w=new Vector3().setFromMatrixColumn(b[g.size].matrixWorld,0).length(),k=Math.min(1,w/(U*M.root.scale.x/FULL));if(!M.gleam){const m=M.gleam=new Mesh(ball=ball||new SphereGeometry(1,20,14),gleamMat());m.renderOrder=11;m.castShadow=false;m.userData.nomark=1;M.root.add(m)}
+  const m=M.gleam;m.visible=k>.06;m.position.setFromMatrixPosition(b[g.size].matrixWorld);M.root.worldToLocal(m.position);m.scale.setScalar(GLEAM.r*k*U/FULL*(1+GLEAM.beat*Math.sin(t*4)));m.material.uniforms.uK.value=GLEAM.k*k*M.f.form}
 /* the voxel world. from: the body whose afterimage this is; far: draw the small one */
-export function poseSmooth(M,h,t,from,far){const fade=h.ghost||((h.blink?.5:1)*(h.stealth?.3:1));small(M,!!(far||from||LITE.on));
+export function poseSmooth(M,h,t,from,far){const fade=h.ghost||((h.blink?.5:1)*(h.stealth?.3:1));small(M,!!(far||from||LITE.on||h.sm.small));
   if(from){M.f.form=from.f.form;M.f.pose.set(from.f.pose);M.f.write();M.now.hold=from.now.hold}else driveSmooth(M,h,t);
   const N=h.sm.now,sz=h.size||FULL,k=sz/FULL,I=M.f.info,seat=N.ride?I.seats.Ride:N.sit?I.seats.Sit:null,water=N.water?(N.moving?I.moves.Swim:I.moves.Tread).water*U*k:12;M.wet=M.wet===undefined||!N.water?water:M.wet+(water-M.wet)*.12;
   M.up=from?from.up||0:leap(M.f)*U*k;M.root.visible=true;M.root.position.set(h.x,h.y,(h.z||0)+M.up+footZ(h,M,t,N.water?M.wet:12)+jumpZ(h)-(h.rise!==undefined&&h.rise<1?(1-h.rise)*60:0)+(seat===null?0:(HIP-seat*U)*k*(N.sit?h.sit>0?h.sit:1:1)));
   M.root.rotation.z=h.face;M.root.scale.setScalar(sz);lay(M,h);M.abed=h.sleep?1:0;
   looks(M,h,fade);if(held(M,h)){arm(M,h,t,XRAY_MAT);if(h.wl>0||M.lvK)dress(M,h,t)}else if(M.lvK)dress(M,{...h,wl:0},t);
   if(h.shade)darken(M);if(M.foe!==!!h.foe||M.foeW!==M.wpnG){M.foe=!!h.foe;M.foeW=M.wpnG;setFoe(M,M.foe)}
-  setAlpha(M,fade);poseDomeFlash(M,h,t)}
+  setAlpha(M,fade);poseDomeFlash(M,h,t);gleam(M,t,from?0:fade)}
 /* where a shot starts: the point of what is in the hand */
 export function smoothTip(M){if(M.now.hold!=='own')return null;return M.f.tip(new Vector3())}
 

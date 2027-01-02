@@ -2960,7 +2960,7 @@ const SPECIAL_CD=KITNUM.all.wait;
 const ARROWS=(K=>({t:K.t,fire:{n:'Fire arrow',col:'255,120,40',burn:K.fire.burn,bk:.15},ice:{n:'Ice arrow',col:'150,225,255',slow:K.ice.slow,stun:K.ice.stun,stunT:K.ice.stunT},poison:{n:'Poison arrow',col:'120,230,80',pk:.5,pt:K.poison.t}}))(KITNUM.Ranger);
 const ARROW_KINDS=['fire','ice','poison'];
 /* One table for everybody (owner 2027-01-01): a further hero is one line in who, and every number of it is here. haste, speed: +n in the game's notes (plus). life: another life for so many times (1 at most).
-   every: after how many uses of their own Ability the next press starts it (Pixie's counts only when it copied somebody). pvp: also in Warzone. arrows: bow arrows that burst.
+   every: after how many uses of their own Ability the next press starts it (Pixie's counts only when it copied somebody). pvp: also in Warzone. longer: their own Ability lasts so many times as long, but not in Warzone (owner 2027-01-02, bzLong). arrows: bow arrows that burst.
    hue: feet (the ring and light on the ground) and its dark sparks, light, the word and its ring, and own: what their own effects turn to, edge and core ('' : they stay).
    ult: the ultimate while it lasts: when it strikes, how long it is, and its name, colour, pattern and sign */
 const BERSERK={every:KITNUM.Ranger.berserk,/* the other life: up at once with all of it, and safe for so many seconds */rise:1.5,/* how long it lasts in Warzone (owner 2027-01-01, after AI matches); elsewhere until they fall or the stage ends */len:20,r:90,spread:5,col:'40,110,50',
@@ -2969,11 +2969,11 @@ const BERSERK={every:KITNUM.Ranger.berserk,/* the other life: up at once with al
   Patriot:{haste:2,speed:1,life:1,pvp:1,hue:{feet:'255,165,31',dark:'255,243,176',light:'#ffb040',say:'#ffd35a',ring:'#b86a10',own:'255,223,107',core:'255,248,220'},ult:{hits:[1.2,1.55,1.9],len:2.4,style:['Storm at full power','255,214,96','spiral','star']}},
   'Mirror Jester':{haste:2,speed:2,life:1,pvp:1,hue:{feet:'246,242,255',dark:'12,9,17',light:'#e8e2ff',say:'#f6f2ff',ring:'#f6f2ff',own:'246,242,255',core:'12,9,17'},ult:{hits:[1.8,2.15,2.5],len:3,style:['Shattered dimension','232,226,255','shard','mirror']}},
   /* Ivy and Selene (owner 2027-01-02). fan: it goes ahead of her only, so far to each side; lies: and its poison stays on the ground so long, as strong as a pool of her red attack */
-  'Toxin Alchemist':{haste:2,speed:2,life:1,pvp:1,hue:{feet:'107,255,46',dark:'138,74,24',light:'#7dff46',say:'#a8ff6a',ring:'#8a4a18',own:'107,255,46',core:'138,74,24'},ult:{hits:[1.5,2.4,3.3],len:3.6,fan:70*Math.PI/180,lies:4,style:['Toxic Tide','107,255,46','bloom','flask']}},
-  'Void Empress':{haste:2,speed:1,life:1,pvp:1,hue:{feet:'160,75,255',dark:'43,15,102',light:'#a860ff',say:'#c79bff',ring:'#2b0f66',own:'160,75,255',core:'43,15,102'},ult:{hits:[3.1,3.3,3.5],len:3.6,opens:1.12,style:['Sudden Death','160,75,255','orbit','crown']}}}};
+  'Toxin Alchemist':{haste:2,speed:2,life:1,pvp:1,longer:1.5,hue:{feet:'107,255,46',dark:'138,74,24',light:'#7dff46',say:'#a8ff6a',ring:'#8a4a18',own:'107,255,46',core:'138,74,24'},ult:{hits:[1.5,2.4,3.3],len:3.6,fan:70*Math.PI/180,lies:4,style:['Toxic Tide','107,255,46','bloom','flask']}},
+  'Void Empress':{haste:2,speed:1,life:1,pvp:1,longer:1.5,hue:{feet:'160,75,255',dark:'43,15,102',light:'#a860ff',say:'#c79bff',ring:'#2b0f66',own:'160,75,255',core:'43,15,102'},ult:{hits:[3.1,3.3,3.5],len:3.6,opens:1.12,style:['Sudden Death','160,75,255','orbit','crown']}}}};
 /* the sentence about it in an Ability's description */
-const bzSay=(c,name,uses,look,ult)=>' '+name+' herself goes Berserk with the press after every '+BERSERK.every+' '+uses+': +'+BERSERK.who[c].haste+' attack speed, +'+BERSERK.who[c].speed+' speed, '+look+', another life instead of falling once, and her ultimate is '+ult+', until she falls or the stage ends'+(BERSERK.who[c].pvp?' ('+BERSERK.len+' seconds in Warzone)':'')+'.'+(BERSERK.who[c].pvp?'':' Not in Warzone.');
-const bzOf=p=>p&&BERSERK.who[p.char]||null,bzUltOf=c=>c&&BERSERK.who[c]?BERSERK.who[c].ult:null,bzCol=(p,c)=>p&&p.bzk&&bzOf(p)&&bzOf(p).hue.own||c,bzHex=(p,c)=>{const o=bzCol(p,'');return o?'rgb('+o+')':c};
+const bzSay=(c,name,uses,look,ult)=>' '+name+' herself goes Berserk with the press after every '+BERSERK.every+' '+uses+': +'+BERSERK.who[c].haste+' attack speed, +'+BERSERK.who[c].speed+' speed, '+look+', another life instead of falling once, '+(BERSERK.who[c].longer?'this Ability lasts '+BERSERK.who[c].longer+' times as long'+(BERSERK.who[c].pvp?' (not in Warzone)':'')+', ':'')+'and her ultimate is '+ult+', until she falls or the stage ends'+(BERSERK.who[c].pvp?' ('+BERSERK.len+' seconds in Warzone)':'')+'.'+(BERSERK.who[c].pvp?'':' Not in Warzone.');
+const bzOf=p=>p&&BERSERK.who[p.char]||null,bzLong=p=>p&&p.bzk&&!G.pvp&&bzOf(p)&&bzOf(p).longer||1,bzUltOf=c=>c&&BERSERK.who[c]?BERSERK.who[c].ult:null,bzCol=(p,c)=>p&&p.bzk&&bzOf(p)&&bzOf(p).hue.own||c,bzHex=(p,c)=>{const o=bzCol(p,'');return o?'rgb('+o+')':c};
 /* p.bzk: 1 berserk, 2 berserk with the other life used up, 0 not. p.bzu: the big ultimate is running (the others see it by this) */
 function bzRise(p){const B=bzOf(p);if(p.bzk!==1||p.summon||!B||!B.life)return false;p.bzk=2;p.hp=p.s.maxHp;p.inv=Math.max(p.inv||0,BERSERK.rise);p.stunT=p.webT=p.tiedT=0;p.bldT=p.weakT=0;p.healFx=1;
   G.fx.push({k:'ring',x:p.x,y:p.y-24,r:16,to:130,t:.6,m:.6,c:B.hue.say});burst(p.x,p.y-24,B.hue.say,18,180);text(p.x,p.y-92,'ANOTHER LIFE',B.hue.say,true);sfxBy(p,'revive_done');const me=G.p;G.p=p;if(!p.ai)addLog('Berserk gives you another life.');G.p=me;return true}
@@ -3206,7 +3206,7 @@ function doAbility(){const p=G.p;if(arrowNext(p))return;const ab=abilityOf(p);if
   if((p.abilT||0)>0){addLog(ab.n+' ready in '+Math.ceil(p.abilT)+' seconds.');return}
   {const no=kitCant(p,ab);if(no){text(p.x,p.y-70,no,'#ffb080');return}}
   if(ab.fx==='blood'&&!kitPals(p,KITNUM['Plague Doctor'].blood.r).some(q=>q.hp<q.s.maxHp-.5)){text(p.x,p.y-70,'Nobody is hurt','#c8f0a0');return}
-  const a={fx:ab.fx,aim:ab.aim,t:ab.dur||ABILITY_ARMED,armed:0,x:p.x,y:p.y};if(p.fz>0)a.z=p.fz;
+  const a={fx:ab.fx,aim:ab.aim,t:ab.fx==='gas'?ab.dur*bzLong(p):ab.dur||ABILITY_ARMED,armed:0,x:p.x,y:p.y};if(p.fz>0)a.z=p.fz;
   if(ab.aim==='foe'||ab.aim==='grab'){const e=ab.aim==='foe'?markTarget(p,ab):grabTarget(p,ab);if(!e){text(p.x,p.y-70,ab.aim==='grab'?'Nothing to grab':'No target in range','#ffb080');return}abilFoe.set(p,e);a.x=e.x;a.y=e.y}
   else if(ab.aim==='ally'){const q=hurtAlly(p,ab);a.pid=q.id||0;a.x=q.x;a.y=q.y}
   else if(ab.aim==='spot')Object.assign(a,clampRange(p,abilAim(p),ab.range));
@@ -3308,7 +3308,7 @@ const ABILITY_FIRE={
  truck(p,ab,c,d){abilityEnd(p);blast(p.x+Math.cos(p.face)*60,p.y+Math.sin(p.face)*40,ab.r*.8,d*.4,300,.6);G.fx.push({k:'hose',x:p.x,y:p.y,a:p.face,t:.5,m:.5});fxAt(p.x,p.y,'110,200,255',18);shake(4)},
  bat(p,ab,c,d){abilityEnd(p);blast(p.x,p.y,ab.r,d*.5,200,KITNUM['Shadow Monarch'].burst.stun);fxAt(p.x,p.y,ab.col,26);shake(5)},
  meteor(p,ab,c,d){const C=SIG.Pyromancer.meteor,n=clamp(C.base+Math.floor((p.lvl||1)/2),C.base,C.max);p.meteor={x:+c.x.toFixed(1),y:+c.y.toFixed(1),r:ab.r,left:n,n,tick:0,falls:[],d:+(d*C.k).toFixed(1)};text(c.x,c.y-90,'METEOR STORM','#ffb070',true);sfx('boom')},
- voidfield(p,ab,c,d){if(p.char==='Void Empress')bzCount(p);const S0=SIG['Void Empress'].field,hold=G.pvp?KITNUM.all.hold.max/* Warzone: no longer than any other hold, and as many blows as fit in */:S0.hold,S={...S0,hold},n=Math.round(clamp(p.lvl||1,VOID_HITS[0],VOID_HITS[1])*hold/S0.hold),caught=[];
+ voidfield(p,ab,c,d){if(p.char==='Void Empress')bzCount(p);const S0=SIG['Void Empress'].field,hold=G.pvp?KITNUM.all.hold.max/* Warzone: no longer than any other hold, and as many blows as fit in */:S0.hold*bzLong(p),S={...S0,hold},n=Math.round(clamp(p.lvl||1,VOID_HITS[0],VOID_HITS[1])*hold/S0.hold),caught=[];
    for(const e of G.enemies){if(!foeAlive(e)||Math.hypot(e.x-c.x,e.y-c.y)>ab.r+(e.r||14))continue;e.voidT=Math.max(e.voidT||0,e.kind==='boss'?S.hold/2:S.hold);e.wind=0;e.castT=0;caught.push(e)}
    VOID_CAUGHT.set(p,caught);p.voidF={x:+c.x.toFixed(1),y:+c.y.toFixed(1),r:ab.r,t:S.hold,m:S.hold,gap:+(S.hold/n).toFixed(3),tick:0,left:n,d:+(basicHit(p)*plus(S.hit)).toFixed(1)};
    G.fx.push({k:'voidfield',x:c.x,y:c.y,r:ab.r,t:S.hold,m:S.hold,c:bzOwn(p,'Void Empress')});text(c.x,c.y-90,caught.length?'VOID FIELD':'Nothing caught','#d8b8ff',true);shake(5);sfx('boom')},

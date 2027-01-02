@@ -5,7 +5,7 @@
    sound. A button plays one move, with its sounds. If the model does not come, the picture stays. */
 /* anim: whether the change into berserk and back is shown; off, the new look is there at once (also in Settings) */
 const SMOOTH_BODIES={on:store.get('dayrim-smooth')!=='off',anim:store.get('dayrim-smooth-anim')!=='off',who:{Patriot:'falcon-ex','Mirror Jester':'mirror-jester',Ranger:'june-ranger','Toxin Alchemist':'ivy','Void Empress':'selene'},
-  /* these two are common enemies too, and there they keep their block bodies (owner 2027-01-02) */play:new Set(['Toxin Alchemist','Void Empress'])};
+  /* these two are common enemies too: as enemies they have the small one of their two models, because several may stand there at once (owner 2027-01-02) */many:new Set(['Toxin Alchemist','Void Empress'])};
 const smHave=()=>!!SMOOTH_ART.model,smId=n=>SMOOTH_BODIES.on&&smHave()&&!SM.bad&&Object.hasOwn(SMOOTH_BODIES.who,n)?SMOOTH_BODIES.who[n]:null;
 /* wait: how long a hero is looked at before the model is fetched, so running down the list of names loads nothing */
 const SM={S:null,box:null,pic:null,id:null,at:0,last:0,open:false,turn:0,loud:false,snd:null,more:false,on:null,zerk:false,bad:false,seen:0,wait:.25};
@@ -86,10 +86,10 @@ const SMM={mod:null,get:false,paint:null,bad:false,at:new Map(),foes:new WeakMap
   /* and where a hero's own take another time */tails:{'Toxin Alchemist':{ability:[.3,2.1],ultimate:[.7,1.8]},'Void Empress':{ability:[.2,1.6],ultimate:[.7,1.5]}}};
 /* what kind of blow somebody else's weapon gives */
 const SM_KIND={swing:'swing',guardsword:'swing',punch:'swing',heavy:'heavy',bash:'heavy',shoot:'point',bow:'point',thrust:'point',throw:'cast',cast:'cast'};
-/* the smooth body of this character in a match, or null: off, no files, or not one of them. foe: it is an enemy or one's picture, not a player */
-function smMatch(n,foe){if(!SMOOTH_BODIES.on||foe&&SMOOTH_BODIES.play.has(n)||!SMOOTH_ART.match||!Object.hasOwn(SMOOTH_BODIES.who,n))return null;const id=SMOOTH_BODIES.who[n];if(!SMOOTH_ART.match[id])return null;
+/* the smooth body of this character in a match, or null: off, no files, or not one of them */
+function smMatch(n){if(!SMOOTH_BODIES.on||!SMOOTH_ART.match||!Object.hasOwn(SMOOTH_BODIES.who,n))return null;const id=SMOOTH_BODIES.who[n];if(!SMOOTH_ART.match[id])return null;
   const mod=FX3.mod;if(mod&&SMM.mod!==mod){SMM.mod=mod;mod.smoothBodies({match:SMOOTH_ART.match,bytes:f=>fetch(SMOOTH_ART.model[f]).then(r=>{if(!r.ok)throw new Error(f+': '+r.status);return r.arrayBuffer()})})}return id}
-const smRec=(n,o)=>{const id=smMatch(n,!o.stats);return id?{id,now:o.stats?smNow(o):smFoeNow(o)}:undefined};
+const smFew=n=>SMOOTH_BODIES.many.has(n),smRec=(n,o)=>{const id=smMatch(n);return id?o.stats?{id,now:smNow(o)}:{id,now:smFoeNow(o),small:smFew(n)}:undefined};
 /* how much higher a name stands over somebody taller than the old bodies: Pixie's hat */
 const smTall=p=>{const id=smMatch(p.char),h=id&&!batForm(p)&&!wolfForm(p)?SMOOTH_ART.match[id].top*40-69:0;return h>8?h+(vxOn()?0:16):Math.max(0,h)};
 /* the smooth hero this player shows now: what the older effects drew for bigger bodies is left out or drawn at the hand (owner 2026-12-31: "there is whitish block whenever she attack") */
@@ -97,7 +97,7 @@ const smHero=p=>!!p&&!!smMatch(p.char)&&!batForm(p)&&!wolfForm(p),SM_SHOT_Z=8,/*
 /* an old effect that would stand in front of one: the flash of a gun at a fist or a bow, and the ice round Pixie as she throws her mirror */
 const smHides=f=>(f.k==='muz'||f.k==='kit'&&f.p==='ice'&&f.r===34)&&(G.players||[]).some(p=>smHero(p)&&(f.k==='kit'?p.char==='Mirror Jester'&&Math.hypot(p.x-f.x,p.y-f.y)<60:Math.hypot(p.x+Math.cos(f.a)*30-f.x,p.y-24+Math.sin(f.a)*30-f.y)<16));
 /* beaten: over on the back. k: how far */
-const smLies=(n,k)=>{const id=smMatch(n,true);return id?{id,now:{stunned:true,hold:'own',lies:k}}:undefined};
+const smLies=(n,k)=>{const id=smMatch(n);return id?{id,small:smFew(n),now:{stunned:true,hold:'own',lies:k}}:undefined};
 /* how far a blow is, in the body's terms (it lands at SMM.land): L is where in the attack the rules land it. The wind-up is the coiled start of the same blow */
 const smBlow=(q,L)=>q<L?Math.max(.055,q/L*SMM.land):SMM.land+(q-L)/(1-L)*.48;
 /* what a player's hero does now. p: the real player, never a copy made for drawing */
@@ -235,7 +235,7 @@ function smJoy(p,s,o){const t=s.t,V=G.pvp,S=G.swarm,w=smWords(p.char),won={bd:G.
   if(s.tail&&s.tail.joy&&(busy||t>=s.tail.end))s.tail=null}
 const smWords=n=>(SMOOTH_ART.match[SMOOTH_BODIES.who[n]]||{}).words||{};
 /* two minutes without a key (pov.js): which of the body's own waiting acts stands in for this one, and how long it takes. null: the block body's act, or the walk-about, which is the same for both */
-function smWaits(p,id,acts){const k=acts.indexOf(id),hero=id!=='walk'&&k>=0&&!SMM.bad&&smMatch(p.char);if(!hero||!SMM.mod||!SMM.mod.needSmooth(hero))return null;const w='wait'+(k||''),clip=smWords(p.char)[w],m=clip&&SMOOTH_ART.match[hero].moves[clip];return m?{w,clip,T:m.seconds,own:!SMOOTH_BODIES.play.has(p.char)/* Selene's Stars and Pirouette only share their names with June's and Pixie's: no small things are drawn for them */}:null}
+function smWaits(p,id,acts){const k=acts.indexOf(id),hero=id!=='walk'&&k>=0&&!SMM.bad&&smMatch(p.char);if(!hero||!SMM.mod||!SMM.mod.needSmooth(hero))return null;const w='wait'+(k||''),clip=smWords(p.char)[w],m=clip&&SMOOTH_ART.match[hero].moves[clip];return m?{w,clip,T:m.seconds,own:!SMOOTH_BODIES.many.has(p.char)/* Selene's Stars and Pirouette only share their names with June's and Pixie's: no small things are drawn for them */}:null}
 /* the small things of a waiting act, in metres from where the hero stands: put(ahead, to its left, up, size, colour). Close by in voxel June's butterfly is part of her model */
 function smWaitBits(clip,t,put,fly){const u=(a,b)=>clamp((t-a)/(b-a),0,1),star=(x,y,z,s,c)=>{put(x,y,z,s,c);put(x,y,z,[s*.4,s*.4,s*2],c);put(x,y,z,[s*.4,s*2,s*.4],c)};
   if(clip==='Stars'){for(let i=0;i<5;i++){const [y,z,x]=[[-.72,2.32,.75],[-.36,2.52,.6],[.02,2.42,.7],[.34,2.58,.55],[.68,2.36,.7]][i],k=u(1.95+i*.32,2.13+i*.32)*(1-u(4.5,4.9))*(i===3&&t>3.62?0:1);if(k>0)star(x,y,z,.1*k,0xfff6c8)}if(t>3.62&&t<4.35){const k=u(3.62,4.35);for(let i=0;i<5;i++)put(.55-.4*k,.34+1.7*k-i*.07,2.58-1.05*k+i*.045,.08*(1-i/6)*(1-k*.6),0xfff6c8)}}
@@ -254,11 +254,11 @@ function smFoeNow(e){if(e.line)return{hold:'own'};const s=vxFoeMind(e),W=vxFoeAr
   if(s.act==='cast')Object.assign(o,{move:'cast',turn:s.n,at:s.u});else if(s.act==='wind')Object.assign(o,{move:'wind',turn:s.n,at:s.u});else if(s.act==='hit')Object.assign(o,{move:k,turn:s.n,at:s.u});return o}
 /* ---- Classic 2D and Pixel 3D ---- */
 /* whether the flat pictures of this character are the smooth body's now */
-function smFlatOn(n,foe){const id=!vxOn()&&!SMM.bad&&smMatch(n,foe);if(!id)return false;
+function smFlatOn(n){const id=!vxOn()&&!SMM.bad&&smMatch(n);if(!id)return false;
   if(!FX3.mod){if(!SMM.get){SMM.get=true;import(new URL(THREE_WORLD_URL,document.baseURI).href).then(m=>{if(!FX3.mod)FX3.mod=m},e=>{SMM.bad=true;console.warn('Smooth bodies unavailable',e)})}return false}
   return SMM.mod.needSmooth(id)}
 /* true: drawn. a may be a copy that is lifted, sat down or turned (drawPlayer): it says where, the player it belongs to says what */
-function smFlat(name,a,alpha,size,mo){if(W3.skip||!G||!smFlatOn(name,!a.stats))return false;const p=a.stats?G.players.find(q=>(q.id||1)===(a.id||1))||a:a,face=a.stats&&riding(p)?rideAng(p):mo&&mo.face!==undefined?mo.face:a.stats?a.face:a.ang||0;let id=SMM.foes.get(p);if(!a.stats&&!id)SMM.foes.set(p,id='e'+ ++SMM.n);
+function smFlat(name,a,alpha,size,mo){if(W3.skip||!G||!smFlatOn(name))return false;const p=a.stats?G.players.find(q=>(q.id||1)===(a.id||1))||a:a,face=a.stats&&riding(p)?rideAng(p):mo&&mo.face!==undefined?mo.face:a.stats?a.face:a.ang||0;let id=SMM.foes.get(p);if(!a.stats&&!id)SMM.foes.set(p,id='e'+ ++SMM.n);
   const sm=smRec(name,p);if(a!==p&&a.stats)sm.now.moving=!!a.moving;const lad=a.stats&&sm.now.climb!==undefined;/* on a ladder he looks at it */return smPaint(a.stats?'p'+(a.id||1):id,sm,a,name,lad?-Math.PI/2:face||0,alpha,size,mo)}
 /* the picture of one body now, each on a canvas of its own. With more than two of them about, all but your own hero are painted again only every second frame: where they stand is still new each frame */
 function smPicture(key,h,cut){const t=G.t,B0=SMM.mod.SMOOTH_BOX;let c=SMM.cards.get(key);if(!c){for(const [k,o] of SMM.cards)if(!(t-o.t<5&&t>=o.t))SMM.cards.delete(k);SMM.cards.set(key,c={cv:null,cvs:new Map(),t:-9,odd:false,B:null})}
@@ -272,7 +272,7 @@ function smPaint(key,sm,a,name,face,alpha,size=1,mo,card){try{if(!SMM.paint)SMM.
     ctx.save();ctx.imageSmoothingEnabled=true;if(!solid)ctx.globalAlpha*=alpha;ctx.drawImage(cv,0,0,cv.width,H*SMM.px,x,y,B.w,H);ctx.restore();return true}
   catch(e){SMM.bad=true;console.warn('Smooth bodies off in the flat pictures',e);return false}}
 /* beaten, in the flat pictures: over on the back, fading. In Pixel 3D the ground would cover it, so there it is a card as well, which cannot fade and goes a little sooner */
-function smKo(f){if(!smFlatOn(f.name,true))return false;const k=clamp(f.t/f.m,0,1);let id=SMM.foes.get(f);if(!id)SMM.foes.set(f,id='k'+ ++SMM.n);if(W3.d3&&k<.2)return true;return smPaint(id,smLies(f.name,clamp((1-k)/.36,0,1)),{x:f.x,y:f.y,stats:0},f.name,f.a===undefined?0:f.a,Math.min(.98,k*2),1,undefined,W3.d3)}
+function smKo(f){if(!smFlatOn(f.name))return false;const k=clamp(f.t/f.m,0,1);let id=SMM.foes.get(f);if(!id)SMM.foes.set(f,id='k'+ ++SMM.n);if(W3.d3&&k<.2)return true;return smPaint(id,smLies(f.name,clamp((1-k)/.36,0,1)),{x:f.x,y:f.y,stats:0},f.name,f.a===undefined?0:f.a,Math.min(.98,k*2),1,undefined,W3.d3)}
 /* ---- the round face (owner 2026-12-31: "make it the current live face of the current player") ----
    Yours, at the top left in the game and in the character menu: the head of the new body, painted SM_FC.fps times a second. It breathes, blinks, flinches, talks and has Berserk's bandana and loose hair.
    On Low graphics, for somebody who asked for less motion, and until the body is there, it is the finished picture of the hero selection. Party members have that one too */
