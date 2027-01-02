@@ -1881,7 +1881,7 @@ const KIT_LOOK={
 function kitNear(x,y,r,n){return G.enemies.filter(e=>foeAlive(e)&&Math.hypot(e.x-x,e.y-y)<=r+(e.r||14)).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)).slice(0,n)}
 function kitFire(p,slot,c,foe){const L=KIT_LOOK[slot==='f'&&p.cop||p.char];if(!L||!L[slot])return;const ab=abilityOf(p),col=slot==='u'?ultOf(p)[1]:bzCol(p,(ab&&ab.col)||'255,220,150'),by=p.id||1,m=slot==='u'?.9:.6,
     at=foe&&foeAlive(foe)?{x:foe.x,y:foe.y}:c&&c.x!==undefined&&c.aim!=='self'?{x:c.x,y:c.y}:{x:p.x,y:p.y},R=v=>Math.round(v),push=o=>G.fx.push(Object.assign({k:'kit',t:m,m,c:col,by},o));
-  for(const [pc,r,w] of L[slot]){const o=w==='a'?at:p;
+  for(const [pc,r,w] of L[slot]){if(slot==='u'&&pc!=='ring'&&p.ult&&(bzUltOf(p.ult.bz)||{}).floor)continue;/* Blue Hour has flames of its own, and the pillar stood on her */const o=w==='a'?at:p;
     if(w==='e'){for(const e of p.fz>0&&slot!=='u'?[]:kitNear(p.x,p.y,slot==='u'?ULT_RADIUS*.5:220,6))push({p:pc,x:R(e.x),y:R(e.y),r})}
     else if(w==='c'){const E=p.fz>0&&slot!=='u'?[]:kitNear(p.x,p.y,r,5);if(E.length)push({p:'chain',pts:[[R(p.x),R(p.y)],...E.map(e=>[R(e.x),R(e.y)])]})}
     else if(w==='6'){for(let i=0;i<6;i++){const a=i*TAU/6;push({p:pc,x:R(p.x+Math.cos(a)*140),y:R(p.y+Math.sin(a)*140),r})}}
@@ -2244,7 +2244,7 @@ function palHeal(p,q,share){const h=Math.min(q.s.maxHp-q.hp,q.s.maxHp*share/100)
 const KIT_ILLS=['stunT','webT','grabT','possT','blindT','hushT','slowT','toxin','toxinTick','toxicLoad','loadMark','weakT'];
 function cleanse(q){let n=0;for(const k of KIT_ILLS)if(q[k]>0&&!(k==='stunT'&&(q.ashT>0||perkOn(q,'FrostGlobe')))){q[k]=0;n++}if(q.dz)q.dz=0;if(q.zz)q.zz=0;if(q.gasT>0)q.gasT=0;if(q.bldT>0)q.bldT=0;if(G.pvp){const e=pvpFoe(q);for(const k of ['stunT','frozenT','airT','voidT','slowT','blazeT','blazeD','psnT','psnD','bldT','bldD'])if(e[k]>0){e[k]=0;n++}}return n}
 /* a fire of so many seconds (as the Pyromancer's, ignite) and a poison that bites once a second. Neither adds up, and a stronger poison of somebody else stays */
-function burnFor(e,p,d,t){if(!foeAlive(e))return;const B=SIG.Pyromancer.blaze;if(!(e.blazeT>0))e.blazeD=0;e.blazeT=Math.max(e.blazeT||0,t);e.blazeBy=p.id||1;e.blazeD=+Math.max(e.blazeD||0,d*B.k).toFixed(2)}
+function burnFor(e,p,d,t){if(!foeAlive(e))return;const B=SIG.Pyromancer.blaze;if(!(e.blazeT>0))e.blazeD=0;e.blazeT=Math.max(e.blazeT||0,t);e.blazeBy=p.id||1;e.blazeB=fireBlue(p);e.blazeD=+Math.max(e.blazeD||0,d*B.k).toFixed(2)}
 function poisonFor(e,p,d,K){if(!foeAlive(e))return;const id=p.id||1;if(e.psnT>0&&e.psnBy!==id&&e.psnD*e.psnT>d*K.k*K.t)return;if(!(e.psnT>0)||e.psnBy!==id)e.psnD=0;e.psnT=Math.max(e.psnBy===id&&e.psnT||0,K.t);e.psnBy=id;e.psnD=+Math.max(e.psnD||0,d*K.k).toFixed(2)}
 /* everybody within r of a place, once */
 function ringHit(p,x,y,r,d,kb,each){for(const e of G.enemies.slice())if(foeAlive(e)&&!e.buried&&Math.hypot(e.x-x,e.y-y)<=r+(e.r||14)){hitEnemy(e,d,Math.atan2(e.y-y,e.x-x),kb,true);if(each&&!e.dead)each(e)}beastArea(q=>Math.hypot(q.x-x,q.y-y)<=r*.8);fenceArea(q=>Math.hypot(q.x-x,q.y-y)<=r*.8,{x,y})}
@@ -2659,23 +2659,26 @@ function forgeCharge(p,tier,k){const t=Math.max(1,tier||1),b=basicHit(p);
    Quick attack: blue Flame Wave (a cone of fire), green Fire Wall (the wave leaves three patches of burning ground),
    red Flame Pillar (erupts at your aim, stuns and leaves burning ground). Meteor Storm (ability) rains 6 meteors, plus
    one per two player levels (up to 12), on the aimed area (the first on the spot itself); each falls after a warning shadow, blasts and burns the ground. */
-let BLAZE_TICK=false;
-function ignite(e,p,d){if(BLAZE_TICK||!foeAlive(e))return;const B=SIG.Pyromancer.blaze;if(!(e.blazeT>0))e.blazeD=0;e.blazeT=B.t;e.blazeBy=p.id||1;e.blazeD=+Math.max(e.blazeD||0,d*B.k).toFixed(2)}
+/* Her fire is blue while she is berserk (bl:1 on shots, burning ground and effects, blazeB on an enemy) and stays so until it is out. Only hers: a fire somebody else made is orange (owner 2027-01-02).
+   FIRE_NOW: the burning ground or the storm that is biting just now, which decides instead of how she is by then. To look at only, no number hangs on it */
+let BLAZE_TICK=false,FIRE_NOW=null;
+const fireBlue=p=>{const s=FIRE_NOW||SHOT_NOW;return(s?s.bl:p&&p.char==='Pyromancer'&&p.bzk)?1:undefined},byFire=(h,fn)=>{const was=FIRE_NOW;FIRE_NOW=h;try{fn()}finally{FIRE_NOW=was}};
+function ignite(e,p,d){if(BLAZE_TICK||!foeAlive(e))return;const B=SIG.Pyromancer.blaze;if(!(e.blazeT>0))e.blazeD=0;e.blazeT=B.t;e.blazeBy=p.id||1;e.blazeB=fireBlue(p);e.blazeD=+Math.max(e.blazeD||0,d*B.k).toFixed(2)}
 function blazeStep(p,dt){const B=SIG.Pyromancer.blaze,id=p.id||1;
   for(const e of G.enemies.slice()){if(!(e.blazeT>0)||e.blazeBy!==id)continue;if(!foeAlive(e)){e.blazeT=0;continue}e.blazeT-=dt;e.blazeTk=(e.blazeTk||0)-dt;
     if(e.blazeTk<=0){e.blazeTk=B.tick;BLAZE_TICK=true;try{hitEnemy(e,e.blazeD,0,0,true)}finally{BLAZE_TICK=false}}}}
-const fireGround=(p,x,y,r,t,dps)=>G.hazards.push({x:+x.toFixed(1),y:+y.toFixed(1),r,t,dps:+dps.toFixed(2),from:'p',pid:p.id,col:'255,120,40',fire:1});
+const fireGround=(p,x,y,r,t,dps)=>G.hazards.push({x:+x.toFixed(1),y:+y.toFixed(1),r,t,dps:+dps.toFixed(2),from:'p',pid:p.id,col:fireBlue(p)?BERSERK.who.Pyromancer.hue.own:'255,120,40',fire:1,bl:fireBlue(p)});
 function flameWave(p,k,wall){const W=SIG.Pyromancer.wave,a=p.face,dmg=basicHit(p)*W.mul*k;
   for(const e of G.enemies.slice()){if(!foeAlive(e))continue;const d=dist(e,p);if(d>W.r+(e.r||14)||angGap(Math.atan2(e.y-p.y,e.x-p.x),a)>W.arc)continue;hitEnemy(e,dmg,a,140,true)}
   if(wall){const L=SIG.Pyromancer.wall;for(let i=1;i<=L.n;i++){const r=W.r*i/(L.n+.4);fireGround(p,p.x+Math.cos(a)*r,p.y+Math.sin(a)*r,L.r,L.t,basicHit(p)*L.dps*k)}}
-  G.fx.push({k:'flamewave',x:p.x,y:p.y,a,r:W.r,arc:W.arc,wall:wall?1:0,t:.5,m:.5});p.castT=.3;text(p.x,p.y-92,wall?'FIRE WALL':'FLAME WAVE','#ffb070',true);sfx('boom');shake(wall?4:3)}
+  G.fx.push({k:'flamewave',x:p.x,y:p.y,a,r:W.r,arc:W.arc,wall:wall?1:0,bl:fireBlue(p),t:.5,m:.5});p.castT=.3;text(p.x,p.y-92,wall?'FIRE WALL':'FLAME WAVE',bzHex(p,'#ffb070'),true);sfx('boom');shake(wall?4:3)}
 function flamePillar(p,k){const P=SIG.Pyromancer.pillar,to=clampRange(p,abilAim(p),P.range),dmg=basicHit(p)*P.mul*k;
   for(const e of G.enemies.slice()){if(!foeAlive(e)||Math.hypot(e.x-to.x,e.y-to.y)>P.r+(e.r||14))continue;hitEnemy(e,dmg,Math.atan2(e.y-to.y,e.x-to.x),60,true);if(!e.dead)stunFor(e,P.stun)}
-  fireGround(p,to.x,to.y,P.r*.8,3,basicHit(p)*.3*k);G.fx.push({k:'flamepillar',x:to.x,y:to.y,r:P.r,t:1.2,m:1.2});p.castT=.45;text(p.x,p.y-92,'FLAME PILLAR','#ff7a4a',true);sfx('boom');shake(6)}
+  fireGround(p,to.x,to.y,P.r*.8,3,basicHit(p)*.3*k);G.fx.push({k:'flamepillar',x:to.x,y:to.y,r:P.r,bl:fireBlue(p),t:1.2,m:1.2});p.castT=.45;text(p.x,p.y-92,'FLAME PILLAR',bzHex(p,'#ff7a4a'),true);sfx('boom');shake(6)}
 function pyroCharge(p,tier,k){const t=Math.max(1,tier||1);if(t>=3)flamePillar(p,k);else flameWave(p,k,t===2)}
 function meteorStep(p,dt){const M=p.meteor,C=SIG.Pyromancer.meteor;M.tick-=dt;
-  if(M.left>0&&M.tick<=0){M.tick=C.gap;const first=!M.falls.length&&M.left===M.n;M.left--;const a=Math.random()*TAU,r=first?0:Math.sqrt(Math.random())*M.r,x=M.x+Math.cos(a)*r,y=M.y+Math.sin(a)*r*.8;M.falls.push({x:+x.toFixed(1),y:+y.toFixed(1),t:C.fall});G.fx.push({k:'meteor',x,y,r:C.blast,t:C.fall,m:C.fall})}
-  for(const f of M.falls){f.t-=dt;if(f.t>0)continue;blast(f.x,f.y,C.blast,M.d,140,0);for(const e of kitNear(f.x,f.y,C.blast,8))throwFoe(e,.5);fireGround(p,f.x,f.y,C.ground.r,C.ground.t,M.d*C.ground.dps*10);G.fx.push({k:'meteorhit',x:f.x,y:f.y,r:C.blast,t:.45,m:.45});shake(3);sfx('boom')}
+  if(M.left>0&&M.tick<=0){M.tick=M.gap||C.gap;const first=!M.falls.length&&M.left===M.n;M.left--;const a=Math.random()*TAU,r=first?0:Math.sqrt(Math.random())*M.r,x=M.x+Math.cos(a)*r,y=M.y+Math.sin(a)*r*.8;M.falls.push({x:+x.toFixed(1),y:+y.toFixed(1),t:C.fall});G.fx.push({k:'meteor',x,y,r:C.blast,bl:M.bl,t:C.fall,m:C.fall})}
+  byFire(M,()=>{for(const f of M.falls){f.t-=dt;if(f.t>0)continue;blast(f.x,f.y,C.blast,M.d,140,0);for(const e of kitNear(f.x,f.y,C.blast,8))throwFoe(e,.5);fireGround(p,f.x,f.y,C.ground.r,C.ground.t,M.d*C.ground.dps*10);G.fx.push({k:'meteorhit',x:f.x,y:f.y,r:C.blast,bl:M.bl,t:.45,m:.45});shake(3);sfx('boom')}});
   M.falls=M.falls.filter(f=>f.t>0);if(M.left<=0&&!M.falls.length)p.meteor=null}
 
 const plus=n=>1+.5*(n||0),STEAL_STEP=.1,VOID_HITS=[3,12];
@@ -2790,7 +2793,7 @@ function goldRelease(p,c,tier,gold,R){if(gold&&staffUser(p)){text(p.x,p.y-108,'G
 /* the gold staff: a burning blast where the crosshair is (within range), enemies set ablaze and the ground left burning */
 function staffNova(p,k){const to=clampRange(p,abilAim(p),p.pov?STAFF.povRange:STAFF.range),dmg=basicHit(p)*STAFF.nova*k;
   for(const e of G.enemies.slice()){if(!foeAlive(e)||Math.hypot(e.x-to.x,e.y-to.y)>STAFF.r+(e.r||14))continue;hitEnemy(e,dmg,Math.atan2(e.y-to.y,e.x-to.x),120,true);if(!e.dead)ignite(e,p,dmg)}
-  fireGround(p,to.x,to.y,STAFF.r*.85,STAFF.burnT,basicHit(p)*STAFF.burn*k);G.fx.push({k:'flamepillar',x:Math.round(to.x),y:Math.round(to.y),r:STAFF.r,t:1.2,m:1.2,gold:1});
+  fireGround(p,to.x,to.y,STAFF.r*.85,STAFF.burnT,basicHit(p)*STAFF.burn*k);G.fx.push({k:'flamepillar',x:Math.round(to.x),y:Math.round(to.y),r:STAFF.r,bl:fireBlue(p),t:1.2,m:1.2,gold:1});
   p.castT=.45;text(p.x,p.y-92,'STAFF NOVA','#ffd040',true);sfx('boom');shake(6)}
 function goldDashStep(p,dt){const t=Math.min(dt,p.goldDash);p.goldDash-=dt;move(p,Math.cos(p.goldA)*GOLD.dashV*t,Math.sin(p.goldA)*GOLD.dashV*t);p.inv=Math.max(p.inv||0,.05)}
 /* the lock: once per enemy per gold release, one time in ten, for an enemy still standing */
@@ -2937,7 +2940,7 @@ function killNpc(c,a,byPlayer){
 function addDecal(x,y,r,pool,col){const d=G.decals||(G.decals=[]);d.push({x,y,r,pool,col,seed:Math.random()*99|0});if(d.length>GORE.cap)d.shift()}
 /* whether somebody stands in it: a round one, or a fan (fan: so far to each side of a) */
 const inPool=(h,o)=>{const d=dist(o,h);return d<h.r+(o.r||0)&&(!h.fan||d<40+(o.r||0)||angGap(Math.atan2(o.y-h.y,o.x-h.x),h.a)<=h.fan+Math.atan2(o.r||0,d))};
-function tickHazards(dt){(G.hazards||[]).forEach(h=>{if((h.kind||h.k)==='corruption')return;h.t-=dt;if(h.spore)return;h.tk=(h.tk||0)-dt;if(h.tk<=0){h.tk=.45;if(h.from==='e'){for(const q of G.players){G.p=q;if(dist(q,h)<h.r+q.r&&!(q.lz>6))hurtPlayer(h.dps)}}else{G.p=ownerOf(h);for(const e of G.enemies.slice())if(!e.dead&&inPool(h,e))hitEnemy(e,h.dps,0,0)}if(!h.fan/* an ultimate spares people */)for(const c of G.npcs)if(!c.dead&&dist(c,h)<h.r)hitNpc(c,h.dps,rnd(TAU),h.from!=='e')}});if(G.hazards)G.hazards=G.hazards.filter(h=>(h.kind||h.k)==='corruption'||h.t>0)}
+function tickHazards(dt){(G.hazards||[]).forEach(h=>{if((h.kind||h.k)==='corruption')return;h.t-=dt;if(h.spore)return;h.tk=(h.tk||0)-dt;if(h.tk<=0){h.tk=.45;if(h.from==='e'){for(const q of G.players){G.p=q;if(dist(q,h)<h.r+q.r&&!(q.lz>6))hurtPlayer(h.dps)}}else{G.p=ownerOf(h);byFire(h.fire?h:null,()=>{for(const e of G.enemies.slice())if(!e.dead&&inPool(h,e))hitEnemy(e,h.dps,0,0)})}if(!h.fan/* an ultimate spares people */)for(const c of G.npcs)if(!c.dead&&dist(c,h)<h.r)hitNpc(c,h.dps,rnd(TAU),h.from!=='e')}});if(G.hazards)G.hazards=G.hazards.filter(h=>(h.kind||h.k)==='corruption'||h.t>0)}
 /* ---------- Asset-driven villains: Necromancer, Void Empress, Toxin Alchemist ---------- */
 const KIT_OF={Necromancer:'necro','Void Empress':'void','Toxin Alchemist':'toxic'};
 const WS=.62; // world units per sprite pixel: makes them about 104 tall
@@ -2970,7 +2973,9 @@ const BERSERK={every:KITNUM.Ranger.berserk,/* the other life: up at once with al
   'Mirror Jester':{haste:2,speed:2,life:1,pvp:1,hue:{feet:'246,242,255',dark:'12,9,17',light:'#e8e2ff',say:'#f6f2ff',ring:'#f6f2ff',own:'246,242,255',core:'12,9,17'},ult:{hits:[1.8,2.15,2.5],len:3,style:['Shattered dimension','232,226,255','shard','mirror']}},
   /* Ivy and Selene (owner 2027-01-02). fan: it goes ahead of her only, so far to each side; lies: and its poison stays on the ground so long, as strong as a pool of her red attack */
   'Toxin Alchemist':{haste:2,speed:2,life:1,pvp:1,longer:1.5,hue:{feet:'107,255,46',dark:'138,74,24',light:'#7dff46',say:'#a8ff6a',ring:'#8a4a18',own:'107,255,46',core:'138,74,24'},ult:{hits:[1.5,2.4,3.3],len:3.6,fan:70*Math.PI/180,lies:4,style:['Toxic Tide','107,255,46','bloom','flask']}},
-  'Void Empress':{haste:2,speed:1,life:1,pvp:1,longer:1.5,hue:{feet:'160,75,255',dark:'43,15,102',light:'#a860ff',say:'#c79bff',ring:'#2b0f66',own:'160,75,255',core:'43,15,102'},ult:{hits:[3.1,3.3,3.5],len:3.6,opens:1.12,style:['Sudden Death','160,75,255','orbit','crown']}}}};
+  'Void Empress':{haste:2,speed:1,life:1,pvp:1,longer:1.5,hue:{feet:'160,75,255',dark:'43,15,102',light:'#a860ff',say:'#c79bff',ring:'#2b0f66',own:'160,75,255',core:'43,15,102'},ult:{hits:[3.1,3.3,3.5],len:3.6,opens:1.12,style:['Sudden Death','160,75,255','orbit','crown']}},
+  /* Ember (owner 2027-01-02). stones: her Meteor Storm drops so many times as many, in the same time. Her ultimate strikes once, with all three strikes in it (whole), and lights the ground first (floor) */
+  Pyromancer:{haste:2,speed:1,life:1,stones:1.5,hue:{feet:'63,159,255',dark:'223,244,255',light:'#3f9dff',say:'#7fd2ff',ring:'#1746d8',own:'63,159,255',core:'223,244,255'},ult:{hits:[2.5],whole:3,len:2.8,floor:'bluehour',lasts:4.9,style:['Blue Hour','63,159,255','flame','flame']}}}};
 /* the sentence about it in an Ability's description */
 const bzSay=(c,name,uses,look,ult)=>' '+name+' herself goes Berserk with the press after every '+BERSERK.every+' '+uses+': +'+BERSERK.who[c].haste+' attack speed, +'+BERSERK.who[c].speed+' speed, '+look+', another life instead of falling once, '+(BERSERK.who[c].longer?'this Ability lasts '+BERSERK.who[c].longer+' times as long'+(BERSERK.who[c].pvp?' (not in Warzone)':'')+', ':'')+'and her ultimate is '+ult+', until she falls or the stage ends'+(BERSERK.who[c].pvp?' ('+BERSERK.len+' seconds in Warzone)':'')+'.'+(BERSERK.who[c].pvp?'':' Not in Warzone.');
 const bzOf=p=>p&&BERSERK.who[p.char]||null,bzLong=p=>p&&p.bzk&&!G.pvp&&bzOf(p)&&bzOf(p).longer||1,bzUltOf=c=>c&&BERSERK.who[c]?BERSERK.who[c].ult:null,bzCol=(p,c)=>p&&p.bzk&&bzOf(p)&&bzOf(p).hue.own||c,bzHex=(p,c)=>{const o=bzCol(p,'');return o?'rgb('+o+')':c};
@@ -3001,7 +3006,7 @@ function shotArrow(e,base){const s=SHOT_NOW;if(!s||ARROW_TICK||!e||!(s.ar||s.bz)
   if(s.bz){ARROW_TICK=true;try{for(const o of G.enemies.slice())if(foeAlive(o)&&Math.hypot(o.x-e.x,o.y-e.y)<BERSERK.r+(o.r||14))hitEnemy0(o,base*(plus(BERSERK.spread)-1),Math.atan2(o.y-e.y,o.x-e.x),60,false)}finally{ARROW_TICK=false}
     G.fx.push({k:'ring',x:Math.round(e.x),y:Math.round(e.y-20),r:10,to:BERSERK.r,t:.3,m:.3,c:'#2a6a34'})}
   if(e.dead||!foeAlive(e))return;const A=ARROWS[s.ar];if(!A)return;
-  if(s.ar==='fire'){if(!(e.blazeT>0))e.blazeD=0;e.blazeT=Math.max(e.blazeT||0,A.burn);e.blazeBy=id;e.blazeD=+Math.max(e.blazeD||0,base*A.bk).toFixed(2)}
+  if(s.ar==='fire'){if(!(e.blazeT>0))e.blazeD=0;e.blazeT=Math.max(e.blazeT||0,A.burn);e.blazeBy=id;e.blazeB=fireBlue(p);e.blazeD=+Math.max(e.blazeD||0,base*A.bk).toFixed(2)}
   else if(s.ar==='ice'){e.slowT=Math.max(e.slowT||0,A.slow);if(Math.random()<A.stun){stunFor(e,A.stunT);text(e.x,e.y-90,'FROZEN','#bfefff',true)}}
   else if(s.ar==='poison'){if(!(e.psnT>0)||e.psnBy!==id)e.psnD=0;e.psnT=A.pt;e.psnBy=id;e.psnD=+((e.psnD||0)+base*A.pk/A.pt).toFixed(2)}}
 /* once a second the poison of this player's arrows bites */
@@ -3130,7 +3135,7 @@ const ABILITY_FX={
  battery:(K=>({aim:'foe',range:K.far,r:K.r,col:'101,245,236',d:'Fills one enemy with lightning for '+K.t+' seconds. Every second it strikes that enemy and all enemies near it (+'+K.dmg+'), then it blows up (+'+K.blast+'). It works on a boss in full.'}))(KITNUM['Mad Scientist'].battery),
  truck:{aim:'self',dur:8,r:150,col:'255,120,60',d:'Ready it to ride a fire truck for 8 seconds: faster (+3 speed, or +5 at a run), and ramming enemies hits them hard (+4). Hold attack while riding to boost: faster, and rams hit even harder (+6). The finisher ends the ride with a hose blast.'},
  bat:{aim:'self',dur:KITNUM['Shadow Monarch'].t,r:KITNUM['Shadow Monarch'].burst.r,col:'220,40,70',d:'You turn into a winged vampire and fly for '+KITNUM['Shadow Monarch'].t+' seconds: '+formText(KITNUM['Shadow Monarch'])+' The finisher ends it with a blood burst.'},
- meteor:{aim:'spot',range:480,r:240,col:'255,130,60',d:'Aim a spot in range. Using it calls a meteor storm on the area: 6 meteors plus one for every two player levels (up to 12). Each falls after a warning shadow, blasts, sets enemies ablaze and burns the ground.'},
+ meteor:{aim:'spot',range:480,r:240,col:'255,130,60',d:'Aim a spot in range. Using it calls a meteor storm on the area: 6 meteors plus one for every two player levels (up to 12). Each falls after a warning shadow, blasts, sets enemies ablaze and burns the ground.'+bzSay('Pyromancer','Ember','Meteor Storms','blue fire, half as many meteors again','Blue Hour, one strike all around her as strong as the three of Inferno')},
  voidfield:{aim:'spot',range:460,r:230,col:'170,110,255',d:'Aim a spot in range. Using it opens a wide void: every enemy inside is trapped for 5 seconds while small voids strike it from all sides, one strike per player level (3 to 12), each +3.'+bzSay('Void Empress','Selene','uses of it','purple flames','Sudden Death, which reaches everybody around her')},
  push:{aim:'self',dur:10,r:110,grow:110,charge:1.5,col:'170,140,255',d:'Charges a force ring while ready (1.5 s). Using it blasts every enemy in the ring away and breaks their attacks; at full charge it also hurts.'}
 };
@@ -3308,7 +3313,7 @@ const ABILITY_FIRE={
    text(p.x,p.y-96,'LOADED','#9ffcf0',true);shake(3);sfx('link_open')},
  truck(p,ab,c,d){abilityEnd(p);blast(p.x+Math.cos(p.face)*60,p.y+Math.sin(p.face)*40,ab.r*.8,d*.4,300,.6);G.fx.push({k:'hose',x:p.x,y:p.y,a:p.face,t:.5,m:.5});fxAt(p.x,p.y,'110,200,255',18);shake(4)},
  bat(p,ab,c,d){abilityEnd(p);blast(p.x,p.y,ab.r,d*.5,200,KITNUM['Shadow Monarch'].burst.stun);fxAt(p.x,p.y,ab.col,26);shake(5)},
- meteor(p,ab,c,d){const C=SIG.Pyromancer.meteor,n=clamp(C.base+Math.floor((p.lvl||1)/2),C.base,C.max);p.meteor={x:+c.x.toFixed(1),y:+c.y.toFixed(1),r:ab.r,left:n,n,tick:0,falls:[],d:+(d*C.k).toFixed(1)};text(c.x,c.y-90,'METEOR STORM','#ffb070',true);sfx('boom')},
+ meteor(p,ab,c,d){const own=p.char==='Pyromancer',more=own&&p.bzk&&!G.pvp?bzOf(p).stones:1;if(own)bzCount(p);const C=SIG.Pyromancer.meteor,n=Math.round(clamp(C.base+Math.floor((p.lvl||1)/2),C.base,C.max)*more);p.meteor={bl:fireBlue(p),gap:+(C.gap/more).toFixed(3),x:+c.x.toFixed(1),y:+c.y.toFixed(1),r:ab.r,left:n,n,tick:0,falls:[],d:+(d*C.k).toFixed(1)};text(c.x,c.y-90,'METEOR STORM',own?bzHex(p,'#ffb070'):'#ffb070',true);sfx('boom')},
  voidfield(p,ab,c,d){if(p.char==='Void Empress')bzCount(p);const S0=SIG['Void Empress'].field,hold=G.pvp?KITNUM.all.hold.max/* Warzone: no longer than any other hold, and as many blows as fit in */:S0.hold*bzLong(p),S={...S0,hold},n=Math.round(clamp(p.lvl||1,VOID_HITS[0],VOID_HITS[1])*hold/S0.hold),caught=[];
    for(const e of G.enemies){if(!foeAlive(e)||Math.hypot(e.x-c.x,e.y-c.y)>ab.r+(e.r||14))continue;e.voidT=Math.max(e.voidT||0,e.kind==='boss'?S.hold/2:S.hold);e.wind=0;e.castT=0;caught.push(e)}
    VOID_CAUGHT.set(p,caught);p.voidF={x:+c.x.toFixed(1),y:+c.y.toFixed(1),r:ab.r,t:S.hold,m:S.hold,gap:+(S.hold/n).toFixed(3),tick:0,left:n,d:+(basicHit(p)*plus(S.hit)).toFixed(1)};
@@ -3435,7 +3440,7 @@ function ultOf(p){const u=p.bzk&&bzUltOf(p.char)?bzUltOf(p.char).style:ULT_STYLE
 function doUlt(){
   const p=G.p;if(p.carry||G.p.ult||p.hushT>0||p.stunT>0||p.rage<100||G.mode!=='play'||G.clearPending)return false;
   if(partySize()>1)openLink(p);// summons (the Cyborg ally, the spirit wolf) are not a party
-  const [name,col]=ultOf(p);achievementUnlock(p,'ultimate');p.rage=0;p.guard=false;p.mv=null;p.hol=p.holT=p.holQ=0;G.p.ult={t:0,hit:0,name,col,seed:Math.random()*99};const big=p.bzk&&bzUltOf(p.char);if(big){p.ult.bz=p.char;p.bzu=1;if(big.fan)p.ult.a=+(p.face||0).toFixed(3);/* the pool under everybody: seen by all from one signal */if(big.opens)G.fx.push({k:'deathpool',x:p.x,y:p.y,by:p.id||1,r:ultFar(),t:big.len+.3,m:big.len+.3})}p.inv=ultLen(p.ult);
+  const [name,col]=ultOf(p);achievementUnlock(p,'ultimate');p.rage=0;p.guard=false;p.mv=null;p.hol=p.holT=p.holQ=0;G.p.ult={t:0,hit:0,name,col,seed:Math.random()*99};const big=p.bzk&&bzUltOf(p.char);if(big){p.ult.bz=p.char;p.bzu=1;if(big.fan)p.ult.a=+(p.face||0).toFixed(3);/* the pool under everybody: seen by all from one signal */if(big.opens)G.fx.push({k:'deathpool',x:p.x,y:p.y,by:p.id||1,r:ultFar(),t:big.len+.3,m:big.len+.3});/* Ember's lit floor, then her flames, which go on a while after the strike */if(big.floor)G.fx.push({k:big.floor,x:p.x,y:p.y,by:p.id||1,r:ultFar(),t:big.lasts,m:big.lasts})}p.inv=ultLen(p.ult);
   G.fx.push({k:'ultStyle',x:p.x,y:p.y-28,t:.7,m:.7,char:p.char,phase:'charge',c:col});
   const k=kitOf(p);if(k)p.mv={id:'special',key:k,t:0,dur:KIT[k].special.dur,hit:99,side:Math.cos(p.face)>=0?1:-1,mirror:KIT[k].special.face!==0&&(Math.cos(p.face)>=0?1:-1)!==KIT[k].special.face};
   audioOn();/* playing alone, a helper's is their own: online these go only to whoever does it */if(G.mp||p===G.players[0]){tone(60,420,.68,'sawtooth',.06);tone(90,630,.68,'square',.025)}if(!big)/* nobody has spoken a line for these yet */ultSay(p,name);cue(p,'ult');return true;
@@ -3457,12 +3462,12 @@ const redPool=p=>{const K=KITNUM['Toxin Alchemist'];return basicHit(p)*HELD_K*K.
 function ultFan(u,n){const p=G.p,B=bzUltOf(u.bz);if(!B||!B.fan)return null;if(!u.o){u.o={x:+p.x.toFixed(1),y:+p.y.toFixed(1),r:0,h:{x:p.x,y:p.y,r:ultFar(),a:u.a||0,fan:B.fan}};G.fx.push({k:'tideflow',x:u.o.x,y:u.o.y,a:u.a||0,by:p.id||1,r:ultFar(),t:B.hits[2]-B.hits[0]+.1,m:B.hits[2]-B.hits[0]+.1})}
   if(n===B.hits.length-1)G.hazards.push({...u.o.h,t:B.lies,dps:+redPool(p).toFixed(2),from:'p',pid:p.id,col:bzCol(p,KIT.toxic.col)});return u.o.h}
 function ultHit(u,n){
-  const p=G.p,lb=linkBonus(p),fan=ultFan(u,n),out=e=>fan?!inPool(fan,e):dist(e,p)>ultFar();
+  const p=G.p,lb=linkBonus(p),all=(bzUltOf(u.bz)||{}).whole||1/* one strike with all of them in it */,fan=ultFan(u,n),out=e=>fan?!inPool(fan,e):dist(e,p)>ultFar();
   shake(12);tone(70,28,.5,'sawtooth',.09);noiseHit(.45,.13);
   if(n===0){kitFire(p,'u');G.shots=G.shots.filter(s=>s.from!=='e');G.hazards=(G.hazards||[]).filter(h=>h.from!=='e')}
   G.fx.push({k:'ultStyle',x:p.x,y:p.y-30,t:.55,m:.55,char:p.char,phase:'burst',beat:n,c:u.col});
-  for(const e of G.enemies.slice()){if(e.dead||e.fleshDown||e.scrapDown||out(e))continue;const a=Math.atan2(e.y-p.y,e.x-p.x);G.fx.push({k:'ultStyle',x:e.x,y:e.y-25,t:.4,m:.4,char:p.char,phase:'impact',c:u.col});glowP(e.x,e.y-30,u.col,8,190,.5,4);const hp=e.fleshSplit&&G.flesh?G.flesh.one.fleshTotal:e.hp;hitEnemy(e,ultDmgFor(e,p,lb),a,260,true);const after=e.fleshSplit&&G.flesh?G.flesh.one.fleshTotal:e.hp;if(G.link&&G.link.ids.includes(p.id)&&!e.dead&&!e.fleshDown)G.link.hits.push({e,p,base:Math.max(0,hp-after)/(1+lb),bonus:lb})}
-  for(const c of (G.props||[]).slice())if(c.kind==='scrapPart'&&!c.done&&dist(c,p)<ULT_RADIUS&&!(fan&&out(c)))scrapPartHit(c,p);bellBlast(p.x,p.y,Math.sqrt(ULT_RADIUS**2-(p.fz||0)**2),p);
+  for(const e of G.enemies.slice()){if(e.dead||e.fleshDown||e.scrapDown||out(e))continue;const a=Math.atan2(e.y-p.y,e.x-p.x);G.fx.push({k:'ultStyle',x:e.x,y:e.y-25,t:.4,m:.4,char:p.char,phase:'impact',c:u.col});glowP(e.x,e.y-30,u.col,8,190,.5,4);const hp=e.fleshSplit&&G.flesh?G.flesh.one.fleshTotal:e.hp;hitEnemy(e,ultDmgFor(e,p,lb)*all,a,260,true);const after=e.fleshSplit&&G.flesh?G.flesh.one.fleshTotal:e.hp;if(G.link&&G.link.ids.includes(p.id)&&!e.dead&&!e.fleshDown)G.link.hits.push({e,p,base:Math.max(0,hp-after)/(1+lb),bonus:lb})}
+  for(let i=0;i<all;i++)for(const c of (G.props||[]).slice())if(c.kind==='scrapPart'&&!c.done&&dist(c,p)<ULT_RADIUS&&!(fan&&out(c)))scrapPartHit(c,p);bellBlast(p.x,p.y,Math.sqrt(ULT_RADIUS**2-(p.fz||0)**2),p);
 }
 /* ---------- Linked ultimates ---------- */
 const LINK_WINDOW=3;
@@ -3782,7 +3787,7 @@ function updatePlayer(p,dt){
   if((p.nearSafe||p.fz>=WATCH.h)&&!(G.swarm&&G.swarm.breakT<=0))p.hp=Math.min(p.s.maxHp,p.hp+p.s.maxHp*.08*dn().safeHeal*dt);
 }
 /* Shots and hazards remember who made them, so kills and leech go to the right player */
-function tagOwned(p){if(p.fz>=WATCH.h)for(const s of G.shots)if(s.from==='p'&&(s.lob||s.home)&&!s.z0&&(s.pid||0)===(p.id||0))s.z0=p.fz;for(const s of G.shots)if(s.from==='p'&&s.pid===undefined){s.pid=p.id;if(s.fx==='arrow'){if(p.bzk&&bzOf(p)&&bzOf(p).arrows){s.bz=1;s.col=BERSERK.col}else if(p.arrow&&p.arrow.t>0){s.ar=p.arrow.k;s.col=ARROWS[s.ar].col}}if((p.pov||p.fz>0)&&!s.zd)povShot(p,s)}for(const h of (G.hazards||[]))if(h.from!=='e'&&h.pid===undefined)h.pid=p.id}
+function tagOwned(p){if(p.fz>=WATCH.h)for(const s of G.shots)if(s.from==='p'&&(s.lob||s.home)&&!s.z0&&(s.pid||0)===(p.id||0))s.z0=p.fz;for(const s of G.shots)if(s.from==='p'&&s.pid===undefined){s.pid=p.id;if(p.char==='Pyromancer'&&p.bzk)s.bl=1;if(s.fx==='arrow'){if(p.bzk&&bzOf(p)&&bzOf(p).arrows){s.bz=1;s.col=BERSERK.col}else if(p.arrow&&p.arrow.t>0){s.ar=p.arrow.k;s.col=ARROWS[s.ar].col}}if((p.pov||p.fz>0)&&!s.zd)povShot(p,s)}for(const h of (G.hazards||[]))if(h.from!=='e'&&h.pid===undefined)h.pid=p.id}
 /* one step of one shot: its flight, then walls, people, props, enemies or players in its way */
 function shotStep(s,dt){GOLD_NOW=s.gold||null;SHOT_NOW=s.from==='p'?s:null;try{shotStep0(s,dt)}finally{GOLD_NOW=null;SHOT_NOW=null}}
 function shotStep0(s,dt){s.life-=dt;if(holyStops(s,dt)||duelStops(s,dt)||gateCarry(s,dt))return;if(s.mir===1&&s.life<=0){mirrorBack(s);return}if(s.home===2&&s.from==='p'){soulStep(s,dt);return}

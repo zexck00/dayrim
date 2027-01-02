@@ -181,6 +181,7 @@ function w3Light(n,tint,inView){
   G.shots.forEach(s=>{if(inView(s))lights.push({x:s.x,y:s.y,z:20+(s.zd?Math.max(0,povZ(s)-20):vxDrop(s)),col:'rgb('+(s.col||'255,200,120')+')',r:110,i:.3+.5*n})});
   if(n>.2&&G.p&&!exHero()/* clay Falcon EX and Pixie have none: it was a green circle on the grass round them (owner 2027-01-02) */)lights.push({x:G.p.x,y:G.p.y,z:40+(G.p.fz||0)+(G.p.lz||0)/* it rises with a jump: he jumped into it and his legs glowed */,col:'#aabce6',r:170,i:.4*n*(iso0?1-rf:1)});
   if(W3.f&&W3.f.iso)for(const p of G.players)if(p.bzk&&!(p.deadT>0)&&!(p.respawnT>0)&&inView(p))lights.push({x:p.x,y:p.y,z:7+(p.fz||0),col:bzOf(p)?bzOf(p).hue.light:'#58e070',r:120,i:(.3+.7*n)*(.5+.6*vxBeatOf(p))});// berserk (vxBerserk)
+  if(W3.f&&W3.f.iso)for(const [x,y,z,r,i] of hourLights())lights.push({x,y,z,col:'#4f9dff',r,i:i*(.45+.75*n)});/* Blue Hour */
   {/* the torches in the shaft you are in */const p=G.p,w=!G.relax&&p&&p.fz<WATCH.h-20||p&&!p.fz?inTower(p):null;if(w){const z=(p.fz||0)+52,c=havenEvil()?'#ff8a4a':'#ffb060';lights.push({x:w.x,y:w.y,z,col:c,r:190,i:1.15,hall:1},{x:w.x,y:w.y,z:z+90,col:c,r:170,i:.6,hall:1})}}
   if(G.relax)relaxLights(lights);else if(n>.2&&G.safe){const S=G.safe,w=HAVEN.w/2,d=HAVEN.d/2,evil=havenEvil();
     // at night the hall is lit from its fires and candles, warm for the heroes and blood-red for the villains (their fire was green until 2026-12-22); outside, the gate's lamps
@@ -997,15 +998,15 @@ const vxRaw=(x,y,z,s,c,g)=>{if(VXE)s=vxNear(x,y,z,s);if(s>.25&&z>-2)W3.blocks.pu
 const vxB=(x,y,z,s,c,g)=>{if(VXZ){const q=VXZ,ax=(x-q.x)*q.k,ay=(y-q.y)*q.k;vxRaw(q.x+ax,q.y+ay,q.z+(z-VX_HAND)*q.k+q.tan*(ax*q.dx+ay*q.dy),s*q.k,c,g);return}if(VXS!==1){z*=VXS;s*=.35+.65*VXS;if(VXO){x=VXO.x+(x-VXO.x)*VXS;y=VXO.y+(y-VXO.y)*VXS;if(VXO.lz>0&&VXO.pov)z+=VXO.lz}}if(VXU)z+=VXU;if(VXE)s=vxNear(x,y,z,s);if(s>.3){if(g&&c!==0xffffff&&!VX_SPD.light){const k=(W3.blocks.length/6)%5;if(k===1||k===3)c=vxTone(c,k===1?1:2)}W3.blocks.push(x,y,z,s,c,g?1:0)}};
 /* One of the owner's flames for this frame (three/fires.js): standing on (x,y,z), h high. k: FLAMES, m: MOVES; at: when its movement began, so flames
    side by side are not in step. vxFl: has his picture loaded? Until then the blocks these replace are drawn. */
-const VFK={inferno:0,frost:1,venom:2,arcane:3,blossom:4,spirit:5,shadow:6,tide:7},VFM={idle:0,sway:1,flare:2,dance:3,relight:4},vxFl=()=>!!(FX3.mod&&FX3.mod.FLU&&FX3.mod.FLU.ready);
+const VFK={inferno:0,frost:1,venom:2,arcane:3,blossom:4,spirit:5,shadow:6,tide:7,ember:8},VFM={idle:0,sway:1,flare:2,dance:3,relight:4},vxFl=()=>!!(FX3.mod&&FX3.mod.FLU&&FX3.mod.FLU.ready);
 /* The real fire (three/realfires.js) in place of these: each flame has a name that stays from picture to picture, or its film would begin anew. vxId says whose flames come next: p: what it is, o: the thing, or its
-   name. more: {lx,ly: how far it is swept along, w: how wide, rest: 1, not needed beside the others of the same owner where they are real}. vxReal: can they be drawn? vxPyre: where fire is built of blocks:
+   name. more: {lx,ly: how far it is swept along, w: how wide, rest: 1, not needed beside the others of the same owner where they are real, mass: 1, one of very many: from the light film, and left out where there is no room for it}. vxReal: can they be drawn? vxPyre: where fire is built of blocks:
    one real flame for every n of them (i: which), and true, or false: then the blocks are drawn */
 let VXI=null;const VX_KEY=new WeakMap();let vxKeyN=0;const vxId=(p,o)=>{let k=o;if(typeof o==='object'){k=VX_KEY.get(o);if(!k)VX_KEY.set(o,k=++vxKeyN)}VXI={k:p+k,n:0}},vxAt=f=>Math.round(f.x)+','+Math.round(f.y);
 const vxReal=()=>realFire&&vxFl()&&!!(W3.f&&W3.f.iso&&FX3.layer&&FX3.layer.realOk&&FX3.layer.realOk('medium'));
-const vxPyre=(x,y,z,h,i,n=3,more)=>{if(!vxReal())return false;if(i%n===0)vxFlame(x,y,z,h,'inferno',i%2?'dance':'sway',-i*.31,more);return true};
+const vxPyre=(x,y,z,h,i,n=3,more)=>{if(!vxReal())return false;if(i%n===0)vxFlame(x,y,z,h,more&&more.kind||'inferno',i%2?'dance':'sway',-i*.31,more);return true};
 const vxFlame=(x,y,z,h,k,m,at=0,more=null)=>{if(VXZ){const q=VXZ,ax=(x-q.x)*q.k,ay=(y-q.y)*q.k;x=q.x+ax;y=q.y+ay;z=q.z+(z-VX_HAND)*q.k+q.tan*(ax*q.dx+ay*q.dy);h*=q.k}else{if(VXS!==1){z*=VXS;h*=.35+.65*VXS;if(VXO){x=VXO.x+(x-VXO.x)*VXS;y=VXO.y+(y-VXO.y)*VXS;if(VXO.lz>0&&VXO.pov)z+=VXO.lz}}if(VXU)z+=VXU}
-  if(VXE)h=vxNear(x,y,z,h);const no=VXI?VXI.k+'#'+VXI.n++:'#'+W3.more.length;if(h>1.5&&z>-20){W3.flames.push(x,y,z,h,VFK[k]||0,VFM[reduced?'idle':m]||0,at);W3.more.push(more?[no,more.lx||0,more.ly||0,more.w||0,more.rest||0]:[no,0,0,0,0])}};
+  if(VXE)h=vxNear(x,y,z,h);const no=VXI?VXI.k+'#'+VXI.n++:'#'+W3.more.length;if(h>1.5&&z>-20){W3.flames.push(x,y,z,h,k==='ember'&&!vxReal()?7:VFK[k]||0,VFM[reduced?'idle':m]||0,at);W3.more.push(more?[no,more.lx||0,more.ly||0,more.w||0,more.rest||0,more.mass||0]:[no,0,0,0,0])}};
 /* a patch of them, in the round: n flames within R, low ones at its edge */
 /* how high anything that hangs round a hero all the time may rise (owner, 2026-12-24: "at ground level only"): to the ankles, in every view */
 const vxLow=()=>12*vxBodyK();
@@ -1037,9 +1038,9 @@ function vxPool(h,q){const t=G.t,col=rgbHex(h.col),sh=(c,k)=>((Math.min(255,((c>
 function vxHazard(h){if(h.fan)return true;/* bzPours */const q=(h.k==='corruption'||h.kind==='corruption')?1:clamp(h.t/1.2,0,1),t=G.t,R=h.r||40;if(q<=0)return false;vxId('h',vxAt(h));
   if(h.k==='corruption'||h.kind==='corruption'){const old=h.col;h.col='90,45,115';vxPool(h,q);h.col=old;return true}
   if(!h.fire&&VX_POOLS().includes(h.col)){vxPool(h,q);return true}
-  if(h.fire&&vxFl()){vxFlames(h.x,h.y,R,Math.round(clamp(R/9,4,16)),clamp(R*.42,22,46)*(.25+.75*q),'inferno');return false}
+  if(h.fire&&vxFl()){vxFlames(h.x,h.y,R,Math.round(clamp(R/9,4,16)),clamp(R*.42,22,46)*(.25+.75*q),fireKind(h));return false}
   if(h.fire){const n=Math.round(clamp(R/4.5,8,30)*(reduced?.5:1));for(let i=0;i<n;i++){const u=vxFr(t*1.4+i*.29),a=i*2.39996,rr=R*.85*Math.sqrt(vxFr(i*.618+.2));
-      vxB(h.x+Math.cos(a)*rr,h.y+Math.sin(a)*rr,u*24,(9-u*6)*q,u<.3?0xffe080:u<.65?0xff8a30:0xc83a1a,1)}return false}
+      vxB(h.x+Math.cos(a)*rr,h.y+Math.sin(a)*rr,u*24,(9-u*6)*q,fireCol(h,u<.3?0xffe080:u<.65?0xff8a30:0xc83a1a),1)}return false}
   const col=rgbHex(h.col),dark=((((col>>16)&255)*.7)<<16)|((((col>>8)&255)*.7)<<8)|((col&255)*.7|0),n=Math.round(clamp(R/5.5,10,28)*(reduced?.5:1));
   for(let i=0;i<n;i++){const u=vxFr(t*.35+i*.37),a=i*2.39996+t*.3,rr=R*.85*Math.sqrt(vxFr(i*.618+.1)),s=(8+(i%3)*3)*(1-u*.5)*q;
     vxB(h.x+Math.cos(a)*rr,h.y+Math.sin(a)*rr,3+u*26,s,i%2?col:dark,i%3===0)}return false}
@@ -1065,7 +1066,7 @@ const VX_SHOT={
  // a little ghost: round head, two dark eyes and a wavering tail
  Phantom(o){const b=o.k;vxB(o.x,o.y,o.z-5*b,10*b,0xdfffef,1);for(const s of[-1,1])vxB(o.x+o.dx*4.6*b+o.px*s*2.4*b,o.y+o.dy*4.6*b+o.py*s*2.4*b,o.z,2.2*b,0x0a2018,0);for(let i=1;i<8;i++){const w=Math.sin(o.t*11-i*.9)*i*.9;vxB(o.x-o.dx*i*5*b+o.px*w,o.y-o.dy*i*5*b+o.py*w,o.z-4+i*.4,(8-i*.9)*b,o.c,1)}},
  // a fireball that licks and sheds embers
- Pyromancer(o){if(vxFl()){vxB(o.x,o.y,o.z-3*o.k,6*o.k,0xfff2b0,1);vxTail(o,reduced?1:4,27,'inferno');return}const b=o.k,fl=1+.16*Math.sin(o.t*31);vxB(o.x,o.y,o.z-4*b,7.4*b,0xfff2b0,1);vxB(o.x-o.dx*3*b,o.y-o.dy*3*b,o.z-5.4*b*fl,10*b*fl,0xffa030,1);for(let i=0;i<9;i++){const u=vxFr(o.t*3.2+i/9),w=Math.sin(i*2.3)*6*u;vxB(o.x-o.dx*(6+u*34)*b+o.px*w,o.y-o.dy*(6+u*34)*b+o.py*w,o.z-3+u*11,(6.4*(1-u)+.8)*b,u<.35?0xffd060:u<.7?0xff7a20:0xb8301a,1)}},
+ Pyromancer(o){if(vxFl()){vxB(o.x,o.y,o.z-3*o.k,6*o.k,fireCol(o,0xfff2b0),1);vxTail(o,reduced?1:4,27,fireKind(o));return}const b=o.k,fl=1+.16*Math.sin(o.t*31);vxB(o.x,o.y,o.z-4*b,7.4*b,fireCol(o,0xfff2b0),1);vxB(o.x-o.dx*3*b,o.y-o.dy*3*b,o.z-5.4*b*fl,10*b*fl,fireCol(o,0xffa030),1);for(let i=0;i<9;i++){const u=vxFr(o.t*3.2+i/9),w=Math.sin(i*2.3)*6*u;vxB(o.x-o.dx*(6+u*34)*b+o.px*w,o.y-o.dy*(6+u*34)*b+o.py*w,o.z-3+u*11,(6.4*(1-u)+.8)*b,fireCol(o,u<.35?0xffd060:u<.7?0xff7a20:0xb8301a),1)}},
  // a clock face turning as it flies: twelve marks and two hands
  Chronomancer(o){const R=9*o.k;vxB(o.x,o.y,o.z-2,4*o.k,0xffffff,1);for(let i=0;i<12;i++){const a=i*TAU/12+o.t*1.5;vxB(o.x+Math.cos(a)*R,o.y+Math.sin(a)*R,o.z-1.2,i%3?2:3.4,i%3?o.c:0xfff0b0,1)}for(const [w,l] of[[9,R*.8],[-3,R*.55]]){const a=o.t*w;for(let d=2.4;d<l;d+=2.2)vxB(o.x+Math.cos(a)*d,o.y+Math.sin(a)*d,o.z,1.8,0xfff0b0,1)}for(let i=1;i<5;i++)vxB(o.x-o.dx*(R+i*6),o.y-o.dy*(R+i*6),o.z-1,3-i*.5,o.c,1)},
  // a hole in the air with light spiralling into it
@@ -1142,7 +1143,7 @@ function vxBeamFx(p){const b=p.beam;if(!b||reduced)return;const ca=Math.cos(b.a)
     if(m==='ring')for(let i=0;i<12;i++){const a=i*TAU/12;vxB(x+px*Math.cos(a)*17,y+py*Math.cos(a)*17,z+Math.sin(a)*17,3,c,1)}
     else if(m==='cross'){for(let j=-2;j<=2;j++)vxB(x,y,z+j*4,4,0xfff6d0,1);for(const s of[-1,1])vxB(x+px*s*4,y+py*s*4,z+4,4,0xfff6d0,1)}
     else if(m==='leaf')for(let i=0;i<4;i++){const a=t*7+i*TAU/4;vxB(x+px*Math.cos(a)*15,y+py*Math.cos(a)*15,z+Math.sin(a)*13,4,i%2?c:0x4f9a3c,0)}
-    else if(m==='flame'&&vxReal()){if(d<65)vxId('b',p);vxFlame(x-px*3,y-py*3,z-8,30,p.char==='Phantom'?'spirit':'inferno','dance',0,{lx:-ca*.5,ly:-sa*.5})}
+    else if(m==='flame'&&vxReal()){if(d<65)vxId('b',p);vxFlame(x-px*3,y-py*3,z-8,30,p.char==='Phantom'?'spirit':p.char==='Pyromancer'&&p.bzk?'ember':'inferno','dance',0,{lx:-ca*.5,ly:-sa*.5})}
     else if(m==='flame')for(let i=0;i<5;i++){const u=vxFr(t*3+i/5);vxB(x+px*Math.sin(i*2)*9,y+py*Math.sin(i*2)*9,z+u*20,5*(1-u)+1,u<.5?0xffffff:c,1)}
     else if(m==='card')for(let j=0;j<3;j++)vxB(x+px*14,y+py*14,z-4+j*3.8,4,j===1?0xc81f3a:0xfaf4e6,0);
     else if(m==='skull'){vxB(x,y,z+10,9,0xe8e2ca,0);vxB(x+ca*2,y+sa*2,z+7,5,0xcfc8ac,0);for(const s of[-1,1])vxB(x+ca*4.4+px*s*2.3,y+sa*4.4+py*s*2.3,z+13.4,2.6,c,1)}
@@ -1155,7 +1156,8 @@ function vxBeamFx(p){const b=p.beam;if(!b||reduced)return;const ca=Math.cos(b.a)
 /* A third-person shot (s.zd, povShot in game.js) on its curve: it leaves the hand at the right of the body, points the way it flies, up
    and then down, and draws its path behind it. It grows a little with the distance, so a far one can still be followed. */
 /* the owner's weapons (three/weapons.js): where the muzzle of the one in somebody's hand is (on a blade its tip, or the middle of an orb), and whether it has a flash of its own */
-const vxTip=(p,n)=>p&&FX3.layer&&FX3.layer.tip&&vxOn()?FX3.layer.tip('p'+(p.id||1),n):null;
+/* as high as it is over the ground, like everything drawn in blocks: on a hill the glow in a hand hung in the air as far above it as the hill is high (2027-01-02) */
+const vxTip=(p,n)=>{const t=p&&FX3.layer&&FX3.layer.tip&&vxOn()?FX3.layer.tip('p'+(p.id||1),n):null,g=t&&FX3.mod&&FX3.mod.GROUND;return g?{x:t.x,y:t.y,z:t.z-(g.wet(p.x,p.y)?g.water:g.stand(p.x,p.y))}:t};
 const vxOwnFlash=p=>{const b=p&&FX3.layer&&FX3.layer.body&&FX3.layer.body('p'+(p.id||1));return !!(b&&b.arms&&b.arms.u.some(u=>u.W.flash>0&&u.G.visible))};
 /* the same place in the measures of vxB, which draws a body's effects as large as the body */
 const vxLocal=q=>{if(!q)return null;let{x,y,z}=q;if(VXU)z-=VXU;if(VXS!==1){if(VXO){x=VXO.x+(x-VXO.x)/VXS;y=VXO.y+(y-VXO.y)/VXS;if(VXO.lz>0&&VXO.pov)z-=VXO.lz}z/=VXS}return{x,y,z}};
@@ -1177,7 +1179,7 @@ const VX_PHYS=new Set(['bullet','tracer','pellet','arrow']);
 /* the held attacks of Falcon EX and the Mecha Tyrant look like what they are, not like their ordinary shots. o as for VX_SHOT; mir 2: a fist on its way back */
 const VX_HELD={
  fist(o){const s=o.mir===2?-1:1,dx=o.dx*s,dy=o.dy*s,at=(f,w,h,b,c,g)=>vxB(o.x+dx*f+o.px*w,o.y+dy*f+o.py*w,o.z+h-b/2,b,c,g||0),k=o.mir===2?.5:1;for(const w of[-4,4])for(const h of[-4,4])at(0,w,h,8,h>0?0xa8b0c0:0x767e8e);for(const w of[-6,-2,2,6])at(7,w,1,4.6,0xc8d0de);for(const w of[-5,0,5])at(7.4,w,-4,4,0x4a505c);at(-8,0,0,9,0x5a606e);at(-12,0,0,7,0xff8a3a,1);at(1,0,8,4,0xff4a2a,1);if(vxReal()){vxFlame(o.x-dx*12,o.y-dy*12,o.z-7,24*(.5+.5*k),'inferno','sway',0,{lx:-dx*1.9,ly:-dy*1.9,w:1.3});return}if(reduced)return;for(let i=0;i<9;i++){const u=vxFr(o.t*4+i/9),w=i*2.4;vxB(o.x-dx*(14+u*30*k)+o.px*Math.sin(w)*4*(1-u),o.y-dy*(14+u*30*k)+o.py*Math.sin(w)*4*(1-u),o.z-2+Math.cos(w)*4*(1-u),(6*(1-u)+1)*(.5+.5*k),u<.3?0xfff0c0:u<.65?0xffa030:0xe03a10,1)}}};
-function vxShot(s){if(s.mir===1&&s.hs==='Mirror Jester'&&s.fx==='shard'){/* Pixie's splinters leave her hands: not drawn on top of her in the first moment */const o=ownerOf(s);if(smHero(o)&&Math.hypot(s.x-o.x,s.y+24-o.y)<38)return}if(s.zd)return vxArc(s);const up=VXU?0:vxDrop(s);if(up>0)return vxHigh(up,()=>vxShot(s));if(!VXZ&&!VXU){const m=vxFrom(s,s.x,s.y+VX_CHEST,VX_HAND);if(m){const c=Object.assign({},s,{x:s.x+m[0],y:s.y+m[1]});VXU=m[2]||.01;try{vxShot(c)}finally{VXU=0}return}}const held=VX_HELD[s.fx],own=held||s.fx!=='hellfire'&&!VX_PHYS.has(s.fx)&&s.fx!=='current'&&s.hs&&VX_SHOT[s.hs];if(own){const a=Math.atan2(s.vy,s.vx),lift=thrownLift(s)||0,tier=Math.max(0,Math.min(5,s.tier||0)),o={nr:s.nr||0,x:s.x,y:s.y+VX_CHEST,z:VX_HAND+lift*(s.from==='p'?.4:1),dx:Math.cos(a),dy:Math.sin(a),px:-Math.sin(a),py:Math.cos(a),c:HEX(s.col),k:(s.fx==='comet'?1.45:1)*(1+tier*.07),t:G.t+(s.id||0)*.37,mir:s.mir,big:s.big,tier};
+function vxShot(s){if(s.mir===1&&s.hs==='Mirror Jester'&&s.fx==='shard'){/* Pixie's splinters leave her hands: not drawn on top of her in the first moment */const o=ownerOf(s);if(smHero(o)&&Math.hypot(s.x-o.x,s.y+24-o.y)<38)return}if(s.zd)return vxArc(s);const up=VXU?0:vxDrop(s);if(up>0)return vxHigh(up,()=>vxShot(s));if(!VXZ&&!VXU){const m=vxFrom(s,s.x,s.y+VX_CHEST,VX_HAND);if(m){const c=Object.assign({},s,{x:s.x+m[0],y:s.y+m[1]});VXU=m[2]||.01;try{vxShot(c)}finally{VXU=0}return}}const held=VX_HELD[s.fx],own=held||s.fx!=='hellfire'&&!VX_PHYS.has(s.fx)&&s.fx!=='current'&&s.hs&&VX_SHOT[s.hs];if(own){const a=Math.atan2(s.vy,s.vx),lift=thrownLift(s)||0,tier=Math.max(0,Math.min(5,s.tier||0)),o={nr:s.nr||0,x:s.x,y:s.y+VX_CHEST,z:VX_HAND+lift*(s.from==='p'?.4:1),dx:Math.cos(a),dy:Math.sin(a),px:-Math.sin(a),py:Math.cos(a),c:HEX(s.col),k:(s.fx==='comet'?1.45:1)*(1+tier*.07),t:G.t+(s.id||0)*.37,mir:s.mir,big:s.big,tier,bl:s.bl};
     if(!VXZ){ctx.fillStyle='rgba(10,14,20,.22)';ctx.beginPath();ctx.ellipse(o.x,o.y,7,3.4,0,0,TAU);ctx.fill()}own(o);if(held)return;
     if(tier){const LV=WEAPON_LV[Math.min(MAX_WEAPON_TIER,s.tier)],ac=vxHex(LV.a),ac2=s.tier>5?vxHex(LV.r[1]):ac,n=2+tier*2,r=13+tier*1.6;for(let i=0;i<n;i++){const q=o.t*(4+tier)+i*TAU/n;vxB(o.x+Math.cos(q)*r,o.y+Math.sin(q)*r,o.z-1,1.8+tier*.2,ac,1)}}return}
   const f=s.fx||'bullet',a=Math.atan2(s.vy,s.vx),dx=Math.cos(a),dy=Math.sin(a),lift=thrownLift(s)||0,x=s.x,y=s.y+VX_CHEST,z=VX_HAND+lift,c=HEX(s.col),big=(s.big?1.6:1)*(s.from==='p'?1.25:1),t=G.t;
@@ -1199,7 +1201,7 @@ function vxShot(s){if(s.mir===1&&s.hs==='Mirror Jester'&&s.fx==='shard'){/* Pixi
   else{// orb, arcane, comet, plasma, ember, skull: a glowing core, little blocks circling it and a fading trail
     const R=(f==='comet'?8:6)*big;vxB(x,y,z-R/2,R,f==='skull'?0xe4dcc4:c,1);
     for(let i=0;i<3;i++){const q=t*7+i*TAU/3;vxB(x+Math.cos(q)*R*.95,y+Math.sin(q)*R*.95,z-1+Math.sin(q*1.3)*2,2,0xffffff,1)}
-    if(f==='ember'&&vxFl()){vxFlame(x,y,z-R*.6,20*big,'inferno','dance',-(s.id||0)*.17,{lx:-dx*1.6,ly:-dy*1.6});return}
+    if(f==='ember'&&vxFl()){vxFlame(x,y,z-R*.6,20*big,fireKind(s),'dance',-(s.id||0)*.17,{lx:-dx*1.6,ly:-dy*1.6});return}
     vxLine(x-dx*R,y-dy*R,z,dx,dy,f==='comet'?6:3,R*.7,R*.6,R*.2,c,1)}
   if(VX_PHYS.has(f))return;
   if(s.piercing)vxLine(x-dx*8,y-dy*8,z,dx,dy,reduced?3:7,4,1.6,.8,0x87ebff,1);
@@ -1220,8 +1222,8 @@ function vxMuzzle(p,q,c,sn,hx,hy){const L=p.cs?p.atkL||0:0,u=(q-L)/(1-L);if(u<0|
    where it is seen on the flat picture (about the chest), so its spot on the ground is VX_CHEST further down the map */
 const VX_BITS=new WeakMap();let vxBitN=0;
 /* fire that comes with a blast: his flames stand where it burned, dying down with it */
-const VX_BLZ=new WeakMap();/* the effects are gone through twice for a picture */function vxBlaze(f){if(VX_BLZ.get(f)===W3.flames)return;VX_BLZ.set(f,W3.flames);vxId('z',f.k+vxAt(f));const u=1-clamp(f.t/f.m,0,1),g=Math.min(1,u*5)*(1-u*u);if(f.k==='flamewave')for(let i=0;i<(reduced?4:9);i++){const a=f.a+((i+.5)/9*2-1)*(f.arc||.6),d=f.r*(.3+.62*Math.min(1,u*2.2))*(i%2?.72:1);vxFlame(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d,0,46*g,'inferno','sway',-i*.2,i%2?{rest:1}:{w:1.9})}
-  else vxFlames(f.x,f.y,f.r*.8,reduced?5:11,(fpOn()?28/* or it fills the whole picture */:54)*g,'inferno')}
+const VX_BLZ=new WeakMap();/* the effects are gone through twice for a picture */function vxBlaze(f){if(VX_BLZ.get(f)===W3.flames)return;VX_BLZ.set(f,W3.flames);vxId('z',f.k+vxAt(f));const u=1-clamp(f.t/f.m,0,1),g=Math.min(1,u*5)*(1-u*u);if(f.k==='flamewave')for(let i=0;i<(reduced?4:9);i++){const a=f.a+((i+.5)/9*2-1)*(f.arc||.6),d=f.r*(.3+.62*Math.min(1,u*2.2))*(i%2?.72:1);vxFlame(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d,0,46*g,fireKind(f),'sway',-i*.2,i%2?{rest:1}:{w:1.9})}
+  else vxFlames(f.x,f.y,f.r*.8,reduced?5:11,(fpOn()?28/* or it fills the whole picture */:54)*g,fireKind(f))}
 function vxBit(f){if(f.k==='spark')return;// vxCombat draws those as blocks already
   const y=f.y+(f.lo?0:VX_CHEST)/* lo: a speck at the feet (feetP) */,q=clamp(f.t/f.m,0,1);if(f.k==='muz'){if(smHides(f))return;/* a weapon with a flash of its own shows that one */if((G.players||[]).some(p=>Math.hypot(p.x+Math.cos(f.a)*30-f.x,p.y-24+Math.sin(f.a)*30-f.y)<16&&vxOwnFlash(p)))return;const X=f.x-Math.cos(f.a)*8-Math.sin(f.a)*VX_GUNHAND(),Y=y-Math.sin(f.a)*8+Math.cos(f.a)*VX_GUNHAND();for(const o of [-.5,0,.5])vxRaw(X+Math.cos(f.a+o)*9*q,Y+Math.sin(f.a+o)*9*q,POVK.hand+vxFloor(f.x,y),(f.big?3.4:2.4)*q+.4,o?0xffbe50:0xfff0c0,1);return}
   let m=VX_BITS.get(f);if(!m){const h=((++vxBitN)*.618)%1;m={t:f.t,v:f.lo?8+h*20:15+h*95,z:f.lo?1:POVK.hand-4+h*9,fl:vxFloor(f.x,y),c:VXC(String(f.c||'').replace(/^rgba?\(|\)$/g,''))};VX_BITS.set(f,m)}if(VX_SPD.light&&m.z>POVK.hand)return;
@@ -1294,7 +1296,7 @@ function vxAura(p,top,on,col){if(!realFire||!W3.f||!W3.f.iso||G.mode==='title'||
 let vxAuraAt=0;
 function vxAuras(){const now=performance.now()/1000,dt=Math.min(.1,Math.max(0,now-vxAuraAt)),L=[];vxAuraAt=now;
   for(const [p,a] of VX_REAL){const w=a.want;a.want=null;if(!G.players.includes(p)){VX_REAL.delete(p);continue}if(w){a.col=w.col;a.high=w.high;a.top+=clamp(w.top-a.top,-dt*6,dt*6)}const to=w?Math.min(1.3,w.on):0;a.pw+=clamp(to-a.pw,-dt*RAURA.down,dt*RAURA.up);if(a.pw<=.01||p===G.p&&fpOn()){if(!w)VX_REAL.delete(p);a.pw=Math.max(0,a.pw);if(!w||a.pw<=.01||fpOn())continue}
-    const c=a.col,low=1-clamp((a.top-RAURA.knee)/(1.9-RAURA.knee),0,1);L.push({id:'aura'+(p.id||1),kind:'aura',x:p.x,y:p.y,z:p.fz||0,high:a.high,half:1,near:RAURA.near,top:a.top>1.9?undefined:a.top,power:a.pw*(1+(RAURA.more-1)*low),wide:1+((tpWant()?RAURA.wide:RAURA.over)-1)*low,colour:Math.max(c>>16,c>>8&255,c&255)<48?'shadow':'#'+(c&0xffffff).toString(16).padStart(6,'0')})}
+    const c=a.col,low=1-clamp((a.top-RAURA.knee)/(1.9-RAURA.knee),0,1);L.push({id:'aura'+(p.id||1),kind:'aura',x:p.x,y:p.y,z:p.fz||0,high:a.high,half:1,near:RAURA.near,top:a.top>1.9?undefined:a.top,power:a.pw*(1+(RAURA.more-1)*low),wide:1+((tpWant()?RAURA.wide:RAURA.over)-1)*low,colour:Math.max(c>>16,c>>8&255,c&255)<48?'shadow':p.char==='Pyromancer'&&p.bzk?'ember':'#'+(c&0xffffff).toString(16).padStart(6,'0')})}
   if(L.length>RAURA.max){const d=o=>Math.hypot(o.x-G.p.x,o.y-G.p.y);L.sort((m,n)=>d(m)-d(n));L.length=RAURA.max}return L}
 /* one ring of fire (k: its size, on: how strongly it burns). It stays on the floor while the body jumps, and is as small as the bodies are in third person */
 const vxFeet=(p,k,on,col,top=RAURA.knee)=>{if(vxAura(p,top,on,col))return;const s=k*VXS*abilSize(p);W3.rings.push(p.x,p.y,p.fz||0,VX_AUR.r*s,VX_AUR.h*s,on,col,(p.id||1)%17)};
@@ -1327,7 +1329,7 @@ function vxDots(x0,y0,z0,x1,y1,z1,step,size,col,arc){const d=Math.hypot(x1-x0,y1
 function vxReticle(x,y,z,col,R){const sp=reduced?0:G.t*2.4;for(let i=0;i<16;i++){const a=i*TAU/16+sp;vxB(x+Math.cos(a)*R,y+Math.sin(a)*R,z,3,col,1)}for(let i=0;i<4;i++){const a=i*TAU/4-sp;vxB(x+Math.cos(a)*(R+6),y+Math.sin(a)*(R+6),z,3,0xffffff,1)}}
 /* From the watchtower (up) only what is on the caster stands up there: what it marks or flies to is on the ground. vxCastZ: how high a flying cast still is */
 const vxCastZ=(q,c,kind)=>{const z=q.fz||0;if(!z)return 0;if(kind==='lob')return z*(1-(c.lt||0));if(kind==='spear'||kind==='hook')return castZ(q,c);const D=Math.hypot(c.x-q.x,c.y-q.y);return D>1?z*clamp(Math.hypot(c.x-c.px,c.y-c.py)/D,0,1):0};
-function vxAbility(q,ab){const a=q.abil,c=q.abilCast,col=ab.col,cx=VXC(col),mine=q===G.p,face=q.face||0,hx=q.x+Math.cos(face)*18,hy=q.y+Math.sin(face)*18,up=q.fz||0;if(q.cop)for(let i=0;i<(reduced?4:6);i++){const n=reduced?4:6,t=reduced?0:G.t*2.4,an=t+i*TAU/n,w=vxBodyK(),zz=2+Math.sin(t*1.3+i*2)*1.5;for(let j=0;j<3;j++)vxB(q.x+Math.cos(an)*(34+j)*w,q.y+Math.sin(an)*(34+j)*w,up+(zz+j*3)*w,(4.8-j*1.3)*w,j===1&&(Math.floor(t*4)+i)%3===0?0xffffff:cx,1)}
+function vxAbility(q,ab){const a=q.abil,c=q.abilCast,col=abCol(q,ab),cx=VXC(col),mine=q===G.p,face=q.face||0,hx=q.x+Math.cos(face)*18,hy=q.y+Math.sin(face)*18,up=q.fz||0;if(q.cop)for(let i=0;i<(reduced?4:6);i++){const n=reduced?4:6,t=reduced?0:G.t*2.4,an=t+i*TAU/n,w=vxBodyK(),zz=2+Math.sin(t*1.3+i*2)*1.5;for(let j=0;j<3;j++)vxB(q.x+Math.cos(an)*(34+j)*w,q.y+Math.sin(an)*(34+j)*w,up+(zz+j*3)*w,(4.8-j*1.3)*w,j===1&&(Math.floor(t*4)+i)%3===0?0xffffff:cx,1)}
   if(a){
     if(a.aim==='foe'){vxReticle(a.x,a.y,40,cx,18);vxDots(hx,hy,24+up,a.x,a.y,34,10,1.6,cx)}
     else if(a.aim==='grab'){vxRingFlat(a.x,a.y,20,col,.8);if(!isHero(q.char))for(const s of[-1,1]){const x=q.x+Math.cos(face)*14-Math.sin(face)*s*9,y=q.y+Math.sin(face)*14+Math.cos(face)*s*9;vxDots(x,y,50,a.x-Math.sin(face)*s*7,a.y+Math.cos(face)*s*7,44,4,1.7,cx);vxDots(x,y,50,a.x-Math.sin(face)*s*4,a.y+Math.cos(face)*s*4,18,4,1.5,cx)}}
@@ -1410,8 +1412,8 @@ function vxSigFx(f,q,al){const fl=VXU?0:vxFloor(f.x===undefined?f.x0:f.x,f.y===u
   if(k==='hgHit'){const R=f.b?1.5:1,y=f.y+VX_CHEST;vxB(f.x,y,VX_HAND,(6*(1-q)+1)*R,0xffd080,1);if(!reduced)for(let i=0;i<(f.b?9:6);i++){const sa=f.a+Math.PI+(i-3)*.45,d=4+q*(18+i*3);vxB(f.x+Math.cos(sa)*d,y+Math.sin(sa)*d,VX_HAND+q*14-q*q*20,1.8*(1-q)+.5,i%2?0xffc050:0xff5a1e,1)}return true}
   if(k==='chestPop'){const up=Math.min(1,q*1.8),z=18+up*26,a2=q<.75?1:clamp((1-q)/.25,0,1);if(a2>.05){if(f.got!=='gun'){vxB(f.x,f.y,z,5*a2,vxHex(LOOT_ICON[f.got]||'#ffe080'),1);vxB(f.x,f.y,z+4,2.4*a2,0xffffff,1)}if(!reduced)for(let i=0;i<10;i++){const sa=i*TAU/10+q*2,d=6+q*30;vxB(f.x+Math.cos(sa)*d,f.y+Math.sin(sa)*d*.6,14+q*24,1.6*a2,f.tier>=4?0xff5aa0:0xffe08c,1)}}return true}
   if(k==='hgAsh'){if(!reduced)for(let i=0;i<14;i++){const sa=i*2.39,d=4+q*26;vxB(f.x+Math.cos(sa)*d,f.y+Math.sin(sa)*d*.6,VX_HAND+q*24,2.6*(1-q)+.4,i%3?0x46403a:0xff5a1e,i%3?0:1)}return true}
-  if(k==='meteor'){const u=q,sh=f.r*(.3+.7*u);ctx.fillStyle='rgba(20,6,0,'+(.25+.35*u).toFixed(2)+')';ctx.beginPath();ctx.ellipse(f.x,f.y,sh,sh*.55,0,0,TAU);ctx.fill();vxRingFlat(f.x,f.y,f.r,'255,120,40',.4+.5*u);
-    const mx=f.x-110*(1-u),mz=320*(1-u)+6;vxB(mx,f.y,mz-7,14,0x3a1a10,0);vxB(mx+2,f.y,mz-4,8,0xff8a2a,1);vxId('f',k+vxAt(f));if(vxPyre(mx,f.y,mz-5,62,0,1,{lx:-.36,w:1.5}))return true;for(let i=1;i<7;i++)vxB(mx-i*7*.36,f.y,mz+i*7,7*(1-i/8),i<3?0xffd060:0xff7020,1);return true}
+  if(k==='meteor'){const u=q,sh=f.r*(.3+.7*u);ctx.fillStyle='rgba(20,6,0,'+(.25+.35*u).toFixed(2)+')';ctx.beginPath();ctx.ellipse(f.x,f.y,sh,sh*.55,0,0,TAU);ctx.fill();vxRingFlat(f.x,f.y,f.r,fireCol(f,'255,120,40'),.4+.5*u);
+    const mx=f.x-110*(1-u),mz=320*(1-u)+6;vxB(mx,f.y,mz-7,14,0x3a1a10,0);vxB(mx+2,f.y,mz-4,8,fireCol(f,0xff8a2a),1);vxId('f',k+vxAt(f));if(vxPyre(mx,f.y,mz-5,62,0,1,{lx:-.36,w:1.5,kind:fireKind(f)}))return true;for(let i=1;i<7;i++)vxB(mx-i*7*.36,f.y,mz+i*7,7*(1-i/8),fireCol(f,i<3?0xffd060:0xff7020),1);return true}
   if(k==='anvilfall'){const drop=Math.min(1,q*2.4),v=clamp((q-.417)/.583,0,1),g=1-v*v,s=1.45*(v>.6?(1-v)/.4:1);if(drop<1){const R=f.r*(1-drop*.35);for(let i=0;i<34;i++){const a=i*TAU/34+q*3;vxB(f.x+Math.cos(a)*R,f.y+Math.sin(a)*R,.5,i%3?3.4:5,i%3?0xff7a20:0xffe080,1)}ctx.fillStyle='rgba(16,10,8,'+(.1+.3*drop).toFixed(2)+')';ctx.beginPath();ctx.arc(f.x,f.y,26+16*drop,0,TAU);ctx.fill()}
     else{const e=1-(1-v)*(1-v);vxCracks(f.x,f.y,f.r,v,11,0xff9a2a,0x2a2220);vxWave(f.x,f.y,24+(f.r-24)*e,50,7.6*g+.5,0xff7a20,0xffe8a0);vxRocks(f.x,f.y,f.r*.9,v,24,[0x3a3a44,0x55504a,0x7a4020])}
     vxAnvil(f.x,f.y,260*(1-drop),s);return true}
@@ -1425,7 +1427,7 @@ function vxSigFx(f,q,al){const fl=VXU?0:vxFloor(f.x===undefined?f.x0:f.x,f.y===u
   if(k==='shower'){vxRingFlat(f.x,f.y,f.r,'190,240,140',.6*al);if(!reduced)for(let i=0;i<22;i++){const u=(i*.37+q*2.2)%1,ax=f.x+Math.cos(i*2.4)*f.r*((i*.61)%1),ay=f.y+Math.sin(i*2.4)*f.r*.6*((i*.61)%1),z=120*(1-u);vxLine(ax,ay,z+12,0,0,1,1,1.6,1.6,0x8a6a40,0);vxB(ax,ay,z+4,1.6,0x8a6a40,0);vxB(ax,ay,z,2.2,0xe8e0c0,1);vxB(ax,ay,z+14,2.6,0xe8e8e0,1)}return true}
   if(k==='judgement'){const R=f.r*Math.min(1,q*2.5);vxRingFlat(f.x,f.y,R,'255,230,140',al);for(let i=0;i<8;i++){const an=i/8*TAU,x=f.x+Math.cos(an)*R*.85,y=f.y+Math.sin(an)*R*.85,h=60*al;for(let z=0;z<h;z+=6)vxB(x,y,z,4*(1-z/(h+1))+1,z<h*.5?0xffe178:0xfff6c8,1)}return true}
   /* (until 2027-01-02 these flames were asked for in vxBit, where neither ever comes, so nobody saw them; with the real fire off it stays so) */if((k==='flamewave'||k==='meteorhit')&&f.r&&vxReal()){vxBlaze(f);return false}
-  if(k==='flamepillar'){vxId('f',k+vxAt(f));const H=180*Math.min(1,q*3),w=f.r*.55*(1-q*.4);vxRingFlat(f.x,f.y,f.r*(.6+q*.5),'255,140,40',al);if(vxFl()){vxFlame(f.x,f.y,0,H*.92*(.4+.6*al),'inferno','flare',0,{w:1.2});vxFlames(f.x,f.y,f.r*.6,7,H*.42*(.4+.6*al),'inferno');return true}for(let z=0;z<H;z+=8){const t=z/H;vxB(f.x+Math.sin(G.t*9+z)*w*.15,f.y,z,w*(1-t*.6),t<.3?0xc83a1a:t<.7?0xff8a30:0xffe080,1)}return true}
+  if(k==='flamepillar'){vxId('f',k+vxAt(f));const H=180*Math.min(1,q*3),w=f.r*.55*(1-q*.4);vxRingFlat(f.x,f.y,f.r*(.6+q*.5),fireCol(f,'255,140,40'),al);if(vxFl()){vxFlame(f.x,f.y,0,H*.92*(.4+.6*al),fireKind(f),'flare',0,{w:1.2});vxFlames(f.x,f.y,f.r*.6,7,H*.42*(.4+.6*al),fireKind(f));return true}for(let z=0;z<H;z+=8){const t=z/H;vxB(f.x+Math.sin(G.t*9+z)*w*.15,f.y,z,w*(1-t*.6),fireCol(f,t<.3?0xc83a1a:t<.7?0xff8a30:0xffe080),1)}return true}
   if(k==='pounce'){vxDots(f.x0,f.y0,20,f.x1,f.y1,20,10,2.6,0xffd26e,30);return true}
   /* the Beastmaster's spear thrust: a streak of light along the spear at hand height, coloured by the charge for the flurry */
   if(k==='thrust'){const L=f.len*Math.min(1,q*3.5),dx=Math.cos(f.a),dy=Math.sin(f.a),c=HEX(f.c||'255,240,200'),w=3.4*al+1;for(let d=16;d<L;d+=4.5)vxB(f.x+dx*d,f.y+dy*d,VX_HAND-w/2,w*(.45+.55*d/L),(d/4.5|0)%3?c:0xffffff,1);vxB(f.x+dx*(L+4),f.y+dy*(L+4),VX_HAND-2,4*al+.6,0xffffff,1);return true}
@@ -1525,8 +1527,8 @@ const VKIT={
 /* the kit pieces for effects the rules already push that had no block drawing (hero side only) */
 const VKIT_MAP={
   shieldslam:f=>[['ring',f.x,f.y,f.r,0xffe178],['dome',f.x,f.y,f.r*.35,0xffe178]],
-  flamewave:f=>[['ring',f.x,f.y,f.r,0xff7a30],['field',f.x,f.y,f.r*.45,0xff5a20]],
-  meteorhit:f=>[['dome',f.x,f.y,f.r*.8,0xff8c40],['ring',f.x,f.y,f.r,0xffb060]],
+  flamewave:f=>[['ring',f.x,f.y,f.r,fireCol(f,0xff7a30)],['field',f.x,f.y,f.r*.45,fireCol(f,0xff5a20)]],
+  meteorhit:f=>[['dome',f.x,f.y,f.r*.8,fireCol(f,0xff8c40)],['ring',f.x,f.y,f.r,fireCol(f,0xffb060)]],
   snare:f=>[['rune',f.x,f.y,f.r,0x7fe08a]],
   shieldFx:f=>[['dome',f.x,f.y+24,26,0x9bc5d5]],
   ram:f=>[['ring',f.x,f.y,70,0xff6040]],
@@ -1768,9 +1770,9 @@ function vxFoeState(e){const bl=e.kind==='rival'&&!e.mob&&vxFoe(e),top=bl?vxFoeT
   if(e.slowT>0&&!(e.tiedT>0)&&!reduced)for(let i=0;i<10;i++){const a=i*TAU/10-t*.8;vxB(e.x+Math.cos(a)*(R+7),e.y+Math.sin(a)*(R+7),.5,2.4,0x78e6ff,1)}
   if(e.voidT>0){const h=top*.5;for(let j=0;j<5;j++){const la=(j-2)*.6,r=(R+13)*Math.cos(la),n=Math.max(6,Math.round(r*.7));for(let i=0;i<n;i++){const a=i*TAU/n+(reduced?0:t*(j%2?1:-1)*.9);vxB(e.x+Math.cos(a)*r,e.y+Math.sin(a)*r,h+Math.sin(la)*h*1.05,2.4,i%3?0x6a3ad8:0xd0a0ff,1)}}}
   // on fire: his flames climb the body
-  if((e.hbT>0||e.blazeT>0)&&vxFl()){vxId('e',e);const n=e.kind==='boss'?7:4,hh=clamp(top*.55,24,78);for(let i=0;i<n;i++){const a=i*TAU/n+e.x*.01;vxFlame(e.x+Math.cos(a)*R*.8,e.y+Math.sin(a)*R*.8,top*(.05+.3*(i%2)),hh*(i%2?.72:1),'inferno',i%2?'dance':'sway',-i*.31,i%2?{rest:1}:{w:1.8})}return}
+  if((e.hbT>0||e.blazeT>0)&&vxFl()){vxId('e',e);const n=e.kind==='boss'?7:4,hh=clamp(top*.55,24,78);for(let i=0;i<n;i++){const a=i*TAU/n+e.x*.01;vxFlame(e.x+Math.cos(a)*R*.8,e.y+Math.sin(a)*R*.8,top*(.05+.3*(i%2)),hh*(i%2?.72:1),foeFire(e),i%2?'dance':'sway',-i*.31,i%2?{rest:1}:{w:1.8})}return}
   if(e.hbT>0&&!reduced)for(let i=0,n=e.kind==='boss'?14:10;i<n;i++){const u=vxFr(t*2.3+i/n),a=i*2.1+t*2.4;vxB(e.x+Math.cos(a)*R*(1-u*.4),e.y+Math.sin(a)*R*(1-u*.4),top*.12+u*top*.8,5.2*(1-u)+.8,u<.25?0xffe8a0:u<.6?0xf04a14:0x7a0a0a,1)}
-  if(e.blazeT>0&&!reduced)for(let i=0;i<9;i++){const u=vxFr(t*1.9+i/9),a=i*2.3+t*2;vxB(e.x+Math.cos(a)*R*(1-u*.5),e.y+Math.sin(a)*R*(1-u*.5),top*.15+u*top*.75,4.6*(1-u)+.8,u<.3?0xfff0aa:u<.7?0xff8c28:0xc83214,1)}}
+  if(e.blazeT>0&&!reduced)for(let i=0;i<9;i++){const u=vxFr(t*1.9+i/9),a=i*2.3+t*2;vxB(e.x+Math.cos(a)*R*(1-u*.5),e.y+Math.sin(a)*R*(1-u*.5),top*.15+u*top*.75,4.6*(1-u)+.8,fireCol(e,u<.3?0xfff0aa:u<.7?0xff8c28:0xc83214),1)}}
 /* The shield of a guarding shield bearer: a curved wall of plates held out in front. It shows which side is covered. */
 function vxShield(e){const R=e.r+12,n=9;for(let i=0;i<n;i++){const a=e.ang+(i/(n-1)-.5)*2.1,x=e.x+Math.cos(a)*R,y=e.y+Math.sin(a)*R,rim=i===0||i===n-1;for(let j=0;j<7;j++)vxB(x,y,6+j*6,6.4,rim||j===0||j===6?0x6f95a8:j===3&&i===4?0xf0d070:0x9bc5d5,0)}}
 /* Beaten: the body falls on its back where it stood, lies there a moment and fades. The three villains with moves of their own lie there longer */
