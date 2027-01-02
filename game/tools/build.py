@@ -13,7 +13,7 @@ from pathlib import Path
 root=Path(__file__).resolve().parent.parent
 INLINE='--inline' in sys.argv
 out_dir=root/'assets'
-MIME={'.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.wav':'audio/wav','.js':'text/javascript','.glb':'model/gltf-binary','.webmanifest':'application/manifest+json','.snd':'application/octet-stream','.f3d':'application/octet-stream'}
+MIME={'.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.wav':'audio/wav','.js':'text/javascript','.glb':'model/gltf-binary','.webmanifest':'application/manifest+json','.snd':'application/octet-stream','.f3d':'application/octet-stream','.flame':'application/octet-stream'}
 used=set()
 
 def asset(path,name=None):
@@ -76,7 +76,8 @@ data+='const RELAX_MODELS='+J({k:asset(root/'models'/'relax'/(k+'.glb'),'relax-'
 fires=root/'sprites'/'fires'
 # the posts he has mended since (2026-12-23) come from models/lamp-posts, on every stage since 2026-12-24
 NEW_POSTS={f.stem:f for f in (root/'models'/'lamp-posts'/'3d').glob('*.glb')}
-data+='const FIRE_ART='+J({'flames':asset(fires/'flames.png','fire-flames'),'flame3d':asset(fires/'flame3d.png','fire-flame3d'),'solid':asset(root/'models'/'fires'/'inferno.f3d','fire-solid'),'lamps':asset(fires/'lamps.png','fire-lamps'),'posts':{f.stem:asset(f,'lamp-'+f.stem) for f in [NEW_POSTS.get(f.stem,f) for f in sorted((root/'models'/'lamps').glob('*.glb'))]}})+';\n'
+data+='const FIRE_ART='+J({'flames':asset(fires/'flames.png','fire-flames'),'flame3d':asset(fires/'flame3d.png','fire-flame3d'),'solid':asset(root/'models'/'fires'/'inferno.f3d','fire-solid'),'lamps':asset(fires/'lamps.png','fire-lamps'),# his real fires (three/realfires.js); the inline page goes without them and shows the old flames
+ 'real':{} if INLINE else {f.stem:asset(f,'realfire-'+f.stem) for f in sorted((root/'models'/'fires').glob('*.flame'))},'posts':{f.stem:asset(f,'lamp-'+f.stem) for f in [NEW_POSTS.get(f.stem,f) for f in sorted((root/'models'/'lamps').glob('*.glb'))]}})+';\n'
 # The owner's 3D pieces (2026-12-23): only the ones src/pieces.js places, and the lit copies of its lamps and candles. Each is a file of its own, fetched when
 # the hero comes near (three/pieces.js). The inline page has none of them: there the barracks keeps its own furniture
 def piece_files():

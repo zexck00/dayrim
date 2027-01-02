@@ -16,7 +16,7 @@ const TICK=1/30,SNAP_EVERY=2,SAVE_EVERY=20000,ROOM_GRACE=30000;
 const profiles=new Profiles(path.join(DATA,'profiles'));
 /* Pictures and sounds the page links to. Names carry a content hash, so each file can be cached for good. */
 const ASSETS=process.env.ASSETS_DIR||path.join(path.dirname(PAGE),'assets');
-const ASSET_TYPES={'.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.wav':'audio/wav','.js':'text/javascript; charset=utf-8','.glb':'model/gltf-binary','.webmanifest':'application/manifest+json','.json':'application/json','.snd':'application/octet-stream','.f3d':'application/octet-stream'};
+const ASSET_TYPES={'.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.wav':'audio/wav','.js':'text/javascript; charset=utf-8','.glb':'model/gltf-binary','.webmanifest':'application/manifest+json','.json':'application/json','.snd':'application/octet-stream','.f3d':'application/octet-stream','.flame':'application/octet-stream'};
 let page,pageGz,pageTag,pageAt=0;
 /* The page, read again when the file has changed: a rebuild renames the assets it links to, so an old copy would ask for files that are gone.
    A file caught half-written is left for the next request. The rules this server runs still change only with a restart. */

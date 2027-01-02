@@ -1489,4 +1489,19 @@ ok(['dawncamp','falcon','falconFly'].every(k=>PROP_SHAPES[k]&&PROP_SHAPES[k].len
  const g=new T3.BufferGeometry(),F=(n,l,k)=>g.setAttribute(n,new T3.BufferAttribute(n==='skinIndex'?new Uint16Array(l):new Float32Array(l),k));F('position',pos,3);F('color',col,3);F('skinIndex',si,4);F('skinWeight',sw,4);g.setIndex(ix);const t=thin(T3,g,10);
  ok(t.index.count<g.index.count*.4&&t.index.count>0&&t.attributes.position===g.attributes.position,'lighter Pixie: far fewer triangles from the same points ('+t.index.count/3+' of '+g.index.count/3+')')}
 
+/* the owner's real fire, step 1 (2027-01-02): the films, the mark, a film that is missing or damaged, and fires that go again */
+{const {createRealFires,readFilm:parseFilm}=await import('../three/realfires.js'),T3=await import('../vendor/three.module.js'),at=f=>readFileSync(new URL('../models/fires/'+f+'.flame',import.meta.url)),buf=b=>b.buffer.slice(b.byteOffset,b.byteOffset+b.length);
+ let whole=0;for(const k of ['small','medium','large','aura'])for(const l of ['','-light']){const m=await parseFilm(buf(at(k+l)));if(m.frames>20&&m.mix.length)whole++}ok(whole===8,'real fire: all eight films are whole');
+ const real=globalThis.fetch,say=console.warn,sc=new T3.Group(),eye=[0,-200,100];let warned=0;console.warn=()=>{warned++};globalThis.fetch=async u=>u==='none'?{ok:false,status:404}:{ok:true,arrayBuffer:async()=>u==='cut'?buf(at('medium-light').subarray(0,90000)):buf(at(u))};
+ const wait=async f=>{for(let i=0;i<300&&!f();i++)await new Promise(r=>setTimeout(r,10))},one=(id,o={})=>({id,kind:'medium',x:10,y:20,high:40,...o});
+ for(const [url,why] of [['none','missing'],['cut','damaged']]){const w=warned,F=createRealFires(sc);F.load({'medium-light':url});F.update([one('a')],1,eye,{lite:true});await wait(()=>warned>w);F.update([one('a')],2,eye,{lite:true});ok(!F.ok('medium')&&F.info().fires===0&&warned===w+1,'real fire: a film that is '+why+' draws nothing and breaks nothing, so today\'s flame can stay');F.dispose()}
+ {const F=createRealFires(sc);F.load({});F.update([one('a')],1,eye,{});ok(!F.ok('medium')&&F.info().fires===0,'real fire: the page without the films is fine');F.dispose()}
+ const F=createRealFires(sc);F.load({medium:'medium','medium-light':'medium-light'});F.update([one('a'),one('b',{x:90})],1,eye,{lite:true});await wait(()=>F.ok('medium'));F.update([one('a'),one('b',{x:90})],2,eye,{lite:true});const root=sc.children[0],meshes=root.children.filter(o=>o.isMesh);
+ ok(F.info().fires===2&&meshes.length===2&&meshes[0].geometry===meshes[1].geometry&&meshes[0].geometry.instanceCount===2,'real fire: two fires of a kind are one draw and one for the mark');
+ const p=new T3.Vector3(10,0,-20).applyMatrix4(root.matrix);ok(Math.abs(p.x-10)<1e-6&&Math.abs(p.y-20)<1e-6&&Math.abs(p.z)<1e-6,'real fire: it stands where the game says');
+ const [a,b]=meshes.map(o=>o.material);ok(a.blendSrcAlpha===T3.ZeroFactor&&a.blendDstAlpha===T3.OneFactor&&b.blendSrc===T3.ZeroFactor&&b.blendDst===T3.OneFactor&&/\.976\)/.test(b.fragmentShader)&&b.uniforms===a.uniforms,'real fire: the picture\'s marks stay, and the fire writes a flame\'s own');
+ F.update([one('b',{x:90})],3,eye,{lite:true});const left=F.info().fires;F.update(null,4,eye,{lite:true});ok(left===1&&F.info().fires===0&&!root.visible,'real fire: a fire that is gone is given back, and so are all with the switch off');
+ F.update([one('a')],5,eye,{lite:true});ok(F.info().fires===1&&root.visible,'real fire: the switch works both ways while playing');F.dispose();ok(!sc.children.length,'real fire: nothing stays behind');globalThis.fetch=real;console.warn=say;
+ const e=readFileSync(new URL('../src/effects3d.js',import.meta.url),'utf8');ok(/if\(!realFire\|\|!REAL_TEST\.on/.test(e)&&/on:\/\[\?&\]fire\\b\/\.test\(location\.search\)/.test(e),'real fire: the test fire only shows with ?fire in the address')}
+
 console.log('\n'+n+' checks passed');
